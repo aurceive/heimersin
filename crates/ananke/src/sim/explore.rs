@@ -13,6 +13,7 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::time::Instant;
 
 use super::data::{Canon, Words};
 use super::eval::Fight;
@@ -33,12 +34,39 @@ pub struct Opts {
     /// Верхняя граница скорости урона, DPS: урон за любые `t` секунд — не больше `dps_cap · t`.
     /// На ней держится строгий остаток отброшенных ветвей; бесконечность — граница не известна.
     pub dps_cap: f64,
+    /// Сохранить ветви на первом слиянии не раньше этого кадра (для разбора); 0 — нет.
+    pub keep_frontier_at: i32,
 }
 
 impl Default for Opts {
     fn default() -> Opts {
-        Opts { merge_every: 60, keep_ends: false, min_prob: 0.0, max_branches: usize::MAX, dps_cap: f64::INFINITY }
+        Opts {
+            merge_every: 60,
+            keep_ends: false,
+            min_prob: 0.0,
+            max_branches: usize::MAX,
+            dps_cap: f64::INFINITY,
+            keep_frontier_at: 0,
+        }
     }
+}
+
+/// Куда ушло время и как росли ветви.
+#[derive(Clone, Debug, Default)]
+pub struct Profile {
+    /// Секунды: первый исход кадра на месте, повтор с точки возврата, копии, канонический вид и
+    /// слияние.
+    pub t_step: f64,
+    pub t_replay: f64,
+    pub t_clone: f64,
+    pub t_merge: f64,
+    /// Шагов ветвей всего, из них с бросками; добавочных исходов; кадров повтора.
+    pub steps: u64,
+    pub steps_drawn: u64,
+    pub extra_outcomes: u64,
+    pub replay_frames: u64,
+    /// Слияния: кадр, ветвей до слияния, после, после отбора.
+    pub merges: Vec<(i32, usize, usize, usize)>,
 }
 
 /// Строгий интервал величины.
@@ -72,6 +100,9 @@ pub struct Outcome {
     pub frames_run: u64,
     /// Конечные состояния и их вероятности, если просили (`keep_ends`).
     pub end_states: Vec<(Fight, f64)>,
+    /// Ветви на слиянии `keep_frontier_at` и их вероятности.
+    pub frontier_states: Vec<(Fight, f64)>,
+    pub profile: Profile,
 }
 
 impl Outcome {
@@ -124,8 +155,11 @@ fn next_prefix(mut made: Vec<(u32, u32)>) -> Option<Vec<u32>> {
 
 /// Шаг ветви во всех исходах. Первый исход считается на месте; остальные — с точки возврата
 /// повтором записанных выборов.
-fn advance(mut n: Node, out: &mut Vec<(Node, Step)>, frames_run: &mut u64) -> SimResult<()> {
+fn advance(mut n: Node, out: &mut Vec<(Node, Step)>, frames_run: &mut u64, pr: &mut Profile) -> SimResult<()> {
+    let t = Instant::now();
     let (s, o) = step_with(&mut n.fight, Vec::new())?;
+    pr.t_step += t.elapsed().as_secs_f64();
+    pr.steps += 1;
     *frames_run += 1;
     let at = n.steps;
     n.steps += 1;
@@ -133,6 +167,7 @@ fn advance(mut n: Node, out: &mut Vec<(Node, Step)>, frames_run: &mut u64) -> Si
         out.push((n, s));
         return Ok(());
     }
+    pr.steps_drawn += 1;
     let p0 = n.p;
     let mut prefix = next_prefix(o.made.clone());
     n.p *= o.prob;
@@ -140,7 +175,12 @@ fn advance(mut n: Node, out: &mut Vec<(Node, Step)>, frames_run: &mut u64) -> Si
     let (ckpt, log) = (n.ckpt.clone(), n.log[..n.log.len() - 1].to_vec());
     out.push((n, s));
     while let Some(forced) = prefix {
+        let t = Instant::now();
         let mut g = (*ckpt).clone();
+        pr.t_clone += t.elapsed().as_secs_f64();
+        let t = Instant::now();
+        pr.extra_outcomes += 1;
+        pr.replay_frames += at as u64;
         let mut li = 0;
         for k in 0..at {
             let f = if li < log.len() && log[li].0 == k {
@@ -154,6 +194,7 @@ fn advance(mut n: Node, out: &mut Vec<(Node, Step)>, frames_run: &mut u64) -> Si
         }
         let (s, o) = step_with(&mut g, forced)?;
         *frames_run += 1;
+        pr.t_replay += t.elapsed().as_secs_f64();
         prefix = next_prefix(o.made.clone());
         let mut l = log.clone();
         l.push((at, o.made.iter().map(|m| m.0).collect()));
@@ -169,6 +210,7 @@ fn damage_matters(sim: &Sim) -> bool {
 
 /// Канонический вид для слияния: без накопленного урона, если он на бой не влияет.
 fn key(f: &mut Fight, free: bool) -> Words {
+    f.sim.forget_dead();
     let mut w = Words::default();
     if !free {
         f.canon(&mut w);
@@ -301,8 +343,15 @@ pub fn explore_with(start: Fight, o: &Opts) -> SimResult<Outcome> {
         }
         let f = frontier[0].fight.sim.f;
         if o.merge_every <= 1 || f % o.merge_every == 0 {
+            let before = frontier.len();
+            let t = Instant::now();
+            frontier = merge(frontier, free);
+            res.profile.t_merge += t.elapsed().as_secs_f64();
+            let after = frontier.len();
             // после слияния урон усреднён: точки возврата — заново, с текущего состояния
-            frontier = merge(frontier, free).into_iter().map(|n| Node::new(n.fight, n.p)).collect();
+            let t = Instant::now();
+            frontier = frontier.into_iter().map(|n| Node::new(n.fight, n.p)).collect();
+            res.profile.t_clone += t.elapsed().as_secs_f64();
             if o.min_prob > 0.0 || frontier.len() > o.max_branches {
                 frontier.sort_by(|a, b| b.p.total_cmp(&a.p));
                 let keep = frontier.iter().take(o.max_branches).take_while(|n| n.p >= o.min_prob).count();
@@ -315,11 +364,15 @@ pub fn explore_with(start: Fight, o: &Opts) -> SimResult<Outcome> {
                     res.dropped += n.p;
                 }
             }
+            res.profile.merges.push((f, before, after, frontier.len()));
+            if o.keep_frontier_at > 0 && f >= o.keep_frontier_at && res.frontier_states.is_empty() {
+                res.frontier_states = frontier.iter().map(|n| (n.fight.clone(), n.p)).collect();
+            }
         }
         res.peak = res.peak.max(frontier.len());
         pending = Vec::new();
         for n in frontier {
-            advance(n, &mut pending, &mut res.frames_run)?;
+            advance(n, &mut pending, &mut res.frames_run, &mut res.profile)?;
         }
     }
     res.dps_bounds = Bounds { lo: res.dps + drop[0].lo, hi: res.dps + drop[0].hi };
@@ -328,40 +381,54 @@ pub fn explore_with(start: Fight, o: &Opts) -> SimResult<Outcome> {
     Ok(res)
 }
 
-/// Части состояния, которыми различаются два боя (для разбора, почему ветви не сливаются).
-pub fn diff(a: &Fight, b: &Fight) -> Vec<String> {
+/// Части состояния боя по отдельности (для разбора, почему ветви не сливаются). Накопленный
+/// урон и HP целей сюда не входят.
+pub fn parts(a: &Fight) -> Vec<(String, Words)> {
     fn w<T: Canon + ?Sized>(x: &T) -> Words {
         let mut w = Words::default();
         x.canon(&mut w);
         w
     }
-    let (x, y) = (&a.sim, &b.sim);
-    let mut out = Vec::new();
-    let mut check = |name: String, p: Words, q: Words| {
-        if p != q {
-            out.push(name);
-        }
-    };
-    check("f".into(), w(&x.f), w(&y.f));
-    check("custom".into(), w(&x.custom), w(&y.custom));
-    check("tasks".into(), w(&x.tasks), w(&y.tasks));
-    check("events".into(), w(&x.events), w(&y.events));
-    check("status".into(), w(&x.status), w(&y.status));
-    check("player".into(), w(&x.player), w(&y.player));
-    for (i, (c, d)) in x.chars.iter().zip(y.chars.iter()).enumerate() {
-        check(format!("chars[{i}].energy"), w(&c.energy), w(&d.energy));
-        check(format!("chars[{i}].mods"), w(&c.mods), w(&d.mods));
-        check(format!("chars[{i}].queue"), w(&c.queue), w(&d.queue));
-        check(format!("chars[{i}].state"), w(&c.state), w(&d.state));
-        check(format!("chars[{i}]"), w(c), w(d));
+    let x = &a.sim;
+    let mut out = vec![
+        ("f".to_string(), w(&x.f)),
+        ("custom".into(), w(&x.custom)),
+        ("tasks".into(), w(&x.tasks)),
+        ("events".into(), w(&x.events)),
+        ("status".into(), w(&x.status)),
+        ("player".into(), w(&x.player)),
+    ];
+    for (i, c) in x.chars.iter().enumerate() {
+        out.push((format!("chars[{i}].energy"), w(&c.energy)));
+        out.push((format!("chars[{i}].mods"), w(&c.mods)));
+        out.push((format!("chars[{i}].queue"), w(&c.queue)));
+        out.push((format!("chars[{i}].state"), w(&c.state)));
+        let mut rest = c.clone();
+        rest.energy = 0.0;
+        rest.mods.clear();
+        rest.queue = Default::default();
+        out.push((format!("chars[{i}].rest"), w(&rest)));
     }
-    check("combat.enemies".into(), w(&x.combat.enemies), w(&y.combat.enemies));
-    check("combat.gadgets".into(), w(&x.combat.gadgets), w(&y.combat.gadgets));
-    check("combat.total_damage".into(), w(&x.combat.total_damage), w(&y.combat.total_damage));
-    check("shields".into(), w(&x.shields), w(&y.shields));
-    check("run".into(), w(&x.run), w(&y.run));
-    check("hit_energy".into(), w(&x.hit_energy), w(&y.hit_energy));
-    check("vars".into(), w(&x.vars), w(&y.vars));
-    check("vm".into(), w(&a.vm), w(&b.vm));
+    let mut en = x.combat.enemies.clone();
+    for e in en.iter_mut() {
+        e.hp = 0.0;
+        e.damage_taken = 0.0;
+    }
+    out.push(("enemies".into(), w(&en)));
+    out.push(("gadgets".into(), w(&x.combat.gadgets)));
+    out.push(("shields".into(), w(&x.shields)));
+    out.push(("run".into(), w(&x.run)));
+    out.push(("last_energy_drop".into(), w(&x.last_energy_drop)));
+    out.push(("hit_energy.current".into(), w(&x.hit_energy.current)));
+    out.push(("hit_energy.summed".into(), w(&x.hit_energy.summed)));
+    out.push(("hit_energy.icd".into(), w(&x.hit_energy.icd)));
+    out.push(("hit_energy.icd_live".into(), w(&(x.hit_energy.icd - x.f).max(0))));
+    out.push(("vars".into(), w(&x.vars)));
+    out.push(("vm".into(), w(&a.vm)));
     out
+}
+
+/// Части состояния, которыми различаются два боя.
+pub fn diff(a: &Fight, b: &Fight) -> Vec<String> {
+    parts(a).into_iter().zip(parts(b)).filter(|(p, q)| p.1 != q.1).map(|(p, _)| p.0).collect()
 }

@@ -40,7 +40,7 @@ fn pruning_gives_strict_bounds() {
     assert_eq!(full.dropped, 0.0);
     assert_eq!((full.dps_bounds.lo, full.dps_bounds.hi), (full.dps, full.dps));
     let mut last = f64::INFINITY;
-    for k in [10, 30, 100] {
+    for k in [5, 15, 40] {
         let r = run(Opts { max_branches: k, dps_cap: 20_000.0, ..Opts::default() });
         let b = r.dps_bounds;
         assert!(r.dropped > 0.0 && (r.prob + r.dropped - 1.0).abs() < 1e-12, "k {k}: mass {} + {}", r.prob, r.dropped);

@@ -70,9 +70,9 @@ const CLASSES: usize = 5;
 /// Шанс энергии от обычных и заряженных атак (gcsim: по персонажу и классу оружия).
 #[derive(Clone, Default)]
 pub struct HitEnergy {
-    current: [[f64; CLASSES]; MAX_CHARS],
-    summed: [[f64; CLASSES]; MAX_CHARS],
-    icd: i32,
+    pub(crate) current: [[f64; CLASSES]; MAX_CHARS],
+    pub(crate) summed: [[f64; CLASSES]; MAX_CHARS],
+    pub(crate) icd: i32,
 }
 
 impl HitEnergy {
@@ -85,6 +85,14 @@ impl HitEnergy {
 }
 
 impl Sim {
+    /// Забыть то, что на дальнейший бой уже не влияет и только мешает слиянию равных ветвей:
+    /// прошедшее ICD энергии от ударов (проверка — `icd > f`, а `f` растёт).
+    pub fn forget_dead(&mut self) {
+        if self.hit_energy.icd <= self.f {
+            self.hit_energy.icd = 0;
+        }
+    }
+
     pub(super) fn setup_hit_energy(&mut self) {
         self.hit_energy.reset();
         self.subscribe(Ev::EnemyDamage, "random-energy-restore-on-hit", (), |sim, args, _| {
