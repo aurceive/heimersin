@@ -104,6 +104,11 @@ pub trait Kit: Send + Sync {
     fn animation_start_delay(&self, _sim: &Sim, _c: usize, _k: &str) -> i32 {
         0
     }
+    /// Чья перезарядка у действия для внешних вопросов (условия, сброс и сокращение извне):
+    /// у Одетты навык во время повторного каста — это особый навык.
+    fn cd_action(&self, _sim: &Sim, _c: usize, a: Action) -> Action {
+        a
+    }
 }
 
 /// Телосложение (длины рывка и прыжка).
@@ -309,25 +314,25 @@ impl Char {
 
 impl Sim {
     pub fn kit_state<T: 'static>(&mut self, c: usize) -> &mut T {
-        self.chars[c].state.as_any_mut().downcast_mut::<T>().expect("kit state type")
+        (*self.chars[c].state).as_any_mut().downcast_mut::<T>().expect("kit state type")
     }
     pub fn kit_state_ref<T: 'static>(&self, c: usize) -> &T {
-        self.chars[c].state.as_any().downcast_ref::<T>().expect("kit state type")
+        (*self.chars[c].state).as_any().downcast_ref::<T>().expect("kit state type")
     }
     /// Состояние оружия или сета персонажа; создаётся при первом обращении.
     pub fn ext<T: Any + Clone + Send + Sync + Default>(&mut self, c: usize) -> &mut T {
         let ext = &mut self.chars[c].ext;
-        let i = match ext.iter().position(|b| b.as_any().is::<T>()) {
+        let i = match ext.iter().position(|b| (**b).as_any().is::<T>()) {
             Some(i) => i,
             None => {
                 ext.push(Box::new(T::default()));
                 ext.len() - 1
             }
         };
-        ext[i].as_any_mut().downcast_mut::<T>().unwrap()
+        (*ext[i]).as_any_mut().downcast_mut::<T>().unwrap()
     }
     pub fn ext_ref<T: Any + Clone + Send + Sync + Default>(&self, c: usize) -> Option<&T> {
-        self.chars[c].ext.iter().find_map(|b| b.as_any().downcast_ref::<T>())
+        self.chars[c].ext.iter().find_map(|b| (**b).as_any().downcast_ref::<T>())
     }
 
     // --- модификаторы ---
@@ -720,6 +725,24 @@ impl Sim {
         }
         ch.cd_queue[ai][0] = remain - v;
         self.start_cd_worker(c, a);
+    }
+
+    /// Перезарядка, заряды, сброс и сокращение — как их видят другие (через набор умений).
+    pub fn char_cooldown(&self, c: usize, a: Action) -> i32 {
+        let a = self.chars[c].kit.cd_action(self, c, a);
+        self.chars[c].cooldown(a, self.f)
+    }
+    pub fn char_charges(&self, c: usize, a: Action) -> i32 {
+        let a = self.chars[c].kit.cd_action(self, c, a);
+        self.chars[c].charges(a)
+    }
+    pub fn char_reset_cd(&mut self, c: usize, a: Action) {
+        let a = self.chars[c].kit.cd_action(self, c, a);
+        self.reset_action_cooldown(c, a);
+    }
+    pub fn char_reduce_cd(&mut self, c: usize, a: Action, v: i32) {
+        let a = self.chars[c].kit.cd_action(self, c, a);
+        self.reduce_action_cooldown(c, a, v);
     }
 
     pub fn default_action_ready(&self, c: usize, a: Action, p: &Params) -> (bool, Failure) {

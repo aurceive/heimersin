@@ -273,6 +273,9 @@ pub mod tag {
     pub fn is_stellar_direct(t: u8) -> bool {
         t == DIRECT_STELLAR_CONDUCT || t == DIRECT_STELLAR_SWIRL
     }
+    pub fn is_stellar(t: u8) -> bool {
+        is_stellar_react(t) || is_stellar_direct(t)
+    }
     pub fn is_direct(t: u8) -> bool {
         is_lunar_direct(t) || is_stellar_direct(t)
     }

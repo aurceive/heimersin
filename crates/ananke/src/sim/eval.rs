@@ -836,9 +836,9 @@ impl<'s> Eval<'s> {
                             Value::Int(0)
                         }
                     }
-                    _ => Value::Int(ch.cooldown(act, sim.f) as i64),
+                    _ => Value::Int(sim.char_cooldown(c, act) as i64),
                 },
-                "charge" => Value::Int(ch.charges(act) as i64),
+                "charge" => Value::Int(sim.char_charges(c, act) as i64),
                 "ready" => {
                     if act == Action::Swap {
                         Value::Bool(sim.player.swap_cd == 0 || active)

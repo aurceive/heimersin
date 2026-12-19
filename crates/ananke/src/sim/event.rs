@@ -142,6 +142,7 @@ pub enum Args<'a> {
     Movement(f64),
     Target(TargetRef),
     Vortex { char: usize, pattern: &'a AttackPattern },
+    Shield(&'a super::shield::Shield),
 }
 
 pub type Hook = Arc<dyn Fn(&mut Sim, &mut Args) + Send + Sync>;
