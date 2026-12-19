@@ -1,0 +1,32 @@
+0 frame 1: variable a already exists; cannot redeclare
+0 frame 1: function q already exists; cannot redeclare
+0 frame 1: variable nothere does not exist
+1 frame 15: fn returned an invalid type; got break
+0 frame 1: panic: nil value
+0 frame 1: invalid function call
+0 frame 1: unmatched number of params for fn
+0 frame 1: argument #1 should evaluate to number, got string
+0 frame 1: invalid number of params (expected 1, got 2)
+0 frame 1: rand and randnorm are not supported: ananke takes every branch instead
+0 frame 1: panic: nil value
+0 frame 1: switch condition does not evaluate to a number, got a
+0 frame 1: switch case condition does not evaluate to a number, got a
+0 frame 1: binary expression does not evaluate to a comparable variable, got [a = 1] 
+0 frame 1: unary expression does not evaluate to a comparable variable, got [a = 1] 
+0 frame 1: variable j does not exist
+0 frame 1: invalid character foo in character condition
+1 ok
+1 ok
+0 frame 1: redefined execute_action is not supported yet
+0 frame 1: invald value for set_swap_icd, expected non-negative integer, got -1
+1 frame 15: variable nothere does not exist
+1 frame 15: fn returned an invalid type; got continue
+1 frame 15: argument #1 should evaluate to number, got map
+0 frame 1: argument #1 should evaluate to number, got string
+0 frame 1: fn returned an invalid type; got fallthrough
+0 frame 1: index for set_default_target is invalid, should be between 1 and 1, got 5
+0 frame 1: index for set_default_target is invalid, should be between 1 and 1, got 2
+0 frame 1: invalid number of params for type
+0 frame 1: unmatched number of params for fn
+1 frame 15: variable nothere does not exist
+4 ok

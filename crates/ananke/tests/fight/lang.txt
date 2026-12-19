@@ -1,0 +1,112 @@
+	# Build assumptions
+tsaritsa char lvl=90/90 cons=0 talent=10,10,10;
+tsaritsa add weapon="jadevista" refine=1 lvl=90/90;
+tsaritsa add set="deepshadow" count=4;
+tsaritsa add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cd=0.622;
+tsaritsa add stats def%=0.062*2 def=19.68*2 hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*3 er=0.0551*4 em=19.82*2 cr=0.0331*11 cd=0.0662*10;
+
+yae char lvl=90/90 cons=1 talent=10,10,10;
+yae add weapon="echoesoftheheart" refine=5 lvl=90/90;
+yae add set="deepshadow" count=4;
+yae add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cd=0.622; #main
+yae add stats def%=0.062*2 def=19.68*2 hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*4 er=0.0551*2 em=19.82*2 cr=0.0331*12 cd=0.0662*10;
+
+danica char lvl=90/90 cons=0 talent=10,10,10;
+danica add weapon="bladeofatonement" refine=5 lvl=90/90;
+danica add set="tom" count=4;
+danica add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 atk%=0.466; #main
+danica add stats def%=0.062*2 def=19.68*2 hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*6 er=0.0551*12 em=19.82*2 cr=0.0331*6 cd=0.0662*4;
+
+odette char lvl=90/90 cons=0 talent=10,10,10;
+odette add weapon="exaiphanesblade" refine=5 lvl=90/90;
+odette add set="heartofthefurnace" count=4;
+odette add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cd=0.622;
+odette add stats def%=0.062*2 def=19.68*2 hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 er=0.0551*2 em=19.82*4 cr=0.0331*12 cd=0.0662*10;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+energy every interval=600,601 amount=1;
+
+active yae;
+# return внутри while работает как continue
+let i = 0;
+while i < 4 {
+  i = i + 1;
+  if i == 2 { return 0; }
+  yae attack;
+}
+# рекурсия
+fn rec(k number) number {
+  if k <= 0 { return 0; }
+  wait(k);
+  return rec(k - 1) + 1;
+}
+let r = rec(3);
+wait(r * 10);
+# замыкание со своим счётчиком
+fn counter() {
+  let c = 0;
+  return fn() number { c = c + 1; return c; };
+}
+let ct = counter();
+ct();
+ct();
+let v = ct();
+wait(v);
+# значение последней строки тела
+fn last(x number) number { x * 2; }
+wait(last(5));
+fn z() number { let q = 1; }
+wait(z() + 1);
+# switch: fallthrough, continue в case, break, default
+let s = 2;
+switch s {
+  case 1: wait(100);
+  case 2: odette attack; fallthrough;
+  case 3: yae attack; continue;
+  case 4: wait(4);
+  default: wait(7);
+}
+switch { case s > 5: wait(50); case s == 2: wait(2); break; default: wait(9); }
+switch 9 { case 1: wait(1); case 2: wait(2); default: wait(3); }
+switch 1 { case 1: wait(1); fallthrough; default: wait(5); }
+# break в default выходит из цикла
+let w = 0;
+while 1 {
+  w = w + 1;
+  switch w { case 1: yae attack; default: break; }
+}
+# ошибка в post молча пропускается
+let cnt = 0;
+for let j = 0; j < 3; j = j + nothere {
+  cnt = cnt + 1;
+  yae attack;
+  if cnt >= 2 { break; }
+}
+# return и continue внутри for: post выполняется
+for let j = 0; j < 4; j = j + 1 {
+  if j == 1 { return 5; }
+  if j == 2 { continue; }
+  wait(j + 1);
+}
+# && и || вычисляют обе стороны
+fn side() number { yae attack[travel=5]; return 1; }
+if 0 && side() { wait(100); }
+if 1 || side() { wait(6); }
+# карты, type, print, строки
+let m = [a = 1, b = fn(x) { return x + 1; }];
+print(type(m), m, "x", 1.5);
+let st = "abc";
+if st { wait(1); }
+fn mk(k number) { return fn() number { return k * 3; }; }
+let g = mk(4);
+wait(g());
+delay(10);
+yae attack;
+if .yae.skill.ready { yae skill; }
+let fwait = wait;
+fwait(3);
+f(1, nothere);
+wait(f() - f());
+odette attack;
+yae attack:2;

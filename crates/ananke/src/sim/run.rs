@@ -15,25 +15,54 @@ pub struct ActionEval {
     pub param: Params,
 }
 
+crate::canon_struct!(ActionEval { char, action, param });
+
+/// Состояние хода боя между кадрами: очередь, фаза и нужен ли кадр перед ней.
 #[derive(Clone, Default)]
 pub struct RunState {
     queue: Vec<ActionEval>,
     queued_at: i32,
     pre_action_delay: i32,
     pub no_more_actions: bool,
-    /// Бой ждёт следующего действия от программы.
-    pub awaiting: bool,
+    phase: Phase,
+    /// Перед фазой нужен следующий кадр.
+    frame_due: bool,
     pub ended: bool,
 }
 
-#[derive(Clone, Copy)]
-enum State {
+/// Фаза хода боя (как состояния цикла gcsim).
+#[derive(Clone, Copy, Default, Debug)]
+pub enum Phase {
+    #[default]
     Queue,
+    /// Бой ждёт следующего действия от программы.
+    Await,
     ReadyCheck,
     ExecuteDelay,
     Execute,
     SkipUntilCanQueue,
+    /// Ещё `left` кадров, потом `then` (очередь или проверка готовности).
+    Advance { left: i32, ready_check: bool },
 }
+
+/// Что делать дальше: фаза сразу, фаза после кадра, ждать действия.
+enum Flow {
+    Next(Phase),
+    Frame(Phase),
+    Await,
+}
+
+/// Где остановился ход боя.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Step {
+    /// Граница кадра: дальше нужен [`Sim::frame`].
+    Frame,
+    /// Нужно следующее действие: [`Sim::input`].
+    Await,
+    End,
+}
+
+type F = SimResult<Flow>;
 
 const MAX_CHARS: usize = 4;
 const CLASSES: usize = 5;
@@ -141,81 +170,92 @@ impl Sim {
         self.f == (self.duration * 60.0) as i32
     }
 
-    /// Начало боя: первый кадр.
-    pub fn start(&mut self) -> SimResult<()> {
+    /// Начало боя: дальше первый кадр, потом очередь.
+    pub fn begin(&mut self) {
         if self.duration == 0.0 {
             self.duration = 90.0;
         }
-        let next = self.advance(1, State::Queue)?;
-        self.run_states(next)
+        self.run.phase = Phase::Advance { left: 1, ready_check: false };
     }
 
-    /// Следующее действие программы; бой идёт, пока не понадобится ещё одно или не кончится.
-    pub fn exec_action(&mut self, next: Option<ActionEval>) -> SimResult<()> {
-        self.run.awaiting = false;
-        let s = self.queue_action(next)?;
-        self.run_states(s)
-    }
-
-    /// Программа кончилась: бой идёт до конца без действий.
-    pub fn finish(&mut self) -> SimResult<()> {
-        if self.run.ended {
-            return Ok(());
-        }
-        self.run.awaiting = false;
-        let s = self.queue_action(None)?;
-        self.run_states(s)?;
-        self.emit0(Ev::SimEndedSuccessfully);
-        Ok(())
-    }
-
-    fn advance(&mut self, n: i32, next: State) -> SimResult<Option<State>> {
-        for _ in 0..n {
-            if self.next_frame()? {
-                self.run.ended = true;
-                return Ok(None);
+    /// Фазы хода боя до границы кадра, до нужды в действии или до конца боя.
+    pub fn run_phases(&mut self) -> SimResult<Step> {
+        loop {
+            if self.run.ended {
+                return Ok(Step::End);
             }
-        }
-        Ok(Some(next))
-    }
-
-    fn run_states(&mut self, mut s: Option<State>) -> SimResult<()> {
-        while let Some(st) = s {
-            s = match st {
-                State::Queue => self.queue_phase()?,
-                State::ReadyCheck => self.ready_check_phase()?,
-                State::ExecuteDelay => self.execute_delay()?,
-                State::Execute => self.execute_phase()?,
-                State::SkipUntilCanQueue => self.skip_until_can_queue()?,
+            if self.run.frame_due {
+                return Ok(Step::Frame);
+            }
+            let flow = match self.run.phase {
+                Phase::Await => return Ok(Step::Await),
+                Phase::Queue => self.queue_phase(),
+                Phase::ReadyCheck => self.ready_check_phase()?,
+                Phase::ExecuteDelay => self.execute_delay(),
+                Phase::Execute => self.execute_phase()?,
+                Phase::SkipUntilCanQueue => self.skip_until_can_queue(),
+                Phase::Advance { left, ready_check } => {
+                    if left == 0 {
+                        Flow::Next(if ready_check { Phase::ReadyCheck } else { Phase::Queue })
+                    } else {
+                        Flow::Frame(Phase::Advance { left: left - 1, ready_check })
+                    }
+                }
             };
+            self.apply(flow);
+        }
+    }
+
+    fn apply(&mut self, flow: Flow) {
+        match flow {
+            Flow::Next(p) => self.run.phase = p,
+            Flow::Frame(p) => {
+                self.run.phase = p;
+                self.run.frame_due = true;
+            }
+            Flow::Await => self.run.phase = Phase::Await,
+        }
+    }
+
+    /// Кадр на границе, которой остановился [`Sim::run_phases`].
+    pub fn frame(&mut self) -> SimResult<()> {
+        debug_assert!(self.run.frame_due);
+        self.run.frame_due = false;
+        if self.next_frame()? {
+            self.run.ended = true;
         }
         Ok(())
     }
 
-    fn queue_phase(&mut self) -> SimResult<Option<State>> {
-        while self.run.no_more_actions {
-            if self.next_frame()? {
-                self.run.ended = true;
-                return Ok(None);
-            }
-        }
-        self.run.awaiting = true;
-        Ok(None)
+    /// Следующее действие программы (`None` — программа кончилась).
+    pub fn input(&mut self, next: Option<ActionEval>) -> SimResult<()> {
+        debug_assert!(matches!(self.run.phase, Phase::Await));
+        let flow = self.queue_action(next)?;
+        self.apply(flow);
+        Ok(())
     }
 
-    fn queue_action(&mut self, next: Option<ActionEval>) -> SimResult<Option<State>> {
+    fn queue_phase(&mut self) -> Flow {
+        if self.run.no_more_actions {
+            return Flow::Frame(Phase::Queue);
+        }
+        Flow::Await
+    }
+
+    fn queue_action(&mut self, next: Option<ActionEval>) -> F {
         let Some(next) = next else {
             self.run.no_more_actions = true;
-            return self.advance(1, State::Queue);
+            return Ok(Flow::Frame(Phase::Queue));
         };
         match next.action {
             Action::Wait => {
                 let skip = next.param.get("f").copied().unwrap_or(0) as i32;
-                return self.handle_wait(skip);
+                let ready_check = self.pop_queue() > 0;
+                return Ok(Flow::Next(Phase::Advance { left: skip, ready_check }));
             }
             Action::Delay => {
                 self.run.pre_action_delay += next.param.get("f").copied().unwrap_or(0) as i32;
-                return Ok(Some(State::Queue));
+                return Ok(Flow::Next(Phase::Queue));
             }
             _ => {}
         }
@@ -227,7 +267,7 @@ impl Sim {
         }
         self.run.queue.push(next);
         self.run.queued_at = self.f;
-        Ok(Some(State::ReadyCheck))
+        Ok(Flow::Next(Phase::ReadyCheck))
     }
 
     fn pop_queue(&mut self) -> usize {
@@ -237,81 +277,66 @@ impl Sim {
         self.run.queue.len()
     }
 
-    fn drop_action(&mut self) -> SimResult<Option<State>> {
+    fn drop_action(&mut self) -> Flow {
         if self.pop_queue() > 0 {
-            return Ok(Some(State::ReadyCheck));
+            return Flow::Next(Phase::ReadyCheck);
         }
-        Ok(Some(State::Queue))
+        Flow::Next(Phase::Queue)
     }
 
-    fn handle_wait(&mut self, skip: i32) -> SimResult<Option<State>> {
-        if self.pop_queue() > 0 {
-            return self.advance(skip, State::ReadyCheck);
+    fn ready_check_phase(&mut self) -> F {
+        let q = self.run.queue.first().cloned().ok_or("unexpected queue length is 0")?;
+        let active = self.player.active;
+        let kit = self.chars[active].kit;
+        if let Err(e) = kit.next_queue_item_is_valid(self, active, q.char, q.action, &q.param) {
+            if self.flags.skip_invalid {
+                return Ok(self.drop_action());
+            }
+            return Err(format!("{}: {e}", self.chars[active].key));
         }
-        self.advance(skip, State::Queue)
-    }
-
-    fn ready_check_phase(&mut self) -> SimResult<Option<State>> {
-        loop {
-            let q = self.run.queue.first().cloned().ok_or("unexpected queue length is 0")?;
-            let active = self.player.active;
-            let kit = self.chars[active].kit;
-            if let Err(e) = kit.next_queue_item_is_valid(self, active, q.char, q.action, &q.param) {
+        match self.ready_check(q.action, q.char, &q.param) {
+            Ok(()) | Err(NotReady::Noop) => return Ok(Flow::Next(Phase::Execute)),
+            Err(NotReady::Action) | Err(NotReady::Player) => {}
+            Err(NotReady::Err(e)) => {
                 if self.flags.skip_invalid {
-                    return self.drop_action();
+                    return Ok(self.drop_action());
                 }
-                return Err(format!("{}: {e}", self.chars[active].key));
-            }
-            match self.ready_check(q.action, q.char, &q.param) {
-                Ok(()) | Err(NotReady::Noop) => return Ok(Some(State::Execute)),
-                Err(NotReady::Action) | Err(NotReady::Player) => {}
-                Err(NotReady::Err(e)) => {
-                    if self.flags.skip_invalid {
-                        return self.drop_action();
-                    }
-                    return Err(e);
-                }
-            }
-            let l = self.flags.skip_waiting_after;
-            if l > 0 && self.f - self.run.queued_at >= l {
-                return self.drop_action();
-            }
-            if self.next_frame()? {
-                self.run.ended = true;
-                return Ok(None);
+                return Err(e);
             }
         }
+        let l = self.flags.skip_waiting_after;
+        if l > 0 && self.f - self.run.queued_at >= l {
+            return Ok(self.drop_action());
+        }
+        Ok(Flow::Frame(Phase::ReadyCheck))
     }
 
-    fn execute_delay(&mut self) -> SimResult<Option<State>> {
-        while self.run.pre_action_delay > 0 {
+    fn execute_delay(&mut self) -> Flow {
+        if self.run.pre_action_delay > 0 {
             if !self.chars[self.player.active].paused() {
                 self.run.pre_action_delay -= 1;
             }
-            if self.next_frame()? {
-                self.run.ended = true;
-                return Ok(None);
-            }
+            return Flow::Frame(Phase::ExecuteDelay);
         }
-        Ok(Some(State::ReadyCheck))
+        Flow::Next(Phase::ReadyCheck)
     }
 
-    fn execute_phase(&mut self) -> SimResult<Option<State>> {
+    fn execute_phase(&mut self) -> F {
         let q = self.run.queue.first().cloned().ok_or("unexpected queue length is 0")?;
         if self.run.pre_action_delay > 0 {
-            return Ok(Some(State::ExecuteDelay));
+            return Ok(Flow::Next(Phase::ExecuteDelay));
         }
         match self.exec(q.action, q.char, &q.param) {
             Ok(()) => {}
             Err(NotReady::Noop) => {
                 if self.pop_queue() > 0 {
-                    return Ok(Some(State::ReadyCheck));
+                    return Ok(Flow::Next(Phase::ReadyCheck));
                 }
-                return Ok(Some(State::Queue));
+                return Ok(Flow::Next(Phase::Queue));
             }
             Err(e) => {
                 if self.flags.skip_invalid {
-                    return self.drop_action();
+                    return Ok(self.drop_action());
                 }
                 return Err(format!(
                     "error encountered on {} executing {}: {e:?}",
@@ -321,18 +346,15 @@ impl Sim {
             }
         }
         if self.pop_queue() > 0 {
-            return Ok(Some(State::ReadyCheck));
+            return Ok(Flow::Next(Phase::ReadyCheck));
         }
-        Ok(Some(State::SkipUntilCanQueue))
+        Ok(Flow::Next(Phase::SkipUntilCanQueue))
     }
 
-    fn skip_until_can_queue(&mut self) -> SimResult<Option<State>> {
-        while !self.can_queue_next_action() {
-            if self.next_frame()? {
-                self.run.ended = true;
-                return Ok(None);
-            }
+    fn skip_until_can_queue(&mut self) -> Flow {
+        if !self.can_queue_next_action() {
+            return Flow::Frame(Phase::SkipUntilCanQueue);
         }
-        Ok(Some(State::Queue))
+        Flow::Next(Phase::Queue)
     }
 }

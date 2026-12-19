@@ -1,0 +1,32 @@
+let a = 1; let a = 2;
+fn q() {} fn q() {}
+nothere = 1;
+yae attack; fn bad() number { break; } bad();
+fn e() number { if 1 {} } e();
+let x = 1; x();
+fn two(a, b) { return a; } two(1);
+wait("s");
+wait(1, 2);
+rand();
+fn n() {} print(n());
+switch "a" { case 1: wait(1); }
+switch 1 { case "a": wait(1); }
+let m = [a=1]; wait(m + 1);
+let m = [a=1]; wait(-m);
+for let j = nothere; j < 1; j = j + 1 {}
+.foo.bar;
+return 1; yae attack;
+break; yae attack;
+let execute_action = 1; yae attack;
+set_swap_icd(-1);
+fn h() { yae attack; nothere; } h();
+yae attack; fn c() string { continue; } c();
+let p = [a="s"]; print(p); yae attack; wait(p);
+fn r() number { return "s"; } print(r()); wait(r());
+fn ft() { fallthrough; } ft();
+set_target_pos(5, 0, 0);
+set_default_target(2);
+type(1, 2);
+let y = fn(a) { return a; }; y(1, 2);
+while 1 { yae attack; nothere; }
+yae attack; let k = 0; while k < 3 { k = k + 1; let k2 = k; if k2 == 3 { break; } wait(1); } wait(k * 100);

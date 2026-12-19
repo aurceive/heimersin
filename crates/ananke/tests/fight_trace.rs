@@ -35,3 +35,10 @@ fn love_blessing_rotation() {
 fn honor_blessing_rotation() {
     check("honor", include_str!("fight/honor.txt"), include_str!("fight/honor-gcsim.jsonl"));
 }
+
+/// Причуды языка: return внутри цикла, switch с fallthrough и continue, замыкания, рекурсия,
+/// пропуск ошибки в post у for, && и || без короткого замыкания, wait и delay.
+#[test]
+fn language_quirks() {
+    check("lang", include_str!("fight/lang.txt"), include_str!("fight/lang-gcsim.jsonl"));
+}
