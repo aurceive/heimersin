@@ -2,7 +2,7 @@
 //! атак) против среднего gcsim по многим боям: `gcsimref mean -meancrit -n N config.txt`.
 
 use ananke::sim::Flags;
-use ananke::sim::explore::{Outcome, explore};
+use ananke::sim::explore::{Opts, Outcome, explore, explore_with};
 use ananke::sim::trace::new_fight_with;
 
 fn exact(cfg: &str, merge_every: i32) -> Outcome {
@@ -27,6 +27,36 @@ fn energy_decides_the_rotation() {
     let b = exact(cfg, 7);
     assert!((a.dps - b.dps).abs() < 1e-9 * a.dps, "merge every 60: {}, every 7: {}", a.dps, b.dps);
     assert!((a.frames - b.frames).abs() < 1e-9 * a.frames);
+}
+
+/// Отбор ветвей: строгий интервал содержит точный ответ и сужается с числом ветвей; без отбора
+/// он сходится в точку.
+#[test]
+fn pruning_gives_strict_bounds() {
+    let cfg = include_str!("fight/energy.txt");
+    let flags = Flags { mean_crit: true, ..Default::default() };
+    let run = |o: Opts| explore_with(new_fight_with(cfg, false, flags.clone()).unwrap(), &o).unwrap();
+    let full = run(Opts { dps_cap: 20_000.0, ..Opts::default() });
+    assert_eq!(full.dropped, 0.0);
+    assert_eq!((full.dps_bounds.lo, full.dps_bounds.hi), (full.dps, full.dps));
+    let mut last = f64::INFINITY;
+    for k in [10, 30, 100] {
+        let r = run(Opts { max_branches: k, dps_cap: 20_000.0, ..Opts::default() });
+        let b = r.dps_bounds;
+        assert!(r.dropped > 0.0 && (r.prob + r.dropped - 1.0).abs() < 1e-12, "k {k}: mass {} + {}", r.prob, r.dropped);
+        // суммы в другом порядке: допуск на округление
+        let eps = 1e-12 * full.dps;
+        assert!(b.lo - eps <= full.dps && full.dps <= b.hi + eps, "k {k}: {} not in [{}, {}]", full.dps, b.lo, b.hi);
+        assert!(b.hi - b.lo <= last, "k {k}: width {} above {last}", b.hi - b.lo);
+        println!("k {k}: dropped {:.3e}, width {:.3e}", r.dropped, b.hi - b.lo);
+        last = b.hi - b.lo;
+    }
+    // граница скорости урона ниже настоящей — ошибка, а не неверный интервал
+    let low = explore_with(
+        new_fight_with(cfg, false, flags.clone()).unwrap(),
+        &Opts { max_branches: 30, dps_cap: 1000.0, ..Opts::default() },
+    );
+    assert!(low.is_err());
 }
 
 /// Долгие бои: `cargo test --release -p ananke --test exact -- --ignored`.

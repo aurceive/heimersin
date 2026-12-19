@@ -19,24 +19,67 @@ use super::eval::Fight;
 use super::run::Step;
 use super::{Oracle, Sim, SimResult};
 
-/// Итог обхода.
+/// Настройки обхода.
+#[derive(Clone, Debug)]
+pub struct Opts {
+    /// Кадров между слияниями.
+    pub merge_every: i32,
+    /// Сохранять конечные состояния (для разбора).
+    pub keep_ends: bool,
+    /// Отбор при слиянии: ветви с вероятностью меньше этой отбрасываются.
+    pub min_prob: f64,
+    /// Отбор при слиянии: остаются столько самых вероятных ветвей.
+    pub max_branches: usize,
+    /// Верхняя граница скорости урона, DPS: урон за любые `t` секунд — не больше `dps_cap · t`.
+    /// На ней держится строгий остаток отброшенных ветвей; бесконечность — граница не известна.
+    pub dps_cap: f64,
+}
+
+impl Default for Opts {
+    fn default() -> Opts {
+        Opts { merge_every: 60, keep_ends: false, min_prob: 0.0, max_branches: usize::MAX, dps_cap: f64::INFINITY }
+    }
+}
+
+/// Строгий интервал величины.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Bounds {
+    pub lo: f64,
+    pub hi: f64,
+}
+
+/// Итог обхода. Точная часть — по доигранным ветвям; отброшенные дают интервал.
 #[derive(Clone, Default)]
 pub struct Outcome {
-    /// Матожидание DPS: урон / (кадры / 60) по каждому исходу.
+    /// Вклад доигранных ветвей: сумма p · DPS (урон / (кадры / 60) по каждому исходу).
     pub dps: f64,
     pub damage: f64,
-    /// Матожидание длины боя в кадрах.
+    /// Вклад доигранных ветвей в длину боя, кадры.
     pub frames: f64,
-    /// Суммарная вероятность исходов (должна быть 1).
+    /// Вероятность доигранных ветвей (без отбора — 1).
     pub prob: f64,
+    /// Вероятность отброшенных ветвей.
+    pub dropped: f64,
+    /// Строгие интервалы матожидания с учётом отброшенных ветвей.
+    pub dps_bounds: Bounds,
+    pub damage_bounds: Bounds,
+    pub frames_bounds: Bounds,
     /// Различных конечных состояний.
     pub ends: usize,
-    /// Наибольшее число ветвей на одной границе кадра после слияния.
+    /// Наибольшее число ветвей на одной границе кадра после слияния и отбора.
     pub peak: usize,
     /// Кадров, посчитанных по всем ветвям (с повторами сочетаний бросков).
     pub frames_run: u64,
     /// Конечные состояния и их вероятности, если просили (`keep_ends`).
     pub end_states: Vec<(Fight, f64)>,
+}
+
+impl Outcome {
+    /// Оценка DPS: доигранные ветви, нормированные на свою вероятность. Без отбора — точный
+    /// ответ; с отбором — внутри `dps_bounds` не обязательно.
+    pub fn dps_estimate(&self) -> f64 {
+        self.dps / self.prob
+    }
 }
 
 /// Ветвь: состояние, вероятность и точка возврата — копия с последнего слияния и выборы в
@@ -193,13 +236,38 @@ fn merge(nodes: Vec<Node>, free: bool) -> Vec<Node> {
 /// Матожидание боя `start` (ещё не начатого) по всем ветвям; слияние — каждые `merge_every`
 /// кадров.
 pub fn explore(start: Fight, merge_every: i32) -> SimResult<Outcome> {
-    explore_with(start, merge_every, false)
+    explore_with(start, &Opts { merge_every, ..Opts::default() })
 }
 
-/// То же, с сохранением конечных состояний (`keep_ends`) — для разбора.
-pub fn explore_with(start: Fight, merge_every: i32, keep_ends: bool) -> SimResult<Outcome> {
+/// Границы вклада отброшенной ветви: на кадре `f` с накопленным (условно средним) уроном `d`.
+/// Дальше урон растёт не быстрее `rate` за кадр, бой длится до `t_max` кадров (в режиме урона —
+/// сколько угодно). DPS = 60 · D / T, где D ≤ d + rate · (T − f): при T ≥ f он не больше
+/// 60 · max(d / f, rate), а при T = t_max — не больше 60 · (d + rate · (t_max − f)) / t_max.
+fn dropped_bounds(d: f64, f: f64, rate: f64, t_max: f64) -> (Bounds, Bounds, Bounds) {
+    let f = f.max(1.0);
+    let dps = if t_max.is_finite() {
+        Bounds { lo: 60.0 * d / t_max, hi: 60.0 * (d + rate * (t_max - f)) / t_max }
+    } else {
+        Bounds { lo: 0.0, hi: 60.0 * (d / f).max(rate) }
+    };
+    let damage = Bounds { lo: d, hi: d + rate * (t_max - f) };
+    let frames = Bounds { lo: if t_max.is_finite() { t_max } else { f }, hi: t_max };
+    (dps, damage, frames)
+}
+
+/// Обход с настройками.
+pub fn explore_with(start: Fight, o: &Opts) -> SimResult<Outcome> {
     let free = !damage_matters(&start.sim);
+    let rate = o.dps_cap / 60.0;
+    // без режима урона бой кончается ровно на длительности (по умолчанию 90 с, как в `begin`)
+    let t_max = match (start.sim.flags.damage_mode, start.sim.duration) {
+        (true, _) => f64::INFINITY,
+        (false, 0.0) => 90.0 * 60.0,
+        (false, d) => (d * 60.0).trunc(),
+    };
     let mut res = Outcome::default();
+    // вклад отброшенных ветвей: (низ, верх) по DPS, урону, кадрам
+    let mut drop = [Bounds::default(); 3];
     let mut pending = start_all(start, &mut res.frames_run)?;
     loop {
         let mut frontier = Vec::new();
@@ -212,12 +280,16 @@ pub fn explore_with(start: Fight, merge_every: i32, keep_ends: bool) -> SimResul
                         return Err("a target died: target HP under branching is not exact yet".into());
                     }
                     let (d, f) = (sim.combat.total_damage, sim.f as f64);
-                    res.dps += n.p * d / (f / 60.0);
+                    let dps = d / (f / 60.0);
+                    if dps > o.dps_cap * (1.0 + 1e-12) {
+                        return Err(format!("a branch made {dps} DPS, over the bound {}", o.dps_cap));
+                    }
+                    res.dps += n.p * dps;
                     res.damage += n.p * d;
                     res.frames += n.p * f;
                     res.prob += n.p;
                     res.ends += 1;
-                    if keep_ends {
+                    if o.keep_ends {
                         res.end_states.push((n.fight, n.p));
                     }
                 }
@@ -225,12 +297,24 @@ pub fn explore_with(start: Fight, merge_every: i32, keep_ends: bool) -> SimResul
             }
         }
         if frontier.is_empty() {
-            return Ok(res);
+            break;
         }
         let f = frontier[0].fight.sim.f;
-        if merge_every <= 1 || f % merge_every == 0 {
+        if o.merge_every <= 1 || f % o.merge_every == 0 {
             // после слияния урон усреднён: точки возврата — заново, с текущего состояния
             frontier = merge(frontier, free).into_iter().map(|n| Node::new(n.fight, n.p)).collect();
+            if o.min_prob > 0.0 || frontier.len() > o.max_branches {
+                frontier.sort_by(|a, b| b.p.total_cmp(&a.p));
+                let keep = frontier.iter().take(o.max_branches).take_while(|n| n.p >= o.min_prob).count();
+                for n in frontier.drain(keep..) {
+                    let (a, b, c) = dropped_bounds(n.fight.sim.combat.total_damage, f as f64, rate, t_max);
+                    for (acc, x) in drop.iter_mut().zip([a, b, c]) {
+                        acc.lo += n.p * x.lo;
+                        acc.hi += n.p * x.hi;
+                    }
+                    res.dropped += n.p;
+                }
+            }
         }
         res.peak = res.peak.max(frontier.len());
         pending = Vec::new();
@@ -238,6 +322,10 @@ pub fn explore_with(start: Fight, merge_every: i32, keep_ends: bool) -> SimResul
             advance(n, &mut pending, &mut res.frames_run)?;
         }
     }
+    res.dps_bounds = Bounds { lo: res.dps + drop[0].lo, hi: res.dps + drop[0].hi };
+    res.damage_bounds = Bounds { lo: res.damage + drop[1].lo, hi: res.damage + drop[1].hi };
+    res.frames_bounds = Bounds { lo: res.frames + drop[2].lo, hi: res.frames + drop[2].hi };
+    Ok(res)
 }
 
 /// Части состояния, которыми различаются два боя (для разбора, почему ветви не сливаются).
