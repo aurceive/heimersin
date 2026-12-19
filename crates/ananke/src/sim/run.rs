@@ -102,7 +102,8 @@ impl Sim {
                 sim.hit_energy.summed[c][class] += chance;
                 sim.hit_energy.summed[c][class] < 1.0
             } else {
-                unimplemented!("random hit energy: ananke branches on it")
+                // промах в gcsim — `Rand.Float64() > chance`
+                !sim.chance(chance)
             };
             if miss {
                 const INC: [f64; CLASSES] = [0.05, 0.10, 0.04, 0.05, 0.10];
@@ -150,10 +151,8 @@ impl Sim {
         }
         if (self.f - self.last_energy_drop) as i64 >= e.start {
             let span = e.end - e.start;
-            if span != 1 {
-                unimplemented!("random enemy energy intervals: ananke branches on them");
-            }
-            let f = 0;
+            // `Rand.Intn(span)`: равновероятно 0..span
+            let f = if span <= 1 { 0 } else { self.draw(&vec![1.0 / span as f64; span as usize]) as i32 };
             self.last_energy_drop = self.f + f;
             let p = Particle { source: "drop".into(), num: e.amount as f64, ele: Element::None };
             self.add_task(p, |sim, p| sim.distribute_particle(p), f);

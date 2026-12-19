@@ -11,6 +11,7 @@ pub mod data;
 pub mod enemy;
 pub mod equip;
 pub mod eval;
+pub mod explore;
 pub mod event;
 pub mod tables;
 pub mod geom;
@@ -73,6 +74,25 @@ pub struct Sim {
     pub trace: Option<trace::Trace>,
     /// Состояние общих правил боя (то, что в gcsim живёт в замыканиях).
     pub vars: BTreeMap<&'static str, f64>,
+    /// Выбор исходов случайности при обходе ветвей; без него бросок — ошибка.
+    pub oracle: Option<Oracle>,
+}
+
+/// Исходы бросков при обходе всех ветвей: заданные заранее и сделанные.
+#[derive(Clone, Debug)]
+pub struct Oracle {
+    /// Выборы по порядку бросков; где их нет — первый исход.
+    pub forced: Vec<u32>,
+    /// Сделанные выборы: исход и число исходов.
+    pub made: Vec<(u32, u32)>,
+    /// Вероятность сделанных выборов.
+    pub prob: f64,
+}
+
+impl Oracle {
+    pub fn new(forced: Vec<u32>) -> Oracle {
+        Oracle { forced, made: Vec::new(), prob: 1.0 }
+    }
 }
 
 pub type SimResult<T> = Result<T, String>;
@@ -99,9 +119,29 @@ impl Sim {
     pub fn add_global_status(&mut self, k: &str, dur: i32) {
         self.status.insert(k.to_string(), self.f + dur);
     }
-    /// Бросок крита вне режима ожидания: здесь бой ветвится (ещё не сделано).
-    pub fn crit_roll(&mut self, _cr: f64) -> bool {
-        unimplemented!("random crits: ananke branches on them instead of rolling")
+    /// Бросок крита вне режима ожидания: ветвь, как `Rand.Float64() < cr` в gcsim.
+    pub fn crit_roll(&mut self, cr: f64) -> bool {
+        self.chance(cr)
+    }
+    /// Бросок с исходами данных вероятностей: при обходе ветвей исход задаёт [`Oracle`].
+    pub fn draw(&mut self, probs: &[f64]) -> usize {
+        let Some(o) = self.oracle.as_mut() else {
+            panic!("random draw outside of branching: use the deterministic flags or explore all branches");
+        };
+        let c = o.forced.get(o.made.len()).copied().unwrap_or(0);
+        o.made.push((c, probs.len() as u32));
+        o.prob *= probs[c as usize];
+        c as usize
+    }
+    /// Событие с вероятностью `p`; ветвь — только при 0 < p < 1.
+    pub fn chance(&mut self, p: f64) -> bool {
+        if p <= 0.0 {
+            return false;
+        }
+        if p >= 1.0 {
+            return true;
+        }
+        self.draw(&[p, 1.0 - p]) == 0
     }
     pub fn active(&self) -> usize {
         self.player.active
@@ -131,6 +171,7 @@ impl Sim {
             hit_energy: run::HitEnergy::default(),
             trace: None,
             vars: BTreeMap::new(),
+            oracle: None,
         };
         sim.flags.damage_mode = cfg.settings.damage_mode;
         sim.flags.def_halt = cfg.settings.defhalt;
@@ -375,6 +416,7 @@ impl data::Canon for Sim {
             hit_energy,
             trace: _,
             vars,
+            oracle: _,
         } = self;
         (f, flags, custom, tasks, events, status, player).canon(w);
         (chars, combat, shields, run, duration, energy, last_energy_drop).canon(w);

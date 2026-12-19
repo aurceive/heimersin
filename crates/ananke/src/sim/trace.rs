@@ -131,11 +131,16 @@ pub fn trace_config(src: &str) -> (Vec<String>, Result<(), String>) {
 /// Бой по тексту конфига в детерминированном режиме т1 (`-meancrit -expectedenergy`), до
 /// первого кадра; `trace` — вести след.
 pub fn new_fight(src: &str, trace: bool) -> Result<super::eval::Fight, String> {
+    new_fight_with(src, trace, super::Flags { mean_crit: true, expected_hit_energy: true, ..super::Flags::default() })
+}
+
+/// Бой по тексту конфига с данными флагами (например, без ожидаемой энергии — для обхода всех
+/// ветвей).
+pub fn new_fight_with(src: &str, trace: bool, flags: super::Flags) -> Result<super::eval::Fight, String> {
     let (cfg, prog) = crate::gcsl::parse(src).map_err(|e| format!("parse: {e}"))?;
     if let Some(e) = cfg.errors.first() {
         return Err(format!("config: {e}"));
     }
-    let flags = super::Flags { mean_crit: true, expected_hit_energy: true, ..super::Flags::default() };
     let mut sim = Sim::new(&cfg, flags).map_err(|e| format!("setup: {e}"))?;
     if trace {
         sim.attach_trace();
