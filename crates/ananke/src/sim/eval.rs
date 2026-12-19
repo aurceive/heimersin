@@ -1453,8 +1453,7 @@ fn field(sim: &Sim, f: &[String]) -> R<Value> {
             return Err(format!(
                 "bad {what} condition; invalid num of fields; expecting at least {n}; got {}",
                 f.len()
-            )
-            .into());
+            ));
         }
         Ok(())
     };
@@ -1473,7 +1472,7 @@ fn field(sim: &Sim, f: &[String]) -> R<Value> {
             match f[1].as_str() {
                 "def" => Value::Bool(active(true)),
                 "res" => Value::Bool(active(false)),
-                t => return Err(format!("bad debuff condition: invalid type {t}").into()),
+                t => return Err(format!("bad debuff condition: invalid type {t}")),
             }
         }
         "element" => {
@@ -1489,7 +1488,7 @@ fn field(sim: &Sim, f: &[String]) -> R<Value> {
                 "quicken" => AuraMod::Quicken,
                 "frozen" => AuraMod::Frozen,
                 "geo" => AuraMod::Geo,
-                x => return Err(format!("bad element condition: invalid element {x}").into()),
+                x => return Err(format!("bad element condition: invalid element {x}")),
             };
             let d = sim.aura_dur(TargetRef::Enemy(e), m);
             if m != AuraMod::Burning && d < ZERO_DUR {
@@ -1511,21 +1510,21 @@ fn field(sim: &Sim, f: &[String]) -> R<Value> {
         "state" => Value::Int(sim.current_state() as i64),
         "action" => {
             let Some(a) = f.get(1) else {
-                return Err("panic: index out of range".to_string().into());
+                return Err("panic: index out of range".to_string());
             };
             match action_from_name(a) {
                 Some(a) => Value::Int(a as i64),
-                None => return Err(format!("bad action condition: invalid action {a}").into()),
+                None => return Err(format!("bad action condition: invalid action {a}")),
             }
         }
         "previous-action" => Value::Int(sim.player.last_action.typ as i64),
         "airborne" => Value::Bool(sim.player.airborne != super::player::Airborne::Grounded),
         "construct" | "gadgets" | "dew" | "verdant-dew" | "moonridge-dew" | "keys" | "previous-char" => {
-            return Err(format!("condition .{} is not supported yet", f[0]).into());
+            return Err(format!("condition .{} is not supported yet", f[0]));
         }
         name => match char_key(name) {
             Some(key) => char_field(sim, key, f)?,
-            None => return Err(format!("invalid character {name} in character condition").into()),
+            None => return Err(format!("invalid character {name} in character condition")),
         },
     })
 }
@@ -1533,27 +1532,27 @@ fn field(sim: &Sim, f: &[String]) -> R<Value> {
 fn enemy(sim: &Sim, t: &str) -> R<usize> {
     let s = t.strip_prefix('t').unwrap_or(t);
     let Ok(i) = s.parse::<i64>() else {
-        return Err(format!("invalid target {s}").into());
+        return Err(format!("invalid target {s}"));
     };
     if i < 0 || i as usize >= sim.combat.enemies.len() {
-        return Err(format!("invalid target {i}").into());
+        return Err(format!("invalid target {i}"));
     }
     Ok(i as usize)
 }
 
 fn char_field(sim: &Sim, key: &str, f: &[String]) -> R<Value> {
     if f.len() < 2 {
-        return Err(format!("bad character condition; invalid num of fields; expecting at least 2; got {}", f.len()).into());
+        return Err(format!("bad character condition; invalid num of fields; expecting at least 2; got {}", f.len()));
     }
     let Some(c) = sim.char_index(key) else {
-        return Err(format!("character {key} not in team when evaluating condition").into());
+        return Err(format!("character {key} not in team when evaluating condition"));
     };
     let ch = &sim.chars[c];
     let typ = f[1].as_str();
     let need3 = || -> R<&str> {
         match f.get(2) {
             Some(s) => Ok(s.as_str()),
-            None => Err(format!("bad character {typ} condition; invalid num of fields; expecting at least 3; got 2").into()),
+            None => Err(format!("bad character {typ} condition; invalid num of fields; expecting at least 3; got 2")),
         }
     };
     if let Some(act) = action_from_name(typ) {
@@ -1561,8 +1560,7 @@ fn char_field(sim: &Sim, key: &str, f: &[String]) -> R<Value> {
             Some(s) => s.as_str(),
             None => {
                 return Err("bad character ability condition; invalid num of fields; expecting at least 3; got 2"
-                    .to_string()
-                    .into());
+                    .to_string());
             }
         };
         let active = sim.player.active == c;
@@ -1588,7 +1586,7 @@ fn char_field(sim: &Sim, key: &str, f: &[String]) -> R<Value> {
                     Value::Bool(ch.kit.action_ready(sim, c, act, &Params::new()).0)
                 }
             }
-            t => return Err(format!("bad character ability condition: invalid type {t}").into()),
+            t => return Err(format!("bad character ability condition: invalid type {t}")),
         });
     }
     Ok(match typ {
@@ -1609,7 +1607,7 @@ fn char_field(sim: &Sim, key: &str, f: &[String]) -> R<Value> {
         "stats" => {
             let s = need3()?;
             let Some(i) = STATS.iter().position(|&x| x == s) else {
-                return Err(format!("invalid stat key {s} in character stat condition").into());
+                return Err(format!("invalid stat key {s} in character stat condition"));
             };
             Value::Float(sim.char_stat(c, i))
         }
@@ -1618,12 +1616,12 @@ fn char_field(sim: &Sim, key: &str, f: &[String]) -> R<Value> {
         "sets" => {
             let s = need3()?;
             let Some(set) = TABLES.sets.get(s) else {
-                return Err(format!("invalid set key {s} in character set condition").into());
+                return Err(format!("invalid set key {s} in character set condition"));
             };
             Value::Float(ch.sets.get(set).copied().unwrap_or(0) as f64)
         }
-        "id" | "weapon" => return Err(format!("condition .{key}.{typ} is not supported yet").into()),
-        _ => return Ok(ch.kit.condition(sim, c, &f[1..])?),
+        "id" | "weapon" => return Err(format!("condition .{key}.{typ} is not supported yet")),
+        _ => return ch.kit.condition(sim, c, &f[1..]),
     })
 }
 
