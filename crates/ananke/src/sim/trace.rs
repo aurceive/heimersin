@@ -1,6 +1,114 @@
-//! След боя: те же события и поля, что у `gcsimref trace`, для сверки с gcsim.
+//! След боя: те же события и поля, что у `gcsimref trace`, для сверки с gcsim. Строка — объект
+//! JSON с ключами по алфавиту, числа — точные биты f64 в шестнадцатеричном виде.
+
+use serde_json::{Map, Value, json};
+
+use super::event::{Args, Ev, REACTION_EVENTS};
+use super::types::{Element, TargetRef};
+use super::Sim;
+use crate::gcsl::names::hex;
 
 #[derive(Clone, Default)]
 pub struct Trace {
     pub lines: Vec<String>,
+}
+
+fn ele(e: Element) -> &'static str {
+    if e == Element::None { "none" } else { e.name() }
+}
+
+impl Sim {
+    fn trace_emit(&mut self, kind: &str, mut fields: Map<String, Value>) {
+        fields.insert("f".into(), json!(self.f));
+        fields.insert("ev".into(), json!(kind));
+        let line = Value::Object(fields).to_string();
+        if let Some(t) = self.trace.as_mut() {
+            t.lines.push(line);
+        }
+    }
+    fn target_key(&self, t: TargetRef) -> i32 {
+        self.combat.key_of(t)
+    }
+
+    /// Подписывает след на события боя (после подготовки боя, как `gcsimref`).
+    pub fn attach_trace(&mut self) {
+        self.trace = Some(Trace::default());
+        let k = "gcsimref";
+        self.subscribe(Ev::ActionExec, k, |sim, a| {
+            let Args::Action { char, action, params } = a else { return };
+            let p = if params.is_empty() { Value::Null } else { json!(params) };
+            let m = json!({"char": sim.chars[*char].key, "action": action.name(), "params": p});
+            sim.trace_emit("action", m.as_object().unwrap().clone());
+        });
+        self.subscribe(Ev::EnemyDamage, k, |sim, a| {
+            let Args::Damage { target, atk, amount, crit } = a else { return };
+            let i = &atk.info;
+            let mut m = json!({
+                "target": sim.target_key(*target), "char": sim.chars[i.actor].key, "abil": i.abil,
+                "tag": i.attack_tag, "ele": ele(i.element), "dur": hex(i.durability), "dmg": hex(*amount),
+                "amp": i.amp_type, "amp_mult": hex(i.amp_mult), "cat": i.catalyzed_type,
+            });
+            if !sim.flags.mean_crit {
+                m["crit"] = json!(crit);
+            }
+            sim.trace_emit("damage", m.as_object().unwrap().clone());
+        });
+        self.subscribe(Ev::EnergyChange, k, |sim, a| {
+            let Args::Energy { char, pre, change, src, particle } = a else { return };
+            let m = json!({
+                "char": sim.chars[*char].key, "pre": hex(*pre), "change": hex(*change), "src": src,
+                "particle": particle,
+            });
+            sim.trace_emit("energy", m.as_object().unwrap().clone());
+        });
+        self.subscribe(Ev::ParticleReceived, k, |sim, a| {
+            let Args::Particle(p) = a else { return };
+            let m = json!({"src": p.source, "num": hex(p.num), "ele": ele(p.ele)});
+            sim.trace_emit("particle", m.as_object().unwrap().clone());
+        });
+        self.subscribe(Ev::EnergyBurst, k, |sim, a| {
+            let Args::EnergyBurst { char, pre, cost } = a else { return };
+            let m = json!({"char": sim.chars[*char].key, "pre": hex(*pre), "cost": hex(*cost)});
+            sim.trace_emit("burst", m.as_object().unwrap().clone());
+        });
+        self.subscribe(Ev::CharacterSwap, k, |sim, a| {
+            let Args::Swap { prev, next } = a else { return };
+            let m = json!({"from": sim.chars[*prev].key, "to": sim.chars[*next].key});
+            sim.trace_emit("swap", m.as_object().unwrap().clone());
+        });
+        self.subscribe(Ev::AuraDurabilityAdded, k, |sim, a| {
+            let Args::AuraAdded { target, aura, dur } = a else { return };
+            let m = json!({"target": sim.target_key(*target), "mod": aura.name(), "dur": hex(*dur)});
+            sim.trace_emit("aura", m.as_object().unwrap().clone());
+        });
+        self.subscribe(Ev::AuraDurabilityDepleted, k, |sim, a| {
+            let Args::AuraDepleted { target, aura } = a else { return };
+            let m = json!({"target": sim.target_key(*target), "mod": aura.name()});
+            sim.trace_emit("aura_gone", m.as_object().unwrap().clone());
+        });
+        for (e, name) in REACTION_EVENTS {
+            self.subscribe(e, k, move |sim, a| {
+                let mut m = Map::new();
+                match a {
+                    Args::Hit { target, atk } => {
+                        m.insert("target".into(), json!(sim.target_key(*target)));
+                        m.insert("char".into(), json!(sim.chars[atk.info.actor].key));
+                        m.insert("abil".into(), json!(atk.info.abil));
+                    }
+                    Args::Target(t) => {
+                        m.insert("target".into(), json!(sim.target_key(*t)));
+                    }
+                    _ => {}
+                }
+                m.insert("name".into(), json!(name));
+                sim.trace_emit("reaction", m);
+            });
+        }
+    }
+
+    /// Последняя строка следа: весь урон и длина боя.
+    pub fn trace_end(&mut self) {
+        let m = json!({"damage": hex(self.combat.total_damage), "duration": self.f});
+        self.trace_emit("end", m.as_object().unwrap().clone());
+    }
 }

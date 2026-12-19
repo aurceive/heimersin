@@ -159,6 +159,15 @@ fn const_value(e: &Expr) -> std::result::Result<Option<Const>, String> {
     }
 }
 
+/// Значение константной операции (для исполнения программы): целое или дробное.
+pub(crate) fn eval_const(e: &Expr) -> std::result::Result<Expr, String> {
+    match const_value(e)? {
+        Some(Const::Int(i)) => Ok(Expr::Int(i)),
+        Some(Const::Float(f)) => Ok(Expr::Float(f)),
+        _ => unreachable!("operation does not give a number"),
+    }
+}
+
 /// Свёртка: константная операция заменяется значением, иначе выражение остаётся как было.
 fn fold(e: Expr, line: usize) -> Result<Expr> {
     if !matches!(e, Expr::Unary { .. } | Expr::Binary { .. }) {
