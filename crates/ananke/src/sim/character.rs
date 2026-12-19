@@ -2,7 +2,9 @@
 //! отложенные задачи) и набор умений [`Kit`], у каждого персонажа свой.
 
 use std::any::Any;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
+
+use super::data::Canon as _;
 
 use super::action::ActionInfo;
 use super::combat::{AttackEvent, AttackInfo, Particle, Snapshot};
@@ -28,11 +30,17 @@ pub trait KitState: Any + Send + Sync {
     fn clone_box(&self) -> Box<dyn KitState>;
     fn as_any(&self) -> &dyn Any;
     fn as_any_mut(&mut self) -> &mut dyn Any;
+    /// Канонический вид: имя типа и поля.
+    fn canon_state(&self, w: &mut super::data::Words);
 }
 
-impl<T: Any + Clone + Send + Sync> KitState for T {
+impl<T: Any + Clone + Send + Sync + super::data::Canon> KitState for T {
     fn clone_box(&self) -> Box<dyn KitState> {
         Box::new(self.clone())
+    }
+    fn canon_state(&self, w: &mut super::data::Words) {
+        std::any::type_name::<T>().canon(w);
+        self.canon(w);
     }
     fn as_any(&self) -> &dyn Any {
         self
@@ -155,7 +163,7 @@ pub struct Char {
     pub energy_max: f64,
     pub normal_hit_num: i64,
     pub normal_counter: i64,
-    pub tags: HashMap<String, i64>,
+    pub tags: BTreeMap<String, i64>,
     pub base_stats: Stats,
     pub mods: Vec<Mod>,
     pub remaining_dash_cd: i32,
@@ -212,7 +220,7 @@ impl Char {
             energy_max: 0.0,
             normal_hit_num: 0,
             normal_counter: 0,
-            tags: HashMap::new(),
+            tags: BTreeMap::new(),
             base_stats,
             mods: Vec::new(),
             remaining_dash_cd: 0,
@@ -320,7 +328,7 @@ impl Sim {
         (*self.chars[c].state).as_any().downcast_ref::<T>().expect("kit state type")
     }
     /// Состояние оружия или сета персонажа; создаётся при первом обращении.
-    pub fn ext<T: Any + Clone + Send + Sync + Default>(&mut self, c: usize) -> &mut T {
+    pub fn ext<T: KitState + Clone + Default>(&mut self, c: usize) -> &mut T {
         let ext = &mut self.chars[c].ext;
         let i = match ext.iter().position(|b| (**b).as_any().is::<T>()) {
             Some(i) => i,
@@ -331,7 +339,7 @@ impl Sim {
         };
         (*ext[i]).as_any_mut().downcast_mut::<T>().unwrap()
     }
-    pub fn ext_ref<T: Any + Clone + Send + Sync + Default>(&self, c: usize) -> Option<&T> {
+    pub fn ext_ref<T: KitState + Clone + Default>(&self, c: usize) -> Option<&T> {
         self.chars[c].ext.iter().find_map(|b| (**b).as_any().downcast_ref::<T>())
     }
 
@@ -805,5 +813,68 @@ impl Sim {
             return Err("need to use attack right before charge".into());
         }
         Ok(())
+    }
+}
+
+impl super::data::Canon for Box<dyn KitState> {
+    fn canon(&self, w: &mut super::data::Words) {
+        (**self).canon_state(w);
+    }
+}
+
+crate::canon_enum!(Body);
+crate::canon_struct!(WeaponProfile { key, class, refine, level, max_level, params });
+
+impl super::data::Canon for Char {
+    fn canon(&self, w: &mut super::data::Words) {
+        let Char {
+            index,
+            key,
+            element,
+            level,
+            max_level,
+            cons,
+            ascension,
+            talents,
+            weapon,
+            body,
+            normal_con,
+            skill_con,
+            burst_con,
+            moonsign,
+            is_hexerei,
+            sets,
+            particle_delay,
+            energy,
+            energy_max,
+            normal_hit_num,
+            normal_counter,
+            tags,
+            base_stats,
+            mods,
+            remaining_dash_cd,
+            dash_lockout,
+            sealed,
+            time_passed,
+            frozen_frames,
+            queue,
+            cd_started,
+            cd_gen,
+            cd_queue,
+            charges,
+            extra_charges,
+            hp_ratio,
+            hp_debt,
+            kit,
+            state,
+            ext,
+        } = self;
+        (index, key, element, level, max_level, cons, ascension).canon(w);
+        (talents, weapon, body, normal_con, skill_con, burst_con, moonsign).canon(w);
+        (is_hexerei, sets, particle_delay, energy, energy_max, normal_hit_num, normal_counter).canon(w);
+        (tags, base_stats, mods, remaining_dash_cd, dash_lockout, sealed, time_passed).canon(w);
+        (frozen_frames, queue, cd_started, cd_gen, cd_queue, charges, extra_charges).canon(w);
+        (hp_ratio, hp_debt, state, ext).canon(w);
+        w.word(*kit as *const dyn Kit as *const () as usize as u64);
     }
 }

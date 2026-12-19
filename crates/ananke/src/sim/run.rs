@@ -358,3 +358,24 @@ impl Sim {
         Flow::Next(Phase::Queue)
     }
 }
+
+crate::canon_struct!(RunState { queue, queued_at, pre_action_delay, no_more_actions, phase, frame_due, ended });
+crate::canon_struct!(HitEnergy { current, summed, icd });
+
+impl crate::sim::data::Canon for Phase {
+    fn canon(&self, w: &mut crate::sim::data::Words) {
+        match *self {
+            Phase::Queue => w.word(0),
+            Phase::Await => w.word(1),
+            Phase::ReadyCheck => w.word(2),
+            Phase::ExecuteDelay => w.word(3),
+            Phase::Execute => w.word(4),
+            Phase::SkipUntilCanQueue => w.word(5),
+            Phase::Advance { left, ready_check } => {
+                w.word(6);
+                w.word(left as u64);
+                w.word(ready_check as u64);
+            }
+        }
+    }
+}

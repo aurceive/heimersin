@@ -24,6 +24,8 @@ struct Kitsune {
     area: AttackPattern,
 }
 
+crate::canon_struct!(Kitsune { id, src, area });
+
 #[derive(Clone, Default)]
 struct State {
     radius: f64,
@@ -34,6 +36,8 @@ struct State {
     rev_serial: u64,
     rev_done: u64,
 }
+
+crate::canon_struct!(State { radius, kitsunes, next_id, revelation, rev_serial, rev_done });
 
 const TOTEM_COUNT: &str = "totems";
 const TOTEM_STATUS: &str = "yae_oldest_totem_expiry";

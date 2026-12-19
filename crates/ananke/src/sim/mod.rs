@@ -24,7 +24,7 @@ pub mod task;
 pub mod trace;
 pub mod types;
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 
 use self::character::{Char, WeaponProfile};
 use self::combat::Combat;
@@ -55,11 +55,11 @@ pub struct Sim {
     pub f: i32,
     pub flags: Flags,
     /// `Flags.Custom` gcsim: важно и значение, и наличие ключа.
-    pub custom: HashMap<String, f64>,
+    pub custom: BTreeMap<String, f64>,
     pub tasks: Queue,
     pub events: Events,
     /// Общие статусы боя: ключ → кадр окончания.
-    pub status: HashMap<String, i32>,
+    pub status: BTreeMap<String, i32>,
     pub player: Player,
     pub chars: Vec<Char>,
     pub combat: Combat,
@@ -72,7 +72,7 @@ pub struct Sim {
     pub hit_energy: run::HitEnergy,
     pub trace: Option<trace::Trace>,
     /// Состояние общих правил боя (то, что в gcsim живёт в замыканиях).
-    pub vars: HashMap<&'static str, f64>,
+    pub vars: BTreeMap<&'static str, f64>,
 }
 
 pub type SimResult<T> = Result<T, String>;
@@ -116,10 +116,10 @@ impl Sim {
         let mut sim = Sim {
             f: 0,
             flags,
-            custom: HashMap::new(),
+            custom: BTreeMap::new(),
             tasks: Queue::default(),
             events: Events::default(),
-            status: HashMap::new(),
+            status: BTreeMap::new(),
             player: Player::new(cfg.settings.delays.swap as i32),
             chars: Vec::new(),
             combat: Combat::new(pt(p[0], p[1]), p[2]),
@@ -130,7 +130,7 @@ impl Sim {
             last_energy_drop: 0,
             hit_energy: run::HitEnergy::default(),
             trace: None,
-            vars: HashMap::new(),
+            vars: BTreeMap::new(),
         };
         sim.flags.damage_mode = cfg.settings.damage_mode;
         sim.flags.def_halt = cfg.settings.defhalt;
@@ -151,7 +151,7 @@ impl Sim {
             if t.pos[2] == 0.0 {
                 return Err("target cannot have 0 radius".into());
             }
-            let resists: HashMap<Element, f64> =
+            let resists: BTreeMap<Element, f64> =
                 t.resist.iter().map(|(e, v)| (Element::from_gcsl(*e), *v)).collect();
             let mut e = enemy::Enemy::new(pt(t.pos[0], t.pos[1]), t.pos[2], t.level, resists, 0.0, t.freeze_resist);
             if cfg.settings.damage_mode {
@@ -339,5 +339,45 @@ impl Sim {
             }
             sim.enemy_add_resist_mod(i, react::SUPERCONDUCT_SHRED_KEY, 12 * 60, true, Element::Physical, -0.4);
         });
+    }
+}
+
+crate::canon_struct!(Flags {
+    damage_mode,
+    def_halt,
+    enable_hitlag,
+    ignore_burst_energy,
+    mean_crit,
+    expected_hit_energy,
+    skip_waiting_after,
+    skip_invalid,
+});
+crate::canon_struct!(crate::gcsl::config::Energy { active, once, start, end, amount });
+
+impl data::Canon for Sim {
+    /// Всё состояние боя, кроме следа (он — вывод, на ход боя не влияет).
+    fn canon(&self, w: &mut data::Words) {
+        let Sim {
+            f,
+            flags,
+            custom,
+            tasks,
+            events,
+            status,
+            player,
+            chars,
+            combat,
+            shields,
+            run,
+            duration,
+            energy,
+            last_energy_drop,
+            hit_energy,
+            trace: _,
+            vars,
+        } = self;
+        (f, flags, custom, tasks, events, status, player).canon(w);
+        (chars, combat, shields, run, duration, energy, last_energy_drop).canon(w);
+        (hit_energy, vars).canon(w);
     }
 }

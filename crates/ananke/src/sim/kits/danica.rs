@@ -24,6 +24,8 @@ struct State {
     do_entry_skill: bool,
 }
 
+crate::canon_struct!(State { will, skill_src, do_entry_skill });
+
 const SKILL_HITMARK: i32 = 22;
 const SKILL_ENTRY_HITMARK: i32 = 42;
 const SKILL_KEY: &str = "danica-skill";

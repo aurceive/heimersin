@@ -1,0 +1,33 @@
+{"action":"attack","char":"yaemiko","ev":"action","f":50,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":74,"mod":"electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"409c155d38328bc4","dur":"4039000000000000","ele":"electro","ev":"damage","f":74,"tag":1,"target":1}
+{"action":"attack","char":"yaemiko","ev":"action","f":114,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"409b46e7484ca2e7","dur":"0000000000000000","ele":"electro","ev":"damage","f":146,"tag":1,"target":1}
+{"action":"attack","char":"yaemiko","ev":"action","f":186,"params":null}
+{"dur":"4015c11f7047dc6c","ev":"aura","f":229,"mod":"electro","target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40a4247b4ea015a4","dur":"4039000000000000","ele":"electro","ev":"damage","f":229,"tag":1,"target":1}
+{"action":"attack","char":"yaemiko","ev":"action","f":269,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"409c155d38328bc4","dur":"0000000000000000","ele":"electro","ev":"damage","f":293,"tag":1,"target":1}
+{"action":"attack","char":"yaemiko","ev":"action","f":333,"params":null}
+{"change":"3ff0000000000000","char":"yaemiko","ev":"energy","f":365,"particle":false,"pre":"4056800000000000","src":"na-ca-on-hit"}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"409b46e7484ca2e7","dur":"0000000000000000","ele":"electro","ev":"damage","f":365,"tag":1,"target":1}
+{"action":"attack","char":"yaemiko","ev":"action","f":405,"params":null}
+{"dur":"401ebca1af286bec","ev":"aura","f":448,"mod":"electro","target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40a4247b4ea015a4","dur":"4039000000000000","ele":"electro","ev":"damage","f":448,"tag":1,"target":1}
+{"action":"attack","char":"yaemiko","ev":"action","f":488,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"409c155d38328bc4","dur":"0000000000000000","ele":"electro","ev":"damage","f":512,"tag":1,"target":1}
+{"action":"attack","char":"yaemiko","ev":"action","f":552,"params":null}
+{"action":"swap","char":"yaemiko","ev":"action","f":583,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"409b46e7484ca2e7","dur":"0000000000000000","ele":"electro","ev":"damage","f":584,"tag":1,"target":1}
+{"ev":"swap","f":595,"from":"yaemiko","to":"odette"}
+{"action":"attack","char":"odette","ev":"action","f":595,"params":null}
+{"change":"3ff76e82949a5657","char":"anastasya","ev":"energy","f":601,"particle":true,"pre":"4049000000000000","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"yaemiko","ev":"energy","f":601,"particle":true,"pre":"4056800000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"danica","ev":"energy","f":601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"odette","ev":"energy","f":601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":601,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a6ea5c047a48f4","dur":"4039000000000000","ele":"physical","ev":"damage","f":604,"tag":1,"target":1}
+{"action":"swap","char":"odette","ev":"action","f":655,"params":null}
+{"ev":"swap","f":667,"from":"odette","to":"yaemiko"}
+{"action":"attack","char":"yaemiko","ev":"action","f":667,"params":null}
+{"damage":"40d247b72c4f2748","duration":682,"ev":"end","f":682}

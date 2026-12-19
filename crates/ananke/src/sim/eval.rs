@@ -1371,29 +1371,76 @@ fn num(o: &Val) -> Num {
     }
 }
 
-/// Бой по программе: от первого кадра до конца.
-pub fn run(sim: &mut Sim, prog: &Block) -> SimResult<()> {
-    let mut vm = Vm::new(compile(prog));
-    drive(sim, &mut vm)
+/// Бой вместе с программой ротации. Состояние — данные: копия на границе кадра доигрывает бой
+/// так же, как оригинал, а канонический вид ([`Canon`]) у равных состояний один.
+#[derive(Clone)]
+pub struct Fight {
+    pub sim: Sim,
+    pub vm: Vm,
+    /// Конец боя уже обработан.
+    closed: bool,
 }
 
-/// Ход боя с программой: кадр за кадром, действие — когда бою оно нужно.
-pub fn drive(sim: &mut Sim, vm: &mut Vm) -> SimResult<()> {
-    sim.begin();
-    loop {
-        match sim.run_phases()? {
-            Step::Frame => sim.frame()?,
-            Step::Await => {
-                let next = vm.resume(sim)?;
-                sim.input(next)?;
+crate::canon_struct!(Fight { sim, vm, closed });
+
+impl Fight {
+    pub fn new(mut sim: Sim, prog: &Block) -> Fight {
+        sim.begin();
+        Fight { sim, vm: Vm::new(compile(prog)), closed: false }
+    }
+
+    /// Бой до границы кадра ([`Step::Frame`], дальше — [`Fight::frame`]) или до конца
+    /// ([`Step::End`]); программа получает ход, когда бою нужно действие.
+    pub fn to_boundary(&mut self) -> SimResult<Step> {
+        loop {
+            match self.sim.run_phases()? {
+                Step::Await => {
+                    let next = self.vm.resume(&mut self.sim)?;
+                    self.sim.input(next)?;
+                }
+                Step::Frame => return Ok(Step::Frame),
+                Step::End => {
+                    if !self.closed {
+                        self.closed = true;
+                        if self.vm.done {
+                            self.sim.emit0(Ev::SimEndedSuccessfully);
+                        }
+                    }
+                    return Ok(Step::End);
+                }
             }
-            Step::End => break,
         }
     }
-    if vm.done {
-        sim.emit0(Ev::SimEndedSuccessfully);
+
+    pub fn frame(&mut self) -> SimResult<()> {
+        self.sim.frame()
     }
-    Ok(())
+
+    /// Бой с текущего места до конца.
+    pub fn run(&mut self) -> SimResult<()> {
+        while self.to_boundary()? == Step::Frame {
+            self.frame()?;
+        }
+        Ok(())
+    }
+
+    /// Хеш канонического вида.
+    pub fn canon_hash(&self) -> u64 {
+        let mut w = Words::default();
+        self.canon(&mut w);
+        w.hash64()
+    }
+}
+
+impl Vm {
+    /// Живые и ещё не собранные окружения (для проверки сборки мусора).
+    pub fn env_count(&self) -> usize {
+        self.envs.len()
+    }
+    /// Сборка мусора сейчас (для проверки: ход программы от неё не зависит).
+    pub fn collect(&mut self) {
+        self.gc();
+    }
 }
 
 // ---------------------------------------------------------------------------------------------

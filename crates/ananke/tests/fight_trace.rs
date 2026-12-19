@@ -42,3 +42,9 @@ fn honor_blessing_rotation() {
 fn language_quirks() {
     check("lang", include_str!("fight/lang.txt"), include_str!("fight/lang-gcsim.jsonl"));
 }
+
+/// Сотни окружений и замыканий в цикле с ожиданием на каждом шаге.
+#[test]
+fn many_environments() {
+    check("gc", include_str!("fight/gc.txt"), include_str!("fight/gc-gcsim.jsonl"));
+}

@@ -367,3 +367,20 @@ impl Sim {
         Err("jump is not implemented yet".into())
     }
 }
+
+crate::canon_enum!(Airborne);
+crate::canon_struct!(LastAction { used_at, typ, param, char });
+crate::canon_struct!(Player {
+    active,
+    stam,
+    last_stam_use,
+    airborne,
+    swap_cd,
+    swap_icd,
+    dash_cd_expiration,
+    dash_lockout,
+    last_action,
+    swap_delay,
+    ani,
+    stam_mods,
+});

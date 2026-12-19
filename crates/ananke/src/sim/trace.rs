@@ -128,25 +128,30 @@ pub fn trace_config(src: &str) -> (Vec<String>, Result<(), String>) {
     fight_config(src, true)
 }
 
-/// Бой по тексту конфига в детерминированном режиме т1; `trace` — вести след. Итоговый урон
-/// — `sim.combat.total_damage`; здесь возвращается след (пустой без `trace`) и ошибка боя.
-pub fn fight_config(src: &str, trace: bool) -> (Vec<String>, Result<(), String>) {
-    let (cfg, prog) = match crate::gcsl::parse(src) {
-        Ok(r) => r,
-        Err(e) => return (Vec::new(), Err(format!("parse: {e}"))),
-    };
+/// Бой по тексту конфига в детерминированном режиме т1 (`-meancrit -expectedenergy`), до
+/// первого кадра; `trace` — вести след.
+pub fn new_fight(src: &str, trace: bool) -> Result<super::eval::Fight, String> {
+    let (cfg, prog) = crate::gcsl::parse(src).map_err(|e| format!("parse: {e}"))?;
     if let Some(e) = cfg.errors.first() {
-        return (Vec::new(), Err(format!("config: {e}")));
+        return Err(format!("config: {e}"));
     }
     let flags = super::Flags { mean_crit: true, expected_hit_energy: true, ..super::Flags::default() };
-    let mut sim = match Sim::new(&cfg, flags) {
-        Ok(s) => s,
-        Err(e) => return (Vec::new(), Err(format!("setup: {e}"))),
-    };
+    let mut sim = Sim::new(&cfg, flags).map_err(|e| format!("setup: {e}"))?;
     if trace {
         sim.attach_trace();
     }
-    let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| super::eval::run(&mut sim, &prog)));
+    Ok(super::eval::Fight::new(sim, &prog))
+}
+
+/// Бой по тексту конфига в детерминированном режиме т1; `trace` — вести след. Итоговый урон
+/// — `sim.combat.total_damage`; здесь возвращается след (пустой без `trace`) и ошибка боя.
+pub fn fight_config(src: &str, trace: bool) -> (Vec<String>, Result<(), String>) {
+    let mut fight = match new_fight(src, trace) {
+        Ok(f) => f,
+        Err(e) => return (Vec::new(), Err(e)),
+    };
+    let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| fight.run()));
+    let sim = &mut fight.sim;
     let res = match res {
         Ok(Ok(())) => {
             if trace {

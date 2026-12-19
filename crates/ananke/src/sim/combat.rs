@@ -1,6 +1,6 @@
 //! Атаки: описание удара, снимок статов, форма, отложенное применение по целям; цели и гаджеты.
 
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
 use super::event::{Args, Ev};
 use super::geom::{self, Circle, Point, Rect, Shape, DEFAULT_DIR};
@@ -126,13 +126,13 @@ pub enum Pos {
 pub struct TargetBase {
     pub key: i32,
     pub hitbox: Circle,
-    pub tags: HashMap<String, i64>,
+    pub tags: BTreeMap<String, i64>,
     pub alive: bool,
     pub direction: Point,
-    pub icd_on_timer: HashMap<(usize, u16, u16), bool>,
-    pub icd_counter: HashMap<(usize, u16, u16), usize>,
-    pub icd_dmg_on_timer: HashMap<(usize, u16, u16), bool>,
-    pub icd_dmg_counter: HashMap<(usize, u16, u16), usize>,
+    pub icd_on_timer: BTreeMap<(usize, u16, u16), bool>,
+    pub icd_counter: BTreeMap<(usize, u16, u16), usize>,
+    pub icd_dmg_on_timer: BTreeMap<(usize, u16, u16), bool>,
+    pub icd_dmg_counter: BTreeMap<(usize, u16, u16), usize>,
 }
 
 impl TargetBase {
@@ -140,13 +140,13 @@ impl TargetBase {
         TargetBase {
             key: 0,
             hitbox: Circle::new(p, r, DEFAULT_DIR, 360.0),
-            tags: HashMap::new(),
+            tags: BTreeMap::new(),
             alive: true,
             direction: DEFAULT_DIR,
-            icd_on_timer: HashMap::new(),
-            icd_counter: HashMap::new(),
-            icd_dmg_on_timer: HashMap::new(),
-            icd_dmg_counter: HashMap::new(),
+            icd_on_timer: BTreeMap::new(),
+            icd_counter: BTreeMap::new(),
+            icd_dmg_on_timer: BTreeMap::new(),
+            icd_dmg_counter: BTreeMap::new(),
         }
     }
     pub fn pos(&self) -> Point {
@@ -701,3 +701,18 @@ impl crate::sim::data::Canon for Pos {
         }
     }
 }
+
+crate::canon_struct!(TargetBase {
+    key,
+    hitbox,
+    tags,
+    alive,
+    direction,
+    icd_on_timer,
+    icd_counter,
+    icd_dmg_on_timer,
+    icd_dmg_counter,
+});
+crate::canon_enum!(GadgetTyp);
+crate::canon_struct!(Gadget { base, src, typ, on_kill, on_expiry, on_think, think_interval, duration, since_last_think, area });
+crate::canon_struct!(Combat { player, enemies, gadgets, default_target, total_damage, gccount, keycount });

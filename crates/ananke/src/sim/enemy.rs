@@ -1,6 +1,6 @@
 //! Враг: здоровье, сопротивления, модификаторы, хитлаг, аура и формула урона.
 
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
 use super::combat::{AttackCb, AttackEvent, Particle, TargetBase};
 use super::event::{Args, Ev};
@@ -23,7 +23,7 @@ pub struct Enemy {
     pub base: TargetBase,
     pub aura: Reactable,
     pub level: i64,
-    pub resists: HashMap<Element, f64>,
+    pub resists: BTreeMap<Element, f64>,
     pub hp: f64,
     pub max_hp: f64,
     pub damage_taken: f64,
@@ -39,7 +39,7 @@ pub struct Enemy {
 }
 
 impl Enemy {
-    pub fn new(pos: Point, r: f64, level: i64, resists: HashMap<Element, f64>, hp: f64, freeze_resist: f64) -> Enemy {
+    pub fn new(pos: Point, r: f64, level: i64, resists: BTreeMap<Element, f64>, hp: f64, freeze_resist: f64) -> Enemy {
         let mut aura = Reactable::new();
         aura.freeze_resist = freeze_resist;
         Enemy {
@@ -371,3 +371,23 @@ impl Sim {
 }
 
 pub fn _unused(_: &AttackCb) {}
+
+crate::canon_struct!(HpDrop { drop_id, hp_percent });
+crate::canon_struct!(Enemy {
+    base,
+    aura,
+    level,
+    resists,
+    hp,
+    max_hp,
+    damage_taken,
+    last_particle_drop,
+    particle_drop_index,
+    particle_drops,
+    particle_threshold,
+    particle_count,
+    particle_element,
+    mods,
+    frozen_frames,
+    queue,
+});

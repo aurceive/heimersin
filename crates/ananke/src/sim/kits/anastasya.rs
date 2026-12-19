@@ -27,6 +27,8 @@ struct State {
     c6_honor_ready: bool,
 }
 
+crate::canon_struct!(State { skill_src, burst_src, love_to_seal, unseal_points, unseal_ready, c6_honor_ready });
+
 const STELLAR_TEXT: &str = " (Stellar-Conduct)";
 const SWIRL_TEXT: &str = " (Stellar-Swirl)";
 const STELLAR_BONUS_KEY: &str = "anastasya-stellar-bonus";

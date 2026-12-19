@@ -26,6 +26,8 @@ struct State {
     a1_others: i64,
 }
 
+crate::canon_struct!(State { dance_src, next_atk, a1_src, a1_self, a1_others });
+
 const STELLAR_BONUS_KEY: &str = "odette-stellar-bonus";
 const STELLAR_SWIRL_ENABLE_KEY: &str = "stellar-swirl-enabled";
 const SSW_KEY: &str = "stellar-swirl";

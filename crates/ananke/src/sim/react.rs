@@ -424,3 +424,5 @@ impl Sim {
         unimplemented!("transformative reaction damage")
     }
 }
+
+crate::canon_struct!(Reactable { durability, decay_rate, freeze_resist, ec_tick_src, burning_tick_src, superconduct_gcd });
