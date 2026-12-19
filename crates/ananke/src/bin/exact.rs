@@ -3,6 +3,7 @@
 //! [-cap DPS] [-full] [-why]`. С отбором (`-p`, `-k`) ответ — строгий интервал при скорости
 //! урона не выше `-cap`; `-full` — слияние по самому виду, а не по хешу; `-why` — чем
 //! различаются конечные состояния.
+
 use std::time::Instant;
 
 use ananke::sim::explore::{Opts, diff, explore_with};

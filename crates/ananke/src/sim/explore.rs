@@ -221,9 +221,12 @@ fn advance(mut n: Node, out: &mut Vec<(Node, Step)>, frames_run: &mut u64, pr: &
     Ok(())
 }
 
+/// Ветви, дошедшие до слияния или конца; кадров счёта; счётчики.
+type Reached = (Vec<(Node, Step)>, u64, Profile);
+
 /// Ветвь и все её потомки до кадра слияния `until` (или до конца боя) — без слияния, так что
 /// ветви считаются независимо, каждая в своём потоке.
-fn run_until(n: Node, until: i32) -> SimResult<(Vec<(Node, Step)>, u64, Profile)> {
+fn run_until(n: Node, until: i32) -> SimResult<Reached> {
     let mut pr = Profile::default();
     let mut frames_run = 0;
     let mut out = Vec::new();
