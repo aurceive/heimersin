@@ -1,0 +1,638 @@
+//! Атаки: описание удара, снимок статов, форма, отложенное применение по целям; цели и гаджеты.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use super::event::{Args, Ev};
+use super::geom::{self, Circle, Point, Rect, Shape, DEFAULT_DIR};
+use super::types::{Durability, Element, Stats, StrikeType, TargetKind, TargetRef, zero_stats};
+use super::Sim;
+use crate::sim::tables::icd;
+
+/// Частица энергии.
+#[derive(Debug, Clone)]
+pub struct Particle {
+    pub source: String,
+    pub num: f64,
+    pub ele: Element,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct AttackInfo {
+    pub actor: usize,
+    pub damage_src: i32,
+    pub abil: String,
+    pub attack_tag: u8,
+    pub additional_tags: Vec<u8>,
+    pub poise_dmg: f64,
+    pub icd_tag: u16,
+    pub icd_group: u16,
+    pub element: Element,
+    pub durability: Durability,
+    pub no_impulse: bool,
+    pub hit_weak_point: bool,
+    pub base_dmg_bonus: f64,
+    pub elevation: f64,
+    pub mult: f64,
+    pub strike_type: StrikeType,
+    pub use_def: bool,
+    pub use_hp: bool,
+    pub use_em: bool,
+    pub flat_dmg: f64,
+    pub ignore_def_percent: f64,
+    pub ignore_infusion: bool,
+    pub amped: bool,
+    pub amp_mult: f64,
+    pub amp_type: &'static str,
+    pub catalyzed: bool,
+    pub catalyzed_type: &'static str,
+    pub source_is_sim: bool,
+    pub hitlag_halt_frames: f64,
+    pub hitlag_factor: f64,
+    pub can_be_defense_halted: bool,
+    pub is_deployable: bool,
+    pub hitlag_on_headshot_only: bool,
+}
+
+impl Default for Element {
+    fn default() -> Self {
+        Element::None
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct Snapshot {
+    pub stats: Stats,
+    pub char_lvl: i64,
+    pub source_frame: i32,
+}
+
+impl Default for Snapshot {
+    fn default() -> Self {
+        Snapshot { stats: zero_stats(), char_lvl: 0, source_frame: 0 }
+    }
+}
+
+/// Результат удара для обратных вызовов.
+pub struct AttackCb<'a> {
+    pub target: TargetRef,
+    pub atk: &'a AttackEvent,
+    pub damage: f64,
+    pub crit: bool,
+}
+
+pub type CbFn = Arc<dyn Fn(&mut Sim, &AttackCb) + Send + Sync>;
+
+pub fn cb(f: impl Fn(&mut Sim, &AttackCb) + Send + Sync + 'static) -> Option<CbFn> {
+    Some(Arc::new(f))
+}
+
+#[derive(Debug, Clone)]
+pub struct AttackPattern {
+    pub shape: Shape,
+    /// Пропускаемые виды целей: враги, игрок, гаджеты.
+    pub skip: [bool; 3],
+    pub ignored: Vec<i32>,
+}
+
+impl AttackPattern {
+    pub fn skips(&self, k: TargetKind) -> bool {
+        self.skip[k as usize]
+    }
+}
+
+#[derive(Clone)]
+pub struct AttackEvent {
+    pub info: AttackInfo,
+    pub pattern: AttackPattern,
+    pub snapshot: Snapshot,
+    pub source_frame: i32,
+    pub callbacks: Vec<CbFn>,
+    pub reacted: bool,
+}
+
+/// Откуда считается положение формы: цель (со своим направлением) или точка.
+#[derive(Debug, Clone, Copy)]
+pub enum Pos {
+    Target(TargetRef),
+    Point(Point),
+}
+
+/// Общая часть цели: хитбокс, ключ, метки, жизнь, направление, счётчики ICD.
+#[derive(Debug, Clone)]
+pub struct TargetBase {
+    pub key: i32,
+    pub hitbox: Circle,
+    pub tags: HashMap<String, i64>,
+    pub alive: bool,
+    pub direction: Point,
+    pub icd_on_timer: HashMap<(usize, u16, u16), bool>,
+    pub icd_counter: HashMap<(usize, u16, u16), usize>,
+    pub icd_dmg_on_timer: HashMap<(usize, u16, u16), bool>,
+    pub icd_dmg_counter: HashMap<(usize, u16, u16), usize>,
+}
+
+impl TargetBase {
+    pub fn new(p: Point, r: f64) -> TargetBase {
+        TargetBase {
+            key: 0,
+            hitbox: Circle::new(p, r, DEFAULT_DIR, 360.0),
+            tags: HashMap::new(),
+            alive: true,
+            direction: DEFAULT_DIR,
+            icd_on_timer: HashMap::new(),
+            icd_counter: HashMap::new(),
+            icd_dmg_on_timer: HashMap::new(),
+            icd_dmg_counter: HashMap::new(),
+        }
+    }
+    pub fn pos(&self) -> Point {
+        self.hitbox.center
+    }
+    pub fn will_land(&self, a: &AttackPattern) -> bool {
+        if !self.alive || a.ignored.contains(&self.key) {
+            return false;
+        }
+        match &a.shape {
+            Shape::Circle(c) => self.hitbox.intersect_circle(c),
+            Shape::Rect(r) => r.intersect_circle(&self.hitbox),
+            Shape::Single(k) => *k == self.key,
+        }
+    }
+    pub fn within(&self, a: &AttackPattern) -> bool {
+        a.shape.point_in(self.pos())
+    }
+}
+
+/// Гаджет: живёт `duration` кадров, раз в `think_interval` кадров думает.
+#[derive(Clone)]
+pub struct Gadget {
+    pub base: TargetBase,
+    pub src: i32,
+    pub typ: GadgetTyp,
+    pub on_kill: Option<GadgetFn>,
+    pub on_expiry: Option<GadgetFn>,
+    pub on_think: Option<GadgetFn>,
+    pub think_interval: i32,
+    pub duration: i32,
+    pub since_last_think: i32,
+    /// Своё состояние гаджета (форма поля и т. п.).
+    pub area: Option<AttackPattern>,
+}
+
+pub type GadgetFn = Arc<dyn Fn(&mut Sim, i32) + Send + Sync>;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GadgetTyp {
+    PolestarField,
+}
+
+impl Gadget {
+    pub fn new(sim: &Sim, p: Point, r: f64, typ: GadgetTyp) -> Gadget {
+        Gadget {
+            base: TargetBase::new(p, r),
+            src: sim.f,
+            typ,
+            on_kill: None,
+            on_expiry: None,
+            on_think: None,
+            think_interval: 0,
+            duration: 0,
+            since_last_think: 0,
+            area: None,
+        }
+    }
+    pub fn limit(typ: GadgetTyp) -> usize {
+        match typ {
+            GadgetTyp::PolestarField => 0,
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct Combat {
+    pub player: TargetBase,
+    pub enemies: Vec<super::enemy::Enemy>,
+    pub gadgets: Vec<Option<Gadget>>,
+    pub default_target: i32,
+    pub total_damage: f64,
+    gccount: i32,
+    keycount: i32,
+}
+
+impl Combat {
+    pub fn new(player_pos: Point, r: f64) -> Combat {
+        Combat {
+            player: TargetBase::new(player_pos, r),
+            enemies: Vec::new(),
+            gadgets: Vec::new(),
+            default_target: 0,
+            total_damage: 0.0,
+            gccount: 0,
+            keycount: 1,
+        }
+    }
+    pub fn next_key(&mut self) -> i32 {
+        self.keycount += 1;
+        self.keycount - 1
+    }
+    pub fn gadget(&self, key: i32) -> Option<&Gadget> {
+        self.gadgets.iter().flatten().find(|g| g.base.key == key)
+    }
+    pub fn gadget_mut(&mut self, key: i32) -> Option<&mut Gadget> {
+        self.gadgets.iter_mut().flatten().find(|g| g.base.key == key)
+    }
+    pub fn base(&self, t: TargetRef) -> Option<&TargetBase> {
+        match t {
+            TargetRef::Player => Some(&self.player),
+            TargetRef::Enemy(i) => self.enemies.get(i).map(|e| &e.base),
+            TargetRef::Gadget(k) => self.gadget(k).map(|g| &g.base),
+        }
+    }
+    pub fn base_mut(&mut self, t: TargetRef) -> Option<&mut TargetBase> {
+        match t {
+            TargetRef::Player => Some(&mut self.player),
+            TargetRef::Enemy(i) => self.enemies.get_mut(i).map(|e| &mut e.base),
+            TargetRef::Gadget(k) => self.gadget_mut(k).map(|g| &mut g.base),
+        }
+    }
+    pub fn key_of(&self, t: TargetRef) -> i32 {
+        self.base(t).map(|b| b.key).unwrap_or(-1)
+    }
+    pub fn pos_of(&self, p: Pos) -> Point {
+        match p {
+            Pos::Point(p) => p,
+            Pos::Target(t) => self.base(t).map(|b| b.pos()).unwrap_or_default(),
+        }
+    }
+    /// Направление, в котором цель смотрела бы на точку (у врагов — всегда вперёд).
+    fn temp_direction(&self, t: TargetRef, trg: Point) -> Point {
+        match t {
+            TargetRef::Enemy(_) => DEFAULT_DIR,
+            _ => geom::calc_direction(self.pos_of(Pos::Target(t)), trg),
+        }
+    }
+    fn center_and_dir(&self, src: Pos, center: Pos, offset: Option<Point>) -> (Point, Point) {
+        let c = self.pos_of(center);
+        let mut dir = DEFAULT_DIR;
+        if let Pos::Target(s) = src {
+            dir = self.base(s).map(|b| b.direction).unwrap_or(DEFAULT_DIR);
+            let same = matches!(center, Pos::Target(t) if self.key_of(t) == self.key_of(s));
+            if !same {
+                dir = self.temp_direction(s, c);
+            }
+        }
+        match offset {
+            Some(off) if !(off.x == 0.0 && off.y == 0.0) => (geom::offset_point(c, off, dir), dir),
+            _ => (c, dir),
+        }
+    }
+    pub fn circle_hit(&self, src: Pos, center: Pos, offset: Option<Point>, r: f64) -> AttackPattern {
+        self.circle_hit_fan(src, center, offset, r, 360.0)
+    }
+    pub fn circle_hit_fan(&self, src: Pos, center: Pos, offset: Option<Point>, r: f64, fan: f64) -> AttackPattern {
+        let (c, dir) = self.center_and_dir(src, center, offset);
+        AttackPattern {
+            shape: Shape::Circle(Circle::new(c, r, dir, fan)),
+            skip: [false, true, false],
+            ignored: Vec::new(),
+        }
+    }
+    pub fn circle_on_target(&self, trg: Pos, offset: Option<Point>, r: f64) -> AttackPattern {
+        self.circle_hit(trg, trg, offset, r)
+    }
+    pub fn circle_on_target_fan(&self, trg: Pos, offset: Option<Point>, r: f64, fan: f64) -> AttackPattern {
+        self.circle_hit_fan(trg, trg, offset, r, fan)
+    }
+    pub fn box_hit(&self, src: Pos, center: Pos, offset: Option<Point>, w: f64, h: f64) -> AttackPattern {
+        let (c, dir) = self.center_and_dir(src, center, offset);
+        AttackPattern { shape: Shape::Rect(Rect::new(c, w, h, dir)), skip: [false, true, false], ignored: Vec::new() }
+    }
+    pub fn box_on_target(&self, trg: Pos, offset: Option<Point>, w: f64, h: f64) -> AttackPattern {
+        self.box_hit(trg, trg, offset, w, h)
+    }
+    pub fn single_target(&self, key: i32) -> AttackPattern {
+        AttackPattern { shape: Shape::Single(key), skip: [false, true, false], ignored: Vec::new() }
+    }
+    pub fn primary_target(&self) -> TargetRef {
+        let i = self
+            .enemies
+            .iter()
+            .position(|e| e.base.key == self.default_target)
+            .expect("default target does not exist?!");
+        TargetRef::Enemy(i)
+    }
+    /// Враги, чей центр в области; без сортировки.
+    pub fn enemies_within(&self, a: &AttackPattern) -> Vec<usize> {
+        (0..self.enemies.len())
+            .filter(|&i| self.enemies[i].base.alive && self.enemies[i].base.within(a))
+            .collect()
+    }
+    fn enemies_sorted(&self, a: &AttackPattern, skip_pattern: bool) -> Vec<usize> {
+        let o = a.shape.pos();
+        let mut v: Vec<(usize, f64)> = (0..self.enemies.len())
+            .filter(|&i| self.enemies[i].base.alive && (skip_pattern || self.enemies[i].base.within(a)))
+            .map(|i| (i, o.sub(self.enemies[i].base.pos()).mag2()))
+            .collect();
+        v.sort_by(|x, y| x.1.partial_cmp(&y.1).unwrap());
+        v.into_iter().map(|x| x.0).collect()
+    }
+    pub fn closest_enemy(&self, p: Point) -> Option<usize> {
+        let a = self.circle_on_target(Pos::Point(p), None, 1.0);
+        self.enemies_sorted(&a, true).first().copied()
+    }
+    pub fn closest_enemy_within(&self, a: &AttackPattern) -> Option<usize> {
+        self.enemies_sorted(a, false).first().copied()
+    }
+    pub fn closest_enemies_within(&self, a: &AttackPattern) -> Vec<usize> {
+        self.enemies_sorted(a, false)
+    }
+}
+
+impl Sim {
+    /// Ставит атаку со снимком статов через `snap_delay` кадров (меньше 0 — без снимка) и
+    /// применением через `dmg_delay`.
+    pub fn queue_attack(
+        &mut self,
+        info: AttackInfo,
+        pattern: AttackPattern,
+        snap_delay: i32,
+        dmg_delay: i32,
+        cbs: Vec<Option<CbFn>>,
+    ) {
+        assert!(dmg_delay >= snap_delay, "dmgDelay cannot be less than snapshotDelay");
+        assert!(dmg_delay >= 0, "dmgDelay cannot be less than 0");
+        let ae = AttackEvent {
+            info,
+            pattern,
+            snapshot: Snapshot::default(),
+            source_frame: self.f,
+            callbacks: cbs.into_iter().flatten().collect(),
+            reacted: false,
+        };
+        if snap_delay < 0 {
+            self.queue_dmg(ae, dmg_delay);
+        } else if snap_delay == 0 {
+            let mut ae = ae;
+            self.generate_snapshot(&mut ae);
+            self.queue_dmg(ae, dmg_delay);
+        } else {
+            self.add_task(
+                move |sim| {
+                    let mut ae = ae.clone();
+                    sim.generate_snapshot(&mut ae);
+                    sim.queue_dmg(ae, dmg_delay - snap_delay);
+                },
+                snap_delay,
+            );
+        }
+    }
+    pub fn queue_attack_with_snap(
+        &mut self,
+        info: AttackInfo,
+        snap: Snapshot,
+        pattern: AttackPattern,
+        dmg_delay: i32,
+        cbs: Vec<Option<CbFn>>,
+    ) {
+        assert!(dmg_delay >= 0, "dmgDelay cannot be less than 0");
+        let ae = AttackEvent {
+            info,
+            pattern,
+            snapshot: snap,
+            source_frame: self.f,
+            callbacks: cbs.into_iter().flatten().collect(),
+            reacted: false,
+        };
+        self.queue_dmg(ae, dmg_delay);
+    }
+    pub fn queue_attack_event(&mut self, ae: AttackEvent, delay: i32) {
+        self.queue_dmg(ae, delay);
+    }
+    fn generate_snapshot(&mut self, ae: &mut AttackEvent) {
+        ae.snapshot = self.snapshot(ae.info.actor, &mut ae.info);
+    }
+    fn queue_dmg(&mut self, ae: AttackEvent, delay: i32) {
+        if delay == 0 {
+            let mut ae = ae;
+            self.apply_attack(&mut ae);
+            return;
+        }
+        self.add_task(
+            move |sim| {
+                let mut ae = ae.clone();
+                sim.apply_attack(&mut ae);
+            },
+            delay,
+        );
+    }
+
+    pub fn apply_attack(&mut self, a: &mut AttackEvent) -> f64 {
+        self.emit(Ev::ApplyAttack, &mut Args::Attack(a));
+        let mut total = 0.0;
+        let mut landed = false;
+        if !a.pattern.skips(TargetKind::Player) && self.combat.player.will_land(&a.pattern) {
+            let mut cpy = a.clone();
+            self.player_handle_attack(&mut cpy);
+        }
+        if !a.pattern.skips(TargetKind::Enemy) {
+            for i in 0..self.combat.enemies.len() {
+                if !self.combat.enemies[i].base.alive {
+                    continue;
+                }
+                if !self.combat.enemies[i].base.will_land(&a.pattern) {
+                    continue;
+                }
+                let mut cpy = a.clone();
+                total += self.enemy_handle_attack(i, &mut cpy);
+                landed = true;
+            }
+        }
+        // гаджеты на поле (поле Полярной звезды) урон не принимают
+        if self.flags.enable_hitlag && landed && !a.info.is_deployable {
+            let mut dur = a.info.hitlag_halt_frames;
+            if self.flags.def_halt && a.info.can_be_defense_halted {
+                dur += 3.6;
+            }
+            if dur > 0.0 {
+                self.apply_hitlag(a.info.actor, a.info.hitlag_factor, dur);
+            }
+        }
+        total
+    }
+
+    /// Удар по игроку: урона по персонажам ananke пока не считает (щиты и лечение не нужны
+    /// для отряда этапа 1), но счётчики ICD и события — как в gcsim.
+    fn player_handle_attack(&mut self, atk: &mut AttackEvent) {
+        let active = self.player.active;
+        let _ = active;
+        self.emit(Ev::PlayerHit, &mut Args::Hit { target: TargetRef::Player, atk });
+        if !atk.info.source_is_sim {
+            self.apply_attack_mods(atk.info.actor, atk, TargetRef::Player);
+            self.group_tag_damage_mult(TargetRef::Player, atk.info.icd_tag, atk.info.icd_group, atk.info.actor);
+        }
+    }
+
+    pub fn add_gadget(&mut self, mut g: Gadget) -> i32 {
+        let lim = Gadget::limit(g.typ);
+        if lim > 0 {
+            let mut oldest: Option<usize> = None;
+            let mut f = i32::MAX;
+            let mut count = 0;
+            for (i, v) in self.combat.gadgets.iter().enumerate() {
+                let Some(v) = v else { continue };
+                if v.typ != g.typ {
+                    continue;
+                }
+                count += 1;
+                if v.src < f {
+                    f = v.src;
+                    oldest = Some(i);
+                }
+            }
+            if count == lim {
+                let key = self.combat.gadgets[oldest.unwrap()].as_ref().unwrap().base.key;
+                self.kill_gadget(key);
+            }
+        }
+        let key = self.combat.next_key();
+        g.base.key = key;
+        self.combat.gadgets.push(Some(g));
+        key
+    }
+    pub fn remove_gadget(&mut self, key: i32) {
+        for g in self.combat.gadgets.iter_mut() {
+            if g.as_ref().is_some_and(|g| g.base.key == key) {
+                *g = None;
+            }
+        }
+    }
+    pub fn kill_gadget(&mut self, key: i32) {
+        let Some(g) = self.combat.gadget_mut(key) else { return };
+        g.base.alive = false;
+        let on_kill = g.on_kill.clone();
+        if let Some(f) = on_kill {
+            f(self, key);
+        }
+        self.remove_gadget(key);
+    }
+
+    pub(super) fn combat_tick(&mut self) {
+        // столкновения гаджетов: у поля Полярной звезды их нет
+        for i in 0..self.combat.enemies.len() {
+            self.enemy_tick(i);
+        }
+        let mut i = 0;
+        while i < self.combat.gadgets.len() {
+            if let Some(key) = self.combat.gadgets[i].as_ref().map(|g| g.base.key) {
+                self.gadget_tick(key);
+            }
+            i += 1;
+        }
+        self.combat.gccount += 1;
+        if self.combat.gccount > 100 {
+            self.combat.gadgets.retain(|g| g.is_some());
+            self.combat.gccount = 0;
+        }
+    }
+
+    fn gadget_tick(&mut self, key: i32) {
+        let Some(g) = self.combat.gadget_mut(key) else { return };
+        let mut think = None;
+        if g.on_think.is_some() && g.think_interval > 0 {
+            if g.since_last_think < g.think_interval {
+                g.since_last_think += 1;
+            }
+            if g.since_last_think == g.think_interval {
+                think = g.on_think.clone();
+                g.since_last_think = 0;
+            }
+        }
+        if let Some(f) = think {
+            f(self, key);
+        }
+        let Some(g) = self.combat.gadget_mut(key) else { return };
+        if g.duration != -1 && g.duration > 0 {
+            g.duration -= 1;
+            if g.duration == 0 {
+                let exp = g.on_expiry.clone();
+                if let Some(f) = exp {
+                    f(self, key);
+                }
+                self.remove_gadget(key);
+            }
+        }
+    }
+
+    /// Множитель урона по счётчику ICD (урон некоторых групп падает с повторами).
+    pub fn group_tag_damage_mult(&mut self, t: TargetRef, tag: u16, grp: u16, char: usize) -> f64 {
+        let k = (char, tag, grp);
+        let base = self.combat.base_mut(t).unwrap();
+        if !base.icd_dmg_on_timer.get(&k).copied().unwrap_or(false) {
+            base.icd_dmg_on_timer.insert(k, true);
+            self.add_task(
+                move |sim| {
+                    if let Some(b) = sim.combat.base_mut(t) {
+                        b.icd_dmg_counter.insert(k, 0);
+                        b.icd_dmg_on_timer.insert(k, false);
+                    }
+                },
+                icd::ICD_RESET[grp as usize] - 1,
+            );
+        }
+        let base = self.combat.base_mut(t).unwrap();
+        let c = base.icd_dmg_counter.entry(k).or_insert(0);
+        let val = *c;
+        *c += 1;
+        let seq = icd::ICD_DMG[grp as usize];
+        if val < seq.len() { seq[val] } else { seq[seq.len() - 1] }
+    }
+
+    /// Множитель нанесения стихии по счётчику ICD (0 — стихия не наносится).
+    pub fn will_apply_ele(&mut self, t: TargetRef, tag: u16, grp: u16, char: usize) -> f64 {
+        if tag == icd::TAG_NONE {
+            return 1.0;
+        }
+        let k = (char, tag, grp);
+        let base = self.combat.base_mut(t).unwrap();
+        if !base.icd_on_timer.get(&k).copied().unwrap_or(false) {
+            base.icd_on_timer.insert(k, true);
+            self.add_task(
+                move |sim| {
+                    if let Some(b) = sim.combat.base_mut(t) {
+                        b.icd_counter.insert(k, 0);
+                        b.icd_on_timer.insert(k, false);
+                    }
+                },
+                icd::ICD_RESET[grp as usize] - 1,
+            );
+        }
+        let base = self.combat.base_mut(t).unwrap();
+        let c = base.icd_counter.entry(k).or_insert(0);
+        let val = *c;
+        *c += 1;
+        let seq = icd::ICD_ELE[grp as usize];
+        if val < seq.len() { seq[val] } else { seq[seq.len() - 1] }
+    }
+
+    pub fn queue_particle(&mut self, src: &str, num: f64, ele: Element, delay: i32) {
+        let p = Particle { source: src.to_string(), num, ele };
+        if delay == 0 {
+            self.distribute_particle(&p);
+            return;
+        }
+        assert!(delay > 0, "queue particle called with delay < 0");
+        self.add_task(move |sim| sim.distribute_particle(&p), delay);
+    }
+
+    pub fn set_player_pos(&mut self, p: Point) {
+        self.combat.player.hitbox.set_pos(p);
+    }
+    pub fn player_dir_to_closest_enemy(&mut self) {
+        let src = self.combat.player.pos();
+        self.combat.player.direction = match self.combat.closest_enemy(src) {
+            None => DEFAULT_DIR,
+            Some(i) => geom::calc_direction(src, self.combat.enemies[i].base.pos()),
+        };
+    }
+}

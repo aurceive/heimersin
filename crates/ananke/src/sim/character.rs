@@ -1,0 +1,783 @@
+//! Персонаж в бою: общая часть (статы, модификаторы, энергия, хитлаг, перезарядки, свои
+//! отложенные задачи) и набор умений [`Kit`], у каждого персонажа свой.
+
+use std::any::Any;
+use std::collections::{BTreeMap, HashMap};
+
+use super::action::ActionInfo;
+use super::combat::{AttackEvent, AttackInfo, Particle, Snapshot};
+use super::event::{Args, Ev};
+use super::mods::{self, Kind, Mod};
+use super::task::{Queue, TaskFn};
+use super::types::{
+    Action, END_ACTION, Element, Failure, Params, Stats, TargetRef, WeaponClass, max_hp, st, tag, total_atk,
+    total_def,
+};
+use super::Sim;
+
+/// Значение условия `.char.x` из gcsl.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Value {
+    Bool(bool),
+    Int(i64),
+    Float(f64),
+}
+
+/// Состояние умений персонажа (своё у каждого набора).
+pub trait KitState: Any + Send + Sync {
+    fn clone_box(&self) -> Box<dyn KitState>;
+    fn as_any(&self) -> &dyn Any;
+    fn as_any_mut(&mut self) -> &mut dyn Any;
+}
+
+impl<T: Any + Clone + Send + Sync> KitState for T {
+    fn clone_box(&self) -> Box<dyn KitState> {
+        Box::new(self.clone())
+    }
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+    fn as_any_mut(&mut self) -> &mut dyn Any {
+        self
+    }
+}
+
+impl Clone for Box<dyn KitState> {
+    fn clone(&self) -> Self {
+        (**self).clone_box()
+    }
+}
+
+pub type KResult<T> = Result<T, String>;
+
+/// Умения персонажа. Значения по умолчанию — общие правила (шаблон персонажа gcsim).
+pub trait Kit: Send + Sync {
+    fn init(&self, _sim: &mut Sim, _c: usize) -> KResult<()> {
+        Ok(())
+    }
+    fn attack(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
+        Err(format!("{}: action attack not implemented", sim.chars[c].key))
+    }
+    fn aimed(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
+        Err(format!("{}: action aimed not implemented", sim.chars[c].key))
+    }
+    fn charge(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
+        Err(format!("{}: action charge not implemented", sim.chars[c].key))
+    }
+    fn high_plunge(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
+        Err(format!("{}: action high_plunge not implemented", sim.chars[c].key))
+    }
+    fn low_plunge(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
+        Err(format!("{}: action low_plunge not implemented", sim.chars[c].key))
+    }
+    fn skill(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
+        Err(format!("{}: action skill not implemented", sim.chars[c].key))
+    }
+    fn burst(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
+        Err(format!("{}: action burst not implemented", sim.chars[c].key))
+    }
+    fn dash(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
+        Ok(sim.default_dash(c, p))
+    }
+    fn jump(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
+        sim.default_jump(c, p)
+    }
+    fn walk(&self, _sim: &mut Sim, _c: usize, p: &Params) -> KResult<ActionInfo> {
+        let f = p.get("f").copied().unwrap_or(1) as i32;
+        Ok(ActionInfo::new(move |_, _| f, f, f, super::types::AnimState::Walk))
+    }
+    fn action_stam(&self, sim: &Sim, c: usize, a: Action, _p: &Params) -> f64 {
+        sim.default_action_stam(c, a)
+    }
+    fn action_ready(&self, sim: &Sim, c: usize, a: Action, p: &Params) -> (bool, Failure) {
+        sim.default_action_ready(c, a, p)
+    }
+    fn next_queue_item_is_valid(&self, sim: &Sim, c: usize, _k: usize, a: Action, _p: &Params) -> KResult<()> {
+        sim.default_next_queue_item_is_valid(c, a)
+    }
+    fn snapshot(&self, sim: &mut Sim, c: usize, ai: &mut AttackInfo) -> Snapshot {
+        sim.default_snapshot(c, ai)
+    }
+    fn condition(&self, sim: &Sim, c: usize, fields: &[String]) -> KResult<Value> {
+        Err(format!("invalid character condition: .{}.{}", sim.chars[c].key, fields.join(".")))
+    }
+    fn animation_start_delay(&self, _sim: &Sim, _c: usize, _k: &str) -> i32 {
+        0
+    }
+}
+
+/// Телосложение (длины рывка и прыжка).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Body {
+    Boy,
+    Girl,
+    Male,
+    Lady,
+    Loli,
+}
+
+#[derive(Debug, Clone)]
+pub struct WeaponProfile {
+    pub key: String,
+    pub class: WeaponClass,
+    pub refine: i64,
+    pub level: i64,
+    pub max_level: i64,
+    pub params: BTreeMap<String, i64>,
+}
+
+#[derive(Clone)]
+pub struct Char {
+    pub index: usize,
+    pub key: String,
+    pub element: Element,
+    pub level: i64,
+    pub max_level: i64,
+    pub cons: i64,
+    pub ascension: i64,
+    /// Обычная атака, навык, взрыв.
+    pub talents: [i64; 3],
+    pub weapon: WeaponProfile,
+    pub body: Body,
+    pub normal_con: i64,
+    pub skill_con: i64,
+    pub burst_con: i64,
+    pub moonsign: i64,
+    pub is_hexerei: bool,
+    pub sets: BTreeMap<String, i64>,
+    pub particle_delay: i32,
+    pub energy: f64,
+    pub energy_max: f64,
+    pub normal_hit_num: i64,
+    pub normal_counter: i64,
+    pub tags: HashMap<String, i64>,
+    pub base_stats: Stats,
+    pub mods: Vec<Mod>,
+    pub remaining_dash_cd: i32,
+    pub dash_lockout: bool,
+    pub sealed: bool,
+    pub time_passed: i32,
+    pub frozen_frames: i32,
+    pub queue: Queue,
+    cd_started: [i32; END_ACTION],
+    cd_gen: [u64; END_ACTION],
+    cd_queue: [Vec<i32>; END_ACTION],
+    charges: [i32; END_ACTION],
+    extra_charges: [i32; END_ACTION],
+    pub hp_ratio: f64,
+    pub hp_debt: f64,
+    pub kit: &'static dyn Kit,
+    pub state: Box<dyn KitState>,
+    /// Состояния оружия и сетов.
+    pub ext: Vec<Box<dyn KitState>>,
+}
+
+impl Char {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        key: String,
+        element: Element,
+        level: i64,
+        max_level: i64,
+        cons: i64,
+        talents: [i64; 3],
+        weapon: WeaponProfile,
+        base_stats: Stats,
+        kit: &'static dyn Kit,
+    ) -> Char {
+        Char {
+            index: 0,
+            key,
+            element,
+            level,
+            max_level,
+            cons,
+            ascension: 0,
+            talents,
+            weapon,
+            body: Body::Girl,
+            normal_con: -1,
+            skill_con: -1,
+            burst_con: -1,
+            moonsign: 0,
+            is_hexerei: false,
+            sets: BTreeMap::new(),
+            particle_delay: 100,
+            energy: 0.0,
+            energy_max: 0.0,
+            normal_hit_num: 0,
+            normal_counter: 0,
+            tags: HashMap::new(),
+            base_stats,
+            mods: Vec::new(),
+            remaining_dash_cd: 0,
+            dash_lockout: false,
+            sealed: false,
+            time_passed: 0,
+            frozen_frames: 0,
+            queue: Queue::default(),
+            cd_started: [0; END_ACTION],
+            cd_gen: [0; END_ACTION],
+            cd_queue: Default::default(),
+            charges: [1; END_ACTION],
+            extra_charges: [0; END_ACTION],
+            hp_ratio: 0.0,
+            hp_debt: 0.0,
+            kit,
+            state: Box::new(()),
+            ext: Vec::new(),
+        }
+    }
+    pub fn tag(&self, k: &str) -> i64 {
+        self.tags.get(k).copied().unwrap_or(0)
+    }
+    pub fn set_tag(&mut self, k: &str, v: i64) {
+        self.tags.insert(k.to_string(), v);
+    }
+    pub fn status_active(&self, key: &str, f: i32) -> bool {
+        mods::find_active(&self.mods, key, f).is_some()
+    }
+    pub fn status_expiry(&self, key: &str) -> i32 {
+        mods::find(&self.mods, key).map(|i| self.mods[i].expiry()).unwrap_or(0)
+    }
+    pub fn status_duration(&self, key: &str, f: i32) -> i32 {
+        match mods::find(&self.mods, key) {
+            Some(i) if self.mods[i].expiry() > f => self.mods[i].expiry() - f,
+            _ => 0,
+        }
+    }
+    pub fn paused(&self) -> bool {
+        self.frozen_frames > 0
+    }
+    fn cons_check(&self) {
+        let unset = [self.normal_con, self.skill_con, self.burst_con].iter().filter(|&&v| v < 0).count();
+        assert!(unset == 1, "cons not set properly for {}", self.key);
+    }
+    pub fn talent_attack(&self) -> i64 {
+        self.cons_check();
+        let mut add = -1;
+        if self.tag("childe-talent-passive") > 0 {
+            add += 1;
+        }
+        if self.normal_con > 0 && self.cons >= self.normal_con {
+            add += 3;
+        }
+        self.talents[0] + add.min(4)
+    }
+    pub fn talent_skill(&self) -> i64 {
+        self.cons_check();
+        let mut add = -1;
+        if self.tag("skirk-talent-passive") > 0 {
+            add += 1;
+        }
+        if self.skill_con > 0 && self.cons >= self.skill_con {
+            add += 3;
+        }
+        self.talents[1] + add.min(4)
+    }
+    pub fn talent_burst(&self) -> i64 {
+        self.cons_check();
+        let mut add = -1;
+        if self.burst_con > 0 && self.cons >= self.burst_con {
+            add += 3;
+        }
+        self.talents[2] + add.min(4)
+    }
+    pub fn charges(&self, a: Action) -> i32 {
+        self.charges[a as usize]
+    }
+    pub fn cooldown(&self, a: Action, f: i32) -> i32 {
+        let q = &self.cd_queue[a as usize];
+        if q.is_empty() {
+            return 0;
+        }
+        self.cd_started[a as usize] + q[0] - f
+    }
+    pub fn reset_normal_counter(&mut self) {
+        self.normal_counter = 0;
+    }
+    pub fn advance_normal_index(&mut self) {
+        self.normal_counter += 1;
+        if self.normal_counter == self.normal_hit_num {
+            self.normal_counter = 0;
+        }
+    }
+    pub fn next_normal_counter(&self) -> i64 {
+        self.normal_counter + 1
+    }
+}
+
+impl Sim {
+    pub fn kit_state<T: 'static>(&mut self, c: usize) -> &mut T {
+        self.chars[c].state.as_any_mut().downcast_mut::<T>().expect("kit state type")
+    }
+    pub fn kit_state_ref<T: 'static>(&self, c: usize) -> &T {
+        self.chars[c].state.as_any().downcast_ref::<T>().expect("kit state type")
+    }
+    /// Состояние оружия или сета персонажа; создаётся при первом обращении.
+    pub fn ext<T: Any + Clone + Send + Sync + Default>(&mut self, c: usize) -> &mut T {
+        let ext = &mut self.chars[c].ext;
+        let i = match ext.iter().position(|b| b.as_any().is::<T>()) {
+            Some(i) => i,
+            None => {
+                ext.push(Box::new(T::default()));
+                ext.len() - 1
+            }
+        };
+        ext[i].as_any_mut().downcast_mut::<T>().unwrap()
+    }
+    pub fn ext_ref<T: Any + Clone + Send + Sync + Default>(&self, c: usize) -> Option<&T> {
+        self.chars[c].ext.iter().find_map(|b| b.as_any().downcast_ref::<T>())
+    }
+
+    // --- модификаторы ---
+
+    pub fn add_status(&mut self, c: usize, key: &str, dur: i32, hitlag: bool) {
+        let f = self.f;
+        mods::add(&mut self.chars[c].mods, Mod::status(key, dur, hitlag, f), f);
+    }
+    /// Добавляет модификатор статов, атаки, перезарядки или реакций; срок — от текущего кадра.
+    pub fn add_mod(&mut self, c: usize, mut m: Mod) {
+        let f = self.f;
+        m.set_expiry(f);
+        mods::add(&mut self.chars[c].mods, m, f);
+    }
+    pub fn add_stat_mod(&mut self, c: usize, m: Mod) {
+        self.add_mod(c, m);
+    }
+    pub fn delete_mod(&mut self, c: usize, key: &str) {
+        mods::delete(&mut self.chars[c].mods, key);
+    }
+    pub fn status_active(&self, c: usize, key: &str) -> bool {
+        self.chars[c].status_active(key, self.f)
+    }
+    pub fn extend_status(&mut self, c: usize, key: &str, ext: i32) -> bool {
+        let f = self.f;
+        match mods::find_active(&self.chars[c].mods, key, f) {
+            Some(i) => {
+                self.chars[c].mods[i].extend(ext);
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Статы со всеми действующими модификаторами; истёкшие модификаторы статов удаляются.
+    pub fn char_stats(&mut self, c: usize) -> Stats {
+        let f = self.f;
+        let mut stats = self.chars[c].base_stats;
+        let n = self.chars[c].mods.len();
+        let mut keep = Vec::with_capacity(n);
+        for i in 0..n {
+            let m = &self.chars[c].mods[i];
+            if let Kind::Stat { amount, .. } = &m.kind {
+                if m.expiry() <= f && m.expiry() != -1 {
+                    keep.push(false);
+                    continue;
+                }
+                let amount = amount.clone();
+                if let Some(a) = amount(self) {
+                    for (s, v) in stats.iter_mut().zip(a.iter()) {
+                        *s += v;
+                    }
+                }
+            }
+            keep.push(true);
+        }
+        let mut it = keep.into_iter();
+        self.chars[c].mods.retain(|_| it.next().unwrap());
+        stats
+    }
+    /// Один стат с действующими модификаторами (без удаления истёкших).
+    pub fn char_stat(&self, c: usize, s: usize) -> f64 {
+        let ch = &self.chars[c];
+        let mut v = ch.base_stats[s];
+        for m in ch.mods.iter() {
+            if let Kind::Stat { stat, amount, .. } = &m.kind {
+                if stat.is_some_and(|x| x != s) {
+                    continue;
+                }
+                if m.active(self.f) {
+                    if let Some(a) = amount(self) {
+                        v += a[s];
+                    }
+                }
+            }
+        }
+        v
+    }
+    pub fn non_extra_stat(&self, c: usize, s: usize) -> f64 {
+        let ch = &self.chars[c];
+        let mut v = ch.base_stats[s];
+        for m in ch.mods.iter() {
+            if let Kind::Stat { stat, extra, amount } = &m.kind {
+                if stat.is_some_and(|x| x != s) || *extra {
+                    continue;
+                }
+                if m.active(self.f) {
+                    if let Some(a) = amount(self) {
+                        v += a[s];
+                    }
+                }
+            }
+        }
+        v
+    }
+    pub fn select_stat(&self, c: usize, non_extra: bool, which: &[usize]) -> Stats {
+        let ch = &self.chars[c];
+        let mut out = super::types::zero_stats();
+        for &k in which {
+            out[k] += ch.base_stats[k];
+        }
+        for m in ch.mods.iter() {
+            if let Kind::Stat { stat, extra, amount } = &m.kind {
+                if stat.is_some_and(|x| !which.contains(&x)) {
+                    continue;
+                }
+                if non_extra && *extra {
+                    continue;
+                }
+                if m.active(self.f) {
+                    if let Some(a) = amount(self) {
+                        for &k in which {
+                            out[k] += a[k];
+                        }
+                    }
+                }
+            }
+        }
+        out
+    }
+    pub fn char_max_hp(&self, c: usize) -> f64 {
+        max_hp(&self.select_stat(c, false, &[st::BASE_HP, st::HPP, st::HP]))
+    }
+    pub fn char_total_atk(&self, c: usize) -> f64 {
+        total_atk(&self.select_stat(c, false, &[st::BASE_ATK, st::ATKP, st::ATK]))
+    }
+    pub fn char_total_def(&self, c: usize, non_extra: bool) -> f64 {
+        total_def(&self.select_stat(c, non_extra, &[st::BASE_DEF, st::DEFP, st::DEF]))
+    }
+
+    pub fn snapshot(&mut self, c: usize, ai: &mut AttackInfo) -> Snapshot {
+        let kit = self.chars[c].kit;
+        kit.snapshot(self, c, ai)
+    }
+    pub fn default_snapshot(&mut self, c: usize, ai: &mut AttackInfo) -> Snapshot {
+        let mut s = Snapshot { stats: super::types::zero_stats(), char_lvl: self.chars[c].level, source_frame: self.f };
+        s.stats = self.char_stats(c);
+        if !ai.ignore_infusion {
+            let inf = self.infused(c, ai.attack_tag);
+            if inf != Element::None {
+                ai.element = inf;
+            }
+        }
+        s
+    }
+
+    /// Модификаторы атаки: прибавки к снимку статов удара по цели `t`.
+    pub fn apply_attack_mods(&mut self, c: usize, a: &mut AttackEvent, t: TargetRef) {
+        if tag::is_reaction(a.info.attack_tag) && !tag::is_direct(a.info.attack_tag) {
+            return;
+        }
+        let f = self.f;
+        let n = self.chars[c].mods.len();
+        let mut keep = Vec::with_capacity(n);
+        for i in 0..n {
+            let m = &self.chars[c].mods[i];
+            if let Kind::Attack(amount) = &m.kind {
+                if m.expiry() <= f && m.expiry() != -1 {
+                    keep.push(false);
+                    continue;
+                }
+                let amount = amount.clone();
+                if let Some(v) = amount(self, a, t) {
+                    for (s, x) in a.snapshot.stats.iter_mut().zip(v.iter()) {
+                        *s += x;
+                    }
+                }
+            }
+            keep.push(true);
+        }
+        let mut it = keep.into_iter();
+        self.chars[c].mods.retain(|_| it.next().unwrap());
+    }
+
+    pub fn react_bonus(&mut self, c: usize, ai: &AttackInfo) -> f64 {
+        let f = self.f;
+        let mut amt = 0.0;
+        let n = self.chars[c].mods.len();
+        let mut keep = Vec::with_capacity(n);
+        for i in 0..n {
+            let m = &self.chars[c].mods[i];
+            if let Kind::ReactBonus(amount) = &m.kind {
+                if !m.active(f) {
+                    keep.push(false);
+                    continue;
+                }
+                let amount = amount.clone();
+                amt += amount(self, ai);
+            }
+            keep.push(true);
+        }
+        let mut it = keep.into_iter();
+        self.chars[c].mods.retain(|_| it.next().unwrap());
+        amt
+    }
+
+    pub fn cd_reduction(&mut self, c: usize, a: Action, dur: i32) -> i32 {
+        let f = self.f;
+        let mut cd = 1.0;
+        let n = self.chars[c].mods.len();
+        let mut keep = Vec::with_capacity(n);
+        for i in 0..n {
+            let m = &self.chars[c].mods[i];
+            if let Kind::Cooldown(amount) = &m.kind {
+                if !m.active(f) {
+                    keep.push(false);
+                    continue;
+                }
+                let amount = amount.clone();
+                cd += amount(self, a);
+            }
+            keep.push(true);
+        }
+        let mut it = keep.into_iter();
+        self.chars[c].mods.retain(|_| it.next().unwrap());
+        (dur as f64 * cd) as i32
+    }
+
+    // --- энергия ---
+
+    pub fn add_energy(&mut self, c: usize, src: &str, e: f64) {
+        let ch = &mut self.chars[c];
+        let pre = ch.energy;
+        ch.energy += e;
+        if ch.energy > ch.energy_max {
+            ch.energy = ch.energy_max;
+        }
+        if ch.energy < 0.0 {
+            ch.energy = 0.0;
+        }
+        self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre, change: e, src, particle: false });
+    }
+    pub fn consume_energy(&mut self, c: usize, delay: i32) {
+        let amt = self.chars[c].energy_max;
+        self.consume_energy_partial(c, delay, amt);
+    }
+    pub fn consume_energy_partial(&mut self, c: usize, delay: i32, amount: f64) {
+        let f = move |sim: &mut Sim| {
+            let pre = sim.chars[c].energy;
+            sim.chars[c].energy = (pre - amount).max(0.0);
+            sim.emit(Ev::EnergyBurst, &mut Args::EnergyBurst { char: c, pre, cost: amount });
+        };
+        if delay == 0 {
+            f(self);
+        } else {
+            self.add_task(f, delay);
+        }
+    }
+    pub fn receive_particle(&mut self, c: usize, p: &Particle, active: bool, party: usize) {
+        let mut r = 1.0;
+        if !active {
+            r = 1.0 - 0.1 * party as f64;
+        }
+        let mut amt = if p.ele == self.chars[c].element {
+            3.0
+        } else if p.ele == Element::None {
+            2.0
+        } else {
+            1.0
+        };
+        amt *= r;
+        let er = self.char_stat(c, st::ER);
+        amt = amt * er * p.num;
+        let ch = &mut self.chars[c];
+        let pre = ch.energy;
+        ch.energy += amt;
+        if ch.energy > ch.energy_max {
+            ch.energy = ch.energy_max;
+        }
+        self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre, change: amt, src: &p.source, particle: true });
+    }
+
+    // --- хитлаг и свои задачи персонажа ---
+
+    pub fn queue_char_task(&mut self, c: usize, f: impl Fn(&mut Sim) + Send + Sync + 'static, delay: i32) {
+        if delay == 0 {
+            f(self);
+            return;
+        }
+        let now = self.f;
+        self.chars[c].queue.add(now, std::sync::Arc::new(f), delay);
+    }
+    pub fn queue_char_task_fn(&mut self, c: usize, f: TaskFn, delay: i32) {
+        if delay == 0 {
+            f(self);
+            return;
+        }
+        let now = self.f;
+        self.chars[c].queue.add(now, f, delay);
+    }
+    pub(super) fn char_tick(&mut self, c: usize) {
+        let ch = &mut self.chars[c];
+        if ch.frozen_frames > 0 {
+            ch.frozen_frames -= 1;
+        } else {
+            ch.time_passed += 1;
+        }
+        loop {
+            let now = self.f;
+            let Some(t) = self.chars[c].queue.pop_due(now) else { break };
+            t(self);
+        }
+    }
+    pub fn char_apply_hitlag(&mut self, c: usize, factor: f64, dur: f64) {
+        let f = self.f;
+        let ch = &mut self.chars[c];
+        let new = (dur * (1.0 - factor)).ceil() as i32;
+        let old = ch.frozen_frames;
+        ch.frozen_frames = new.max(ch.frozen_frames);
+        let ext = ch.frozen_frames - old;
+        mods::extend_hitlag(&mut ch.mods, ext, f);
+        ch.queue.extend(ext);
+    }
+
+    // --- перезарядки (шаблон) ---
+
+    pub fn set_cd(&mut self, c: usize, a: Action, dur: i32) {
+        let modified = self.cd_reduction(c, a, dur);
+        let ch = &mut self.chars[c];
+        ch.cd_queue[a as usize].push(modified);
+        if ch.cd_queue[a as usize].len() == 1 {
+            self.start_cd_worker(c, a);
+        }
+        let ch = &mut self.chars[c];
+        ch.charges[a as usize] -= 1;
+        assert!(ch.charges[a as usize] >= 0, "unexpected charges less than 0");
+    }
+    pub fn set_cd_with_delay(&mut self, c: usize, a: Action, dur: i32, delay: i32) {
+        if delay == 0 {
+            self.set_cd(c, a, dur);
+            return;
+        }
+        self.add_task(move |sim| sim.set_cd(c, a, dur), delay);
+    }
+    pub fn set_num_charges(&mut self, c: usize, a: Action, num: i32) {
+        self.chars[c].extra_charges[a as usize] = num - 1;
+        self.chars[c].charges[a as usize] = num;
+    }
+    fn start_cd_worker(&mut self, c: usize, a: Action) {
+        let ai = a as usize;
+        let ch = &mut self.chars[c];
+        if ch.cd_queue[ai].is_empty() {
+            return;
+        }
+        ch.cd_started[ai] = self.f;
+        ch.cd_gen[ai] += 1;
+        let serial = ch.cd_gen[ai];
+        let delay = ch.cd_queue[ai][0];
+        self.add_task(
+            move |sim| {
+                let ch = &mut sim.chars[c];
+                if ch.cd_gen[ai] != serial {
+                    return;
+                }
+                assert!(!ch.cd_queue[ai].is_empty(), "cd queue is empty");
+                ch.charges[ai] += 1;
+                ch.cd_queue[ai].remove(0);
+                assert!(ch.charges[ai] <= 1 + ch.extra_charges[ai], "charges > max");
+                if !ch.cd_queue[ai].is_empty() {
+                    sim.start_cd_worker(c, a);
+                }
+            },
+            delay,
+        );
+    }
+    pub fn reset_action_cooldown(&mut self, c: usize, a: Action) {
+        let ai = a as usize;
+        let ch = &mut self.chars[c];
+        if ch.charges[ai] == 1 + ch.extra_charges[ai] {
+            return;
+        }
+        ch.charges[ai] += 1;
+        ch.cd_queue[ai].remove(0);
+        ch.cd_started[ai] = self.f;
+        ch.cd_gen[ai] += 1;
+        if !ch.cd_queue[ai].is_empty() {
+            self.start_cd_worker(c, a);
+        }
+    }
+    pub fn reduce_action_cooldown(&mut self, c: usize, a: Action, v: i32) {
+        let ai = a as usize;
+        let ch = &mut self.chars[c];
+        if ch.charges[ai] == 1 + ch.extra_charges[ai] {
+            return;
+        }
+        let remain = ch.cd_started[ai] + ch.cd_queue[ai][0] - self.f;
+        if v >= remain {
+            self.reset_action_cooldown(c, a);
+            return;
+        }
+        ch.cd_queue[ai][0] = remain - v;
+        self.start_cd_worker(c, a);
+    }
+
+    pub fn default_action_ready(&self, c: usize, a: Action, p: &Params) -> (bool, Failure) {
+        let ch = &self.chars[c];
+        match a {
+            Action::Burst => {
+                if !self.flags.ignore_burst_energy && ch.energy != ch.energy_max {
+                    return (false, Failure::InsufficientEnergy);
+                }
+                if ch.charges[a as usize] <= 0 {
+                    return (false, Failure::BurstCd);
+                }
+            }
+            Action::Skill => {
+                if ch.charges[a as usize] <= 0 {
+                    return (false, Failure::SkillCd);
+                }
+            }
+            Action::Charge => {
+                if self.player.stam < self.abil_stam_cost(c, a, p) {
+                    return (false, Failure::InsufficientStamina);
+                }
+            }
+            Action::Dash => {
+                if self.player.stam < self.abil_stam_cost(c, a, p) {
+                    return (false, Failure::InsufficientStamina);
+                }
+                let pl = &self.player;
+                if pl.active == c && pl.dash_lockout && pl.dash_cd_expiration > self.f {
+                    return (false, Failure::DashCd);
+                }
+                if pl.active != c && ch.dash_lockout && ch.remaining_dash_cd > 0 {
+                    return (false, Failure::DashCd);
+                }
+            }
+            _ => {}
+        }
+        (true, Failure::None)
+    }
+    pub fn default_action_stam(&self, c: usize, a: Action) -> f64 {
+        match a {
+            Action::Charge => match self.chars[c].weapon.class {
+                WeaponClass::Sword => 20.0,
+                WeaponClass::Spear => 25.0,
+                WeaponClass::Catalyst => 50.0,
+                _ => 0.0,
+            },
+            Action::Dash => 18.0,
+            _ => 0.0,
+        }
+    }
+    pub fn default_next_queue_item_is_valid(&self, c: usize, a: Action) -> KResult<()> {
+        if a == Action::Charge
+            && matches!(self.chars[c].weapon.class, WeaponClass::Sword | WeaponClass::Spear)
+            && self.chars[self.player.active].normal_counter == 0
+        {
+            return Err("need to use attack right before charge".into());
+        }
+        Ok(())
+    }
+}
