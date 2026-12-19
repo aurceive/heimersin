@@ -1,4 +1,4 @@
-//! Сверка с эталоном gcsim: строка `gcsimref parse` против разбора ananke.
+//! Сверка с эталоном gcsim: строки `gcsimref parse` и `gcsimref stats` против ananke.
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -84,5 +84,62 @@ pub fn compare(src: &str, r: &Ref) -> Option<String> {
             let want = r.program.as_deref().unwrap_or("");
             (p != want).then(|| diff_text(&p, want))
         }
+    }
+}
+
+/// Базовые статы по gcsim: ошибка настройки или статы каждого персонажа.
+#[derive(Deserialize)]
+pub struct StatsRef {
+    pub id: String,
+    pub error: Option<String>,
+    /// Случайные сабстаты: статы зависят от зерна, не сравниваются.
+    #[serde(default)]
+    pub random: bool,
+    pub chars: Option<Value>,
+}
+
+/// Читает выгрузку `gcsimref stats`.
+pub fn read_stats_refs(text: &str) -> serde_json::Result<Vec<StatsRef>> {
+    text.lines().map(serde_json::from_str).collect()
+}
+
+/// Базовые статы ananke в виде эталона.
+pub fn stats_json(cfg: &super::config::Config) -> Result<Value, String> {
+    let mut chars = Vec::new();
+    for c in &cfg.characters {
+        let b = crate::stats::base(c)?;
+        let st: serde_json::Map<String, Value> = b
+            .stats
+            .iter()
+            .enumerate()
+            .filter(|(_, v)| **v != 0.0)
+            .map(|(i, v)| {
+                (
+                    crate::stats::FullStat(i as u8).name().to_string(),
+                    Value::String(super::names::hex(*v)),
+                )
+            })
+            .collect();
+        chars.push(serde_json::json!({"key": c.key, "ascension": b.ascension, "base_stats": st}));
+    }
+    Ok(Value::Array(chars))
+}
+
+/// Сравнивает базовые статы с эталоном; None — совпадают (или оба отвергают, или случайные сабстаты).
+pub fn compare_stats(src: &str, r: &StatsRef) -> Option<String> {
+    if r.random {
+        return None;
+    }
+    let ours = super::parse(src)
+        .map_err(|e| e.to_string())
+        .and_then(|(cfg, _)| match cfg.errors.first() {
+            Some(e) => Err(e.clone()),
+            None => stats_json(&cfg),
+        });
+    match (ours, &r.error) {
+        (Err(_), Some(_)) => None,
+        (Err(err), None) => Some(format!("ananke fails: {err}")),
+        (Ok(_), Some(err)) => Some(format!("gcsim fails: {err}")),
+        (Ok(v), None) => diff("chars", &v, r.chars.as_ref().unwrap_or(&Value::Null)),
     }
 }
