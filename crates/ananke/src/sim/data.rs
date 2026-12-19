@@ -13,23 +13,91 @@ use std::collections::{BTreeMap, VecDeque};
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
-/// Канонический вид: слова, по которым состояния сравниваются и хешируются.
-#[derive(Default, Clone, PartialEq, Eq, Hash, Debug)]
-pub struct Words(pub Vec<u64>);
+/// Канонический вид: слова, по которым состояния сравниваются и хешируются. Либо сами слова
+/// ([`Words::default`]), либо только их 128-битный хеш ([`Words::hasher`]) — без памяти под
+/// слова, для слияния ветвей.
+#[derive(Clone, Debug)]
+pub struct Words {
+    v: Vec<u64>,
+    h: [u64; 2],
+    n: u64,
+    keep: bool,
+}
+
+impl Default for Words {
+    fn default() -> Words {
+        Words { v: Vec::new(), h: [0x243F_6A88_85A3_08D3, 0x1319_8A2E_0370_7344], n: 0, keep: true }
+    }
+}
+
+impl PartialEq for Words {
+    fn eq(&self, o: &Words) -> bool {
+        self.v == o.v && self.h == o.h && self.n == o.n
+    }
+}
+impl Eq for Words {}
+impl Hash for Words {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.v.hash(state);
+        self.h.hash(state);
+    }
+}
+
+/// Перемешивание splitmix64.
+#[inline]
+fn mix(mut z: u64) -> u64 {
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
 
 impl Words {
+    /// Только хеш, без слов.
+    pub fn hasher() -> Words {
+        Words { keep: false, ..Words::default() }
+    }
+    #[inline]
     pub fn word(&mut self, w: u64) {
-        self.0.push(w);
+        self.n += 1;
+        if self.keep {
+            self.v.push(w);
+        } else {
+            // две независимые полосы: у каждой своё перемешивание и своя зависимость от места
+            self.h[0] = mix(self.h[0] ^ w).wrapping_add(self.n);
+            self.h[1] = mix(self.h[1].rotate_left(23) ^ w.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ self.n);
+        }
     }
     pub fn of<T: Canon + ?Sized>(v: &T) -> Words {
         let mut w = Words::default();
         v.canon(&mut w);
         w
     }
+    /// Сами слова (пусто у хеша).
+    pub fn words(&self) -> &[u64] {
+        &self.v
+    }
+    /// Число записанных слов.
+    pub fn len(&self) -> usize {
+        self.n as usize
+    }
+    pub fn is_empty(&self) -> bool {
+        self.n == 0
+    }
+    /// 128-битный хеш вида.
+    pub fn digest(&self) -> u128 {
+        if self.keep {
+            let mut h = Words::hasher();
+            for &w in &self.v {
+                h.word(w);
+            }
+            return h.digest();
+        }
+        let a = mix(self.h[0] ^ self.n);
+        let b = mix(self.h[1] ^ a.rotate_left(17) ^ self.n);
+        ((a as u128) << 64) | b as u128
+    }
     pub fn hash64(&self) -> u64 {
-        let mut h = std::collections::hash_map::DefaultHasher::new();
-        self.0.hash(&mut h);
-        h.finish()
+        self.digest() as u64
     }
 }
 

@@ -29,6 +29,27 @@ fn energy_decides_the_rotation() {
     assert!((a.frames - b.frames).abs() < 1e-9 * a.frames);
 }
 
+/// Слияние по 128-битному хешу вида и по самому виду, в одном потоке и во многих, даёт один и
+/// тот же ответ до бита.
+#[test]
+fn hash_keys_and_threads_do_not_change_the_answer() {
+    let cfg = include_str!("fight/energy.txt");
+    let flags = Flags { mean_crit: true, ..Default::default() };
+    let run = |o: Opts, threads: usize| {
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().unwrap();
+        pool.install(|| explore_with(new_fight_with(cfg, false, flags.clone()).unwrap(), &o).unwrap())
+    };
+    let a = run(Opts::default(), 1);
+    let b = run(Opts { full_keys: true, ..Opts::default() }, 1);
+    let c = run(Opts::default(), 8);
+    for r in [&b, &c] {
+        assert_eq!(r.dps.to_bits(), a.dps.to_bits());
+        assert_eq!(r.frames.to_bits(), a.frames.to_bits());
+        assert_eq!(r.ends, a.ends);
+        assert_eq!(r.peak, a.peak);
+    }
+}
+
 /// Отбор ветвей: строгий интервал содержит точный ответ и сужается с числом ветвей; без отбора
 /// он сходится в точку.
 #[test]

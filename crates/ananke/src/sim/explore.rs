@@ -15,6 +15,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
+use rayon::prelude::*;
+
 use super::data::{Canon, Words};
 use super::eval::Fight;
 use super::run::Step;
@@ -36,6 +38,8 @@ pub struct Opts {
     pub dps_cap: f64,
     /// Сохранить ветви на первом слиянии не раньше этого кадра (для разбора); 0 — нет.
     pub keep_frontier_at: i32,
+    /// Сливать по самому каноническому виду, а не по его 128-битному хешу (проверка хеша).
+    pub full_keys: bool,
 }
 
 impl Default for Opts {
@@ -47,6 +51,7 @@ impl Default for Opts {
             max_branches: usize::MAX,
             dps_cap: f64::INFINITY,
             keep_frontier_at: 0,
+            full_keys: false,
         }
     }
 }
@@ -54,8 +59,8 @@ impl Default for Opts {
 /// Куда ушло время и как росли ветви.
 #[derive(Clone, Debug, Default)]
 pub struct Profile {
-    /// Секунды: первый исход кадра на месте, повтор с точки возврата, копии, канонический вид и
-    /// слияние.
+    /// Секунды: первый исход кадра на месте, повтор с точки возврата, копии — сумма по потокам;
+    /// канонический вид и слияние — по часам.
     pub t_step: f64,
     pub t_replay: f64,
     pub t_clone: f64,
@@ -67,6 +72,19 @@ pub struct Profile {
     pub replay_frames: u64,
     /// Слияния: кадр, ветвей до слияния, после, после отбора.
     pub merges: Vec<(i32, usize, usize, usize)>,
+}
+
+impl Profile {
+    /// Добавить счётчики шагов другого потока (время — сумма по потокам).
+    fn add(&mut self, o: &Profile) {
+        self.t_step += o.t_step;
+        self.t_replay += o.t_replay;
+        self.t_clone += o.t_clone;
+        self.steps += o.steps;
+        self.steps_drawn += o.steps_drawn;
+        self.extra_outcomes += o.extra_outcomes;
+        self.replay_frames += o.replay_frames;
+    }
 }
 
 /// Строгий интервал величины.
@@ -94,7 +112,7 @@ pub struct Outcome {
     pub frames_bounds: Bounds,
     /// Различных конечных состояний.
     pub ends: usize,
-    /// Наибольшее число ветвей на одной границе кадра после слияния и отбора.
+    /// Наибольшее число ветвей, пришедших к слиянию.
     pub peak: usize,
     /// Кадров, посчитанных по всем ветвям (с повторами сочетаний бросков).
     pub frames_run: u64,
@@ -203,15 +221,48 @@ fn advance(mut n: Node, out: &mut Vec<(Node, Step)>, frames_run: &mut u64, pr: &
     Ok(())
 }
 
+/// Ветвь и все её потомки до кадра слияния `until` (или до конца боя) — без слияния, так что
+/// ветви считаются независимо, каждая в своём потоке.
+fn run_until(n: Node, until: i32) -> SimResult<(Vec<(Node, Step)>, u64, Profile)> {
+    let mut pr = Profile::default();
+    let mut frames_run = 0;
+    let mut out = Vec::new();
+    let mut work = vec![n];
+    while let Some(n) = work.pop() {
+        let mut kids = Vec::new();
+        advance(n, &mut kids, &mut frames_run, &mut pr)?;
+        // порядок потомков — как у исходов, чтобы ответ не зависел от потоков
+        for (k, s) in kids.into_iter().rev() {
+            if s == Step::Frame && k.fight.sim.f < until {
+                work.push(k);
+            } else {
+                out.push((k, s));
+            }
+        }
+    }
+    Ok((out, frames_run, pr))
+}
+
 /// Урон влияет на ход боя (частицы по порогу урона или HP цели): тогда он входит в состояние.
 fn damage_matters(sim: &Sim) -> bool {
     sim.combat.enemies.iter().any(|e| e.particle_drops.is_some() || e.particle_threshold > 0.0)
 }
 
+/// Ключ слияния: 128-битный хеш канонического вида или сам вид (`full`, для проверки хеша).
+#[derive(PartialEq, Eq, Hash)]
+enum Key {
+    Hash(u128),
+    Full(Words),
+}
+
 /// Канонический вид для слияния: без накопленного урона, если он на бой не влияет.
-fn key(f: &mut Fight, free: bool) -> Words {
+fn key(f: &mut Fight, free: bool, full: bool) -> Key {
+    let w = view(f, free, if full { Words::default() } else { Words::hasher() });
+    if full { Key::Full(w) } else { Key::Hash(w.digest()) }
+}
+
+fn view(f: &mut Fight, free: bool, mut w: Words) -> Words {
     f.sim.forget_dead();
-    let mut w = Words::default();
     if !free {
         f.canon(&mut w);
         return w;
@@ -245,14 +296,18 @@ fn start_all(start: Fight, frames_run: &mut u64) -> SimResult<Vec<(Node, Step)>>
 }
 
 /// Слияние ветвей в одинаковом состоянии: вероятности складываются, урон — условное среднее.
-fn merge(nodes: Vec<Node>, free: bool) -> Vec<Node> {
+/// Ключи считаются параллельно, слияние — по порядку ветвей, так что ответ от числа потоков не
+/// зависит.
+fn merge(mut nodes: Vec<Node>, free: bool, full: bool) -> Vec<Node> {
     if nodes.len() < 2 {
         return nodes;
     }
-    let mut index: HashMap<Words, usize> = HashMap::new();
+    let keys: Vec<Key> = nodes.par_iter_mut().map(|n| key(&mut n.fight, free, full)).collect();
+    let mut index: HashMap<Key, usize> = HashMap::new();
     let mut out: Vec<Node> = Vec::new();
-    for mut n in nodes {
-        let k = key(&mut n.fight, free);
+    // слитые ветви освобождаются потом и параллельно: освобождение боя не дешевле копии
+    let mut trash: Vec<Node> = Vec::new();
+    for (n, k) in nodes.into_iter().zip(keys) {
         match index.get(&k) {
             None => {
                 index.insert(k, out.len());
@@ -269,9 +324,11 @@ fn merge(nodes: Vec<Node>, free: bool) -> Vec<Node> {
                     x.damage_taken = x.damage_taken.max(y.damage_taken);
                 }
                 m.p = p;
+                trash.push(n);
             }
         }
     }
+    trash.into_par_iter().for_each(drop);
     out
 }
 
@@ -342,15 +399,16 @@ pub fn explore_with(start: Fight, o: &Opts) -> SimResult<Outcome> {
             break;
         }
         let f = frontier[0].fight.sim.f;
-        if o.merge_every <= 1 || f % o.merge_every == 0 {
+        {
             let before = frontier.len();
+            res.peak = res.peak.max(before);
             let t = Instant::now();
-            frontier = merge(frontier, free);
+            frontier = merge(frontier, free, o.full_keys);
             res.profile.t_merge += t.elapsed().as_secs_f64();
             let after = frontier.len();
             // после слияния урон усреднён: точки возврата — заново, с текущего состояния
             let t = Instant::now();
-            frontier = frontier.into_iter().map(|n| Node::new(n.fight, n.p)).collect();
+            frontier = frontier.into_par_iter().map(|n| Node::new(n.fight, n.p)).collect();
             res.profile.t_clone += t.elapsed().as_secs_f64();
             if o.min_prob > 0.0 || frontier.len() > o.max_branches {
                 frontier.sort_by(|a, b| b.p.total_cmp(&a.p));
@@ -369,10 +427,14 @@ pub fn explore_with(start: Fight, o: &Opts) -> SimResult<Outcome> {
                 res.frontier_states = frontier.iter().map(|n| (n.fight.clone(), n.p)).collect();
             }
         }
-        res.peak = res.peak.max(frontier.len());
+        let m = o.merge_every.max(1);
+        let until = (f / m + 1) * m;
+        let parts: Vec<_> = frontier.into_par_iter().map(|n| run_until(n, until)).collect::<SimResult<_>>()?;
         pending = Vec::new();
-        for n in frontier {
-            advance(n, &mut pending, &mut res.frames_run, &mut res.profile)?;
+        for (nodes, fr, pr) in parts {
+            pending.extend(nodes);
+            res.frames_run += fr;
+            res.profile.add(&pr);
         }
     }
     res.dps_bounds = Bounds { lo: res.dps + drop[0].lo, hi: res.dps + drop[0].hi };

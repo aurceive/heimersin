@@ -1,8 +1,8 @@
 //! Матожидание боя по всем ветвям случайности (средний крит, случайная энергия):
 //! `exact config.txt... [-m кадров между слияниями] [-p мин. вероятность] [-k ветвей]
-//! [-cap DPS] [-why]`. С отбором (`-p`, `-k`) ответ — строгий интервал при скорости урона не
-//! выше `-cap`; `-why` — чем различаются конечные состояния.
-
+//! [-cap DPS] [-full] [-why]`. С отбором (`-p`, `-k`) ответ — строгий интервал при скорости
+//! урона не выше `-cap`; `-full` — слияние по самому виду, а не по хешу; `-why` — чем
+//! различаются конечные состояния.
 use std::time::Instant;
 
 use ananke::sim::explore::{Opts, diff, explore_with};
@@ -17,6 +17,7 @@ fn main() {
     while let Some(a) = args.next() {
         match a.as_str() {
             "-why" => o.keep_ends = true,
+            "-full" => o.full_keys = true,
             "-m" => o.merge_every = num(&mut args, "-m") as i32,
             "-p" => o.min_prob = num(&mut args, "-p"),
             "-k" => o.max_branches = num(&mut args, "-k") as usize,

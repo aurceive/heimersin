@@ -38,7 +38,7 @@ fn main() {
             let mut w = Words::default();
             fight.canon(&mut w);
             canon_t += t.elapsed().as_secs_f64();
-            words += w.0.len();
+            words += w.len();
             frames += 1;
             fight.frame().expect("fight");
         }

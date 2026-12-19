@@ -29,12 +29,8 @@ fn main() {
     let p = &r.profile;
     println!("{file}: DPS {:.4}; всего {total:.2} с", r.dps_estimate());
     println!(
-        "время: шаг на месте {:.2} с, повтор {:.2} с, копии {:.2} с, слияние {:.2} с, прочее {:.2} с",
-        p.t_step,
-        p.t_replay,
-        p.t_clone,
-        p.t_merge,
-        total - p.t_step - p.t_replay - p.t_clone - p.t_merge
+        "время потоков (сумма): шаг на месте {:.2} с, повтор {:.2} с, копии {:.2} с; слияние (по часам) {:.2} с",
+        p.t_step, p.t_replay, p.t_clone, p.t_merge
     );
     println!(
         "шагов ветвей {}, с бросками {} ({:.2} %), добавочных исходов {}, кадров повтора {} (в среднем {:.1} на исход); кадров счёта {}",
@@ -112,7 +108,7 @@ fn main() {
     }
     println!("энергия с точностью до 1e-9: {} ветвей", set.len());
     // размер частей канонического вида
-    let sizes: Vec<String> = ps_all[0].iter().map(|p| format!("{} {}", p.0, p.1.0.len())).collect();
+    let sizes: Vec<String> = ps_all[0].iter().map(|p| format!("{} {}", p.0, p.1.len())).collect();
     println!("слов в частях: {}", sizes.join(", "));
     // энергия: значения по персонажам
     let mut ev: HashMap<usize, HashSet<u64>> = HashMap::new();
