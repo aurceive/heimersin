@@ -3,5 +3,12 @@
 version = 4
 
 [[package]]
-name = "heimersin"
+name = "ananke"
 version = "0.0.0"
+
+[[package]]
+name = "pronoia"
+version = "0.0.0"
+dependencies = [
+ "ananke",
+]
