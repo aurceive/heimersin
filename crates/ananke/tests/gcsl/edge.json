@@ -1,0 +1,570 @@
+[
+ {
+  "_id": "edge000",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 1 + 2 + y;\n"
+ },
+ {
+  "_id": "edge001",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = y + 1 + 2;\n"
+ },
+ {
+  "_id": "edge002",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = -0.0; let y = -(0.0); let z = -0;\n"
+ },
+ {
+  "_id": "edge003",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 1/0;\n"
+ },
+ {
+  "_id": "edge004",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 1.0/0;\n"
+ },
+ {
+  "_id": "edge005",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 1/0.0; let y = -1/0.0; let z = 0.0/0.0;\n"
+ },
+ {
+  "_id": "edge006",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 7/2; let y = -7/2; let z = 7.0/2; let w = 7 * 0.5;\n"
+ },
+ {
+  "_id": "edge007",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet s = \"a\\\"b\"; let t = !\"x\"; let u = !0; let v = !0.0;\n"
+ },
+ {
+  "_id": "edge008",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet u = \"a\" + \"b\";\n"
+ },
+ {
+  "_id": "edge009",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet u = -\"a\";\n"
+ },
+ {
+  "_id": "edge010",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet u = \"a\" == \"a\";\n"
+ },
+ {
+  "_id": "edge011",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 9223372036854775807 + 1; let y = 0 - 9223372036854775807 - 1;\n"
+ },
+ {
+  "_id": "edge012",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 99999999999999999999;\n"
+ },
+ {
+  "_id": "edge013",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 1 < 2 && 3 >= 3 || 0; let y = 1 > 2 || 2 <= 1; let z = 1 == 1.0; let w = 1 != 2;\n"
+ },
+ {
+  "_id": "edge014",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 2 * (3 + 4) - -5; let y = 2 - 3 - 4; let z = 2 / 3 * 3;\n"
+ },
+ {
+  "_id": "edge015",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = !1 == 0; let y = -2 * 3; let z = -f(1); let w = !.a.b;\n"
+ },
+ {
+  "_id": "edge016",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = .5 + 1.;\n"
+ },
+ {
+  "_id": "edge017",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 1 + y * 0 + 2 * 3;\n"
+ },
+ {
+  "_id": "edge018",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfn f(a, b number, c map) number { return a + b; } print(f(1, 2, [k=1]));\n"
+ },
+ {
+  "_id": "edge019",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfn g(cb fn(number, string) number) { return cb(1, \"x\"); }\n"
+ },
+ {
+  "_id": "edge020",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfn g2(cb fn() map, d fn(fn(number)) string) map { return cb(); }\n"
+ },
+ {
+  "_id": "edge021",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet h = fn(x) { return x; };\n"
+ },
+ {
+  "_id": "edge022",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfn bad(a, a) {}\n"
+ },
+ {
+  "_id": "edge023",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfn nocomma(a b) {}\n"
+ },
+ {
+  "_id": "edge024",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfn nocomma2(a number b number) { return a; }\n"
+ },
+ {
+  "_id": "edge025",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfn trailing(a,) {}\n"
+ },
+ {
+  "_id": "edge026",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x string = \"s\"; let y map = []; let z fn(number) = fn(a) { return a; };\n"
+ },
+ {
+  "_id": "edge027",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x bogus = 1;\n"
+ },
+ {
+  "_id": "edge028",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nf()(1)(2, 3);\n"
+ },
+ {
+  "_id": "edge029",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nif .xiangling.burst.ready { xiangling burst; } else if x { xiangling skill; } else { wait(10); }\n"
+ },
+ {
+  "_id": "edge030",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nif x { } else xiangling skill;\n"
+ },
+ {
+  "_id": "edge031",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nif 1 {} else {}\n"
+ },
+ {
+  "_id": "edge032",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nif x xiangling skill;\n"
+ },
+ {
+  "_id": "edge033",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nswitch x { case 1: xiangling skill; fallthrough; case 2: break; default: wait(1); }\n"
+ },
+ {
+  "_id": "edge034",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nswitch { case x > 1: wait(1); default: case 3: wait(2); }\n"
+ },
+ {
+  "_id": "edge035",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nswitch x { case 1 wait(1); }\n"
+ },
+ {
+  "_id": "edge036",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nswitch x { foo: wait(1); }\n"
+ },
+ {
+  "_id": "edge037",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nwhile 1 { break; }\n"
+ },
+ {
+  "_id": "edge038",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfor { continue; }\n"
+ },
+ {
+  "_id": "edge039",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfor let i = 0; i < 3; i = i + 1 { }\n"
+ },
+ {
+  "_id": "edge040",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfor i = 0; i < 3 { }\n"
+ },
+ {
+  "_id": "edge041",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfor x < 3; { }\n"
+ },
+ {
+  "_id": "edge042",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfor x < 3 { }\n"
+ },
+ {
+  "_id": "edge043",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nfor let i number = 0; i < 3; i = i + 1 { wait(1); }\n"
+ },
+ {
+  "_id": "edge044",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nreturn 1;\n"
+ },
+ {
+  "_id": "edge045",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nreturn;\n"
+ },
+ {
+  "_id": "edge046",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\n{ let a = 1; { wait(a); } }\n"
+ },
+ {
+  "_id": "edge047",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling skill[a=1, b=2.5]:2, attack:0, burst;\n"
+ },
+ {
+  "_id": "edge048",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxq attack[travel=.a.b + 1], skill;\n"
+ },
+ {
+  "_id": "edge049",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling skill,;\n"
+ },
+ {
+  "_id": "edge050",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling skill,;;\n"
+ },
+ {
+  "_id": "edge051",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling skill:2.5;\n"
+ },
+ {
+  "_id": "edge052",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling skill attack;\n"
+ },
+ {
+  "_id": "edge053",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling skill, 1;\n"
+ },
+ {
+  "_id": "edge054",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling;\n"
+ },
+ {
+  "_id": "edge055",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nskill;\n"
+ },
+ {
+  "_id": "edge056",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\n{ xiangling; }\n"
+ },
+ {
+  "_id": "edge057",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\n{ xiangling skill; xq burst; }\n"
+ },
+ {
+  "_id": "edge058",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nswitch 1 { case 1: xiangling; }\n"
+ },
+ {
+  "_id": "edge059",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 1; // comment\n# comment\nlet y = 2;\n"
+ },
+ {
+  "_id": "edge060",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x=1;let y=x-1;\n"
+ },
+ {
+  "_id": "edge061",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet z = .a .b;\n"
+ },
+ {
+  "_id": "edge062",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet m = [a=1, a=2];\n"
+ },
+ {
+  "_id": "edge063",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet m = [a=1,];\n"
+ },
+ {
+  "_id": "edge064",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet m = [pyro=1];\n"
+ },
+ {
+  "_id": "edge065",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet m = [f = fn(x) { return x; }, n = [a = 1], e = []];\n"
+ },
+ {
+  "_id": "edge066",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet 1x = 2;\n"
+ },
+ {
+  "_id": "edge067",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet привет = 1;\n"
+ },
+ {
+  "_id": "edge068",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = a <> b;\n"
+ },
+ {
+  "_id": "edge069",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nprint(\"a\\\\n\", \"\\t\");\n"
+ },
+ {
+  "_id": "edge070",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 1 | 2;\n"
+ },
+ {
+  "_id": "edge071",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 1 & 2;\n"
+ },
+ {
+  "_id": "edge072",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet count = 1;\n"
+ },
+ {
+  "_id": "edge073",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\na = b = c;\n"
+ },
+ {
+  "_id": "edge074",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\npyro;\n"
+ },
+ {
+  "_id": "edge075",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = y# c\n;\n"
+ },
+ {
+  "_id": "edge076",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = .;\n"
+ },
+ {
+  "_id": "edge077",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = 1 .5;\n"
+ },
+ {
+  "_id": "edge078",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet s = \"abc\n"
+ },
+ {
+  "_id": "edge079",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = (1 + 2;\n"
+ },
+ {
+  "_id": "edge080",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nlet x = (1 + 2));\n"
+ },
+ {
+  "_id": "edge081",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\n{\n"
+ },
+ {
+  "_id": "edge082",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\n}\n"
+ },
+ {
+  "_id": "edge083",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\n@\n"
+ },
+ {
+  "_id": "edge084",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\noptions iteration=10 duration=95 swap_delay=12 frame_defaults=human hitlag=false defhalt=false debug=true mode=sl ignore_burst_energy=true workers=4;\n"
+ },
+ {
+  "_id": "edge085",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\noptions attack_delay=1 charge_delay=2 skill_delay=3 burst_delay=4 jump_delay=5 dash_delay=6 aim_delay=7;\n"
+ },
+ {
+  "_id": "edge086",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\noptions foo=1;\n"
+ },
+ {
+  "_id": "edge087",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\noptions frame_defaults=robot;\n"
+ },
+ {
+  "_id": "edge088",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\noptions iteration=1.5;\n"
+ },
+ {
+  "_id": "edge089",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget lvl=100 type=dummy;\n"
+ },
+ {
+  "_id": "edge090",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget lvl=100 type=icewindsuite[hp_mult=3.75] pos=0,2.4;\n"
+ },
+ {
+  "_id": "edge091",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget lvl=95 pos=1,-2 particle_threshold=100 type=ruingrader[particles=0, foo=1] pyro=0.5;\n"
+ },
+ {
+  "_id": "edge092",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget lvl=95 pos=1,-2 particle_threshold=100 type=ruingrader pyro=0.5;\n"
+ },
+ {
+  "_id": "edge093",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget pyro=0.5 lvl=100 type=ruingrader resist=0.2;\n"
+ },
+ {
+  "_id": "edge094",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget type=dummy;\n"
+ },
+ {
+  "_id": "edge095",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget lvl=100 type=nosuchmonster;\n"
+ },
+ {
+  "_id": "edge096",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget lvl=100 hp=1000 resist=0.1 pyro=-0.2 freeze_resist=0.5 particle_element=pyro particle_drop_count=2 radius=2;\n"
+ },
+ {
+  "_id": "edge097",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget lvl=100 resist=0.1*2 geo=-0.1 none=0.3;\n"
+ },
+ {
+  "_id": "edge098",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget lvl=100 atk=1;\n"
+ },
+ {
+  "_id": "edge099",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget lvl=100 radius=-1;\n"
+ },
+ {
+  "_id": "edge100",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget lvl=100 foo=1;\n"
+ },
+ {
+  "_id": "edge101",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\ntarget lvl=100 hp=0;\n"
+ },
+ {
+  "_id": "edge102",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nhurt every interval=60,120 amount=100,200 element=pyro;\n"
+ },
+ {
+  "_id": "edge103",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nhurt once interval=30 amount=1,2;\n"
+ },
+ {
+  "_id": "edge104",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nhurt;\n"
+ },
+ {
+  "_id": "edge105",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nhurt every amount=1;\n"
+ },
+ {
+  "_id": "edge106",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nhurt once element=1;\n"
+ },
+ {
+  "_id": "edge107",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nenergy once interval=100 amount=2;\n"
+ },
+ {
+  "_id": "edge108",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nenergy;\n"
+ },
+ {
+  "_id": "edge109",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nenergy every interval=100;\n"
+ },
+ {
+  "_id": "edge110",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nenergy sometimes;\n"
+ },
+ {
+  "_id": "edge111",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling char lvl=80/90 cons=4 talent=6,9,9 foo=3 +params=[a=1.5, b=2, c=1+2];\n"
+ },
+ {
+  "_id": "edge112",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling char lvl=90/80;\n"
+ },
+ {
+  "_id": "edge113",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling char lvl=90/90 talent=9,9;\n"
+ },
+ {
+  "_id": "edge114",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling char +params=[a=x];\n"
+ },
+ {
+  "_id": "edge115",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling char +foo=1;\n"
+ },
+ {
+  "_id": "edge116",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add weapon=\"thecatch\" refine=5;\n"
+ },
+ {
+  "_id": "edge117",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add weapon=\"thecatch\" lvl=90/90;\n"
+ },
+ {
+  "_id": "edge118",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add weapon=\"catch\" refine=1 lvl=80/90 +params=[stacks=2];\n"
+ },
+ {
+  "_id": "edge119",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add weapon=\"nosuchweapon\" refine=1 lvl=90/90;\n"
+ },
+ {
+  "_id": "edge120",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add set=\"noblesseoblige\" count=2 +params=[x=1]; xiangling add set=\"noblesseoblige\" count=3;\n"
+ },
+ {
+  "_id": "edge121",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add set=\"noblesse\" count=2 foo=1;\n"
+ },
+ {
+  "_id": "edge122",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add stats atk%=0.1*2 label=foo; xiangling add stats atk%=0.05 cr=-0.01 label=foo;\n"
+ },
+ {
+  "_id": "edge123",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add stats swirl-pyro%=0.1 melt%=0.2; xiangling add stats melt%=0.05;\n"
+ },
+ {
+  "_id": "edge124",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add stats atk%=0.1 label=count;\n"
+ },
+ {
+  "_id": "edge125",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add stats random rarity=5 sand=atk% goblet=pyro% circlet=cr;\n"
+ },
+ {
+  "_id": "edge126",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add stats atk=1 random sand=er goblet=phys% circlet=heal;\n"
+ },
+ {
+  "_id": "edge127",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add stats random sand=atk% goblet=pyro% circlet=er;\n"
+ },
+ {
+  "_id": "edge128",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add stats random rarity=4 sand=atk% goblet=pyro% circlet=cr;\n"
+ },
+ {
+  "_id": "edge129",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add stats random sand=atk% goblet=pyro%;\n"
+ },
+ {
+  "_id": "edge130",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling add foo;\n"
+ },
+ {
+  "_id": "edge131",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nxiangling foo;\n"
+ },
+ {
+  "_id": "edge132",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nactive xiangling\n"
+ },
+ {
+  "_id": "edge133",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nactive pyro;\n"
+ },
+ {
+  "_id": "edge134",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive xiangling;\nbennett char lvl=90/90 cons=6 talent=9,9,9; bennett add set=\"noblesseoblige\" count=4; bennett add set=\"emblemofseveredfate\" count=2;\n"
+ },
+ {
+  "_id": "edge135",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\n\n"
+ },
+ {
+  "_id": "edge136",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\ntarget lvl=100 resist=0.1;\nenergy every interval=480,720 amount=1;\nactive bennett;\n"
+ },
+ {
+  "_id": "edge137",
+  "config": "xiangling char lvl=90/90 cons=6 talent=9,9,9;\nxiangling add weapon=\"thecatch\" refine=5 lvl=90/90;\nxiangling add set=\"emblemofseveredfate\" count=4;\nxiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;\n\nenergy every interval=480,720 amount=1;\nactive xiangling;\n"
+ },
+ {
+  "_id": "edge138",
+  "config": "xiangling char lvl=90/90 cons=0 talent=9,9,9;\nbennett char lvl=90/90 cons=0 talent=9,9,9;\nxingqiu char lvl=90/90 cons=0 talent=9,9,9;\nsucrose char lvl=90/90 cons=0 talent=9,9,9;\nfischl char lvl=90/90 cons=0 talent=9,9,9;\ntarget lvl=100;\nactive bennett;"
+ },
+ {
+  "_id": "edge139",
+  "config": ""
+ },
+ {
+  "_id": "edge140",
+  "config": "active xiangling; xiangling char lvl=1/20; target lvl=1;"
+ },
+ {
+  "_id": "edge141",
+  "config": "target lvl=100 type=dummy; target lvl=100 hp=0 type=icewindsuite; xiangling char; active xiangling;"
+ }
+]
