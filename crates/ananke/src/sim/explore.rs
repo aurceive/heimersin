@@ -40,6 +40,9 @@ pub struct Opts {
     pub keep_frontier_at: i32,
     /// Сливать по самому каноническому виду, а не по его 128-битному хешу (проверка хеша).
     pub full_keys: bool,
+    /// Энергия как распределение ([`super::energy`]): бой ветвится по энергии, только когда её
+    /// читают.
+    pub energy_dist: bool,
 }
 
 impl Default for Opts {
@@ -52,6 +55,7 @@ impl Default for Opts {
             dps_cap: f64::INFINITY,
             keep_frontier_at: 0,
             full_keys: false,
+            energy_dist: true,
         }
     }
 }
@@ -114,6 +118,9 @@ pub struct Outcome {
     pub ends: usize,
     /// Наибольшее число ветвей, пришедших к слиянию.
     pub peak: usize,
+    /// Энергия считалась распределением; наибольшее число точек на слиянии по всем ветвям.
+    pub energy_dist: bool,
+    pub peak_points: usize,
     /// Кадров, посчитанных по всем ветвям (с повторами сочетаний бросков).
     pub frames_run: u64,
     /// Конечные состояния и их вероятности, если просили (`keep_ends`).
@@ -246,6 +253,14 @@ fn run_until(n: Node, until: i32) -> SimResult<Reached> {
     Ok((out, frames_run, pr))
 }
 
+/// Точки распределения энергии ветви: вероятность и поправка урона (без распределения — одна).
+fn points(sim: &Sim) -> Vec<(f64, f64)> {
+    match &sim.edist {
+        Some(d) => d.pts.iter().map(|p| (p.p, p.off)).collect(),
+        None => vec![(1.0, 0.0)],
+    }
+}
+
 /// Урон влияет на ход боя (частицы по порогу урона или HP цели): тогда он входит в состояние.
 fn damage_matters(sim: &Sim) -> bool {
     sim.combat.enemies.iter().any(|e| e.particle_drops.is_some() || e.particle_threshold > 0.0)
@@ -319,8 +334,13 @@ fn merge(mut nodes: Vec<Node>, free: bool, full: bool) -> Vec<Node> {
             Some(&i) => {
                 let m = &mut out[i];
                 let p = m.p + n.p;
+                let f = m.fight.sim.f;
                 let (a, b) = (&mut m.fight.sim.combat, &n.fight.sim.combat);
-                a.total_damage = (a.total_damage * m.p + b.total_damage * n.p) / p;
+                match (m.fight.sim.edist.as_mut(), n.fight.sim.edist.as_ref()) {
+                    // урон у точек свой: разница уходит в поправку точек второй ветви
+                    (Some(da), Some(db)) => da.absorb(m.p, db, n.p, b.total_damage - a.total_damage, f),
+                    _ => a.total_damage = (a.total_damage * m.p + b.total_damage * n.p) / p,
+                }
                 for (x, y) in a.enemies.iter_mut().zip(b.enemies.iter()) {
                     // HP нужно только для проверки, что цель не погибла: берём худший случай
                     x.hp = x.hp.min(y.hp);
@@ -358,7 +378,8 @@ fn dropped_bounds(d: f64, f: f64, rate: f64, t_max: f64) -> (Bounds, Bounds, Bou
 }
 
 /// Обход с настройками.
-pub fn explore_with(start: Fight, o: &Opts) -> SimResult<Outcome> {
+pub fn explore_with(mut start: Fight, o: &Opts) -> SimResult<Outcome> {
+    let dist = o.energy_dist && !start.sim.flags.expected_hit_energy && start.sim.enable_energy_dist();
     let free = !damage_matters(&start.sim);
     let rate = o.dps_cap / 60.0;
     // без режима урона бой кончается ровно на длительности (по умолчанию 90 с, как в `begin`)
@@ -367,7 +388,7 @@ pub fn explore_with(start: Fight, o: &Opts) -> SimResult<Outcome> {
         (false, 0.0) => 90.0 * 60.0,
         (false, d) => (d * 60.0).trunc(),
     };
-    let mut res = Outcome::default();
+    let mut res = Outcome { energy_dist: dist, ..Outcome::default() };
     // вклад отброшенных ветвей: (низ, верх) по DPS, урону, кадрам
     let mut drop = [Bounds::default(); 3];
     let mut pending = start_all(start, &mut res.frames_run)?;
@@ -382,12 +403,14 @@ pub fn explore_with(start: Fight, o: &Opts) -> SimResult<Outcome> {
                         return Err("a target died: target HP under branching is not exact yet".into());
                     }
                     let (d, f) = (sim.combat.total_damage, sim.f as f64);
-                    let dps = d / (f / 60.0);
-                    if dps > o.dps_cap * (1.0 + 1e-12) {
-                        return Err(format!("a branch made {dps} DPS, over the bound {}", o.dps_cap));
+                    for (q, off) in points(sim) {
+                        let dps = (d + off) / (f / 60.0);
+                        if dps > o.dps_cap * (1.0 + 1e-12) {
+                            return Err(format!("a branch made {dps} DPS, over the bound {}", o.dps_cap));
+                        }
+                        res.dps += n.p * q * dps;
+                        res.damage += n.p * q * (d + off);
                     }
-                    res.dps += n.p * dps;
-                    res.damage += n.p * d;
                     res.frames += n.p * f;
                     res.prob += n.p;
                     res.ends += 1;
@@ -417,15 +440,19 @@ pub fn explore_with(start: Fight, o: &Opts) -> SimResult<Outcome> {
                 frontier.sort_by(|a, b| b.p.total_cmp(&a.p));
                 let keep = frontier.iter().take(o.max_branches).take_while(|n| n.p >= o.min_prob).count();
                 for n in frontier.drain(keep..) {
-                    let (a, b, c) = dropped_bounds(n.fight.sim.combat.total_damage, f as f64, rate, t_max);
-                    for (acc, x) in drop.iter_mut().zip([a, b, c]) {
-                        acc.lo += n.p * x.lo;
-                        acc.hi += n.p * x.hi;
+                    for (q, off) in points(&n.fight.sim) {
+                        let (a, b, c) = dropped_bounds(n.fight.sim.combat.total_damage + off, f as f64, rate, t_max);
+                        for (acc, x) in drop.iter_mut().zip([a, b, c]) {
+                            acc.lo += n.p * q * x.lo;
+                            acc.hi += n.p * q * x.hi;
+                        }
                     }
                     res.dropped += n.p;
                 }
             }
             res.profile.merges.push((f, before, after, frontier.len()));
+            let pts: usize = frontier.iter().map(|n| n.fight.sim.edist.as_ref().map_or(1, |d| d.pts.len())).sum();
+            res.peak_points = res.peak_points.max(pts);
             if o.keep_frontier_at > 0 && f >= o.keep_frontier_at && res.frontier_states.is_empty() {
                 res.frontier_states = frontier.iter().map(|n| (n.fight.clone(), n.p)).collect();
             }

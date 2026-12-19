@@ -56,7 +56,11 @@ fn hash_keys_and_threads_do_not_change_the_answer() {
 fn pruning_gives_strict_bounds() {
     let cfg = include_str!("fight/energy.txt");
     let flags = Flags { mean_crit: true, ..Default::default() };
-    let run = |o: Opts| explore_with(new_fight_with(cfg, false, flags.clone()).unwrap(), &o).unwrap();
+    // с энергией-распределением ветвей мало: отбор проверяется на полном ветвлении
+    let run = |o: Opts| {
+        let o = Opts { energy_dist: false, ..o };
+        explore_with(new_fight_with(cfg, false, flags.clone()).unwrap(), &o).unwrap()
+    };
     let full = run(Opts { dps_cap: 20_000.0, ..Opts::default() });
     assert_eq!(full.dropped, 0.0);
     assert_eq!((full.dps_bounds.lo, full.dps_bounds.hi), (full.dps, full.dps));
@@ -75,19 +79,40 @@ fn pruning_gives_strict_bounds() {
     // граница скорости урона ниже настоящей — ошибка, а не неверный интервал
     let low = explore_with(
         new_fight_with(cfg, false, flags.clone()).unwrap(),
-        &Opts { max_branches: 30, dps_cap: 1000.0, ..Opts::default() },
+        &Opts { max_branches: 30, dps_cap: 1000.0, energy_dist: false, ..Opts::default() },
     );
     assert!(low.is_err());
 }
 
-/// Долгие бои: `cargo test --release -p ananke --test exact -- --ignored`.
+/// Энергия как распределение и полное ветвление по каждому броску энергии дают один ответ
+/// (с точностью до порядка сложения).
 #[test]
-#[ignore]
-fn user_and_honor() {
+fn energy_distribution_equals_full_branching() {
+    let flags = Flags { mean_crit: true, ..Default::default() };
+    for cfg in [include_str!("fight/energy.txt"), include_str!("fight/user.txt")] {
+        let run = |energy_dist| {
+            let o = Opts { energy_dist, ..Opts::default() };
+            explore_with(new_fight_with(cfg, false, flags.clone()).unwrap(), &o).unwrap()
+        };
+        let (a, b) = (run(true), run(false));
+        assert!(a.energy_dist && !b.energy_dist);
+        assert!((a.dps - b.dps).abs() < 1e-12 * b.dps, "distribution {} vs branching {}", a.dps, b.dps);
+        assert!((a.frames - b.frames).abs() < 1e-12 * b.frames);
+        assert!((a.prob - 1.0).abs() < 1e-12);
+        assert!(a.peak <= b.peak, "distribution must not branch more: {} vs {}", a.peak, b.peak);
+    }
+}
+
+/// Бои отряда user против среднего gcsim по многим боям.
+#[test]
+fn user_honor_love() {
     // у user случайная энергия на урон не влияет: ответ — детерминированный
     let u = exact(include_str!("fight/user.txt"), 60);
     near_gcsim("user", &u, 281559.57912872004, 0.01);
     // gcsimref mean -n 2000 -meancrit honor.txt
     let h = exact(include_str!("fight/honor.txt"), 60);
     near_gcsim("honor", &h, 162237.82010991484, 82.9610529956386);
+    // gcsimref mean -n 2000 -meancrit love.txt
+    let l = exact(include_str!("fight/love.txt"), 60);
+    near_gcsim("love", &l, 48076.04534000372, 16.41555599676205);
 }

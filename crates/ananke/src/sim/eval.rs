@@ -1447,7 +1447,7 @@ impl Vm {
 // Условия `.a.b.c`
 
 /// Условие `.a.b.c`.
-fn field(sim: &Sim, f: &[String]) -> R<Value> {
+fn field(sim: &mut Sim, f: &[String]) -> R<Value> {
     let need = |n: usize, what: &str| -> R<()> {
         if f.len() < n {
             return Err(format!(
@@ -1540,15 +1540,19 @@ fn enemy(sim: &Sim, t: &str) -> R<usize> {
     Ok(i as usize)
 }
 
-fn char_field(sim: &Sim, key: &str, f: &[String]) -> R<Value> {
+fn char_field(sim: &mut Sim, key: &str, f: &[String]) -> R<Value> {
     if f.len() < 2 {
         return Err(format!("bad character condition; invalid num of fields; expecting at least 2; got {}", f.len()));
     }
     let Some(c) = sim.char_index(key) else {
         return Err(format!("character {key} not in team when evaluating condition"));
     };
-    let ch = &sim.chars[c];
     let typ = f[1].as_str();
+    // энергия при распределении ветвит бой: чтение — через бой, а не поле
+    if typ == "energy" {
+        return Ok(Value::Float(sim.energy_value(c)));
+    }
+    let ch = &sim.chars[c];
     let need3 = || -> R<&str> {
         match f.get(2) {
             Some(s) => Ok(s.as_str()),
@@ -1583,7 +1587,8 @@ fn char_field(sim: &Sim, key: &str, f: &[String]) -> R<Value> {
                 if act == Action::Swap {
                     Value::Bool(sim.player.swap_cd == 0 || active)
                 } else {
-                    Value::Bool(ch.kit.action_ready(sim, c, act, &Params::new()).0)
+                    let kit = ch.kit;
+                    Value::Bool(kit.action_ready(sim, c, act, &Params::new()).0)
                 }
             }
             t => return Err(format!("bad character ability condition: invalid type {t}")),
@@ -1591,7 +1596,6 @@ fn char_field(sim: &Sim, key: &str, f: &[String]) -> R<Value> {
     }
     Ok(match typ {
         "cons" => Value::Int(ch.cons),
-        "energy" => Value::Float(ch.energy),
         "energymax" => Value::Float(ch.energy_max),
         "hp" => Value::Float(ch.hp_ratio * sim.char_max_hp(c)),
         "hpmax" => Value::Float(sim.char_max_hp(c)),

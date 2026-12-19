@@ -1,7 +1,7 @@
 //! Матожидание боя по всем ветвям случайности (средний крит, случайная энергия):
 //! `exact config.txt... [-m кадров между слияниями] [-p мин. вероятность] [-k ветвей]
-//! [-cap DPS] [-full] [-why]`. С отбором (`-p`, `-k`) ответ — строгий интервал при скорости
-//! урона не выше `-cap`; `-full` — слияние по самому виду, а не по хешу; `-why` — чем
+//! [-cap DPS] [-full] [-nodist] [-why]`. С отбором (`-p`, `-k`) ответ — строгий интервал при скорости
+//! урона не выше `-cap`; `-full` — слияние по самому виду, а не по хешу; `-nodist` — энергия без распределения; `-why` — чем
 //! различаются конечные состояния.
 
 use std::time::Instant;
@@ -19,6 +19,7 @@ fn main() {
         match a.as_str() {
             "-why" => o.keep_ends = true,
             "-full" => o.full_keys = true,
+            "-nodist" => o.energy_dist = false,
             "-m" => o.merge_every = num(&mut args, "-m") as i32,
             "-p" => o.min_prob = num(&mut args, "-p"),
             "-k" => o.max_branches = num(&mut args, "-k") as usize,
@@ -47,7 +48,7 @@ fn main() {
         }
         let b = r.dps_bounds;
         println!(
-            "{f}: DPS {:.4} в [{:.4}, {:.4}] (ширина {:.3e}), урон {:.2}, кадров {:.3}; отброшено {:.3e}; концов {}, ветвей на кадре до {}, кадров счёта {}; {:.2} с",
+            "{f}: DPS {:.4} в [{:.4}, {:.4}] (ширина {:.3e}), урон {:.2}, кадров {:.3}; отброшено {:.3e}; концов {}, ветвей на кадре до {}{}, кадров счёта {}; {:.2} с",
             r.dps_estimate(),
             b.lo,
             b.hi,
@@ -57,6 +58,7 @@ fn main() {
             r.dropped,
             r.ends,
             r.peak,
+            if r.energy_dist { format!(" (точек энергии до {})", r.peak_points) } else { String::new() },
             r.frames_run,
             t.elapsed().as_secs_f64()
         );

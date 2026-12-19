@@ -97,7 +97,7 @@ pub trait Kit: Send + Sync {
     fn action_stam(&self, sim: &Sim, c: usize, a: Action, _p: &Params) -> f64 {
         sim.default_action_stam(c, a)
     }
-    fn action_ready(&self, sim: &Sim, c: usize, a: Action, p: &Params) -> (bool, Failure) {
+    fn action_ready(&self, sim: &mut Sim, c: usize, a: Action, p: &Params) -> (bool, Failure) {
         sim.default_action_ready(c, a, p)
     }
     fn next_queue_item_is_valid(&self, sim: &Sim, c: usize, _k: usize, a: Action, _p: &Params) -> KResult<()> {
@@ -562,6 +562,11 @@ impl Sim {
     // --- энергия ---
 
     pub fn add_energy(&mut self, c: usize, src: &str, e: f64) {
+        if self.edist.is_some() {
+            self.dist_add(c, e, true);
+            self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre: f64::NAN, change: e, src, particle: false });
+            return;
+        }
         let ch = &mut self.chars[c];
         let pre = ch.energy;
         ch.energy += e;
@@ -579,6 +584,11 @@ impl Sim {
     }
     pub fn consume_energy_partial(&mut self, c: usize, delay: i32, amount: f64) {
         fn consume(sim: &mut Sim, &(c, amount): &(usize, f64)) {
+            if sim.edist.is_some() {
+                sim.dist_consume(c, amount);
+                sim.emit(Ev::EnergyBurst, &mut Args::EnergyBurst { char: c, pre: f64::NAN, cost: amount });
+                return;
+            }
             let pre = sim.chars[c].energy;
             sim.chars[c].energy = (pre - amount).max(0.0);
             sim.emit(Ev::EnergyBurst, &mut Args::EnergyBurst { char: c, pre, cost: amount });
@@ -604,6 +614,11 @@ impl Sim {
         amt *= r;
         let er = self.char_stat(c, st::ER);
         amt = amt * er * p.num;
+        if self.edist.is_some() {
+            self.dist_add(c, amt, false);
+            self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre: f64::NAN, change: amt, src: &p.source, particle: true });
+            return;
+        }
         let ch = &mut self.chars[c];
         let pre = ch.energy;
         ch.energy += amt;
@@ -756,13 +771,19 @@ impl Sim {
         self.reduce_action_cooldown(c, a, v);
     }
 
-    pub fn default_action_ready(&self, c: usize, a: Action, p: &Params) -> (bool, Failure) {
+    pub fn default_action_ready(&mut self, c: usize, a: Action, p: &Params) -> (bool, Failure) {
+        if a == Action::Burst && !self.flags.ignore_burst_energy {
+            // при распределении энергия ветвит бой — только если она решает: без зарядов взрыв
+            // не готов всё равно, и меняется лишь причина (её никто не читает) — тогда без ветви
+            let decides = self.edist.is_none() || self.chars[c].charges[a as usize] > 0;
+            let full = if decides { self.energy_full(c) } else { self.energy_maybe_full(c) };
+            if !full {
+                return (false, Failure::InsufficientEnergy);
+            }
+        }
         let ch = &self.chars[c];
         match a {
             Action::Burst => {
-                if !self.flags.ignore_burst_energy && ch.energy != ch.energy_max {
-                    return (false, Failure::InsufficientEnergy);
-                }
                 if ch.charges[a as usize] <= 0 {
                     return (false, Failure::BurstCd);
                 }

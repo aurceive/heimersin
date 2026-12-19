@@ -10,6 +10,7 @@ pub mod combat;
 pub mod data;
 pub mod enemy;
 pub mod equip;
+pub mod energy;
 pub mod eval;
 pub mod explore;
 pub mod event;
@@ -76,6 +77,8 @@ pub struct Sim {
     pub vars: BTreeMap<&'static str, f64>,
     /// Выбор исходов случайности при обходе ветвей; без него бросок — ошибка.
     pub oracle: Option<Oracle>,
+    /// Энергия как распределение (только при обходе ветвей, [`energy`]).
+    pub edist: Option<Box<energy::EnergyDist>>,
 }
 
 /// Исходы бросков при обходе всех ветвей: заданные заранее и сделанные.
@@ -172,6 +175,7 @@ impl Sim {
             trace: None,
             vars: BTreeMap::new(),
             oracle: None,
+            edist: None,
         };
         sim.flags.damage_mode = cfg.settings.damage_mode;
         sim.flags.def_halt = cfg.settings.defhalt;
@@ -417,6 +421,7 @@ impl data::Canon for Sim {
             trace: _,
             vars,
             oracle: _,
+            edist: _,
         } = self;
         (f, flags, custom, tasks, events, status, player).canon(w);
         (chars, combat, shields, run, duration, energy, last_energy_drop).canon(w);

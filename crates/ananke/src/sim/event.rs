@@ -184,6 +184,10 @@ impl Events {
             }
         }
     }
+    /// Ключи действующих подписок на событие.
+    pub fn listeners(&self, e: Ev) -> Vec<&str> {
+        self.subs[e as usize].iter().filter(|s| s.f.is_some()).map(|s| s.key.as_str()).collect()
+    }
     fn get(&self, e: Ev, i: usize) -> Option<Hook> {
         self.subs[e as usize].get(i).and_then(|s| s.f.clone())
     }

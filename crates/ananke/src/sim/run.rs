@@ -105,6 +105,11 @@ impl Sim {
             }
             let c = atk.info.actor;
             let class = sim.chars[c].weapon.class as usize;
+            const INC: [f64; CLASSES] = [0.05, 0.10, 0.04, 0.05, 0.10];
+            if sim.edist.is_some() {
+                sim.dist_hit(c, INC[class]);
+                return;
+            }
             let chance = sim.hit_energy.current[c][class];
             let miss = if sim.flags.expected_hit_energy {
                 sim.hit_energy.summed[c][class] += chance;
@@ -114,7 +119,6 @@ impl Sim {
                 !sim.chance(chance)
             };
             if miss {
-                const INC: [f64; CLASSES] = [0.05, 0.10, 0.04, 0.05, 0.10];
                 sim.hit_energy.current[c][class] += INC[class];
                 return;
             }
@@ -127,6 +131,10 @@ impl Sim {
             }
         });
         self.subscribe(Ev::CharacterSwap, "random-energy-restore-on-hit-swap", (), |sim, _, _| {
+            if sim.edist.is_some() {
+                sim.dist_reset_chances();
+                return;
+            }
             sim.hit_energy.reset();
         });
     }

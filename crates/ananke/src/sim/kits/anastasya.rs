@@ -726,7 +726,7 @@ impl Kit for Anastasya {
         ))
     }
 
-    fn action_ready(&self, sim: &Sim, c: usize, a: Action, p: &Params) -> (bool, Failure) {
+    fn action_ready(&self, sim: &mut Sim, c: usize, a: Action, p: &Params) -> (bool, Failure) {
         if a == Action::Skill {
             if let Some(&u) = p.get("unseal") {
                 if honor(sim, c) && 0 < u && u as usize <= sim.chars.len() {

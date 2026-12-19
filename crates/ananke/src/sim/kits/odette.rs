@@ -526,7 +526,7 @@ impl Kit for Odette {
         Ok(abil_info(fr, fr[Action::Swap as usize], AnimState::Burst))
     }
 
-    fn action_ready(&self, sim: &Sim, c: usize, a: Action, p: &Params) -> (bool, Failure) {
+    fn action_ready(&self, sim: &mut Sim, c: usize, a: Action, p: &Params) -> (bool, Failure) {
         if a == Action::Skill && special(sim, c) {
             if sim.chars[c].charges(Action::SpecialSkill) > 0 {
                 return (true, Failure::None);
