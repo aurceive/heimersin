@@ -130,7 +130,8 @@ pub enum Args<'a> {
     Attack(&'a mut AttackEvent),
     Damage { target: TargetRef, atk: &'a AttackEvent, amount: f64, crit: bool },
     AuraAdded { target: TargetRef, aura: AuraMod, dur: f64 },
-    AuraDepleted { target: TargetRef, aura: AuraMod },
+    /// `as_element`: gcsim шлёт при угасании ключ модификатора, приведённый к `Element` (его номер).
+    AuraDepleted { target: TargetRef, aura: AuraMod, as_element: bool },
     Swap { prev: usize, next: usize },
     Particle(&'a Particle),
     Energy { char: usize, pre: f64, change: f64, src: &'a str, particle: bool },

@@ -82,8 +82,16 @@ impl Sim {
             sim.trace_emit("aura", m.as_object().unwrap().clone());
         });
         self.subscribe(Ev::AuraDurabilityDepleted, k, |sim, a| {
-            let Args::AuraDepleted { target, aura } = a else { return };
-            let m = json!({"target": sim.target_key(*target), "mod": aura.name()});
+            let Args::AuraDepleted { target, aura, as_element } = a else { return };
+            let m = if *as_element {
+                // номер ключа как стихия gcsim
+                const ELE: [&str; 11] = ["none", "pyro", "hydro", "dendro", "electro", "cryo", "anemo", "geo", "physical", "frozen", "quicken"];
+                let n = *aura as usize;
+                let e = ELE.get(n).map(|s| s.to_string()).unwrap_or_else(|| format!("Element({n})"));
+                json!({"target": sim.target_key(*target), "ele": e})
+            } else {
+                json!({"target": sim.target_key(*target), "mod": aura.name()})
+            };
             sim.trace_emit("aura_gone", m.as_object().unwrap().clone());
         });
         for (e, name) in REACTION_EVENTS {
@@ -111,4 +119,36 @@ impl Sim {
         let m = json!({"damage": hex(self.combat.total_damage), "duration": self.f});
         self.trace_emit("end", m.as_object().unwrap().clone());
     }
+}
+
+/// Бой по тексту конфига в детерминированном режиме т1 (`-meancrit -expectedenergy`) со следом.
+/// Возвращает строки следа (при успехе — со строкой конца) и ошибку боя, если она была:
+/// след до ошибки сохраняется, как у gcsim.
+pub fn trace_config(src: &str) -> (Vec<String>, Result<(), String>) {
+    let (cfg, prog) = match crate::gcsl::parse(src) {
+        Ok(r) => r,
+        Err(e) => return (Vec::new(), Err(format!("parse: {e}"))),
+    };
+    if let Some(e) = cfg.errors.first() {
+        return (Vec::new(), Err(format!("config: {e}")));
+    }
+    let flags = super::Flags { mean_crit: true, expected_hit_energy: true, ..super::Flags::default() };
+    let mut sim = match Sim::new(&cfg, flags) {
+        Ok(s) => s,
+        Err(e) => return (Vec::new(), Err(format!("setup: {e}"))),
+    };
+    sim.attach_trace();
+    let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| super::eval::run(&mut sim, &prog)));
+    let res = match res {
+        Ok(Ok(())) => {
+            sim.trace_end();
+            Ok(())
+        }
+        Ok(Err(e)) => Err(format!("frame {}: {e}", sim.f)),
+        Err(p) => {
+            let msg = p.downcast_ref::<String>().cloned().or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()));
+            Err(format!("frame {}: panic: {}", sim.f, msg.unwrap_or_default()))
+        }
+    };
+    (sim.trace.take().map(|t| t.lines).unwrap_or_default(), res)
 }

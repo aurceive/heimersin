@@ -124,7 +124,7 @@ impl Sim {
             *d -= amt.min(*d);
         }
         if r.aura_dur(m) <= ZERO_DUR {
-            self.emit(Ev::AuraDurabilityDepleted, &mut Args::AuraDepleted { target: t, aura: m });
+            self.emit(Ev::AuraDurabilityDepleted, &mut Args::AuraDepleted { target: t, aura: m, as_element: false });
         }
     }
     fn reduce(&mut self, t: TargetRef, e: Element, dur: Durability, factor: Durability) -> Durability {
@@ -149,7 +149,7 @@ impl Sim {
     fn deplete(&mut self, t: TargetRef, m: AuraMod) {
         if self.rx(t).aura_dur(m) <= ZERO_DUR {
             self.rx(t).decay_rate[m as usize] = 0.0;
-            self.emit(Ev::AuraDurabilityDepleted, &mut Args::AuraDepleted { target: t, aura: m });
+            self.emit(Ev::AuraDurabilityDepleted, &mut Args::AuraDepleted { target: t, aura: m, as_element: true });
         }
     }
 
