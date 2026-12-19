@@ -34,13 +34,13 @@ impl Sim {
     pub fn attach_trace(&mut self) {
         self.trace = Some(Trace::default());
         let k = "gcsimref";
-        self.subscribe(Ev::ActionExec, k, |sim, a| {
+        self.subscribe(Ev::ActionExec, k, (), |sim, a, _| {
             let Args::Action { char, action, params } = a else { return };
             let p = if params.is_empty() { Value::Null } else { json!(params) };
             let m = json!({"char": sim.chars[*char].key, "action": action.name(), "params": p});
             sim.trace_emit("action", m.as_object().unwrap().clone());
         });
-        self.subscribe(Ev::EnemyDamage, k, |sim, a| {
+        self.subscribe(Ev::EnemyDamage, k, (), |sim, a, _| {
             let Args::Damage { target, atk, amount, crit } = a else { return };
             let i = &atk.info;
             let mut m = json!({
@@ -53,7 +53,7 @@ impl Sim {
             }
             sim.trace_emit("damage", m.as_object().unwrap().clone());
         });
-        self.subscribe(Ev::EnergyChange, k, |sim, a| {
+        self.subscribe(Ev::EnergyChange, k, (), |sim, a, _| {
             let Args::Energy { char, pre, change, src, particle } = a else { return };
             let m = json!({
                 "char": sim.chars[*char].key, "pre": hex(*pre), "change": hex(*change), "src": src,
@@ -61,27 +61,27 @@ impl Sim {
             });
             sim.trace_emit("energy", m.as_object().unwrap().clone());
         });
-        self.subscribe(Ev::ParticleReceived, k, |sim, a| {
+        self.subscribe(Ev::ParticleReceived, k, (), |sim, a, _| {
             let Args::Particle(p) = a else { return };
             let m = json!({"src": p.source, "num": hex(p.num), "ele": ele(p.ele)});
             sim.trace_emit("particle", m.as_object().unwrap().clone());
         });
-        self.subscribe(Ev::EnergyBurst, k, |sim, a| {
+        self.subscribe(Ev::EnergyBurst, k, (), |sim, a, _| {
             let Args::EnergyBurst { char, pre, cost } = a else { return };
             let m = json!({"char": sim.chars[*char].key, "pre": hex(*pre), "cost": hex(*cost)});
             sim.trace_emit("burst", m.as_object().unwrap().clone());
         });
-        self.subscribe(Ev::CharacterSwap, k, |sim, a| {
+        self.subscribe(Ev::CharacterSwap, k, (), |sim, a, _| {
             let Args::Swap { prev, next } = a else { return };
             let m = json!({"from": sim.chars[*prev].key, "to": sim.chars[*next].key});
             sim.trace_emit("swap", m.as_object().unwrap().clone());
         });
-        self.subscribe(Ev::AuraDurabilityAdded, k, |sim, a| {
+        self.subscribe(Ev::AuraDurabilityAdded, k, (), |sim, a, _| {
             let Args::AuraAdded { target, aura, dur } = a else { return };
             let m = json!({"target": sim.target_key(*target), "mod": aura.name(), "dur": hex(*dur)});
             sim.trace_emit("aura", m.as_object().unwrap().clone());
         });
-        self.subscribe(Ev::AuraDurabilityDepleted, k, |sim, a| {
+        self.subscribe(Ev::AuraDurabilityDepleted, k, (), |sim, a, _| {
             let Args::AuraDepleted { target, aura, as_element } = a else { return };
             let m = if *as_element {
                 // номер ключа как стихия gcsim
@@ -95,7 +95,7 @@ impl Sim {
             sim.trace_emit("aura_gone", m.as_object().unwrap().clone());
         });
         for (e, name) in REACTION_EVENTS {
-            self.subscribe(e, k, move |sim, a| {
+            self.subscribe(e, k, name, |sim, a, &name| {
                 let mut m = Map::new();
                 match a {
                     Args::Hit { target, atk } => {
@@ -125,6 +125,12 @@ impl Sim {
 /// Возвращает строки следа (при успехе — со строкой конца) и ошибку боя, если она была:
 /// след до ошибки сохраняется, как у gcsim.
 pub fn trace_config(src: &str) -> (Vec<String>, Result<(), String>) {
+    fight_config(src, true)
+}
+
+/// Бой по тексту конфига в детерминированном режиме т1; `trace` — вести след. Итоговый урон
+/// — `sim.combat.total_damage`; здесь возвращается след (пустой без `trace`) и ошибка боя.
+pub fn fight_config(src: &str, trace: bool) -> (Vec<String>, Result<(), String>) {
     let (cfg, prog) = match crate::gcsl::parse(src) {
         Ok(r) => r,
         Err(e) => return (Vec::new(), Err(format!("parse: {e}"))),
@@ -137,11 +143,15 @@ pub fn trace_config(src: &str) -> (Vec<String>, Result<(), String>) {
         Ok(s) => s,
         Err(e) => return (Vec::new(), Err(format!("setup: {e}"))),
     };
-    sim.attach_trace();
+    if trace {
+        sim.attach_trace();
+    }
     let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| super::eval::run(&mut sim, &prog)));
     let res = match res {
         Ok(Ok(())) => {
-            sim.trace_end();
+            if trace {
+                sim.trace_end();
+            }
             Ok(())
         }
         Ok(Err(e)) => Err(format!("frame {}: {e}", sim.f)),

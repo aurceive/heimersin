@@ -7,6 +7,7 @@
 pub mod action;
 pub mod character;
 pub mod combat;
+pub mod data;
 pub mod enemy;
 pub mod equip;
 pub mod eval;
@@ -77,9 +78,14 @@ pub struct Sim {
 pub type SimResult<T> = Result<T, String>;
 
 impl Sim {
-    pub fn add_task(&mut self, f: impl Fn(&mut Sim) + Send + Sync + 'static, delay: i32) {
+    /// Задача через `delay` кадров: функция без захвата и её данные.
+    pub fn add_task<D: data::Data>(&mut self, d: D, f: fn(&mut Sim, &D), delay: i32) {
         let now = self.f;
-        self.tasks.add(now, std::sync::Arc::new(f), delay);
+        self.tasks.add(now, task::task(d, f), delay);
+    }
+    pub fn add_task_fn(&mut self, t: task::TaskFn, delay: i32) {
+        let now = self.f;
+        self.tasks.add(now, t, delay);
     }
     pub fn custom(&self, k: &str) -> f64 {
         self.custom.get(k).copied().unwrap_or(0.0)
@@ -274,7 +280,7 @@ impl Sim {
             match k {
                 Element::Cryo => {
                     for c in 0..n {
-                        let m = mods::Mod::attack("cryo-res", -1, |sim, _ae, t| {
+                        let m = mods::Mod::attack("cryo-res", -1, (), |sim, _ae, t, _| {
                             if t.kind() != types::TargetKind::Enemy {
                                 return None;
                             }
@@ -287,12 +293,12 @@ impl Sim {
                         });
                         self.add_mod(c, m);
                     }
-                    self.subscribe(Ev::SpecialReactionAttack, "cryo-res-lunarcharge", |_sim, _args| {
+                    self.subscribe(Ev::SpecialReactionAttack, "cryo-res-lunarcharge", (), |_sim, _args, _| {
                         unimplemented!("lunar reactions")
                     });
                 }
                 Element::Electro => {
-                    let recover = |sim: &mut Sim, args: &mut event::Args| {
+                    let recover = |sim: &mut Sim, args: &mut event::Args<'_>, _: &()| {
                         let event::Args::Hit { target, .. } = args else { return };
                         if target.kind() != types::TargetKind::Enemy {
                             return;
@@ -314,9 +320,9 @@ impl Sim {
                         Ev::Quicken,
                         Ev::Aggravate,
                     ] {
-                        self.subscribe(e, "electro-res", recover);
+                        self.subscribe(e, "electro-res", (), recover);
                     }
-                    self.subscribe(Ev::Hyperbloom, "electro-res", |_sim, _args| unimplemented!("hyperbloom"));
+                    self.subscribe(Ev::Hyperbloom, "electro-res", (), |_sim, _args, _| unimplemented!("hyperbloom"));
                 }
                 Element::None | Element::Physical | Element::Frozen | Element::Quicken => {}
                 _ => unimplemented!("resonance of {}", k.name()),
@@ -325,7 +331,7 @@ impl Sim {
     }
 
     fn setup_misc(&mut self) {
-        self.subscribe(Ev::EnemyDamage, "superconduct", |sim, args| {
+        self.subscribe(Ev::EnemyDamage, "superconduct", (), |sim, args, _| {
             let event::Args::Damage { target, atk, .. } = args else { return };
             let types::TargetRef::Enemy(i) = *target else { return };
             if atk.info.attack_tag != types::tag::SUPERCONDUCT {

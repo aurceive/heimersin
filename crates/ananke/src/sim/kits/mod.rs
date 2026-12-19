@@ -84,7 +84,7 @@ pub fn attack_info(sim: &Sim, c: usize, table: &[Frames], animation_length: i32,
     let n = sim.chars[c].normal_counter as usize;
     let spd = sim.char_stat(c, st::ATKSPD);
     let t = table[n];
-    ActionInfo::new(move |_, a| atk_spd_adjust(t[a as usize], spd), animation_length, can_queue_after, AnimState::NormalAttack)
+    ActionInfo::new((t, spd), |_, a, (t, spd)| atk_spd_adjust(t[a as usize], *spd), animation_length, can_queue_after, AnimState::NormalAttack)
 }
 
 pub fn abil_info(t: Frames, can_queue_after: i32, state: AnimState) -> ActionInfo {

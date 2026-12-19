@@ -200,7 +200,7 @@ impl Sim {
                 }
                 let d = self.player.swap_delay;
                 let mut x = ActionInfo::from_table(frames_all(d), d, d, AnimState::Swap);
-                x.queue_action(move |sim| sim.swap_to(k), d);
+                x.queue_action(k, |sim, &k| sim.swap_to(k), d);
                 self.set_action_used(c, t, x);
                 self.player.last_action.typ = t;
                 self.player.last_action.param = p.clone();
@@ -243,7 +243,7 @@ impl Sim {
         let mut info = f(self, p)?;
         let active = self.player.active;
         if info.paused.is_none() {
-            info.paused = Some(std::sync::Arc::new(move |sim: &Sim| sim.chars[active].paused()));
+            info.paused = Some(super::action::paused_fn(active, |sim, &c| sim.chars[c].paused()));
         }
         self.set_action_used(active, t, info);
         self.player.last_action.typ = t;
@@ -332,9 +332,8 @@ impl Sim {
     pub fn queue_dash_stamina(&mut self, c: usize, p: &Params) {
         let p = p.clone();
         let len = self.dash_length(c);
-        self.add_task(
-            move |sim| {
-                let req = sim.abil_stam_cost(c, Action::Dash, &p);
+        self.add_task((c, p), |sim, (c, p)| {
+                let req = sim.abil_stam_cost(*c, Action::Dash, p);
                 sim.use_stam(req, Action::Dash);
             },
             len - 1,
@@ -362,7 +361,7 @@ impl Sim {
         self.queue_dash_stamina(c, p);
         let length = self.dash_length(c);
         let jump = self.dash_to_jump_length(c);
-        ActionInfo::new(move |_, a| if a == Action::Jump { jump } else { length }, length, jump, AnimState::Dash)
+        ActionInfo::new((jump, length), |_, a, &(jump, length)| if a == Action::Jump { jump } else { length }, length, jump, AnimState::Dash)
     }
     pub fn default_jump(&mut self, _c: usize, _p: &Params) -> KResult<ActionInfo> {
         Err("jump is not implemented yet".into())

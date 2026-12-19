@@ -2,17 +2,16 @@
 //! реакций, сопротивления и защита врагов. Ключ общий для всех видов: новый модификатор с тем же
 //! ключом заменяет старый на его месте.
 
-use std::sync::Arc;
-
-use super::combat::{AttackEvent, AttackInfo};
-use super::types::{Action, Element, Stats, TargetRef};
 use super::Sim;
+use super::combat::{AttackEvent, AttackInfo};
+use super::data::{Canon, Data, Words};
+use super::types::{Action, Element, Stats, TargetRef};
 
-pub type StatFn = Arc<dyn Fn(&Sim) -> Option<Stats> + Send + Sync>;
-pub type AttackFn = Arc<dyn Fn(&Sim, &AttackEvent, TargetRef) -> Option<Stats> + Send + Sync>;
-pub type CooldownFn = Arc<dyn Fn(&Sim, Action) -> f64 + Send + Sync>;
-pub type AmountFn = Arc<dyn Fn(&Sim) -> f64 + Send + Sync>;
-pub type ReactFn = Arc<dyn Fn(&Sim, &AttackInfo) -> f64 + Send + Sync>;
+crate::fn_kind!(StatObj, StatFn, stat_fn, fn(sim: &Sim) -> Option<Stats>);
+crate::fn_kind!(AttackObj, AttackFn, attack_fn, fn(sim: &Sim, atk: &AttackEvent, t: TargetRef) -> Option<Stats>);
+crate::fn_kind!(CooldownObj, CooldownFn, cooldown_fn, fn(sim: &Sim, a: Action) -> f64);
+crate::fn_kind!(AmountObj, AmountFn, amount_fn, fn(sim: &Sim) -> f64);
+crate::fn_kind!(ReactObj, ReactFn, react_fn, fn(sim: &Sim, ai: &AttackInfo) -> f64);
 
 #[derive(Clone)]
 pub enum Kind {
@@ -51,14 +50,18 @@ impl Mod {
         m.expiry = if dur < 0 { -1 } else { f + dur };
         m
     }
-    pub fn stat(key: &str, dur: i32, stat: Option<usize>, amount: impl Fn(&Sim) -> Option<Stats> + Send + Sync + 'static) -> Mod {
-        Mod::new(key, dur, Kind::Stat { stat, extra: false, amount: Arc::new(amount) })
+    pub fn stat<D: Data>(key: &str, dur: i32, stat: Option<usize>, d: D, f: fn(&Sim, &D) -> Option<Stats>) -> Mod {
+        Mod::new(key, dur, Kind::Stat { stat, extra: false, amount: stat_fn(d, f) })
     }
-    pub fn attack(key: &str, dur: i32, amount: impl Fn(&Sim, &AttackEvent, TargetRef) -> Option<Stats> + Send + Sync + 'static) -> Mod {
-        Mod::new(key, dur, Kind::Attack(Arc::new(amount)))
+    /// Постоянная прибавка к статам.
+    pub fn stat_const(key: &str, dur: i32, stat: Option<usize>, m: Stats) -> Mod {
+        Mod::stat(key, dur, stat, m, |_, m| Some(*m))
     }
-    pub fn react(key: &str, dur: i32, amount: impl Fn(&Sim, &AttackInfo) -> f64 + Send + Sync + 'static) -> Mod {
-        Mod::new(key, dur, Kind::ReactBonus(Arc::new(amount)))
+    pub fn attack<D: Data>(key: &str, dur: i32, d: D, f: fn(&Sim, &AttackEvent, TargetRef, &D) -> Option<Stats>) -> Mod {
+        Mod::new(key, dur, Kind::Attack(attack_fn(d, f)))
+    }
+    pub fn react<D: Data>(key: &str, dur: i32, d: D, f: fn(&Sim, &AttackInfo, &D) -> f64) -> Mod {
+        Mod::new(key, dur, Kind::ReactBonus(react_fn(d, f)))
     }
     pub fn hitlag(mut self) -> Mod {
         self.hitlag = true;
@@ -122,3 +125,48 @@ pub fn extend_hitlag(mods: &mut [Mod], ext: i32, f: i32) {
         }
     }
 }
+
+impl Canon for Kind {
+    fn canon(&self, w: &mut Words) {
+        match self {
+            Kind::Status => w.word(0),
+            Kind::Stat { stat, extra, amount } => {
+                w.word(1);
+                stat.canon(w);
+                extra.canon(w);
+                amount.canon(w);
+            }
+            Kind::Attack(f) => {
+                w.word(2);
+                f.canon(w);
+            }
+            Kind::Cooldown(f) => {
+                w.word(3);
+                f.canon(w);
+            }
+            Kind::DamageReduction(f) => {
+                w.word(4);
+                f.canon(w);
+            }
+            Kind::HealBonus(f) => {
+                w.word(5);
+                f.canon(w);
+            }
+            Kind::ReactBonus(f) => {
+                w.word(6);
+                f.canon(w);
+            }
+            Kind::Resist { ele, value } => {
+                w.word(7);
+                ele.canon(w);
+                value.canon(w);
+            }
+            Kind::Def { value } => {
+                w.word(8);
+                value.canon(w);
+            }
+        }
+    }
+}
+
+crate::canon_struct!(Mod { key, dur, hitlag, expiry, extension, kind });

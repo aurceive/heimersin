@@ -88,7 +88,7 @@ impl Sim {
 
     pub fn queue_enemy_task(&mut self, i: usize, f: TaskFn, delay: i32) {
         if delay == 0 {
-            f(self);
+            f.call(self);
             return;
         }
         let now = self.f;
@@ -110,7 +110,7 @@ impl Sim {
         loop {
             let now = self.f;
             let Some(t) = self.combat.enemies[i].queue.pop_due(now) else { break };
-            t(self);
+            t.call(self);
         }
     }
 
@@ -140,13 +140,16 @@ impl Sim {
         let (dmg, crit) = self.enemy_attack(i, atk, grp);
         let atk = atk.clone();
         self.add_task(
-            move |sim| {
-                let actual = sim.enemy_apply_damage(i, &atk, dmg);
+            (i, atk, dmg, crit),
+            |sim, (i, atk, dmg, crit)| {
+                let (i, dmg, crit) = (*i, *dmg, *crit);
+                let t = TargetRef::Enemy(i);
+                let actual = sim.enemy_apply_damage(i, atk, dmg);
                 sim.combat.total_damage += actual;
-                sim.emit(Ev::EnemyDamage, &mut Args::Damage { target: t, atk: &atk, amount: actual, crit });
-                let cbr = AttackCb { target: t, atk: &atk, damage: actual, crit };
+                sim.emit(Ev::EnemyDamage, &mut Args::Damage { target: t, atk, amount: actual, crit });
+                let cbr = AttackCb { target: t, atk, damage: actual, crit };
                 for f in atk.callbacks.iter() {
-                    f(sim, &cbr);
+                    f.call(sim, &cbr);
                 }
             },
             0,
@@ -190,7 +193,7 @@ impl Sim {
         let (count, ele) = self.try_hp_drop_particle(i);
         if count > 0.0 {
             let p = Particle { source: "hp_drop".into(), num: count, ele };
-            self.add_task(move |sim| sim.distribute_particle(&p), 100);
+            self.add_task(p, |sim, p| sim.distribute_particle(p), 100);
         }
         (damage, crit)
     }

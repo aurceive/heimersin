@@ -84,7 +84,7 @@ pub trait Kit: Send + Sync {
     }
     fn walk(&self, _sim: &mut Sim, _c: usize, p: &Params) -> KResult<ActionInfo> {
         let f = p.get("f").copied().unwrap_or(1) as i32;
-        Ok(ActionInfo::new(move |_, _| f, f, f, super::types::AnimState::Walk))
+        Ok(ActionInfo::new(f, |_, _, &f| f, f, f, super::types::AnimState::Walk))
     }
     fn action_stam(&self, sim: &Sim, c: usize, a: Action, _p: &Params) -> f64 {
         sim.default_action_stam(c, a)
@@ -381,7 +381,7 @@ impl Sim {
                     continue;
                 }
                 let amount = amount.clone();
-                if let Some(a) = amount(self) {
+                if let Some(a) = amount.call(self) {
                     for (s, v) in stats.iter_mut().zip(a.iter()) {
                         *s += v;
                     }
@@ -403,7 +403,7 @@ impl Sim {
                     continue;
                 }
                 if m.active(self.f) {
-                    if let Some(a) = amount(self) {
+                    if let Some(a) = amount.call(self) {
                         v += a[s];
                     }
                 }
@@ -420,7 +420,7 @@ impl Sim {
                     continue;
                 }
                 if m.active(self.f) {
-                    if let Some(a) = amount(self) {
+                    if let Some(a) = amount.call(self) {
                         v += a[s];
                     }
                 }
@@ -443,7 +443,7 @@ impl Sim {
                     continue;
                 }
                 if m.active(self.f) {
-                    if let Some(a) = amount(self) {
+                    if let Some(a) = amount.call(self) {
                         for &k in which {
                             out[k] += a[k];
                         }
@@ -495,7 +495,7 @@ impl Sim {
                     continue;
                 }
                 let amount = amount.clone();
-                if let Some(v) = amount(self, a, t) {
+                if let Some(v) = amount.call(self, a, t) {
                     for (s, x) in a.snapshot.stats.iter_mut().zip(v.iter()) {
                         *s += x;
                     }
@@ -520,7 +520,7 @@ impl Sim {
                     continue;
                 }
                 let amount = amount.clone();
-                amt += amount(self, ai);
+                amt += amount.call(self, ai);
             }
             keep.push(true);
         }
@@ -542,7 +542,7 @@ impl Sim {
                     continue;
                 }
                 let amount = amount.clone();
-                cd += amount(self, a);
+                cd += amount.call(self, a);
             }
             keep.push(true);
         }
@@ -570,15 +570,15 @@ impl Sim {
         self.consume_energy_partial(c, delay, amt);
     }
     pub fn consume_energy_partial(&mut self, c: usize, delay: i32, amount: f64) {
-        let f = move |sim: &mut Sim| {
+        fn consume(sim: &mut Sim, &(c, amount): &(usize, f64)) {
             let pre = sim.chars[c].energy;
             sim.chars[c].energy = (pre - amount).max(0.0);
             sim.emit(Ev::EnergyBurst, &mut Args::EnergyBurst { char: c, pre, cost: amount });
-        };
+        }
         if delay == 0 {
-            f(self);
+            consume(self, &(c, amount));
         } else {
-            self.add_task(f, delay);
+            self.add_task((c, amount), consume, delay);
         }
     }
     pub fn receive_particle(&mut self, c: usize, p: &Particle, active: bool, party: usize) {
@@ -607,17 +607,18 @@ impl Sim {
 
     // --- хитлаг и свои задачи персонажа ---
 
-    pub fn queue_char_task(&mut self, c: usize, f: impl Fn(&mut Sim) + Send + Sync + 'static, delay: i32) {
+    /// Задача персонажа: её время останавливает хитлаг персонажа. Функция без захвата и её данные.
+    pub fn queue_char_task<D: super::data::Data>(&mut self, c: usize, d: D, f: fn(&mut Sim, &D), delay: i32) {
         if delay == 0 {
-            f(self);
+            f(self, &d);
             return;
         }
         let now = self.f;
-        self.chars[c].queue.add(now, std::sync::Arc::new(f), delay);
+        self.chars[c].queue.add(now, super::task::task(d, f), delay);
     }
     pub fn queue_char_task_fn(&mut self, c: usize, f: TaskFn, delay: i32) {
         if delay == 0 {
-            f(self);
+            f.call(self);
             return;
         }
         let now = self.f;
@@ -633,7 +634,7 @@ impl Sim {
         loop {
             let now = self.f;
             let Some(t) = self.chars[c].queue.pop_due(now) else { break };
-            t(self);
+            t.call(self);
         }
     }
     pub fn char_apply_hitlag(&mut self, c: usize, factor: f64, dur: f64) {
@@ -665,7 +666,7 @@ impl Sim {
             self.set_cd(c, a, dur);
             return;
         }
-        self.add_task(move |sim| sim.set_cd(c, a, dur), delay);
+        self.add_task((c, a, dur), |sim, &(c, a, dur)| sim.set_cd(c, a, dur), delay);
     }
     pub fn set_num_charges(&mut self, c: usize, a: Action, num: i32) {
         self.chars[c].extra_charges[a as usize] = num - 1;
@@ -682,7 +683,9 @@ impl Sim {
         let serial = ch.cd_gen[ai];
         let delay = ch.cd_queue[ai][0];
         self.add_task(
-            move |sim| {
+            (c, a, serial),
+            |sim, &(c, a, serial)| {
+                let ai = a as usize;
                 let ch = &mut sim.chars[c];
                 if ch.cd_gen[ai] != serial {
                     return;

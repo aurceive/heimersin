@@ -1,17 +1,15 @@
 //! Очередь отложенных задач: задача выполняется в кадре `at`; при равных кадрах — в порядке
-//! добавления. Задача — замыкание без ссылок на состояние: всё, что ей нужно, она читает из боя.
+//! добавления. Задача — функция без захвата и её данные ([`super::data`]).
 
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
-use std::sync::Arc;
-
 use super::Sim;
+use super::data::{Canon, Words};
 
-pub type TaskFn = Arc<dyn Fn(&mut Sim) + Send + Sync>;
-
-pub fn task(f: impl Fn(&mut Sim) + Send + Sync + 'static) -> TaskFn {
-    Arc::new(f)
-}
+crate::fn_kind!(
+    /// Отложенная задача.
+    TaskObj, TaskFn, task, fn(sim: &mut Sim)
+);
 
 #[derive(Clone)]
 struct Task {
@@ -72,5 +70,18 @@ impl Queue {
     }
     pub fn is_empty(&self) -> bool {
         self.heap.is_empty()
+    }
+}
+
+impl Canon for Queue {
+    /// Задачи в порядке выполнения: кадр и сама задача; номера добавления не входят, только порядок.
+    fn canon(&self, w: &mut Words) {
+        let mut v: Vec<&Task> = self.heap.iter().collect();
+        v.sort_by_key(|t| (t.at, t.id));
+        w.word(v.len() as u64);
+        for t in v {
+            t.at.canon(w);
+            t.f.canon(w);
+        }
     }
 }

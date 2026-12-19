@@ -58,7 +58,7 @@ impl HitEnergy {
 impl Sim {
     pub(super) fn setup_hit_energy(&mut self) {
         self.hit_energy.reset();
-        self.subscribe(Ev::EnemyDamage, "random-energy-restore-on-hit", |sim, args| {
+        self.subscribe(Ev::EnemyDamage, "random-energy-restore-on-hit", (), |sim, args, _| {
             let Args::Damage { atk, .. } = args else { return };
             if atk.info.attack_tag != tag::NORMAL && atk.info.attack_tag != tag::EXTRA {
                 return;
@@ -88,7 +88,7 @@ impl Sim {
                 sim.hit_energy.current[c][class] = 0.10;
             }
         });
-        self.subscribe(Ev::CharacterSwap, "random-energy-restore-on-hit-swap", |sim, _| {
+        self.subscribe(Ev::CharacterSwap, "random-energy-restore-on-hit-swap", (), |sim, _, _| {
             sim.hit_energy.reset();
         });
     }
@@ -101,7 +101,7 @@ impl Sim {
         loop {
             let now = self.f;
             let Some(t) = self.tasks.pop_due(now) else { break };
-            t(self);
+            t.call(self);
         }
         let e = &self.energy;
         if e.active && (e.once || (self.f - self.last_energy_drop) as i64 >= e.start) {
@@ -116,7 +116,7 @@ impl Sim {
         if e.once {
             self.energy.active = false;
             let p = Particle { source: "enemy".into(), num: e.amount as f64, ele: Element::None };
-            self.add_task(move |sim| sim.distribute_particle(&p), e.start as i32);
+            self.add_task(p, |sim, p| sim.distribute_particle(p), e.start as i32);
             return;
         }
         if (self.f - self.last_energy_drop) as i64 >= e.start {
@@ -127,7 +127,7 @@ impl Sim {
             let f = 0;
             self.last_energy_drop = self.f + f;
             let p = Particle { source: "drop".into(), num: e.amount as f64, ele: Element::None };
-            self.add_task(move |sim| sim.distribute_particle(&p), f);
+            self.add_task(p, |sim, p| sim.distribute_particle(p), f);
         }
     }
 

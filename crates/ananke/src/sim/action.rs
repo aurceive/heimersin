@@ -1,16 +1,18 @@
 //! Анимация действия: сколько кадров до следующего действия, когда можно ставить новое в очередь,
 //! отложенные по времени анимации эффекты; ход времени анимации останавливает хитлаг.
 
-use std::sync::Arc;
-
-use super::task::TaskFn;
-use super::types::{Action, AnimState};
 use super::Sim;
+use super::data::Data;
+use super::task::{TaskFn, task};
+use super::types::{Action, AnimState};
 
-pub type FramesFn = Arc<dyn Fn(&Sim, Action) -> i32 + Send + Sync>;
-pub type PausedFn = Arc<dyn Fn(&Sim) -> bool + Send + Sync>;
-pub type RemovedFn = Arc<dyn Fn(&mut Sim, AnimState) + Send + Sync>;
-pub type NormalizedFn = Arc<dyn Fn(Action) -> bool + Send + Sync>;
+crate::fn_kind!(
+    /// Кадры до следующего действия.
+    FramesObj, FramesFn, frames_fn, fn(sim: &Sim, next: Action) -> i32
+);
+crate::fn_kind!(PausedObj, PausedFn, paused_fn, fn(sim: &Sim) -> bool);
+crate::fn_kind!(RemovedObj, RemovedFn, removed_fn, fn(sim: &mut Sim, next: AnimState));
+crate::fn_kind!(NormalizedObj, NormalizedFn, normalized_fn, fn(next: Action) -> bool);
 
 #[derive(Clone)]
 pub struct ActionInfo {
@@ -29,14 +31,16 @@ pub struct ActionInfo {
 }
 
 impl ActionInfo {
-    pub fn new(
-        frames: impl Fn(&Sim, Action) -> i32 + Send + Sync + 'static,
+    /// Кадры отмены — функция без захвата и её данные.
+    pub fn new<D: Data>(
+        d: D,
+        frames: fn(&Sim, Action, &D) -> i32,
         animation_length: i32,
         can_queue_after: i32,
         state: AnimState,
     ) -> ActionInfo {
         ActionInfo {
-            frames: Arc::new(frames),
+            frames: frames_fn(d, frames),
             animation_length,
             can_queue_after,
             segmented: false,
@@ -52,27 +56,27 @@ impl ActionInfo {
     }
     /// По таблице кадров отмены: `table[next]`.
     pub fn from_table(table: Frames, animation_length: i32, can_queue_after: i32, state: AnimState) -> ActionInfo {
-        ActionInfo::new(move |_, a| table[a as usize], animation_length, can_queue_after, state)
+        ActionInfo::new(table, |_, a, t| t[a as usize], animation_length, can_queue_after, state)
     }
     /// Эффект через `delay` кадров времени анимации.
-    pub fn queue_action(&mut self, f: impl Fn(&mut Sim) + Send + Sync + 'static, delay: i32) {
-        self.queued.push((Arc::new(f), delay as f64));
+    pub fn queue_action<D: Data>(&mut self, d: D, f: fn(&mut Sim, &D), delay: i32) {
+        self.queued.push((task(d, f), delay as f64));
     }
     pub fn can_queue_next(&self) -> bool {
         self.time_passed >= self.can_queue_after as f64
     }
     fn can_use(&self, sim: &Sim, next: Action) -> bool {
         if let Some(u) = &self.use_normalized_time {
-            if u(next) {
-                return self.normalized_time_passed >= (self.frames)(sim, next) as f64;
+            if u.call(next) {
+                return self.normalized_time_passed >= self.frames.call(sim, next) as f64;
             }
         }
         if let Some(p) = &self.paused {
-            if p(sim) {
+            if p.call(sim) {
                 return false;
             }
         }
-        self.time_passed >= (self.frames)(sim, next) as f64
+        self.time_passed >= self.frames.call(sim, next) as f64
     }
 }
 
@@ -132,7 +136,7 @@ impl Sim {
     pub fn set_action_used(&mut self, char: usize, act: Action, mut info: ActionInfo) {
         if let Some(old) = &self.player.ani.info {
             if let Some(r) = old.on_removed.clone() {
-                r(self, info.state);
+                r.call(self, info.state);
             }
         }
         let a = &mut self.player.ani;
@@ -158,7 +162,7 @@ impl Sim {
         let mut advance = true;
         if let Some(p) = paused {
             // проверка паузы читает состояние персонажа; сама анимация не меняется
-            advance = !p(self);
+            advance = !p.call(self);
         }
         let info = self.player.ani.info.as_mut().unwrap();
         if advance {
@@ -172,7 +176,7 @@ impl Sim {
         if !queued.is_empty() {
             for (f, delay) in queued {
                 if delay <= tp {
-                    f(self);
+                    f.call(self);
                 } else {
                     rest.push((f, delay));
                 }
@@ -187,7 +191,7 @@ impl Sim {
         }
         if tp > len as f64 {
             if let Some(r) = on_removed {
-                r(self, AnimState::Idle);
+                r.call(self, AnimState::Idle);
             }
             let prev = self.player.ani.state;
             self.emit(
@@ -201,3 +205,19 @@ impl Sim {
         }
     }
 }
+
+crate::canon_struct!(ActionInfo {
+    frames,
+    animation_length,
+    can_queue_after,
+    segmented,
+    state,
+    paused,
+    on_removed,
+    time_passed,
+    normalized_time_passed,
+    use_normalized_time,
+    queued,
+    serial,
+});
+crate::canon_struct!(Animation { char, started, last_act, info, state, state_expiry, serial });

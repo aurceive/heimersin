@@ -3,14 +3,13 @@
 //! крит. урона за печати.
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
 
 use super::{PLAYER, abil, abil_info, attack_info, normal_cancel, pt};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
-use crate::sim::combat::{AttackCb, AttackInfo, AttackPattern, CbFn, cb};
+use crate::sim::combat::{AttackInfo, AttackPattern, CbFn, cb};
 use crate::sim::event::{Args, Ev};
-use crate::sim::mods::{Kind, Mod};
+use crate::sim::mods::{Kind, Mod, stat_fn};
 use crate::sim::react::{POLESTAR_FIELD_BONUS_STACKS_KEY, POLESTAR_FIELD_KEY, STELLAR_CONDUCT_ENABLE_KEY, STELLAR_SWIRL_BONUS_MULT_KEY};
 use crate::sim::tables::{anastasya as t, icd};
 use crate::sim::types::{Action, AnimState, Element, Failure, Params, StrikeType, TargetKind, st, tag, zero_stats};
@@ -145,7 +144,7 @@ fn c2_mult_bonus(sim: &Sim, c: usize) -> f64 {
 }
 
 fn particle_cb(c: usize) -> Option<CbFn> {
-    cb(move |sim: &mut Sim, a: &AttackCb| {
+    cb(c, |sim, a, &c| {
         if a.target.kind() != TargetKind::Enemy {
             return;
         }
@@ -196,7 +195,7 @@ fn skill_ticker(sim: &mut Sim, c: usize, src: i32) {
     to_stellar(sim, c, &mut ai, t::SKILL_CROWN_SSC[lvl], t::SKILL_CROWN_S_SW[lvl]);
     sim.queue_attack(ai, ap.clone(), 4, 4, vec![]);
     burst_love_on_skill_tick(sim, c, ap);
-    sim.queue_char_task(c, move |sim| skill_ticker(sim, c, src), 118);
+    sim.queue_char_task(c, (c, src), |sim, &(c, src)| skill_ticker(sim, c, src), 118);
 }
 
 fn burst_love_on_skill_tick(sim: &mut Sim, c: usize, ap: AttackPattern) {
@@ -223,7 +222,7 @@ fn unseal_ticker(sim: &mut Sim, c: usize, src: i32) {
         return;
     }
     unseal_points(sim, c, 1.0);
-    sim.add_task(move |sim| unseal_ticker(sim, c, src), 12);
+    sim.add_task((c, src), |sim, &(c, src)| unseal_ticker(sim, c, src), 12);
 }
 
 fn unseal_points(sim: &mut Sim, c: usize, amt: f64) {
@@ -251,9 +250,7 @@ fn unseal_points(sim: &mut Sim, c: usize, amt: f64) {
 }
 
 fn burst_love(sim: &mut Sim, c: usize) -> ActionInfo {
-    sim.queue_char_task(
-        c,
-        move |sim| {
+    sim.queue_char_task(c, c, |sim, &c| {
             let lvl = sim.chars[c].talent_burst() as usize;
             let ai = AttackInfo {
                 actor: c,
@@ -287,9 +284,7 @@ fn burst_love(sim: &mut Sim, c: usize) -> ActionInfo {
 }
 
 fn burst_honor(sim: &mut Sim, c: usize) -> ActionInfo {
-    sim.queue_char_task(
-        c,
-        move |sim| {
+    sim.queue_char_task(c, c, |sim, &c| {
             sim.add_status(c, BURST_HONOR_KEY, 14 * 60, true);
             sim.extend_status(c, SKILL_HOLD_KEY, 14 * 60);
             for i in 0..sim.chars.len() {
@@ -298,8 +293,7 @@ fn burst_honor(sim: &mut Sim, c: usize) -> ActionInfo {
                 }
             }
             st_of(sim, c).unseal_points = 120.0;
-            sim.add_task(
-                move |sim| {
+            sim.add_task(c, |sim, &c| {
                     let src = st_of(sim, c).burst_src;
                     unseal_ticker(sim, c, src);
                 },
@@ -308,9 +302,7 @@ fn burst_honor(sim: &mut Sim, c: usize) -> ActionInfo {
         },
         BURST_HONOR_SEAL,
     );
-    sim.queue_char_task(
-        c,
-        move |sim| {
+    sim.queue_char_task(c, c, |sim, &c| {
             let lvl = sim.chars[c].talent_burst() as usize;
             let mut ai = AttackInfo {
                 actor: c,
@@ -412,9 +404,7 @@ fn skill_doom(sim: &mut Sim, c: usize, unseal: i64) -> KResult<ActionInfo> {
 fn skill_tap(sim: &mut Sim, c: usize) -> ActionInfo {
     let src = sim.f;
     st_of(sim, c).skill_src = src;
-    sim.queue_char_task(
-        c,
-        move |sim| {
+    sim.queue_char_task(c, (c, src), |sim, &(c, src)| {
             let lvl = sim.chars[c].talent_skill() as usize;
             let ai = AttackInfo {
                 actor: c,
@@ -430,7 +420,7 @@ fn skill_tap(sim: &mut Sim, c: usize) -> ActionInfo {
             };
             let ap = sim.circle_on_player(None, 6.0);
             sim.queue_attack(ai, ap, 0, 0, vec![particle_cb(c)]);
-            sim.queue_char_task(c, move |sim| skill_ticker(sim, c, src), SKILL_FIRST_TICK);
+            sim.queue_char_task(c, (c, src), |sim, &(c, src)| skill_ticker(sim, c, src), SKILL_FIRST_TICK);
         },
         SKILL_TAP_HITMARK,
     );
@@ -447,9 +437,7 @@ fn skill_tap(sim: &mut Sim, c: usize) -> ActionInfo {
 fn skill_hold(sim: &mut Sim, c: usize) -> ActionInfo {
     let src = sim.f;
     st_of(sim, c).skill_src = src;
-    sim.queue_char_task(
-        c,
-        move |sim| {
+    sim.queue_char_task(c, c, |sim, &c| {
             a1_on_skill(sim, c);
             sim.add_status(c, SKILL_HOLD_KEY, 15 * 60, true);
             sim.set_cd(c, Action::Skill, 15 * 60);
@@ -459,9 +447,7 @@ fn skill_hold(sim: &mut Sim, c: usize) -> ActionInfo {
         },
         15,
     );
-    sim.queue_char_task(
-        c,
-        move |sim| {
+    sim.queue_char_task(c, c, |sim, &c| {
             let lvl = sim.chars[c].talent_skill() as usize;
             let ai = AttackInfo {
                 actor: c,
@@ -531,7 +517,7 @@ impl Kit for Anastasya {
         for i in 0..sim.chars.len() {
             sim.add_mod(
                 i,
-                Mod::react(&format!("{BURST_LOVE_KEY}-buff"), -1, move |sim, ai| {
+                Mod::react(&format!("{BURST_LOVE_KEY}-buff"), -1, c, |sim, ai, &c| {
                     if !tag::is_stellar(ai.attack_tag) || !sim.status_active(c, BURST_LOVE_KEY) {
                         return 0.0;
                     }
@@ -539,7 +525,7 @@ impl Kit for Anastasya {
                 }),
             );
         }
-        sim.subscribe(Ev::CharacterSwap, "anastasya-burst-seal", move |sim, a| {
+        sim.subscribe(Ev::CharacterSwap, "anastasya-burst-seal", c, |sim, a, &c| {
             let Args::Swap { prev, .. } = a else { return };
             if *prev != c {
                 return;
@@ -549,8 +535,7 @@ impl Kit for Anastasya {
                 s.love_to_seal = false;
                 s.unseal_points = 100.0;
                 sim.chars[c].sealed = true;
-                sim.add_task(
-                    move |sim| {
+                sim.add_task(c, |sim, &c| {
                         let src = st_of(sim, c).burst_src;
                         unseal_ticker(sim, c, src);
                     },
@@ -564,14 +549,14 @@ impl Kit for Anastasya {
                 }
             }
         });
-        sim.subscribe(Ev::CharacterSwap, "anastasya-burst-triumph", move |sim, a| {
+        sim.subscribe(Ev::CharacterSwap, "anastasya-burst-triumph", c, |sim, a, &c| {
             let Args::Swap { next, .. } = a else { return };
             if *next != c || !sim.status_active(c, BURST_TRIUMPH_KEY) {
                 return;
             }
             let _ = sim.exec(Action::Skill, c, &Params::new());
         });
-        sim.subscribe(Ev::EnemyHit, "anastasya-burst", move |sim, a| {
+        sim.subscribe(Ev::EnemyHit, "anastasya-burst", c, |sim, a, &c| {
             let Args::Hit { target, atk } = a else { return };
             if target.kind() != TargetKind::Enemy || !tag::is_stellar(atk.info.attack_tag) || !sim.chars[c].sealed {
                 return;
@@ -581,7 +566,7 @@ impl Kit for Anastasya {
         // a1: крит. урон за печати
         if sim.chars[c].ascension >= 1 {
             for i in 0..sim.chars.len() {
-                let amount = Arc::new(move |sim: &Sim| {
+                let amount = stat_fn((c, i), |sim, &(c, i)| {
                     if sim.chars[i].sealed || !sim.status_active(c, A1_KEY) || sim.status_active(i, A1_SEALED_KEY) {
                         return None;
                     }
@@ -603,7 +588,7 @@ impl Kit for Anastasya {
         // звёздные реакции
         sim.custom.insert(STELLAR_CONDUCT_ENABLE_KEY.into(), 1.0);
         sim.custom.insert(STELLAR_SWIRL_ENABLE_KEY.into(), 1.0);
-        sim.subscribe(Ev::EnemyHit, STELLAR_BONUS_KEY, move |sim, a| {
+        sim.subscribe(Ev::EnemyHit, STELLAR_BONUS_KEY, c, |sim, a, &c| {
             let Args::Hit { atk, .. } = a else { return };
             if !tag::is_stellar_direct(atk.info.attack_tag) {
                 return;
@@ -611,7 +596,7 @@ impl Kit for Anastasya {
             let bonus = (sim.char_total_atk(c) / 100.0 * 0.007).min(0.14);
             atk.info.base_dmg_bonus += bonus;
         });
-        sim.subscribe(Ev::SpecialReactionAttack, &format!("{STELLAR_BONUS_KEY}-reaction"), move |sim, a| {
+        sim.subscribe(Ev::SpecialReactionAttack, &format!("{STELLAR_BONUS_KEY}-reaction"), c, |sim, a, &c| {
             let Args::Hit { atk, .. } = a else { return };
             if !tag::is_stellar_react(atk.info.attack_tag) {
                 return;
@@ -723,16 +708,16 @@ impl Kit for Anastasya {
         }
         sim.apply_dash_cd();
         let p = p.clone();
-        sim.add_task(
-            move |sim| {
-                let req = sim.abil_stam_cost(c, Action::Dash, &p);
+        sim.add_task((c, p), |sim, (c, p)| {
+                let req = sim.abil_stam_cost(*c, Action::Dash, p);
                 sim.use_stam(req, Action::Dash);
             },
             SKILL_DASH_LENGTH,
         );
         let jump = sim.dash_to_jump_length(c);
         Ok(ActionInfo::new(
-            move |_, a| if a == Action::Jump { jump } else { SKILL_DASH_LENGTH },
+            jump,
+            |_, a, &jump| if a == Action::Jump { jump } else { SKILL_DASH_LENGTH },
             SKILL_DASH_LENGTH,
             jump,
             AnimState::Dash,

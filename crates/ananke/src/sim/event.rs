@@ -2,7 +2,6 @@
 //! же ключом заменяет обработчик на его месте; отписка оставляет пустое место. Во время рассылки
 //! видны замены и отписки, но не новые подписчики — как в gcsim.
 
-use std::sync::Arc;
 
 use super::combat::{AttackEvent, Particle};
 use super::types::{Action, AnimState, AuraMod, Failure, Params, TargetRef};
@@ -146,11 +145,10 @@ pub enum Args<'a> {
     Shield(&'a super::shield::Shield),
 }
 
-pub type Hook = Arc<dyn Fn(&mut Sim, &mut Args) + Send + Sync>;
-
-pub fn hook(f: impl Fn(&mut Sim, &mut Args) + Send + Sync + 'static) -> Hook {
-    Arc::new(f)
-}
+crate::fn_kind!(
+    /// Обработчик события.
+    HookObj, Hook, hook, fn(sim: &mut Sim, args: &mut Args<'_>)
+);
 
 #[derive(Clone)]
 struct Sub {
@@ -195,8 +193,12 @@ impl Events {
 }
 
 impl Sim {
-    pub fn subscribe(&mut self, e: Ev, key: &str, f: impl Fn(&mut Sim, &mut Args) + Send + Sync + 'static) {
-        self.events.subscribe(e, key, Arc::new(f));
+    /// Подписка: функция без захвата и её данные.
+    pub fn subscribe<D: super::data::Data>(&mut self, e: Ev, key: &str, d: D, f: fn(&mut Sim, &mut Args<'_>, &D)) {
+        self.events.subscribe(e, key, hook(d, f));
+    }
+    pub fn subscribe_hook(&mut self, e: Ev, key: &str, h: Hook) {
+        self.events.subscribe(e, key, h);
     }
     pub fn unsubscribe(&mut self, e: Ev, key: &str) {
         self.events.unsubscribe(e, key);
@@ -205,11 +207,19 @@ impl Sim {
         let n = self.events.len(e);
         for i in 0..n {
             if let Some(h) = self.events.get(e, i) {
-                h(self, args);
+                h.call(self, args);
             }
         }
     }
     pub fn emit0(&mut self, e: Ev) {
         self.emit(e, &mut Args::None);
+    }
+}
+
+crate::canon_struct!(Sub { key, f });
+
+impl super::data::Canon for Events {
+    fn canon(&self, w: &mut super::data::Words) {
+        self.subs.canon(w);
     }
 }

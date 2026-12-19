@@ -336,19 +336,18 @@ impl Sim {
         let mut g = Gadget::new(self, pos, 1.0, GadgetTyp::PolestarField);
         g.think_interval = SSC_THINK_INTERVAL;
         g.duration = SSC_FIELD_DUR;
-        g.on_think = Some(std::sync::Arc::new(|sim: &mut Sim, key| sim.polestar_refresh(key)));
+        g.on_think = Some(super::combat::gadget_fn((), |sim, key, _| sim.polestar_refresh(key)));
         let sub_key = format!("stellarconduct-hook-{{X: {:.6}, Y: {:.6}}}", pos.x, pos.y);
-        let unsub_key = sub_key.clone();
-        g.on_kill = Some(std::sync::Arc::new(move |sim: &mut Sim, _| sim.unsubscribe(Ev::ElementApplied, &unsub_key)));
+        g.on_kill = Some(super::combat::gadget_fn(sub_key.clone(), |sim, _, k| sim.unsubscribe(Ev::ElementApplied, k)));
         // поле — круг радиуса 15 вокруг гаджета; направление гаджета — вперёд
         g.area = Some(self.combat.circle_hit(Pos::Point(pos), Pos::Point(pos), None, 15.0));
         let area = g.area.clone().unwrap();
-        self.subscribe(Ev::ElementApplied, &sub_key, move |sim, args| {
+        self.subscribe(Ev::ElementApplied, &sub_key, area, |sim, args, area| {
             let Args::Hit { target, atk } = args else { return };
             if target.kind() != TargetKind::Enemy {
                 return;
             }
-            if !sim.combat.base(*target).unwrap().within(&area) {
+            if !sim.combat.base(*target).unwrap().within(area) {
                 return;
             }
             let ai = &atk.info;
@@ -402,7 +401,7 @@ impl Sim {
         let buff = STELLAR_CONDUCT_BUFF[new as usize];
         for c in 0..self.chars.len() {
             for (suffix, stat) in [("-cryo", st::CRYOP), ("-electro", st::ELECTROP)] {
-                let m = Mod::stat(&format!("{POLESTAR_FIELD_KEY}{suffix}"), SSC_BUFF_DUR, Some(stat), move |sim| {
+                let m = Mod::stat(&format!("{POLESTAR_FIELD_KEY}{suffix}"), SSC_BUFF_DUR, Some(stat), (c, stat, buff), |sim, &(c, stat, buff)| {
                     if !sim.chars[c].status_active(POLESTAR_FIELD_KEY, sim.f) {
                         return None;
                     }

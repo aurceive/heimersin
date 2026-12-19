@@ -2,14 +2,13 @@
 //! вход с навыком при смене, взрыв с прибавкой к атаке отряда в поле Полярной звезды.
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
 
 use super::{abil, abil_info, attack_info, normal_cancel, pt, set};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
-use crate::sim::combat::{AttackCb, AttackInfo, Pos, cb};
+use crate::sim::combat::{AttackInfo, Pos, cb};
 use crate::sim::event::{Args, Ev};
-use crate::sim::mods::{Kind, Mod};
+use crate::sim::mods::{Kind, Mod, stat_fn};
 use crate::sim::react::{POLESTAR_FIELD_KEY, STELLAR_CONDUCT_ENABLE_KEY};
 use crate::sim::shield::{Shield, ShieldType};
 use crate::sim::tables::{danica as t, icd};
@@ -102,7 +101,7 @@ fn maid_combat(sim: &Sim, c: usize) -> bool {
 }
 
 fn particle_cb(c: usize) -> Option<crate::sim::combat::CbFn> {
-    cb(move |sim: &mut Sim, a: &AttackCb| {
+    cb(c, |sim, a, &c| {
         if a.target.kind() != TargetKind::Enemy {
             return;
         }
@@ -131,7 +130,7 @@ fn a1_ticker(sim: &mut Sim, c: usize, src: i32) {
         }
         sim.enemy_add_resist_mod(e, &format!("{A1_KEY}-electro"), 90, true, Element::Electro, -val);
     }
-    sim.queue_char_task(c, move |sim| a1_ticker(sim, c, src), 60);
+    sim.queue_char_task(c, (c, src), |sim, &(c, src)| a1_ticker(sim, c, src), 60);
 }
 
 fn entry_skill(sim: &mut Sim, c: usize) -> ActionInfo {
@@ -157,15 +156,13 @@ fn entry_skill(sim: &mut Sim, c: usize) -> ActionInfo {
     if sim.chars[c].ascension >= 4 {
         let mut buff = zero_stats();
         buff[st::ATKP] = 0.2;
-        sim.add_mod(c, Mod::new(A4_KEY, 25 * 60, Kind::Stat { stat: Some(st::ATKP), extra: false, amount: Arc::new(move |_| Some(buff)) }).hitlag());
+        sim.add_mod(c, Mod::stat_const(A4_KEY, 25 * 60, Some(st::ATKP), buff).hitlag());
     }
     if sim.chars[c].cons >= 1 && !sim.status_active(c, C1_ICD_KEY) {
         sim.add_status(c, C1_ICD_KEY, 14 * 60, true);
         sim.add_energy(c, "danica-c1", 20.0);
     }
-    sim.queue_char_task(
-        c,
-        move |sim| {
+    sim.queue_char_task(c, c, |sim, &c| {
             let lvl = sim.chars[c].talent_skill();
             let ai = AttackInfo {
                 actor: c,
@@ -190,7 +187,7 @@ impl Kit for Danica {
     fn init(&self, sim: &mut Sim, c: usize) -> KResult<()> {
         // звёздная проводимость
         sim.custom.insert(STELLAR_CONDUCT_ENABLE_KEY.into(), 1.0);
-        sim.subscribe(Ev::EnemyHit, STELLAR_BONUS_KEY, move |sim, a| {
+        sim.subscribe(Ev::EnemyHit, STELLAR_BONUS_KEY, c, |sim, a, &c| {
             let Args::Hit { atk, .. } = a else { return };
             if atk.info.attack_tag != tag::DIRECT_STELLAR_CONDUCT {
                 return;
@@ -199,7 +196,7 @@ impl Kit for Danica {
             atk.info.base_dmg_bonus += bonus;
         });
         // навык
-        sim.subscribe(Ev::EnemyDamage, SKILL_KEY, move |sim, a| {
+        sim.subscribe(Ev::EnemyDamage, SKILL_KEY, c, |sim, a, &c| {
             if sim.player.active == c {
                 return;
             }
@@ -239,7 +236,7 @@ impl Kit for Danica {
             let ap = sim.combat.circle_on_target(Pos::Target(TargetRef::Enemy(e)), None, 2.0);
             sim.queue_attack(ai, ap, 5, 5, vec![]);
         });
-        sim.subscribe(Ev::CharacterSwap, SKILL_KEY, move |sim, a| {
+        sim.subscribe(Ev::CharacterSwap, SKILL_KEY, c, |sim, a, &c| {
             let Args::Swap { next, .. } = a else { return };
             if *next != c {
                 return;
@@ -265,7 +262,7 @@ impl Kit for Danica {
         let max_buff = t::BURST_MAX_ATK_BONUS[lvl];
         let c1 = if sim.chars[c].cons >= 1 { 1.0 } else { 0.0 };
         for i in 0..sim.chars.len() {
-            let amount = Arc::new(move |sim: &Sim| {
+            let amount = stat_fn((c, scaling, max_buff, c1), |sim, &(c, scaling, max_buff, c1)| {
                 if !sim.status_active(c, BURST_KEY) {
                     return None;
                 }
@@ -301,9 +298,8 @@ impl Kit for Danica {
             ..Default::default()
         };
         ai.poise_dmg = ATTACK_POISE[n];
-        sim.queue_char_task(
-            c,
-            move |sim| {
+        sim.queue_char_task(c, (n, ai), |sim, (n, ai)| {
+                let n = *n;
                 let off = Some(pt(0.0, ATTACK_OFFSETS[n]));
                 let ap = if n == 3 { sim.box_on_player(off, 2.0, 3.0) } else { sim.circle_on_player(off, 2.0) };
                 sim.queue_attack(ai.clone(), ap, 0, 0, vec![]);
@@ -320,9 +316,7 @@ impl Kit for Danica {
         if st_of(sim, c).do_entry_skill {
             return Ok(entry_skill(sim, c));
         }
-        sim.queue_char_task(
-            c,
-            move |sim| {
+        sim.queue_char_task(c, c, |sim, &c| {
                 st_of(sim, c).skill_src = sim.f;
                 let lvl = sim.chars[c].talent_skill();
                 let ai = AttackInfo {
@@ -358,9 +352,7 @@ impl Kit for Danica {
 
     fn burst(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
         for (i, &delay) in BURST_HITMARKS.iter().enumerate() {
-            sim.queue_char_task(
-                c,
-                move |sim| {
+            sim.queue_char_task(c, (c, i), |sim, &(c, i)| {
                     let lvl = sim.chars[c].talent_burst() as usize;
                     let mut ai = AttackInfo {
                         actor: c,
@@ -402,9 +394,7 @@ impl Kit for Danica {
                 delay,
             );
         }
-        sim.queue_char_task(
-            c,
-            move |sim| {
+        sim.queue_char_task(c, c, |sim, &c| {
                 if radiance(sim, c) {
                     sim.add_status(c, BURST_KEY, 20 * 60, true);
                 }

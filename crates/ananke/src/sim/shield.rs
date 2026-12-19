@@ -69,3 +69,6 @@ impl Sim {
         }
     }
 }
+
+crate::canon_enum!(ShieldType);
+crate::canon_struct!(Shield { owner, target, typ, name, src, ele, hp, expires });

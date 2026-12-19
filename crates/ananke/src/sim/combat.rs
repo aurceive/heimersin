@@ -1,7 +1,6 @@
 //! Атаки: описание удара, снимок статов, форма, отложенное применение по целям; цели и гаджеты.
 
 use std::collections::HashMap;
-use std::sync::Arc;
 
 use super::event::{Args, Ev};
 use super::geom::{self, Circle, Point, Rect, Shape, DEFAULT_DIR};
@@ -81,10 +80,14 @@ pub struct AttackCb<'a> {
     pub crit: bool,
 }
 
-pub type CbFn = Arc<dyn Fn(&mut Sim, &AttackCb) + Send + Sync>;
+crate::fn_kind!(
+    /// Обратный вызов атаки (после попадания).
+    CbObj, CbFn, cb_fn, fn(sim: &mut Sim, a: &AttackCb<'_>)
+);
 
-pub fn cb(f: impl Fn(&mut Sim, &AttackCb) + Send + Sync + 'static) -> Option<CbFn> {
-    Some(Arc::new(f))
+/// Обратный вызов атаки: функция без захвата и её данные.
+pub fn cb<D: super::data::Data>(d: D, f: fn(&mut Sim, &AttackCb<'_>, &D)) -> Option<CbFn> {
+    Some(cb_fn(d, f))
 }
 
 #[derive(Debug, Clone)]
@@ -180,7 +183,10 @@ pub struct Gadget {
     pub area: Option<AttackPattern>,
 }
 
-pub type GadgetFn = Arc<dyn Fn(&mut Sim, i32) + Send + Sync>;
+crate::fn_kind!(
+    /// Обработчик гаджета (ключ гаджета).
+    GadgetObj, GadgetFn, gadget_fn, fn(sim: &mut Sim, key: i32)
+);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GadgetTyp {
@@ -378,10 +384,11 @@ impl Sim {
             self.queue_dmg(ae, dmg_delay);
         } else {
             self.add_task(
-                move |sim| {
+                (ae, dmg_delay - snap_delay),
+                |sim, (ae, d)| {
                     let mut ae = ae.clone();
                     sim.generate_snapshot(&mut ae);
-                    sim.queue_dmg(ae, dmg_delay - snap_delay);
+                    sim.queue_dmg(ae, *d);
                 },
                 snap_delay,
             );
@@ -419,7 +426,8 @@ impl Sim {
             return;
         }
         self.add_task(
-            move |sim| {
+            ae,
+            |sim, ae| {
                 let mut ae = ae.clone();
                 sim.apply_attack(&mut ae);
             },
@@ -512,7 +520,7 @@ impl Sim {
         g.base.alive = false;
         let on_kill = g.on_kill.clone();
         if let Some(f) = on_kill {
-            f(self, key);
+            f.call(self, key);
         }
         self.remove_gadget(key);
     }
@@ -549,7 +557,7 @@ impl Sim {
             }
         }
         if let Some(f) = think {
-            f(self, key);
+            f.call(self, key);
         }
         let Some(g) = self.combat.gadget_mut(key) else { return };
         if g.duration != -1 && g.duration > 0 {
@@ -557,7 +565,7 @@ impl Sim {
             if g.duration == 0 {
                 let exp = g.on_expiry.clone();
                 if let Some(f) = exp {
-                    f(self, key);
+                    f.call(self, key);
                 }
                 self.remove_gadget(key);
             }
@@ -571,7 +579,8 @@ impl Sim {
         if !base.icd_dmg_on_timer.get(&k).copied().unwrap_or(false) {
             base.icd_dmg_on_timer.insert(k, true);
             self.add_task(
-                move |sim| {
+                (t, k),
+                |sim, &(t, k)| {
                     if let Some(b) = sim.combat.base_mut(t) {
                         b.icd_dmg_counter.insert(k, 0);
                         b.icd_dmg_on_timer.insert(k, false);
@@ -598,7 +607,8 @@ impl Sim {
         if !base.icd_on_timer.get(&k).copied().unwrap_or(false) {
             base.icd_on_timer.insert(k, true);
             self.add_task(
-                move |sim| {
+                (t, k),
+                |sim, &(t, k)| {
                     if let Some(b) = sim.combat.base_mut(t) {
                         b.icd_counter.insert(k, 0);
                         b.icd_on_timer.insert(k, false);
@@ -622,7 +632,7 @@ impl Sim {
             return;
         }
         assert!(delay > 0, "queue particle called with delay < 0");
-        self.add_task(move |sim| sim.distribute_particle(&p), delay);
+        self.add_task(p, |sim, p| sim.distribute_particle(p), delay);
     }
 
     pub fn set_player_pos(&mut self, p: Point) {
@@ -634,5 +644,60 @@ impl Sim {
             None => DEFAULT_DIR,
             Some(i) => geom::calc_direction(src, self.combat.enemies[i].base.pos()),
         };
+    }
+}
+
+crate::canon_struct!(Particle { source, num, ele });
+crate::canon_struct!(Snapshot { stats, char_lvl, source_frame });
+crate::canon_struct!(AttackPattern { shape, skip, ignored });
+crate::canon_struct!(AttackEvent { info, pattern, snapshot, source_frame, callbacks, reacted });
+crate::canon_struct!(AttackInfo {
+    actor,
+    damage_src,
+    abil,
+    attack_tag,
+    additional_tags,
+    poise_dmg,
+    icd_tag,
+    icd_group,
+    element,
+    durability,
+    no_impulse,
+    hit_weak_point,
+    base_dmg_bonus,
+    elevation,
+    mult,
+    strike_type,
+    use_def,
+    use_hp,
+    use_em,
+    flat_dmg,
+    ignore_def_percent,
+    ignore_infusion,
+    amped,
+    amp_mult,
+    amp_type,
+    catalyzed,
+    catalyzed_type,
+    source_is_sim,
+    hitlag_halt_frames,
+    hitlag_factor,
+    can_be_defense_halted,
+    is_deployable,
+    hitlag_on_headshot_only,
+});
+
+impl crate::sim::data::Canon for Pos {
+    fn canon(&self, w: &mut crate::sim::data::Words) {
+        match self {
+            Pos::Target(t) => {
+                w.word(0);
+                t.canon(w);
+            }
+            Pos::Point(p) => {
+                w.word(1);
+                p.canon(w);
+            }
+        }
     }
 }

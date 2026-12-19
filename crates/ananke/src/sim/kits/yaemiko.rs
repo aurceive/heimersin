@@ -2,15 +2,14 @@
 //! сверхпроводника или звёздной проводимости), взрыв, снимающий тотемы.
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
 
 use super::{PLAYER, abil, abil_info, attack_info, normal_cancel, set};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
-use crate::sim::combat::{AttackCb, AttackInfo, AttackPattern, CbFn, Pos, cb};
+use crate::sim::combat::{AttackInfo, AttackPattern, CbFn, Pos, cb};
 use crate::sim::event::{Args, Ev};
 use crate::sim::geom::{self, Point};
-use crate::sim::mods::{Kind, Mod};
+use crate::sim::mods::Mod;
 use crate::sim::react::POLESTAR_FIELD_KEY;
 use crate::sim::tables::{icd, yaemiko as t};
 use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, TargetRef, st, tag, zero_stats};
@@ -31,6 +30,9 @@ struct State {
     kitsunes: Vec<Kitsune>,
     next_id: u64,
     revelation: bool,
+    /// Номер последнего усиления откровения и номер того, что уже ударило.
+    rev_serial: u64,
+    rev_done: u64,
 }
 
 const TOTEM_COUNT: &str = "totems";
@@ -127,7 +129,7 @@ fn alive(sim: &Sim, c: usize, id: u64) -> bool {
 }
 
 fn particle_cb(c: usize) -> Option<CbFn> {
-    cb(move |sim: &mut Sim, a: &AttackCb| {
+    cb(c, |sim, a, &c| {
         if a.target.kind() != TargetKind::Enemy {
             return;
         }
@@ -153,10 +155,9 @@ fn make_kitsune(sim: &mut Sim, c: usize) {
     let id = s.next_id;
     s.next_id += 1;
     let k = Kitsune { id, src: f, area };
-    sim.add_task(move |sim| kitsune_tick(sim, c, id), 120 - SKILL_START);
+    sim.add_task((c, id), |sim, &(c, id)| kitsune_tick(sim, c, id), 120 - SKILL_START);
     let td = total_dur(sim, c);
-    sim.add_task(
-        move |sim| {
+    sim.add_task((c, id), |sim, &(c, id)| {
             if !alive(sim, c, id) {
                 return;
             }
@@ -237,14 +238,19 @@ fn revelation_enhance(sim: &mut Sim, c: usize) -> (f64, Option<CbFn>) {
     if !radiance_ssc(sim, c) {
         return (dmg, None);
     }
-    let done = Arc::new(std::sync::atomic::AtomicBool::new(false));
-    let f = cb(move |sim: &mut Sim, a: &AttackCb| {
+    // удар один на атаку: метка в состоянии по номеру усиления
+    let s = st_of(sim, c);
+    s.rev_serial += 1;
+    let serial = s.rev_serial;
+    let f = cb((c, serial), |sim, a, &(c, serial)| {
         if a.target.kind() != TargetKind::Enemy {
             return;
         }
-        if done.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        let s = st_of(sim, c);
+        if s.rev_done >= serial {
             return;
         }
+        s.rev_done = serial;
         let ai = AttackInfo {
             actor: c,
             abil: format!("Sesshou Sakura{STELLAR_TEXT}"),
@@ -268,7 +274,7 @@ fn kitsune_tick(sim: &mut Sim, c: usize, id: u64) {
     let Some(k) = sim.kit_state_ref::<State>(c).kitsunes.iter().find(|k| k.id == id).cloned() else {
         return;
     };
-    let tick = |sim: &mut Sim, pos: Point| {
+    let tick = |sim: &mut Sim, c: usize, pos: Point| {
         let lvl = sakura_level(sim, c);
         assert!(lvl >= 1, "sakura level should not be < 1 during tick");
         let (flat, rev_cb) = revelation_enhance(sim, c);
@@ -300,11 +306,11 @@ fn kitsune_tick(sim: &mut Sim, c: usize, id: u64) {
         }
         1 => {
             let p = sim.combat.enemies[enemies[0]].base.pos();
-            tick(sim, p);
+            tick(sim, c, p);
         }
         _ => unimplemented!("random enemy choice: ananke branches on it"),
     }
-    sim.add_task(move |sim| kitsune_tick(sim, c, id), 176);
+    sim.add_task((c, id), |sim, &(c, id)| kitsune_tick(sim, c, id), 176);
 }
 
 fn c4_cb(sim: &Sim, c: usize) -> Option<CbFn> {
@@ -318,7 +324,7 @@ impl Kit for Yae {
     fn init(&self, sim: &mut Sim, c: usize) -> KResult<()> {
         // a4: урон навыка от мастерства
         if sim.chars[c].ascension >= 4 {
-            let m = Mod::attack("yaemiko-a4", -1, move |sim, atk, _| {
+            let m = Mod::attack("yaemiko-a4", -1, c, |sim, atk, _, &c| {
                 if atk.info.attack_tag != tag::ELEMENTAL_ART {
                     return None;
                 }
@@ -330,46 +336,41 @@ impl Kit for Yae {
         }
         // откровение
         if revelation(sim, c) {
-            let hook = move |sim: &mut Sim, a: &mut Args| {
+            let hook = |sim: &mut Sim, a: &mut Args<'_>, &c: &usize| {
                 let Args::Hit { target, .. } = a else { return };
                 if target.kind() != TargetKind::Enemy {
                     return;
                 }
                 sim.add_status(c, REVELATION_KEY, 8 * 60, true);
             };
-            sim.subscribe(Ev::Superconduct, REVELATION_KEY, hook);
-            sim.subscribe(Ev::StellarConduct, REVELATION_KEY, hook);
+            sim.subscribe(Ev::Superconduct, REVELATION_KEY, c, hook);
+            sim.subscribe(Ev::StellarConduct, REVELATION_KEY, c, hook);
         }
         // c1
         if sim.chars[c].cons >= 1 && revelation(sim, c) {
-            let gain = move |sim: &mut Sim| {
+            fn gain(sim: &mut Sim) {
                 for i in 0..sim.chars.len() {
                     let mut m = zero_stats();
                     m[st::ELECTROP] = 0.5;
-                    let sm = Mod::new(
-                        &format!("{C1_KEY}-electro"),
-                        600,
-                        Kind::Stat { stat: Some(st::ELECTROP), extra: false, amount: Arc::new(move |_| Some(m)) },
-                    )
-                    .hitlag();
+                    let sm = Mod::stat_const(&format!("{C1_KEY}-electro"), 600, Some(st::ELECTROP), m).hitlag();
                     sim.add_mod(i, sm);
-                    let rm = Mod::react(&format!("{C1_KEY}-ssc"), 600, |_, ai| {
+                    let rm = Mod::react(&format!("{C1_KEY}-ssc"), 600, (), |_, ai, _| {
                         if ai.attack_tag == tag::DIRECT_STELLAR_CONDUCT { 0.5 } else { 0.0 }
                     })
                     .hitlag();
                     sim.add_mod(i, rm);
                 }
-            };
-            let hook = move |sim: &mut Sim, a: &mut Args| {
+            }
+            let hook = |sim: &mut Sim, a: &mut Args<'_>, &c: &usize| {
                 let Args::Hit { target, atk } = a else { return };
                 if target.kind() != TargetKind::Enemy || atk.info.actor != c {
                     return;
                 }
                 gain(sim);
             };
-            sim.subscribe(Ev::Superconduct, C1_KEY, hook);
-            sim.subscribe(Ev::StellarConduct, C1_KEY, hook);
-            sim.subscribe(Ev::EnemyDamage, C1_KEY, move |sim, a| {
+            sim.subscribe(Ev::Superconduct, C1_KEY, c, hook);
+            sim.subscribe(Ev::StellarConduct, C1_KEY, c, hook);
+            sim.subscribe(Ev::EnemyDamage, C1_KEY, c, |sim, a, &c| {
                 let Args::Damage { target, atk, .. } = a else { return };
                 if target.kind() != TargetKind::Enemy || atk.info.actor != c {
                     return;
@@ -443,7 +444,8 @@ impl Kit for Yae {
         }
         let fr = charge_frames();
         Ok(ActionInfo::new(
-            move |_, a| fr[a as usize] - windup,
+            (fr, windup),
+            |_, a, (fr, windup)| fr[a as usize] - windup,
             fr[Action::Invalid as usize] - windup,
             fr[Action::Dash as usize] - windup,
             AnimState::ChargeAttack,
@@ -451,7 +453,7 @@ impl Kit for Yae {
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
-        sim.add_task(move |sim| make_kitsune(sim, c), SKILL_START);
+        sim.add_task(c, |sim, &c| make_kitsune(sim, c), SKILL_START);
         sim.set_cd_with_delay(c, Action::Skill, 4 * 60, 16);
         let fr = skill_frames();
         Ok(abil_info(fr, fr[Action::Dash as usize], AnimState::Skill))
@@ -480,7 +482,7 @@ impl Kit for Yae {
             let d = THUNDERBOLT1_HITMARK + i * 24;
             sim.queue_attack(ai.clone(), ap.clone(), d, d, vec![]);
             if sim.chars[c].cons >= 1 {
-                sim.add_task(move |sim| sim.add_energy(c, "yae-c1", 8.0), d);
+                sim.add_task(c, |sim, &c| sim.add_energy(c, "yae-c1", 8.0), d);
             }
             if sim.chars[c].ascension >= 1 {
                 sim.reset_action_cooldown(c, Action::Skill);

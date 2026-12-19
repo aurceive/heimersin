@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use super::{PLAYER, abil, abil_info, attack_info, normal_cancel, pt, set};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit, Value};
-use crate::sim::combat::{AttackCb, AttackInfo, CbFn, cb};
+use crate::sim::combat::{AttackInfo, CbFn, cb};
 use crate::sim::event::{Args, Ev};
 use crate::sim::geom::Point;
 use crate::sim::mods::Mod;
@@ -122,7 +122,7 @@ fn glimmer(sim: &Sim, c: usize) -> f64 {
 }
 
 fn particle_cb(c: usize) -> Option<CbFn> {
-    cb(move |sim: &mut Sim, a: &AttackCb| {
+    cb(c, |sim, a, &c| {
         if a.target.kind() != TargetKind::Enemy {
             return;
         }
@@ -149,7 +149,7 @@ fn a1_ticker(sim: &mut Sim, c: usize, src: i32, frac: f64) {
     let frac = frac + m;
     let extra = frac.trunc();
     let new_frac = frac - extra;
-    sim.queue_char_task(c, move |sim| a1_ticker(sim, c, src, new_frac), (delay_int + extra) as i32);
+    sim.queue_char_task(c, (c, src, new_frac), |sim, &(c, src, f)| a1_ticker(sim, c, src, f), (delay_int + extra) as i32);
     if sim.player.active == c {
         return;
     }
@@ -166,7 +166,7 @@ fn start_dance(sim: &mut Sim, c: usize, first: usize, first_delay: i32, refresh:
     let src = sim.f;
     st_of(sim, c).dance_src = src;
     sim.add_status(c, DANCE_KEY, 1262, false);
-    sim.add_task(move |sim| dance_ticker(sim, c, src, first), first_delay);
+    sim.add_task((c, src, first), |sim, &(c, src, t)| dance_ticker(sim, c, src, t), first_delay);
     if !refresh && sim.chars[c].ascension >= 1 {
         let max = a1_max(sim, c);
         let f = sim.f;
@@ -209,7 +209,7 @@ fn dance_ticker(sim: &mut Sim, c: usize, src: i32, typ: usize) {
     sim.queue_attack(ai, ap.clone(), 0, 0, vec![]);
     let next = (typ + 1) % 2;
     st_of(sim, c).next_atk = next;
-    sim.add_task(move |sim| dance_ticker(sim, c, src, next), TICK_DELAY[typ]);
+    sim.add_task((c, src, next), |sim, &(c, src, t)| dance_ticker(sim, c, src, t), TICK_DELAY[typ]);
     if !sim.status_active(c, DANCE_UPGRADE_KEY) {
         return;
     }
@@ -261,9 +261,7 @@ fn skill_recast(sim: &mut Sim, c: usize) -> ActionInfo {
     for d in RECAST_DOT {
         sim.queue_attack(ai.clone(), ap.clone(), d, d, vec![particle_cb(c)]);
     }
-    sim.queue_char_task(
-        c,
-        move |sim| {
+    sim.queue_char_task(c, c, |sim, &c| {
             let lvl = sim.chars[c].talent_skill() as usize;
             let mut f = AttackInfo {
                 actor: c,
@@ -295,7 +293,7 @@ fn skill_recast(sim: &mut Sim, c: usize) -> ActionInfo {
     );
     let src = sim.f;
     st_of(sim, c).dance_src = src;
-    sim.add_task(move |sim| dance_ticker(sim, c, src, PLUME), RECAST_FINAL + RECAST_FIRST_TICK);
+    sim.add_task((c, src), |sim, &(c, src)| dance_ticker(sim, c, src, PLUME), RECAST_FINAL + RECAST_FIRST_TICK);
     sim.set_cd(c, Action::SpecialSkill, 15 * 60);
     sim.delete_mod(c, RECAST_KEY);
     let fr = frames_with(
@@ -313,7 +311,7 @@ impl Kit for Odette {
     fn init(&self, sim: &mut Sim, c: usize) -> KResult<()> {
         sim.custom.insert(STELLAR_CONDUCT_ENABLE_KEY.into(), 1.0);
         sim.custom.insert(STELLAR_SWIRL_ENABLE_KEY.into(), 1.0);
-        sim.subscribe(Ev::EnemyHit, STELLAR_BONUS_KEY, move |sim, a| {
+        sim.subscribe(Ev::EnemyHit, STELLAR_BONUS_KEY, c, |sim, a, &c| {
             let Args::Hit { atk, .. } = a else { return };
             if atk.info.attack_tag != tag::DIRECT_STELLAR_CONDUCT && atk.info.attack_tag != tag::DIRECT_STELLAR_SWIRL {
                 return;
@@ -321,7 +319,7 @@ impl Kit for Odette {
             let bonus = (sim.char_total_atk(c) / 100.0 * 0.007).min(0.14);
             atk.info.base_dmg_bonus += bonus;
         });
-        sim.subscribe(Ev::SpecialReactionAttack, &format!("{STELLAR_BONUS_KEY}-reaction"), move |sim, a| {
+        sim.subscribe(Ev::SpecialReactionAttack, &format!("{STELLAR_BONUS_KEY}-reaction"), c, |sim, a, &c| {
             let Args::Hit { atk, .. } = a else { return };
             if atk.info.attack_tag != tag::REACTION_STELLAR_SWIRL {
                 return;
@@ -334,7 +332,7 @@ impl Kit for Odette {
             let key = format!("{A1_KEY}-buff");
             sim.add_mod(
                 c,
-                Mod::react(&key, -1, move |sim, ai| {
+                Mod::react(&key, -1, c, |sim, ai, &c| {
                     if !stellar_reaction(ai.attack_tag) || !sim.status_active(c, DANCE_KEY) {
                         return 0.0;
                     }
@@ -347,7 +345,7 @@ impl Kit for Odette {
                 }
                 sim.add_mod(
                     i,
-                    Mod::react(&key, -1, move |sim, ai| {
+                    Mod::react(&key, -1, c, |sim, ai, &c| {
                         if !stellar_reaction(ai.attack_tag) || !sim.status_active(c, DANCE_KEY) {
                             return 0.0;
                         }
@@ -388,7 +386,7 @@ impl Kit for Odette {
             } else {
                 sim.circle_on_player(off, ATTACK_HITBOXES[n][0])
             };
-            sim.queue_char_task(c, move |sim| sim.queue_attack(ai.clone(), ap.clone(), 0, 0, vec![]), ATTACK_HITMARKS[n][i]);
+            sim.queue_char_task(c, (ai, ap), |sim, (ai, ap)| sim.queue_attack(ai.clone(), ap.clone(), 0, 0, vec![]), ATTACK_HITMARKS[n][i]);
         }
         let fr = attack_frames();
         let hm = ATTACK_HITMARKS[n];
@@ -447,7 +445,7 @@ impl Kit for Odette {
         };
         let ap = sim.circle_on_player(None, 4.0);
         sim.queue_attack(ai, ap, SKILL_HITMARK, SKILL_HITMARK, vec![particle_cb(c)]);
-        sim.queue_char_task(c, move |sim| start_dance(sim, c, PLUME, SKILL_FIRST_TICK, false), 23);
+        sim.queue_char_task(c, c, |sim, &c| start_dance(sim, c, PLUME, SKILL_FIRST_TICK, false), 23);
         sim.add_status(c, RECAST_KEY, 394, true);
         sim.set_cd_with_delay(c, Action::Skill, 15 * 60, 14);
         let fr = frames_with(
@@ -479,12 +477,11 @@ impl Kit for Odette {
                 a.poise_dmg = 30.0;
             }
             let ap = ap.clone();
-            sim.queue_char_task(c, move |sim| sim.queue_attack(a.clone(), ap.clone(), 0, 0, vec![]), d);
+            sim.queue_char_task(c, (a, ap), |sim, (a, ap)| sim.queue_attack(a.clone(), ap.clone(), 0, 0, vec![]), d);
         }
         let ap2 = ap.clone();
-        sim.queue_char_task(
-            c,
-            move |sim| {
+        sim.queue_char_task(c, (c, ap2), |sim, (c, ap2)| {
+                let c = *c;
                 let lvl = sim.chars[c].talent_burst() as usize;
                 let f = AttackInfo {
                     actor: c,
@@ -500,7 +497,7 @@ impl Kit for Odette {
                 };
                 sim.queue_attack(f, ap2.clone(), 0, 0, vec![]);
                 let buff = t::BURST_BUFF[lvl];
-                let m = Mod::react(SWANS_DREAM_KEY, 20 * 60, move |_, ai| {
+                let m = Mod::react(SWANS_DREAM_KEY, 20 * 60, buff, |_, ai, &buff| {
                     if stellar_reaction(ai.attack_tag) { buff } else { 0.0 }
                 })
                 .hitlag();
@@ -516,7 +513,7 @@ impl Kit for Odette {
         } else {
             (PLUME, false)
         };
-        sim.queue_char_task(c, move |sim| start_dance(sim, c, next, BURST_FIRST_TICK, refresh), BURST_SUMMON);
+        sim.queue_char_task(c, (c, next, refresh), |sim, &(c, next, refresh)| start_dance(sim, c, next, BURST_FIRST_TICK, refresh), BURST_SUMMON);
         sim.add_status(c, RECAST_KEY, 6 * 60 + BURST_SUMMON, false);
         sim.consume_energy(c, 7);
         sim.set_cd_with_delay(c, Action::Burst, 15 * 60, 0);

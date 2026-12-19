@@ -256,3 +256,26 @@ impl Shape {
         }
     }
 }
+
+crate::canon_struct!(Point { x, y });
+crate::canon_struct!(Circle { center, r, dir, fan, segments, aabb });
+crate::canon_struct!(Rect { center, spawn, w, h, dir, corners, aabb });
+
+impl crate::sim::data::Canon for Shape {
+    fn canon(&self, w: &mut crate::sim::data::Words) {
+        match self {
+            Shape::Circle(c) => {
+                w.word(0);
+                c.canon(w);
+            }
+            Shape::Rect(r) => {
+                w.word(1);
+                r.canon(w);
+            }
+            Shape::Single(k) => {
+                w.word(2);
+                k.canon(w);
+            }
+        }
+    }
+}

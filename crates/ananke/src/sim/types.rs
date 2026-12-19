@@ -403,3 +403,21 @@ impl TargetRef {
 
 /// Параметры действия (`skill[hold=1]`), отсортированы по ключу.
 pub type Params = std::collections::BTreeMap<String, i64>;
+
+crate::canon_enum!(Element, Action, AnimState, Failure, StrikeType, WeaponClass, AuraMod, TargetKind);
+
+impl crate::sim::data::Canon for TargetRef {
+    fn canon(&self, w: &mut crate::sim::data::Words) {
+        match *self {
+            TargetRef::Player => w.word(0),
+            TargetRef::Enemy(i) => {
+                w.word(1);
+                w.word(i as u64);
+            }
+            TargetRef::Gadget(k) => {
+                w.word(2);
+                w.word(k as u64);
+            }
+        }
+    }
+}
