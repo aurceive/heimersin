@@ -101,6 +101,12 @@ pub(super) fn possible(sim: &Sim, x: &ActionEval) -> bool {
     }
 }
 
+/// Сколько действий возможно сейчас (как при свободном выборе): все виды действий активного
+/// героя (с `core` — только атака, навык, удержание, взрыв) и смена на каждого другого.
+pub fn options(sim: &Sim, core: bool) -> usize {
+    candidates(sim, core, 0).into_iter().filter(|x| possible(sim, x)).count()
+}
+
 impl Fight {
     /// Следующее действие при свободном выборе.
     pub(super) fn choose(&mut self) -> SimResult<Option<ActionEval>> {
@@ -137,6 +143,21 @@ pub struct Dp {
     pub through: Vec<Vec<(f64, f64, f64)>>,
     /// Выборы оптимального пути по порядку: с ними оракул повторяет оптимальную ротацию.
     pub path: Vec<u32>,
+    /// По слоям: log10 числа различных ротаций (последовательностей выборов) до этого слоя —
+    /// путей в графе до его состояний; и log10 числа ротаций, закончившихся на этом слое.
+    pub paths: Vec<(f64, f64)>,
+}
+
+/// log10(10^a + 10^b).
+fn log_add(a: f64, b: f64) -> f64 {
+    if a == f64::NEG_INFINITY {
+        return b;
+    }
+    if b == f64::NEG_INFINITY {
+        return a;
+    }
+    let (hi, lo) = if a > b { (a, b) } else { (b, a) };
+    hi + (1.0 + 10f64.powf(lo - hi)).log10()
 }
 
 /// Итог прогона пары состояний по одной последовательности действий.
@@ -557,5 +578,18 @@ pub fn exact_optimum(mut start: Fight, every: i32, shift: bool) -> SimResult<Dp>
         at = c;
     }
     let through = (0..n).map(|l| (0..layers[l].1).map(|i| (g[l][i] + v[l][i], g[l][i], v[l][i])).collect()).collect();
-    Ok(Dp { layers, opt, through, shifted, path })
+    // число путей: по рёбрам слоя вперёд, в log10
+    let mut lc: Vec<f64> = vec![0.0];
+    let mut paths = vec![(0.0, f64::NEG_INFINITY)];
+    for l in 0..n - 1 {
+        let mut nx = vec![f64::NEG_INFINITY; layers[l + 1].1];
+        for &(p, c, _) in edges[l].iter() {
+            nx[c as usize] = log_add(nx[c as usize], lc[p as usize]);
+        }
+        let all = nx.iter().fold(f64::NEG_INFINITY, |a, &b| log_add(a, b));
+        let ended = nx.iter().zip(end_marks.get(l).map(|v| v.as_slice()).unwrap_or(&[])).filter(|x| *x.1).fold(f64::NEG_INFINITY, |a, x| log_add(a, *x.0));
+        paths.push((all, ended));
+        lc = nx;
+    }
+    Ok(Dp { layers, opt, through, shifted, path, paths })
 }
