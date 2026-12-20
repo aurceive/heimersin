@@ -9,6 +9,7 @@ use std::time::Instant;
 use ananke::sim::explore::{Opts, diff, explore_with};
 
 fn main() {
+    ananke::init_threads();
     let mut o = Opts::default();
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);

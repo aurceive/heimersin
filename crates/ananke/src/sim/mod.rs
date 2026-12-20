@@ -6,6 +6,7 @@
 
 pub mod action;
 pub mod character;
+pub mod choose;
 pub mod combat;
 pub mod data;
 pub mod enemy;

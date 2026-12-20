@@ -7,6 +7,7 @@ use ananke::sim::data::{Canon, Words};
 use ananke::sim::run::Step;
 
 fn main() {
+    ananke::init_threads();
     let mut n = 20;
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);

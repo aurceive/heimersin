@@ -5,6 +5,7 @@
 use std::io::Write;
 
 fn main() {
+    ananke::init_threads();
     let path = std::env::args().nth(1).expect("usage: trace config.txt");
     let src = std::fs::read_to_string(&path).expect("read config");
     let (lines, res) = ananke::sim::trace::trace_config(&src);

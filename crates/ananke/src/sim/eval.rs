@@ -1379,14 +1379,16 @@ pub struct Fight {
     pub vm: Vm,
     /// Конец боя уже обработан.
     closed: bool,
+    /// Свободный выбор действий вместо программы ([`super::choose`]).
+    pub free: Option<super::choose::Free>,
 }
 
-crate::canon_struct!(Fight { sim, vm, closed });
+crate::canon_struct!(Fight { sim, vm, closed, free });
 
 impl Fight {
     pub fn new(mut sim: Sim, prog: &Block) -> Fight {
         sim.begin();
-        Fight { sim, vm: Vm::new(compile(prog)), closed: false }
+        Fight { sim, vm: Vm::new(compile(prog)), closed: false, free: None }
     }
 
     /// Бой до границы кадра ([`Step::Frame`], дальше — [`Fight::frame`]) или до конца
@@ -1395,7 +1397,7 @@ impl Fight {
         loop {
             match self.sim.run_phases()? {
                 Step::Await => {
-                    let next = self.vm.resume(&mut self.sim)?;
+                    let next = if self.free.is_some() { self.choose()? } else { self.vm.resume(&mut self.sim)? };
                     self.sim.input(next)?;
                 }
                 Step::Frame => return Ok(Step::Frame),

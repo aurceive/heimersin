@@ -42,6 +42,11 @@ pub struct Opts {
     pub full_keys: bool,
     /// Остановить обход на первом слиянии не раньше этого кадра (для разбора); 0 — нет.
     pub stop_at: i32,
+    /// Сливать ветви, только если у них равны и распределения энергии (при поиске ротации:
+    /// игрок помнит, что выпало), а не смешивать распределения.
+    pub strict_points: bool,
+    /// Остановить обход, когда ветвей после слияния больше этого; 0 — нет.
+    pub stop_above: usize,
     /// Печатать в stderr каждое слияние: кадр, ветвей до и после, точек (для разбора).
     pub verbose: bool,
     /// Энергия как распределение ([`super::energy`]): бой ветвится по энергии, только когда её
@@ -61,6 +66,8 @@ impl Default for Opts {
             full_keys: false,
             energy_dist: true,
             stop_at: 0,
+            strict_points: false,
+            stop_above: 0,
             verbose: false,
         }
     }
@@ -280,8 +287,11 @@ enum Key {
 }
 
 /// Канонический вид для слияния: без накопленного урона, если он на бой не влияет.
-fn key(f: &mut Fight, free: bool, full: bool) -> Key {
-    let w = view(f, free, if full { Words::default() } else { Words::hasher() });
+fn key(f: &mut Fight, free: bool, full: bool, strict: bool) -> Key {
+    let mut w = view(f, free, if full { Words::default() } else { Words::hasher() });
+    if strict && let Some(d) = &f.sim.edist {
+        d.belief(&mut w);
+    }
     if full { Key::Full(w) } else { Key::Hash(w.digest()) }
 }
 
@@ -322,11 +332,11 @@ fn start_all(start: Fight, frames_run: &mut u64) -> SimResult<Vec<(Node, Step)>>
 /// Слияние ветвей в одинаковом состоянии: вероятности складываются, урон — условное среднее.
 /// Ключи считаются параллельно, слияние — по порядку ветвей, так что ответ от числа потоков не
 /// зависит.
-fn merge(mut nodes: Vec<Node>, free: bool, full: bool) -> Vec<Node> {
+fn merge(mut nodes: Vec<Node>, free: bool, full: bool, strict: bool) -> Vec<Node> {
     if nodes.len() < 2 {
         return nodes;
     }
-    let keys: Vec<Key> = nodes.par_iter_mut().map(|n| key(&mut n.fight, free, full)).collect();
+    let keys: Vec<Key> = nodes.par_iter_mut().map(|n| key(&mut n.fight, free, full, strict)).collect();
     let mut index: HashMap<Key, usize> = HashMap::new();
     let mut out: Vec<Node> = Vec::new();
     // слитые ветви освобождаются потом и параллельно: освобождение боя не дешевле копии
@@ -435,7 +445,7 @@ pub fn explore_with(mut start: Fight, o: &Opts) -> SimResult<Outcome> {
             let before = frontier.len();
             res.peak = res.peak.max(before);
             let t = Instant::now();
-            frontier = merge(frontier, free, o.full_keys);
+            frontier = merge(frontier, free, o.full_keys, o.strict_points);
             res.profile.t_merge += t.elapsed().as_secs_f64();
             let after = frontier.len();
             // после слияния урон усреднён: точки возврата — заново, с текущего состояния
@@ -465,7 +475,7 @@ pub fn explore_with(mut start: Fight, o: &Opts) -> SimResult<Outcome> {
             if o.keep_frontier_at > 0 && f >= o.keep_frontier_at && res.frontier_states.is_empty() {
                 res.frontier_states = frontier.iter().map(|n| (n.fight.clone(), n.p)).collect();
             }
-            if o.stop_at > 0 && f >= o.stop_at {
+            if (o.stop_at > 0 && f >= o.stop_at) || (o.stop_above > 0 && frontier.len() > o.stop_above) {
                 return Ok(res);
             }
         }

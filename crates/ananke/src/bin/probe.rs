@@ -8,6 +8,7 @@ use ananke::sim::data::Words;
 use ananke::sim::explore::{Opts, explore_with, parts};
 
 fn main() {
+    ananke::init_threads();
     let mut o = Opts { keep_frontier_at: 0, ..Opts::default() };
     let mut file = String::new();
     let mut args = std::env::args().skip(1);

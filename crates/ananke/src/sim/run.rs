@@ -207,6 +207,11 @@ impl Sim {
         self.f == (self.duration * 60.0) as i32
     }
 
+    /// Действие в очереди ждёт готовности.
+    pub fn waiting_ready(&self) -> bool {
+        matches!(self.run.phase, Phase::ReadyCheck)
+    }
+
     /// Начало боя: дальше первый кадр, потом очередь.
     pub fn begin(&mut self) {
         if self.duration == 0.0 {

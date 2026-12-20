@@ -13,6 +13,7 @@ use std::process::exit;
 use ananke::gcsl::reference::{Entry, compare, compare_stats, read_refs, read_stats_refs};
 
 fn main() {
+    ananke::init_threads();
     let args: Vec<String> = std::env::args().collect();
     if args.len() != 4 || !matches!(args[1].as_str(), "parse" | "stats") {
         eprintln!("usage: gcsimcheck parse|stats all.json reference.jsonl");

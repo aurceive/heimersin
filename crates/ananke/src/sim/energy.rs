@@ -149,6 +149,19 @@ impl EnergyDist {
         self.normalize(f);
     }
 
+    /// Распределение целиком, без поправок урона и порядка точек: равные знания о бое у
+    /// разных ветвей дают один вид.
+    pub fn belief(&self, w: &mut Words) {
+        let mut hs: Vec<(u128, u64)> = self.pts.iter().map(|p| (p.hash(), p.p.to_bits())).collect();
+        hs.sort_unstable();
+        w.word(hs.len() as u64);
+        for (h, p) in hs {
+            w.word(h as u64);
+            w.word((h >> 64) as u64);
+            w.word(p);
+        }
+    }
+
     /// Поправка урона: наименьшая и наибольшая по точкам.
     pub fn off_range(&self) -> (f64, f64) {
         self.pts.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), p| (a.min(p.off), b.max(p.off)))

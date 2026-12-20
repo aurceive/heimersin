@@ -131,6 +131,25 @@ fn drops_against_gcsim() {
     near_gcsim("drops", &r, 3841.6731898522607, 0.17518623221486662);
 }
 
+/// Свободный выбор действий: обход перебирает все допустимые действия, ответ не зависит от
+/// числа потоков. Ширина графа на первых кадрах user (без случайности, основные действия) —
+/// замер для docs/pronoia-architectures.md.
+#[test]
+fn free_choice_explores_all_actions() {
+    let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
+    let run = |threads| {
+        let mut f = new_fight_with(include_str!("fight/user.txt"), false, flags.clone()).unwrap();
+        f.free = Some(ananke::sim::choose::Free { horizon: 6000, core: true });
+        let o = Opts { merge_every: 30, stop_at: 90, ..Opts::default() };
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().unwrap();
+        pool.install(|| explore_with(f, &o).unwrap()).profile.merges
+    };
+    let a = run(1);
+    assert_eq!(a, run(4));
+    let widths: Vec<usize> = a.iter().map(|m| m.2).collect();
+    assert_eq!(widths, vec![1, 49, 119, 715]);
+}
+
 /// Эффект «при крите» для проверки: крит обычной или заряженной атаки даёт атакующему единицу
 /// энергии (в бою energy от энергии зависит, будет ли заряженная атака).
 fn energy_on_crit(sim: &mut Sim, a: &mut Args<'_>, _: &()) {
