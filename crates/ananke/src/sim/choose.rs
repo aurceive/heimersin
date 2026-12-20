@@ -139,6 +139,82 @@ pub struct Dp {
     pub path: Vec<u32>,
 }
 
+/// Итог прогона пары состояний по одной последовательности действий.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Coupling {
+    /// Сошлись в одно состояние через столько кадров; разница урона (первое минус второе) к тому моменту.
+    Met { frames: i32, diff: f64 },
+    /// Очередное действие возможно только в одном из состояний (через столько кадров).
+    Split { frames: i32 },
+    /// Не сошлись за отведённое время.
+    Apart,
+}
+
+/// Прогон пары состояний одного кадра по одной случайной последовательности действий (каждое —
+/// как можно раньше, как при свободном выборе): сходятся ли они в одно состояние.
+pub fn couple(a: &Fight, b: &Fight, seed: u64, max: i32) -> SimResult<Coupling> {
+    let core = a.free.map(|f| (f.core, f.allow)).unwrap_or((true, 0));
+    let mut rng = seed.wrapping_mul(0x9E3779B97F4A7C15) | 1;
+    let mut next = move || {
+        rng ^= rng << 13;
+        rng ^= rng >> 7;
+        rng ^= rng << 17;
+        rng
+    };
+    let mut side = [a.clone(), b.clone()];
+    for x in side.iter_mut() {
+        x.sim.oracle = Some(Oracle::new(Vec::new()));
+    }
+    let d0 = [side[0].sim.combat.total_damage, side[1].sim.combat.total_damage];
+    let f0 = side[0].sim.f;
+    let mut list: Vec<ActionEval> = Vec::new();
+    let mut k = [0usize; 2];
+    loop {
+        // каждое — до границы кадра, действия берутся из общей последовательности
+        for i in 0..2 {
+            loop {
+                match side[i].sim.run_phases()? {
+                    Step::Await => {
+                        let ok: Vec<ActionEval> =
+                            candidates(&side[i].sim, core.0, core.1).into_iter().filter(|x| possible(&side[i].sim, x)).collect();
+                        let act = if k[i] < list.len() {
+                            let want = list[k[i]].clone();
+                            if !ok.contains(&want) {
+                                return Ok(Coupling::Split { frames: side[i].sim.f - f0 });
+                            }
+                            want
+                        } else {
+                            if ok.is_empty() {
+                                return Ok(Coupling::Split { frames: side[i].sim.f - f0 });
+                            }
+                            let x = ok[(next() % ok.len() as u64) as usize].clone();
+                            list.push(x.clone());
+                            x
+                        };
+                        k[i] += 1;
+                        side[i].sim.input(Some(act))?;
+                    }
+                    Step::Frame => break,
+                    Step::End => return Ok(Coupling::Apart),
+                }
+            }
+        }
+        if k[0] == k[1] {
+            let ka = super::explore::key(&mut side[0], true, false, false);
+            let kb = super::explore::key(&mut side[1], true, false, false);
+            if ka == kb {
+                let diff = (side[0].sim.combat.total_damage - d0[0]) - (side[1].sim.combat.total_damage - d0[1]);
+                return Ok(Coupling::Met { frames: side[0].sim.f - f0, diff });
+            }
+        }
+        if side[0].sim.f - f0 >= max {
+            return Ok(Coupling::Apart);
+        }
+        side[0].frame()?;
+        side[1].frame()?;
+    }
+}
+
 /// Слой точного обхода всех ротаций на кадре `frame` (слои через `every` кадров, равные
 /// состояния слиты): состояния и лучший урон пути до каждого (для разбора доминирования).
 pub fn layer_at(mut start: Fight, every: i32, frame: i32) -> SimResult<Vec<(Fight, f64)>> {

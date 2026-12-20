@@ -8,7 +8,7 @@ use super::types::{Action, Element, Params, WeaponClass, tag};
 use super::{Sim, SimResult};
 
 /// Действие от программы ротации.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct ActionEval {
     pub char: usize,
     pub action: Action,
