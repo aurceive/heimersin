@@ -41,7 +41,7 @@ fn main() {
     let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: det, ..Default::default() };
     let src = std::fs::read_to_string(&file).expect("read config");
     let mut fight = ananke::sim::trace::new_fight_with(&src, false, flags).expect("fight");
-    fight.free = Some(Free { horizon, core });
+    fight.free = Some(Free { horizon, core, allow: 0 });
     if why {
         o.keep_frontier_at = o.stop_at.max(1);
     }

@@ -139,7 +139,7 @@ fn free_choice_explores_all_actions() {
     let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
     let run = |threads| {
         let mut f = new_fight_with(include_str!("fight/user.txt"), false, flags.clone()).unwrap();
-        f.free = Some(ananke::sim::choose::Free { horizon: 6000, core: true });
+        f.free = Some(ananke::sim::choose::Free { horizon: 6000, core: true, allow: 0 });
         let o = Opts { merge_every: 30, stop_at: 90, ..Opts::default() };
         let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().unwrap();
         pool.install(|| explore_with(f, &o).unwrap()).profile.merges
@@ -156,7 +156,7 @@ fn free_choice_explores_all_actions() {
 fn exact_optimum_of_a_short_fight() {
     let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
     let mut f = new_fight_with(include_str!("fight/user.txt"), false, flags).unwrap();
-    f.free = Some(ananke::sim::choose::Free { horizon: 90, core: true });
+    f.free = Some(ananke::sim::choose::Free { horizon: 90, core: true, allow: 0 });
     // бой до своего конца (а не до конца программы, как при HP цели): удары долетают
     f.sim.duration = 210.0 / 60.0;
     f.sim.flags.damage_mode = false;
@@ -179,7 +179,7 @@ fn exact_optimum_with_branches_ending_apart() {
     let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
     let mut f = new_fight_with(include_str!("fight/user.txt"), false, flags).unwrap();
     assert!(f.sim.flags.damage_mode);
-    f.free = Some(ananke::sim::choose::Free { horizon: 90, core: true });
+    f.free = Some(ananke::sim::choose::Free { horizon: 90, core: true, allow: 0 });
     f.sim.duration = 210.0 / 60.0;
     let a = ananke::sim::choose::exact_optimum(f.clone(), 10, false).unwrap().opt;
     let b = ananke::sim::choose::exact_optimum(f, 200, false).unwrap().opt;

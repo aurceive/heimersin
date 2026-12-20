@@ -24,15 +24,34 @@ pub struct Free {
     /// Только обычная атака, навык (и с удержанием), взрыв и смена — без заряженной, прицела,
     /// рывка и прыжка.
     pub core: bool,
+    /// Разрешённые действия: бит `16 · персонаж + действие` (навык с удержанием — бит 15, смена
+    /// — на этого персонажа); 0 — все.
+    pub allow: u64,
 }
 
-crate::canon_struct!(Free { horizon, core });
+crate::canon_struct!(Free { horizon, core, allow });
+
+impl Free {
+    /// Бит действия в `allow`.
+    pub fn bit(c: usize, a: Action, hold: bool) -> u64 {
+        1 << (16 * c + if hold { 15 } else { a as usize })
+    }
+}
 
 /// Сколько кадров действие может ждать анимации или отката смены.
 const WAIT_LIMIT: i32 = 120;
 
 /// Действия на выбор: все виды действий активного персонажа и смена на каждого другого.
-fn candidates(sim: &Sim, core: bool) -> Vec<ActionEval> {
+fn candidates(sim: &Sim, core: bool, allow: u64) -> Vec<ActionEval> {
+    let mut v = candidates_all(sim, core);
+    if allow != 0 {
+        // у смены — персонаж, на которого меняют
+        v.retain(|x| allow & Free::bit(x.char, x.action, !x.param.is_empty()) != 0);
+    }
+    v
+}
+
+fn candidates_all(sim: &Sim, core: bool) -> Vec<ActionEval> {
     let a = sim.player.active;
     let mut v = Vec::new();
     let all = [Action::Attack, Action::Charge, Action::Skill, Action::Burst, Action::Aim, Action::Dash, Action::Jump];
@@ -94,7 +113,7 @@ impl Fight {
             // игрок видит готовность взрыва
             let _ = self.sim.energy_full(a);
         }
-        let ok: Vec<ActionEval> = candidates(&self.sim, fr.core).into_iter().filter(|x| possible(&self.sim, x)).collect();
+        let ok: Vec<ActionEval> = candidates(&self.sim, fr.core, fr.allow).into_iter().filter(|x| possible(&self.sim, x)).collect();
         if ok.is_empty() {
             return Err(format!("frame {}: no action is possible", self.sim.f));
         }

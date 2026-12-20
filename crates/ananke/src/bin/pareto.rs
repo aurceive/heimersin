@@ -68,7 +68,7 @@ fn main() {
     println!("кадр | состояний | не доминируются | категорий");
     for fr in frames {
         let mut fight = ananke::sim::trace::new_fight_with(&src, false, flags.clone()).expect("fight");
-        fight.free = Some(Free { horizon: 1 << 30, core });
+        fight.free = Some(Free { horizon: 1 << 30, core, allow: 0 });
         let layer = layer_at(fight, every, fr).expect("layer");
         let pts: Vec<(Vec<i64>, BTreeMap<String, f64>)> = layer.iter().map(|(x, g)| coords(x, *g, combo)).collect();
         let mut keys: Vec<String> = pts.iter().flat_map(|p| p.1.keys().cloned()).collect();

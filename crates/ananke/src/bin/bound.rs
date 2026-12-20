@@ -19,6 +19,7 @@ use ananke::sim::choose::{Free, exact_optimum};
 fn main() {
     ananke::init_threads();
     let (mut hs, mut every, mut core, mut file, mut shift, mut path) = (vec![60, 90, 120, 150], 10, false, None, false, false);
+    let mut allow = 0u64;
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
@@ -27,6 +28,24 @@ fn main() {
             "-core" => core = true,
             "-shift" => shift = true,
             "-path" => path = true,
+            "-allow" => {
+                // персонаж:действие,... (действия: attack skill hold burst swap)
+                let spec = args.next().expect("-allow");
+                for item in spec.split(',') {
+                    let (c, a) = item.split_once(':').expect("char:action");
+                    let c: usize = c.parse().expect("char index");
+                    use ananke::sim::types::Action;
+                    let (act, hold) = match a {
+                        "attack" => (Action::Attack, false),
+                        "skill" => (Action::Skill, false),
+                        "hold" => (Action::Skill, true),
+                        "burst" => (Action::Burst, false),
+                        "swap" => (Action::Swap, false),
+                        _ => panic!("action {a}"),
+                    };
+                    allow |= Free::bit(c, act, hold);
+                }
+            }
             "-mergecheck" => {
                 let fr: i32 = args.next().and_then(|x| x.parse().ok()).expect("-mergecheck frame");
                 merge_check(&file_or(&file), fr, every, core);
@@ -49,7 +68,7 @@ fn main() {
     println!("H | оптимум | состояний (макс. слой / всего) | на пути ≥ опт.·(1−δ), δ = {deltas:?} | не отсечены при ε = {eps:?} | при ошибке границы A = {slack:?} | с");
     for h in hs {
         let mut fight = ananke::sim::trace::new_fight_with(&src, false, flags.clone()).expect("fight");
-        fight.free = Some(Free { horizon: h, core });
+        fight.free = Some(Free { horizon: h, core, allow });
         fight.sim.duration = (h + 120) as f64 / 60.0;
         fight.sim.flags.damage_mode = false;
         let t = Instant::now();
@@ -64,7 +83,7 @@ fn main() {
                 println!("  слой {l} кадр {fr}: {n} состояний, max префикс {g:.1}, max остаток {v:.1}, max путь {t:.1}");
             }
             let mut f = ananke::sim::trace::new_fight_with(&src, false, flags.clone()).expect("fight");
-            f.free = Some(Free { horizon: h, core });
+            f.free = Some(Free { horizon: h, core, allow });
             f.sim.duration = (h + 120) as f64 / 60.0;
             f.sim.flags.damage_mode = false;
             f.sim.oracle = Some(ananke::sim::Oracle::new(dp.path.clone()));
@@ -80,7 +99,7 @@ fn main() {
         }
         if let Ok(m2) = std::env::var("CHECKPATH") {
             let mut f = ananke::sim::trace::new_fight_with(&src, false, flags.clone()).expect("fight");
-            f.free = Some(Free { horizon: h, core });
+            f.free = Some(Free { horizon: h, core, allow });
             f.sim.duration = (h + 120) as f64 / 60.0;
             f.sim.flags.damage_mode = false;
             match ananke::sim::choose::check_path(f, m2.parse().unwrap(), &dp.path).expect("check") {
@@ -96,7 +115,7 @@ fn main() {
         if path {
             // повтор оптимальной ротации со следом: действия и урон
             let mut f = ananke::sim::trace::new_fight_with(&src, true, flags.clone()).expect("fight");
-            f.free = Some(Free { horizon: h, core });
+            f.free = Some(Free { horizon: h, core, allow });
             f.sim.duration = (h + 120) as f64 / 60.0;
             f.sim.flags.damage_mode = false;
             f.sim.oracle = Some(ananke::sim::Oracle::new(dp.path.clone()));
@@ -137,7 +156,7 @@ fn shift_why(file: &str, f: i32, core: bool) {
     let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
     // один бой на оба прогона: указатели на код программы у копий общие
     let mut base = ananke::sim::trace::new_fight_with(&src, false, flags.clone()).expect("fight");
-    base.free = Some(Free { horizon: 6000, core });
+    base.free = Some(Free { horizon: 6000, core, allow: 0 });
     let at = |k: i32| {
         let fight = base.clone();
         let o = Opts { merge_every: 10, keep_frontier_at: k, stop_at: k, ..Opts::default() };
@@ -192,7 +211,7 @@ fn merge_check(file: &str, frame: i32, every: i32, core: bool) {
     let src = std::fs::read_to_string(file).expect("read config");
     let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
     let mut fight = ananke::sim::trace::new_fight_with(&src, false, flags).expect("fight");
-    fight.free = Some(Free { horizon: frame + 1000, core });
+    fight.free = Some(Free { horizon: frame + 1000, core, allow: 0 });
     let bad = ananke::sim::choose::check_merges(fight, every, frame, 240, 5).expect("check");
     println!("расходящихся пар: {}", bad.len());
     for (f0, f1, dd, a, b) in bad.iter() {

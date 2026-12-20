@@ -136,6 +136,8 @@ impl Sim {
                 "elep": ele, "dmgp": s[st::DMGP], "cr": s[st::CR], "cd": s[st::CD], "em": s[st::EM],
                 "def": defmod, "res": resmod, "stacks": stacks, "elev": i.elevation, "dmg": *amount,
                 "active": sim.player.active,
+                "mods": sim.chars[i.actor].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key.clone()).collect::<Vec<_>>(),
+                "emods": sim.combat.enemies[e].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key.clone()).collect::<Vec<_>>(),
             });
             sim.trace_emit("hit", m.as_object().unwrap().clone());
         });
