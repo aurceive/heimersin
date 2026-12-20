@@ -1,5 +1,5 @@
 //! Разбор обхода ветвей: куда уходит время, как растут ветви и чем они различаются.
-//! `probe config.txt [-m кадров между слияниями] [-at кадр] [-stop кадр] [-k ветвей]`.
+//! `probe config.txt [-m кадров между слияниями] [-at кадр] [-stop кадр] [-k ветвей] [-v]`; `-v` — каждое слияние в stderr.
 
 use std::collections::{HashMap, HashSet};
 use std::time::Instant;
@@ -17,6 +17,7 @@ fn main() {
             "-m" => o.merge_every = num() as i32,
             "-at" => o.keep_frontier_at = num() as i32,
             "-stop" => o.stop_at = num() as i32,
+            "-v" => o.verbose = true,
             "-k" => o.max_branches = num() as usize,
             _ => file = a,
         }
@@ -73,6 +74,26 @@ fn main() {
             "все части точки до 1e-9: {}",
             count(&|p| format!("{:?}{:?}{}{}{:?}", p.e.map(|x| (x * 1e9).round() as i64), p.ch, p.icd, p.last_drop, p.wait.as_ref().map(|w| (w.from, w.next))))
         );
+    }
+    // две самые вероятные ветви: в каких словах частей они различаются
+    {
+        let mut idx: Vec<usize> = (0..fr.len()).collect();
+        idx.sort_by(|&a, &b| fr[b].1.total_cmp(&fr[a].1));
+        if idx.len() > 1 {
+            let (a, b) = (parts(&fr[idx[0]].0), parts(&fr[idx[1]].0));
+            println!("две самые вероятные ветви ({:.3e}, {:.3e}):", fr[idx[0]].1, fr[idx[1]].1);
+            for (x, y) in a.iter().zip(b.iter()) {
+                if x.1 != y.1 {
+                    let (u, v) = (x.1.words(), y.1.words());
+                    let diffs: Vec<String> = (0..u.len().max(v.len()))
+                        .filter(|&i| u.get(i) != v.get(i))
+                        .take(12)
+                        .map(|i| format!("[{i}] {:?}→{:?}", u.get(i).map(|w| *w as i64), v.get(i).map(|w| *w as i64)))
+                        .collect();
+                    println!("  {} ({} / {} слов): {}", x.0, u.len(), v.len(), diffs.join(", "));
+                }
+            }
+        }
     }
     // распределение вероятности: сколько ветвей набирают долю массы
     let mut ps: Vec<f64> = fr.iter().map(|x| x.1).collect();

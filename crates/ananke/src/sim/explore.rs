@@ -42,6 +42,8 @@ pub struct Opts {
     pub full_keys: bool,
     /// Остановить обход на первом слиянии не раньше этого кадра (для разбора); 0 — нет.
     pub stop_at: i32,
+    /// Печатать в stderr каждое слияние: кадр, ветвей до и после, точек (для разбора).
+    pub verbose: bool,
     /// Энергия как распределение ([`super::energy`]): бой ветвится по энергии, только когда её
     /// читают.
     pub energy_dist: bool,
@@ -59,6 +61,7 @@ impl Default for Opts {
             full_keys: false,
             energy_dist: true,
             stop_at: 0,
+            verbose: false,
         }
     }
 }
@@ -456,6 +459,9 @@ pub fn explore_with(mut start: Fight, o: &Opts) -> SimResult<Outcome> {
             res.profile.merges.push((f, before, after, frontier.len()));
             let pts: usize = frontier.iter().map(|n| n.fight.sim.edist.as_ref().map_or(1, |d| d.pts.len())).sum();
             res.peak_points = res.peak_points.max(pts);
+            if o.verbose {
+                eprintln!("{f}: {before} → {after} ветвей, {pts} точек");
+            }
             if o.keep_frontier_at > 0 && f >= o.keep_frontier_at && res.frontier_states.is_empty() {
                 res.frontier_states = frontier.iter().map(|n| (n.fight.clone(), n.p)).collect();
             }
