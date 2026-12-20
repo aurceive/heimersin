@@ -1,0 +1,92 @@
+# Общие эффекты отряда: поле Полярной звезды (звёздные реакции) и резонанс стихий.
+# Схема записи — crates/ananke/src/effects.rs; сверка с боем — `effects check config.txt`.
+
+[[effect]]
+id = "~polestar-field-open"
+name = "Поле Полярной звезды: открытие"
+source = "squad:stellar-conduct"
+owner = "anastasya"
+trigger = { on = "superconduct", by = "any" }
+target = "field"
+duration = 360
+refresh = "reset"
+condition = ["stellar_conduct_enabled"]
+evidence = { kind = "code", note = "react.rs: сверхпроводимость в режиме звёздных реакций открывает или продлевает поле, круг радиуса 15 вокруг игрока" }
+note = "Поле стоит там, где был игрок в момент реакции; баффы получает отряд, только если игрок в поле."
+
+[[effect]]
+id = "~polestar-field-stacks"
+name = "Поле Полярной звезды: стаки и множитель Stellar-Conduct"
+source = "squad:stellar-conduct"
+owner = "anastasya"
+trigger = { on = "field_refresh", by = "any" }
+target = "field"
+give = { stellar_mult = "[1.0, 1.45, 1.5, 1.55, 1.6, 1.65, 1.7, 1.75, 1.8, 1.85, 1.9, 1.95, 2.0][stacks]" }
+filter = "stellar_conduct"
+duration = 241
+refresh = "reset"
+condition = ["stacks = нанесения электро или крио в поле за прошлые 240 кадров (ICD 6 кадров у каждого героя) + бонус, не больше 12"]
+evidence = { kind = "code", note = "react.rs: счёт раз в 240 кадров; бонус +1 от a4 Анастасии" }
+
+[[effect]]
+id = "polestar-field"
+name = "Поле Полярной звезды: отметка у героя"
+source = "squad:stellar-conduct"
+owner = "anastasya"
+trigger = { on = "field_refresh", by = "any" }
+target = "team"
+duration = 241
+hitlag = true
+condition = ["player_in_field"]
+evidence = { kind = "code" }
+
+[[effect]]
+id = "polestar-field-cryo"
+name = "Поле Полярной звезды: крио урон"
+source = "squad:stellar-conduct"
+owner = "anastasya"
+trigger = { on = "field_refresh", by = "any" }
+target = "team"
+give = { cryop = "[0.2, 0.29, 0.3, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.4][stacks]" }
+duration = 241
+hitlag = true
+condition = ["player_in_field"]
+evidence = { kind = "code" }
+
+[[effect]]
+id = "polestar-field-electro"
+name = "Поле Полярной звезды: электро урон"
+source = "squad:stellar-conduct"
+owner = "anastasya"
+trigger = { on = "field_refresh", by = "any" }
+target = "team"
+give = { electrop = "[0.2, 0.29, 0.3, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.4][stacks]" }
+duration = 241
+hitlag = true
+condition = ["player_in_field"]
+evidence = { kind = "code" }
+
+[[effect]]
+id = "polestar-field-phys-shred"
+name = "Поле Полярной звезды: физ. сопротивление врага"
+source = "squad:stellar-conduct"
+owner = "anastasya"
+trigger = { on = "field_refresh", by = "any" }
+target = "enemy"
+give = { phys_res = -0.40 }
+duration = 241
+hitlag = true
+condition = ["enemy_in_field"]
+evidence = { kind = "code" }
+
+[[effect]]
+id = "cryo-res"
+name = "Резонанс крио: крит. шанс"
+source = "squad:resonance-cryo"
+owner = "anastasya"
+trigger = { on = "always", by = "any" }
+target = "team"
+give = { cr = 0.15 }
+duration = -1
+condition = ["enemy_aura:cryo|frozen"]
+evidence = { kind = "code", note = "mod.rs: два крио в отряде из четырёх" }

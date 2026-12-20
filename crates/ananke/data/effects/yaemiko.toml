@@ -1,0 +1,47 @@
+# Яэ Мико, электро, катализатор. Таланты 10, c1.
+
+role.yaemiko = ["электро вне поля (тотемы)", "откровение: усиленный удар Stellar-Conduct", "c1: электро урон и бонус Stellar-Conduct отряду"]
+
+[[effect]]
+id = "yae-c1-electro"
+name = "c1: электро урон отряду"
+source = "char:yaemiko:c1"
+trigger = { on = "superconduct|stellar_conduct|stellar_conduct_damage" }
+target = "team"
+give = { electrop = 0.50 }
+duration = 600
+hitlag = true
+evidence = { kind = "code" }
+
+[[effect]]
+id = "yae-c1-ssc"
+name = "c1: бонус Stellar-Conduct отряду"
+source = "char:yaemiko:c1"
+trigger = { on = "superconduct|stellar_conduct|stellar_conduct_damage" }
+target = "team"
+give = { rb = 0.50 }
+filter = "stellar_conduct"
+duration = 600
+hitlag = true
+evidence = { kind = "code" }
+
+[[effect]]
+id = "yaemiko-a4"
+name = "a4: урон навыка от мастерства"
+source = "char:yaemiko:a4"
+trigger = { on = "always" }
+target = "owner"
+give = { dmgp = "0.0015 * em" }
+filter = "elemental_art"
+duration = -1
+evidence = { kind = "code" }
+
+[[effect]]
+id = "yae-revelation"
+name = "Откровение: следующий тик тотема усилен"
+source = "char:yaemiko:passive"
+trigger = { on = "superconduct|stellar_conduct", by = "any" }
+target = "owner"
+duration = 480
+hitlag = true
+evidence = { kind = "code", note = "усиление: +0,8·атака к тику и удар Stellar-Conduct в поле; ICD 150 кадров (yae-revelation-icd)" }

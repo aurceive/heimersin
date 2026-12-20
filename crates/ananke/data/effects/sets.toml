@@ -1,0 +1,131 @@
+# Сеты артефактов отряда user. owner — носитель.
+
+[[effect]]
+id = "disenchantment-2pc"
+name = "Deepshadow (2): атака"
+source = "set:deepshadow:2"
+owner = "anastasya"
+trigger = { on = "always" }
+target = "owner"
+give = { atkp = 0.18 }
+duration = -1
+evidence = { kind = "code" }
+
+[[effect]]
+id = "disenchantment-2pc"
+name = "Deepshadow (2): атака"
+source = "set:deepshadow:2"
+owner = "yaemiko"
+trigger = { on = "always" }
+target = "owner"
+give = { atkp = 0.18 }
+duration = -1
+evidence = { kind = "code" }
+
+[[effect]]
+id = "disenchantment-4pc-dmg"
+name = "Deepshadow (4): бонус Stellar-Conduct"
+source = "set:deepshadow:4"
+owner = "anastasya"
+trigger = { on = "always" }
+target = "owner"
+give = { rb = 0.40 }
+filter = "stellar_conduct (сверхпроводимость: 0,8)"
+duration = -1
+evidence = { kind = "code" }
+
+[[effect]]
+id = "disenchantment-4pc-dmg"
+name = "Deepshadow (4): бонус Stellar-Conduct"
+source = "set:deepshadow:4"
+owner = "yaemiko"
+trigger = { on = "always" }
+target = "owner"
+give = { rb = 0.40 }
+filter = "stellar_conduct (сверхпроводимость: 0,8)"
+duration = -1
+evidence = { kind = "code" }
+
+[[effect]]
+id = "disenchantment-4pc-cr"
+name = "Deepshadow (4): крит. шанс по врагу со снятой физ. защитой"
+source = "set:deepshadow:4"
+owner = "anastasya"
+trigger = { on = "always" }
+target = "owner"
+give = { cr = 0.16 }
+duration = -1
+condition = ["enemy:superconduct-phys-shred|polestar-field-phys-shred"]
+evidence = { kind = "code" }
+
+[[effect]]
+id = "disenchantment-4pc-cr"
+name = "Deepshadow (4): крит. шанс по врагу со снятой физ. защитой"
+source = "set:deepshadow:4"
+owner = "yaemiko"
+trigger = { on = "always" }
+target = "owner"
+give = { cr = 0.16 }
+duration = -1
+condition = ["enemy:superconduct-phys-shred|polestar-field-phys-shred"]
+evidence = { kind = "code" }
+
+[[effect]]
+id = "tom-2pc"
+name = "Тысячелетняя (2): HP"
+source = "set:tom:2"
+owner = "danica"
+trigger = { on = "always" }
+target = "owner"
+give = { hpp = 0.20 }
+duration = -1
+evidence = { kind = "code" }
+
+[[effect]]
+id = "tom-4pc"
+name = "Тысячелетняя (4): атака отряду"
+source = "set:tom:4"
+owner = "danica"
+trigger = { on = "elemental_art_damage" }
+target = "team"
+give = { atkp = 0.20 }
+icd = 30
+duration = 180
+hitlag = true
+evidence = { kind = "code", note = "ещё +30 % к силе щитов" }
+
+[[effect]]
+id = "furnace-2pc"
+name = "Furnace (2): атака"
+source = "set:heartofthefurnace:2"
+owner = "odette"
+trigger = { on = "always" }
+target = "owner"
+give = { atkp = 0.18 }
+duration = -1
+evidence = { kind = "code" }
+
+[[effect]]
+id = "furnace-4pc-atk"
+name = "Furnace (4): атака"
+source = "set:heartofthefurnace:4"
+owner = "odette"
+trigger = { on = "stellar_reaction|stellar_damage" }
+target = "owner"
+give = { atkp = 0.12 }
+duration = 720
+hitlag = true
+evidence = { kind = "code" }
+
+[[effect]]
+id = "furnace-4pc-react"
+name = "Furnace (4): бонус звёздных реакций отряду"
+source = "set:heartofthefurnace:4"
+owner = "odette"
+trigger = { on = "stellar_reaction|stellar_damage" }
+target = "team"
+give = { rb = 0.50 }
+filter = "stellar"
+duration = 720
+hitlag = true
+evidence = { kind = "code" }

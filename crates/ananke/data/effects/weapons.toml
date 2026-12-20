@@ -1,0 +1,71 @@
+# Оружие отряда user. owner — носитель.
+
+[[effect]]
+id = "jade-vista"
+name = "Jadevista R1"
+source = "weapon:jadevista"
+owner = "anastasya"
+trigger = { on = "always" }
+target = "owner"
+give = { em = "(48 + 16*r) * same_element_allies", atkp = "(0.09 + 0.03*r) * other_element_allies" }
+duration = -1
+evidence = { kind = "code", note = "в отряде user: один крио союзник, два других — мастерство 64, атака 0,24" }
+
+[[effect]]
+id = "echoes-of-the-heart-em"
+name = "Echoes of the Heart R5: мастерство"
+source = "weapon:echoesoftheheart"
+owner = "yaemiko"
+trigger = { on = "reaction" }
+target = "owner"
+give = { em = 120.0 }
+duration = 720
+hitlag = true
+evidence = { kind = "code", note = "45 + 15·r" }
+
+[[effect]]
+id = "echoes-of-the-heart-stellar"
+name = "Echoes of the Heart R5: бонус звёздных реакций"
+source = "weapon:echoesoftheheart"
+owner = "yaemiko"
+trigger = { on = "stellar_conduct|stellar_swirl" }
+target = "owner"
+give = { rb = 0.32 }
+filter = "stellar"
+duration = 720
+hitlag = true
+evidence = { kind = "code", note = "0,12 + 0,04·r" }
+
+[[effect]]
+id = "blade-of-atonement-em"
+name = "Blade of Atonement R5: мастерство"
+source = "weapon:bladeofatonement"
+owner = "danica"
+trigger = { on = "reaction" }
+target = "owner"
+give = { em = 128.0 }
+duration = 720
+hitlag = true
+evidence = { kind = "code", note = "48 + 16·r" }
+
+[[effect]]
+id = "blade-of-atonement-atk"
+name = "Blade of Atonement R5: атака"
+source = "weapon:bladeofatonement"
+owner = "danica"
+trigger = { on = "stellar_conduct|stellar_swirl" }
+target = "owner"
+give = { atkp = 0.32 }
+duration = 720
+hitlag = true
+evidence = { kind = "code", note = "0,12 + 0,04·r" }
+
+[[effect]]
+id = "~exaiphanes-blade"
+name = "Exaiphanes Blade: эффект только у путешественника"
+source = "weapon:exaiphanesblade"
+owner = "odette"
+trigger = { on = "always" }
+target = "owner"
+duration = -1
+evidence = { kind = "code", note = "у Одетты эффекта нет" }

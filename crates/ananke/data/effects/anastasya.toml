@@ -1,0 +1,96 @@
+# Анастасия (царица), крио, лук. Таланты 10, c0.
+
+role.anastasya = ["главный урон на поле", "звёздные удары", "печати чести", "бюджет крит. урона a1"]
+
+[exclusive.anastasya-blessing]
+when = "on_skill"
+options = ["anastasya-skill-tap", "anastasya-skill-hold"]
+note = "Короткий навык — благословение любви, долгий — чести; взрыв — того же благословения. Doom-навык только в чести."
+
+[[effect]]
+id = "anastasya-skill-hold"
+name = "Благословение чести"
+source = "char:anastasya:skill"
+trigger = { on = "skill_hold" }
+target = "owner"
+duration = 900
+refresh = "extend"
+hitlag = true
+evidence = { kind = "code", note = "взрыв чести продлевает на 840" }
+
+[[effect]]
+id = "anastasya-burst-honor"
+name = "Взрыв чести"
+source = "char:anastasya:burst"
+trigger = { on = "burst" }
+target = "owner"
+duration = 840
+hitlag = true
+condition = ["anastasya-skill-hold"]
+evidence = { kind = "code" }
+note = "Ставит печать трём другим героям; 120 очков снятия, −1 каждые 12 кадров и −2 за звёздный удар по врагу."
+
+[[effect]]
+id = "anastasya-burst-love-buff"
+name = "Взрыв любви: бонус звёздных реакций"
+source = "char:anastasya:burst"
+trigger = { on = "burst" }
+target = "team"
+give = { rb = 0.30 }
+filter = "stellar"
+duration = -1
+condition = ["anastasya-burst-love:1200"]
+evidence = { kind = "code", note = "модификатор стоит всегда и действует, пока у Анастасии статус взрыва любви (20 с)" }
+
+[[effect]]
+id = "anastasya-a1"
+name = "a1: окно крит. урона после навыка"
+source = "char:anastasya:a1"
+trigger = { on = "skill" }
+target = "team"
+duration = 1200
+hitlag = true
+evidence = { kind = "code" }
+
+[[effect]]
+id = "anastasya-a1-buff"
+name = "a1: крит. урон героям без печати"
+source = "char:anastasya:a1"
+trigger = { on = "always" }
+target = "team"
+give = { cd = "0.12 + 0.12*k/(4-k)" }
+duration = -1
+condition = ["anastasya-a1", "not_sealed", "not:anastasya-a1-sealed"]
+budget = { name = "anastasya-a1-cd", total = 0.48 }
+evidence = { kind = "code", note = "k — число героев под печатью или снятых за 480 кадров; у 4−k остальных по 0,12 + 0,12·k/(4−k), вместе 0,48" }
+
+[[effect]]
+id = "anastasya-a1-sealed"
+name = "a1: без бонуса после снятия печати"
+source = "char:anastasya:a1"
+trigger = { on = "unseal" }
+target = "others"
+duration = 480
+hitlag = true
+evidence = { kind = "code" }
+
+[[effect]]
+id = "~anastasya-a4"
+name = "a4: +1 стак поля, +10 % к множителю Stellar-Swirl"
+source = "char:anastasya:a4"
+trigger = { on = "always" }
+target = "field"
+give = { field_stacks = 1, stellar_swirl_mult = 0.10 }
+duration = -1
+evidence = { kind = "code" }
+
+[[effect]]
+id = "~anastasya-stellar-bonus"
+name = "Бонус к основе звёздных ударов от атаки Анастасии"
+source = "char:anastasya:passive"
+trigger = { on = "stellar_direct_hit", by = "any" }
+target = "team"
+give = { bdb = "min(0.007 * atk / 100, 0.14)" }
+filter = "stellar_direct"
+duration = 0
+evidence = { kind = "code", note = "прибавка к удару в момент попадания, не модификатор" }

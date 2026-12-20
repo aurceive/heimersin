@@ -1,0 +1,56 @@
+# Одетта, крио, меч. Таланты 10, c0.
+
+role.odette = ["крио вне поля (двойник)", "Coda: большой удар Stellar-Conduct", "a1: бонус реакций, перетекающий к отряду", "Furnace 4: бонус звёздных реакций отряду"]
+
+[[effect]]
+id = "odette-dance-double"
+name = "Двойник-танцор"
+source = "char:odette:skill"
+trigger = { on = "skill" }
+target = "owner"
+duration = 1262
+evidence = { kind = "code" }
+
+[[effect]]
+id = "odette-skill-recast"
+name = "Окно повторного навыка (Coda)"
+source = "char:odette:skill"
+trigger = { on = "skill" }
+target = "owner"
+duration = 394
+hitlag = true
+evidence = { kind = "code" }
+
+[[effect]]
+id = "odette-dance-double-upgrade"
+name = "Усиление танца после повтора"
+source = "char:odette:skill"
+trigger = { on = "skill_recast" }
+target = "owner"
+duration = 1200
+evidence = { kind = "code" }
+
+[[effect]]
+id = "odette-a1-buff"
+name = "a1: бонус звёздных реакций, стаки"
+source = "char:odette:a1"
+trigger = { on = "always" }
+target = "team"
+give = { rb = "0.15 * stacks (у Одетты — свои, у остальных — перетёкшие)" }
+filter = "stellar"
+duration = -1
+condition = ["odette-dance-double"]
+budget = { name = "odette-a1-stacks", total = 0.60 }
+evidence = { kind = "code", note = "в начале танца 4 стака у Одетты, 0 у отряда; пока Одетта вне поля, по стаку перетекает к отряду" }
+
+[[effect]]
+id = "odette-snow-swans-dream"
+name = "Взрыв: Swan's Dream"
+source = "char:odette:burst"
+trigger = { on = "burst" }
+target = "owner"
+give = { rb = 0.50 }
+filter = "stellar"
+duration = 1200
+hitlag = true
+evidence = { kind = "code" }
