@@ -600,6 +600,23 @@ impl Sim {
         }
     }
     pub fn receive_particle(&mut self, c: usize, p: &Particle, active: bool, party: usize) {
+        let amt = self.particle_energy(c, p, active, party);
+        if self.edist.is_some() {
+            self.dist_add(c, amt, false);
+            self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre: f64::NAN, change: amt, src: &p.source, particle: true });
+            return;
+        }
+        let ch = &mut self.chars[c];
+        let pre = ch.energy;
+        ch.energy += amt;
+        if ch.energy > ch.energy_max {
+            ch.energy = ch.energy_max;
+        }
+        self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre, change: amt, src: &p.source, particle: true });
+    }
+
+    /// Энергия персонажа от частицы: по стихии, полю и ER в этот момент.
+    pub fn particle_energy(&self, c: usize, p: &Particle, active: bool, party: usize) -> f64 {
         let mut r = 1.0;
         if !active {
             r = 1.0 - 0.1 * party as f64;
@@ -613,19 +630,7 @@ impl Sim {
         };
         amt *= r;
         let er = self.char_stat(c, st::ER);
-        amt = amt * er * p.num;
-        if self.edist.is_some() {
-            self.dist_add(c, amt, false);
-            self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre: f64::NAN, change: amt, src: &p.source, particle: true });
-            return;
-        }
-        let ch = &mut self.chars[c];
-        let pre = ch.energy;
-        ch.energy += amt;
-        if ch.energy > ch.energy_max {
-            ch.energy = ch.energy_max;
-        }
-        self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre, change: amt, src: &p.source, particle: true });
+        amt * er * p.num
     }
 
     // --- хитлаг и свои задачи персонажа ---

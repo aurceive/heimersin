@@ -144,16 +144,38 @@ impl Sim {
         self.f += 1;
         self.combat_tick();
         self.player_tick();
+        let drops = self.dist_drops();
+        // при частицах противника в точках — сколько задач кадра уже выполнено, по кадру задачи
+        let mut done: Vec<(i32, usize)> = Vec::new();
         loop {
             let now = self.f;
-            let Some(t) = self.tasks.pop_due(now) else { break };
+            if drops {
+                let next = self.tasks.peek_due(now);
+                let k = next.and_then(|at| done.iter().find(|x| x.0 == at)).map_or(0, |x| x.1);
+                self.dist_deliver(next, k);
+            }
+            let Some(at) = self.tasks.peek_due(now) else { break };
+            let t = self.tasks.pop_due(now).unwrap();
+            if drops {
+                match done.iter_mut().find(|x| x.0 == at) {
+                    Some(x) => x.1 += 1,
+                    None => done.push((at, 1)),
+                }
+            }
             t.call(self);
         }
-        let e = &self.energy;
-        if e.active && (e.once || (self.f - self.last_energy_drop) as i64 >= e.start) {
-            self.handle_energy();
+        if drops {
+            self.dist_energy_drop();
+        } else {
+            let e = &self.energy;
+            if e.active && (e.once || (self.f - self.last_energy_drop) as i64 >= e.start) {
+                self.handle_energy();
+            }
         }
         self.emit0(Ev::Tick);
+        if self.edist.is_some() {
+            self.dist_normalize();
+        }
         Ok(self.stop_check())
     }
 

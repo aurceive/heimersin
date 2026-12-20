@@ -40,6 +40,8 @@ pub struct Opts {
     pub keep_frontier_at: i32,
     /// Сливать по самому каноническому виду, а не по его 128-битному хешу (проверка хеша).
     pub full_keys: bool,
+    /// Остановить обход на первом слиянии не раньше этого кадра (для разбора); 0 — нет.
+    pub stop_at: i32,
     /// Энергия как распределение ([`super::energy`]): бой ветвится по энергии, только когда её
     /// читают.
     pub energy_dist: bool,
@@ -56,6 +58,7 @@ impl Default for Opts {
             keep_frontier_at: 0,
             full_keys: false,
             energy_dist: true,
+            stop_at: 0,
         }
     }
 }
@@ -455,6 +458,9 @@ pub fn explore_with(mut start: Fight, o: &Opts) -> SimResult<Outcome> {
             res.peak_points = res.peak_points.max(pts);
             if o.keep_frontier_at > 0 && f >= o.keep_frontier_at && res.frontier_states.is_empty() {
                 res.frontier_states = frontier.iter().map(|n| (n.fight.clone(), n.p)).collect();
+            }
+            if o.stop_at > 0 && f >= o.stop_at {
+                return Ok(res);
             }
         }
         let m = o.merge_every.max(1);

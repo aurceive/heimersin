@@ -65,6 +65,14 @@ impl Queue {
         }
         self.heap = v.into();
     }
+    /// Кадр следующей задачи, срок которой наступил к кадру `now`.
+    pub fn peek_due(&self, now: i32) -> Option<i32> {
+        self.heap.peek().filter(|t| t.at <= now).map(|t| t.at)
+    }
+    /// Сколько задач ждут кадра `at`.
+    pub fn count_at(&self, at: i32) -> usize {
+        self.heap.iter().filter(|t| t.at == at).count()
+    }
     pub fn len(&self) -> usize {
         self.heap.len()
     }

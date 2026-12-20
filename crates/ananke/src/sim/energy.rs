@@ -1,10 +1,16 @@
 //! Энергия как распределение: отложенное ветвление по энергии при обходе ветвей.
 //!
-//! Энергия персонажей и шанс энергии от ударов — единственное, что в бою выпадает случайно и
-//! почти ни на что не влияет сразу. Поэтому ветвь хранит не одно значение, а распределение:
-//! точки «энергия каждого персонажа, шанс энергии каждого, конец ICD» с вероятностями.
+//! Энергия персонажей, шанс энергии от ударов и время прихода частиц противника выпадают
+//! случайно, но сами ход боя не меняют. Поэтому ветвь хранит не одно значение, а распределение:
+//! точки с вероятностями. Остов боя — действия, задачи, кто на поле, статы — у всех точек ветви
+//! общий и считается один раз.
 //! - Бросок энергии от удара не ветвит бой: точка делится на «выпала» и «не выпала».
 //! - Частица, взрыв, прибавка энергии сдвигают все точки сразу.
+//! - Частица энергии противника (`energy every interval=a,b`) приходит в случайный кадр окна. Пока
+//!   она в пути, точка одна и помнит окно; в каждом кадре окна от неё отделяется доля «пришла
+//!   сейчас». Энергию точка получает по тому, кто на поле и какой ER в кадр прихода, — это
+//!   остов. Место прихода в очереди задач кадра — как у задачи gcsim: после задач остова,
+//!   добавленных раньше розыгрыша.
 //! - Бой ветвится, только когда энергию читают: готовность взрыва спрашивает «полна ли
 //!   энергия» (две ветви), поле `.energy` в gcsl — точное значение (ветвь на значение). Ветвь
 //!   выбирает оракул бросков ([`super::Oracle`]) с вероятностью своей доли точек, и
@@ -13,10 +19,16 @@
 //! Урон от энергии не зависит, поэтому он общий для всех точек ветви, а у точки есть только
 //! поправка `off` — она нужна после слияния ветвей с разным накопленным уроном.
 //!
-//! Включается только обходом ([`super::explore`]): там же поля `Char::energy` и `hit_energy`
-//! не меняются и в канонический вид ветви не входят по существу.
+//! Равные точки сливаются раз в кадр ([`Sim::dist_normalize`]) и при слиянии ветвей.
+//!
+//! Включается только обходом ([`super::explore`]): там поля `Char::energy`, `hit_energy` и
+//! `last_energy_drop` не меняются.
+
+use std::collections::HashMap;
+use std::sync::Arc;
 
 use super::Sim;
+use super::data::Words;
 use super::event::Ev;
 use super::react::MAX_CHARS;
 use super::types::WeaponClass;
@@ -34,16 +46,45 @@ pub struct Point {
     pub p: f64,
     /// Поправка к накопленному урону ветви.
     pub off: f64,
+    /// Кадр прихода последней частицы противника (gcsim `lastEnergyDrop`); пока частица в
+    /// пути — 0.
+    pub last_drop: i32,
+    /// Частица противника в пути.
+    pub wait: Option<Window>,
+}
+
+/// Окно прихода частицы противника: кадры `from .. from + pos.len()`, равновероятно (gcsim
+/// `Rand.Intn`). `next` — первый кадр, где частица ещё может прийти: раньше точка уже отделила
+/// пришедшую долю. `pos[k]` — сколько задач остова с кадром `from + k` выполняются раньше
+/// частицы: они добавлены до розыгрыша. Номер задачи в канонический вид не входит, а это число
+/// до прихода не меняется.
+#[derive(Clone, Debug)]
+pub struct Window {
+    pub from: i32,
+    pub next: i32,
+    pub pos: Arc<[u32]>,
+    /// Хеш `pos` — для слияния точек.
+    pub pos_hash: u64,
+    pub num: f64,
 }
 
 impl Point {
-    fn same(&self, o: &Point) -> bool {
-        self.icd == o.icd
-            && self.e.iter().zip(o.e.iter()).all(|(a, b)| a.to_bits() == b.to_bits())
-            && self.ch.iter().zip(o.ch.iter()).all(|(a, b)| a.to_bits() == b.to_bits())
-    }
-    fn key(&self) -> ([u64; MAX_CHARS], [u64; MAX_CHARS], i32) {
-        (self.e.map(f64::to_bits), self.ch.map(f64::to_bits), self.icd)
+    fn hash(&self) -> u128 {
+        let mut w = Words::hasher();
+        for x in self.e.iter().chain(self.ch.iter()) {
+            w.word(x.to_bits());
+        }
+        w.word(self.icd as u32 as u64);
+        w.word(self.last_drop as u32 as u64);
+        match &self.wait {
+            None => w.word(0),
+            Some(x) => {
+                for v in [1, x.from as u32 as u64, x.next as u32 as u64, x.pos_hash, x.num.to_bits()] {
+                    w.word(v);
+                }
+            }
+        }
+        w.digest()
     }
 }
 
@@ -51,6 +92,10 @@ impl Point {
 #[derive(Clone, Debug, Default)]
 pub struct EnergyDist {
     pub pts: Vec<Point>,
+    /// Частицы противника разыгрываются в точках (интервал шире кадра и их никто не слушает).
+    pub drops: bool,
+    /// Точки менялись с последнего слияния.
+    pub dirty: bool,
 }
 
 /// События, на которые при распределении никто, кроме следа, не должен быть подписан: значение
@@ -59,7 +104,7 @@ const QUIET: [Ev; 2] = [Ev::EnergyChange, Ev::EnergyBurst];
 
 impl EnergyDist {
     /// Слить равные точки (вероятности складываются, поправка урона — среднее) и забыть
-    /// прошедшее ICD.
+    /// прошедшее ICD. Порядок — по первому появлению, так что ответ не зависит от хеша.
     pub fn normalize(&mut self, f: i32) {
         for p in self.pts.iter_mut() {
             if p.icd <= f {
@@ -69,16 +114,20 @@ impl EnergyDist {
         if self.pts.len() < 2 {
             return;
         }
-        self.pts.sort_by_key(Point::key);
+        let mut index: HashMap<u128, usize> = HashMap::with_capacity(self.pts.len());
         let mut out: Vec<Point> = Vec::with_capacity(self.pts.len());
         for p in self.pts.drain(..) {
-            match out.last_mut() {
-                Some(q) if q.same(&p) => {
+            match index.entry(p.hash()) {
+                std::collections::hash_map::Entry::Occupied(i) => {
+                    let q = &mut out[*i.get()];
                     let s = q.p + p.p;
                     q.off = (q.off * q.p + p.off * p.p) / s;
                     q.p = s;
                 }
-                _ => out.push(p),
+                std::collections::hash_map::Entry::Vacant(v) => {
+                    v.insert(out.len());
+                    out.push(p);
+                }
             }
         }
         self.pts = out;
@@ -119,14 +168,125 @@ impl Sim {
                 return false;
             }
         }
-        let mut pt = Point { e: [0.0; MAX_CHARS], ch: [0.0; MAX_CHARS], icd: 0, p: 1.0, off: 0.0 };
+        let mut pt = Point {
+            e: [0.0; MAX_CHARS],
+            ch: [0.0; MAX_CHARS],
+            icd: 0,
+            p: 1.0,
+            off: 0.0,
+            last_drop: self.last_energy_drop,
+            wait: None,
+        };
         for (i, c) in self.chars.iter().enumerate() {
             pt.e[i] = c.energy;
             pt.ch[i] = self.hit_energy.current[i][c.weapon.class as usize];
         }
         pt.icd = self.hit_energy.icd;
-        self.edist = Some(Box::new(EnergyDist { pts: vec![pt] }));
+        // частицы противника — в точках, если их время случайно и о приходе никто не узнаёт
+        let e = &self.energy;
+        let drops = e.active
+            && !e.once
+            && e.end - e.start > 1
+            && self.events.listeners(Ev::ParticleReceived).iter().all(|k| *k == "gcsimref");
+        self.edist = Some(Box::new(EnergyDist { pts: vec![pt], drops, dirty: false }));
         true
+    }
+
+    /// Частицы противника разыгрываются в точках.
+    pub fn dist_drops(&self) -> bool {
+        self.edist.as_ref().is_some_and(|d| d.drops)
+    }
+
+    /// Слить равные точки (раз в кадр).
+    pub fn dist_normalize(&mut self) {
+        let f = self.f;
+        if let Some(d) = self.edist.as_mut().filter(|d| d.dirty) {
+            d.normalize(f);
+            d.dirty = false;
+        }
+    }
+
+    /// Конец кадра: в точках, где пришло время, — частица противника в пути, с окном прихода
+    /// (gcsim: `Rand.Intn(span)` кадров, задача добавляется последней в этом кадре).
+    pub(super) fn dist_energy_drop(&mut self) {
+        let (f, start, span, amount) =
+            (self.f, self.energy.start, self.energy.end - self.energy.start, self.energy.amount as f64);
+        let fire = |p: &Point| p.wait.is_none() && (f - p.last_drop) as i64 >= start;
+        if !self.edist.as_ref().unwrap().pts.iter().any(fire) {
+            return;
+        }
+        let pos: Arc<[u32]> = (0..span).map(|k| self.tasks.count_at(f + k as i32) as u32).collect();
+        let mut h = Words::hasher();
+        for &x in pos.iter() {
+            h.word(x as u64);
+        }
+        let pos_hash = h.digest() as u64;
+        let d = self.edist.as_mut().unwrap();
+        d.dirty = true;
+        for p in d.pts.iter_mut() {
+            if fire(p) {
+                p.last_drop = 0;
+                p.wait = Some(Window { from: f, next: f, pos: pos.clone(), pos_hash, num: amount });
+            }
+        }
+    }
+
+    /// Приход частиц противника, чья очередь в кадре подошла: перед задачей остова кадра `next`
+    /// (`None` — после всех), когда задач этого кадра выполнено `done`.
+    pub(super) fn dist_deliver(&mut self, next: Option<i32>, done: usize) {
+        let now = self.f;
+        let due = |w: &Window| {
+            let at = w.next;
+            at <= now
+                && at < w.from + w.pos.len() as i32
+                && match next {
+                    None => true,
+                    Some(t) => at < t || (at == t && w.pos[(at - w.from) as usize] as usize <= done),
+                }
+        };
+        let Some(d) = self.edist.as_ref() else { return };
+        if !d.pts.iter().any(|p| p.wait.as_ref().is_some_and(due)) {
+            return;
+        }
+        // энергия частицы у каждого персонажа — общая для точек: поле и ER — остов
+        let n = self.chars.len();
+        let active = self.player.active;
+        let unit = super::combat::Particle { source: "drop".into(), num: 1.0, ele: super::types::Element::None };
+        let per: Vec<f64> = (0..n).map(|c| self.particle_energy(c, &unit, c == active, n)).collect();
+        let max: Vec<f64> = self.chars.iter().map(|c| c.energy_max).collect();
+        let arrive = |p: &mut Point, at: i32, num: f64| {
+            for c in 0..n {
+                // как в receive_particle: amt = база · поле · ER · число частиц
+                let mut e = p.e[c] + per[c] * num;
+                if e > max[c] {
+                    e = max[c];
+                }
+                p.e[c] = e;
+            }
+            p.last_drop = at;
+            p.wait = None;
+        };
+        let d = self.edist.as_mut().unwrap();
+        let mut add = Vec::new();
+        for p in d.pts.iter_mut() {
+            while let Some(w) = p.wait.as_ref().filter(|w| due(w)) {
+                let (at, num) = (w.next, w.num);
+                let left = w.from + w.pos.len() as i32 - at;
+                if left == 1 {
+                    // последний кадр окна: приходит вся оставшаяся доля
+                    arrive(p, at, num);
+                    break;
+                }
+                let mut a = p.clone();
+                a.p *= 1.0 / left as f64;
+                arrive(&mut a, at, num);
+                add.push(a);
+                p.p *= 1.0 - 1.0 / left as f64;
+                p.wait.as_mut().unwrap().next += 1;
+            }
+        }
+        d.pts.extend(add);
+        d.dirty = true;
     }
 
     /// Прибавить энергию во всех точках: не больше наибольшей, не меньше нуля (`floor`).
@@ -143,31 +303,28 @@ impl Sim {
             }
             p.e[c] = e;
         }
-        let f = self.f;
-        d.normalize(f);
+        d.dirty = true;
     }
 
     /// Взрыв: энергия минус стоимость, не меньше нуля.
     pub(super) fn dist_consume(&mut self, c: usize, amount: f64) {
-        let f = self.f;
         let d = self.edist.as_mut().unwrap();
         for p in d.pts.iter_mut() {
             p.e[c] = (p.e[c] - amount).max(0.0);
         }
-        d.normalize(f);
+        d.dirty = true;
     }
 
     /// Смена персонажа: шансы энергии от ударов сбрасываются у всех.
     pub(super) fn dist_reset_chances(&mut self) {
         let classes: Vec<WeaponClass> = self.chars.iter().map(|c| c.weapon.class).collect();
-        let f = self.f;
         let d = self.edist.as_mut().unwrap();
         for p in d.pts.iter_mut() {
             for (i, cl) in classes.iter().enumerate() {
                 p.ch[i] = reset_chance(*cl);
             }
         }
-        d.normalize(f);
+        d.dirty = true;
     }
 
     /// Удар обычной или заряженной атакой персонажа `c`: в каждой точке, где ICD прошло, энергия
@@ -194,7 +351,7 @@ impl Sim {
         }
         d.pts.retain(|p| p.p > 0.0);
         d.pts.extend(add);
-        d.normalize(f);
+        d.dirty = true;
     }
 
     /// Ветвление по признаку точек: оракул выбирает значение с вероятностью его доли, в ветви

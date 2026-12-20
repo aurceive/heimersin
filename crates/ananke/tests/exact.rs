@@ -104,6 +104,33 @@ fn energy_distribution_equals_full_branching() {
     }
 }
 
+/// Частицы противника в случайное время разыгрываются в точках — ответ тот же, что при ветвлении
+/// на каждом исходе. С частицами раз в 300–308 кадров полное ветвление ещё считается быстро.
+#[test]
+fn enemy_particles_in_points_equal_branching() {
+    let cfg = include_str!("fight/energy.txt").replace("interval=600,601", "interval=300,308");
+    let flags = Flags { mean_crit: true, ..Default::default() };
+    let run = |energy_dist| {
+        let o = Opts { energy_dist, ..Opts::default() };
+        explore_with(new_fight_with(&cfg, false, flags.clone()).unwrap(), &o).unwrap()
+    };
+    let (a, b) = (run(true), run(false));
+    let f = new_fight_with(&cfg, false, flags.clone()).unwrap();
+    let mut s = f.sim;
+    assert!(s.enable_energy_dist() && s.dist_drops(), "particles must go to the points");
+    assert!((a.dps - b.dps).abs() < 1e-12 * b.dps, "points {} vs branching {}", a.dps, b.dps);
+    assert!((a.frames - b.frames).abs() < 1e-12 * b.frames);
+    assert!(a.peak * 100 < b.peak, "points must branch far less: {} vs {}", a.peak, b.peak);
+}
+
+/// Бой drops: частицы противника раз в 240–300 кадров и случайная энергия от ударов решают,
+/// будет ли заряженная атака. gcsimref mean -n 40000 -meancrit drops.txt.
+#[test]
+fn drops_against_gcsim() {
+    let r = exact(include_str!("fight/drops.txt"), 60);
+    near_gcsim("drops", &r, 3841.6731898522607, 0.17518623221486662);
+}
+
 /// Эффект «при крите» для проверки: крит обычной или заряженной атаки даёт атакующему единицу
 /// энергии (в бою energy от энергии зависит, будет ли заряженная атака).
 fn energy_on_crit(sim: &mut Sim, a: &mut Args<'_>, _: &()) {

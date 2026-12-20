@@ -1,5 +1,5 @@
 //! Разбор обхода ветвей: куда уходит время, как растут ветви и чем они различаются.
-//! `probe config.txt [-m кадров между слияниями] [-at кадр] [-k ветвей]`.
+//! `probe config.txt [-m кадров между слияниями] [-at кадр] [-stop кадр] [-k ветвей]`.
 
 use std::collections::{HashMap, HashSet};
 use std::time::Instant;
@@ -16,6 +16,7 @@ fn main() {
         match a.as_str() {
             "-m" => o.merge_every = num() as i32,
             "-at" => o.keep_frontier_at = num() as i32,
+            "-stop" => o.stop_at = num() as i32,
             "-k" => o.max_branches = num() as usize,
             _ => file = a,
         }
@@ -54,6 +55,25 @@ fn main() {
         return;
     }
     println!("ветвей на кадре {}: {}", fr[0].0.sim.f, fr.len());
+    // точки распределения энергии: чем различаются
+    if fr[0].0.sim.edist.is_some() {
+        let pts: Vec<&ananke::sim::energy::Point> = fr.iter().flat_map(|x| x.0.sim.edist.as_ref().unwrap().pts.iter()).collect();
+        let count = |f: &dyn Fn(&ananke::sim::energy::Point) -> String| pts.iter().map(|p| f(p)).collect::<HashSet<_>>().len();
+        println!(
+            "точек {}: энергий {}, энергий до 1e-9 {}, отсчётов частиц {}, частиц в пути {}, шансов и ICD {}, всё без энергии {}",
+            pts.len(),
+            count(&|p| format!("{:?}", p.e.map(f64::to_bits))),
+            count(&|p| format!("{:?}", p.e.map(|x| (x * 1e9).round() as i64))),
+            count(&|p| p.last_drop.to_string()),
+            count(&|p| format!("{:?}", p.wait.as_ref().map(|w| (w.from, w.next)))),
+            count(&|p| format!("{:?}{}", p.ch, p.icd)),
+            count(&|p| format!("{:?}{}{}{:?}", p.ch, p.icd, p.last_drop, p.wait.as_ref().map(|w| (w.from, w.next)))),
+        );
+        println!(
+            "все части точки до 1e-9: {}",
+            count(&|p| format!("{:?}{:?}{}{}{:?}", p.e.map(|x| (x * 1e9).round() as i64), p.ch, p.icd, p.last_drop, p.wait.as_ref().map(|w| (w.from, w.next))))
+        );
+    }
     // распределение вероятности: сколько ветвей набирают долю массы
     let mut ps: Vec<f64> = fr.iter().map(|x| x.1).collect();
     ps.sort_by(|a, b| b.total_cmp(a));
