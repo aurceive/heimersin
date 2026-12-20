@@ -125,15 +125,16 @@ impl Sim {
             let TargetRef::Enemy(e) = *target else { return };
             let i = &atk.info;
             let s = &atk.snapshot.stats;
-            let ele = i.element.dmg_stat().map(|k| s[k]).unwrap_or(0.0);
+            let elep = i.element.dmg_stat().map(|k| s[k]).unwrap_or(0.0);
             let (defmod, resmod) = sim.def_res_mods(e, atk);
             let stacks = sim.chars[i.actor].tag(super::react::POLESTAR_FIELD_STACKS_KEY);
             let m = json!({
-                "char": sim.chars[i.actor].key, "abil": i.abil, "tag": i.attack_tag,
+                "char": sim.chars[i.actor].key, "abil": i.abil, "tag": i.attack_tag, "ele": ele(i.element),
+                "durability": i.durability,
                 "direct": super::types::tag::is_direct(i.attack_tag),
                 "reaction": super::types::tag::is_reaction(i.attack_tag),
                 "mult": i.mult, "base": Sim::base_value(atk), "bdb": i.base_dmg_bonus, "flat": i.flat_dmg,
-                "elep": ele, "dmgp": s[st::DMGP], "cr": s[st::CR], "cd": s[st::CD], "em": s[st::EM],
+                "elep": elep, "dmgp": s[st::DMGP], "cr": s[st::CR], "cd": s[st::CD], "em": s[st::EM],
                 "def": defmod, "res": resmod, "stacks": stacks, "elev": i.elevation, "dmg": *amount,
                 "active": sim.player.active,
                 "mods": sim.chars[i.actor].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key.clone()).collect::<Vec<_>>(),
