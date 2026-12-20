@@ -128,6 +128,35 @@ impl Sim {
             let elep = i.element.dmg_stat().map(|k| s[k]).unwrap_or(0.0);
             let (defmod, resmod) = sim.def_res_mods(e, atk);
             let stacks = sim.chars[i.actor].tag(super::react::POLESTAR_FIELD_STACKS_KEY);
+            // вклад каждого действующего модификатора: прибавки к статам и бонус реакций
+            const NAMES: [(usize, &str); 9] = [
+                (st::ATK, "atk"), (st::ATKP, "atkp"), (st::EM, "em"), (st::CR, "cr"), (st::CD, "cd"),
+                (st::CRYOP, "cryop"), (st::ELECTROP, "electrop"), (st::PHYP, "phyp"), (st::DMGP, "dmgp"),
+            ];
+            let mut parts = serde_json::Map::new();
+            for md in sim.chars[i.actor].mods.iter().filter(|m| m.active(sim.f)) {
+                let v = match &md.kind {
+                    super::mods::Kind::Stat { amount, .. } => amount.call(sim),
+                    super::mods::Kind::Attack(amount) => amount.call(sim, atk, *target),
+                    super::mods::Kind::ReactBonus(amount) => {
+                        let r = amount.call(sim, i);
+                        if r != 0.0 {
+                            parts.insert(md.key.clone(), json!({"rb": r}));
+                        }
+                        None
+                    }
+                    _ => None,
+                };
+                if let Some(v) = v {
+                    let o: serde_json::Map<String, serde_json::Value> =
+                        NAMES.iter().filter(|(k, _)| v[*k] != 0.0).map(|(k, n)| (n.to_string(), json!(v[*k]))).collect();
+                    if !o.is_empty() {
+                        parts.insert(md.key.clone(), serde_json::Value::Object(o));
+                    }
+                }
+            }
+            // бонус реакций — сумма вкладов (без вызова react_bonus, который чистит модификаторы)
+            let rb: f64 = parts.values().filter_map(|v| v.get("rb").and_then(|x| x.as_f64())).sum();
             let m = json!({
                 "char": sim.chars[i.actor].key, "abil": i.abil, "tag": i.attack_tag, "ele": ele(i.element),
                 "durability": i.durability,
@@ -136,7 +165,8 @@ impl Sim {
                 "mult": i.mult, "base": Sim::base_value(atk), "bdb": i.base_dmg_bonus, "flat": i.flat_dmg,
                 "elep": elep, "dmgp": s[st::DMGP], "cr": s[st::CR], "cd": s[st::CD], "em": s[st::EM],
                 "def": defmod, "res": resmod, "stacks": stacks, "elev": i.elevation, "dmg": *amount,
-                "active": sim.player.active,
+                "active": sim.player.active, "rb": rb, "parts": parts,
+                "batk": s[st::BASE_ATK], "atkp": s[st::ATKP], "atkf": s[st::ATK],
                 "mods": sim.chars[i.actor].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key.clone()).collect::<Vec<_>>(),
                 "emods": sim.combat.enemies[e].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key.clone()).collect::<Vec<_>>(),
             });
