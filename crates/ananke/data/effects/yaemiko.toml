@@ -1,5 +1,6 @@
 # Яэ Мико, электро, катализатор. Таланты 10, c1.
 
+actions.yaemiko = ["attack:1", "attack:3", "skill", "burst"]
 role.yaemiko = ["электро вне поля (тотемы)", "откровение: усиленный удар Stellar-Conduct", "c1: электро урон и бонус Stellar-Conduct отряду"]
 
 [[effect]]

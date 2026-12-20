@@ -9,6 +9,12 @@
 //!
 //! Для сравнения считается и ротация из конфига на той же длине боя. Без случайности: средний
 //! крит, ожидаемая энергия атак.
+//!
+//! `-screen n` — отбор из большого пула (например, от `genpieces`): у каждого героя сначала
+//! первые `n` кусочков файла; перебор циклов без открытия даёт лучший цикл; каждый кусочек пула
+//! ставится в него на место кусочка своего героя (или в конец, если героя в цикле нет), у героя
+//! остаются `n` лучших по урону боя. Повтор, пока набор меняется (до 6 раз); потом полный
+//! перебор с открытиями на отобранных. Это эвристика отбора: строгий топ-1 — внутри отобранных.
 
 use std::sync::Arc;
 use std::time::Instant;
@@ -19,6 +25,7 @@ use rayon::prelude::*;
 fn main() {
     ananke::init_threads();
     let (mut d, mut filler, mut top, mut open) = (6000, "t-attack".to_string(), 15usize, 1usize);
+    let mut screen = 0usize;
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -27,6 +34,7 @@ fn main() {
             "-filler" => filler = args.next().expect("-filler"),
             "-top" => top = args.next().and_then(|x| x.parse().ok()).expect("-top"),
             "-open" => open = args.next().and_then(|x| x.parse().ok()).expect("-open"),
+            "-screen" => screen = args.next().and_then(|x| x.parse().ok()).expect("-screen"),
             _ => files.push(a),
         }
     }
@@ -50,20 +58,79 @@ fn main() {
         h.dedup();
         h
     };
-    let mut picks: Vec<Vec<u16>> = vec![Vec::new()];
-    for &h in &heroes {
-        let own: Vec<u16> = (0..lib.list.len() as u16).filter(|&k| lib.list[k as usize].char == h).collect();
-        picks = picks.into_iter().flat_map(|p| std::iter::once(p.clone()).chain(own.iter().map(move |&k| [p.clone(), vec![k]].concat()))).collect();
+    let run = |opener: &[u16], order: &[u16]| -> f64 {
+        let mut f = base.clone();
+        f.plan = Some(Plan::cycle(lib.clone(), Cycle { opener: opener.to_vec(), order: order.to_vec(), filler: fill }));
+        match f.run() {
+            Ok(()) => f.sim.combat.total_damage,
+            Err(e) => {
+                if std::env::var("ERRS").is_ok() {
+                    eprintln!("{opener:?} {order:?}: {e}");
+                }
+                f64::NEG_INFINITY
+            }
+        }
+    };
+    let own_of = |h: usize| -> Vec<u16> { (0..lib.list.len() as u16).filter(|&k| lib.list[k as usize].char == h).collect() };
+    let mut sets: Vec<Vec<u16>> = heroes.iter().map(|&h| own_of(h)).collect();
+    if screen > 0 {
+        let pool = sets.clone();
+        for s in sets.iter_mut() {
+            s.truncate(screen);
+        }
+        let t = Instant::now();
+        for round in 1..=6 {
+            let cycles = all_cycles(&sets);
+            let best = cycles.par_iter().map(|c| (run(&[], c), c.clone())).max_by(|a, b| a.0.partial_cmp(&b.0).unwrap()).unwrap();
+            let mut next = Vec::new();
+            for (i, &h) in heroes.iter().enumerate() {
+                let at = best.1.iter().position(|&k| lib.list[k as usize].char == h);
+                let mut scored: Vec<(f64, u16)> = pool[i]
+                    .par_iter()
+                    .map(|&p| {
+                        let mut c = best.1.clone();
+                        match at {
+                            Some(j) => c[j] = p,
+                            None => c.push(p),
+                        }
+                        (run(&[], &c), p)
+                    })
+                    .collect();
+                scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
+                let mut keep: Vec<u16> = scored.iter().take(screen).map(|x| x.1).collect();
+                if let Some(j) = at
+                    && !keep.contains(&best.1[j])
+                {
+                    keep.pop();
+                    keep.push(best.1[j]);
+                }
+                keep.sort();
+                next.push(keep);
+            }
+            println!(
+                "отбор, круг {round}: лучший цикл {:.0} {:+.2}%  {}",
+                best.0,
+                (best.0 / cfg_dmg - 1.0) * 100.0,
+                best.1.iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" → ")
+            );
+            let mut cur = sets.clone();
+            for s in cur.iter_mut() {
+                s.sort();
+            }
+            if next == cur {
+                break;
+            }
+            sets = next;
+        }
+        println!("отбор {:.1} с; у героев {:?}", t.elapsed().as_secs_f64(), sets.iter().map(|s| s.len()).collect::<Vec<_>>());
     }
-    let mut cycles: Vec<Vec<u16>> = Vec::new();
-    for p in picks.into_iter().filter(|p| !p.is_empty()) {
-        permutations(&p, &mut cycles);
-    }
+    let cycles = all_cycles(&sets);
+    let pieces_in: Vec<u16> = sets.concat();
     // открытия: до `open` кусочков подряд
     let mut openers: Vec<Vec<u16>> = vec![Vec::new()];
     let mut last = vec![Vec::new()];
     for _ in 0..open {
-        last = last.iter().flat_map(|o: &Vec<u16>| (0..lib.list.len() as u16).map(move |k| [o.clone(), vec![k]].concat())).collect();
+        last = last.iter().flat_map(|o: &Vec<u16>| pieces_in.iter().map(move |&k| [o.clone(), vec![k]].concat())).collect();
         openers.extend(last.iter().cloned());
     }
     let plans: Vec<(Vec<u16>, Vec<u16>)> = openers.iter().flat_map(|o| cycles.iter().map(move |c| (o.clone(), c.clone()))).collect();
@@ -78,20 +145,7 @@ fn main() {
     let t = Instant::now();
     let mut res: Vec<(f64, (Vec<u16>, Vec<u16>))> = plans
         .into_par_iter()
-        .map(|(opener, order)| {
-            let mut f = base.clone();
-            f.plan = Some(Plan::cycle(lib.clone(), Cycle { opener: opener.clone(), order: order.clone(), filler: fill }));
-            let order = (opener, order);
-            match f.run() {
-                Ok(()) => (f.sim.combat.total_damage, order),
-                Err(e) => {
-                    if std::env::var("ERRS").is_ok() {
-                        eprintln!("{order:?}: {e}");
-                    }
-                    (f64::NEG_INFINITY, order)
-                }
-            }
-        })
+        .map(|(opener, order)| (run(&opener, &order), (opener, order)))
         .collect();
     res.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
     let failed = res.iter().filter(|r| r.0 == f64::NEG_INFINITY).count();
@@ -108,6 +162,19 @@ fn main() {
     for (dmg, (opener, order)) in res.iter().take(top) {
         println!("{dmg:12.0}  {:+6.2}%  [{}] {}", (dmg / cfg_dmg - 1.0) * 100.0, name(opener), name(order));
     }
+}
+
+/// Все циклы: у каждого героя не больше одного кусочка из его набора, в любом порядке.
+fn all_cycles(sets: &[Vec<u16>]) -> Vec<Vec<u16>> {
+    let mut picks: Vec<Vec<u16>> = vec![Vec::new()];
+    for own in sets {
+        picks = picks.into_iter().flat_map(|p| std::iter::once(p.clone()).chain(own.iter().map(move |&k| [p.clone(), vec![k]].concat()))).collect();
+    }
+    let mut cycles: Vec<Vec<u16>> = Vec::new();
+    for p in picks.into_iter().filter(|p| !p.is_empty()) {
+        permutations(&p, &mut cycles);
+    }
+    cycles
 }
 
 fn permutations(p: &[u16], out: &mut Vec<Vec<u16>>) {

@@ -84,6 +84,10 @@ pub struct Sim {
     pub edist: Option<Box<energy::EnergyDist>>,
     /// Удары, которые сейчас обрабатываются (вложенные — сверху); на границе кадра пусто.
     pub hits: Vec<combat::Hit>,
+    /// Урон по героям (как `total_damage`, вне канонического вида): кто сколько нанёс.
+    pub char_damage: Vec<f64>,
+    /// Сколько действий пропущено как невозможные (`skip_invalid`, долгое ожидание; вне вида).
+    pub dropped: u32,
 }
 
 /// Исходы бросков при обходе всех ветвей: заданные заранее и сделанные.
@@ -182,6 +186,8 @@ impl Sim {
             oracle: None,
             edist: None,
             hits: Vec::new(),
+            char_damage: Vec::new(),
+            dropped: 0,
         };
         sim.flags.damage_mode = cfg.settings.damage_mode;
         sim.flags.def_halt = cfg.settings.defhalt;
@@ -429,6 +435,8 @@ impl data::Canon for Sim {
             oracle: _,
             edist: _,
             hits,
+            char_damage: _,
+            dropped: _,
         } = self;
         debug_assert!(hits.is_empty(), "canonical view in the middle of a hit");
         // вид с точностью до сдвига во времени — без самого кадра, кадры событий относительно него

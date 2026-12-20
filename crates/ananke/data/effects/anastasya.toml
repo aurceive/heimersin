@@ -1,5 +1,6 @@
 # Анастасия (царица), крио, лук. Таланты 10, c0.
 
+actions.anastasya = ["attack:1", "attack:3", "attack:5", "dash", "skill", "skill[hold=1]", "burst", "skill[unseal=$other]"]
 role.anastasya = ["главный урон на поле", "звёздные удары", "печати чести", "бюджет крит. урона a1"]
 
 [exclusive.anastasya-blessing]

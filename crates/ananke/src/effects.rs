@@ -29,6 +29,11 @@ pub struct File {
     pub exclusive: BTreeMap<String, Exclusive>,
     #[serde(default)]
     pub role: BTreeMap<String, Vec<String>>,
+    /// Словарь действий героя для генератора кусочков: действия gcsim без имени героя
+    /// (`attack:3`, `skill[hold=1]`, `burst`, `dash`); `$other` — номер другого героя в конфиге
+    /// (с 1), разворачивается во все.
+    #[serde(default)]
+    pub actions: BTreeMap<String, Vec<String>>,
     #[serde(default)]
     pub capability: Vec<Capability>,
     #[serde(default)]
@@ -186,6 +191,7 @@ pub fn load_dir(dir: &Path) -> Result<File, String> {
         all.exclusive.extend(f.exclusive);
         all.role.extend(f.role);
         all.capability.extend(f.capability);
+        all.actions.extend(f.actions);
         all.apply.extend(f.apply);
     }
     let mut seen = std::collections::BTreeSet::new();

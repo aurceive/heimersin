@@ -146,6 +146,11 @@ impl Sim {
                 let t = TargetRef::Enemy(i);
                 let actual = sim.enemy_apply_damage(i, atk, dmg);
                 sim.combat.total_damage += actual;
+                let who = atk.info.actor;
+                if sim.char_damage.len() <= who {
+                    sim.char_damage.resize(who + 1, 0.0);
+                }
+                sim.char_damage[who] += actual;
                 sim.hits.push(Hit { enemy: i, crit, damage: actual });
                 sim.emit(Ev::EnemyDamage, &mut Args::Damage { target: t, atk, amount: actual });
                 let cbr = AttackCb { target: t, atk, damage: actual };

@@ -1,0 +1,629 @@
+# Кусочки, сгенерированные `genpieces` по словарю действий и записям библиотеки эффектов.
+# Признаки: поле — секунды на поле; урон — свой за кусочек и хвост; дальше — кадры эффектов у других, нанесения, ресурсы.
+
+# anastasya
+# поле 19.27 с; урон 4061681; anastasya-a1 6384; anastasya-a1-sealed 480; cryo на поле 24; cryo вне поля 8; остаток anastasya-skill-hold 691; −откат навыка -713; энергия 19
+anastasya-g1: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:5, skill, attack:5
+# поле 19.12 с; урон 3982791; anastasya-a1 6384; anastasya-a1-sealed 1440; cryo на поле 21; cryo вне поля 8; остаток anastasya-skill-hold 686; −откат навыка -722; энергия 19
+anastasya-g2: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:5, skill, skill[unseal=3], skill[unseal=4]
+# поле 18.52 с; урон 3966972; anastasya-a1 6384; anastasya-a1-sealed 960; cryo на поле 22; cryo вне поля 8; остаток anastasya-skill-hold 730; остаток anastasya-burst-honor 26; −откат навыка -758; энергия 18
+anastasya-g3: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:5, skill, attack:3, skill[unseal=3]
+# поле 17.62 с; урон 3794189; anastasya-a1 6384; anastasya-a1-sealed 960; cryo на поле 20; cryo вне поля 9; остаток anastasya-skill-hold 778; остаток anastasya-burst-honor 74; −откат навыка -812; энергия 16
+anastasya-g4: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:5, skill, attack:1, skill[unseal=3]
+# поле 17.45 с; урон 3732252; anastasya-a1 6384; anastasya-a1-sealed 960; cryo на поле 20; cryo вне поля 9; остаток anastasya-skill-hold 786; остаток anastasya-burst-honor 82; −откат навыка -822; энергия 16
+anastasya-g5: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:5, skill, skill[unseal=3]
+# поле 16.87 с; урон 3633134; anastasya-a1 6384; anastasya-a1-sealed 480; cryo на поле 20; cryo вне поля 9; остаток anastasya-skill-hold 823; остаток anastasya-burst-honor 119; −откат навыка -857; энергия 16
+anastasya-g6: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:5, skill, attack:1
+# поле 16.70 с; урон 3571197; anastasya-a1 6384; anastasya-a1-sealed 480; cryo на поле 20; cryo вне поля 9; остаток anastasya-skill-hold 831; остаток anastasya-burst-honor 127; −откат навыка -867; энергия 16
+anastasya-g7: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:5, skill
+# поле 16.13 с; урон 3463911; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 15; остаток anastasya-skill-hold 861; остаток anastasya-burst-honor 157; заряды навыка 1; энергия 15
+anastasya-g8: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:3, dash, attack:5
+# поле 15.53 с; урон 3369154; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 17; остаток anastasya-skill-hold 897; остаток anastasya-burst-honor 193; заряды навыка 1; энергия 14
+anastasya-g9: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:1, skill[unseal=3], attack:3
+# поле 15.23 с; урон 3277655; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 14; остаток anastasya-skill-hold 909; остаток anastasya-burst-honor 205; −откат навыка -13; энергия 13
+anastasya-g10: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:1, dash, attack:5
+# поле 15.13 с; урон 3264988; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 16; остаток anastasya-skill-hold 919; остаток anastasya-burst-honor 215; −откат навыка -19; энергия 14
+anastasya-g11: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:3, skill[unseal=3], attack:5
+# поле 14.83 с; урон 3218151; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 15; остаток anastasya-skill-hold 931; остаток anastasya-burst-honor 227; −откат навыка -37; энергия 13
+anastasya-g12: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:5
+# поле 14.63 с; урон 3208544; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 13; остаток anastasya-skill-hold 945; остаток anastasya-burst-honor 241; −откат навыка -49; энергия 12
+anastasya-g13: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:3, dash, attack:3
+# поле 14.33 с; урон 3110407; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 14; остаток anastasya-skill-hold 957; остаток anastasya-burst-honor 253; −откат навыка -67; энергия 12
+anastasya-g14: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:1, dash, attack:1, skill[unseal=4], attack:3, dash, attack:5
+# поле 13.93 с; урон 3077581; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 14; остаток anastasya-skill-hold 979; остаток anastasya-burst-honor 275; −откат навыка -91; энергия 12
+anastasya-g15: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, skill[unseal=4], attack:3
+# поле 13.60 с; урон 3005614; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 16; остаток anastasya-skill-hold 1003; остаток anastasya-burst-honor 299; −откат навыка -111; энергия 13
+anastasya-g16: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:5
+# поле 13.53 с; урон 2971054; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 14; остаток anastasya-skill-hold 1001; остаток anastasya-burst-honor 297; −откат навыка -115; энергия 12
+anastasya-g17: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:5
+# поле 13.07 с; урон 2893239; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 12; остаток anastasya-skill-hold 1027; остаток anastasya-burst-honor 323; −откат навыка -143; энергия 11
+anastasya-g18: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:3, dash, attack:1, skill[unseal=4], attack:3
+# поле 13.03 с; урон 2887729; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 13; остаток anastasya-skill-hold 1027; остаток anastasya-burst-honor 323; −откат навыка -145; энергия 11
+anastasya-g19: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, skill[unseal=4], attack:1
+# поле 12.73 с; урон 2813700; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 14; остаток anastasya-skill-hold 1051; остаток anastasya-burst-honor 347; −откат навыка -163; энергия 11
+anastasya-g20: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:3, skill[unseal=3], attack:1
+# поле 12.43 с; урон 2788580; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 12; остаток anastasya-skill-hold 1063; остаток anastasya-burst-honor 359; −откат навыка -181; энергия 10
+anastasya-g21: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:1
+# поле 12.03 с; урон 2709839; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 12; остаток anastasya-skill-hold 1085; остаток anastasya-burst-honor 381; −откат навыка -205; энергия 9
+anastasya-g22: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3
+# поле 11.93 с; урон 2679238; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 11; остаток anastasya-skill-hold 1089; остаток anastasya-burst-honor 385; −откат навыка -211; энергия 9
+anastasya-g23: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:1, dash, attack:1, skill[unseal=4], attack:3, dash, attack:1
+# поле 11.87 с; урон 2624049; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 12; остаток anastasya-skill-hold 1093; остаток anastasya-burst-honor 389; −откат навыка -215; энергия 9
+anastasya-g24: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], skill[unseal=3], attack:3, skill[unseal=4], attack:3
+# поле 11.83 с; урон 2603956; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 13; остаток anastasya-skill-hold 1099; остаток anastasya-burst-honor 395; −откат навыка -217; энергия 9
+anastasya-g25: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:1, dash, attack:5
+# поле 11.43 с; урон 2533632; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 13; остаток anastasya-skill-hold 1121; остаток anastasya-burst-honor 417; −откат навыка -241; энергия 8
+anastasya-g26: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:5
+# поле 11.20 с; урон 2521771; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 13; остаток anastasya-skill-hold 1135; остаток anastasya-burst-honor 431; −откат навыка -255; энергия 8
+anastasya-g27: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1
+# поле 11.00 с; урон 2492315; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 11; остаток anastasya-skill-hold 1149; остаток anastasya-burst-honor 445; −откат навыка -267; энергия 8
+anastasya-g28: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, dash, attack:3, dash, attack:1
+# поле 10.80 с; урон 2432413; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 13; остаток anastasya-skill-hold 1157; остаток anastasya-burst-honor 453; −откат навыка -279; энергия 8
+anastasya-g29: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5
+# поле 10.33 с; урон 2328228; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 11; остаток anastasya-skill-hold 1183; остаток anastasya-burst-honor 479; −откат навыка -307; энергия 8
+anastasya-g30: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:3, dash, attack:1
+# поле 10.23 с; урон 2298158; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 10; остаток anastasya-skill-hold 1181; остаток anastasya-burst-honor 477; −откат навыка -313; энергия 7
+anastasya-g31: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:1, skill[unseal=4], attack:1
+# поле 9.70 с; урон 2227341; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 11; остаток anastasya-skill-hold 1219; остаток anastasya-burst-honor 515; −откат навыка -345; энергия 8
+anastasya-g32: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, dash, attack:1
+# поле 9.30 с; урон 2139485; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 11; остаток anastasya-skill-hold 1241; остаток anastasya-burst-honor 537; −откат навыка -369; энергия 8
+anastasya-g33: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3
+# поле 9.03 с; урон 2041872; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 10; остаток anastasya-skill-hold 1253; остаток anastasya-burst-honor 549; −откат навыка -385; энергия 7
+anastasya-g34: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:1
+# поле 8.80 с; урон 2016580; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 10; остаток anastasya-skill-hold 1267; остаток anastasya-burst-honor 563; −откат навыка -399; энергия 5
+anastasya-g35: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:1, dash, attack:1
+# поле 8.23 с; урон 1860004; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 10; остаток anastasya-skill-hold 1297; остаток anastasya-burst-honor 593; −откат навыка -433; энергия 5
+anastasya-g36: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3]
+# поле 8.07 с; урон 1778768; anastasya-a1 3600; anastasya-a1-sealed 960; cryo на поле 10; остаток anastasya-skill-hold 1305; остаток anastasya-burst-honor 601; −откат навыка -443; энергия 5
+anastasya-g37: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], skill[unseal=3]
+# поле 6.87 с; урон 1675955; anastasya-a1 3600; cryo на поле 6; cryo вне поля 8; остаток anastasya-skill-hold 603; остаток anastasya-burst-honor 453; −откат навыка -514; энергия 3
+anastasya-g38: anastasya skill, dash, attack:3, burst, attack:5
+# поле 5.94 с; урон 1560100; anastasya-a1 3600; cryo на поле 5; cryo вне поля 8; остаток anastasya-skill-hold 644; остаток anastasya-burst-honor 495; −откат навыка -570; энергия 3
+anastasya-g39: anastasya skill, dash, attack:3, burst, attack:1, dash, attack:3
+# поле 5.39 с; урон 1420400; anastasya-a1 3600; cryo на поле 5; cryo вне поля 8; остаток anastasya-skill-hold 649; остаток anastasya-burst-honor 547; −откат навыка -602; энергия 0
+anastasya-g40: anastasya skill, attack:5, burst
+# поле 4.95 с; урон 1420369; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 676; остаток anastasya-burst-honor 527; −откат навыка -629; энергия 2
+anastasya-g41: anastasya skill, dash, attack:3, burst, attack:1, dash, attack:1
+# поле 4.47 с; урон 1364162; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 691; остаток anastasya-burst-honor 541; −откат навыка -658; энергия 2
+anastasya-g42: anastasya skill, dash, attack:3, burst, attack:1
+# поле 4.26 с; урон 1303362; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 696; остаток anastasya-burst-honor 547; −откат навыка -670; энергия 2
+anastasya-g43: anastasya skill, dash, attack:3, burst
+# поле 3.98 с; урон 1256125; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 705; остаток anastasya-burst-honor 547; −откат навыка -687; энергия 15
+anastasya-g44: anastasya skill, attack:3, burst
+# поле 3.96 с; урон 1198918; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 708; остаток anastasya-burst-honor 517; −откат навыка -688; энергия 22
+anastasya-g45: anastasya skill, attack:1, burst, attack:1, dash, dash, attack:1
+# поле 3.20 с; урон 1144795; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 732; остаток anastasya-burst-honor 541; −откат навыка -734; энергия 22
+anastasya-g46: anastasya skill, attack:1, burst, attack:1
+# поле 2.99 с; урон 1104585; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 737; остаток anastasya-burst-honor 541; −откат навыка -746; энергия 21
+anastasya-g47: anastasya skill, burst, attack:1
+# поле 2.66 с; урон 753021; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 203; −откат навыка -855; энергия 50
+anastasya-g48: anastasya dash, attack:3, skill, attack:1
+# поле 2.46 с; урон 725626; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 208; −откат навыка -779; энергия 50
+anastasya-g49: anastasya skill, dash, attack:3
+# поле 1.40 с; урон 610307; anastasya-a1 3600; cryo на поле 1; cryo вне поля 9; остаток anastasya-skill-hold 239; −откат навыка -842; энергия 50
+anastasya-g50: anastasya skill, attack:1
+# поле 8.67 с; урон 1728753; anastasya-a1 3600; anastasya-a1-sealed 1440; cryo на поле 9; остаток anastasya-skill-hold 1261; остаток anastasya-burst-honor 501; −откат навыка -407; энергия 25
+anastasya-g51: anastasya skill[hold=1], burst, attack:5, skill[unseal=2], skill[unseal=3], skill[unseal=4]
+# поле 6.25 с; урон 1215013; anastasya-a1 3600; anastasya-a1-sealed 480; cryo на поле 9; остаток anastasya-skill-hold 1406; остаток anastasya-burst-honor 646; −откат навыка -552; энергия 24
+anastasya-g52: anastasya skill[hold=1], burst, attack:5, skill[unseal=2]
+# поле 1.40 с; урон 16704; anastasya-a1 3600; cryo на поле 1; остаток anastasya-skill-hold 843; −откат навыка -843; энергия 50
+anastasya-g53: anastasya skill[hold=1]
+# поле 3.12 с; урон 507661; anastasya-a1 3600; cryo на поле 1; остаток anastasya-skill-hold 1580; остаток anastasya-burst-honor 820; −откат навыка -740; энергия 22
+anastasya-g54: anastasya skill[hold=1], burst
+# поле 1.48 с; урон 610307; anastasya-a1 3600; cryo на поле 1; cryo вне поля 9; остаток anastasya-skill-hold 239; −откат навыка -837; энергия 50
+anastasya-g55: anastasya skill, dash, attack:1
+# поле 2.79 с; урон 1056421; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 743; остаток anastasya-burst-honor 547; −откат навыка -759; энергия 21
+anastasya-g56: anastasya skill, burst
+# поле 1.54 с; урон 569185; anastasya-a1 3600; cryo на поле 1; cryo вне поля 9; остаток anastasya-skill-hold 236; −откат навыка -834; энергия 50
+anastasya-g57: anastasya skill, dash, dash
+# поле 2.99 с; урон 1094220; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 737; остаток anastasya-burst-honor 547; −откат навыка -746; энергия 21
+anastasya-g58: anastasya skill, attack:1, burst
+# поле 1.74 с; урон 610307; anastasya-a1 3600; cryo на поле 1; cryo вне поля 9; остаток anastasya-skill-hold 231; −откат навыка -821; энергия 50
+anastasya-g59: anastasya skill, dash, dash, attack:1
+# поле 2.79 с; урон 970721; anastasya-a1 3600; cryo на поле 1; cryo вне поля 9; остаток anastasya-skill-hold 743; остаток anastasya-burst-honor 523; −откат навыка -867; энергия 2
+anastasya-g60: anastasya burst, skill
+# поле 3.07 с; урон 1057613; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 733; остаток anastasya-burst-honor 537; −откат навыка -742; энергия 22
+anastasya-g61: anastasya skill, burst, dash
+# поле 2.99 с; урон 1027647; anastasya-a1 3600; cryo на поле 1; cryo вне поля 9; остаток anastasya-skill-hold 737; остаток anastasya-burst-honor 523; −откат навыка -867; энергия 3
+anastasya-g62: anastasya attack:1, burst, skill
+# поле 3.07 с; урон 1050588; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 733; остаток anastasya-burst-honor 547; −откат навыка -742; энергия 22
+anastasya-g63: anastasya skill, dash, burst
+# поле 2.99 с; урон 1019039; anastasya-a1 3600; cryo на поле 1; cryo вне поля 9; остаток anastasya-skill-hold 737; остаток anastasya-burst-honor 518; −откат навыка -855; энергия 3
+anastasya-g64: anastasya burst, skill, attack:1
+# поле 3.27 с; урон 1106969; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 728; остаток anastasya-burst-honor 532; −откат навыка -730; энергия 22
+anastasya-g65: anastasya skill, burst, dash, attack:1
+# поле 3.27 с; урон 1100098; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 728; остаток anastasya-burst-honor 541; −откат навыка -730; энергия 22
+anastasya-g66: anastasya skill, dash, burst, attack:1
+# поле 3.27 с; урон 1092901; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 728; остаток anastasya-burst-honor 547; −откат навыка -730; энергия 21
+anastasya-g67: anastasya skill, dash, attack:1, burst
+# поле 2.18 с; урон 720710; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 217; −откат навыка -795; энергия 50
+anastasya-g68: anastasya skill, attack:3
+# поле 3.48 с; урон 1144795; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 723; остаток anastasya-burst-honor 532; −откат навыка -717; энергия 22
+anastasya-g69: anastasya skill, attack:1, burst, attack:1, dash
+# поле 3.48 с; урон 1141093; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 723; остаток anastasya-burst-honor 541; −откат навыка -717; энергия 21
+anastasya-g70: anastasya skill, dash, attack:1, burst, attack:1
+# поле 3.68 с; урон 1193114; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 717; остаток anastasya-burst-honor 527; −откат навыка -705; энергия 22
+anastasya-g71: anastasya skill, attack:1, burst, attack:1, dash, attack:1
+# поле 2.97 с; урон 950834; anastasya-a1 3600; cryo на поле 1; cryo вне поля 9; остаток anastasya-skill-hold 737; остаток anastasya-burst-honor 547; −откат навыка -748; энергия 3
+anastasya-g72: set_player_pos(0, -10); anastasya skill, attack:1, burst; set_player_pos(0, 0)
+# поле 1.72 с; урон 548122; anastasya-a1 3600; cryo вне поля 9; остаток anastasya-skill-hold 231; −откат навыка -823; энергия 50
+anastasya-g73: set_player_pos(0, -10); anastasya skill, dash, dash, attack:1; set_player_pos(0, 0)
+# поле 3.34 с; урон 1058805; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 724; остаток anastasya-burst-honor 528; −откат навыка -725; энергия 22
+anastasya-g74: anastasya skill, burst, dash, dash
+# поле 3.34 с; урон 1051779; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 724; остаток anastasya-burst-honor 547; −откат навыка -725; энергия 21
+anastasya-g75: anastasya skill, dash, dash, burst
+# поле 3.34 с; урон 1051779; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 724; остаток anastasya-burst-honor 537; −откат навыка -725; энергия 22
+anastasya-g76: anastasya skill, dash, burst, dash
+# поле 3.55 с; урон 1107123; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 719; остаток anastasya-burst-honor 523; −откат навыка -713; энергия 22
+anastasya-g77: anastasya skill, burst, dash, dash, attack:1
+# поле 3.98 с; урон 1237994; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 705; остаток anastasya-burst-honor 509; −откат навыка -687; энергия 22
+anastasya-g78: anastasya skill, burst, attack:3
+# поле 3.55 с; урон 1100098; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 719; остаток anastasya-burst-honor 541; −откат навыка -713; энергия 22
+anastasya-g79: anastasya skill, dash, dash, burst, attack:1
+# поле 3.55 с; урон 1100098; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 719; остаток anastasya-burst-honor 532; −откат навыка -713; энергия 22
+anastasya-g80: anastasya skill, dash, burst, dash, attack:1
+# поле 3.55 с; урон 1095694; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 719; остаток anastasya-burst-honor 547; −откат навыка -713; энергия 22
+anastasya-g81: anastasya skill, dash, dash, attack:1, burst
+# поле 3.76 с; урон 1144795; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 713; остаток anastasya-burst-honor 523; −откат навыка -701; энергия 22
+anastasya-g82: anastasya skill, attack:1, burst, attack:1, dash, dash
+# поле 4.19 с; урон 1275940; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 700; остаток anastasya-burst-honor 509; −откат навыка -675; энергия 22
+anastasya-g83: anastasya skill, attack:1, burst, attack:3
+# поле 3.76 с; урон 1143885; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 713; остаток anastasya-burst-honor 541; −откат навыка -701; энергия 22
+anastasya-g84: anastasya skill, dash, dash, attack:1, burst, attack:1
+# поле 3.76 с; урон 1141093; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 713; остаток anastasya-burst-honor 532; −откат навыка -701; энергия 22
+anastasya-g85: anastasya skill, dash, attack:1, burst, attack:1, dash
+# поле 3.96 с; урон 1195215; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 708; остаток anastasya-burst-honor 527; −откат навыка -688; энергия 22
+anastasya-g86: anastasya skill, dash, attack:1, burst, attack:1, dash, attack:1
+# поле 4.26 с; урон 1239002; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 696; остаток anastasya-burst-honor 500; −откат навыка -670; энергия 22
+anastasya-g87: anastasya skill, burst, dash, attack:3
+# поле 3.62 с; урон 1051779; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 715; остаток anastasya-burst-honor 537; −откат навыка -709; энергия 22
+anastasya-g88: anastasya skill, dash, dash, burst, dash
+# поле 3.62 с; урон 1051779; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 715; остаток anastasya-burst-honor 528; −откат навыка -709; энергия 22
+anastasya-g89: anastasya skill, dash, burst, dash, dash
+# поле 4.26 с; урон 1232131; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 696; остаток anastasya-burst-honor 509; −откат навыка -670; энергия 22
+anastasya-g90: anastasya skill, dash, burst, attack:3
+# поле 4.74 с; урон 1366546; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 681; остаток anastasya-burst-honor 532; −откат навыка -641; энергия 2
+anastasya-g91: anastasya skill, dash, attack:3, burst, attack:1, dash
+# поле 4.47 с; урон 1285685; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 691; остаток anastasya-burst-honor 509; −откат навыка -658; энергия 22
+anastasya-g92: anastasya skill, dash, attack:1, burst, attack:3
+# поле 3.83 с; урон 1100098; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 709; остаток anastasya-burst-honor 532; −откат навыка -696; энергия 22
+anastasya-g93: anastasya skill, dash, dash, burst, dash, attack:1
+# поле 3.83 с; урон 1100098; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 709; остаток anastasya-burst-honor 523; −откат навыка -696; энергия 22
+anastasya-g94: anastasya skill, dash, burst, dash, dash, attack:1
+# поле 4.54 с; урон 1303362; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 687; остаток anastasya-burst-honor 537; −откат навыка -654; энергия 2
+anastasya-g95: anastasya skill, dash, attack:3, burst, dash
+# поле 4.47 с; урон 1279787; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 691; остаток anastasya-burst-honor 500; −откат навыка -658; энергия 23
+anastasya-g96: anastasya skill, attack:1, burst, attack:3, dash
+# поле 3.83 с; урон 1095694; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 709; остаток anastasya-burst-honor 537; −откат навыка -696; энергия 22
+anastasya-g97: anastasya skill, dash, dash, attack:1, burst, dash
+# поле 4.67 с; урон 1337011; anastasya-a1 3600; cryo на поле 3; cryo вне поля 9; остаток anastasya-skill-hold 685; остаток anastasya-burst-honor 495; −откат навыка -646; энергия 23
+anastasya-g98: anastasya skill, attack:1, burst, attack:1, dash, attack:3
+# поле 4.03 с; урон 1149690; anastasya-a1 3600; cryo на поле 2; cryo вне поля 9; остаток anastasya-skill-hold 704; остаток anastasya-burst-honor 532; −откат навыка -684; энергия 22
+anastasya-g99: anastasya skill, dash, dash, attack:1, burst, dash, attack:1
+# поле 3.25 с; урон 925214; anastasya-a1 3600; cryo на поле 1; cryo вне поля 9; остаток anastasya-skill-hold 728; остаток anastasya-burst-honor 537; −откат навыка -731; энергия 3
+anastasya-g100: set_player_pos(0, -10); anastasya skill, attack:1, burst, dash; set_player_pos(0, 0)
+anastasya-fill: anastasya attack:5
+
+# yaemiko
+# поле 19.43 с; урон 564907; yae-c1-electro 2121; yae-c1-ssc 2121; electro на поле 16; electro вне поля 7; −откат навыка -106; энергия 48
+yaemiko-g1: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill, attack:1, skill, skill, skill, skill, skill, attack:3
+# поле 19.18 с; урон 564856; yae-c1-electro 2128; yae-c1-ssc 2128; electro на поле 15; electro вне поля 7; −откат навыка -106; энергия 47
+yaemiko-g2: yaemiko skill, attack:1, skill, attack:1, skill, burst, attack:1, skill, attack:1, skill, skill, attack:1, skill, skill, skill, attack:3
+# поле 17.73 с; урон 558532; yae-c1-electro 2135; yae-c1-ssc 2135; electro на поле 14; electro вне поля 7; −откат навыка -208; энергия 44
+yaemiko-g3: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill, attack:1, skill, attack:1, skill, skill, skill, skill
+# поле 17.48 с; урон 557419; yae-c1-electro 2128; yae-c1-ssc 2128; electro на поле 14; electro вне поля 7; −откат навыка -208; энергия 44
+yaemiko-g4: yaemiko skill, attack:1, skill, attack:1, skill, burst, attack:1, skill, attack:1, skill, skill, attack:1, skill, attack:1, skill, skill
+# поле 15.43 с; урон 550302; yae-c1-electro 2135; yae-c1-ssc 2135; electro на поле 14; electro вне поля 7; −откат навыка -106; энергия 43
+yaemiko-g5: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill, attack:1, skill, attack:1, skill, skill, skill, attack:3
+# поле 15.18 с; урон 549190; yae-c1-electro 2128; yae-c1-ssc 2128; electro на поле 14; electro вне поля 7; −откат навыка -106; энергия 41
+yaemiko-g6: yaemiko skill, attack:1, skill, attack:1, skill, burst, attack:1, skill, attack:1, skill, skill, attack:1, skill, attack:1, skill, attack:3
+# поле 13.73 с; урон 541669; yae-c1-electro 2135; yae-c1-ssc 2135; electro на поле 13; electro вне поля 7; −откат навыка -208; энергия 39
+yaemiko-g7: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill, attack:1, skill, attack:1, skill, attack:1, skill, skill
+# поле 11.43 с; урон 538556; yae-c1-electro 2135; yae-c1-ssc 2135; electro на поле 13; electro вне поля 7; −откат навыка -106; энергия 37
+yaemiko-g8: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill, attack:1, skill, attack:1, skill, attack:1, skill, attack:3
+# поле 11.41 с; урон 533843; yae-c1-electro 2133; yae-c1-ssc 2133; electro на поле 13; electro вне поля 7; −откат навыка -106; энергия 37
+yaemiko-g9: yaemiko attack:1, skill, attack:1, skill, attack:1, skill, burst, attack:1, skill, attack:1, skill, attack:1, skill, attack:1, skill, attack:3
+# поле 8.86 с; урон 532922; yae-c1-electro 2135; yae-c1-ssc 2135; electro на поле 11; electro вне поля 7; остаток echoes-of-the-heart-em 18; остаток echoes-of-the-heart-stellar 18; −откат навыка -20; энергия 32
+yaemiko-g10: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill, attack:1, skill, attack:1, skill, attack:3
+# поле 8.63 с; урон 530603; yae-c1-electro 2121; yae-c1-ssc 2121; electro на поле 11; electro вне поля 7; остаток echoes-of-the-heart-em 23; остаток echoes-of-the-heart-stellar 23; −откат навыка -34; энергия 32
+yaemiko-g11: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill, attack:1, skill, skill, attack:3
+# поле 8.38 с; урон 527726; yae-c1-electro 2128; yae-c1-ssc 2128; electro на поле 11; electro вне поля 7; остаток echoes-of-the-heart-em 28; остаток echoes-of-the-heart-stellar 28; −откат навыка -34; энергия 32
+yaemiko-g12: yaemiko skill, attack:1, skill, attack:1, skill, burst, attack:1, skill, attack:1, skill, skill, attack:3
+# поле 7.68 с; урон 521119; yae-c1-electro 2135; yae-c1-ssc 2135; electro на поле 10; electro вне поля 8; остаток echoes-of-the-heart-em 42; остаток echoes-of-the-heart-stellar 42; −откат навыка -91; энергия 31
+yaemiko-g13: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill, attack:1, skill, attack:1, skill, attack:1
+# поле 7.44 с; урон 518902; yae-c1-electro 2121; yae-c1-ssc 2121; electro на поле 9; electro вне поля 8; остаток echoes-of-the-heart-em 47; остаток echoes-of-the-heart-stellar 47; −откат навыка -105; энергия 31
+yaemiko-g14: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill, attack:1, skill, skill, attack:1
+# поле 7.19 с; урон 515862; yae-c1-electro 2128; yae-c1-ssc 2128; electro на поле 9; electro вне поля 8; остаток echoes-of-the-heart-em 52; остаток echoes-of-the-heart-stellar 52; −откат навыка -105; энергия 31
+yaemiko-g15: yaemiko skill, attack:1, skill, attack:1, skill, burst, attack:1, skill, attack:1, skill, skill, attack:1
+# поле 7.16 с; урон 513681; yae-c1-electro 2135; yae-c1-ssc 2135; electro на поле 9; electro вне поля 7; остаток echoes-of-the-heart-em 52; остаток echoes-of-the-heart-stellar 52; −откат навыка -122; энергия 31
+yaemiko-g16: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill, attack:1, skill, attack:1, skill
+# поле 6.93 с; урон 511199; yae-c1-electro 2121; yae-c1-ssc 2121; electro на поле 8; electro вне поля 8; остаток echoes-of-the-heart-em 57; остаток echoes-of-the-heart-stellar 57; −откат навыка -136; энергия 31
+yaemiko-g17: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill, attack:1, skill, skill
+# поле 6.68 с; урон 507928; yae-c1-electro 2128; yae-c1-ssc 2128; electro на поле 8; electro вне поля 8; остаток echoes-of-the-heart-em 62; остаток echoes-of-the-heart-stellar 62; −откат навыка -136; энергия 28
+yaemiko-g18: yaemiko skill, attack:1, skill, attack:1, skill, burst, attack:1, skill, attack:1, skill, skill
+# поле 6.44 с; урон 504229; yae-c1-electro 2100; yae-c1-ssc 2100; electro на поле 8; electro вне поля 7; остаток echoes-of-the-heart-em 67; остаток echoes-of-the-heart-stellar 67; −откат навыка -150; энергия 28
+yaemiko-g19: yaemiko skill, attack:1, skill, attack:1, skill, burst, attack:1, skill, skill, skill
+# поле 6.31 с; урон 497570; yae-c1-electro 2084; yae-c1-ssc 2084; electro на поле 8; electro вне поля 8; остаток echoes-of-the-heart-em 69; остаток echoes-of-the-heart-stellar 69; заряды навыка 1; −откат навыка -173; энергия 29
+yaemiko-g20: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill, attack:1, skill
+# поле 6.06 с; урон 497214; yae-c1-electro 2054; yae-c1-ssc 2054; electro на поле 8; electro вне поля 7; остаток echoes-of-the-heart-em 74; остаток echoes-of-the-heart-stellar 74; заряды навыка 1; −откат навыка -173; энергия 28
+yaemiko-g21: yaemiko skill, attack:1, skill, attack:1, skill, burst, attack:1, skill, attack:1, skill
+# поле 5.99 с; урон 489529; yae-c1-electro 2046; yae-c1-ssc 2046; electro на поле 7; electro вне поля 8; остаток echoes-of-the-heart-em 76; остаток echoes-of-the-heart-stellar 76; −откат навыка -150; энергия 28
+yaemiko-g22: yaemiko skill, attack:1, skill, skill, burst, skill, skill, skill
+# поле 5.98 с; урон 488266; yae-c1-electro 2044; yae-c1-ssc 2044; electro на поле 7; electro вне поля 8; остаток echoes-of-the-heart-em 76; остаток echoes-of-the-heart-stellar 76; −откат навыка -150; энергия 29
+yaemiko-g23: yaemiko skill, skill, skill, burst, attack:1, skill, skill, skill
+# поле 5.76 с; урон 484778; yae-c1-electro 2018; yae-c1-ssc 2018; electro на поле 6; electro вне поля 8; остаток echoes-of-the-heart-em 80; остаток echoes-of-the-heart-stellar 80; −откат навыка -150; энергия 29
+yaemiko-g24: yaemiko skill, skill, skill, burst, skill, skill, skill
+# поле 5.46 с; урон 476671; yae-c1-electro 1982; yae-c1-ssc 1982; electro на поле 6; electro вне поля 9; остаток echoes-of-the-heart-em 86; остаток echoes-of-the-heart-stellar 86; заряды навыка 2; −откат навыка -224; энергия 10
+yaemiko-g25: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1, skill
+# поле 5.38 с; урон 475759; yae-c1-electro 1972; yae-c1-ssc 1972; electro на поле 6; electro вне поля 8; остаток echoes-of-the-heart-em 88; остаток echoes-of-the-heart-stellar 88; заряды навыка 1; −откат навыка -187; энергия 18
+yaemiko-g26: yaemiko skill, attack:1, skill, skill, burst, skill, skill
+# поле 5.21 с; урон 475719; yae-c1-electro 1952; yae-c1-ssc 1952; electro на поле 6; electro вне поля 10; остаток echoes-of-the-heart-em 94; остаток echoes-of-the-heart-stellar 94; заряды навыка 2; −откат навыка -224; энергия 10
+yaemiko-g27: yaemiko skill, attack:1, skill, attack:1, skill, burst, attack:1, skill
+# поле 5.14 с; урон 471046; yae-c1-electro 1944; yae-c1-ssc 1944; electro на поле 5; electro вне поля 8; остаток echoes-of-the-heart-em 96; остаток echoes-of-the-heart-stellar 96; заряды навыка 1; −откат навыка -187; энергия 19
+yaemiko-g28: yaemiko skill, skill, skill, burst, skill, skill
+# поле 4.98 с; урон 463079; yae-c1-electro 1924; yae-c1-ssc 1924; electro на поле 6; electro вне поля 9; остаток echoes-of-the-heart-em 103; остаток echoes-of-the-heart-stellar 103; заряды навыка 2; −откат навыка -224; энергия 10
+yaemiko-g29: yaemiko skill, attack:1, skill, skill, burst, attack:1, skill
+# поле 4.76 с; урон 458392; yae-c1-electro 1898; yae-c1-ssc 1898; electro на поле 4; electro вне поля 10; остаток echoes-of-the-heart-em 112; остаток echoes-of-the-heart-stellar 112; заряды навыка 2; −откат навыка -224; энергия 2
+yaemiko-g30: yaemiko skill, attack:1, skill, skill, burst, skill
+# поле 4.74 с; урон 458103; yae-c1-electro 1896; yae-c1-ssc 1896; electro на поле 5; electro вне поля 9; остаток echoes-of-the-heart-em 112; остаток echoes-of-the-heart-stellar 112; заряды навыка 2; −откат навыка -224; энергия 11
+yaemiko-g31: yaemiko skill, skill, skill, burst, attack:1, skill
+# поле 4.53 с; урон 449693; yae-c1-electro 1870; yae-c1-ssc 1870; electro на поле 3; electro вне поля 10; остаток echoes-of-the-heart-em 121; остаток echoes-of-the-heart-stellar 121; заряды навыка 2; −откат навыка -224; энергия 3
+yaemiko-g32: yaemiko skill, skill, skill, burst, skill
+# поле 4.46 с; урон 438366; yae-c1-electro 1628; yae-c1-ssc 1628; electro на поле 4; electro вне поля 10; остаток echoes-of-the-heart-em 124; остаток echoes-of-the-heart-stellar 124; заряды навыка 3; энергия 2
+yaemiko-g33: yaemiko skill, attack:1, skill, attack:1, skill, burst
+# поле 4.23 с; урон 435642; yae-c1-electro 1600; yae-c1-ssc 1600; electro на поле 4; electro вне поля 10; остаток echoes-of-the-heart-em 133; остаток echoes-of-the-heart-stellar 133; заряды навыка 3; энергия 2
+yaemiko-g34: yaemiko skill, attack:1, skill, skill, burst
+# поле 3.99 с; урон 427915; yae-c1-electro 1572; yae-c1-ssc 1572; electro на поле 3; electro вне поля 10; остаток echoes-of-the-heart-em 142; остаток echoes-of-the-heart-stellar 142; заряды навыка 3; энергия 3
+yaemiko-g35: yaemiko skill, skill, skill, burst
+# поле 3.91 с; урон 393395; yae-c1-electro 1498; yae-c1-ssc 1498; electro на поле 2; electro вне поля 10; остаток echoes-of-the-heart-em 146; остаток echoes-of-the-heart-stellar 146; заряды навыка 2; −откат навыка -224; энергия 1
+yaemiko-g36: yaemiko skill, skill, burst, skill
+# поле 3.86 с; урон 338051; yae-c1-electro 1526; yae-c1-ssc 1526; electro на поле 3; electro вне поля 10; остаток echoes-of-the-heart-em 148; остаток echoes-of-the-heart-stellar 148; заряды навыка 3; энергия 1
+yaemiko-g37: yaemiko skill, attack:1, skill, attack:1, burst
+# поле 3.79 с; урон 335144; yae-c1-electro 1498; yae-c1-ssc 1498; electro на поле 3; electro вне поля 10; остаток echoes-of-the-heart-em 150; остаток echoes-of-the-heart-stellar 150; заряды навыка 3; энергия 1
+yaemiko-g38: yaemiko skill, skill, burst, attack:1
+# поле 3.61 с; урон 334817; yae-c1-electro 1526; yae-c1-ssc 1526; electro на поле 3; electro вне поля 10; остаток echoes-of-the-heart-em 158; остаток echoes-of-the-heart-stellar 158; заряды навыка 3; энергия 1
+yaemiko-g39: yaemiko skill, attack:1, skill, burst
+# поле 3.38 с; урон 330962; yae-c1-electro 1498; yae-c1-ssc 1498; electro на поле 2; electro вне поля 10; остаток echoes-of-the-heart-em 167; остаток echoes-of-the-heart-stellar 167; заряды навыка 3; энергия 1
+yaemiko-g40: yaemiko skill, skill, burst
+# поле 3.26 с; урон 310993; yae-c1-electro 1656; yae-c1-ssc 1656; electro на поле 3; electro вне поля 7; остаток echoes-of-the-heart-em 172; остаток echoes-of-the-heart-stellar 172; −откат навыка -91; энергия 90
+yaemiko-g41: yaemiko attack:1, skill, attack:1, skill, attack:1, skill, attack:1
+# поле 3.03 с; урон 310297; yae-c1-electro 1628; yae-c1-ssc 1628; electro на поле 2; electro вне поля 7; остаток echoes-of-the-heart-em 181; остаток echoes-of-the-heart-stellar 181; −откат навыка -91; энергия 90
+yaemiko-g42: yaemiko skill, attack:1, skill, attack:1, skill, attack:1
+# поле 2.79 с; урон 307089; yae-c1-electro 1600; yae-c1-ssc 1600; electro на поле 2; electro вне поля 7; остаток echoes-of-the-heart-em 190; остаток echoes-of-the-heart-stellar 190; −откат навыка -105; энергия 90
+yaemiko-g43: yaemiko skill, attack:1, skill, skill, attack:1
+# поле 2.56 с; урон 302242; yae-c1-electro 1572; yae-c1-ssc 1572; electro на поле 2; electro вне поля 7; остаток echoes-of-the-heart-em 200; остаток echoes-of-the-heart-stellar 200; −откат навыка -119; энергия 90
+yaemiko-g44: yaemiko skill, skill, skill, attack:1
+# поле 2.51 с; урон 300484; yae-c1-electro 1628; yae-c1-ssc 1628; electro на поле 2; electro вне поля 7; остаток echoes-of-the-heart-em 202; остаток echoes-of-the-heart-stellar 202; −откат навыка -122; энергия 90
+yaemiko-g45: yaemiko skill, attack:1, skill, attack:1, skill
+# поле 2.28 с; урон 296790; yae-c1-electro 1600; yae-c1-ssc 1600; electro на поле 1; electro вне поля 8; остаток echoes-of-the-heart-em 211; остаток echoes-of-the-heart-stellar 211; −откат навыка -136; энергия 90
+yaemiko-g46: yaemiko skill, attack:1, skill, skill
+# поле 2.04 с; урон 291139; yae-c1-electro 1572; yae-c1-ssc 1572; electro на поле 0; electro вне поля 8; остаток echoes-of-the-heart-em 220; остаток echoes-of-the-heart-stellar 220; −откат навыка -150; энергия 90
+yaemiko-g47: yaemiko skill, skill, skill
+# поле 1.94 с; урон 206677; yae-c1-electro 1498; yae-c1-ssc 1498; electro на поле 1; electro вне поля 8; остаток echoes-of-the-heart-em 224; остаток echoes-of-the-heart-stellar 224; заряды навыка 1; −откат навыка -156; энергия 90
+yaemiko-g48: yaemiko skill, skill, attack:1
+# поле 1.89 с; урон 205913; yae-c1-electro 1554; yae-c1-ssc 1554; electro на поле 1; electro вне поля 7; остаток echoes-of-the-heart-em 226; остаток echoes-of-the-heart-stellar 226; заряды навыка 1; −откат навыка -173; энергия 90
+yaemiko-g49: yaemiko attack:1, skill, attack:1, skill
+# поле 1.48 с; урон 198110; yae-c1-electro 1498; yae-c1-ssc 1498; electro на поле 0; electro вне поля 7; остаток echoes-of-the-heart-em 243; остаток echoes-of-the-heart-stellar 243; заряды навыка 1; −откат навыка -184; энергия 90
+yaemiko-g50: yaemiko skill, skill
+# поле 5.44 с; урон 281405; yae-c1-electro 1452; yae-c1-ssc 1452; electro на поле 8; electro вне поля 7; остаток echoes-of-the-heart-em 87; остаток echoes-of-the-heart-stellar 87; заряды навыка 2; −откат навыка -122; энергия 23
+yaemiko-g51: set_player_pos(0, -10); yaemiko attack:1, skill, burst, attack:1, skill, attack:3; set_player_pos(0, 0)
+# поле 1.66 с; урон 204753; yae-c1-electro 1526; yae-c1-ssc 1526; electro на поле 1; electro вне поля 7; остаток echoes-of-the-heart-em 236; остаток echoes-of-the-heart-stellar 236; заряды навыка 1; −откат навыка -173; энергия 90
+yaemiko-g52: yaemiko skill, attack:1, skill
+# поле 2.51 с; урон 296894; yae-c1-electro 1628; yae-c1-ssc 1628; electro на поле 1; electro вне поля 8; остаток echoes-of-the-heart-em 202; остаток echoes-of-the-heart-stellar 202; −откат навыка -136; энергия 90
+yaemiko-g53: yaemiko attack:1, skill, attack:1, skill, skill
+# поле 2.51 с; урон 283645; yae-c1-electro 1628; yae-c1-ssc 1628; electro на поле 1; electro вне поля 8; остаток echoes-of-the-heart-em 202; остаток echoes-of-the-heart-stellar 202; −откат навыка -136; энергия 90
+yaemiko-g54: set_player_pos(0, -10); yaemiko attack:1, skill, skill, attack:1, skill; set_player_pos(0, 0)
+# поле 2.74 с; урон 301177; yae-c1-electro 1656; yae-c1-ssc 1656; electro на поле 2; electro вне поля 7; остаток echoes-of-the-heart-em 192; остаток echoes-of-the-heart-stellar 192; −откат навыка -122; энергия 90
+yaemiko-g55: yaemiko attack:1, skill, attack:1, skill, attack:1, skill
+# поле 4.41 с; урон 434122; yae-c1-electro 1572; yae-c1-ssc 1572; electro на поле 4; electro вне поля 10; остаток echoes-of-the-heart-em 126; остаток echoes-of-the-heart-stellar 126; заряды навыка 3; энергия 3
+yaemiko-g56: yaemiko skill, skill, skill, burst, attack:1
+# поле 2.18 с; урон 213160; yae-c1-electro 1526; yae-c1-ssc 1526; electro на поле 1; electro вне поля 8; остаток echoes-of-the-heart-em 215; остаток echoes-of-the-heart-stellar 215; заряды навыка 1; −откат навыка -142; энергия 90
+yaemiko-g57: yaemiko skill, attack:1, skill, attack:1
+# поле 4.13 с; урон 398343; yae-c1-electro 1498; yae-c1-ssc 1498; electro на поле 4; electro вне поля 9; остаток echoes-of-the-heart-em 137; остаток echoes-of-the-heart-stellar 137; заряды навыка 2; −откат навыка -224; энергия 11
+yaemiko-g58: yaemiko skill, skill, burst, attack:1, skill
+# поле 4.14 с; урон 397405; yae-c1-electro 1526; yae-c1-ssc 1526; electro на поле 3; electro вне поля 10; остаток echoes-of-the-heart-em 136; остаток echoes-of-the-heart-stellar 136; заряды навыка 2; −откат навыка -224; энергия 3
+yaemiko-g59: yaemiko skill, attack:1, skill, burst, skill
+# поле 4.64 с; урон 439949; yae-c1-electro 1600; yae-c1-ssc 1600; electro на поле 5; electro вне поля 10; остаток echoes-of-the-heart-em 116; остаток echoes-of-the-heart-stellar 116; заряды навыка 3; энергия 2
+yaemiko-g60: yaemiko skill, attack:1, skill, skill, burst, attack:1
+# поле 4.71 с; урон 439294; yae-c1-electro 1628; yae-c1-ssc 1628; electro на поле 4; electro вне поля 10; остаток echoes-of-the-heart-em 114; остаток echoes-of-the-heart-stellar 114; заряды навыка 3; энергия 2
+yaemiko-g61: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst
+# поле 4.69 с; урон 435705; yae-c1-electro 1656; yae-c1-ssc 1656; electro на поле 3; electro вне поля 10; остаток echoes-of-the-heart-em 114; остаток echoes-of-the-heart-stellar 114; заряды навыка 3; энергия 2
+yaemiko-g62: yaemiko attack:1, skill, attack:1, skill, attack:1, skill, burst
+# поле 4.36 с; урон 402170; yae-c1-electro 1526; yae-c1-ssc 1526; electro на поле 5; electro вне поля 9; остаток echoes-of-the-heart-em 128; остаток echoes-of-the-heart-stellar 128; заряды навыка 2; −откат навыка -224; энергия 11
+yaemiko-g63: yaemiko skill, attack:1, skill, burst, attack:1, skill
+# поле 4.53 с; урон 417342; yae-c1-electro 1870; yae-c1-ssc 1870; electro на поле 4; electro вне поля 8; остаток echoes-of-the-heart-em 121; остаток echoes-of-the-heart-stellar 121; заряды навыка 1; −откат навыка -187; энергия 19
+yaemiko-g64: yaemiko skill, skill, burst, skill, skill
+# поле 4.99 с; урон 459710; yae-c1-electro 1926; yae-c1-ssc 1926; electro на поле 4; electro вне поля 10; остаток echoes-of-the-heart-em 102; остаток echoes-of-the-heart-stellar 102; заряды навыка 2; −откат навыка -224; энергия 2
+yaemiko-g65: yaemiko skill, attack:1, skill, attack:1, skill, burst, skill
+# поле 3.91 с; урон 358665; yae-c1-electro 1424; yae-c1-ssc 1424; electro на поле 4; electro вне поля 8; остаток echoes-of-the-heart-em 146; остаток echoes-of-the-heart-stellar 146; заряды навыка 1; −откат навыка -187; энергия 14
+yaemiko-g66: yaemiko skill, burst, skill, skill
+# поле 2.76 с; урон 252282; yae-c1-electro 1424; yae-c1-ssc 1424; electro на поле 2; electro вне поля 9; остаток echoes-of-the-heart-em 192; остаток echoes-of-the-heart-stellar 192; заряды навыка 3; энергия 1
+yaemiko-g67: yaemiko skill, burst
+# поле 4.39 с; урон 400530; yae-c1-electro 1526; yae-c1-ssc 1526; electro на поле 3; electro вне поля 10; остаток echoes-of-the-heart-em 126; остаток echoes-of-the-heart-stellar 126; заряды навыка 2; −откат навыка -224; энергия 3
+yaemiko-g68: yaemiko skill, attack:1, skill, attack:1, burst, skill
+# поле 4.88 с; урон 443136; yae-c1-electro 1628; yae-c1-ssc 1628; electro на поле 5; electro вне поля 10; остаток echoes-of-the-heart-em 107; остаток echoes-of-the-heart-stellar 107; заряды навыка 3; энергия 2
+yaemiko-g69: yaemiko skill, attack:1, skill, attack:1, skill, burst, attack:1
+# поле 5.04 с; урон 457414; yae-c1-electro 1870; yae-c1-ssc 1870; electro на поле 5; electro вне поля 9; остаток echoes-of-the-heart-em 100; остаток echoes-of-the-heart-stellar 100; заряды навыка 2; −откат навыка -193; энергия 11
+yaemiko-g70: yaemiko skill, skill, skill, burst, skill, attack:1
+# поле 4.38 с; урон 396794; yae-c1-electro 1554; yae-c1-ssc 1554; electro на поле 3; electro вне поля 10; остаток echoes-of-the-heart-em 127; остаток echoes-of-the-heart-stellar 127; заряды навыка 2; −откат навыка -224; энергия 3
+yaemiko-g71: yaemiko attack:1, skill, attack:1, skill, burst, skill
+# поле 5.24 с; урон 473575; yae-c1-electro 1956; yae-c1-ssc 1956; electro на поле 4; electro вне поля 10; остаток echoes-of-the-heart-em 92; остаток echoes-of-the-heart-stellar 92; заряды навыка 2; −откат навыка -224; энергия 2
+yaemiko-g72: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, skill
+# поле 4.43 с; урон 398241; yae-c1-electro 1498; yae-c1-ssc 1498; electro на поле 4; electro вне поля 9; остаток echoes-of-the-heart-em 125; остаток echoes-of-the-heart-stellar 125; заряды навыка 2; −откат навыка -193; энергия 11
+yaemiko-g73: yaemiko skill, skill, burst, skill, attack:1
+# поле 3.29 с; урон 295379; yae-c1-electro 1424; yae-c1-ssc 1424; electro на поле 2; electro вне поля 9; остаток echoes-of-the-heart-em 170; остаток echoes-of-the-heart-stellar 170; заряды навыка 2; −откат навыка -224; энергия 1
+yaemiko-g74: yaemiko skill, burst, skill
+# поле 1.48 с; урон 132466; yae-c1-electro 1424; yae-c1-ssc 1424; electro на поле 1; electro вне поля 7; остаток echoes-of-the-heart-em 243; остаток echoes-of-the-heart-stellar 243; заряды навыка 2; −откат навыка -184; энергия 90
+yaemiko-g75: yaemiko skill, attack:1
+# поле 4.94 с; урон 442141; yae-c1-electro 1656; yae-c1-ssc 1656; electro на поле 4; electro вне поля 10; остаток echoes-of-the-heart-em 104; остаток echoes-of-the-heart-stellar 104; заряды навыка 3; энергия 2
+yaemiko-g76: yaemiko attack:1, skill, attack:1, skill, attack:1, skill, attack:1, burst
+# поле 2.41 с; урон 214633; yae-c1-electro 1554; yae-c1-ssc 1554; electro на поле 1; electro вне поля 8; остаток echoes-of-the-heart-em 206; остаток echoes-of-the-heart-stellar 206; заряды навыка 1; −откат навыка -142; энергия 90
+yaemiko-g77: yaemiko attack:1, skill, attack:1, skill, attack:1
+# поле 4.74 с; урон 421885; yae-c1-electro 1896; yae-c1-ssc 1896; electro на поле 5; electro вне поля 8; остаток echoes-of-the-heart-em 112; остаток echoes-of-the-heart-stellar 112; заряды навыка 1; −откат навыка -187; энергия 19
+yaemiko-g78: yaemiko skill, skill, burst, attack:1, skill, skill
+# поле 4.76 с; урон 421356; yae-c1-electro 1898; yae-c1-ssc 1898; electro на поле 5; electro вне поля 8; остаток echoes-of-the-heart-em 112; остаток echoes-of-the-heart-stellar 112; заряды навыка 1; −откат навыка -187; энергия 19
+yaemiko-g79: yaemiko skill, attack:1, skill, burst, skill, skill
+# поле 5.36 с; урон 474299; yae-c1-electro 1970; yae-c1-ssc 1970; electro на поле 6; electro вне поля 8; остаток echoes-of-the-heart-em 88; остаток echoes-of-the-heart-stellar 88; заряды навыка 1; −откат навыка -187; энергия 20
+yaemiko-g80: yaemiko skill, skill, skill, burst, attack:1, skill, skill
+# поле 1.48 с; урон 130462; yae-c1-electro 1452; yae-c1-ssc 1452; electro на поле 1; electro вне поля 7; остаток echoes-of-the-heart-em 243; остаток echoes-of-the-heart-stellar 243; заряды навыка 2; −откат навыка -198; энергия 90
+yaemiko-g81: yaemiko attack:1, skill
+# поле 4.61 с; урон 406520; yae-c1-electro 1526; yae-c1-ssc 1526; electro на поле 5; electro вне поля 9; остаток echoes-of-the-heart-em 118; остаток echoes-of-the-heart-stellar 118; заряды навыка 2; −откат навыка -224; энергия 11
+yaemiko-g82: yaemiko skill, attack:1, skill, attack:1, burst, attack:1, skill
+# поле 5.38 с; урон 473344; yae-c1-electro 1972; yae-c1-ssc 1972; electro на поле 6; electro вне поля 8; остаток echoes-of-the-heart-em 88; остаток echoes-of-the-heart-stellar 88; заряды навыка 1; −откат навыка -173; энергия 20
+yaemiko-g83: yaemiko skill, skill, skill, burst, skill, attack:1, skill
+# поле 4.13 с; урон 363113; yae-c1-electro 1424; yae-c1-ssc 1424; electro на поле 5; electro вне поля 8; остаток echoes-of-the-heart-em 137; остаток echoes-of-the-heart-stellar 137; заряды навыка 1; −откат навыка -187; энергия 17
+yaemiko-g84: yaemiko skill, burst, attack:1, skill, skill
+# поле 5.28 с; урон 463548; yae-c1-electro 1898; yae-c1-ssc 1898; electro на поле 6; electro вне поля 9; остаток echoes-of-the-heart-em 91; остаток echoes-of-the-heart-stellar 91; заряды навыка 2; −откат навыка -193; энергия 10
+yaemiko-g85: yaemiko skill, attack:1, skill, skill, burst, skill, attack:1
+# поле 5.26 с; урон 462011; yae-c1-electro 1896; yae-c1-ssc 1896; electro на поле 6; electro вне поля 8; остаток echoes-of-the-heart-em 92; остаток echoes-of-the-heart-stellar 92; заряды навыка 2; −откат навыка -193; энергия 20
+yaemiko-g86: yaemiko skill, skill, skill, burst, attack:1, skill, attack:1
+# поле 4.59 с; урон 403453; yae-c1-electro 1554; yae-c1-ssc 1554; electro на поле 5; electro вне поля 9; остаток echoes-of-the-heart-em 118; остаток echoes-of-the-heart-stellar 118; заряды навыка 2; −откат навыка -224; энергия 11
+yaemiko-g87: yaemiko attack:1, skill, attack:1, skill, burst, attack:1, skill
+# поле 4.16 с; урон 363354; yae-c1-electro 1424; yae-c1-ssc 1424; electro на поле 5; electro вне поля 8; остаток echoes-of-the-heart-em 136; остаток echoes-of-the-heart-stellar 136; заряды навыка 1; −откат навыка -187; энергия 17
+yaemiko-g88: yaemiko skill, attack:1, burst, skill, skill
+# поле 2.16 с; урон 188644; yae-c1-electro 1288; yae-c1-ssc 1288; electro на поле 1; electro вне поля 2; остаток echoes-of-the-heart-em 216; остаток echoes-of-the-heart-stellar 216; заряды навыка 3; энергия 1
+yaemiko-g89: yaemiko burst
+# поле 5.23 с; урон 456220; yae-c1-electro 1954; yae-c1-ssc 1954; electro на поле 3; electro вне поля 10; остаток echoes-of-the-heart-em 93; остаток echoes-of-the-heart-stellar 93; заряды навыка 2; −откат навыка -224; энергия 3
+yaemiko-g90: yaemiko attack:1, skill, attack:1, skill, attack:1, skill, burst, skill
+# поле 3.84 с; урон 334623; yae-c1-electro 1554; yae-c1-ssc 1554; electro на поле 3; electro вне поля 10; остаток echoes-of-the-heart-em 148; остаток echoes-of-the-heart-stellar 148; заряды навыка 3; энергия 1
+yaemiko-g91: yaemiko attack:1, skill, attack:1, skill, burst
+# поле 5.13 с; урон 446182; yae-c1-electro 1628; yae-c1-ssc 1628; electro на поле 5; electro вне поля 10; остаток echoes-of-the-heart-em 97; остаток echoes-of-the-heart-stellar 97; заряды навыка 3; энергия 2
+yaemiko-g92: yaemiko skill, attack:1, skill, attack:1, skill, attack:1, burst, attack:1
+# поле 5.44 с; урон 472448; yae-c1-electro 1980; yae-c1-ssc 1980; electro на поле 5; electro вне поля 10; остаток echoes-of-the-heart-em 87; остаток echoes-of-the-heart-stellar 87; заряды навыка 2; −откат навыка -224; энергия 11
+yaemiko-g93: yaemiko attack:1, skill, attack:1, skill, attack:1, skill, burst, attack:1, skill
+# поле 4.64 с; урон 402578; yae-c1-electro 1498; yae-c1-ssc 1498; electro на поле 5; electro вне поля 8; остаток echoes-of-the-heart-em 116; остаток echoes-of-the-heart-stellar 116; заряды навыка 2; −откат навыка -193; энергия 19
+yaemiko-g94: yaemiko skill, skill, burst, attack:1, skill, attack:1
+# поле 5.11 с; урон 441691; yae-c1-electro 1656; yae-c1-ssc 1656; electro на поле 4; electro вне поля 10; остаток echoes-of-the-heart-em 98; остаток echoes-of-the-heart-stellar 98; заряды навыка 3; энергия 3
+yaemiko-g95: yaemiko attack:1, skill, attack:1, skill, attack:1, skill, burst, attack:1
+# поле 1.56 с; урон 134880; yae-c1-electro 1452; yae-c1-ssc 1452; electro на поле 1; electro вне поля 7; остаток echoes-of-the-heart-em 240; остаток echoes-of-the-heart-stellar 240; заряды навыка 2; −откат навыка -193; энергия 90
+yaemiko-g96: yaemiko attack:1, skill, attack:1
+# поле 5.48 с; урон 472898; yae-c1-electro 1984; yae-c1-ssc 1984; electro на поле 5; electro вне поля 10; остаток echoes-of-the-heart-em 86; остаток echoes-of-the-heart-stellar 86; заряды навыка 2; −откат навыка -224; энергия 3
+yaemiko-g97: yaemiko attack:1, skill, attack:1, skill, attack:1, skill, attack:1, burst, skill
+# поле 4.66 с; урон 402068; yae-c1-electro 1526; yae-c1-ssc 1526; electro на поле 5; electro вне поля 9; остаток echoes-of-the-heart-em 116; остаток echoes-of-the-heart-stellar 116; заряды навыка 2; −откат навыка -193; энергия 11
+yaemiko-g98: yaemiko skill, attack:1, skill, burst, skill, attack:1
+# поле 3.46 с; урон 296576; yae-c1-electro 1620; yae-c1-ssc 1620; electro на поле 2; electro вне поля 7; остаток echoes-of-the-heart-em 164; остаток echoes-of-the-heart-stellar 164; −откат навыка -65; энергия 90
+yaemiko-g99: yaemiko skill, skill, attack:3, skill
+# поле 3.51 с; урон 300257; yae-c1-electro 1424; yae-c1-ssc 1424; electro на поле 4; electro вне поля 8; остаток echoes-of-the-heart-em 162; остаток echoes-of-the-heart-stellar 162; заряды навыка 2; −откат навыка -224; энергия 9
+yaemiko-g100: yaemiko skill, burst, attack:1, skill
+yaemiko-fill: yaemiko attack:3
+
+# danica
+# поле 3.33 с; урон 107209; danica-a1-electro 1454; danica-a1-cryo 990; danica-burst 2414; tom-4pc 2707; electro на поле 2; electro вне поля 7; остаток danica-skill 1370; остаток danica-a4 863; остаток danica-burst 796; остаток blade-of-atonement-em 207; остаток blade-of-atonement-atk 207; −откат навыка -948; энергия 27
+danica-g1: danica skill, burst
+# поле 2.67 с; урон 99403; danica-a1-electro 963; danica-a1-cryo 963; danica-burst 2414; tom-4pc 2193; electro на поле 1; electro вне поля 7; остаток danica-skill 885; остаток danica-a4 885; остаток danica-burst 796; остаток blade-of-atonement-em 395; остаток blade-of-atonement-atk 395; заряды навыка 1; энергия 19
+danica-g2: danica burst
+# поле 1.83 с; урон 50100; danica-a1-electro 1364; danica-a1-cryo 930; danica-burst 14; tom-4pc 2711; electro на поле 1; electro вне поля 6; остаток danica-skill 1460; остаток danica-a4 923; остаток blade-of-atonement-em 267; остаток blade-of-atonement-atk 267; −откат навыка -1038; энергия 60
+danica-g3: danica skill
+# поле 1.73 с; урон 18189; danica-a1-electro 1270; danica-a1-cryo 859; danica-burst 14; tom-4pc 2443; electro вне поля 6; остаток danica-skill 1466; остаток danica-a4 923; остаток blade-of-atonement-em 267; остаток blade-of-atonement-atk 267; −откат навыка -1044; энергия 60
+danica-g4: set_player_pos(0, -10); danica skill; set_player_pos(0, 0)
+# поле 3.50 с; урон 105067; danica-a1-electro 1430; danica-a1-cryo 997; danica-burst 2426; tom-4pc 2537; electro на поле 3; electro вне поля 6; остаток danica-skill 1460; остаток danica-a4 856; остаток danica-burst 767; остаток blade-of-atonement-em 366; остаток blade-of-atonement-atk 366; −откат навыка -1038; энергия 19
+danica-g5: danica burst, skill
+# поле 3.23 с; урон 68253; danica-a1-electro 1300; danica-a1-cryo 879; danica-burst 2414; tom-4pc 2193; electro на поле 1; electro вне поля 7; остаток danica-skill 1376; остаток danica-a4 863; остаток danica-burst 796; остаток blade-of-atonement-em 384; остаток blade-of-atonement-atk 384; −откат навыка -954; энергия 3
+danica-g6: set_player_pos(0, -10); danica skill, burst; set_player_pos(0, 0)
+# поле 3.40 с; урон 41527; danica-a1-electro 1270; danica-a1-cryo 859; danica-burst 2414; tom-4pc 2193; electro вне поля 6; остаток danica-skill 1466; остаток danica-a4 856; остаток danica-burst 767; остаток blade-of-atonement-em 201; остаток blade-of-atonement-atk 201; −откат навыка -1044; энергия 3
+danica-g7: set_player_pos(0, -10); danica burst, skill; set_player_pos(0, 0)
+
+# odette
+# поле 18.73 с; урон 1516838; odette-dance-double 6087; furnace-4pc-react 7031; cryo на поле 12; cryo вне поля 8; остаток odette-dance-double 918; остаток odette-dance-double-upgrade 1173; остаток odette-snow-swans-dream 280; остаток furnace-4pc-atk 693; −откат навыка -547; энергия 33
+odette-g1: odette burst, attack:1, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, skill, attack:1, skill
+# поле 18.12 с; урон 1478880; odette-dance-double 6528; furnace-4pc-react 7009; cryo на поле 12; cryo вне поля 10; остаток odette-dance-double 1124; остаток odette-dance-double-upgrade 1157; остаток odette-snow-swans-dream 834; остаток furnace-4pc-atk 683; −откат навыка -753; энергия 24
+odette-g2: odette skill, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, burst, skill, attack:1, skill, attack:1
+# поле 17.85 с; урон 1471101; odette-dance-double 6528; furnace-4pc-react 6961; cryo на поле 12; cryo вне поля 10; остаток odette-dance-double 1140; остаток odette-dance-double-upgrade 1173; остаток odette-snow-swans-dream 844; остаток furnace-4pc-atk 693; −откат навыка -769; энергия 23
+odette-g3: odette skill, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, burst, skill, attack:1, skill
+# поле 17.60 с; урон 1452004; odette-dance-double 6528; furnace-4pc-react 6916; cryo на поле 12; cryo вне поля 10; остаток odette-dance-double 1155; остаток odette-dance-double-upgrade 1173; остаток odette-snow-swans-dream 853; остаток furnace-4pc-atk 693; −откат навыка -784; энергия 23
+odette-g4: odette skill, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, burst, skill, skill
+# поле 17.37 с; урон 1448657; odette-dance-double 6054; furnace-4pc-react 6874; cryo на поле 11; cryo вне поля 9; остаток odette-dance-double 1011; остаток odette-dance-double-upgrade 1173; остаток odette-snow-swans-dream 1095; остаток furnace-4pc-atk 693; заряды навыка 1; энергия 3
+odette-g5: odette skill, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, burst, skill
+# поле 16.48 с; урон 1045609; odette-dance-double 6087; furnace-4pc-react 6182; cryo на поле 10; cryo вне поля 9; остаток odette-dance-double 1053; остаток odette-skill-recast 183; остаток odette-dance-double-upgrade 408; остаток odette-snow-swans-dream 427; остаток furnace-4pc-atk 652; −откат навыка -46; энергия 32
+odette-g6: odette burst, attack:1, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, skill, attack:5
+# поле 15.52 с; урон 1037905; odette-dance-double 5526; furnace-4pc-react 5978; cryo на поле 10; cryo вне поля 8; остаток odette-dance-double 939; остаток odette-skill-recast 75; остаток odette-dance-double-upgrade 481; остаток odette-snow-swans-dream 500; остаток furnace-4pc-atk 647; −откат навыка -119; энергия 31
+odette-g7: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, skill, attack:1, charge, attack:5
+# поле 15.25 с; урон 1034583; odette-dance-double 6360; furnace-4pc-react 6110; cryo на поле 10; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 497; остаток odette-snow-swans-dream 510; остаток furnace-4pc-atk 664; −откат навыка -135; энергия 31
+odette-g8: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, attack:5, skill
+# поле 14.58 с; урон 1027719; odette-dance-double 5745; furnace-4pc-react 6167; cryo на поле 9; cryo вне поля 9; остаток odette-dance-double 1053; остаток odette-skill-recast 183; остаток odette-dance-double-upgrade 522; остаток odette-snow-swans-dream 535; остаток furnace-4pc-atk 652; −откат навыка -160; энергия 31
+odette-g9: odette burst, attack:1, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, skill, attack:5
+# поле 14.52 с; урон 1024408; odette-dance-double 5745; furnace-4pc-react 6167; cryo на поле 9; cryo вне поля 9; остаток odette-dance-double 1057; остаток odette-skill-recast 178; остаток odette-dance-double-upgrade 526; остаток odette-snow-swans-dream 530; остаток furnace-4pc-atk 655; −откат навыка -164; энергия 30
+odette-g10: odette burst, attack:1, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, skill, attack:1, charge, attack:1, charge
+# поле 13.55 с; урон 1016822; odette-dance-double 5526; furnace-4pc-react 5978; cryo на поле 9; cryo вне поля 9; остаток odette-dance-double 1057; остаток odette-skill-recast 178; остаток odette-dance-double-upgrade 599; остаток odette-snow-swans-dream 603; остаток furnace-4pc-atk 655; −откат навыка -237; энергия 28
+odette-g11: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, skill, attack:1, charge, attack:1, charge
+# поле 13.35 с; урон 1005486; odette-dance-double 6018; furnace-4pc-react 6047; cryo на поле 9; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 611; остаток odette-snow-swans-dream 618; остаток furnace-4pc-atk 667; −откат навыка -249; энергия 28
+odette-g12: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:5, skill
+# поле 12.78 с; урон 1004584; odette-dance-double 5526; furnace-4pc-react 5945; cryo на поле 9; cryo вне поля 9; остаток odette-dance-double 1103; остаток odette-skill-recast 224; остаток odette-dance-double-upgrade 645; остаток odette-snow-swans-dream 649; остаток furnace-4pc-atk 701; −откат навыка -283; энергия 28
+odette-g13: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, skill, attack:1, charge, attack:1
+# поле 12.62 с; урон 1001469; odette-dance-double 5745; furnace-4pc-react 5930; cryo на поле 8; cryo вне поля 10; остаток odette-dance-double 1171; остаток odette-skill-recast 286; остаток odette-dance-double-upgrade 640; остаток odette-snow-swans-dream 638; остаток furnace-4pc-atk 586; −откат навыка -278; энергия 28
+odette-g14: odette burst, attack:1, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, charge, skill, attack:1, charge
+# поле 11.65 с; урон 994749; odette-dance-double 4842; furnace-4pc-react 5741; cryo на поле 8; cryo вне поля 8; остаток odette-dance-double 943; остаток odette-skill-recast 70; остаток odette-dance-double-upgrade 713; остаток odette-snow-swans-dream 711; остаток furnace-4pc-atk 650; −откат навыка -351; энергия 27
+odette-g15: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, skill, attack:1, charge, attack:1, charge, attack:1, charge
+# поле 10.88 с; урон 982892; odette-dance-double 4842; furnace-4pc-react 5603; cryo на поле 8; cryo вне поля 8; остаток odette-dance-double 989; остаток odette-skill-recast 116; остаток odette-dance-double-upgrade 759; остаток odette-snow-swans-dream 757; остаток furnace-4pc-atk 696; −откат навыка -397; энергия 26
+odette-g16: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, skill, attack:1, charge, attack:1, charge, attack:1
+# поле 10.37 с; урон 978842; odette-dance-double 5526; furnace-4pc-react 5525; cryo на поле 8; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 775; остаток odette-snow-swans-dream 767; остаток furnace-4pc-atk 690; −откат навыка -413; энергия 26
+odette-g17: odette burst, attack:1, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, skill
+# поле 10.35 с; урон 976139; odette-dance-double 5478; furnace-4pc-react 5507; cryo на поле 8; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 775; остаток odette-snow-swans-dream 777; остаток furnace-4pc-atk 690; −откат навыка -413; энергия 25
+odette-g18: odette attack:1, burst, skill, attack:1, charge, attack:1, charge, attack:1, charge, attack:1, skill
+# поле 9.82 с; урон 975765; odette-dance-double 4842; furnace-4pc-react 5411; cryo на поле 7; cryo вне поля 9; остаток odette-dance-double 1053; остаток odette-skill-recast 183; остаток odette-dance-double-upgrade 823; остаток odette-snow-swans-dream 824; остаток furnace-4pc-atk 652; −откат навыка -461; энергия 26
+odette-g19: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, skill, attack:5
+# поле 9.75 с; урон 972269; odette-dance-double 4842; furnace-4pc-react 5399; cryo на поле 7; cryo вне поля 9; остаток odette-dance-double 1057; остаток odette-skill-recast 178; остаток odette-dance-double-upgrade 827; остаток odette-snow-swans-dream 819; остаток furnace-4pc-atk 655; −откат навыка -465; энергия 25
+odette-g20: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, skill, attack:1, charge, attack:1, charge
+# поле 8.98 с; урон 960384; odette-dance-double 4842; furnace-4pc-react 5261; cryo на поле 7; cryo вне поля 9; остаток odette-dance-double 1103; остаток odette-skill-recast 224; остаток odette-dance-double-upgrade 873; остаток odette-snow-swans-dream 865; остаток furnace-4pc-atk 701; −откат навыка -511; энергия 25
+odette-g21: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, skill, attack:1, charge, attack:1
+# поле 8.73 с; урон 951850; odette-dance-double 4500; furnace-4pc-react 5231; cryo на поле 7; cryo вне поля 8; остаток odette-dance-double 989; остаток odette-skill-recast 116; остаток odette-dance-double-upgrade 873; остаток odette-snow-swans-dream 865; остаток furnace-4pc-atk 696; −откат навыка -511; энергия 25
+odette-g22: odette burst, attack:1, skill, attack:1, skill, attack:1, charge, attack:1, charge, attack:1
+# поле 8.72 с; урон 950673; odette-dance-double 4452; furnace-4pc-react 5213; cryo на поле 7; cryo вне поля 8; остаток odette-dance-double 989; остаток odette-skill-recast 116; остаток odette-dance-double-upgrade 873; остаток odette-snow-swans-dream 875; остаток furnace-4pc-atk 696; −откат навыка -511; энергия 25
+odette-g23: odette attack:1, burst, skill, attack:1, skill, attack:1, charge, attack:1, charge, attack:1
+# поле 7.85 с; урон 949980; odette-dance-double 4842; furnace-4pc-react 5057; cryo на поле 6; cryo вне поля 10; остаток odette-dance-double 1171; остаток odette-skill-recast 286; остаток odette-dance-double-upgrade 941; остаток odette-snow-swans-dream 927; остаток furnace-4pc-atk 630; −откат навыка -579; энергия 23
+odette-g24: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, skill, attack:1, charge
+# поле 7.67 с; урон 944360; odette-dance-double 4500; furnace-4pc-react 5039; cryo на поле 6; cryo вне поля 9; остаток odette-dance-double 1053; остаток odette-skill-recast 183; остаток odette-dance-double-upgrade 937; остаток odette-snow-swans-dream 932; остаток furnace-4pc-atk 652; −откат навыка -575; энергия 23
+odette-g25: odette burst, attack:1, skill, attack:1, skill, attack:5
+# поле 7.60 с; урон 941169; odette-dance-double 4500; furnace-4pc-react 5027; cryo на поле 6; cryo вне поля 9; остаток odette-dance-double 1057; остаток odette-skill-recast 178; остаток odette-dance-double-upgrade 941; остаток odette-snow-swans-dream 927; остаток furnace-4pc-atk 655; −откат навыка -579; энергия 23
+odette-g26: odette burst, attack:1, skill, attack:1, skill, attack:1, charge, attack:1, charge
+# поле 7.58 с; урон 939989; odette-dance-double 4452; furnace-4pc-react 5009; cryo на поле 6; cryo вне поля 9; остаток odette-dance-double 1057; остаток odette-skill-recast 178; остаток odette-dance-double-upgrade 941; остаток odette-snow-swans-dream 937; остаток furnace-4pc-atk 655; −откат навыка -579; энергия 22
+odette-g27: odette attack:1, burst, skill, attack:1, skill, attack:1, charge, attack:1, charge
+# поле 7.40 с; урон 938695; odette-dance-double 4992; furnace-4pc-react 4991; cryo на поле 6; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 953; остаток odette-snow-swans-dream 942; остаток furnace-4pc-atk 656; −откат навыка -591; энергия 22
+odette-g28: odette burst, attack:1, skill, attack:5, skill
+# поле 7.08 с; урон 937777; odette-dance-double 4842; furnace-4pc-react 4919; cryo на поле 6; cryo вне поля 10; остаток odette-dance-double 1217; остаток odette-skill-recast 332; остаток odette-dance-double-upgrade 987; остаток odette-snow-swans-dream 973; остаток furnace-4pc-atk 676; −откат навыка -625; энергия 22
+odette-g29: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, skill, attack:1
+# поле 6.82 с; урон 933332; odette-dance-double 4842; furnace-4pc-react 4871; cryo на поле 6; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 1003; остаток odette-snow-swans-dream 983; остаток furnace-4pc-atk 686; −откат навыка -641; энергия 22
+odette-g30: odette attack:1, burst, attack:1, skill, attack:1, charge, attack:1, skill
+# поле 6.55 с; урон 931415; odette-dance-double 4794; furnace-4pc-react 4823; cryo на поле 6; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 1003; остаток odette-snow-swans-dream 993; остаток furnace-4pc-atk 684; −откат навыка -641; энергия 21
+odette-g31: odette attack:1, burst, skill, attack:1, charge, attack:1, skill
+# поле 5.70 с; урон 918997; odette-dance-double 4500; furnace-4pc-react 4685; cryo на поле 5; cryo вне поля 10; остаток odette-dance-double 1171; остаток odette-skill-recast 286; остаток odette-dance-double-upgrade 1055; остаток odette-snow-swans-dream 1035; остаток furnace-4pc-atk 633; −откат навыка -693; энергия 21
+odette-g32: odette burst, attack:1, skill, attack:1, skill, attack:1, charge
+# поле 5.68 с; урон 917924; odette-dance-double 4452; furnace-4pc-react 4667; cryo на поле 5; cryo вне поля 10; остаток odette-dance-double 1171; остаток odette-skill-recast 286; остаток odette-dance-double-upgrade 1055; остаток odette-snow-swans-dream 1045; остаток furnace-4pc-atk 633; −откат навыка -693; энергия 20
+odette-g33: odette attack:1, burst, skill, attack:1, skill, attack:1, charge
+# поле 4.93 с; урон 906756; odette-dance-double 4500; furnace-4pc-react 4547; cryo на поле 5; cryo вне поля 10; остаток odette-dance-double 1217; остаток odette-skill-recast 332; остаток odette-dance-double-upgrade 1101; остаток odette-snow-swans-dream 1081; остаток furnace-4pc-atk 679; −откат навыка -739; энергия 20
+odette-g34: odette burst, attack:1, skill, attack:1, skill, attack:1
+# поле 4.92 с; урон 905503; odette-dance-double 4452; furnace-4pc-react 4529; cryo на поле 5; cryo вне поля 10; остаток odette-dance-double 1217; остаток odette-skill-recast 332; остаток odette-dance-double-upgrade 1101; остаток odette-snow-swans-dream 1091; остаток furnace-4pc-atk 679; −откат навыка -739; энергия 20
+odette-g35: odette attack:1, burst, skill, attack:1, skill, attack:1
+# поле 4.65 с; урон 901119; odette-dance-double 4452; furnace-4pc-react 4481; cryo на поле 5; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 1117; остаток odette-snow-swans-dream 1101; остаток furnace-4pc-atk 689; −откат навыка -755; энергия 20
+odette-g36: odette attack:1, burst, skill, attack:1, skill
+# поле 4.42 с; урон 867339; odette-dance-double 3843; furnace-4pc-react 4543; cryo на поле 4; cryo вне поля 9; остаток odette-dance-double 1051; остаток odette-dance-double-upgrade 1157; остаток odette-snow-swans-dream 1141; остаток furnace-4pc-atk 683; −откат навыка -661; энергия 19
+odette-g37: odette skill, burst, skill, attack:1
+# поле 4.15 с; урон 862956; odette-dance-double 3843; furnace-4pc-react 4495; cryo на поле 4; cryo вне поля 9; остаток odette-dance-double 1067; остаток odette-dance-double-upgrade 1173; остаток odette-snow-swans-dream 1151; остаток furnace-4pc-atk 693; −откат навыка -677; энергия 19
+odette-g38: odette skill, burst, skill
+# поле 4.00 с; урон 855794; odette-dance-double 3786; furnace-4pc-react 4379; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1035; остаток odette-dance-double-upgrade 1157; остаток odette-snow-swans-dream 1131; остаток furnace-4pc-atk 683; заряды навыка 1; энергия 3
+odette-g39: odette burst, attack:1, skill, attack:1
+# поле 3.98 с; урон 853244; odette-dance-double 3786; furnace-4pc-react 4361; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1051; остаток odette-dance-double-upgrade 1157; остаток odette-snow-swans-dream 1141; остаток furnace-4pc-atk 683; заряды навыка 1; энергия 3
+odette-g40: odette attack:1, burst, skill, attack:1
+# поле 3.72 с; урон 848782; odette-dance-double 3786; furnace-4pc-react 4313; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1067; остаток odette-dance-double-upgrade 1173; остаток odette-snow-swans-dream 1151; остаток furnace-4pc-atk 693; заряды навыка 1; энергия 2
+odette-g41: odette attack:1, burst, skill
+# поле 3.47 с; урон 846112; odette-dance-double 3786; furnace-4pc-react 4283; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1067; остаток odette-dance-double-upgrade 1173; остаток odette-snow-swans-dream 1151; остаток furnace-4pc-atk 693; заряды навыка 1; энергия 3
+odette-g42: odette burst, skill
+# поле 3.40 с; урон 763970; odette-dance-double 3786; furnace-4pc-react 4360; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1093; остаток odette-dance-double-upgrade 1111; остаток furnace-4pc-atk 683; −откат навыка -722; энергия 60
+odette-g43: odette skill, skill, attack:1, charge
+# поле 2.88 с; урон 752706; odette-dance-double 3786; furnace-4pc-react 4267; cryo на поле 2; cryo вне поля 10; остаток odette-dance-double 1124; остаток odette-dance-double-upgrade 1157; остаток furnace-4pc-atk 683; −откат навыка -753; энергия 60
+odette-g44: odette skill, attack:1, skill, attack:1
+# поле 2.63 с; урон 748988; odette-dance-double 3786; furnace-4pc-react 4222; cryo на поле 2; cryo вне поля 10; остаток odette-dance-double 1139; остаток odette-dance-double-upgrade 1157; остаток furnace-4pc-atk 683; −откат навыка -768; энергия 60
+odette-g45: odette skill, skill, attack:1
+# поле 2.37 с; урон 742409; odette-dance-double 3786; furnace-4pc-react 4174; cryo на поле 2; cryo вне поля 10; остаток odette-dance-double 1155; остаток odette-dance-double-upgrade 1173; остаток furnace-4pc-atk 693; −откат навыка -784; энергия 60
+odette-g46: odette skill, skill
+# поле 2.32 с; урон 275082; odette-dance-double 3786; furnace-4pc-react 4033; cryo вне поля 10; остаток odette-dance-double 1158; остаток odette-dance-double-upgrade 1176; остаток furnace-4pc-atk 268; −откат навыка -787; энергия 60
+odette-g47: set_player_pos(0, -10); odette skill, skill; set_player_pos(0, 0)
+# поле 2.17 с; урон 79472; odette-dance-double 3786; furnace-4pc-react 2722; cryo на поле 1; cryo вне поля 10; остаток odette-dance-double 1145; остаток odette-skill-recast 243; остаток furnace-4pc-atk 714; заряды навыка 1; энергия 2
+odette-g48: odette burst
+# поле 2.10 с; урон 62626; odette-dance-double 3786; furnace-4pc-react 3209; cryo на поле 1; cryo вне поля 10; остаток odette-dance-double 1171; остаток odette-skill-recast 286; остаток furnace-4pc-atk 635; заряды навыка 1; энергия 60
+odette-g49: odette skill, attack:1, charge
+# поле 1.40 с; урон 53114; odette-dance-double 3786; furnace-4pc-react 3209; cryo на поле 1; cryo вне поля 10; остаток odette-dance-double 1213; остаток odette-skill-recast 328; остаток furnace-4pc-atk 677; заряды навыка 1; энергия 60
+odette-g50: odette skill, attack:1
+# поле 1.40 с; урон 52205; odette-dance-double 3786; furnace-4pc-react 3239; cryo на поле 1; cryo вне поля 10; остаток odette-dance-double 1228; остаток odette-skill-recast 337; остаток furnace-4pc-atk 686; заряды навыка 1; энергия 60
+odette-g51: odette attack:1, skill
+# поле 3.22 с; урон 92106; odette-dance-double 3786; furnace-4pc-react 2728; cryo на поле 2; cryo вне поля 9; остаток odette-dance-double 1082; остаток odette-skill-recast 180; остаток odette-snow-swans-dream 1169; остаток furnace-4pc-atk 689; заряды навыка 1; энергия 2
+odette-g52: odette burst, attack:1, charge
+# поле 2.62 с; урон 744561; odette-dance-double 3786; furnace-4pc-react 4219; cryo на поле 2; cryo вне поля 10; остаток odette-dance-double 1140; остаток odette-dance-double-upgrade 1173; остаток furnace-4pc-atk 693; −откат навыка -769; энергия 60
+odette-g53: odette skill, attack:1, skill
+# поле 2.62 с; урон 743294; odette-dance-double 3786; furnace-4pc-react 4204; cryo на поле 2; cryo вне поля 10; остаток odette-dance-double 1155; остаток odette-dance-double-upgrade 1173; остаток furnace-4pc-atk 693; −откат навыка -784; энергия 60
+odette-g54: odette attack:1, skill, skill
+# поле 2.88 с; урон 749535; odette-dance-double 3786; furnace-4pc-react 4252; cryo на поле 2; cryo вне поля 10; остаток odette-dance-double 1139; остаток odette-dance-double-upgrade 1157; остаток furnace-4pc-atk 683; −откат навыка -768; энергия 60
+odette-g55: odette attack:1, skill, skill, attack:1
+# поле 2.87 с; урон 721663; odette-dance-double 3786; furnace-4pc-react 4249; cryo на поле 2; cryo вне поля 10; остаток odette-dance-double 1140; остаток odette-dance-double-upgrade 1173; остаток furnace-4pc-atk 693; −откат навыка -769; энергия 60
+odette-g56: odette attack:1, skill, attack:1, skill
+# поле 3.13 с; урон 729741; odette-dance-double 3786; furnace-4pc-react 4297; cryo на поле 2; cryo вне поля 10; остаток odette-dance-double 1124; остаток odette-dance-double-upgrade 1157; остаток furnace-4pc-atk 683; −откат навыка -753; энергия 60
+odette-g57: odette attack:1, skill, attack:1, skill, attack:1
+# поле 3.73 с; урон 851332; odette-dance-double 3786; furnace-4pc-react 4331; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1051; остаток odette-dance-double-upgrade 1173; остаток odette-snow-swans-dream 1141; остаток furnace-4pc-atk 693; заряды навыка 1; энергия 3
+odette-g58: odette burst, attack:1, skill
+# поле 3.98 с; урон 851686; odette-dance-double 3786; furnace-4pc-react 4361; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1051; остаток odette-dance-double-upgrade 1173; остаток odette-snow-swans-dream 1141; остаток furnace-4pc-atk 693; заряды навыка 1; энергия 3
+odette-g59: odette attack:1, burst, attack:1, skill
+# поле 3.65 с; урон 765208; odette-dance-double 3786; furnace-4pc-react 4390; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1093; остаток odette-dance-double-upgrade 1111; остаток furnace-4pc-atk 683; −откат навыка -722; энергия 60
+odette-g60: odette attack:1, skill, skill, attack:1, charge
+# поле 3.65 с; урон 763396; odette-dance-double 3786; furnace-4pc-react 4405; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1078; остаток odette-dance-double-upgrade 1111; остаток furnace-4pc-atk 683; −откат навыка -707; энергия 60
+odette-g61: odette skill, attack:1, skill, attack:1, charge
+# поле 4.17 с; урон 847242; odette-dance-double 4410; furnace-4pc-react 4409; cryo на поле 4; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 1131; остаток odette-snow-swans-dream 1109; остаток furnace-4pc-atk 651; −откат навыка -769; энергия 20
+odette-g62: odette burst, skill, skill
+# поле 4.25 с; урон 856069; odette-dance-double 3786; furnace-4pc-react 4409; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1035; остаток odette-dance-double-upgrade 1157; остаток odette-snow-swans-dream 1131; остаток furnace-4pc-atk 683; заряды навыка 1; энергия 3
+odette-g63: odette attack:1, burst, attack:1, skill, attack:1
+# поле 4.67 с; урон 902373; odette-dance-double 4500; furnace-4pc-react 4499; cryo на поле 5; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 1117; остаток odette-snow-swans-dream 1091; остаток furnace-4pc-atk 689; −откат навыка -755; энергия 20
+odette-g64: odette burst, attack:1, skill, attack:1, skill
+# поле 4.43 с; урон 853094; odette-dance-double 4458; furnace-4pc-react 4457; cryo на поле 4; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 1131; остаток odette-snow-swans-dream 1099; остаток furnace-4pc-atk 651; −откат навыка -769; энергия 20
+odette-g65: odette burst, attack:1, skill, skill
+# поле 4.42 с; урон 849378; odette-dance-double 4410; furnace-4pc-react 4439; cryo на поле 4; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 1131; остаток odette-snow-swans-dream 1109; остаток furnace-4pc-atk 651; −откат навыка -769; энергия 20
+odette-g66: odette attack:1, burst, skill, skill
+# поле 4.43 с; урон 851456; odette-dance-double 4410; furnace-4pc-react 4457; cryo на поле 4; cryo вне поля 10; остаток odette-dance-double 1217; остаток odette-skill-recast 332; остаток odette-dance-double-upgrade 1115; остаток odette-snow-swans-dream 1099; остаток furnace-4pc-atk 641; −откат навыка -753; энергия 20
+odette-g67: odette burst, skill, skill, attack:1
+# поле 3.90 с; урон 740432; odette-dance-double 3786; furnace-4pc-react 4435; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1078; остаток odette-dance-double-upgrade 1111; остаток furnace-4pc-atk 683; −откат навыка -707; энергия 60
+odette-g68: odette attack:1, skill, attack:1, skill, attack:1, charge
+# поле 4.17 с; урон 765665; odette-dance-double 4080; furnace-4pc-react 4498; cryo на поле 3; cryo вне поля 10; остаток odette-dance-double 1145; остаток odette-skill-recast 243; остаток odette-dance-double-upgrade 1065; остаток furnace-4pc-atk 714; −откат навыка -703; энергия 1
+odette-g69: odette skill, skill, burst
+# поле 4.92 с; урон 900757; odette-dance-double 4500; furnace-4pc-react 4529; cryo на поле 5; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 1117; остаток odette-snow-swans-dream 1091; остаток furnace-4pc-atk 689; −откат навыка -755; энергия 20
+odette-g70: odette attack:1, burst, attack:1, skill, attack:1, skill
+# поле 4.70 с; урон 857478; odette-dance-double 4458; furnace-4pc-react 4505; cryo на поле 4; cryo вне поля 10; остаток odette-dance-double 1217; остаток odette-skill-recast 332; остаток odette-dance-double-upgrade 1115; остаток odette-snow-swans-dream 1089; остаток furnace-4pc-atk 641; −откат навыка -753; энергия 20
+odette-g71: odette burst, attack:1, skill, skill, attack:1
+# поле 4.75 с; урон 866397; odette-dance-double 3786; furnace-4pc-react 4499; cryo на поле 4; cryo вне поля 8; остаток odette-dance-double 1005; остаток odette-dance-double-upgrade 1111; остаток odette-snow-swans-dream 1095; остаток furnace-4pc-atk 683; заряды навыка 1; энергия 20
+odette-g72: odette attack:1, burst, skill, attack:1, charge
+# поле 4.77 с; урон 869026; odette-dance-double 3786; furnace-4pc-react 4517; cryo на поле 4; cryo вне поля 8; остаток odette-dance-double 989; остаток odette-dance-double-upgrade 1111; остаток odette-snow-swans-dream 1085; остаток furnace-4pc-atk 683; заряды навыка 1; энергия 20
+odette-g73: odette burst, attack:1, skill, attack:1, charge
+# поле 4.68 с; урон 853761; odette-dance-double 4410; furnace-4pc-react 4487; cryo на поле 4; cryo вне поля 10; остаток odette-dance-double 1217; остаток odette-skill-recast 332; остаток odette-dance-double-upgrade 1115; остаток odette-snow-swans-dream 1099; остаток furnace-4pc-atk 641; −откат навыка -753; энергия 20
+odette-g74: odette attack:1, burst, skill, skill, attack:1
+# поле 4.68 с; урон 853523; odette-dance-double 4458; furnace-4pc-react 4487; cryo на поле 4; cryo вне поля 10; остаток odette-dance-double 1233; остаток odette-skill-recast 342; остаток odette-dance-double-upgrade 1131; остаток odette-snow-swans-dream 1099; остаток furnace-4pc-atk 651; −откат навыка -769; энергия 20
+odette-g75: odette attack:1, burst, attack:1, skill, skill
+# поле 3.83 с; урон 683273; odette-dance-double 3786; furnace-4pc-react 4438; cryo на поле 2; cryo вне поля 9; остаток odette-dance-double 1067; остаток odette-dance-double-upgrade 1173; остаток furnace-4pc-atk 693; −откат навыка -696; энергия 60
+odette-g76: odette skill, attack:1, charge, skill
+# поле 3.83 с; урон 680247; odette-dance-double 3786; furnace-4pc-react 4350; cryo на поле 2; cryo вне поля 10; остаток odette-dance-double 1155; остаток odette-dance-double-upgrade 1173; остаток furnace-4pc-atk 693; −откат навыка -784; энергия 60
+odette-g77: odette attack:1, charge, skill, skill
+# поле 5.18 с; урон 905141; odette-dance-double 4500; furnace-4pc-react 4577; cryo на поле 5; cryo вне поля 10; остаток odette-dance-double 1217; остаток odette-skill-recast 332; остаток odette-dance-double-upgrade 1101; остаток odette-snow-swans-dream 1081; остаток furnace-4pc-atk 679; −откат навыка -739; энергия 20
+odette-g78: odette attack:1, burst, attack:1, skill, attack:1, skill, attack:1
+# поле 4.40 с; урон 767831; odette-dance-double 4122; furnace-4pc-react 4540; cryo на поле 3; cryo вне поля 10; остаток odette-dance-double 1145; остаток odette-skill-recast 243; остаток odette-dance-double-upgrade 1051; остаток furnace-4pc-atk 714; −откат навыка -689; энергия 1
+odette-g79: odette skill, skill, attack:1, burst
+# поле 4.42 с; урон 770588; odette-dance-double 4125; furnace-4pc-react 4543; cryo на поле 3; cryo вне поля 10; остаток odette-dance-double 1145; остаток odette-skill-recast 243; остаток odette-dance-double-upgrade 1065; остаток furnace-4pc-atk 714; −откат навыка -703; энергия 1
+odette-g80: odette skill, attack:1, skill, burst
+# поле 4.08 с; урон 710255; odette-dance-double 3786; furnace-4pc-react 4395; cryo на поле 2; cryo вне поля 10; остаток odette-dance-double 1140; остаток odette-dance-double-upgrade 1173; остаток furnace-4pc-atk 693; −откат навыка -769; энергия 60
+odette-g81: odette attack:1, charge, skill, attack:1, skill
+# поле 5.02 с; урон 869302; odette-dance-double 3786; furnace-4pc-react 4547; cryo на поле 4; cryo вне поля 8; остаток odette-dance-double 989; остаток odette-dance-double-upgrade 1111; остаток odette-snow-swans-dream 1085; остаток furnace-4pc-atk 683; заряды навыка 1; энергия 20
+odette-g82: odette attack:1, burst, attack:1, skill, attack:1, charge
+# поле 4.45 с; урон 770918; odette-dance-double 4080; furnace-4pc-react 4549; cryo на поле 3; cryo вне поля 10; остаток odette-dance-double 1128; остаток odette-skill-recast 226; остаток odette-dance-double-upgrade 1048; остаток furnace-4pc-atk 703; −откат навыка -686; энергия 1
+odette-g83: odette skill, skill, burst, attack:1
+# поле 4.53 с; урон 773351; odette-dance-double 3786; furnace-4pc-react 4564; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1025; остаток odette-dance-double-upgrade 1043; остаток furnace-4pc-atk 621; −откат навыка -654; энергия 60
+odette-g84: odette skill, skill, attack:1, charge, attack:1
+# поле 5.18 с; урон 881019; odette-dance-double 3843; furnace-4pc-react 4681; cryo на поле 5; cryo вне поля 8; остаток odette-dance-double 1005; остаток odette-dance-double-upgrade 1111; остаток odette-snow-swans-dream 1095; остаток furnace-4pc-atk 683; −откат навыка -615; энергия 19
+odette-g85: odette skill, burst, skill, attack:1, charge
+# поле 4.95 с; урон 839738; odette-dance-double 3786; furnace-4pc-react 4461; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1067; остаток odette-dance-double-upgrade 1173; остаток odette-snow-swans-dream 1151; остаток furnace-4pc-atk 693; заряды навыка 1; энергия 3
+odette-g86: odette attack:1, charge, burst, skill
+# поле 4.08 с; урон 689619; odette-dance-double 3786; furnace-4pc-react 4468; cryo на поле 2; cryo вне поля 9; остаток odette-dance-double 1067; остаток odette-dance-double-upgrade 1173; остаток furnace-4pc-atk 693; −откат навыка -696; энергия 60
+odette-g87: odette attack:1, skill, attack:1, charge, skill
+# поле 4.10 с; урон 687486; odette-dance-double 3786; furnace-4pc-react 4486; cryo на поле 2; cryo вне поля 9; остаток odette-dance-double 1051; остаток odette-dance-double-upgrade 1157; остаток furnace-4pc-atk 683; −откат навыка -680; энергия 60
+odette-g88: odette skill, attack:1, charge, skill, attack:1
+# поле 4.10 с; урон 686169; odette-dance-double 3786; furnace-4pc-react 4398; cryo на поле 2; cryo вне поля 10; остаток odette-dance-double 1139; остаток odette-dance-double-upgrade 1157; остаток furnace-4pc-atk 683; −откат навыка -768; энергия 60
+odette-g89: odette attack:1, charge, skill, skill, attack:1
+# поле 4.65 с; урон 773268; odette-dance-double 4167; furnace-4pc-react 4585; cryo на поле 3; cryo вне поля 10; остаток odette-dance-double 1145; остаток odette-skill-recast 243; остаток odette-dance-double-upgrade 1051; остаток furnace-4pc-atk 714; −откат навыка -689; энергия 1
+odette-g90: odette skill, attack:1, skill, attack:1, burst
+# поле 5.20 с; урон 863448; odette-dance-double 4410; furnace-4pc-react 4595; cryo на поле 4; cryo вне поля 10; остаток odette-dance-double 1171; остаток odette-skill-recast 286; остаток odette-dance-double-upgrade 1069; остаток odette-snow-swans-dream 1053; остаток furnace-4pc-atk 595; −откат навыка -707; энергия 21
+odette-g91: odette burst, skill, skill, attack:1, charge
+# поле 4.35 с; урон 718087; odette-dance-double 3786; furnace-4pc-react 4443; cryo на поле 2; cryo вне поля 10; остаток odette-dance-double 1124; остаток odette-dance-double-upgrade 1157; остаток furnace-4pc-atk 683; −откат навыка -753; энергия 60
+odette-g92: odette attack:1, charge, skill, attack:1, skill, attack:1
+# поле 4.95 с; урон 811406; odette-dance-double 3786; furnace-4pc-react 4550; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 978; остаток odette-dance-double-upgrade 1173; остаток odette-snow-swans-dream 1068; остаток furnace-4pc-atk 693; заряды навыка 1; энергия 3
+odette-g93: odette burst, attack:1, charge, skill
+# поле 5.22 с; урон 846801; odette-dance-double 3786; furnace-4pc-react 4509; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1051; остаток odette-dance-double-upgrade 1157; остаток odette-snow-swans-dream 1141; остаток furnace-4pc-atk 683; заряды навыка 1; энергия 4
+odette-g94: odette attack:1, charge, burst, skill, attack:1
+# поле 4.78 с; урон 774455; odette-dance-double 3786; furnace-4pc-react 4594; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1025; остаток odette-dance-double-upgrade 1043; остаток furnace-4pc-atk 621; −откат навыка -654; энергия 60
+odette-g95: odette attack:1, skill, skill, attack:1, charge, attack:1
+# поле 4.78 с; урон 773263; odette-dance-double 3786; furnace-4pc-react 4609; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1010; остаток odette-dance-double-upgrade 1043; остаток furnace-4pc-atk 621; −откат навыка -639; энергия 60
+odette-g96: odette skill, attack:1, skill, attack:1, charge, attack:1
+# поле 4.67 с; урон 747473; odette-dance-double 4125; furnace-4pc-react 4573; cryo на поле 3; cryo вне поля 10; остаток odette-dance-double 1145; остаток odette-skill-recast 243; остаток odette-dance-double-upgrade 1065; остаток furnace-4pc-atk 714; −откат навыка -703; энергия 1
+odette-g97: odette attack:1, skill, attack:1, skill, burst
+# поле 5.47 с; урон 869933; odette-dance-double 4458; furnace-4pc-react 4643; cryo на поле 4; cryo вне поля 10; остаток odette-dance-double 1171; остаток odette-skill-recast 286; остаток odette-dance-double-upgrade 1069; остаток odette-snow-swans-dream 1043; остаток furnace-4pc-atk 595; −откат навыка -707; энергия 21
+odette-g98: odette burst, attack:1, skill, skill, attack:1, charge
+# поле 5.45 с; урон 866086; odette-dance-double 4410; furnace-4pc-react 4625; cryo на поле 4; cryo вне поля 10; остаток odette-dance-double 1171; остаток odette-skill-recast 286; остаток odette-dance-double-upgrade 1069; остаток odette-snow-swans-dream 1053; остаток furnace-4pc-atk 595; −откат навыка -707; энергия 20
+odette-g99: odette attack:1, burst, skill, skill, attack:1, charge
+# поле 5.22 с; урон 827867; odette-dance-double 3786; furnace-4pc-react 4509; cryo на поле 3; cryo вне поля 9; остаток odette-dance-double 1051; остаток odette-dance-double-upgrade 1173; остаток odette-snow-swans-dream 1141; остаток furnace-4pc-atk 693; заряды навыка 1; энергия 4
+odette-g100: odette attack:1, charge, burst, attack:1, skill
+odette-fill: odette attack:5
+
+# заполнитель для `cycles -filler`: anastasya-fill

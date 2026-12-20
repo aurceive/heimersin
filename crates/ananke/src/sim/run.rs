@@ -325,6 +325,7 @@ impl Sim {
     }
 
     fn drop_action(&mut self) -> Flow {
+        self.dropped += 1;
         if self.pop_queue() > 0 {
             return Flow::Next(Phase::ReadyCheck);
         }
