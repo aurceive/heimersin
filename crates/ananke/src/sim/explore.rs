@@ -580,6 +580,7 @@ fn parts_with(a: &Fight, mk: &dyn Fn() -> Words) -> Vec<(String, Words)> {
     out.push(("hit_energy.icd_live".into(), w!(&(x.hit_energy.icd - x.f).max(0))));
     out.push(("vars".into(), w!(&x.vars)));
     out.push(("vm".into(), w!(&a.vm)));
+    out.push(("plan".into(), w!(&a.plan)));
     out
 }
 

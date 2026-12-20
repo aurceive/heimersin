@@ -1,0 +1,27 @@
+# Кусочки ротации отряда user: «имя: действия одного героя», как в конфиге gcsim.
+# Смена на героя кусочка вставляется сама. Порядок героев в конфиге:
+# 1 tsaritsa (Анастасия), 2 yae, 3 danica, 4 odette — номера для unseal.
+
+# Кусочек — программа gcsim из действий одного героя; можно позиции и условия.
+
+# Анастасия: честь — долгий навык, взрыв, атаки, снятие печатей (как в конфиге и в другом порядке)
+honor-432: tsaritsa skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:3, skill[unseal=4], attack:3, skill[unseal=3], attack:3, skill[unseal=2], attack:3
+honor-243: tsaritsa skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:3, skill[unseal=2], attack:3, skill[unseal=4], attack:3, skill[unseal=3], attack:3
+t-attack: tsaritsa attack:5, dash
+
+# Яэ: тотемы
+yae-3: yae skill:3
+yae-2: yae skill:2
+yae-attack: yae attack:3
+
+# Даника
+danica-burst: danica burst
+danica-skill: danica skill
+# как в конфиге: навык с позиции (0, −10), потом обратно в (0, 0)
+danica-skill-far: set_player_pos(0, -10); danica skill; set_player_pos(0, 0)
+
+# Одетта: навык и повтор (Coda), взрыв
+odette-2: odette skill:2
+odette-1: odette skill
+odette-burst: odette burst
+odette-2b: odette skill:2, burst

@@ -69,7 +69,7 @@ fn candidates_all(sim: &Sim, core: bool) -> Vec<ActionEval> {
 
 /// Действие выполнится: готово сейчас (или ждёт только анимацию и откат смены), выполняется
 /// без ошибки и не пустое.
-fn possible(sim: &Sim, x: &ActionEval) -> bool {
+pub(super) fn possible(sim: &Sim, x: &ActionEval) -> bool {
     let mut g = sim.clone();
     g.oracle = Some(Oracle::new(Vec::new()));
     g.flags.skip_invalid = false;

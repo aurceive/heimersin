@@ -19,6 +19,7 @@ pub mod tables;
 pub mod geom;
 pub mod kits;
 pub mod mods;
+pub mod pieces;
 pub mod player;
 pub mod react;
 pub mod run;
