@@ -150,6 +150,19 @@ fn free_choice_explores_all_actions() {
     assert_eq!(widths, vec![1, 49, 119, 715]);
 }
 
+/// Точный оптимум по всем ротациям короткого боя user: решения до кадра 90, бой — 210 кадров.
+/// Число — замер для docs/pronoia-architectures.md, раздел 8.
+#[test]
+fn exact_optimum_of_a_short_fight() {
+    let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
+    let mut f = new_fight_with(include_str!("fight/user.txt"), false, flags).unwrap();
+    f.free = Some(ananke::sim::choose::Free { horizon: 90, core: true });
+    f.sim.duration = 210.0 / 60.0;
+    let dp = ananke::sim::choose::exact_optimum(f, 10).unwrap();
+    assert!((dp.opt - 25456.3).abs() < 0.1, "optimum {}", dp.opt);
+    assert_eq!(dp.layers.iter().map(|l| l.1).max(), Some(667));
+}
+
 /// Эффект «при крите» для проверки: крит обычной или заряженной атаки даёт атакующему единицу
 /// энергии (в бою energy от энергии зависит, будет ли заряженная атака).
 fn energy_on_crit(sim: &mut Sim, a: &mut Args<'_>, _: &()) {

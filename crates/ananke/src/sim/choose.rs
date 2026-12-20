@@ -102,3 +102,109 @@ impl Fight {
         Ok(Some(ok[k].clone()))
     }
 }
+
+/// Точный оптимум по всем ротациям на коротком бою — для замера, сколько состояний пришлось бы
+/// держать ветвям и границам. Бой без случайности (кроме выбора действий): решения до кадра
+/// `Free::horizon`, бой — до своей длительности.
+pub struct Dp {
+    /// Слои по кадрам: кадр и число состояний.
+    pub layers: Vec<(i32, usize)>,
+    /// Оптимум: урон за бой.
+    pub opt: f64,
+    /// По слоям: лучший урон пути через состояние (лучший префикс + лучший остаток) и ценность
+    /// остатка — по каждому состоянию.
+    pub through: Vec<Vec<(f64, f64, f64)>>,
+}
+
+/// Ветвь от состояния до кадра `until` (или конца) во всех выборах.
+fn expand(n: &Fight, until: i32) -> SimResult<Vec<(Fight, Step)>> {
+    let mut out = Vec::new();
+    let mut prefix = Some(Vec::new());
+    while let Some(forced) = prefix {
+        let mut g = n.clone();
+        g.sim.oracle = Some(Oracle::new(forced));
+        let mut s = Step::Frame;
+        while g.sim.f < until {
+            g.frame()?;
+            s = g.to_boundary()?;
+            if s == Step::End {
+                break;
+            }
+        }
+        let o = g.sim.oracle.take().unwrap();
+        if o.prob != 1.0 {
+            return Err("the exact optimum needs a fight without randomness".into());
+        }
+        prefix = super::explore::next_prefix(o.made);
+        out.push((g, s));
+    }
+    Ok(out)
+}
+
+/// Точная динамика: слои через `every` кадров, равные состояния сливаются (урон — вне ключа),
+/// ценность остатка — обратным проходом.
+pub fn exact_optimum(mut start: Fight, every: i32) -> SimResult<Dp> {
+    use rayon::prelude::*;
+    use std::collections::HashMap;
+    start.sim.oracle = Some(Oracle::new(Vec::new()));
+    if start.to_boundary()? != Step::Frame {
+        return Err("the fight ended at once".into());
+    }
+    start.sim.oracle = None;
+    let mut layers = vec![(start.sim.f, 1)];
+    // рёбра между слоями: (родитель, потомок, урон на ребре)
+    let mut edges: Vec<Vec<(u32, u32, f64)>> = Vec::new();
+    let mut frontier = vec![start];
+    loop {
+        let f = frontier[0].sim.f;
+        let until = (f / every + 1) * every;
+        let kids: Vec<Vec<(Fight, Step)>> = frontier.par_iter().map(|n| expand(n, until)).collect::<SimResult<_>>()?;
+        let mut kids: Vec<(u32, Fight, Step)> =
+            kids.into_iter().enumerate().flat_map(|(i, v)| v.into_iter().map(move |(g, s)| (i as u32, g, s))).collect();
+        let keys: Vec<super::explore::Key> = kids.par_iter_mut().map(|k| super::explore::key(&mut k.1, true, false, false)).collect();
+        let mut index: HashMap<super::explore::Key, u32> = HashMap::new();
+        let mut next: Vec<Fight> = Vec::new();
+        let mut ended = false;
+        let mut layer = Vec::new();
+        for ((p, g, s), k) in kids.into_iter().zip(keys) {
+            let r = g.sim.combat.total_damage - frontier[p as usize].sim.combat.total_damage;
+            ended |= s == Step::End;
+            let id = *index.entry(k).or_insert_with(|| {
+                next.push(g);
+                next.len() as u32 - 1
+            });
+            layer.push((p, id, r));
+        }
+        edges.push(layer);
+        layers.push((next[0].sim.f, next.len()));
+        frontier = next;
+        if ended {
+            break;
+        }
+    }
+    // обратный проход: ценность остатка; прямой: лучший префикс
+    let n = layers.len();
+    let mut v: Vec<Vec<f64>> = layers.iter().map(|l| vec![f64::NEG_INFINITY; l.1]).collect();
+    v[n - 1].iter_mut().for_each(|x| *x = 0.0);
+    for l in (0..n - 1).rev() {
+        for &(p, c, r) in edges[l].iter() {
+            let x = r + v[l + 1][c as usize];
+            if x > v[l][p as usize] {
+                v[l][p as usize] = x;
+            }
+        }
+    }
+    let mut g: Vec<Vec<f64>> = layers.iter().map(|l| vec![f64::NEG_INFINITY; l.1]).collect();
+    g[0][0] = 0.0;
+    for l in 0..n - 1 {
+        for &(p, c, r) in edges[l].iter() {
+            let x = g[l][p as usize] + r;
+            if x > g[l + 1][c as usize] {
+                g[l + 1][c as usize] = x;
+            }
+        }
+    }
+    let opt = v[0][0];
+    let through = (0..n).map(|l| (0..layers[l].1).map(|i| (g[l][i] + v[l][i], g[l][i], v[l][i])).collect()).collect();
+    Ok(Dp { layers, opt, through })
+}

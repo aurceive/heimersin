@@ -180,7 +180,7 @@ fn step_with(f: &mut Fight, forced: Vec<u32>) -> SimResult<(Step, Oracle)> {
 }
 
 /// Следующее сочетание исходов после сделанного: последний бросок, у которого есть ещё исход.
-fn next_prefix(mut made: Vec<(u32, u32)>) -> Option<Vec<u32>> {
+pub(crate) fn next_prefix(mut made: Vec<(u32, u32)>) -> Option<Vec<u32>> {
     while let Some((c, n)) = made.pop() {
         if c + 1 < n {
             let mut p: Vec<u32> = made.iter().map(|m| m.0).collect();
@@ -281,13 +281,13 @@ fn damage_matters(sim: &Sim) -> bool {
 
 /// Ключ слияния: 128-битный хеш канонического вида или сам вид (`full`, для проверки хеша).
 #[derive(PartialEq, Eq, Hash)]
-enum Key {
+pub(crate) enum Key {
     Hash(u128),
     Full(Words),
 }
 
 /// Канонический вид для слияния: без накопленного урона, если он на бой не влияет.
-fn key(f: &mut Fight, free: bool, full: bool, strict: bool) -> Key {
+pub(crate) fn key(f: &mut Fight, free: bool, full: bool, strict: bool) -> Key {
     let mut w = view(f, free, if full { Words::default() } else { Words::hasher() });
     if strict && let Some(d) = &f.sim.edist {
         d.belief(&mut w);
