@@ -88,7 +88,7 @@ impl Canon for Queue {
         v.sort_by_key(|t| (t.at, t.id));
         w.word(v.len() as u64);
         for t in v {
-            t.at.canon(w);
+            w.time(t.at as i64);
             t.f.canon(w);
         }
     }

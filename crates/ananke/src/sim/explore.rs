@@ -295,6 +295,13 @@ pub(crate) fn key(f: &mut Fight, free: bool, full: bool, strict: bool) -> Key {
     if full { Key::Full(w) } else { Key::Hash(w.digest()) }
 }
 
+/// Хеш вида с точностью до сдвига во времени (без кадра и накопленного урона): равный у
+/// состояний, одно из которых — другое, сдвинутое на несколько кадров.
+pub fn shift_key(f: &mut Fight) -> u128 {
+    let now = f.sim.f;
+    view(f, true, Words::relative(now)).digest()
+}
+
 fn view(f: &mut Fight, free: bool, mut w: Words) -> Words {
     f.sim.forget_dead();
     if !free {
@@ -498,47 +505,67 @@ pub fn explore_with(mut start: Fight, o: &Opts) -> SimResult<Outcome> {
 /// Части состояния боя по отдельности (для разбора, почему ветви не сливаются). Накопленный
 /// урон и HP целей сюда не входят.
 pub fn parts(a: &Fight) -> Vec<(String, Words)> {
-    fn w<T: Canon + ?Sized>(x: &T) -> Words {
-        let mut w = Words::default();
-        x.canon(&mut w);
+    parts_in(a, false)
+}
+
+/// Части состояния; `shift` — с точностью до сдвига во времени (кадры событий относительно
+/// текущего), хешами.
+pub fn parts_in(a: &Fight, shift: bool) -> Vec<(String, Words)> {
+    let now = a.sim.f;
+    let w = |x: &dyn Fn(&mut Words)| -> Words {
+        let mut w = if shift { Words::relative_full(now) } else { Words::default() };
+        x(&mut w);
         w
+    };
+    macro_rules! w {
+        ($e:expr) => {
+            w(&|o: &mut Words| $e.canon(o))
+        };
     }
     let x = &a.sim;
     let mut out = vec![
-        ("f".to_string(), w(&x.f)),
-        ("custom".into(), w(&x.custom)),
-        ("tasks".into(), w(&x.tasks)),
-        ("events".into(), w(&x.events)),
-        ("status".into(), w(&x.status)),
-        ("player".into(), w(&x.player)),
+        ("f".to_string(), w!(&x.f)),
+        ("custom".into(), w!(&x.custom)),
+        ("tasks".into(), w!(&x.tasks)),
+        ("events".into(), w!(&x.events)),
+        (
+            "status".into(),
+            w(&|o: &mut Words| {
+                for (k, t) in x.status.iter() {
+                    k.canon(o);
+                    o.until(*t as i64);
+                }
+            }),
+        ),
+        ("player".into(), w!(&x.player)),
     ];
     for (i, c) in x.chars.iter().enumerate() {
-        out.push((format!("chars[{i}].energy"), w(&c.energy)));
-        out.push((format!("chars[{i}].mods"), w(&c.mods)));
-        out.push((format!("chars[{i}].queue"), w(&c.queue)));
-        out.push((format!("chars[{i}].state"), w(&c.state)));
+        out.push((format!("chars[{i}].energy"), w!(&c.energy)));
+        out.push((format!("chars[{i}].mods"), w!(&c.mods)));
+        out.push((format!("chars[{i}].queue"), w!(&c.queue)));
+        out.push((format!("chars[{i}].state"), w!(&c.state)));
         let mut rest = c.clone();
         rest.energy = 0.0;
         rest.mods.clear();
         rest.queue = Default::default();
-        out.push((format!("chars[{i}].rest"), w(&rest)));
+        out.push((format!("chars[{i}].rest"), w!(&rest)));
     }
     let mut en = x.combat.enemies.clone();
     for e in en.iter_mut() {
         e.hp = 0.0;
         e.damage_taken = 0.0;
     }
-    out.push(("enemies".into(), w(&en)));
-    out.push(("gadgets".into(), w(&x.combat.gadgets)));
-    out.push(("shields".into(), w(&x.shields)));
-    out.push(("run".into(), w(&x.run)));
-    out.push(("last_energy_drop".into(), w(&x.last_energy_drop)));
-    out.push(("hit_energy.current".into(), w(&x.hit_energy.current)));
-    out.push(("hit_energy.summed".into(), w(&x.hit_energy.summed)));
-    out.push(("hit_energy.icd".into(), w(&x.hit_energy.icd)));
-    out.push(("hit_energy.icd_live".into(), w(&(x.hit_energy.icd - x.f).max(0))));
-    out.push(("vars".into(), w(&x.vars)));
-    out.push(("vm".into(), w(&a.vm)));
+    out.push(("enemies".into(), w!(&en)));
+    out.push(("gadgets".into(), w!(&x.combat.gadgets)));
+    out.push(("shields".into(), w!(&x.shields)));
+    out.push(("run".into(), w!(&x.run)));
+    out.push(("last_energy_drop".into(), w(&|o: &mut Words| if x.energy.active { o.stamp(x.last_energy_drop as i64) })));
+    out.push(("hit_energy.current".into(), w!(&x.hit_energy.current)));
+    out.push(("hit_energy.summed".into(), w!(&x.hit_energy.summed)));
+    out.push(("hit_energy.icd".into(), w(&|o: &mut Words| o.until(x.hit_energy.icd as i64))));
+    out.push(("hit_energy.icd_live".into(), w!(&(x.hit_energy.icd - x.f).max(0))));
+    out.push(("vars".into(), w!(&x.vars)));
+    out.push(("vm".into(), w!(&a.vm)));
     out
 }
 

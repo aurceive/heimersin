@@ -212,6 +212,11 @@ impl Sim {
         matches!(self.run.phase, Phase::ReadyCheck)
     }
 
+    /// Отложить начало боя на `k` кадров (до первого действия), для проверки вида со сдвигом.
+    pub fn delay_start(&mut self, k: i32) {
+        self.run.phase = Phase::Advance { left: 1 + k, ready_check: false };
+    }
+
     /// Начало боя: дальше первый кадр, потом очередь.
     pub fn begin(&mut self) {
         if self.duration == 0.0 {
@@ -401,8 +406,8 @@ impl Sim {
     }
 }
 
-crate::canon_struct!(RunState { queue, queued_at, pre_action_delay, no_more_actions, phase, frame_due, ended });
-crate::canon_struct!(HitEnergy { current, summed, icd });
+crate::canon_struct!(RunState { queue, pre_action_delay, no_more_actions, phase, frame_due, ended } time { queued_at });
+crate::canon_struct!(HitEnergy { current, summed } time {} until { icd });
 
 impl crate::sim::data::Canon for Phase {
     fn canon(&self, w: &mut crate::sim::data::Words) {

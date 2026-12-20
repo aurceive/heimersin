@@ -369,18 +369,27 @@ impl Sim {
 }
 
 crate::canon_enum!(Airborne);
-crate::canon_struct!(LastAction { used_at, typ, param, char });
-crate::canon_struct!(Player {
-    active,
-    stam,
-    last_stam_use,
-    airborne,
-    swap_cd,
-    swap_icd,
-    dash_cd_expiration,
-    dash_lockout,
-    last_action,
-    swap_delay,
-    ani,
-    stam_mods,
-});
+crate::canon_struct!(LastAction { typ, param, char } time { used_at });
+impl crate::sim::data::Canon for Player {
+    fn canon(&self, w: &mut crate::sim::data::Words) {
+        let Player {
+            active,
+            stam,
+            last_stam_use,
+            airborne,
+            swap_cd,
+            swap_icd,
+            dash_cd_expiration,
+            dash_lockout,
+            last_action,
+            swap_delay,
+            ani,
+            stam_mods,
+        } = self;
+        (active, stam, airborne, swap_cd, swap_icd, dash_lockout, last_action).canon(w);
+        (swap_delay, ani).canon(w);
+        w.time(*last_stam_use as i64);
+        w.until(*dash_cd_expiration as i64);
+        crate::sim::data::canon_expiring(stam_mods, w);
+    }
+}

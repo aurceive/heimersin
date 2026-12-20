@@ -169,4 +169,4 @@ impl Canon for Kind {
     }
 }
 
-crate::canon_struct!(Mod { key, dur, hitlag, expiry, extension, kind });
+crate::canon_struct!(Mod { key, dur, hitlag, extension, kind } time {} until { expiry });

@@ -71,5 +71,11 @@ impl Sim {
 }
 
 crate::canon_enum!(ShieldType);
-crate::canon_struct!(Shield { owner, target, typ, name, src, ele, hp, expires });
-crate::canon_struct!(Shields { list, bonus });
+crate::canon_struct!(Shield { owner, target, typ, name, ele, hp } time { src } until { expires });
+impl crate::sim::data::Canon for Shields {
+    fn canon(&self, w: &mut crate::sim::data::Words) {
+        let Shields { list, bonus } = self;
+        list.canon(w);
+        crate::sim::data::canon_expiring(bonus, w);
+    }
+}

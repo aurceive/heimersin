@@ -425,4 +425,4 @@ impl Sim {
     }
 }
 
-crate::canon_struct!(Reactable { durability, decay_rate, freeze_resist, ec_tick_src, burning_tick_src, superconduct_gcd });
+crate::canon_struct!(Reactable { durability, decay_rate, freeze_resist } time { ec_tick_src, burning_tick_src } until { superconduct_gcd });

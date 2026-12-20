@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil, abil_info, attack_info, normal_cancel, pt, set};
+use crate::sim::data::At;
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit, Value};
 use crate::sim::combat::{AttackInfo, CbFn, cb};
@@ -26,7 +27,7 @@ struct State {
     a1_others: i64,
 }
 
-crate::canon_struct!(State { dance_src, next_atk, a1_src, a1_self, a1_others });
+crate::canon_struct!(State { next_atk, a1_self, a1_others } time { dance_src, a1_src });
 
 const STELLAR_BONUS_KEY: &str = "odette-stellar-bonus";
 const STELLAR_SWIRL_ENABLE_KEY: &str = "stellar-swirl-enabled";
@@ -151,7 +152,7 @@ fn a1_ticker(sim: &mut Sim, c: usize, src: i32, frac: f64) {
     let frac = frac + m;
     let extra = frac.trunc();
     let new_frac = frac - extra;
-    sim.queue_char_task(c, (c, src, new_frac), |sim, &(c, src, f)| a1_ticker(sim, c, src, f), (delay_int + extra) as i32);
+    sim.queue_char_task(c, (c, At(src), new_frac), |sim, &(c, At(src), f)| a1_ticker(sim, c, src, f), (delay_int + extra) as i32);
     if sim.player.active == c {
         return;
     }
@@ -168,7 +169,7 @@ fn start_dance(sim: &mut Sim, c: usize, first: usize, first_delay: i32, refresh:
     let src = sim.f;
     st_of(sim, c).dance_src = src;
     sim.add_status(c, DANCE_KEY, 1262, false);
-    sim.add_task((c, src, first), |sim, &(c, src, t)| dance_ticker(sim, c, src, t), first_delay);
+    sim.add_task((c, At(src), first), |sim, &(c, At(src), t)| dance_ticker(sim, c, src, t), first_delay);
     if !refresh && sim.chars[c].ascension >= 1 {
         let max = a1_max(sim, c);
         let f = sim.f;
@@ -211,7 +212,7 @@ fn dance_ticker(sim: &mut Sim, c: usize, src: i32, typ: usize) {
     sim.queue_attack(ai, ap.clone(), 0, 0, vec![]);
     let next = (typ + 1) % 2;
     st_of(sim, c).next_atk = next;
-    sim.add_task((c, src, next), |sim, &(c, src, t)| dance_ticker(sim, c, src, t), TICK_DELAY[typ]);
+    sim.add_task((c, At(src), next), |sim, &(c, At(src), t)| dance_ticker(sim, c, src, t), TICK_DELAY[typ]);
     if !sim.status_active(c, DANCE_UPGRADE_KEY) {
         return;
     }
@@ -295,7 +296,7 @@ fn skill_recast(sim: &mut Sim, c: usize) -> ActionInfo {
     );
     let src = sim.f;
     st_of(sim, c).dance_src = src;
-    sim.add_task((c, src), |sim, &(c, src)| dance_ticker(sim, c, src, PLUME), RECAST_FINAL + RECAST_FIRST_TICK);
+    sim.add_task((c, At(src)), |sim, &(c, At(src))| dance_ticker(sim, c, src, PLUME), RECAST_FINAL + RECAST_FIRST_TICK);
     sim.set_cd(c, Action::SpecialSkill, 15 * 60);
     sim.delete_mod(c, RECAST_KEY);
     let fr = frames_with(

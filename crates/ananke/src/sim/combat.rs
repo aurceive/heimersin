@@ -672,9 +672,9 @@ impl Sim {
 }
 
 crate::canon_struct!(Particle { source, num, ele });
-crate::canon_struct!(Snapshot { stats, char_lvl, source_frame });
+crate::canon_struct!(Snapshot { stats, char_lvl } time { source_frame });
 crate::canon_struct!(AttackPattern { shape, skip, ignored });
-crate::canon_struct!(AttackEvent { info, pattern, snapshot, source_frame, callbacks, reacted });
+crate::canon_struct!(AttackEvent { info, pattern, snapshot, callbacks, reacted } time { source_frame });
 crate::canon_struct!(AttackInfo {
     actor,
     damage_src,
@@ -738,5 +738,15 @@ crate::canon_struct!(TargetBase {
     icd_dmg_counter,
 });
 crate::canon_enum!(GadgetTyp);
-crate::canon_struct!(Gadget { base, src, typ, on_kill, on_expiry, on_think, think_interval, duration, since_last_think, area });
-crate::canon_struct!(Combat { player, enemies, gadgets, default_target, total_damage, gccount, keycount });
+crate::canon_struct!(Gadget { base, typ, on_kill, on_expiry, on_think, think_interval, duration, since_last_think, area } time { src });
+/// Пустые места в списке объектов и счётчик их уборки на ход боя не влияют (объект ищется по
+/// ключу, порядок живых тот же), поэтому в вид не входят.
+impl crate::sim::data::Canon for Combat {
+    fn canon(&self, w: &mut crate::sim::data::Words) {
+        let Combat { player, enemies, gadgets, default_target, total_damage, gccount: _, keycount } = self;
+        (player, enemies).canon(w);
+        let live: Vec<&Gadget> = gadgets.iter().flatten().collect();
+        live.canon(w);
+        (default_target, total_damage, keycount).canon(w);
+    }
+}

@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil, abil_info, attack_info, normal_cancel, pt};
+use crate::sim::data::At;
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackInfo, AttackPattern, CbFn, cb};
@@ -27,7 +28,7 @@ struct State {
     c6_honor_ready: bool,
 }
 
-crate::canon_struct!(State { skill_src, burst_src, love_to_seal, unseal_points, unseal_ready, c6_honor_ready });
+crate::canon_struct!(State { love_to_seal, unseal_points, unseal_ready, c6_honor_ready } time { skill_src, burst_src });
 
 const STELLAR_TEXT: &str = " (Stellar-Conduct)";
 const SWIRL_TEXT: &str = " (Stellar-Swirl)";
@@ -197,7 +198,7 @@ fn skill_ticker(sim: &mut Sim, c: usize, src: i32) {
     to_stellar(sim, c, &mut ai, t::SKILL_CROWN_SSC[lvl], t::SKILL_CROWN_S_SW[lvl]);
     sim.queue_attack(ai, ap.clone(), 4, 4, vec![]);
     burst_love_on_skill_tick(sim, c, ap);
-    sim.queue_char_task(c, (c, src), |sim, &(c, src)| skill_ticker(sim, c, src), 118);
+    sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| skill_ticker(sim, c, src), 118);
 }
 
 fn burst_love_on_skill_tick(sim: &mut Sim, c: usize, ap: AttackPattern) {
@@ -224,7 +225,7 @@ fn unseal_ticker(sim: &mut Sim, c: usize, src: i32) {
         return;
     }
     unseal_points(sim, c, 1.0);
-    sim.add_task((c, src), |sim, &(c, src)| unseal_ticker(sim, c, src), 12);
+    sim.add_task((c, At(src)), |sim, &(c, At(src))| unseal_ticker(sim, c, src), 12);
 }
 
 fn unseal_points(sim: &mut Sim, c: usize, amt: f64) {
@@ -406,7 +407,7 @@ fn skill_doom(sim: &mut Sim, c: usize, unseal: i64) -> KResult<ActionInfo> {
 fn skill_tap(sim: &mut Sim, c: usize) -> ActionInfo {
     let src = sim.f;
     st_of(sim, c).skill_src = src;
-    sim.queue_char_task(c, (c, src), |sim, &(c, src)| {
+    sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| {
             let lvl = sim.chars[c].talent_skill() as usize;
             let ai = AttackInfo {
                 actor: c,
@@ -422,7 +423,7 @@ fn skill_tap(sim: &mut Sim, c: usize) -> ActionInfo {
             };
             let ap = sim.circle_on_player(None, 6.0);
             sim.queue_attack(ai, ap, 0, 0, vec![particle_cb(c)]);
-            sim.queue_char_task(c, (c, src), |sim, &(c, src)| skill_ticker(sim, c, src), SKILL_FIRST_TICK);
+            sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| skill_ticker(sim, c, src), SKILL_FIRST_TICK);
         },
         SKILL_TAP_HITMARK,
     );

@@ -220,4 +220,4 @@ crate::canon_struct!(ActionInfo {
     queued,
     serial,
 });
-crate::canon_struct!(Animation { char, started, last_act, info, state, state_expiry, serial });
+crate::canon_struct!(Animation { char, last_act, info, state, serial } time { started } until { state_expiry });

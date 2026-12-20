@@ -22,11 +22,13 @@ pub struct Words {
     h: [u64; 2],
     n: u64,
     keep: bool,
+    /// Кадры — относительно этого (вид «с точностью до сдвига во времени»); `None` — как есть.
+    rel: Option<i64>,
 }
 
 impl Default for Words {
     fn default() -> Words {
-        Words { v: Vec::new(), h: [0x243F_6A88_85A3_08D3, 0x1319_8A2E_0370_7344], n: 0, keep: true }
+        Words { v: Vec::new(), h: [0x243F_6A88_85A3_08D3, 0x1319_8A2E_0370_7344], n: 0, keep: true, rel: None }
     }
 }
 
@@ -55,6 +57,73 @@ impl Words {
     /// Только хеш, без слов.
     pub fn hasher() -> Words {
         Words { keep: false, ..Words::default() }
+    }
+    /// Хеш вида с точностью до сдвига во времени: кадры событий — относительно `now`.
+    pub fn relative(now: i32) -> Words {
+        Words { keep: false, rel: Some(now as i64), ..Words::default() }
+    }
+    /// Сами слова вида с точностью до сдвига во времени (для разбора).
+    pub fn relative_full(now: i32) -> Words {
+        Words { rel: Some(now as i64), ..Words::default() }
+    }
+    /// Вид — с точностью до сдвига во времени.
+    pub fn is_relative(&self) -> bool {
+        self.rel.is_some()
+    }
+    /// Кадр прошедшего или будущего события (по часам боя). В виде с точностью до сдвига —
+    /// относительно текущего кадра; 0 и меньше — «не было» и «бессрочно», как есть (действия
+    /// и задачи бывают только с кадра 1).
+    #[inline]
+    pub fn time(&mut self, t: i64) {
+        match self.rel {
+            None => self.word(t as u64),
+            Some(now) if t > 0 => {
+                self.word(1);
+                self.word((t - now) as u64);
+            }
+            Some(_) => {
+                self.word(0);
+                self.word(t as u64);
+            }
+        }
+    }
+    /// Срок: до этого кадра действует. Прошедший срок — «прошёл», какой бы ни был; меньше 0 —
+    /// «бессрочно» (как есть). Только для полей, которые сравниваются с текущим кадром на
+    /// «ещё не прошёл».
+    #[inline]
+    pub fn until(&mut self, t: i64) {
+        match self.rel {
+            None => self.word(t as u64),
+            Some(_) if t < 0 => {
+                self.word(0);
+                self.word(t as u64);
+            }
+            Some(now) if t < now => self.word(2),
+            Some(now) => {
+                self.word(1);
+                self.word((t - now) as u64);
+            }
+        }
+    }
+    /// Кадр на часах боя, где и 0 — настоящий кадр: всегда относительно текущего.
+    #[inline]
+    pub fn stamp(&mut self, t: i64) {
+        match self.rel {
+            None => self.word(t as u64),
+            Some(now) => {
+                self.word(1);
+                self.word((t - now) as u64);
+            }
+        }
+    }
+    /// Сдвиг часов: кадры внутри `f` — относительно `base` (часы персонажа, а не боя).
+    pub fn with_clock(&mut self, base: i32, f: impl FnOnce(&mut Words)) {
+        let saved = self.rel;
+        if saved.is_some() {
+            self.rel = Some(base as i64);
+        }
+        f(self);
+        self.rel = saved;
     }
     #[inline]
     pub fn word(&mut self, w: u64) {
@@ -229,9 +298,90 @@ canon_tuple!(A, B, C, D, E);
 canon_tuple!(A, B, C, D, E, F);
 canon_tuple!(A, B, C, D, E, F, G);
 
+/// Кадр события в каноническом виде ([`Words::time`]).
+pub trait CanonTime {
+    fn canon_time(&self, w: &mut Words);
+}
+impl CanonTime for i32 {
+    fn canon_time(&self, w: &mut Words) {
+        w.time(*self as i64);
+    }
+}
+impl CanonTime for i64 {
+    fn canon_time(&self, w: &mut Words) {
+        w.time(*self);
+    }
+}
+impl<T: CanonTime, const N: usize> CanonTime for [T; N] {
+    fn canon_time(&self, w: &mut Words) {
+        for v in self {
+            v.canon_time(w);
+        }
+    }
+}
+impl<T: CanonTime> CanonTime for Vec<T> {
+    fn canon_time(&self, w: &mut Words) {
+        w.word(self.len() as u64);
+        for v in self {
+            v.canon_time(w);
+        }
+    }
+}
+impl<T: CanonTime> CanonTime for Option<T> {
+    fn canon_time(&self, w: &mut Words) {
+        match self {
+            None => w.word(0),
+            Some(v) => {
+                w.word(1);
+                v.canon_time(w);
+            }
+        }
+    }
+}
+
+/// Прибавки со сроком: ключ, срок (−1 — бессрочно), доля.
+pub fn canon_expiring(v: &[(String, i32, f64)], w: &mut Words) {
+    w.word(v.len() as u64);
+    for (k, t, x) in v {
+        k.canon(w);
+        w.until(*t as i64);
+        x.canon(w);
+    }
+}
+
+/// Кадр события как данные отложенной функции: в виде с точностью до сдвига — относительно
+/// текущего кадра.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
+pub struct At(pub i32);
+impl Canon for At {
+    fn canon(&self, w: &mut Words) {
+        w.time(self.0 as i64);
+    }
+}
+
 /// Канонический вид структуры по всем её полям. Разбор без `..`: забытое поле — ошибка компиляции.
+/// Поля после `time` — кадры событий ([`CanonTime`]).
 #[macro_export]
 macro_rules! canon_struct {
+    ($t:ty { $($f:ident),* $(,)? } time { $($g:ident),* $(,)? } until { $($u:ident),* $(,)? }) => {
+        impl $crate::sim::data::Canon for $t {
+            fn canon(&self, w: &mut $crate::sim::data::Words) {
+                let Self { $($f,)* $($g,)* $($u),* } = self;
+                $($crate::sim::data::Canon::canon($f, w);)*
+                $($crate::sim::data::CanonTime::canon_time($g, w);)*
+                $(w.until(*$u as i64);)*
+            }
+        }
+    };
+    ($t:ty { $($f:ident),* $(,)? } time { $($g:ident),* $(,)? }) => {
+        impl $crate::sim::data::Canon for $t {
+            fn canon(&self, w: &mut $crate::sim::data::Words) {
+                let Self { $($f,)* $($g),* } = self;
+                $($crate::sim::data::Canon::canon($f, w);)*
+                $($crate::sim::data::CanonTime::canon_time($g, w);)*
+            }
+        }
+    };
     ($t:ty { $($f:ident),* $(,)? }) => {
         impl $crate::sim::data::Canon for $t {
             fn canon(&self, w: &mut $crate::sim::data::Words) {

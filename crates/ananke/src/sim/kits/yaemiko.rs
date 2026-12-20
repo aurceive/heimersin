@@ -24,7 +24,7 @@ struct Kitsune {
     area: AttackPattern,
 }
 
-crate::canon_struct!(Kitsune { id, src, area });
+crate::canon_struct!(Kitsune { id, area } time { src });
 
 #[derive(Clone, Default)]
 struct State {

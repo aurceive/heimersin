@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use super::{abil, abil_info, attack_info, normal_cancel, pt, set};
+use crate::sim::data::At;
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackInfo, Pos, cb};
@@ -24,7 +25,7 @@ struct State {
     do_entry_skill: bool,
 }
 
-crate::canon_struct!(State { will, skill_src, do_entry_skill });
+crate::canon_struct!(State { will, do_entry_skill } time { skill_src });
 
 const SKILL_HITMARK: i32 = 22;
 const SKILL_ENTRY_HITMARK: i32 = 42;
@@ -132,7 +133,7 @@ fn a1_ticker(sim: &mut Sim, c: usize, src: i32) {
         }
         sim.enemy_add_resist_mod(e, &format!("{A1_KEY}-electro"), 90, true, Element::Electro, -val);
     }
-    sim.queue_char_task(c, (c, src), |sim, &(c, src)| a1_ticker(sim, c, src), 60);
+    sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| a1_ticker(sim, c, src), 60);
 }
 
 fn entry_skill(sim: &mut Sim, c: usize) -> ActionInfo {

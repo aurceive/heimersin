@@ -158,9 +158,36 @@ fn exact_optimum_of_a_short_fight() {
     let mut f = new_fight_with(include_str!("fight/user.txt"), false, flags).unwrap();
     f.free = Some(ananke::sim::choose::Free { horizon: 90, core: true });
     f.sim.duration = 210.0 / 60.0;
-    let dp = ananke::sim::choose::exact_optimum(f, 10).unwrap();
+    let dp = ananke::sim::choose::exact_optimum(f, 10, false).unwrap();
     assert!((dp.opt - 25456.3).abs() < 0.1, "optimum {}", dp.opt);
     assert_eq!(dp.layers.iter().map(|l| l.1).max(), Some(667));
+}
+
+/// Вид с точностью до сдвига во времени: тот же бой, начатый на 10 кадров позже, на
+/// соответствующих кадрах даёт тот же вид, а на тех же кадрах — другой. Без энергии противника:
+/// её часы общие для всех ветвей, и сдвинутый бой ждёт частицу на 10 кадров дольше.
+#[test]
+fn shift_key_sees_the_same_fight_later() {
+    let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
+    let src = include_str!("fight/user.txt").replace("energy every interval=600,601 amount=1;", "");
+    // один бой на все прогоны: код программы у копий общий
+    let base = new_fight_with(&src, false, flags).unwrap();
+    let run_to = |delay: i32, f: i32| {
+        let mut x = base.clone();
+        x.sim.delay_start(delay);
+        while x.sim.f < f {
+            assert_eq!(x.to_boundary().unwrap(), ananke::sim::run::Step::Frame);
+            x.frame().unwrap();
+        }
+        x.to_boundary().unwrap();
+        x
+    };
+    for f in [200, 700, 1500, 3000] {
+        let (mut a, mut b, mut c) = (run_to(0, f), run_to(10, f + 10), run_to(10, f));
+        let k = ananke::sim::explore::shift_key(&mut a);
+        assert_eq!(k, ananke::sim::explore::shift_key(&mut b), "frame {f}");
+        assert_ne!(k, ananke::sim::explore::shift_key(&mut c), "frame {f}");
+    }
 }
 
 /// Эффект «при крите» для проверки: крит обычной или заряженной атаки даёт атакующему единицу

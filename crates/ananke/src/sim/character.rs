@@ -898,8 +898,18 @@ impl super::data::Canon for Char {
         (index, key, element, level, max_level, cons, ascension).canon(w);
         (talents, weapon, body, normal_con, skill_con, burst_con, moonsign).canon(w);
         (is_hexerei, sets, particle_delay, energy, energy_max, normal_hit_num, normal_counter).canon(w);
-        (tags, base_stats, mods, remaining_dash_cd, dash_lockout, sealed, time_passed).canon(w);
-        (frozen_frames, queue, cd_started, cd_gen, cd_queue, charges, extra_charges).canon(w);
+        (tags, base_stats, mods, remaining_dash_cd, dash_lockout, sealed).canon(w);
+        w.stamp(*time_passed as i64);
+        // начало перезарядки важно, только пока она идёт
+        for (t, q) in cd_started.iter().zip(cd_queue.iter()) {
+            if q.is_empty() {
+                w.word(0);
+            } else {
+                w.word(1);
+                w.stamp(*t as i64);
+            }
+        }
+        (frozen_frames, queue, cd_gen, cd_queue, charges, extra_charges).canon(w);
         (hp_ratio, hp_debt, state, ext).canon(w);
         w.word(*kit as *const dyn Kit as *const () as usize as u64);
     }

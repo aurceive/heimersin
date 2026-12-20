@@ -74,7 +74,8 @@ pub struct Sim {
     /// Энергия от обычных атак: шанс и накопленный шанс по персонажу и классу оружия.
     pub hit_energy: run::HitEnergy,
     pub trace: Option<trace::Trace>,
-    /// Состояние общих правил боя (то, что в gcsim живёт в замыканиях).
+    /// Состояние общих правил боя (то, что в gcsim живёт в замыканиях). Ключ на `-last` — кадр
+    /// события (в виде с точностью до сдвига — относительно текущего).
     pub vars: BTreeMap<&'static str, f64>,
     /// Выбор исходов случайности при обходе ветвей; без него бросок — ошибка.
     pub oracle: Option<Oracle>,
@@ -429,8 +430,30 @@ impl data::Canon for Sim {
             hits,
         } = self;
         debug_assert!(hits.is_empty(), "canonical view in the middle of a hit");
-        (f, flags, custom, tasks, events, status, player).canon(w);
-        (chars, combat, shields, run, duration, energy, last_energy_drop).canon(w);
-        (hit_energy, vars).canon(w);
+        // вид с точностью до сдвига во времени — без самого кадра, кадры событий относительно него
+        if !w.is_relative() {
+            f.canon(w);
+        }
+        (flags, custom, tasks, events).canon(w);
+        w.word(status.len() as u64);
+        for (k, t) in status {
+            k.canon(w);
+            w.until(*t as i64);
+        }
+        (player, chars, combat, shields, run, duration, energy).canon(w);
+        // часы энергии противника важны, только пока она идёт
+        if energy.active {
+            w.stamp(*last_energy_drop as i64);
+        }
+        hit_energy.canon(w);
+        w.word(vars.len() as u64);
+        for (k, v) in vars {
+            k.canon(w);
+            if k.ends_with("-last") {
+                w.time(*v as i64);
+            } else {
+                v.canon(w);
+            }
+        }
     }
 }

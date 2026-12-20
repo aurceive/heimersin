@@ -111,6 +111,8 @@ pub struct Dp {
     pub layers: Vec<(i32, usize)>,
     /// Оптимум: урон за бой.
     pub opt: f64,
+    /// Состояний, отсечённых сдвигом: та же ситуация была раньше с не меньшим уроном.
+    pub shifted: usize,
     /// По слоям: лучший урон пути через состояние (лучший префикс + лучший остаток) и ценность
     /// остатка — по каждому состоянию.
     pub through: Vec<Vec<(f64, f64, f64)>>,
@@ -143,7 +145,11 @@ fn expand(n: &Fight, until: i32) -> SimResult<Vec<(Fight, Step)>> {
 
 /// Точная динамика: слои через `every` кадров, равные состояния сливаются (урон — вне ключа),
 /// ценность остатка — обратным проходом.
-pub fn exact_optimum(mut start: Fight, every: i32) -> SimResult<Dp> {
+///
+/// С `shift` состояние отсекается, если та же ситуация с точностью до сдвига во времени уже была
+/// на более раннем кадре с не меньшим уроном: всё, что можно сделать из позднего, раннее делает
+/// раньше и успевает больше.
+pub fn exact_optimum(mut start: Fight, every: i32, shift: bool) -> SimResult<Dp> {
     use rayon::prelude::*;
     use std::collections::HashMap;
     start.sim.oracle = Some(Oracle::new(Vec::new()));
@@ -152,13 +158,24 @@ pub fn exact_optimum(mut start: Fight, every: i32) -> SimResult<Dp> {
     }
     start.sim.oracle = None;
     let mut layers = vec![(start.sim.f, 1)];
+    // по слоям после первого: состояние идёт дальше (не отсечено)
+    let mut dead: Vec<Vec<bool>> = vec![vec![true]];
     // рёбра между слоями: (родитель, потомок, урон на ребре)
     let mut edges: Vec<Vec<(u32, u32, f64)>> = Vec::new();
     let mut frontier = vec![start];
+    // лучший урон префикса у состояний слоя (прямой проход)
+    let mut gl: Vec<f64> = vec![0.0];
+    let mut seen: HashMap<u128, f64> = HashMap::new();
+    let mut shifted = 0;
     loop {
         let f = frontier[0].sim.f;
         let until = (f / every + 1) * every;
-        let kids: Vec<Vec<(Fight, Step)>> = frontier.par_iter().map(|n| expand(n, until)).collect::<SimResult<_>>()?;
+        let live = dead.last().unwrap().clone();
+        let kids: Vec<Vec<(Fight, Step)>> = frontier
+            .par_iter()
+            .zip(live.par_iter())
+            .map(|(n, &l)| if l { expand(n, until) } else { Ok(Vec::new()) })
+            .collect::<SimResult<_>>()?;
         let mut kids: Vec<(u32, Fight, Step)> =
             kids.into_iter().enumerate().flat_map(|(i, v)| v.into_iter().map(move |(g, s)| (i as u32, g, s))).collect();
         let keys: Vec<super::explore::Key> = kids.par_iter_mut().map(|k| super::explore::key(&mut k.1, true, false, false)).collect();
@@ -166,21 +183,46 @@ pub fn exact_optimum(mut start: Fight, every: i32) -> SimResult<Dp> {
         let mut next: Vec<Fight> = Vec::new();
         let mut ended = false;
         let mut layer = Vec::new();
+        let mut gn: Vec<f64> = Vec::new();
         for ((p, g, s), k) in kids.into_iter().zip(keys) {
             let r = g.sim.combat.total_damage - frontier[p as usize].sim.combat.total_damage;
             ended |= s == Step::End;
             let id = *index.entry(k).or_insert_with(|| {
                 next.push(g);
+                gn.push(f64::NEG_INFINITY);
                 next.len() as u32 - 1
             });
+            gn[id as usize] = gn[id as usize].max(gl[p as usize] + r);
             layer.push((p, id, r));
         }
         edges.push(layer);
         layers.push((next[0].sim.f, next.len()));
-        frontier = next;
         if ended {
             break;
         }
+        // отсечение сдвигом: та же ситуация раньше с не меньшим уроном; отсечённое состояние
+        // остаётся в слое, но дальше не идёт (ценность остатка — минус бесконечность)
+        let mut live = vec![true; next.len()];
+        if shift {
+            let sk: Vec<u128> = next.par_iter_mut().map(super::explore::shift_key).collect();
+            for (i, k) in sk.iter().enumerate() {
+                if let Some(&g0) = seen.get(k)
+                    && g0 >= gn[i]
+                {
+                    live[i] = false;
+                    shifted += 1;
+                }
+            }
+            for (i, k) in sk.into_iter().enumerate() {
+                if live[i] {
+                    let e = seen.entry(k).or_insert(f64::NEG_INFINITY);
+                    *e = e.max(gn[i]);
+                }
+            }
+        }
+        frontier = next;
+        gl = gn;
+        dead.push(live);
     }
     // обратный проход: ценность остатка; прямой: лучший префикс
     let n = layers.len();
@@ -206,5 +248,5 @@ pub fn exact_optimum(mut start: Fight, every: i32) -> SimResult<Dp> {
     }
     let opt = v[0][0];
     let through = (0..n).map(|l| (0..layers[l].1).map(|i| (g[l][i] + v[l][i], g[l][i], v[l][i])).collect()).collect();
-    Ok(Dp { layers, opt, through })
+    Ok(Dp { layers, opt, through, shifted })
 }
