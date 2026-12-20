@@ -6,8 +6,13 @@
 //! Сюда же — то, чего не видно из кода: общие бюджеты (крит. урон a1 Анастасии делят все без
 //! печати), исключающие выборы (любовь или честь), роли героев.
 //!
+//! Способности и требования: герой (`capability`) и его удары (`apply` — нанесения стихий)
+//! дают способности (`enable:stellar_conduct`, `apply:cryo`, `apply:electro:offfield`, ...), эффект
+//! требует их (`requires`) и сам может дать новую (`provides`, например `field:polestar`). По
+//! составу отряда отсюда видно, какие эффекты ему доступны вообще ([`resolve`]).
+//!
 //! Проверяемые боем поля — ключ модификатора в ananke (`id`), кому он достаётся (`target`), срок
-//! (`duration`) и величины (`give`); сверку делает программа `effects`.
+//! (`duration`), величины (`give`) и нанесения стихий; сверку делает программа `effects`.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -24,6 +29,53 @@ pub struct File {
     pub exclusive: BTreeMap<String, Exclusive>,
     #[serde(default)]
     pub role: BTreeMap<String, Vec<String>>,
+    #[serde(default)]
+    pub capability: Vec<Capability>,
+    #[serde(default)]
+    pub apply: Vec<Apply>,
+}
+
+/// Способность героя, которая не сводится к нанесению стихии: например, `enable:stellar_conduct`
+/// — сверхпроводимость в отряде становится звёздной проводимостью.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Capability {
+    pub char: String,
+    pub provides: Vec<String>,
+    /// Чем: талант, пассив.
+    pub via: String,
+    pub evidence: Evidence,
+}
+
+/// Нанесение стихии ударом героя: способность `abil`, стихия, сила; `offfield` — бывает, пока
+/// герой не на поле (тотемы, двойник). Даёт способности `apply:<стихия>` и
+/// `apply:<стихия>:<onfield|offfield>`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Apply {
+    pub char: String,
+    pub abil: String,
+    pub element: String,
+    pub durability: f64,
+    pub offfield: bool,
+    #[serde(default)]
+    pub onfield: bool,
+    pub evidence: Evidence,
+    #[serde(default)]
+    pub note: Option<String>,
+}
+
+impl Apply {
+    pub fn provides(&self) -> Vec<String> {
+        let mut v = vec![format!("apply:{}", self.element)];
+        if self.offfield {
+            v.push(format!("apply:{}:offfield", self.element));
+        }
+        if self.onfield {
+            v.push(format!("apply:{}:onfield", self.element));
+        }
+        v
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -34,7 +86,8 @@ pub struct Effect {
     pub name: String,
     /// Откуда: `char:<герой>:<талант>`, `set:<сет>:<число>`, `weapon:<оружие>`, `squad:<что>`.
     pub source: String,
-    /// Чей это эффект: герой, а у сетов и оружия — носитель (по умолчанию из `source`).
+    /// Чей это эффект: герой, а у сетов и оружия — носитель (по умолчанию из `source`); `squad` —
+    /// эффект отряда (поле, реакции, резонанс).
     #[serde(default)]
     pub owner: Option<String>,
     pub trigger: Trigger,
@@ -61,6 +114,12 @@ pub struct Effect {
     /// Общий бюджет нескольких получателей: в каждый момент их доли в сумме ≤ total.
     #[serde(default)]
     pub budget: Option<Budget>,
+    /// Без этих способностей эффект невозможен (все нужны сразу; `a|b` — любая из двух).
+    #[serde(default)]
+    pub requires: Vec<String>,
+    /// Способности, которые эффект даёт, если возможен (например, открытое поле — `field:polestar`).
+    #[serde(default)]
+    pub provides: Vec<String>,
     pub evidence: Evidence,
     #[serde(default)]
     pub note: Option<String>,
@@ -126,6 +185,8 @@ pub fn load_dir(dir: &Path) -> Result<File, String> {
         all.effect.extend(f.effect);
         all.exclusive.extend(f.exclusive);
         all.role.extend(f.role);
+        all.capability.extend(f.capability);
+        all.apply.extend(f.apply);
     }
     let mut seen = std::collections::BTreeSet::new();
     for e in &all.effect {
@@ -134,4 +195,86 @@ pub fn load_dir(dir: &Path) -> Result<File, String> {
         }
     }
     Ok(all)
+}
+
+impl Effect {
+    /// Чей эффект: `owner`, а без него — герой из `source`.
+    pub fn owner_key(&self) -> String {
+        self.owner.clone().unwrap_or_else(|| self.source.split(':').nth(1).unwrap_or("").to_string())
+    }
+}
+
+/// Что доступно отряду: способности и эффекты; у недоступных — недостающие требования.
+#[derive(Debug, Default)]
+pub struct Squad {
+    pub caps: std::collections::BTreeSet<String>,
+    /// Кто что даёт: способность → герои или эффекты.
+    pub by: BTreeMap<String, std::collections::BTreeSet<String>>,
+    pub available: Vec<String>,
+    pub unavailable: Vec<(String, Vec<String>)>,
+}
+
+/// Доступность эффектов отряду из `chars` (ключ героя, стихия). Способности — от героев
+/// (`capability`, `apply`), резонанс (`resonance:<стихия>` — два героя одной стихии в отряде из
+/// четырёх) и от доступных эффектов (`provides`), до неподвижной точки. Эффект доступен, если его
+/// хозяин в отряде и есть все требуемые способности.
+pub fn resolve(lib: &File, chars: &[(String, String)]) -> Squad {
+    let mut sq = Squad::default();
+    // `squad` — эффекты отряда (поле, реакции, резонанс): хозяин всегда в отряде
+    let inside = |c: &str| c == "squad" || chars.iter().any(|x| x.0 == c);
+    let add = |sq: &mut Squad, cap: String, who: String| {
+        sq.caps.insert(cap.clone());
+        sq.by.entry(cap).or_default().insert(who);
+    };
+    for c in lib.capability.iter().filter(|c| inside(&c.char)) {
+        for p in &c.provides {
+            add(&mut sq, p.clone(), c.char.clone());
+        }
+    }
+    for a in lib.apply.iter().filter(|a| inside(&a.char)) {
+        for p in a.provides() {
+            add(&mut sq, p, a.char.clone());
+        }
+    }
+    if chars.len() >= 4 {
+        let mut n: BTreeMap<&str, usize> = BTreeMap::new();
+        for (_, e) in chars {
+            *n.entry(e.as_str()).or_default() += 1;
+        }
+        for (e, k) in n {
+            if k >= 2 {
+                add(&mut sq, format!("resonance:{e}"), "squad".into());
+            }
+        }
+    }
+    let met = |caps: &std::collections::BTreeSet<String>, r: &str| r.split('|').any(|x| caps.contains(x));
+    let mut done = std::collections::BTreeSet::new();
+    loop {
+        let mut grew = false;
+        for (i, e) in lib.effect.iter().enumerate() {
+            if done.contains(&i) || !inside(&e.owner_key()) || !e.requires.iter().all(|r| met(&sq.caps, r)) {
+                continue;
+            }
+            done.insert(i);
+            for p in &e.provides {
+                add(&mut sq, p.clone(), e.id.clone());
+                grew = true;
+            }
+        }
+        if !grew {
+            break;
+        }
+    }
+    for (i, e) in lib.effect.iter().enumerate() {
+        if !inside(&e.owner_key()) {
+            continue;
+        }
+        if done.contains(&i) {
+            sq.available.push(e.id.clone());
+        } else {
+            let miss = e.requires.iter().filter(|r| !met(&sq.caps, r)).cloned().collect();
+            sq.unavailable.push((e.id.clone(), miss));
+        }
+    }
+    sq
 }

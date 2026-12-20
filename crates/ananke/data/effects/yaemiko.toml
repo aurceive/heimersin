@@ -8,6 +8,7 @@ name = "c1: электро урон отряду"
 source = "char:yaemiko:c1"
 trigger = { on = "superconduct|stellar_conduct|stellar_conduct_damage" }
 target = "team"
+requires = ["reaction:superconduct"]
 give = { electrop = 0.50 }
 duration = 600
 hitlag = true
@@ -19,6 +20,7 @@ name = "c1: бонус Stellar-Conduct отряду"
 source = "char:yaemiko:c1"
 trigger = { on = "superconduct|stellar_conduct|stellar_conduct_damage" }
 target = "team"
+requires = ["reaction:superconduct"]
 give = { rb = 0.50 }
 filter = "stellar_conduct"
 duration = 600
@@ -42,6 +44,17 @@ name = "Откровение: следующий тик тотема усиле�
 source = "char:yaemiko:passive"
 trigger = { on = "superconduct|stellar_conduct", by = "any" }
 target = "owner"
+requires = ["reaction:superconduct"]
 duration = 480
 hitlag = true
 evidence = { kind = "code", note = "усиление: +0,8·атака к тику и удар Stellar-Conduct в поле; ICD 150 кадров (yae-revelation-icd)" }
+
+[[effect]]
+id = "~yaemiko-radiance"
+name = "Сакура в откровении: в поле — удар Stellar-Conduct"
+source = "char:yaemiko:passive"
+trigger = { on = "hit" }
+target = "owner"
+requires = ["field:polestar"]
+duration = 0
+evidence = { kind = "code", note = "у героя статус поля: удар становится прямым ударом Stellar-Conduct" }

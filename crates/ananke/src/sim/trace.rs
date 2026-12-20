@@ -174,6 +174,26 @@ impl Sim {
         });
     }
 
+    /// Нанесения стихий в след: у каждого удара со стихией по врагу — герой, способность, стихия,
+    /// сила (0 — ICD не дал нанесения) и был ли герой на поле.
+    pub fn attach_applications(&mut self) {
+        if self.trace.is_none() {
+            self.trace = Some(Trace::default());
+        }
+        self.subscribe(Ev::ElementApplied, "applications", (), |sim, a, _| {
+            let Args::Hit { target, atk } = a else { return };
+            if !matches!(*target, TargetRef::Enemy(_)) {
+                return;
+            }
+            let i = &atk.info;
+            let m = json!({
+                "char": sim.chars[i.actor].key, "abil": i.abil, "ele": ele(i.element), "durability": i.durability,
+                "onfield": sim.player.active == i.actor,
+            });
+            sim.trace_emit("apply", m.as_object().unwrap().clone());
+        });
+    }
+
     /// Последняя строка следа: весь урон и длина боя.
     pub fn trace_end(&mut self) {
         let m = json!({"damage": hex(self.combat.total_damage), "duration": self.f});

@@ -54,3 +54,13 @@ filter = "stellar"
 duration = 1200
 hitlag = true
 evidence = { kind = "code" }
+
+[[effect]]
+id = "~odette-radiance"
+name = "Coda и танец: в поле — удары Stellar-Conduct"
+source = "char:odette:passive"
+trigger = { on = "hit" }
+target = "owner"
+requires = ["field:polestar"]
+duration = 0
+evidence = { kind = "code", note = "у героя статус поля: удар становится прямым ударом Stellar-Conduct" }

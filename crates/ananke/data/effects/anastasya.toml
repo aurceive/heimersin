@@ -94,3 +94,13 @@ give = { bdb = "min(0.007 * atk / 100, 0.14)" }
 filter = "stellar_direct"
 duration = 0
 evidence = { kind = "code", note = "прибавка к удару в момент попадания, не модификатор" }
+
+[[effect]]
+id = "~anastasya-radiance"
+name = "Атаки, Doom, взрыв чести: в поле — удары Stellar-Conduct"
+source = "char:anastasya:passive"
+trigger = { on = "hit" }
+target = "owner"
+requires = ["field:polestar"]
+duration = 0
+evidence = { kind = "code", note = "у героя статус поля: удар становится прямым ударом Stellar-Conduct" }

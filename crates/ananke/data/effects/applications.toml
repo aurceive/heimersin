@@ -1,0 +1,110 @@
+# Нанесения стихий ударами героев отряда user: способность, стихия, сила, на поле или вне.
+# Сняты с боя ротации user программой `effects applies`; дают способности apply:<стихия>[:onfield|offfield].
+
+[[apply]]
+char = "anastasya"
+abil = "Doom 1"
+element = "cryo"
+durability = 25.0
+onfield = true
+offfield = false
+evidence = { kind = "code", note = "снято с боя: 30 нанесений" }
+
+[[apply]]
+char = "anastasya"
+abil = "Normal 1"
+element = "cryo"
+durability = 25.0
+onfield = true
+offfield = false
+evidence = { kind = "code", note = "снято с боя: 31 нанесений" }
+
+[[apply]]
+char = "anastasya"
+abil = "Normal 3"
+element = "cryo"
+durability = 25.0
+onfield = true
+offfield = false
+evidence = { kind = "code", note = "снято с боя: 12 нанесений" }
+
+[[apply]]
+char = "anastasya"
+abil = "Normal 4"
+element = "cryo"
+durability = 25.0
+onfield = true
+offfield = false
+evidence = { kind = "code", note = "снято с боя: 12 нанесений" }
+
+[[apply]]
+char = "anastasya"
+abil = "Skill (Hold)"
+element = "cryo"
+durability = 25.0
+onfield = true
+offfield = false
+evidence = { kind = "code", note = "снято с боя: 6 нанесений" }
+
+[[apply]]
+char = "danica"
+abil = "Burst"
+element = "electro"
+durability = 25.0
+onfield = true
+offfield = true
+evidence = { kind = "code", note = "снято с боя: 18 нанесений" }
+
+[[apply]]
+char = "danica"
+abil = "Skill (Coordinated)"
+element = "electro"
+durability = 25.0
+onfield = false
+offfield = true
+evidence = { kind = "code", note = "снято с боя: 65 нанесений" }
+
+[[apply]]
+char = "odette"
+abil = "\"Plume\" Dance Move"
+element = "cryo"
+durability = 25.0
+onfield = false
+offfield = true
+evidence = { kind = "code", note = "снято с боя: 30 нанесений" }
+
+[[apply]]
+char = "odette"
+abil = "\"Wing\" Dance Move"
+element = "cryo"
+durability = 25.0
+onfield = false
+offfield = true
+evidence = { kind = "code", note = "снято с боя: 30 нанесений" }
+
+[[apply]]
+char = "odette"
+abil = "Adagio: Phantom Night Dancers"
+element = "cryo"
+durability = 25.0
+onfield = true
+offfield = false
+evidence = { kind = "code", note = "снято с боя: 6 нанесений" }
+
+[[apply]]
+char = "odette"
+abil = "Coda at Dawn's Tolling"
+element = "cryo"
+durability = 25.0
+onfield = true
+offfield = false
+evidence = { kind = "code", note = "снято с боя: 6 нанесений" }
+
+[[apply]]
+char = "yaemiko"
+abil = "Sesshou Sakura Tick"
+element = "electro"
+durability = 25.0
+onfield = true
+offfield = true
+evidence = { kind = "code", note = "снято с боя: 50 нанесений" }

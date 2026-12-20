@@ -4,11 +4,16 @@
 //! с каким сроком, как обновлялись, какие величины дали ударам.
 //!
 //! `effects check config.txt [каталог]` — сверка записей `data/effects` (по умолчанию) с боем:
-//! кому достался эффект, срок, величины; и модификаторы боя без записи.
+//! кому достался эффект, срок, величины, нанесения стихий; и что в бою есть, а записи нет.
+//!
+//! `effects applies config.txt` — нанесения стихий в бою записями `[[apply]]`.
+//!
+//! `effects squad config.txt [каталог]` — что доступно отряду по составу: способности, кто их
+//! даёт, доступные и недоступные эффекты (с недостающими требованиями).
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use ananke::effects::{Effect, load_dir};
+use ananke::effects::{Effect, load_dir, resolve};
 use ananke::sim::mods::Kind;
 use ananke::sim::run::Step;
 
@@ -41,10 +46,43 @@ fn kind_name(k: &Kind) -> &'static str {
     }
 }
 
-fn observe(path: &str) -> BTreeMap<(String, String), Seen> {
+/// Нанесения стихий в бою: (герой, способность, стихия) → (наибольшая сила, на поле, вне поля,
+/// ударов, нанесений).
+type Applied = BTreeMap<(String, String, String), (f64, bool, bool, usize, usize)>;
+
+fn applications(f: &ananke::sim::eval::Fight) -> Applied {
+    let mut out: Applied = BTreeMap::new();
+    for l in &f.sim.trace.as_ref().unwrap().lines {
+        if !l.contains("\"ev\":\"apply\"") {
+            continue;
+        }
+        let v: serde_json::Value = serde_json::from_str(l).unwrap();
+        let k = (v["char"].as_str().unwrap().to_string(), v["abil"].as_str().unwrap().to_string(), v["ele"].as_str().unwrap().to_string());
+        let d = v["durability"].as_f64().unwrap();
+        let x = out.entry(k).or_insert((0.0, false, false, 0, 0));
+        x.3 += 1;
+        if d > 0.0 {
+            x.0 = x.0.max(d);
+            x.4 += 1;
+            if v["onfield"].as_bool().unwrap() {
+                x.1 = true;
+            } else {
+                x.2 = true;
+            }
+        }
+    }
+    out
+}
+
+fn squad_of(f: &ananke::sim::eval::Fight) -> Vec<(String, String)> {
+    f.sim.chars.iter().map(|c| (c.key.clone(), format!("{:?}", c.element).to_lowercase())).collect()
+}
+
+fn observe(path: &str) -> (BTreeMap<(String, String), Seen>, Applied, Vec<(String, String)>) {
     let src = std::fs::read_to_string(path).expect("read config");
     let mut f = ananke::sim::trace::new_fight(&src, true).expect("fight");
     f.sim.attach_ledger();
+    f.sim.attach_applications();
     let mut seen: BTreeMap<(String, String), Seen> = BTreeMap::new();
     let mut last: BTreeMap<(String, String), i32> = BTreeMap::new();
     loop {
@@ -102,7 +140,7 @@ fn observe(path: &str) -> BTreeMap<(String, String), Seen> {
             }
         }
     }
-    seen
+    (seen, applications(&f), squad_of(&f))
 }
 
 fn main() {
@@ -110,7 +148,7 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mode = args.first().map(|s| s.as_str()).unwrap_or("");
     let cfg = args.get(1).expect("config");
-    let seen = observe(cfg);
+    let (seen, applied, squad) = observe(cfg);
     let chars: BTreeSet<String> = seen.keys().map(|k| k.1.clone()).filter(|h| h != "enemy").collect();
     match mode {
         "observe" => {
@@ -118,6 +156,32 @@ fn main() {
             for ((k, h), x) in &seen {
                 let vals: Vec<String> = x.values.iter().map(|(s, v)| format!("{s}={}", v.iter().cloned().collect::<Vec<_>>().join("|"))).collect();
                 println!("{k} | {h} | {} | {:?} | {} / {} / {} | {} | {}", x.kind, x.durs, x.sets, x.resets, x.extends, x.first, vals.join(" "));
+            }
+        }
+        "applies" => {
+            println!("# Нанесения стихий, снятые с боя `{cfg}` (`effects applies`).");
+            for ((c, a, e), (d, on, off, n, k)) in &applied {
+                if *k == 0 {
+                    continue;
+                }
+                let _ = n;
+                println!(
+                    "\n[[apply]]\nchar = {c:?}\nabil = {a:?}\nelement = {e:?}\ndurability = {d:?}\nonfield = {on}\nofffield = {off}\nevidence = {{ kind = \"code\", note = \"снято с боя: {k} нанесений\" }}"
+                );
+            }
+        }
+        "squad" => {
+            let dir = args.get(2).cloned().unwrap_or_else(|| concat!(env!("CARGO_MANIFEST_DIR"), "/data/effects").to_string());
+            let lib = load_dir(std::path::Path::new(&dir)).expect("library");
+            let sq = resolve(&lib, &squad);
+            println!("отряд: {}", squad.iter().map(|(c, e)| format!("{c} ({e})")).collect::<Vec<_>>().join(", "));
+            println!("способности:");
+            for (cap, who) in &sq.by {
+                println!("  {cap}: {}", who.iter().cloned().collect::<Vec<_>>().join(", "));
+            }
+            println!("доступно эффектов {}; недоступно {}:", sq.available.len(), sq.unavailable.len());
+            for (id, miss) in &sq.unavailable {
+                println!("  {id}: нет {}", miss.join(", "));
             }
         }
         "check" => {
@@ -147,6 +211,32 @@ fn main() {
             }
             if !unseen.is_empty() {
                 println!("в этом бою не встретились (не ошибка): {}", unseen.join(", "));
+            }
+            // нанесения стихий: у каждого нанесения боя — запись, запись сходится с боем
+            for ((c, a, e), (d, on, off, _, k)) in &applied {
+                if *k == 0 {
+                    continue;
+                }
+                match lib.apply.iter().find(|x| &x.char == c && &x.abil == a && &x.element == e) {
+                    None => {
+                        println!("{c} «{a}» ({e}): нанесение без записи");
+                        bad += 1;
+                    }
+                    Some(x) => {
+                        if (x.durability - d).abs() > 1e-9 || (*on && !x.onfield) || (*off && !x.offfield) {
+                            println!("{c} «{a}» ({e}): в бою сила {d}, на поле {on}, вне поля {off}; по записи {}, {}, {}", x.durability, x.onfield, x.offfield);
+                            bad += 1;
+                        }
+                    }
+                }
+            }
+            // эффект, который был в бою, должен быть доступен отряду по составу
+            let sq = resolve(&lib, &squad);
+            for (id, miss) in &sq.unavailable {
+                if seen.keys().any(|k| &k.0 == id) {
+                    println!("{id}: был в бою, но по требованиям недоступен (нет {})", miss.join(", "));
+                    bad += 1;
+                }
             }
             let mut missing: BTreeSet<&str> = BTreeSet::new();
             for ((k, _), x) in &seen {

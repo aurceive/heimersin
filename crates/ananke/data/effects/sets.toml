@@ -53,6 +53,7 @@ source = "set:deepshadow:4"
 owner = "anastasya"
 trigger = { on = "always" }
 target = "owner"
+requires = ["enemy:phys_shred"]
 give = { cr = 0.16 }
 duration = -1
 condition = ["enemy:superconduct-phys-shred|polestar-field-phys-shred"]
@@ -65,6 +66,7 @@ source = "set:deepshadow:4"
 owner = "yaemiko"
 trigger = { on = "always" }
 target = "owner"
+requires = ["enemy:phys_shred"]
 give = { cr = 0.16 }
 duration = -1
 condition = ["enemy:superconduct-phys-shred|polestar-field-phys-shred"]
@@ -112,6 +114,7 @@ source = "set:heartofthefurnace:4"
 owner = "odette"
 trigger = { on = "stellar_reaction|stellar_damage" }
 target = "owner"
+requires = ["reaction:stellar_conduct"]
 give = { atkp = 0.12 }
 duration = 720
 hitlag = true
@@ -124,6 +127,7 @@ source = "set:heartofthefurnace:4"
 owner = "odette"
 trigger = { on = "stellar_reaction|stellar_damage" }
 target = "team"
+requires = ["reaction:stellar_conduct"]
 give = { rb = 0.50 }
 filter = "stellar"
 duration = 720
