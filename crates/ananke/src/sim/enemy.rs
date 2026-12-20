@@ -256,7 +256,7 @@ impl Sim {
         r
     }
 
-    fn base_value(atk: &AttackEvent) -> f64 {
+    pub(crate) fn base_value(atk: &AttackEvent) -> f64 {
         let s = &atk.snapshot.stats;
         if atk.info.use_hp {
             max_hp(s)
@@ -269,7 +269,7 @@ impl Sim {
         }
     }
 
-    fn def_res_mods(&self, i: usize, atk: &AttackEvent) -> (f64, f64) {
+    pub(crate) fn def_res_mods(&self, i: usize, atk: &AttackEvent) -> (f64, f64) {
         let mut defadj = self.enemy_def_adj(i);
         if defadj > 0.9 {
             defadj = 0.9;

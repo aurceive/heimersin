@@ -4,7 +4,7 @@
 use serde_json::{Map, Value, json};
 
 use super::event::{Args, Ev, REACTION_EVENTS};
-use super::types::{Element, TargetRef};
+use super::types::{Element, TargetRef, st};
 use super::Sim;
 use crate::gcsl::names::hex;
 
@@ -112,6 +112,33 @@ impl Sim {
                 sim.trace_emit("reaction", m);
             });
         }
+    }
+
+    /// Бухгалтерия урона: у каждого удара — множители формулы урона (для модели ресурсов).
+    /// Строки `hit` в том же следе.
+    pub fn attach_ledger(&mut self) {
+        if self.trace.is_none() {
+            self.trace = Some(Trace::default());
+        }
+        self.subscribe(Ev::EnemyDamage, "ledger", (), |sim, a, _| {
+            let Args::Damage { target, atk, amount } = a else { return };
+            let TargetRef::Enemy(e) = *target else { return };
+            let i = &atk.info;
+            let s = &atk.snapshot.stats;
+            let ele = i.element.dmg_stat().map(|k| s[k]).unwrap_or(0.0);
+            let (defmod, resmod) = sim.def_res_mods(e, atk);
+            let stacks = sim.chars[i.actor].tag(super::react::POLESTAR_FIELD_STACKS_KEY);
+            let m = json!({
+                "char": sim.chars[i.actor].key, "abil": i.abil, "tag": i.attack_tag,
+                "direct": super::types::tag::is_direct(i.attack_tag),
+                "reaction": super::types::tag::is_reaction(i.attack_tag),
+                "mult": i.mult, "base": Sim::base_value(atk), "bdb": i.base_dmg_bonus, "flat": i.flat_dmg,
+                "elep": ele, "dmgp": s[st::DMGP], "cr": s[st::CR], "cd": s[st::CD], "em": s[st::EM],
+                "def": defmod, "res": resmod, "stacks": stacks, "elev": i.elevation, "dmg": *amount,
+                "active": sim.player.active,
+            });
+            sim.trace_emit("hit", m.as_object().unwrap().clone());
+        });
     }
 
     /// Последняя строка следа: весь урон и длина боя.

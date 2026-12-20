@@ -118,6 +118,48 @@ pub struct Dp {
     pub through: Vec<Vec<(f64, f64, f64)>>,
 }
 
+/// Слой точного обхода всех ротаций на кадре `frame` (слои через `every` кадров, равные
+/// состояния слиты): состояния и лучший урон пути до каждого (для разбора доминирования).
+pub fn layer_at(mut start: Fight, every: i32, frame: i32) -> SimResult<Vec<(Fight, f64)>> {
+    use rayon::prelude::*;
+    use std::collections::HashMap;
+    start.sim.oracle = Some(Oracle::new(Vec::new()));
+    if start.to_boundary()? != Step::Frame {
+        return Err("the fight ended at once".into());
+    }
+    start.sim.oracle = None;
+    let mut frontier = vec![(start, 0.0)];
+    while frontier[0].0.sim.f < frame {
+        let f = frontier[0].0.sim.f;
+        let until = ((f / every + 1) * every).min(frame);
+        let kids: Vec<Vec<(Fight, Step)>> = frontier.par_iter().map(|(n, _)| expand(n, until)).collect::<SimResult<_>>()?;
+        let mut kids: Vec<(usize, Fight)> = kids
+            .into_iter()
+            .enumerate()
+            .flat_map(|(i, v)| v.into_iter().filter(|x| x.1 != Step::End).map(move |(g, _)| (i, g)))
+            .collect();
+        if kids.is_empty() {
+            break;
+        }
+        let keys: Vec<super::explore::Key> = kids.par_iter_mut().map(|k| super::explore::key(&mut k.1, true, false, false)).collect();
+        let mut index: HashMap<super::explore::Key, usize> = HashMap::new();
+        let mut next: Vec<(Fight, f64)> = Vec::new();
+        for ((p, g), k) in kids.into_iter().zip(keys) {
+            let r = g.sim.combat.total_damage - frontier[p].0.sim.combat.total_damage;
+            let gp = frontier[p].1 + r;
+            match index.get(&k) {
+                Some(&i) => next[i].1 = next[i].1.max(gp),
+                None => {
+                    index.insert(k, next.len());
+                    next.push((g, gp));
+                }
+            }
+        }
+        frontier = next;
+    }
+    Ok(frontier)
+}
+
 /// Ветвь от состояния до кадра `until` (или конца) во всех выборах.
 fn expand(n: &Fight, until: i32) -> SimResult<Vec<(Fight, Step)>> {
     let mut out = Vec::new();
