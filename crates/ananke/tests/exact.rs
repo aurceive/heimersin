@@ -157,10 +157,33 @@ fn exact_optimum_of_a_short_fight() {
     let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
     let mut f = new_fight_with(include_str!("fight/user.txt"), false, flags).unwrap();
     f.free = Some(ananke::sim::choose::Free { horizon: 90, core: true });
+    // бой до своего конца (а не до конца программы, как при HP цели): удары долетают
     f.sim.duration = 210.0 / 60.0;
-    let dp = ananke::sim::choose::exact_optimum(f, 10, false).unwrap();
-    assert!((dp.opt - 25456.3).abs() < 0.1, "optimum {}", dp.opt);
+    f.sim.flags.damage_mode = false;
+    let dp = ananke::sim::choose::exact_optimum(f.clone(), 10, false).unwrap();
+    assert!((dp.opt - 145601.6).abs() < 0.1, "optimum {}", dp.opt);
     assert_eq!(dp.layers.iter().map(|l| l.1).max(), Some(667));
+    // слияние не меняет ответ: слои реже — то же
+    assert!((ananke::sim::choose::exact_optimum(f.clone(), 45, false).unwrap().opt - dp.opt).abs() < 1e-6);
+    // оптимальный путь повторяется
+    let mut g = f;
+    g.sim.oracle = Some(ananke::sim::Oracle::new(dp.path.clone()));
+    g.run().unwrap();
+    assert!((g.sim.combat.total_damage - dp.opt).abs() < 1e-6);
+}
+
+/// При HP цели бой кончается вместе с программой, и ветви кончаются на разных кадрах: точный
+/// оптимум не обрывает слой на первой закончившейся ветви.
+#[test]
+fn exact_optimum_with_branches_ending_apart() {
+    let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
+    let mut f = new_fight_with(include_str!("fight/user.txt"), false, flags).unwrap();
+    assert!(f.sim.flags.damage_mode);
+    f.free = Some(ananke::sim::choose::Free { horizon: 90, core: true });
+    f.sim.duration = 210.0 / 60.0;
+    let a = ananke::sim::choose::exact_optimum(f.clone(), 10, false).unwrap().opt;
+    let b = ananke::sim::choose::exact_optimum(f, 200, false).unwrap().opt;
+    assert!((a - b).abs() < 1e-6, "{a} {b}");
 }
 
 /// Вид с точностью до сдвига во времени: тот же бой, начатый на 10 кадров позже, на

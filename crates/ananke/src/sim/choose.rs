@@ -116,6 +116,8 @@ pub struct Dp {
     /// По слоям: лучший урон пути через состояние (лучший префикс + лучший остаток) и ценность
     /// остатка — по каждому состоянию.
     pub through: Vec<Vec<(f64, f64, f64)>>,
+    /// Выборы оптимального пути по порядку: с ними оракул повторяет оптимальную ротацию.
+    pub path: Vec<u32>,
 }
 
 /// Слой точного обхода всех ротаций на кадре `frame` (слои через `every` кадров, равные
@@ -160,8 +162,139 @@ pub fn layer_at(mut start: Fight, every: i32, frame: i32) -> SimResult<Vec<(Figh
     Ok(frontier)
 }
 
+/// Проверка слияния: пары состояний с равным ключом, которые расходятся при одних и тех же
+/// выборах (первый исход каждого броска) за `ahead` кадров. Возвращает кадр слияния, кадр
+/// расхождения и разницу урона — по первым `limit` найденным.
+pub fn check_merges(mut start: Fight, every: i32, frame: i32, ahead: i32, limit: usize) -> SimResult<Vec<(i32, i32, f64, Fight, Fight)>> {
+    use std::collections::HashMap;
+    start.sim.oracle = Some(Oracle::new(Vec::new()));
+    start.to_boundary()?;
+    start.sim.oracle = None;
+    let mut frontier = vec![start];
+    let mut bad = Vec::new();
+    while frontier[0].sim.f < frame && bad.len() < limit {
+        let f = frontier[0].sim.f;
+        let until = ((f / every + 1) * every).min(frame);
+        let mut kids: Vec<Fight> = Vec::new();
+        for n in frontier.iter() {
+            kids.extend(expand(n, until)?.into_iter().filter(|x| x.1 != Step::End).map(|x| x.0));
+        }
+        if kids.is_empty() {
+            break;
+        }
+        let mut index: HashMap<super::explore::Key, usize> = HashMap::new();
+        let mut next: Vec<Fight> = Vec::new();
+        for mut g in kids {
+            let k = super::explore::key(&mut g, true, false, false);
+            match index.get(&k) {
+                Some(&i) => {
+                    if bad.len() < limit {
+                        let (mut a, mut b) = (next[i].clone(), g.clone());
+                        let (da0, db0) = (a.sim.combat.total_damage, b.sim.combat.total_damage);
+                        a.sim.oracle = Some(Oracle::new(Vec::new()));
+                        b.sim.oracle = Some(Oracle::new(Vec::new()));
+                        let f0 = a.sim.f;
+                        while a.sim.f < f0 + ahead {
+                            let (ra, rb) = (a.frame().and_then(|_| a.to_boundary()), b.frame().and_then(|_| b.to_boundary()));
+                            let (ka, kb) = (super::explore::key(&mut a, true, false, false), super::explore::key(&mut b, true, false, false));
+                            let dd = (a.sim.combat.total_damage - da0) - (b.sim.combat.total_damage - db0);
+                            if ka != kb || dd.abs() > 1e-6 * (1.0 + a.sim.combat.total_damage.abs()) || ra.is_err() != rb.is_err() {
+                                bad.push((f0, a.sim.f, dd, a, b));
+                                break;
+                            }
+                            if ra.is_err() || ra == Ok(Step::End) {
+                                break;
+                            }
+                        }
+                    }
+                }
+                None => {
+                    index.insert(k, next.len());
+                    next.push(g);
+                }
+            }
+        }
+        frontier = next;
+    }
+    Ok(bad)
+}
+
+/// Проверка слияния вдоль пути: путь (выборы оракула) повторяется, и на каждом слое его
+/// состояние сравнивается с представителем того же ключа в слоях обхода. Обоим даются
+/// оставшиеся выборы пути; первое расхождение — (кадр, урон остатка у пути, у представителя,
+/// состояние пути, представитель).
+pub fn check_path(start: Fight, every: i32, path: &[u32]) -> SimResult<Option<(i32, f64, f64, Fight, Fight)>> {
+    use std::collections::HashMap;
+    let mut s0 = start.clone();
+    s0.sim.oracle = Some(Oracle::new(Vec::new()));
+    s0.to_boundary()?;
+    let used0 = s0.sim.oracle.take().unwrap().made.len();
+    let mut frontier = vec![s0];
+    // путь: состояние на каждом кадре слоя и сколько выборов уже сделано
+    let mut p = start.clone();
+    p.sim.oracle = Some(Oracle::new(path.to_vec()));
+    p.to_boundary()?;
+    assert_eq!(p.sim.oracle.as_ref().unwrap().made.len(), used0);
+    let rest = |x: &Fight, from: usize| -> SimResult<f64> {
+        let mut y = x.clone();
+        let d0 = y.sim.combat.total_damage;
+        y.sim.oracle = Some(Oracle::new(path[from..].to_vec()));
+        y.run()?;
+        Ok(y.sim.combat.total_damage - d0)
+    };
+    loop {
+        let f = frontier[0].sim.f;
+        let until = (f / every + 1) * every;
+        // путь до следующего слоя
+        let mut s = Step::Frame;
+        while p.sim.f < until {
+            p.frame()?;
+            s = p.to_boundary()?;
+            if s == Step::End {
+                break;
+            }
+        }
+        if s == Step::End {
+            return Ok(None);
+        }
+        let used = p.sim.oracle.as_ref().unwrap().made.len();
+        let mut index: HashMap<super::explore::Key, usize> = HashMap::new();
+        let mut next: Vec<Fight> = Vec::new();
+        for n in frontier.iter() {
+            for (mut g, st) in expand(n, until)? {
+                if st == Step::End {
+                    continue;
+                }
+                let k = super::explore::key(&mut g, true, false, false);
+                index.entry(k).or_insert_with(|| {
+                    next.push(g);
+                    next.len() - 1
+                });
+            }
+        }
+        let mut pk = p.clone();
+        pk.sim.oracle = None;
+        let k = super::explore::key(&mut pk, true, false, false);
+        let Some(&i) = index.get(&k) else {
+            return Err(format!("frame {}: the path's state is not in the layer", p.sim.f));
+        };
+        let mut rep = next[i].clone();
+        rep.sim.oracle = None;
+        let (a, b) = (rest(&pk, used)?, rest(&rep, used)?);
+        if (a - b).abs() > 1e-6 * (1.0 + a.abs()) {
+            return Ok(Some((p.sim.f, a, b, pk, rep)));
+        }
+        frontier = next;
+    }
+}
+
 /// Ветвь от состояния до кадра `until` (или конца) во всех выборах.
 fn expand(n: &Fight, until: i32) -> SimResult<Vec<(Fight, Step)>> {
+    Ok(expand_with_choices(n, until)?.into_iter().map(|x| (x.0, x.1)).collect())
+}
+
+/// То же, с выборами каждой ветви (исходы бросков по порядку).
+fn expand_with_choices(n: &Fight, until: i32) -> SimResult<Vec<(Fight, Step, Vec<u32>)>> {
     let mut out = Vec::new();
     let mut prefix = Some(Vec::new());
     while let Some(forced) = prefix {
@@ -179,8 +312,9 @@ fn expand(n: &Fight, until: i32) -> SimResult<Vec<(Fight, Step)>> {
         if o.prob != 1.0 {
             return Err("the exact optimum needs a fight without randomness".into());
         }
+        let choices = o.made.iter().map(|x| x.0).collect();
         prefix = super::explore::next_prefix(o.made);
-        out.push((g, s));
+        out.push((g, s, choices));
     }
     Ok(out)
 }
@@ -198,57 +332,65 @@ pub fn exact_optimum(mut start: Fight, every: i32, shift: bool) -> SimResult<Dp>
     if start.to_boundary()? != Step::Frame {
         return Err("the fight ended at once".into());
     }
-    start.sim.oracle = None;
+    // выборы, сделанные до первого кадра (первый исход), — начало пути
+    let first: Vec<u32> = start.sim.oracle.take().unwrap().made.iter().map(|x| x.0).collect();
     let mut layers = vec![(start.sim.f, 1)];
     // по слоям после первого: состояние идёт дальше (не отсечено)
     let mut dead: Vec<Vec<bool>> = vec![vec![true]];
     // рёбра между слоями: (родитель, потомок, урон на ребре)
     let mut edges: Vec<Vec<(u32, u32, f64)>> = Vec::new();
+    let mut edge_choices: Vec<Vec<Vec<u32>>> = Vec::new();
     let mut frontier = vec![start];
     // лучший урон префикса у состояний слоя (прямой проход)
     let mut gl: Vec<f64> = vec![0.0];
     let mut seen: HashMap<u128, f64> = HashMap::new();
     let mut shifted = 0;
+    let mut end_marks: Vec<Vec<bool>> = Vec::new();
     loop {
         let f = frontier[0].sim.f;
         let until = (f / every + 1) * every;
         let live = dead.last().unwrap().clone();
-        let kids: Vec<Vec<(Fight, Step)>> = frontier
+        let kids: Vec<Vec<(Fight, Step, Vec<u32>)>> = frontier
             .par_iter()
             .zip(live.par_iter())
-            .map(|(n, &l)| if l { expand(n, until) } else { Ok(Vec::new()) })
+            .map(|(n, &l)| if l { expand_with_choices(n, until) } else { Ok(Vec::new()) })
             .collect::<SimResult<_>>()?;
-        let mut kids: Vec<(u32, Fight, Step)> =
-            kids.into_iter().enumerate().flat_map(|(i, v)| v.into_iter().map(move |(g, s)| (i as u32, g, s))).collect();
+        let mut kids: Vec<(u32, Fight, Step, Vec<u32>)> =
+            kids.into_iter().enumerate().flat_map(|(i, v)| v.into_iter().map(move |(g, s, c)| (i as u32, g, s, c))).collect();
         let keys: Vec<super::explore::Key> = kids.par_iter_mut().map(|k| super::explore::key(&mut k.1, true, false, false)).collect();
         let mut index: HashMap<super::explore::Key, u32> = HashMap::new();
         let mut next: Vec<Fight> = Vec::new();
-        let mut ended = false;
+        // закончившиеся ветви — концы: дальше не идут
+        let mut ends: Vec<bool> = Vec::new();
         let mut layer = Vec::new();
+        let mut layer_choices = Vec::new();
         let mut gn: Vec<f64> = Vec::new();
-        for ((p, g, s), k) in kids.into_iter().zip(keys) {
+        for ((p, g, s, ch), k) in kids.into_iter().zip(keys) {
             let r = g.sim.combat.total_damage - frontier[p as usize].sim.combat.total_damage;
-            ended |= s == Step::End;
             let id = *index.entry(k).or_insert_with(|| {
                 next.push(g);
                 gn.push(f64::NEG_INFINITY);
+                ends.push(s == Step::End);
                 next.len() as u32 - 1
             });
             gn[id as usize] = gn[id as usize].max(gl[p as usize] + r);
             layer.push((p, id, r));
+            layer_choices.push(ch);
         }
         edges.push(layer);
+        edge_choices.push(layer_choices);
         layers.push((next[0].sim.f, next.len()));
-        if ended {
+        if ends.iter().all(|&e| e) {
             break;
         }
         // отсечение сдвигом: та же ситуация раньше с не меньшим уроном; отсечённое состояние
         // остаётся в слое, но дальше не идёт (ценность остатка — минус бесконечность)
-        let mut live = vec![true; next.len()];
+        let mut live: Vec<bool> = ends.iter().map(|&e| !e).collect();
         if shift {
             let sk: Vec<u128> = next.par_iter_mut().map(super::explore::shift_key).collect();
             for (i, k) in sk.iter().enumerate() {
-                if let Some(&g0) = seen.get(k)
+                if live[i]
+                    && let Some(&g0) = seen.get(k)
                     && g0 >= gn[i]
                 {
                     live[i] = false;
@@ -265,11 +407,19 @@ pub fn exact_optimum(mut start: Fight, every: i32, shift: bool) -> SimResult<Dp>
         frontier = next;
         gl = gn;
         dead.push(live);
+        end_marks.push(ends);
     }
     // обратный проход: ценность остатка; прямой: лучший префикс
     let n = layers.len();
     let mut v: Vec<Vec<f64>> = layers.iter().map(|l| vec![f64::NEG_INFINITY; l.1]).collect();
     v[n - 1].iter_mut().for_each(|x| *x = 0.0);
+    for (l, e) in end_marks.iter().enumerate() {
+        for (i, &e) in e.iter().enumerate() {
+            if e {
+                v[l + 1][i] = 0.0;
+            }
+        }
+    }
     for l in (0..n - 1).rev() {
         for &(p, c, r) in edges[l].iter() {
             let x = r + v[l + 1][c as usize];
@@ -289,6 +439,22 @@ pub fn exact_optimum(mut start: Fight, every: i32, shift: bool) -> SimResult<Dp>
         }
     }
     let opt = v[0][0];
+    // оптимальный путь: на каждом слое ребро, на котором урон ребра плюс остаток равен остатку
+    let mut path = first;
+    let mut at = 0u32;
+    for l in 0..n - 1 {
+        let want = v[l][at as usize];
+        // конец пути — состояние без рёбер (ветвь закончилась)
+        let Some((j, &(_, c, _))) = edges[l].iter().enumerate().filter(|(_, e)| e.0 == at).min_by(|a, b| {
+            let da = (a.1.2 + v[l + 1][a.1.1 as usize] - want).abs();
+            let db = (b.1.2 + v[l + 1][b.1.1 as usize] - want).abs();
+            da.partial_cmp(&db).unwrap()
+        }) else {
+            break;
+        };
+        path.extend_from_slice(&edge_choices[l][j]);
+        at = c;
+    }
     let through = (0..n).map(|l| (0..layers[l].1).map(|i| (g[l][i] + v[l][i], g[l][i], v[l][i])).collect()).collect();
-    Ok(Dp { layers, opt, through, shifted })
+    Ok(Dp { layers, opt, through, shifted, path })
 }

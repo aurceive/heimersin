@@ -18,7 +18,7 @@ use ananke::sim::choose::{Free, exact_optimum};
 
 fn main() {
     ananke::init_threads();
-    let (mut hs, mut every, mut core, mut file, mut shift) = (vec![60, 90, 120, 150], 10, false, None, false);
+    let (mut hs, mut every, mut core, mut file, mut shift, mut path) = (vec![60, 90, 120, 150], 10, false, None, false, false);
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
@@ -26,6 +26,12 @@ fn main() {
             "-m" => every = args.next().and_then(|x| x.parse().ok()).expect("-m"),
             "-core" => core = true,
             "-shift" => shift = true,
+            "-path" => path = true,
+            "-mergecheck" => {
+                let fr: i32 = args.next().and_then(|x| x.parse().ok()).expect("-mergecheck frame");
+                merge_check(&file_or(&file), fr, every, core);
+                return;
+            }
             "-shiftwhy" => {
                 let f: i32 = args.next().and_then(|x| x.parse().ok()).expect("-shiftwhy");
                 shift_why(&file_or(&file), f, core);
@@ -45,9 +51,64 @@ fn main() {
         let mut fight = ananke::sim::trace::new_fight_with(&src, false, flags.clone()).expect("fight");
         fight.free = Some(Free { horizon: h, core });
         fight.sim.duration = (h + 120) as f64 / 60.0;
+        fight.sim.flags.damage_mode = false;
         let t = Instant::now();
         let dp = exact_optimum(fight, every, shift).expect("optimum");
         let opt = dp.opt;
+        if std::env::var("LAYERS").is_ok() {
+            // наибольший урон префикса и остаток по слоям
+            for (l, (fr, n)) in dp.layers.iter().enumerate() {
+                let g = dp.through[l].iter().map(|x| x.1).fold(f64::NEG_INFINITY, f64::max);
+                let v = dp.through[l].iter().map(|x| x.2).fold(f64::NEG_INFINITY, f64::max);
+                let t = dp.through[l].iter().map(|x| x.0).fold(f64::NEG_INFINITY, f64::max);
+                println!("  слой {l} кадр {fr}: {n} состояний, max префикс {g:.1}, max остаток {v:.1}, max путь {t:.1}");
+            }
+            let mut f = ananke::sim::trace::new_fight_with(&src, false, flags.clone()).expect("fight");
+            f.free = Some(Free { horizon: h, core });
+            f.sim.duration = (h + 120) as f64 / 60.0;
+            f.sim.flags.damage_mode = false;
+            f.sim.oracle = Some(ananke::sim::Oracle::new(dp.path.clone()));
+            let mut out = Vec::new();
+            while f.to_boundary().unwrap() == ananke::sim::run::Step::Frame {
+                if f.sim.f % 10 == 0 {
+                    out.push(format!("{}:{:.0}", f.sim.f, f.sim.combat.total_damage));
+                }
+                f.frame().unwrap();
+            }
+            println!("  урон пути по кадрам: {}", out.join(" "));
+            println!("  конец на кадре {}, длительность {}, damage_mode {}", f.sim.f, f.sim.duration, f.sim.flags.damage_mode);
+        }
+        if let Ok(m2) = std::env::var("CHECKPATH") {
+            let mut f = ananke::sim::trace::new_fight_with(&src, false, flags.clone()).expect("fight");
+            f.free = Some(Free { horizon: h, core });
+            f.sim.duration = (h + 120) as f64 / 60.0;
+            f.sim.flags.damage_mode = false;
+            match ananke::sim::choose::check_path(f, m2.parse().unwrap(), &dp.path).expect("check") {
+                None => println!("  путь проходит слои через {m2} без расхождений"),
+                Some((fr, a, b, x, y)) => {
+                    let pa = ananke::sim::explore::parts(&x);
+                    let pb = ananke::sim::explore::parts(&y);
+                    let diff: Vec<&String> = pa.iter().zip(pb.iter()).filter(|(u, v)| u.1 != v.1).map(|(u, _)| &u.0).collect();
+                    println!("  кадр {fr}: остаток пути {a:.1}, у представителя {b:.1}; части вида различаются: {diff:?}");
+                }
+            }
+        }
+        if path {
+            // повтор оптимальной ротации со следом: действия и урон
+            let mut f = ananke::sim::trace::new_fight_with(&src, true, flags.clone()).expect("fight");
+            f.free = Some(Free { horizon: h, core });
+            f.sim.duration = (h + 120) as f64 / 60.0;
+            f.sim.flags.damage_mode = false;
+            f.sim.oracle = Some(ananke::sim::Oracle::new(dp.path.clone()));
+            if std::env::var("HITS").is_ok() {
+                f.sim.attach_ledger();
+            }
+            f.run().expect("replay");
+            for l in f.sim.trace.as_ref().unwrap().lines.iter().filter(|l| l.contains("\"ev\":\"action\"") || l.contains("\"ev\":\"hit\"") || l.contains("\"ev\":\"swap\"")) {
+                println!("  {l}");
+            }
+            println!("  повтор: {:.1} (оптимум {opt:.1})", f.sim.combat.total_damage);
+        }
         let tol = 1e-9 * opt;
         let maxl = |pred: &dyn Fn(&(f64, f64, f64)) -> bool| dp.through.iter().map(|l| l.iter().filter(|x| pred(x)).count()).max().unwrap_or(0);
         let near: Vec<usize> = deltas.iter().map(|&d| maxl(&|x| x.0 >= opt * (1.0 - d) - tol)).collect();
@@ -122,5 +183,22 @@ fn shift_why(file: &str, f: i32, core: bool) {
         let rest: HashSet<String> = pa.iter().map(key).collect();
         let c2 = pb.iter().filter(|p| rest.contains(&key(p))).count();
         println!("  {n:24} {c1:6} / {c2}");
+    }
+}
+
+/// Пары слитых состояний, которые расходятся при одних и тех же выборах: какие части
+/// различаются в момент расхождения.
+fn merge_check(file: &str, frame: i32, every: i32, core: bool) {
+    let src = std::fs::read_to_string(file).expect("read config");
+    let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
+    let mut fight = ananke::sim::trace::new_fight_with(&src, false, flags).expect("fight");
+    fight.free = Some(Free { horizon: frame + 1000, core });
+    let bad = ananke::sim::choose::check_merges(fight, every, frame, 240, 5).expect("check");
+    println!("расходящихся пар: {}", bad.len());
+    for (f0, f1, dd, a, b) in bad.iter() {
+        let pa = ananke::sim::explore::parts(a);
+        let pb = ananke::sim::explore::parts(b);
+        let diff: Vec<&String> = pa.iter().zip(pb.iter()).filter(|(x, y)| x.1 != y.1 && x.0 != "f").map(|(x, _)| &x.0).collect();
+        println!("  слиты на кадре {f0}, разошлись на {f1}, разница урона {dd:.1}; различаются: {diff:?}");
     }
 }
