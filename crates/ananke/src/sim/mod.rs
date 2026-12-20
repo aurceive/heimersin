@@ -431,7 +431,7 @@ impl data::Canon for Sim {
         } = self;
         debug_assert!(hits.is_empty(), "canonical view in the middle of a hit");
         // вид с точностью до сдвига во времени — без самого кадра, кадры событий относительно него
-        if !w.is_relative() {
+        if !w.is_relative() && !w.is_untimed() {
             f.canon(w);
         }
         (flags, custom, tasks, events).canon(w);

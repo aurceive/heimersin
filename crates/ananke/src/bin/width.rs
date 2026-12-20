@@ -61,17 +61,40 @@ fn main() {
     );
     if why && !r.frontier_states.is_empty() {
         // части состояния: различных значений и сколько состояний без части
-        let all: Vec<Vec<(String, Words)>> = r.frontier_states.iter().map(|x| parts(&x.0)).collect();
+        let untimed_parts = std::env::var_os("UNTIMED").is_some();
+        let all: Vec<Vec<(String, Words)>> = r
+            .frontier_states
+            .iter()
+            .map(|x| if untimed_parts { ananke::sim::explore::parts_untimed(&x.0) } else { parts(&x.0) })
+            .collect();
         let names: Vec<String> = all[0].iter().map(|x| x.0.clone()).collect();
         let distinct = |keep: &dyn Fn(&str) -> bool| -> usize {
             let mut set = HashSet::new();
             for st in all.iter() {
-                let k: Vec<&Words> = st.iter().filter(|x| keep(&x.0)).map(|x| &x.1).collect();
-                set.insert(format!("{k:?}"));
+                let k: Vec<u128> = st.iter().filter(|x| keep(&x.0)).map(|x| x.1.digest()).collect();
+                set.insert(k);
             }
             set.len()
         };
         println!("состояний {}, по частям: {}", all.len(), distinct(&|_| true));
+        let mut fr: Vec<_> = r.frontier_states.iter().map(|x| x.0.clone()).collect();
+        let untimed: HashSet<u128> = fr.iter_mut().map(ananke::sim::explore::untimed_key).collect();
+        let shifted: HashSet<u128> = fr.iter_mut().map(ananke::sim::explore::shift_key).collect();
+        println!("с точностью до сдвига: {}; без кадров событий и энергии: {}", shifted.len(), untimed.len());
+        // какие части надо забыть, чтобы состояния слились: жадно по наибольшему слиянию
+        let mut dropped: Vec<String> = Vec::new();
+        let mut line = Vec::new();
+        while dropped.len() < 8 {
+            let best = names
+                .iter()
+                .filter(|n| !dropped.contains(n))
+                .map(|n| (distinct(&|x| x != n && !dropped.iter().any(|d| d == x)), n))
+                .min();
+            let Some((k, n)) = best else { break };
+            dropped.push(n.clone());
+            line.push(format!("−{n} → {k}"));
+        }
+        println!("забывая части: {}", line.join(", "));
         println!("часть: значений / состояний без неё");
         for n in names.iter() {
             println!("  {n:24} {:6} / {}", distinct(&|x| x == n), distinct(&|x| x != n));

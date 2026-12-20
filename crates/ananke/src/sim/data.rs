@@ -24,11 +24,13 @@ pub struct Words {
     keep: bool,
     /// Кадры — относительно этого (вид «с точностью до сдвига во времени»); `None` — как есть.
     rel: Option<i64>,
+    /// Без времени и энергии (для разбора: сколько состояний различаются только ими).
+    untimed: bool,
 }
 
 impl Default for Words {
     fn default() -> Words {
-        Words { v: Vec::new(), h: [0x243F_6A88_85A3_08D3, 0x1319_8A2E_0370_7344], n: 0, keep: true, rel: None }
+        Words { v: Vec::new(), h: [0x243F_6A88_85A3_08D3, 0x1319_8A2E_0370_7344], n: 0, keep: true, rel: None, untimed: false }
     }
 }
 
@@ -66,6 +68,14 @@ impl Words {
     pub fn relative_full(now: i32) -> Words {
         Words { rel: Some(now as i64), ..Words::default() }
     }
+    /// Хеш вида без кадров событий и энергии: равный у состояний, которые различаются только
+    /// сроками, откатами, моментами событий и энергией (для разбора).
+    pub fn untimed() -> Words {
+        Words { keep: false, untimed: true, ..Words::default() }
+    }
+    pub fn is_untimed(&self) -> bool {
+        self.untimed
+    }
     /// Вид — с точностью до сдвига во времени.
     pub fn is_relative(&self) -> bool {
         self.rel.is_some()
@@ -75,6 +85,9 @@ impl Words {
     /// и задачи бывают только с кадра 1).
     #[inline]
     pub fn time(&mut self, t: i64) {
+        if self.untimed {
+            return self.word(if t > 0 { 1 } else { t as u64 });
+        }
         match self.rel {
             None => self.word(t as u64),
             Some(now) if t > 0 => {
@@ -92,6 +105,9 @@ impl Words {
     /// «ещё не прошёл».
     #[inline]
     pub fn until(&mut self, t: i64) {
+        if self.untimed {
+            return self.word(if t < 0 { t as u64 } else { 1 });
+        }
         match self.rel {
             None => self.word(t as u64),
             Some(_) if t < 0 => {
@@ -108,6 +124,9 @@ impl Words {
     /// Кадр на часах боя, где и 0 — настоящий кадр: всегда относительно текущего.
     #[inline]
     pub fn stamp(&mut self, t: i64) {
+        if self.untimed {
+            return self.word(1);
+        }
         match self.rel {
             None => self.word(t as u64),
             Some(now) => {

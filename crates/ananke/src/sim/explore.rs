@@ -302,6 +302,11 @@ pub fn shift_key(f: &mut Fight) -> u128 {
     view(f, true, Words::relative(now)).digest()
 }
 
+/// Хеш вида без кадров событий и энергии (для разбора).
+pub fn untimed_key(f: &mut Fight) -> u128 {
+    view(f, true, Words::untimed()).digest()
+}
+
 fn view(f: &mut Fight, free: bool, mut w: Words) -> Words {
     f.sim.forget_dead();
     if !free {
@@ -508,12 +513,21 @@ pub fn parts(a: &Fight) -> Vec<(String, Words)> {
     parts_in(a, false)
 }
 
+/// Части состояния без кадров событий и энергии (для разбора).
+pub fn parts_untimed(a: &Fight) -> Vec<(String, Words)> {
+    parts_with(a, &|| Words::untimed())
+}
+
 /// Части состояния; `shift` — с точностью до сдвига во времени (кадры событий относительно
 /// текущего), хешами.
 pub fn parts_in(a: &Fight, shift: bool) -> Vec<(String, Words)> {
     let now = a.sim.f;
+    parts_with(a, &|| if shift { Words::relative_full(now) } else { Words::default() })
+}
+
+fn parts_with(a: &Fight, mk: &dyn Fn() -> Words) -> Vec<(String, Words)> {
     let w = |x: &dyn Fn(&mut Words)| -> Words {
-        let mut w = if shift { Words::relative_full(now) } else { Words::default() };
+        let mut w = mk();
         x(&mut w);
         w
     };
