@@ -72,12 +72,36 @@ impl Default for Snapshot {
     }
 }
 
-/// Результат удара для обратных вызовов.
+/// Результат удара для обратных вызовов. Был ли крит — [`Sim::hit_crit`]: при среднем крите
+/// исход разыгрывается, только когда его спрашивают, и `damage` здесь — среднее.
 pub struct AttackCb<'a> {
     pub target: TargetRef,
     pub atk: &'a AttackEvent,
     pub damage: f64,
-    pub crit: bool,
+}
+
+/// Крит удара: известен или пока только средний (вероятность и критический урон).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Crit {
+    Known(bool),
+    Mean { p: f64, cd: f64 },
+}
+
+impl super::data::Canon for Crit {
+    fn canon(&self, w: &mut super::data::Words) {
+        match *self {
+            Crit::Known(c) => (0u64, c).canon(w),
+            Crit::Mean { p, cd } => (1u64, p, cd).canon(w),
+        }
+    }
+}
+
+/// Удар, который сейчас обрабатывается: подписки на урон и обратные вызовы атаки.
+#[derive(Clone, Debug)]
+pub struct Hit {
+    pub enemy: usize,
+    pub crit: Crit,
+    pub damage: f64,
 }
 
 crate::fn_kind!(

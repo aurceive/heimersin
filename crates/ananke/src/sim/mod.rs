@@ -79,6 +79,8 @@ pub struct Sim {
     pub oracle: Option<Oracle>,
     /// Энергия как распределение (только при обходе ветвей, [`energy`]).
     pub edist: Option<Box<energy::EnergyDist>>,
+    /// Удары, которые сейчас обрабатываются (вложенные — сверху); на границе кадра пусто.
+    pub hits: Vec<combat::Hit>,
 }
 
 /// Исходы бросков при обходе всех ветвей: заданные заранее и сделанные.
@@ -176,6 +178,7 @@ impl Sim {
             vars: BTreeMap::new(),
             oracle: None,
             edist: None,
+            hits: Vec::new(),
         };
         sim.flags.damage_mode = cfg.settings.damage_mode;
         sim.flags.def_halt = cfg.settings.defhalt;
@@ -422,7 +425,9 @@ impl data::Canon for Sim {
             vars,
             oracle: _,
             edist: _,
+            hits,
         } = self;
+        debug_assert!(hits.is_empty(), "canonical view in the middle of a hit");
         (f, flags, custom, tasks, events, status, player).canon(w);
         (chars, combat, shields, run, duration, energy, last_energy_drop).canon(w);
         (hit_energy, vars).canon(w);

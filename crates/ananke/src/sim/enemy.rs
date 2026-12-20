@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use super::combat::{AttackCb, AttackEvent, Particle, TargetBase};
+use super::combat::{AttackCb, AttackEvent, Crit, Hit, Particle, TargetBase};
 use super::event::{Args, Ev};
 use super::geom::Point;
 use super::mods::{self, Kind, Mod};
@@ -146,18 +146,20 @@ impl Sim {
                 let t = TargetRef::Enemy(i);
                 let actual = sim.enemy_apply_damage(i, atk, dmg);
                 sim.combat.total_damage += actual;
-                sim.emit(Ev::EnemyDamage, &mut Args::Damage { target: t, atk, amount: actual, crit });
-                let cbr = AttackCb { target: t, atk, damage: actual, crit };
+                sim.hits.push(Hit { enemy: i, crit, damage: actual });
+                sim.emit(Ev::EnemyDamage, &mut Args::Damage { target: t, atk, amount: actual });
+                let cbr = AttackCb { target: t, atk, damage: actual };
                 for f in atk.callbacks.iter() {
                     f.call(sim, &cbr);
                 }
+                sim.hits.pop();
             },
             0,
         );
         dmg
     }
 
-    fn enemy_attack(&mut self, i: usize, atk: &mut AttackEvent, grp: f64) -> (f64, bool) {
+    fn enemy_attack(&mut self, i: usize, atk: &mut AttackEvent, grp: f64) -> (f64, Crit) {
         let t = TargetRef::Enemy(i);
         if self.combat.enemies[i].aura.aura_dur(AuraMod::Frozen) > ZERO_DUR {
             atk.info.no_impulse = true;
@@ -297,20 +299,51 @@ impl Sim {
         }
     }
 
-    /// Крит: в режиме среднего — математическое ожидание, и исход крита — «нет». В gcsim бросок
-    /// всё равно делается, и от него зависят эффекты «при крите». У поддержанных наборов таких
-    /// эффектов нет (`crit` в событии урона и обратных вызовах никто не читает). Первый такой
-    /// эффект должен ветвиться здесь, по [`Sim::chance`].
-    fn crit(&mut self, atk: &AttackEvent, damage: f64) -> (f64, bool) {
+    /// Крит: в режиме среднего — математическое ожидание, а исход крита откладывается. В gcsim
+    /// бросок делается всегда, и от него зависят эффекты «при крите»; здесь его разыгрывает
+    /// [`Sim::hit_crit`], когда исход спрашивают. Дальше урон только умножается на множители, не
+    /// зависящие от крита, так что разыгранный урон восстанавливается из среднего.
+    fn crit(&mut self, atk: &AttackEvent, damage: f64) -> (f64, Crit) {
         let s = &atk.snapshot.stats;
         if self.flags.mean_crit && !atk.info.hit_weak_point {
-            return (damage * (1.0 + s[st::CR].clamp(0.0, 1.0) * s[st::CD]), false);
+            let p = s[st::CR].clamp(0.0, 1.0);
+            return (damage * (1.0 + p * s[st::CD]), Crit::Mean { p, cd: s[st::CD] });
         }
         let crit = atk.info.hit_weak_point || self.crit_roll(s[st::CR]);
-        (if crit { damage * (1.0 + s[st::CD]) } else { damage }, crit)
+        (if crit { damage * (1.0 + s[st::CD]) } else { damage }, Crit::Known(crit))
     }
 
-    fn enemy_calc(&mut self, i: usize, atk: &mut AttackEvent, grp: f64) -> (f64, bool) {
+    /// Был ли крит у удара, который сейчас обрабатывается (в подписке на урон по врагу или в
+    /// обратном вызове атаки). При среднем крите исход разыгрывается здесь — ветвь боя через
+    /// оракул, — и урон удара, урон боя и HP цели поправляются на разницу со средним.
+    pub fn hit_crit(&mut self) -> bool {
+        let Some(h) = self.hits.last().cloned() else {
+            panic!("hit_crit outside of damage handling");
+        };
+        let Crit::Mean { p, cd } = h.crit else {
+            let Crit::Known(c) = h.crit else { unreachable!() };
+            return c;
+        };
+        let c = self.chance(p);
+        let base = h.damage / (1.0 + p * cd);
+        let real = if c { base * (1.0 + cd) } else { base };
+        let delta = real - h.damage;
+        self.combat.total_damage += delta;
+        let e = &mut self.combat.enemies[h.enemy];
+        e.hp -= delta;
+        e.damage_taken += delta;
+        // разыгранный исход видят и остальные читатели этого удара
+        let n = self.hits.len();
+        self.hits[n - 1] = Hit { crit: Crit::Known(c), damage: real, ..h };
+        c
+    }
+
+    /// Урон удара, который сейчас обрабатывается: среднее, пока крит не разыгран.
+    pub fn hit_damage(&self) -> f64 {
+        self.hits.last().expect("hit_damage outside of damage handling").damage
+    }
+
+    fn enemy_calc(&mut self, i: usize, atk: &mut AttackEvent, grp: f64) -> (f64, Crit) {
         if tag::is_direct(atk.info.attack_tag) {
             return self.enemy_calc_direct(i, atk, grp);
         }
@@ -338,7 +371,7 @@ impl Sim {
         (damage, crit)
     }
 
-    fn enemy_calc_direct(&mut self, i: usize, atk: &mut AttackEvent, grp: f64) -> (f64, bool) {
+    fn enemy_calc_direct(&mut self, i: usize, atk: &mut AttackEvent, grp: f64) -> (f64, Crit) {
         let a = Self::base_value(atk);
         let mut damage = atk.info.mult * a * (1.0 + atk.info.base_dmg_bonus);
         let mult = match atk.info.attack_tag {

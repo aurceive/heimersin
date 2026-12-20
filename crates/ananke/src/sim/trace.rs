@@ -41,7 +41,7 @@ impl Sim {
             sim.trace_emit("action", m.as_object().unwrap().clone());
         });
         self.subscribe(Ev::EnemyDamage, k, (), |sim, a, _| {
-            let Args::Damage { target, atk, amount, crit } = a else { return };
+            let Args::Damage { target, atk, amount } = a else { return };
             let i = &atk.info;
             let mut m = json!({
                 "target": sim.target_key(*target), "char": sim.chars[i.actor].key, "abil": i.abil,
@@ -49,7 +49,7 @@ impl Sim {
                 "amp": i.amp_type, "amp_mult": hex(i.amp_mult), "cat": i.catalyzed_type,
             });
             if !sim.flags.mean_crit {
-                m["crit"] = json!(crit);
+                m["crit"] = json!(sim.hit_crit());
             }
             sim.trace_emit("damage", m.as_object().unwrap().clone());
         });

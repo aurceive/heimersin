@@ -1,7 +1,8 @@
 //! Точное матожидание по всем ветвям случайности (средний крит, случайная энергия обычных
 //! атак) против среднего gcsim по многим боям: `gcsimref mean -meancrit -n N config.txt`.
 
-use ananke::sim::Flags;
+use ananke::sim::event::{Args, Ev};
+use ananke::sim::{Flags, Sim};
 use ananke::sim::explore::{Opts, Outcome, explore, explore_with};
 use ananke::sim::trace::new_fight_with;
 
@@ -101,6 +102,42 @@ fn energy_distribution_equals_full_branching() {
         assert!((a.prob - 1.0).abs() < 1e-12);
         assert!(a.peak <= b.peak, "distribution must not branch more: {} vs {}", a.peak, b.peak);
     }
+}
+
+/// Эффект «при крите» для проверки: крит обычной или заряженной атаки даёт атакующему единицу
+/// энергии (в бою energy от энергии зависит, будет ли заряженная атака).
+fn energy_on_crit(sim: &mut Sim, a: &mut Args<'_>, _: &()) {
+    let Args::Damage { atk, .. } = a else { return };
+    let (actor, tag) = (atk.info.actor, atk.info.attack_tag);
+    if (tag == ananke::sim::types::tag::NORMAL || tag == ananke::sim::types::tag::EXTRA) && sim.hit_crit() {
+        sim.add_energy(actor, "test-crit", 1.0);
+    }
+}
+
+/// Крит разыгрывается, только когда его спрашивают, — и даёт тот же ответ, что бросок на каждом
+/// ударе. Без эффекта «при крите» ответ другой: проверка не пустая.
+#[test]
+fn crit_is_drawn_only_when_read() {
+    let cfg = include_str!("fight/energy.txt");
+    let run = |mean_crit: bool, reader: bool| {
+        let flags = Flags { mean_crit, ..Default::default() };
+        let mut f = new_fight_with(cfg, false, flags).unwrap();
+        if reader {
+            f.sim.subscribe(Ev::EnemyDamage, "test-crit", (), energy_on_crit);
+        }
+        // при броске на каждом ударе ветви копятся быстро: сливать каждый кадр
+        explore_with(f, &Opts { merge_every: 1, ..Opts::default() }).unwrap()
+    };
+    let lazy = run(true, true);
+    let eager = run(false, true);
+    let none = run(true, false);
+    for r in [&lazy, &eager] {
+        assert!((r.prob - 1.0).abs() < 1e-12);
+    }
+    assert!((lazy.dps - eager.dps).abs() < 1e-9 * eager.dps, "lazy {} vs eager {}", lazy.dps, eager.dps);
+    assert!((lazy.frames - eager.frames).abs() < 1e-9 * eager.frames);
+    assert!((lazy.dps - none.dps).abs() > 1e-3 * none.dps, "the crit effect must change the answer");
+    println!("lazy {} (peak {}), eager {} (peak {}), none {}", lazy.dps, lazy.peak, eager.dps, eager.peak, none.dps);
 }
 
 /// Бои отряда user против среднего gcsim по многим боям.

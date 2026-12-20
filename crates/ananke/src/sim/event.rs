@@ -127,7 +127,8 @@ pub enum Args<'a> {
     Hit { target: TargetRef, atk: &'a mut AttackEvent },
     /// Атака перед применением (OnApplyAttack).
     Attack(&'a mut AttackEvent),
-    Damage { target: TargetRef, atk: &'a AttackEvent, amount: f64, crit: bool },
+    /// Урон по врагу; при среднем крите — среднее, крит — [`Sim::hit_crit`].
+    Damage { target: TargetRef, atk: &'a AttackEvent, amount: f64 },
     AuraAdded { target: TargetRef, aura: AuraMod, dur: f64 },
     /// `as_element`: gcsim шлёт при угасании ключ модификатора, приведённый к `Element` (его номер).
     AuraDepleted { target: TargetRef, aura: AuraMod, as_element: bool },
