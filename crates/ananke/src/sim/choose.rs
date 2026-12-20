@@ -184,7 +184,10 @@ pub fn layer_at(mut start: Fight, every: i32, frame: i32) -> SimResult<Vec<(Figh
 /// Проверка слияния: пары состояний с равным ключом, которые расходятся при одних и тех же
 /// выборах (первый исход каждого броска) за `ahead` кадров. Возвращает кадр слияния, кадр
 /// расхождения и разницу урона — по первым `limit` найденным.
-pub fn check_merges(mut start: Fight, every: i32, frame: i32, ahead: i32, limit: usize) -> SimResult<Vec<(i32, i32, f64, Fight, Fight)>> {
+/// Расхождение пары: кадр слияния, кадр расхождения, разница урона, оба состояния.
+pub type Divergence = (i32, i32, f64, Fight, Fight);
+
+pub fn check_merges(mut start: Fight, every: i32, frame: i32, ahead: i32, limit: usize) -> SimResult<Vec<Divergence>> {
     use std::collections::HashMap;
     start.sim.oracle = Some(Oracle::new(Vec::new()));
     start.to_boundary()?;
@@ -242,7 +245,10 @@ pub fn check_merges(mut start: Fight, every: i32, frame: i32, ahead: i32, limit:
 /// состояние сравнивается с представителем того же ключа в слоях обхода. Обоим даются
 /// оставшиеся выборы пути; первое расхождение — (кадр, урон остатка у пути, у представителя,
 /// состояние пути, представитель).
-pub fn check_path(start: Fight, every: i32, path: &[u32]) -> SimResult<Option<(i32, f64, f64, Fight, Fight)>> {
+/// Расхождение на пути: кадр, остаток у пути и у представителя, оба состояния.
+pub type PathDivergence = (i32, f64, f64, Fight, Fight);
+
+pub fn check_path(start: Fight, every: i32, path: &[u32]) -> SimResult<Option<PathDivergence>> {
     use std::collections::HashMap;
     let mut s0 = start.clone();
     s0.sim.oracle = Some(Oracle::new(Vec::new()));
