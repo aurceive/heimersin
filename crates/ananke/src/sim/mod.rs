@@ -54,6 +54,8 @@ pub struct Flags {
     pub expected_hit_energy: bool,
     pub skip_waiting_after: i32,
     pub skip_invalid: bool,
+    /// Анастасия теряет благословение чести, уходя с поля: так в игре, в gcsim — нет (реестр А17).
+    pub honor_ends_on_swap: bool,
 }
 
 #[derive(Clone)]
@@ -416,6 +418,7 @@ crate::canon_struct!(Flags {
     expected_hit_energy,
     skip_waiting_after,
     skip_invalid,
+    honor_ends_on_swap,
 });
 crate::canon_struct!(crate::gcsl::config::Energy { active, once, start, end, amount });
 

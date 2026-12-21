@@ -296,7 +296,7 @@ fn main() {
     }
     let src = std::fs::read_to_string(&files[0]).expect("read config");
     let text = std::fs::read_to_string(&files[1]).expect("read pieces");
-    let m = *MEASURE.get_or_init(|| Measure { d, rot });
+    let m = *MEASURE.get_or_init(|| Measure { d, rot, gcsim: false });
     let mut base = m.fight(&src).expect("fight");
     let cfg_dmg = m.score(base.clone());
     assert!(cfg_dmg > FAILED, "the config rotation has no score");

@@ -20,12 +20,14 @@ pub const FAILED: f64 = f64::NEG_INFINITY;
 pub struct Measure {
     pub d: i32,
     pub rot: u32,
+    /// Правила gcsim даже там, где игра ведёт себя иначе (для сверки).
+    pub gcsim: bool,
 }
 
 impl Measure {
-    /// Бой конфига под эту меру: средний крит, ожидаемая энергия атак, невозможное пропускается.
+    /// Бой конфига под эту меру: правила игры, средний крит, ожидаемая энергия атак, невозможное пропускается.
     pub fn fight(&self, src: &str) -> SimResult<Fight> {
-        let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
+        let flags = Flags { mean_crit: true, expected_hit_energy: true, honor_ends_on_swap: !self.gcsim, ..Default::default() };
         let mut f = super::trace::new_fight_with(src, false, flags)?;
         f.sim.duration = self.d as f64 / 60.0;
         f.sim.flags.skip_invalid = true;

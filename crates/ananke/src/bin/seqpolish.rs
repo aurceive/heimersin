@@ -68,7 +68,7 @@ fn main() {
     }
     let src = std::fs::read_to_string(&files[0]).expect("read config");
     let text = std::fs::read_to_string(&files[1]).expect("read pieces");
-    let m = Measure { d, rot };
+    let m = Measure { d, rot, gcsim: false };
     let mut base = m.fight(&src).expect("fight");
     let cfg = m.score(base.clone());
     let lib = Arc::new(Pieces::parse(&base.sim, &text, d).expect("pieces"));

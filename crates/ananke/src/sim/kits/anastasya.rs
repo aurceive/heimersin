@@ -533,6 +533,9 @@ impl Kit for Anastasya {
             if *prev != c {
                 return;
             }
+            if sim.flags.honor_ends_on_swap {
+                sim.delete_mod(c, SKILL_HOLD_KEY);
+            }
             if st_of(sim, c).love_to_seal {
                 let s = st_of(sim, c);
                 s.love_to_seal = false;

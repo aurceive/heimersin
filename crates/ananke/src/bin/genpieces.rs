@@ -109,7 +109,7 @@ fn main() {
     }
     let src = std::fs::read_to_string(&files[0]).expect("read config");
     let lib = load_dir(std::path::Path::new(&lib_dir)).expect("library");
-    let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
+    let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, honor_ends_on_swap: true, ..Default::default() };
     let mut base = ananke::sim::trace::new_fight_with(&src, false, flags).expect("fight");
     base.sim.flags.damage_mode = false;
     base.sim.flags.skip_invalid = true;

@@ -17,7 +17,7 @@ target = "owner"
 duration = 900
 refresh = "extend"
 hitlag = true
-evidence = { kind = "code", note = "взрыв чести продлевает на 840" }
+evidence = { kind = "code", note = "взрыв чести продлевает на 840; в игре спадает при уходе с поля (реестр А17)" }
 
 [[effect]]
 id = "anastasya-burst-honor"

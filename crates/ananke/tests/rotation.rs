@@ -4,6 +4,7 @@ use ananke::sim::Flags;
 use ananke::sim::data::{Canon, Words};
 use ananke::sim::eval::Fight;
 use ananke::sim::measure::Measure;
+use ananke::sim::run::Step;
 use ananke::sim::trace::new_fight_with;
 
 fn fight(limit: u32) -> Fight {
@@ -67,7 +68,7 @@ fn tail_ends_the_fight_as_t1_does() {
     // в файле цикл из 8 кругов, в круге — шесть одинаковых ротаций т1
     let one = body.split("# rotation").nth(1).unwrap().split_once('\n').unwrap().1;
     for (reps, tail, dps) in [(5, true, 278084.3), (5, false, 278298.3), (8, true, 285472.5), (8, false, 285447.2)] {
-        let m = Measure { d: 9000, rot: 1 };
+        let m = Measure { d: 9000, rot: 1, gcsim: true };
         let mut f = m.fight(&format!("{head}active danica;\n{}", one.repeat(reps))).unwrap();
         f.sim.rotations.limit = 0;
         f.sim.end.tail = tail;
@@ -76,4 +77,28 @@ fn tail_ends_the_fight_as_t1_does() {
         let got = dmg * 60.0 / len as f64;
         assert!((got - dps).abs() < 0.06, "{reps} раз, хвост {tail}: {got}, у т1 {dps}");
     }
+}
+
+/// Реестр А17: ушла с поля в чести — вернулась без неё; в правилах gcsim честь остаётся.
+#[test]
+fn honor_ends_when_anastasya_leaves_the_field() {
+    let src = include_str!("fight/user.txt");
+    let head = src.split("active ").next().unwrap();
+    let cfg = format!(
+        "{head}active anastasya;\nanastasya skill[hold=1], attack:3;\nyaemiko skill;\nanastasya attack:2;\nyaemiko skill;\n"
+    );
+    let after = |gcsim| {
+        let m = Measure { d: 9000, rot: 0, gcsim };
+        let mut f = m.fight(&cfg).unwrap();
+        let mut left = false;
+        while f.to_boundary().unwrap() == Step::Frame && f.sim.f < 600 {
+            let on = f.sim.chars.iter().position(|c| c.key == "anastasya").unwrap();
+            let honor = f.sim.status_active(on, "anastasya-skill-hold");
+            left |= honor && f.sim.player.active != on;
+            f.frame().unwrap();
+        }
+        left
+    };
+    assert!(after(true), "в gcsim честь переживает уход с поля");
+    assert!(!after(false), "по правилу игры честь спадает при уходе");
 }
