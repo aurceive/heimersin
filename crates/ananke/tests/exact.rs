@@ -133,7 +133,7 @@ fn drops_against_gcsim() {
 
 /// Свободный выбор действий: обход перебирает все допустимые действия, ответ не зависит от
 /// числа потоков. Ширина графа на первых кадрах user (без случайности, основные действия) —
-/// замер для docs/pronoia-architectures.md.
+/// замер для docs/archive/pronoia-architectures.md.
 #[test]
 fn free_choice_explores_all_actions() {
     let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
@@ -151,7 +151,7 @@ fn free_choice_explores_all_actions() {
 }
 
 /// Точный оптимум по всем ротациям короткого боя user: решения до кадра 90, бой — 210 кадров.
-/// Число — замер для docs/pronoia-architectures.md, раздел 8.
+/// Число — замер для docs/archive/pronoia-architectures.md, раздел 8.
 #[test]
 fn exact_optimum_of_a_short_fight() {
     let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };

@@ -1,0 +1,424 @@
+anastasya-g1124: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, attack:5, skill[unseal=2]
+anastasya-g534: anastasya dash, dash, skill[hold=1], burst, attack:5, skill[unseal=2], skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:1
+anastasya-g2127: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, dash, attack:3, burst
+anastasya-g989: anastasya dash, dash, skill[hold=1], burst, attack:5, skill[unseal=2], attack:5, dash, attack:1
+anastasya-g4278: anastasya dash, attack:5, dash, dash, attack:5, dash, attack:1, dash, attack:1, skill[hold=1]
+anastasya-g3825: anastasya dash, attack:5, dash, dash, attack:5, dash, attack:3, burst
+anastasya-g4051: anastasya dash, dash, skill[hold=1], dash, attack:5, dash, attack:1
+anastasya-g3191: anastasya dash, skill[hold=1], dash, dash, dash, dash, burst, dash, dash, attack:5, dash, dash, skill[unseal=2], attack:3
+anastasya-g1751: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, attack:5, dash, attack:3, dash, dash
+anastasya-g789: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], skill[unseal=3], attack:3, dash, skill[unseal=4], attack:3, dash
+anastasya-g4207: anastasya skill, dash, dash, dash, dash, burst, dash, dash, dash, dash, dash, dash, dash, dash, dash, attack:3
+anastasya-g245: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, dash
+anastasya-g3280: anastasya skill, dash, dash, burst, dash, dash, attack:3, dash, dash, dash, dash, dash, attack:5
+anastasya-g3672: anastasya attack:5, burst, attack:1, dash, attack:5, dash, attack:1, dash, attack:3, dash, attack:1
+anastasya-g18: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:3, dash, attack:3
+anastasya-g3785: anastasya dash, dash, skill[hold=1], dash, attack:5, dash, dash, attack:5, dash, dash, dash, dash, attack:5
+anastasya-g2222: anastasya dash, attack:3, dash, skill, dash, dash, attack:1, burst, dash, dash, attack:3, dash, dash, attack:5, dash, attack:1
+anastasya-g1907: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, skill[unseal=2], dash, attack:3
+anastasya-g860: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, dash, skill[unseal=2], skill
+anastasya-g2655: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:5, dash
+anastasya-g263: anastasya attack:5, skill, attack:1, dash, attack:1, burst, attack:3
+anastasya-g192: anastasya dash, attack:3, skill, dash, attack:1, dash
+anastasya-g220: anastasya skill, attack:1, burst, attack:1, dash, dash, attack:1, dash
+anastasya-g76: anastasya skill[hold=1], burst, attack:5, skill[unseal=2]
+anastasya-g3205: anastasya dash, dash, skill[hold=1], attack:5, dash, attack:5
+anastasya-g1806: anastasya skill, dash, dash, attack:1, dash, dash
+anastasya-g3573: anastasya attack:5, burst, attack:1, dash, attack:3, dash, attack:1, dash, attack:3
+anastasya-g250: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:3, dash, attack:3
+anastasya-g4805: anastasya dash, skill[hold=1], dash, dash, dash, dash, dash, dash, dash, attack:5
+anastasya-g1849: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, attack:5, dash, attack:5, dash, dash, attack:5, skill, dash, dash, attack:3
+anastasya-g3719: anastasya dash, skill[hold=1], dash, dash, dash, attack:5, dash, attack:5, dash, dash, dash, dash, burst
+anastasya-g4283: anastasya skill, dash, dash, dash, dash, dash, dash, dash, dash, attack:3
+anastasya-g1942: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, dash, attack:5
+anastasya-g2895: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, skill[unseal=2], dash, dash, skill[unseal=3]
+anastasya-g1924: anastasya dash, attack:3, dash, skill, dash, dash, attack:1, burst, attack:1, dash, dash, attack:5, dash, attack:3, dash, attack:3
+anastasya-g1825: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, attack:3, dash, dash, attack:1
+anastasya-g3926: anastasya dash, attack:5, dash, dash, attack:5, dash, attack:1, dash, attack:3, dash, attack:1, dash, attack:1, skill[hold=1], burst
+anastasya-g2420: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, dash, skill, dash, dash
+anastasya-g186: anastasya skill, dash, attack:1, burst, attack:1, dash, attack:5
+anastasya-g3518: anastasya dash, skill[hold=1], dash, dash, dash, dash, burst, dash, dash, attack:5, dash, dash, skill[unseal=2], dash, skill[unseal=3]
+anastasya-g842: anastasya dash, attack:3, skill, dash, dash, attack:3
+anastasya-g1552: anastasya attack:5, skill, attack:1, dash, attack:1, dash, attack:3
+anastasya-g2475: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, attack:5, dash, attack:5, dash, dash, attack:5, skill[hold=1], dash, dash, attack:3
+anastasya-g1014: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, dash, skill
+anastasya-g2786: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, dash, attack:1, skill[hold=1], dash
+anastasya-g4338: anastasya dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:3
+anastasya-g4435: anastasya dash, skill[hold=1], dash, dash, dash, attack:5, dash, dash
+anastasya-g1586: anastasya skill, dash, dash, dash, burst, dash, attack:5
+anastasya-g2535: anastasya skill, dash, dash, dash, dash, attack:3
+anastasya-g2374: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, attack:5, dash, attack:5, dash, dash, attack:5, skill[hold=1], skill[unseal=2], dash
+anastasya-g4318: anastasya dash, dash, dash, dash, dash, dash, skill, dash, dash, attack:3, dash, attack:1
+anastasya-g4398: anastasya skill, dash, dash, dash, dash, dash, dash, attack:5, dash, dash, dash, dash, dash, dash, dash, burst
+anastasya-g3314: anastasya dash, attack:5, dash, dash, attack:5, dash, attack:1, dash, attack:3, skill[hold=1], attack:3, burst
+anastasya-g295: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash
+anastasya-g4131: anastasya dash, attack:5, dash, dash, attack:5, dash, dash, attack:3, burst
+anastasya-g2025: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:5, skill[hold=1], attack:1, dash, attack:1, dash
+anastasya-g3413: anastasya dash, attack:3, dash, skill, dash, dash, attack:3, dash, dash, attack:3, dash, dash, attack:3, dash, dash, burst
+anastasya-g3503: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:3, dash, attack:3, dash, dash, attack:1, dash
+anastasya-g1446: anastasya skill[hold=1], attack:3, burst, attack:3, dash, attack:5, dash, dash, attack:5, dash, attack:1, dash
+anastasya-g3081: anastasya dash, attack:5, dash, dash, attack:5, dash, attack:1, dash, attack:1, skill
+anastasya-g3150: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, skill, burst, attack:3
+anastasya-g729: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, skill, skill[unseal=2]
+anastasya-g3728: anastasya dash, attack:5, dash, burst, attack:3, dash, dash, attack:1
+anastasya-g4442: anastasya dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:1, dash, attack:1, burst
+anastasya-g907: anastasya attack:5, skill, attack:1, dash, attack:1, dash, attack:1, burst, attack:1, dash, attack:3, dash, attack:1
+anastasya-g1369: anastasya skill[hold=1], attack:3, burst, attack:3, dash, attack:5, dash, dash, attack:3, dash, attack:3
+anastasya-g4632: anastasya dash, dash, skill[hold=1], dash, dash, attack:3
+anastasya-g3313: anastasya skill, dash, dash, burst, dash, dash, attack:3, dash, dash, dash, dash, dash
+anastasya-g3111: anastasya dash, skill[hold=1], dash, dash, dash, dash, burst, dash, dash, attack:5, dash, dash, skill[unseal=2], skill[unseal=3], skill[unseal=4]
+anastasya-g4224: anastasya dash, skill[hold=1], dash, dash, burst, dash, dash, dash
+anastasya-g255: anastasya attack:5, skill, attack:1, dash, attack:1, dash, attack:1, burst
+anastasya-g4023: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:3, dash, dash, dash, attack:5
+anastasya-g370: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, skill[unseal=3], attack:3, dash, attack:1, dash, attack:1
+anastasya-g2580: anastasya skill[hold=1], attack:3, burst, attack:3, dash, attack:5, dash, dash, attack:5, dash, attack:5, skill[hold=1], dash, skill[unseal=2], dash
+anastasya-g3316: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, dash, dash, dash, dash, attack:5
+anastasya-g1424: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5, dash, attack:5, dash, dash, attack:5, dash
+anastasya-g1409: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:5, skill, dash, attack:3, dash
+anastasya-g4362: anastasya dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:1, dash, attack:1, skill[hold=1]
+anastasya-g1892: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, attack:5, burst
+anastasya-g103: anastasya skill, attack:1, burst, attack:1, dash, dash
+anastasya-g1666: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, skill[unseal=2], dash, skill[unseal=3], skill[unseal=4], attack:1
+anastasya-g1934: anastasya dash, dash, skill[hold=1], attack:5, dash, burst, attack:3
+anastasya-g3416: anastasya dash, dash, skill[hold=1], dash, attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, dash, attack:3, dash, dash
+anastasya-g4517: anastasya dash, skill[hold=1], dash, dash, dash, dash, burst, dash, dash, dash
+anastasya-g2879: anastasya dash, attack:5, dash, attack:1, skill, attack:1, dash, dash, attack:3, dash, dash, attack:3, dash, attack:1, burst
+anastasya-g2964: anastasya dash, attack:5, dash, burst, dash, attack:5, dash, attack:1, dash, attack:3, skill
+anastasya-g3922: anastasya dash, skill[hold=1], dash, dash, dash, dash, burst, dash, dash, attack:5, dash, dash, attack:5, skill, dash
+anastasya-g2246: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, attack:5, dash, attack:5, dash, dash, attack:5, skill[hold=1], skill[unseal=2], attack:5
+anastasya-g47: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, dash, attack:1
+anastasya-g3226: anastasya skill[hold=1], attack:3, burst, attack:3, dash, attack:5, dash, attack:5, skill[hold=1], attack:1, skill[unseal=2], attack:3
+anastasya-g4496: anastasya dash, dash, dash, skill[hold=1], dash, dash, dash, burst
+anastasya-g1082: anastasya dash, attack:3, skill, dash, attack:1, dash, attack:1, burst, attack:1, dash, dash, attack:3, dash, dash
+anastasya-g4597: anastasya dash, skill[hold=1], dash, dash, dash, attack:5, dash, attack:5, dash, dash, dash, dash, skill, dash, dash, attack:5
+anastasya-g1715: anastasya skill, dash, dash, attack:1, dash, dash, attack:1
+anastasya-g3609: anastasya dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, skill[hold=1], dash, dash, attack:3
+anastasya-g474: anastasya skill, dash, dash, dash, burst, dash, attack:1
+anastasya-g4140: anastasya dash, dash, burst, dash, dash, attack:5, dash, attack:1
+anastasya-g3060: anastasya skill, dash, dash, attack:3, dash, dash, attack:1, dash, dash
+anastasya-g1669: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, skill, dash, skill[unseal=3], attack:3
+anastasya-g4393: anastasya dash, skill[hold=1], dash, dash, dash, attack:5, dash
+anastasya-g3493: anastasya skill, dash, dash, dash, burst, dash, dash, dash, dash, dash, attack:1
+anastasya-g4179: anastasya dash, attack:5, dash, dash, attack:5, dash, attack:1, dash, attack:3, dash, attack:1, dash, attack:1, skill[hold=1], attack:3
+anastasya-g2992: anastasya dash, skill[hold=1], dash, dash, burst, dash, dash, attack:5, dash, dash, dash, skill[unseal=2], attack:5
+anastasya-g2899: anastasya dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, skill[hold=1], dash
+anastasya-g13: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, skill[unseal=4], attack:5
+anastasya-g2772: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, attack:5
+anastasya-g3913: anastasya burst, skill[hold=1], attack:1
+anastasya-g242: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:3, dash, attack:1, dash, attack:1
+anastasya-g1913: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:5, skill, dash, attack:1, dash, attack:1, dash
+anastasya-g1480: anastasya dash, dash, skill[hold=1], burst, attack:5, dash, attack:5, dash, attack:5
+anastasya-g1509: anastasya skill[hold=1], burst, attack:5, skill[unseal=2], dash, skill[unseal=3], skill[unseal=4], dash, dash, attack:1
+anastasya-g771: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2]
+anastasya-g2129: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:3, dash, dash, burst, dash
+anastasya-g278: anastasya attack:5, skill, attack:1, dash, attack:3, burst
+anastasya-g595: anastasya skill, burst, dash, dash, dash, dash, attack:1
+anastasya-g702: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, dash, attack:3, dash, attack:1
+anastasya-g142: anastasya dash, attack:3, skill, dash, burst
+anastasya-g3859: anastasya dash, attack:5, dash, burst, dash, attack:5, dash, attack:1, dash, attack:5, dash, dash, attack:1
+anastasya-g124: anastasya skill, dash, attack:1, burst, attack:1, dash, dash, attack:1
+anastasya-g2350: anastasya dash, dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, burst, dash, dash, attack:5, dash, attack:3
+anastasya-g2082: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:1, burst
+anastasya-g2241: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, dash, attack:3, skill
+anastasya-g919: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, dash
+anastasya-g1541: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, attack:5
+anastasya-g2884: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:3, dash, dash, burst, dash, attack:5
+anastasya-g2425: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, attack:3, skill[unseal=2], dash, dash
+anastasya-g587: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:1, dash, attack:3
+anastasya-g1399: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, attack:5, dash, attack:1
+anastasya-g1335: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], skill[unseal=3], dash, dash, skill[unseal=4], attack:1
+anastasya-g2128: anastasya dash, dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, burst, attack:3
+anastasya-g4802: anastasya skill, dash, dash, dash, dash, dash, dash, attack:5, dash, dash, dash, dash, dash, skill[hold=1], dash
+anastasya-g1405: anastasya dash, attack:3, skill, attack:3, dash, attack:3, dash, attack:1
+anastasya-g2277: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, attack:3, skill[unseal=2], dash
+anastasya-g2459: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, dash, attack:1, skill[hold=1], burst
+anastasya-g3876: anastasya dash, dash, skill[hold=1], dash, attack:5, dash, dash, burst, dash, dash, dash, dash
+anastasya-g2693: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, dash, attack:3, dash, attack:5, skill[hold=1], dash, dash, dash
+anastasya-g4289: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:3, dash, dash, dash, dash, dash, dash, dash
+anastasya-g4066: anastasya dash, skill[hold=1], dash, dash, dash, dash, burst, dash, dash, dash, attack:5
+anastasya-g958: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], skill[unseal=3], attack:3, dash, skill[unseal=4], attack:3, dash, attack:3, dash, attack:5
+anastasya-g203: anastasya dash, attack:3, skill, dash, attack:1, dash, attack:1, burst, attack:1, dash, dash, attack:1
+anastasya-g2608: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, dash, attack:3
+anastasya-g3252: anastasya dash, skill[hold=1], dash, dash, burst, dash, dash, attack:5, dash, dash, dash, dash, attack:5
+anastasya-g2875: anastasya dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:3, dash
+anastasya-g3564: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:5, dash, dash, dash, dash
+anastasya-g1570: anastasya dash, attack:3, skill, attack:3, dash, attack:1, dash, attack:1, burst, dash, attack:1, dash, attack:3, dash, attack:3
+anastasya-g2154: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], skill[unseal=3], attack:5, skill[unseal=4], attack:3, skill, dash, dash, dash
+anastasya-g913: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, attack:5, dash, attack:3, dash, attack:3, dash, skill[unseal=2], skill[unseal=3]
+anastasya-g2114: anastasya dash, attack:3, dash, skill, dash, dash, attack:1, burst, dash, dash, attack:3, dash, dash, attack:5
+anastasya-g4461: anastasya dash, dash, dash, skill[hold=1], dash, dash, attack:5, dash
+anastasya-g1744: anastasya skill, dash, dash, attack:1, burst, dash, attack:3, dash, attack:1, dash, attack:1, dash, attack:3
+anastasya-g3661: anastasya dash, attack:5, dash, burst, attack:3, dash, attack:3
+anastasya-g180: anastasya dash, attack:3, skill, attack:3, dash, burst
+anastasya-g1879: anastasya dash, attack:5, dash, attack:1, skill, attack:1, dash, dash, attack:3, dash, attack:3, burst
+anastasya-g154: anastasya dash, attack:3, skill, dash, attack:1, dash, attack:1, burst
+anastasya-g3347: anastasya dash, skill[hold=1], dash, dash, dash, dash, burst, dash, dash, attack:5, dash, dash, skill[unseal=2], attack:1
+anastasya-g1224: anastasya dash, dash, skill[hold=1], burst, attack:5, dash, skill[unseal=2], dash, attack:3, skill[unseal=3], dash, dash, attack:5
+anastasya-g302: anastasya dash, attack:3, skill, attack:3, dash, attack:1, dash, attack:1, burst, attack:3
+anastasya-g1340: anastasya skill[hold=1], attack:3, burst, attack:3, dash, dash
+anastasya-g3787: anastasya attack:5, burst, attack:1, dash, attack:5, dash, attack:1, dash, attack:3, dash, dash, attack:5, dash, attack:1
+anastasya-g4416: anastasya skill, dash, dash, dash, dash, burst, dash, dash, dash, dash, dash, dash, attack:5, skill[hold=1], dash
+anastasya-g3615: anastasya skill, dash, dash, burst, dash, dash, dash, dash, dash, dash, dash, attack:3
+anastasya-g1840: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:5, dash, burst
+anastasya-g4568: anastasya skill, dash, dash, dash, dash, dash, dash, dash, dash, dash, attack:1
+anastasya-g3838: anastasya dash, attack:5, dash, burst, dash, attack:5, dash, attack:5, dash, dash, attack:5, dash, attack:1, dash, attack:1
+anastasya-g1861: anastasya skill, dash, dash, burst, dash, dash, dash, dash, attack:3
+anastasya-g4723: anastasya dash, skill[hold=1], dash, dash, dash, dash, burst, dash, dash, dash, dash, dash, dash
+anastasya-g264: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:3, dash, attack:1, skill[unseal=4], attack:1
+anastasya-g3328: anastasya dash, skill[hold=1], attack:5, dash, attack:3
+anastasya-g2687: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, dash, dash, skill[unseal=2]
+anastasya-g3611: anastasya skill[hold=1], burst, attack:5, skill[unseal=2], dash, dash, dash, dash, dash, dash, attack:1
+anastasya-g497: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1
+anastasya-g2493: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, skill[unseal=2], skill[unseal=3], dash, dash
+anastasya-g1053: anastasya skill[hold=1], attack:3, burst, attack:3, dash, attack:5, dash
+anastasya-g1769: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, dash, skill[hold=1], attack:5
+anastasya-g402: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:5, skill[unseal=4]
+anastasya-g2560: anastasya dash, dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, dash, attack:3, dash, burst
+anastasya-g597: anastasya dash, dash, skill[hold=1], burst, attack:5, skill[unseal=2], skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:3
+anastasya-g644: anastasya skill, dash, dash, attack:3, dash, dash, attack:1
+anastasya-g2595: anastasya skill, dash, dash, attack:3, dash, dash, burst, dash, dash, attack:3, dash, dash, attack:3, dash, dash, attack:5
+anastasya-g2487: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, dash, skill[hold=1], attack:3, burst
+anastasya-g1324: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, attack:5, dash, attack:5, dash, attack:5
+anastasya-g2105: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5, dash, attack:5, dash, attack:5, skill[hold=1], skill[unseal=3], skill[unseal=4]
+anastasya-g1092: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], dash, dash
+anastasya-g70: anastasya skill, burst
+anastasya-g323: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, skill[unseal=4]
+anastasya-g1815: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5, dash, dash, attack:3, dash
+anastasya-g3938: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:3, dash, dash, dash, dash, attack:3
+anastasya-g1434: anastasya skill[hold=1], attack:3, burst, attack:1, dash, dash
+anastasya-g4447: anastasya skill, dash, dash, dash, dash, dash, dash, attack:5, dash, dash, dash, attack:5
+anastasya-g319: anastasya dash, attack:3, skill, attack:3, dash
+anastasya-g3177: anastasya dash, skill[hold=1], attack:5, dash, dash, attack:5
+anastasya-g1673: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, attack:5, dash, attack:5, dash, dash, attack:5, dash, dash, attack:5
+anastasya-g2906: anastasya skill, dash, dash, dash, dash, burst, dash, dash, dash, attack:1
+anastasya-g832: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, dash, attack:3, dash, attack:3, dash, dash, attack:3
+anastasya-g1717: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5, dash, dash
+anastasya-g3673: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:3, dash, dash, dash, dash, attack:1
+anastasya-g1622: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, attack:5, dash
+anastasya-g4250: anastasya dash, attack:5, dash, dash, attack:5, dash, burst, dash, dash, dash, attack:1
+anastasya-g878: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, attack:5, dash, attack:3, skill[unseal=2], attack:5
+anastasya-g3283: anastasya dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, dash, dash, attack:5
+anastasya-g2472: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5, skill[unseal=3], dash, skill[unseal=4], dash, dash, dash
+anastasya-g4386: anastasya dash, dash, dash, skill[hold=1], dash, dash, attack:5, dash, dash, attack:1
+anastasya-g4323: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:5, dash, dash, dash, dash, dash, skill, attack:1
+anastasya-g148: anastasya skill, dash, burst, dash, dash, attack:3
+anastasya-g2722: anastasya dash, dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, dash, attack:3, dash, dash, burst
+anastasya-g3395: anastasya skill, dash, dash, burst, dash, dash, attack:3, dash, dash, dash, dash, dash, dash
+anastasya-g2351: anastasya dash, dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, burst, dash, dash, attack:5, dash, dash, attack:5
+anastasya-g156: anastasya skill, dash, attack:3, burst, attack:1, dash, dash, attack:3
+anastasya-g1313: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, dash, attack:3, dash, attack:5, skill, dash, attack:3
+anastasya-g1677: anastasya skill, dash, dash, attack:1, burst, dash, attack:3, dash, attack:1, dash, attack:1, dash, dash, attack:1
+anastasya-g2743: anastasya skill, dash, dash, dash, burst, dash, dash, dash, attack:3
+anastasya-g1131: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, dash, skill, dash
+anastasya-g2838: anastasya dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:3, dash, dash, attack:1
+anastasya-g3638: anastasya skill, dash, dash, dash, dash, burst, dash, dash, dash, dash, dash, dash, attack:5, dash, attack:1
+anastasya-g1777: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], skill[unseal=3], attack:3, dash, attack:3, skill[unseal=4], attack:3, skill, dash, dash, attack:5
+anastasya-g2224: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, dash, skill, dash, attack:1
+anastasya-g810: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5, skill[unseal=3], attack:5
+anastasya-g3187: anastasya skill[hold=1], attack:3, burst, attack:3, dash, attack:5, dash, attack:5, skill[hold=1], attack:1, skill[unseal=2], attack:1, skill[unseal=3]
+anastasya-g4899: anastasya dash, dash, dash, dash, dash, dash, dash, dash, skill[hold=1], dash, attack:3
+anastasya-g4175: anastasya dash, attack:5, dash, dash, attack:5, dash, attack:1, dash, attack:3, skill[hold=1], attack:1, dash
+anastasya-g4879: anastasya dash, dash, dash, dash, dash, dash, dash, dash, dash, dash, skill[hold=1], dash, dash, dash, burst
+anastasya-g1955: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5, dash, attack:5, dash, attack:5, skill[hold=1], dash, attack:1
+anastasya-g553: anastasya skill, dash, dash, dash, burst, attack:3
+anastasya-g344: anastasya attack:5, skill, attack:5, burst
+anastasya-g714: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, dash, attack:5, dash, attack:3
+anastasya-g1113: anastasya skill[hold=1], attack:3, burst, dash, attack:5
+anastasya-g1418: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5
+anastasya-g1392: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:5, skill[hold=1], dash, dash
+anastasya-g1776: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, skill[unseal=2], skill[unseal=3]
+anastasya-g2236: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, attack:5, dash, attack:1
+anastasya-g2782: anastasya skill, dash, dash, attack:3, dash, dash, burst, dash, dash, attack:3, dash, dash, attack:1, dash, dash
+anastasya-g4411: anastasya dash, dash, skill[hold=1], dash, dash, dash, dash, dash, dash, attack:5, dash, dash, dash, burst
+anastasya-g3091: anastasya dash, dash, skill[hold=1], dash, attack:5, dash, dash, burst, dash, dash, attack:1
+anastasya-g2836: anastasya skill[hold=1], burst, attack:5, skill[unseal=2], skill[unseal=3], attack:5, skill[unseal=4], skill, dash, attack:3
+anastasya-g2850: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, attack:5, dash, dash, dash
+anastasya-g956: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, attack:5, dash, attack:3, dash, attack:3, dash, skill[unseal=2], attack:1
+anastasya-g2432: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, skill, dash, attack:3
+anastasya-g1960: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:3, skill[hold=1], attack:1, dash, attack:1
+anastasya-g4216: anastasya skill, dash, dash, dash, dash, dash, dash, attack:5, dash, dash, dash, attack:1
+anastasya-g1132: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:5, skill[hold=1], attack:3, skill[unseal=3]
+anastasya-g877: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:3, skill, attack:3
+anastasya-g2683: anastasya dash, dash, skill[hold=1], dash, attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, burst
+anastasya-g334: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, skill[unseal=4]
+anastasya-g3434: anastasya dash, skill[hold=1], dash, dash, dash, dash, burst, attack:5
+anastasya-g617: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:3, skill[unseal=3], attack:3, dash, attack:3, skill[unseal=4], attack:5
+anastasya-g3196: anastasya dash, attack:5, dash, attack:1, skill, attack:1, dash, dash, attack:1, dash, attack:5
+anastasya-g1231: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5, skill[unseal=3], dash, dash, attack:5, skill[unseal=4], skill, attack:1
+anastasya-g1048: anastasya dash, skill[hold=1], burst, attack:5, skill[unseal=2], attack:5
+anastasya-g2855: anastasya skill, dash, dash, attack:3, dash, dash, attack:1, dash
+anastasya-g962: anastasya dash, skill[hold=1], burst, attack:5, skill[unseal=2], skill[unseal=3]
+anastasya-g645: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], skill[unseal=3], attack:5, skill[unseal=4], dash
+anastasya-g1865: anastasya dash, attack:3, skill, dash, attack:1, dash, attack:1, burst, dash, dash, dash
+anastasya-g689: anastasya dash, dash, skill[hold=1], burst, attack:5, skill[unseal=2], skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash
+anastasya-g2226: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, dash, skill[unseal=3], dash, dash, attack:5, dash, skill[unseal=4]
+anastasya-g3062: anastasya dash, dash, dash, skill, dash, dash, burst, dash, dash, attack:3, dash, dash, attack:5, dash, attack:5
+anastasya-g2468: anastasya dash, skill[hold=1], dash, dash, burst, dash, dash, attack:5, dash, dash, attack:3, dash, dash, skill[unseal=2], attack:3
+anastasya-g4897: anastasya dash, attack:1
+anastasya-g959: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:3, skill, dash, attack:3
+anastasya-g3909: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:5, dash, dash, attack:1, dash, dash, dash, attack:1
+anastasya-g2316: anastasya skill[hold=1], attack:5, dash, dash, burst
+anastasya-g905: anastasya dash, dash, skill[hold=1], burst, attack:5, skill[unseal=2], attack:5, dash, attack:3, dash, attack:1
+anastasya-g388: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:1, dash, attack:1, skill[unseal=4]
+anastasya-g2469: anastasya skill, dash, dash, attack:3, dash, dash, burst, dash, dash, attack:3, dash, dash, attack:3, dash, attack:5
+anastasya-g104: anastasya skill, dash, dash, attack:1, burst, attack:1
+anastasya-g772: anastasya skill, dash, dash, attack:1, burst, dash, attack:3, dash, attack:1, dash, attack:5
+anastasya-g3494: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:5, dash, dash, dash, dash, attack:1, burst
+anastasya-g965: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, skill, attack:5, dash
+anastasya-g341: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:3, dash
+anastasya-g1569: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, skill[unseal=2]
+anastasya-g1999: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5, dash, attack:5, dash, dash, attack:5, skill[hold=1], attack:5
+anastasya-g1355: anastasya dash, attack:3, skill, dash, attack:1, dash, attack:1, burst, attack:3, dash, attack:1, dash, attack:3, dash, attack:1, dash
+anastasya-g969: anastasya skill[hold=1], attack:3, burst, dash, dash, attack:5, dash, dash, attack:5, dash, attack:3, dash, attack:3, skill[unseal=2]
+anastasya-g2014: anastasya dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, attack:3, burst
+anastasya-g1330: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5, skill[unseal=3], dash, skill[unseal=4]
+anastasya-g865: anastasya dash, dash, skill[hold=1], burst, attack:5, skill[unseal=2], attack:5, dash, skill[unseal=3]
+anastasya-g3692: anastasya dash, skill[hold=1], dash, dash, dash, dash, burst, dash, dash, attack:5, dash, dash, skill[unseal=2], dash, dash, attack:1
+anastasya-g3179: anastasya dash, attack:5, dash, attack:1, skill, attack:1, dash, dash, attack:3, dash, dash, attack:3, dash, dash
+anastasya-g2455: anastasya dash, skill[hold=1], dash, dash, burst, attack:5
+anastasya-g2113: anastasya dash, dash, skill[hold=1], attack:5, dash, dash, attack:5, burst
+anastasya-g4097: anastasya skill, dash, dash, burst, dash, dash, dash, dash, dash, dash, dash, dash, dash
+anastasya-g2631: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, skill[unseal=3], attack:3, dash, skill[unseal=4], skill[hold=1], dash, attack:5
+anastasya-g843: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], skill[unseal=3], attack:3, dash, attack:3, dash, attack:3, dash, dash
+anastasya-g1732: anastasya skill[hold=1], attack:3, burst, attack:3, dash, attack:5, dash, dash, attack:5, dash, attack:1, dash, attack:3, dash, dash
+anastasya-g338: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:3, dash, attack:1, skill[unseal=4], dash, attack:1
+anastasya-g236: anastasya dash, attack:5, dash, attack:1, skill, attack:1, burst
+anastasya-g87: anastasya burst, skill, attack:1
+anastasya-g2679: anastasya dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:1
+anastasya-g3828: anastasya dash, skill[hold=1], dash, dash, dash, dash, burst, dash, dash, attack:5, dash, dash, attack:5, skill, attack:1
+anastasya-g3294: anastasya skill, dash, dash, attack:3, dash, dash, burst, dash, dash, dash, dash, dash
+anastasya-g2619: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:3, dash, attack:3, dash, dash, burst
+anastasya-g3359: anastasya dash, dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:3, dash
+anastasya-g533: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:1, dash, attack:3, dash
+anastasya-g543: anastasya skill, dash, dash, burst, dash, dash, attack:3, dash, dash
+anastasya-g2654: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, dash, attack:1, skill[hold=1], attack:1
+anastasya-g3888: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, skill[hold=1], dash, dash, dash
+anastasya-g935: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:3, dash, dash, attack:3
+anastasya-g2086: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, skill[unseal=2], skill[unseal=3], dash, attack:1
+anastasya-g1794: anastasya dash, attack:5, dash, attack:1, skill, attack:1, dash, attack:3
+anastasya-g4019: anastasya dash, dash, burst, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, dash, attack:3
+anastasya-g2984: anastasya dash, skill[hold=1], burst
+anastasya-g2160: anastasya dash, dash, skill[hold=1], dash, attack:5, dash, dash, burst, dash, attack:5, dash, skill[unseal=2], dash, attack:5
+anastasya-g1529: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:3, skill[hold=1], attack:1, skill[unseal=3]
+anastasya-g1734: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, skill[unseal=2], skill[unseal=3], attack:3
+anastasya-g2568: anastasya dash, attack:3, dash, skill, dash, dash, attack:1, burst, dash, dash, dash, attack:5
+anastasya-g1663: anastasya dash, dash, skill[hold=1], burst, attack:5, dash, attack:5, dash, dash, attack:5
+anastasya-g2056: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, attack:3, skill[unseal=2], dash, attack:1
+anastasya-g3025: anastasya dash, dash, skill[hold=1], dash, attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:3
+anastasya-g686: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, skill[unseal=3], attack:3, dash, attack:1, dash, attack:3, skill[unseal=4]
+anastasya-g2347: anastasya skill, dash, dash, attack:3, dash, dash, burst, dash, dash, attack:3, dash, dash, attack:3, dash
+anastasya-g753: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash
+anastasya-g3810: anastasya dash, dash, skill[hold=1], dash, dash, burst
+anastasya-g762: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, dash, attack:5, dash, skill[unseal=3]
+anastasya-g2837: anastasya dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, skill[hold=1], dash, attack:1
+anastasya-g1896: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, skill[unseal=2], skill[unseal=3], skill[unseal=4], attack:1
+anastasya-g3286: anastasya dash, skill[hold=1], dash, dash, burst, dash, dash, attack:3, dash, dash, attack:1
+anastasya-g2564: anastasya dash, dash, skill[hold=1], dash, attack:5, dash, dash, burst, dash, attack:5, dash, attack:1
+anastasya-g350: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, skill[unseal=3], attack:3
+anastasya-g2739: anastasya skill[hold=1], burst, attack:5, skill[unseal=2], dash, dash, dash, skill[unseal=3]
+anastasya-g1560: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:5, skill, dash, attack:5, dash
+anastasya-g2649: anastasya dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:3, dash, attack:3
+anastasya-g2529: anastasya dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, dash, attack:3
+anastasya-g2051: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, dash, skill[unseal=3], dash, dash, attack:5
+anastasya-g2799: anastasya dash, skill[hold=1], dash, dash, burst, dash, dash, attack:5, dash, dash, attack:3, dash, dash, attack:5, dash, dash
+anastasya-g849: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], skill[unseal=3], attack:5, dash, skill[unseal=4]
+anastasya-g775: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash
+anastasya-g2044: anastasya skill[hold=1], burst, attack:5, skill[unseal=2], dash, dash, skill[unseal=3], dash, dash, skill[unseal=4], attack:1
+anastasya-g1836: anastasya dash, attack:3, dash, skill, dash, dash, attack:1, burst, dash, dash, attack:3, dash, attack:3, dash, attack:1
+anastasya-g176: anastasya dash, attack:3, skill, dash, attack:1, dash, attack:1, burst, attack:1, dash
+anastasya-g2033: anastasya dash, attack:3, dash, skill, dash, dash, attack:1, burst, dash, dash, attack:3, dash, attack:3, dash, dash
+anastasya-g3391: anastasya attack:5, burst, attack:1, dash, attack:5, dash, attack:1, dash, attack:3, dash, dash, attack:5, dash, attack:1, skill
+anastasya-g610: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], skill[unseal=3], attack:3, dash, skill[unseal=4], attack:3
+anastasya-g598: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:3, skill[unseal=3], attack:3, dash, attack:3, skill[unseal=4], attack:3, dash
+anastasya-g633: anastasya skill[hold=1], burst, attack:5, skill[unseal=2], skill[unseal=3], attack:5, skill[unseal=4], attack:1
+anastasya-g82: anastasya skill, dash, dash, attack:1
+anastasya-g2429: anastasya dash, dash, skill[hold=1], dash, attack:5, dash, dash, burst, dash, attack:5, dash, skill[unseal=2], dash, attack:1
+anastasya-g3012: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, attack:1
+anastasya-g4258: anastasya skill, dash, dash, dash, dash, burst, dash, dash, dash, dash, dash, dash, dash, dash, dash, attack:1
+anastasya-g4018: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:5, dash, dash, dash, attack:5
+anastasya-g1290: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5
+anastasya-g4345: anastasya dash, skill[hold=1], dash, dash, dash, attack:5, dash, dash, dash, dash, dash, dash, burst
+anastasya-g2746: anastasya skill, dash, dash, burst, dash, dash, attack:3, dash, dash, dash, dash, attack:5
+anastasya-g649: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], skill[unseal=3], attack:3, dash, attack:3, dash
+anastasya-g4452: anastasya dash, skill[hold=1], dash, dash, dash, dash, dash, burst
+anastasya-g1448: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:3, skill, dash, dash
+anastasya-g1500: anastasya dash, attack:3, dash, skill, dash, dash, attack:1, burst, dash, dash, attack:3, dash, attack:1, dash
+anastasya-g1250: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, skill[unseal=3], attack:3, dash, attack:1, dash, attack:1, dash
+anastasya-g1184: anastasya dash, attack:3, skill, attack:3, dash, attack:1, dash, attack:1, burst, dash, attack:1, dash, attack:3, dash, attack:1
+anastasya-g2675: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, skill[unseal=2], attack:5, dash, dash, dash, attack:5
+anastasya-g2553: anastasya skill, dash, dash, dash, burst, dash, dash, attack:1, dash
+anastasya-g898: anastasya dash, attack:5, dash, attack:1, skill, attack:1, dash, dash, attack:3, burst
+anastasya-g4526: anastasya skill[hold=1], dash, dash, dash, attack:5, dash, dash, dash, dash, dash, dash, dash, dash, burst
+anastasya-g2451: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, skill, attack:1, dash, attack:5
+anastasya-g1058: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5, dash, attack:5, dash, dash, attack:5, skill, skill[unseal=3]
+anastasya-g1725: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, dash, skill[unseal=2], attack:5
+anastasya-g1185: anastasya skill[hold=1], attack:3, burst, attack:3, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:3
+anastasya-g273: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], skill[unseal=3], attack:3, dash, attack:3
+anastasya-g2644: anastasya dash, attack:3, dash, skill, dash, dash, attack:1, burst, dash, dash, dash, dash, attack:5
+anastasya-g1714: anastasya dash, attack:3, dash, skill, dash, dash, attack:1, burst, attack:1, dash, dash, attack:5, dash, attack:3, dash, attack:1
+anastasya-g1488: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, attack:5, dash, attack:5, dash, dash, attack:5, dash, attack:5
+anastasya-g2496: anastasya skill[hold=1], attack:3, burst, attack:3, dash, attack:5, dash, dash, attack:5, dash, attack:5, skill[hold=1], dash, skill[unseal=2], attack:5
+anastasya-g3671: anastasya dash, skill[hold=1], dash, dash, dash, attack:5, dash, attack:5, dash, dash, dash, burst
+anastasya-g1321: anastasya skill, burst, dash, dash, dash, attack:5
+anastasya-g411: anastasya attack:5, skill, attack:1, dash, attack:1
+anastasya-g2063: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, dash, skill[unseal=3], dash, dash, attack:5, skill[unseal=4]
+anastasya-g2107: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, burst
+anastasya-g545: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:1, dash, attack:1, dash, skill[unseal=4]
+anastasya-g3797: anastasya attack:5, burst, attack:1, dash, attack:5, dash, attack:1, dash, attack:3, dash, dash, attack:5, dash, attack:1, dash, attack:1
+anastasya-g3646: anastasya attack:5, burst, attack:1, dash, dash
+anastasya-g2087: anastasya dash, attack:3, skill, attack:3, dash, attack:3, dash, dash, attack:3, dash, attack:1, dash, burst
+anastasya-g3732: anastasya skill, dash, dash, burst, dash, dash, dash, dash, dash, dash, dash, dash, attack:1
+anastasya-g3863: anastasya dash, attack:5, dash, dash, attack:5, dash, burst
+anastasya-g90: anastasya skill, dash, attack:1, burst
+anastasya-g3334: anastasya dash, dash, skill[hold=1], dash, attack:5, dash, dash, burst, dash, attack:5, dash, dash, dash
+anastasya-g2835: anastasya dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, skill[hold=1]
+anastasya-g2151: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:5, skill[hold=1], attack:3, dash, dash
+anastasya-g4190: anastasya skill[hold=1], dash, dash, dash, dash, burst
+anastasya-g209: anastasya dash, attack:3, skill, dash, attack:1, dash, attack:1, burst, attack:1, dash, dash
+anastasya-g3522: anastasya skill, dash, dash, attack:3, dash, attack:3, dash, dash, attack:5, dash, dash, attack:1, dash, dash, attack:1
+anastasya-g162: anastasya skill, dash, dash, attack:3, dash, attack:1, burst
+anastasya-g528: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1
+anastasya-g2977: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, attack:3, burst, attack:3, dash, attack:1, skill, dash
+anastasya-g1156: anastasya skill, dash, dash, burst, dash, dash, attack:1, dash, dash, attack:1
+anastasya-g1049: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:5, dash, attack:5, dash, attack:5, skill, attack:3, skill[unseal=3]
+anastasya-g1158: anastasya attack:5, skill, attack:1, dash, attack:3
+anastasya-g2314: anastasya dash, dash, skill[hold=1], dash, attack:5, dash, dash, burst, dash, attack:5, dash, skill[unseal=2], attack:1
+anastasya-g3353: anastasya skill[hold=1], burst, attack:5, skill[unseal=2], dash, dash, dash, dash, dash, dash, attack:5
+anastasya-g3384: anastasya dash, skill[hold=1], dash, dash, burst, dash, dash, attack:3, dash
+anastasya-g1439: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:3, dash, dash, attack:3, dash
+anastasya-g752: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:3, dash, attack:3
+anastasya-g1946: anastasya skill[hold=1], burst, attack:5, skill[unseal=2], dash, dash, skill[unseal=3], dash, dash, skill[unseal=4], attack:5
+anastasya-g4192: anastasya dash, skill[hold=1], dash, dash, dash, dash, burst, dash, dash, attack:5, dash, dash, dash, skill[unseal=2], skill, attack:3
+anastasya-g62: anastasya skill, dash, attack:3, burst, attack:1
+anastasya-g1483: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:3, skill[unseal=3], dash, dash, attack:3, skill[unseal=4], dash
+anastasya-g4823: anastasya skill, dash, dash, dash, dash, dash, dash, dash, dash, dash, dash, dash, dash, dash, skill[hold=1], burst
+anastasya-g2653: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, skill[unseal=2], dash, dash, attack:5
+anastasya-g4341: anastasya skill[hold=1], attack:3, dash, dash
+anastasya-g3722: anastasya attack:5, burst, attack:1, dash, attack:5, dash, attack:1, dash, attack:3, dash, attack:1, dash, attack:3
+anastasya-g1882: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, skill[unseal=2], skill[unseal=3], dash, attack:3
+anastasya-g1986: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, skill[unseal=2], skill[unseal=3], dash, dash, attack:5, skill[unseal=4]
+anastasya-g2616: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, skill[unseal=2], dash, dash, attack:5, dash, dash, attack:3
+anastasya-g4275: anastasya dash, attack:5, dash, attack:1
+anastasya-g4117: anastasya dash, dash, burst, dash, dash, attack:5, dash, attack:3
+anastasya-g1876: anastasya skill, dash, dash, attack:1, burst, dash, attack:3, dash, dash, dash
+anastasya-g3484: anastasya dash, dash, dash, skill, dash, dash, dash, dash, attack:5, burst
+anastasya-g2821: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, skill[unseal=2], dash, dash, attack:3
+anastasya-g2297: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, dash, skill[unseal=3], dash, skill[unseal=4], dash, attack:1
+anastasya-g1830: anastasya skill[hold=1], burst, attack:5
+anastasya-g408: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, skill[unseal=3], attack:3, dash, attack:1, dash, attack:3
+anastasya-g604: anastasya dash, dash, skill[hold=1], burst, attack:5, skill[unseal=2], skill[unseal=3], attack:3
+anastasya-g4487: anastasya skill, dash, dash, dash, burst, dash, dash, dash, dash, dash, dash, dash, dash, dash, skill
+anastasya-g3096: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, skill[unseal=2], dash, dash, skill[unseal=3], dash, skill[unseal=4], dash
+anastasya-g1334: anastasya skill[hold=1], attack:5, dash, dash, attack:5, dash, attack:3, burst, attack:3, dash, attack:1, dash, attack:3
+anastasya-g1701: anastasya dash, skill[hold=1], dash, dash, burst, dash, attack:5, dash, dash, attack:5, dash, attack:5, dash, attack:5, skill, attack:3
+anastasya-g2607: anastasya dash, attack:3, skill, attack:3, dash, attack:1, dash, attack:1, burst, dash, attack:1, dash, attack:3, dash, dash, dash
+anastasya-g2495: anastasya dash, attack:5, dash, attack:1, skill, attack:1, dash, dash, attack:3, dash, dash, attack:3, burst
+anastasya-g2503: anastasya dash, dash, skill[hold=1], attack:5, dash, dash, attack:5, dash, dash, burst, dash, dash, attack:5, dash, dash, attack:1
+anastasya-g3121: anastasya skill[hold=1], burst, attack:5, skill[unseal=2], dash, dash, skill[unseal=3], dash, dash, dash
+anastasya-g1381: anastasya dash, skill[hold=1], dash, burst, attack:5, dash, skill[unseal=2], dash, attack:3, skill[unseal=3], dash, dash, skill[unseal=4], attack:1
+anastasya-g3977: anastasya dash, skill[hold=1], attack:5, dash, dash
+anastasya-g717: anastasya dash, skill[hold=1], dash, burst, attack:5, skill[unseal=2], skill[unseal=3], attack:5, skill[unseal=4], attack:5
+y3: yaemiko skill, skill, skill
+o2: odette skill, skill
+dsb: danica skill, burst
+x-fill: anastasya attack:5

@@ -1,0 +1,15 @@
+a-honor: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:5
+a-honor-short: anastasya skill[hold=1], attack:3, burst, attack:5
+a-love: anastasya skill, attack:1, burst, attack:3
+a-skill: anastasya skill
+a-burst: anastasya burst
+a-fill: anastasya attack:5
+y3: yaemiko skill, skill, skill
+y1: yaemiko skill
+o2: odette skill, skill
+o1: odette skill
+ob: odette burst
+osb: odette skill, skill, burst
+db: danica burst
+dsb: danica skill, burst
+ds: danica skill

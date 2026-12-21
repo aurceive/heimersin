@@ -15,13 +15,15 @@ ananke считает бои отряда user как gcsim, побайтно, �
 | --- | --- |
 | [docs/overview.md](docs/overview.md) | **Обзор: что есть, что доказано, чего нет, что дальше** |
 | [docs/v1.md](docs/v1.md) | Что делает первая версия: вход, переменные, результат, цель |
-| [docs/architecture.md](docs/architecture.md) | Устройство: данные, модель боя, компиляция в формулу, границы, решатель, проверка; этапы |
+| [docs/rotation.md](docs/rotation.md) | **Что такое одна ротация и как их считать** |
+| [docs/rotation-theory.md](docs/rotation-theory.md) | **Теория: как строится ротация, законы и проверки** |
+| [docs/architecture.md](docs/architecture.md) | Устройство: модель боя, случайность, план формулы, этапы |
 | [docs/questions.md](docs/questions.md) | Открытые вопросы и предложения по ним |
 | [docs/human-method.md](docs/human-method.md) | Поиск ротаций из кусочков: метод и результаты |
-| [docs/pronoia-architectures.md](docs/pronoia-architectures.md) | Проверенные пути к доказательству топ-1 |
-| [docs/branching-analysis.md](docs/branching-analysis.md) | Как удешевляли обход ветвей случайности |
+| [docs/closed-paths.md](docs/closed-paths.md) | Пути к доказательству топ-1: что закрыто и почему |
 | [docs/registry.md](docs/registry.md), [docs/characters](docs/characters) | Расхождения с gcsim и игрой |
 | [docs/backlog.md](docs/backlog.md) | Очередь задач |
+| [docs/archive](docs/archive/README.md) | Полные разборы и замеры, убранный код |
 
 ## Сборка
 

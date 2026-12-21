@@ -8,4 +8,4 @@
 - что не дано;
 - бюджет крит. урона a1 Анастасии.
 
-Нужен только Python 3. Описание — `docs/human-method.md`.
+Нужен только Python 3. Описание — `docs/archive/human-method.md`, поиск ротаций — `docs/human-method.md`.
