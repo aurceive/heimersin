@@ -151,6 +151,39 @@ fn main() {
     let failed = res.iter().filter(|r| r.0 == f64::NEG_INFINITY).count();
     println!("перебор {:.1} с; с ошибкой боя {failed}", t.elapsed().as_secs_f64());
     let name = |v: &[u16]| v.iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" → ");
+    // все сборки с уроном: урон, открытие, цикл (имена через пробел)
+    if let Ok(path) = std::env::var("DUMP") {
+        use std::io::Write;
+        let mut w = std::io::BufWriter::new(std::fs::File::create(&path).expect("DUMP file"));
+        let names = |v: &[u16]| v.iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" ");
+        // и что выполнилось: кусочки по порядку в бою (повтор боя)
+        let realized: Vec<String> = res
+            .par_iter()
+            .map(|(_, (opener, order))| {
+                let mut f = base.clone();
+                f.plan = Some(Plan::cycle(lib.clone(), Cycle { opener: opener.clone(), order: order.clone(), filler: fill }));
+                let mut seq: Vec<&str> = Vec::new();
+                let mut last = None;
+                loop {
+                    let Ok(s) = f.to_boundary() else { break };
+                    let cur = f.plan.as_ref().unwrap().cur.map(|x| x.0);
+                    if cur != last {
+                        if let Some(p) = cur {
+                            seq.push(lib.list[p as usize].name.as_str());
+                        }
+                        last = cur;
+                    }
+                    if s == ananke::sim::run::Step::End || f.frame().is_err() {
+                        break;
+                    }
+                }
+                seq.join(" ")
+            })
+            .collect();
+        for ((dmg, (opener, order)), r) in res.iter().zip(&realized) {
+            writeln!(w, "{dmg}\t{}\t{}\t{r}", names(opener), names(order)).unwrap();
+        }
+    }
     if let Ok(want) = std::env::var("FIND") {
         for (i, (dmg, (opener, order))) in res.iter().enumerate() {
             let t = format!("[{}] {}", name(opener), name(order));
