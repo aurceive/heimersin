@@ -123,6 +123,7 @@ fn main() {
             sets = next;
         }
         println!("отбор {:.1} с; у героев {:?}", t.elapsed().as_secs_f64(), sets.iter().map(|s| s.len()).collect::<Vec<_>>());
+        println!("отобраны: {}", sets.concat().iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" "));
     }
     let cycles = all_cycles(&sets);
     let pieces_in: Vec<u16> = sets.concat();
