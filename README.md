@@ -9,13 +9,19 @@
 
 ## Состояние
 
-Постановка и пустое рабочее пространство Rust: `crates/ananke`, `crates/pronoia`.
+ananke считает бои отряда user как gcsim, побайтно, и точное матожидание. Поиск ротаций из кусочков работает и пока живёт в программах ananke; крейт pronoia пуст, сборки не начаты. Критический разбор — [docs/overview.md](docs/overview.md).
 
 | Документ | О чём |
 | --- | --- |
+| [docs/overview.md](docs/overview.md) | **Обзор: что есть, что доказано, чего нет, что дальше** |
 | [docs/v1.md](docs/v1.md) | Что делает первая версия: вход, переменные, результат, цель |
 | [docs/architecture.md](docs/architecture.md) | Устройство: данные, модель боя, компиляция в формулу, границы, решатель, проверка; этапы |
 | [docs/questions.md](docs/questions.md) | Открытые вопросы и предложения по ним |
+| [docs/human-method.md](docs/human-method.md) | Поиск ротаций из кусочков: метод и результаты |
+| [docs/pronoia-architectures.md](docs/pronoia-architectures.md) | Проверенные пути к доказательству топ-1 |
+| [docs/branching-analysis.md](docs/branching-analysis.md) | Как удешевляли обход ветвей случайности |
+| [docs/registry.md](docs/registry.md), [docs/characters](docs/characters) | Расхождения с gcsim и игрой |
+| [docs/backlog.md](docs/backlog.md) | Очередь задач |
 
 ## Сборка
 
