@@ -1406,6 +1406,9 @@ impl Fight {
                     } else {
                         self.vm.resume(&mut self.sim)?
                     };
+                    // бой в заданное число ротаций кончается вместо смены, открывшей бы следующую
+                    let active = self.sim.player.active;
+                    let next = next.filter(|a| a.action != Action::Swap || a.char == active || !self.sim.last_rotation_done());
                     self.sim.input(next)?;
                 }
                 Step::Frame => return Ok(Step::Frame),

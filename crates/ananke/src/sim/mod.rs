@@ -22,6 +22,7 @@ pub mod mods;
 pub mod pieces;
 pub mod player;
 pub mod react;
+pub mod rotation;
 pub mod run;
 pub mod shield;
 pub mod task;
@@ -88,6 +89,8 @@ pub struct Sim {
     pub char_damage: Vec<f64>,
     /// Сколько действий пропущено как невозможные (`skip_invalid`, долгое ожидание; вне вида).
     pub dropped: u32,
+    /// Счёт ротаций ([`rotation`]).
+    pub rotations: rotation::Rotations,
 }
 
 /// Исходы бросков при обходе всех ветвей: заданные заранее и сделанные.
@@ -187,6 +190,7 @@ impl Sim {
             edist: None,
             hits: Vec::new(),
             char_damage: Vec::new(),
+            rotations: Default::default(),
             dropped: 0,
         };
         sim.flags.damage_mode = cfg.settings.damage_mode;
@@ -437,13 +441,15 @@ impl data::Canon for Sim {
             hits,
             char_damage: _,
             dropped: _,
+            rotations,
         } = self;
         debug_assert!(hits.is_empty(), "canonical view in the middle of a hit");
         // вид с точностью до сдвига во времени — без самого кадра, кадры событий относительно него
-        if !w.is_relative() && !w.is_untimed() {
+        if !w.is_relative() {
             f.canon(w);
         }
         (flags, custom, tasks, events).canon(w);
+        rotations.canon(w);
         w.word(status.len() as u64);
         for (k, t) in status {
             k.canon(w);

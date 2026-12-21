@@ -217,6 +217,9 @@ impl Sim {
             self.emit(Ev::Movement, &mut Args::Movement(dist as f64));
         }
         let active = self.player.active;
+        if matches!(t, Action::Skill | Action::Burst) {
+            self.count_cast(active);
+        }
         self.emit(Ev::ActionExec, &mut Args::Action { char: active, action: t, params: p });
         Ok(())
     }
@@ -254,6 +257,7 @@ impl Sim {
 
     fn swap_to(&mut self, to: usize) {
         let prev = self.player.active;
+        self.count_exit();
         self.player.active = to;
         let f = self.f;
         if self.player.dash_cd_expiration > f {

@@ -2,7 +2,10 @@
 //! одного кусочка за цикл, в любом порядке. Цикл повторяется весь бой; кусочек, невозможный в
 //! свой черёд, пропускается, а если невозможны все — заполнитель.
 //!
-//! `cycles config.txt pieces.txt [-d кадров боя] [-filler имя] [-top n] [-open n]`
+//! `cycles config.txt pieces.txt [-d кадров боя] [-rot n] [-filler имя] [-top n] [-open n]`
+//!
+//! `-rot n` — бой ровно в `n` ротаций (docs/rotation.md), сборки сравниваются по DPS; `-d` тогда —
+//! предел боя (сборка, не успевшая сделать `n` ротаций, не годится).
 //!
 //! Перед циклом — открытие: до `-open` кусочков (по умолчанию 1), по одному разу. Действие,
 //! невозможное в свой черёд (например, снятие печати, которая уже сошла), пропускается.
@@ -25,7 +28,7 @@ use rayon::prelude::*;
 fn main() {
     ananke::init_threads();
     let (mut d, mut filler, mut top, mut open) = (6000, "t-attack".to_string(), 15usize, 1usize);
-    let mut screen = 0usize;
+    let (mut screen, mut rot) = (0usize, 0u32);
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -34,6 +37,7 @@ fn main() {
             "-filler" => filler = args.next().expect("-filler"),
             "-top" => top = args.next().and_then(|x| x.parse().ok()).expect("-top"),
             "-open" => open = args.next().and_then(|x| x.parse().ok()).expect("-open"),
+            "-rot" => rot = args.next().and_then(|x| x.parse().ok()).expect("-rot"),
             "-screen" => screen = args.next().and_then(|x| x.parse().ok()).expect("-screen"),
             _ => files.push(a),
         }
@@ -43,12 +47,39 @@ fn main() {
     let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
     let mut base = ananke::sim::trace::new_fight_with(&src, false, flags).expect("fight");
     base.sim.duration = d as f64 / 60.0;
-    base.sim.flags.damage_mode = false;
+    // бой в `-rot` ротаций кончается вместе с программой, а `-d` — только предел
+    base.sim.flags.damage_mode = rot > 0;
+    base.sim.rotations.limit = rot;
+    if rot > 0 {
+        // ожидание дольше 10 с — действие пропускается
+        base.sim.flags.skip_waiting_after = 600;
+    }
     base.sim.flags.skip_invalid = true;
+    // оценка: урон боя, а при счёте ротаций — DPS; бой, где их не набралось, не годится
+    let value = |f: &ananke::sim::eval::Fight| -> f64 {
+        match rot {
+            0 => f.sim.combat.total_damage,
+            n if f.sim.rotation_count() == n => f.sim.combat.total_damage * 60.0 / f.sim.f as f64,
+            _ => f64::NEG_INFINITY,
+        }
+    };
+    // бой до конца, но не дальше кадра `d`
+    let play = |f: &mut ananke::sim::eval::Fight| -> Result<(), String> {
+        while f.to_boundary()? == ananke::sim::run::Step::Frame {
+            if f.sim.f >= d && rot > 0 {
+                return Err("too long".into());
+            }
+            f.frame()?;
+        }
+        Ok(())
+    };
     // ротация из конфига на той же длине боя
     let mut cfg = base.clone();
-    cfg.run().expect("config rotation");
-    let cfg_dmg = cfg.sim.combat.total_damage;
+    play(&mut cfg).expect("config rotation");
+    let cfg_dmg = value(&cfg);
+    if rot > 0 {
+        println!("ротация из конфига: {} ротаций за {:.1} с", cfg.sim.rotation_count(), cfg.sim.f as f64 / 60.0);
+    }
     let lib = Arc::new(Pieces::parse(&base.sim, &text, d).expect("pieces"));
     let fill = lib.list.iter().position(|p| p.name == filler).expect("filler piece") as u16;
     // кусочки по героям; у каждого героя — один из его кусочков или ни одного
@@ -58,16 +89,17 @@ fn main() {
         h.dedup();
         h
     };
-    let run = |opener: &[u16], order: &[u16]| -> f64 {
+    // оценка сборки и средняя длина её ротации, с
+    let run = |opener: &[u16], order: &[u16]| -> (f64, f64) {
         let mut f = base.clone();
         f.plan = Some(Plan::cycle(lib.clone(), Cycle { opener: opener.to_vec(), order: order.to_vec(), filler: fill }));
-        match f.run() {
-            Ok(()) => f.sim.combat.total_damage,
+        match play(&mut f) {
+            Ok(()) => (value(&f), f.sim.f as f64 / 60.0 / rot.max(1) as f64),
             Err(e) => {
                 if std::env::var("ERRS").is_ok() {
                     eprintln!("{opener:?} {order:?}: {e}");
                 }
-                f64::NEG_INFINITY
+                (f64::NEG_INFINITY, 0.0)
             }
         }
     };
@@ -81,7 +113,7 @@ fn main() {
         let t = Instant::now();
         for round in 1..=6 {
             let cycles = all_cycles(&sets);
-            let best = cycles.par_iter().map(|c| (run(&[], c), c.clone())).max_by(|a, b| a.0.partial_cmp(&b.0).unwrap()).unwrap();
+            let best = cycles.par_iter().map(|c| (run(&[], c).0, c.clone())).max_by(|a, b| a.0.partial_cmp(&b.0).unwrap()).unwrap();
             let mut next = Vec::new();
             for (i, &h) in heroes.iter().enumerate() {
                 let at = best.1.iter().position(|&k| lib.list[k as usize].char == h);
@@ -93,7 +125,7 @@ fn main() {
                             Some(j) => c[j] = p,
                             None => c.push(p),
                         }
-                        (run(&[], &c), p)
+                        (run(&[], &c).0, p)
                     })
                     .collect();
                 scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
@@ -125,7 +157,11 @@ fn main() {
         println!("отбор {:.1} с; у героев {:?}", t.elapsed().as_secs_f64(), sets.iter().map(|s| s.len()).collect::<Vec<_>>());
         println!("отобраны: {}", sets.concat().iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" "));
     }
-    let cycles = all_cycles(&sets);
+    let mut cycles = all_cycles(&sets);
+    if rot > 0 {
+        // без каста каждого героя ротации нет: цикл без кого-то из них не годится
+        cycles.retain(|c| c.len() == heroes.len());
+    }
     let pieces_in: Vec<u16> = sets.concat();
     // открытия: до `open` кусочков подряд
     let mut openers: Vec<Vec<u16>> = vec![Vec::new()];
@@ -144,57 +180,27 @@ fn main() {
         plans.len()
     );
     let t = Instant::now();
-    let mut res: Vec<(f64, (Vec<u16>, Vec<u16>))> = plans
+    let mut res: Vec<((f64, f64), (Vec<u16>, Vec<u16>))> = plans
         .into_par_iter()
         .map(|(opener, order)| (run(&opener, &order), (opener, order)))
         .collect();
-    res.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap());
-    let failed = res.iter().filter(|r| r.0 == f64::NEG_INFINITY).count();
+    res.sort_by(|a, b| b.0.0.partial_cmp(&a.0.0).unwrap());
+    let failed = res.iter().filter(|r| r.0.0 == f64::NEG_INFINITY).count();
     println!("перебор {:.1} с; с ошибкой боя {failed}", t.elapsed().as_secs_f64());
     let name = |v: &[u16]| v.iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" → ");
-    // все сборки с уроном: урон, открытие, цикл (имена через пробел)
-    if let Ok(path) = std::env::var("DUMP") {
-        use std::io::Write;
-        let mut w = std::io::BufWriter::new(std::fs::File::create(&path).expect("DUMP file"));
-        let names = |v: &[u16]| v.iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" ");
-        // и что выполнилось: кусочки по порядку в бою (повтор боя)
-        let realized: Vec<String> = res
-            .par_iter()
-            .map(|(_, (opener, order))| {
-                let mut f = base.clone();
-                f.plan = Some(Plan::cycle(lib.clone(), Cycle { opener: opener.clone(), order: order.clone(), filler: fill }));
-                let mut seq: Vec<&str> = Vec::new();
-                let mut last = None;
-                loop {
-                    let Ok(s) = f.to_boundary() else { break };
-                    let cur = f.plan.as_ref().unwrap().cur.map(|x| x.0);
-                    if cur != last {
-                        if let Some(p) = cur {
-                            seq.push(lib.list[p as usize].name.as_str());
-                        }
-                        last = cur;
-                    }
-                    if s == ananke::sim::run::Step::End || f.frame().is_err() {
-                        break;
-                    }
-                }
-                seq.join(" ")
-            })
-            .collect();
-        for ((dmg, (opener, order)), r) in res.iter().zip(&realized) {
-            writeln!(w, "{dmg}\t{}\t{}\t{r}", names(opener), names(order)).unwrap();
-        }
-    }
-    if let Ok(want) = std::env::var("FIND") {
-        for (i, (dmg, (opener, order))) in res.iter().enumerate() {
-            let t = format!("[{}] {}", name(opener), name(order));
-            if t == want {
-                println!("место {}: {dmg:.0} {:+.2}%  {t}", i + 1, (dmg / cfg_dmg - 1.0) * 100.0);
+    if rot > 0 {
+        // лучшая сборка по средней длине ротации: выгодно ли её укорачивать
+        println!("средняя длина ротации, с: сборок, лучшая");
+        for a in (0..40).step_by(2) {
+            let mut it = res.iter().filter(|((v, l), _)| *v > 0.0 && *l >= a as f64 && *l < a as f64 + 2.0).peekable();
+            if let Some(((dps, l), (o, c))) = it.peek().copied() {
+                println!("  {a:2}–{:2}: {:6}  {dps:.0}  {:+.2}%  {l:.1} с  [{}] {}", a + 2, it.count(), (dps / cfg_dmg - 1.0) * 100.0, name(o), name(c));
             }
         }
     }
-    for (dmg, (opener, order)) in res.iter().take(top) {
-        println!("{dmg:12.0}  {:+6.2}%  [{}] {}", (dmg / cfg_dmg - 1.0) * 100.0, name(opener), name(order));
+    for ((dmg, len), (opener, order)) in res.iter().take(top) {
+        let len = if rot > 0 { format!("{len:5.1} с  ") } else { String::new() };
+        println!("{dmg:12.0}  {:+6.2}%  {len}[{}] {}", (dmg / cfg_dmg - 1.0) * 100.0, name(opener), name(order));
     }
 }
 

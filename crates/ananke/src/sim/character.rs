@@ -898,9 +898,7 @@ impl super::data::Canon for Char {
         (index, key, element, level, max_level, cons, ascension).canon(w);
         (talents, weapon, body, normal_con, skill_con, burst_con, moonsign).canon(w);
         (is_hexerei, sets, particle_delay, energy_max, normal_hit_num, normal_counter).canon(w);
-        if !w.is_untimed() {
-            energy.canon(w);
-        }
+        energy.canon(w);
         (tags, base_stats, mods, remaining_dash_cd, dash_lockout, sealed).canon(w);
         w.stamp(*time_passed as i64);
         // начало перезарядки важно, только пока она идёт
