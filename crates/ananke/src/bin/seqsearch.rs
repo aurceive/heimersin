@@ -2,7 +2,7 @@
 //! после каждого кусочка — любой возможный, без ограничения «цикл». Переход — настоящий бой, урон
 //! найденной ротации точный.
 //!
-//! `seqsearch config.txt pieces.txt [-d кадров боя] [-b кадров в корзине] [-B состояний в корзине]
+//! `seqsearch config.txt pieces.txt [-d кадров боя] [-rot n] [-b кадров в корзине] [-B состояний в корзине]
 //!  [-K на ключ] [-status] [-roll "a b c; d e f"] [-tail "a b c ..."] [-near кадров] [-filler имя]`
 //!
 //! `-roll` — доигрывание: оценка состояния — урон боя, доигранного от него до конца циклом (каждый
@@ -13,6 +13,9 @@
 //! `-tail` — доигрывание хвостом готовой ротации (несколько — через `;`): с каждого её места, до
 //! которого она сама доходит в пределах `-near` кадров (300) от кадра состояния. Ответ не хуже
 //! такой ротации. Можно вместе с `-roll`.
+//!
+//! `-rot n` — бой ровно в `n` ротаций, оценка — DPS (docs/rotation.md); нужны `-roll` или `-tail`,
+//! `-d` тогда — предел.
 //!
 //! `-K` — сколько лучших держать на один ключ (по умолчанию 1: слияние); `-status` — в ключе и
 //! остаток статусов героев с конечным сроком (до 2 с, до 5 с, дольше).
@@ -30,6 +33,7 @@ use std::time::Instant;
 
 use ananke::sim::Oracle;
 use ananke::sim::eval::Fight;
+use ananke::sim::measure::{FAILED, Measure, places};
 use ananke::sim::pieces::{Cycle, Pieces, Plan};
 use ananke::sim::run::Step;
 use ananke::sim::types::Action;
@@ -60,31 +64,21 @@ impl Roll {
     fn plan(&self, i: usize, r: usize) -> Cycle {
         match self.cycles.get(i) {
             Some(c) => Cycle { opener: vec![], order: c[r..].iter().chain(&c[..r]).copied().collect(), filler: self.fill },
-            None => Cycle { opener: self.tails[i - self.cycles.len()].0[r..].to_vec(), order: vec![self.fill], filler: self.fill },
+            None => {
+                let seq = self.tails[i - self.cycles.len()].0[r..].to_vec();
+                Cycle::clone(measure().sequence(&self.lib, seq, self.fill).cycle.as_ref().unwrap())
+            }
         }
     }
+}
+
+static MEASURE: std::sync::OnceLock<Measure> = std::sync::OnceLock::new();
+
+fn measure() -> &'static Measure {
+    MEASURE.get().unwrap()
 }
 
 static ROLL: std::sync::OnceLock<Roll> = std::sync::OnceLock::new();
-
-/// Кадры, на которых бой доходит до каждого места ротации.
-fn places(base: &Fight, lib: &Arc<Pieces>, seq: &[u16], fill: u16) -> Vec<i32> {
-    let mut g = base.clone();
-    g.plan = Some(Plan::cycle(lib.clone(), Cycle { opener: seq.to_vec(), order: vec![fill], filler: fill }));
-    let mut out = Vec::new();
-    loop {
-        let fr = g.sim.f;
-        let s = g.to_boundary().expect("-tail rotation");
-        let at = (g.plan.as_ref().unwrap().at as usize).min(seq.len());
-        if at > out.len() {
-            out.resize(at, fr);
-        }
-        if s == Step::End {
-            return out;
-        }
-        g.frame().expect("-tail rotation");
-    }
-}
 
 /// Лучшее доигрывание от узла: урон и (цикл, место).
 fn rollout(f: &Fight) -> Option<(f64, (usize, usize))> {
@@ -105,8 +99,9 @@ fn rollout(f: &Fight) -> Option<(f64, (usize, usize))> {
     for (i, r) in from {
         let mut g = f.clone();
         g.plan = Some(Plan::cycle(ro.lib.clone(), ro.plan(i, r)));
-        if g.run().is_ok() && best.is_none_or(|b| g.sim.combat.total_damage > b.0) {
-            best = Some((g.sim.combat.total_damage, (i, r)));
+        let v = measure().score(g);
+        if v > FAILED && best.is_none_or(|b| v > b.0) {
+            best = Some((v, (i, r)));
         }
     }
     best
@@ -115,6 +110,8 @@ fn rollout(f: &Fight) -> Option<(f64, (usize, usize))> {
 fn node(f: Fight, seq: Vec<u16>) -> Node {
     match rollout(&f) {
         Some((v, r)) => Node { f, seq, val: v, roll: Some(r) },
+        // доигрывать есть чем, но ни одно продолжение не годится
+        None if ROLL.get().is_some() => Node { f, seq, val: FAILED, roll: None },
         None => Node { f, seq, val: f64::NAN, roll: None },
     }
 }
@@ -127,6 +124,11 @@ fn key(n: &Node) -> Key {
     let s = &n.f.sim;
     let last = |i: usize| if n.seq.len() > i { n.seq[n.seq.len() - 1 - i] } else { u16::MAX };
     let mut r = Vec::new();
+    if s.rotations.limit > 0 {
+        // сколько ротаций позади и кто уже сделал каст
+        r.push(s.rotations.closed.len() as u8);
+        r.push(s.rotations.seen as u8);
+    }
     for c in 0..s.chars.len() {
         let cd = s.char_cooldown(c, Action::Skill);
         r.push(match cd {
@@ -195,7 +197,7 @@ fn step(n: &Node, k: u32) -> Result<(u32, Option<Out>), String> {
         if std::env::var("DEBUG").is_ok() && g.sim.f < 5000 {
             eprintln!("early end at {} after {} pieces, last {chosen}", g.sim.f, seq.len());
         }
-        return Ok((options, Some(Out::End(g.sim.combat.total_damage, seq))));
+        return Ok((options, Some(Out::End(measure().value(&g), seq))));
     };
     let mut h = n.f.clone();
     h.sim.oracle = Some(Oracle::new(vec![k]));
@@ -268,7 +270,7 @@ fn expand(n: &Node) -> Vec<Out> {
 
 fn main() {
     ananke::init_threads();
-    let (mut d, mut bucket, mut beam, mut per_key) = (6000, 60, 300usize, 1usize);
+    let (mut d, mut rot, mut bucket, mut beam, mut per_key) = (0, 0u32, 60, 300usize, 1usize);
     let (mut roll_spec, mut tail_spec, mut filler): (Option<String>, Option<String>, Option<String>) = (None, None, None);
     let mut near = 300;
     let mut files = Vec::new();
@@ -277,6 +279,7 @@ fn main() {
         let mut num = |n: &str| args.next().and_then(|x| x.parse::<i64>().ok()).unwrap_or_else(|| panic!("{n}"));
         match a.as_str() {
             "-d" => d = num("-d") as i32,
+            "-rot" => rot = num("-rot") as u32,
             "-b" => bucket = num("-b") as i32,
             "-B" => beam = num("-B") as usize,
             "-K" => per_key = num("-K") as usize,
@@ -288,16 +291,16 @@ fn main() {
             _ => files.push(a),
         }
     }
+    if d == 0 {
+        d = if rot > 0 { 1500 * rot as i32 } else { 6000 };
+    }
     let src = std::fs::read_to_string(&files[0]).expect("read config");
     let text = std::fs::read_to_string(&files[1]).expect("read pieces");
-    let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
-    let mut base = ananke::sim::trace::new_fight_with(&src, false, flags).expect("fight");
-    base.sim.duration = d as f64 / 60.0;
-    base.sim.flags.damage_mode = false;
-    base.sim.flags.skip_invalid = true;
-    let mut cfg = base.clone();
-    cfg.run().expect("config rotation");
-    let cfg_dmg = cfg.sim.combat.total_damage;
+    let m = *MEASURE.get_or_init(|| Measure { d, rot });
+    let mut base = m.fight(&src).expect("fight");
+    let cfg_dmg = m.score(base.clone());
+    assert!(cfg_dmg > FAILED, "the config rotation has no score");
+    assert!(rot == 0 || roll_spec.is_some() || tail_spec.is_some(), "-rot needs -roll or -tail");
     let lib = Arc::new(Pieces::parse(&base.sim, &text, d).expect("pieces"));
     let rate = cfg_dmg / d as f64;
     let id = |n: &str| lib.list.iter().position(|p| p.name == n).unwrap_or_else(|| panic!("piece {n}")) as u16;
@@ -306,12 +309,22 @@ fn main() {
             spec.iter().flat_map(|x| x.split(';')).map(|c| c.split_whitespace().map(id).collect()).collect()
         };
         let fill = id(filler.as_deref().expect("-roll and -tail need -filler"));
-        let tails = lists(&tail_spec).into_iter().map(|t| (t.clone(), places(&base, &lib, &t, fill))).collect();
+        let tails = lists(&tail_spec)
+            .into_iter()
+            .map(|mut t| {
+                m.pad(&base, &lib, &mut t, fill);
+                let mut g = base.clone();
+                g.plan = Some(m.sequence(&lib, t.clone(), fill));
+                let at = places(&g).0;
+                (t, at)
+            })
+            .collect();
         ROLL.set(Roll { cycles: lists(&roll_spec), tails, near, fill, lib: lib.clone() }).ok().unwrap();
     }
+    let start = base.clone();
     base.plan = Some(Plan::free(lib.clone()));
     let base = to_first_choice(&base);
-    println!("кусочков {}; бой {d} кадров; корзина {bucket} кадров, до {beam} состояний; ротация из конфига {cfg_dmg:.0}", lib.list.len());
+    println!("кусочков {}; {}; корзина {bucket} кадров, до {beam} состояний; ротация из конфига {cfg_dmg:.0}", lib.list.len(), m.name());
     let t = Instant::now();
     let mut buckets: BTreeMap<i32, HashMap<Key, Vec<Node>>> = BTreeMap::new();
     let root = node(base, vec![]);
@@ -412,6 +425,17 @@ fn main() {
             seq.iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" → "),
             order.iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" → ")
         );
+    }
+    // готовая последовательность — для `seqpolish -seq` и повторного `-tail`
+    if let Some((_, seq, (i, r))) = &best_roll
+        && *i >= ROLL.get().unwrap().cycles.len()
+    {
+        let ro = ROLL.get().unwrap();
+        let whole: Vec<u16> = seq.iter().copied().chain(ro.plan(*i, *r).opener).collect();
+        let whole = m.clean(&start, &lib, &whole, ro.fill);
+        let mut g = start.clone();
+        g.plan = Some(m.sequence(&lib, whole.clone(), ro.fill));
+        println!("целиком: {:.0}\n{}", m.score(g), whole.iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" "));
     }
     let (dmg, seq) = best.expect("no finished rotation");
     println!("\nлучшая: {dmg:.0}  {:+.2}% к конфигу; раскрыто {expanded}, {:.0} с", (dmg / cfg_dmg - 1.0) * 100.0, t.elapsed().as_secs_f64());

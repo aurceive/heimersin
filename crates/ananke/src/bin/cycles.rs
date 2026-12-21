@@ -22,6 +22,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
+use ananke::sim::measure::{FAILED, Measure};
 use ananke::sim::pieces::{Cycle, Pieces, Plan};
 use rayon::prelude::*;
 
@@ -44,41 +45,14 @@ fn main() {
     }
     let src = std::fs::read_to_string(&files[0]).expect("read config");
     let text = std::fs::read_to_string(&files[1]).expect("read pieces");
-    let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
-    let mut base = ananke::sim::trace::new_fight_with(&src, false, flags).expect("fight");
-    base.sim.duration = d as f64 / 60.0;
-    // бой в `-rot` ротаций кончается вместе с программой, а `-d` — только предел
-    base.sim.flags.damage_mode = rot > 0;
-    base.sim.rotations.limit = rot;
-    if rot > 0 {
-        // ожидание дольше 10 с — действие пропускается
-        base.sim.flags.skip_waiting_after = 600;
-    }
-    base.sim.flags.skip_invalid = true;
-    // оценка: урон боя, а при счёте ротаций — DPS; бой, где их не набралось, не годится
-    let value = |f: &ananke::sim::eval::Fight| -> f64 {
-        match rot {
-            0 => f.sim.combat.total_damage,
-            n if f.sim.rotation_count() == n => f.sim.combat.total_damage * 60.0 / f.sim.f as f64,
-            _ => f64::NEG_INFINITY,
-        }
-    };
-    // бой до конца, но не дальше кадра `d`
-    let play = |f: &mut ananke::sim::eval::Fight| -> Result<(), String> {
-        while f.to_boundary()? == ananke::sim::run::Step::Frame {
-            if f.sim.f >= d && rot > 0 {
-                return Err("too long".into());
-            }
-            f.frame()?;
-        }
-        Ok(())
-    };
+    let m = Measure { d, rot };
+    let base = m.fight(&src).expect("fight");
     // ротация из конфига на той же длине боя
     let mut cfg = base.clone();
-    play(&mut cfg).expect("config rotation");
-    let cfg_dmg = value(&cfg);
+    m.play(&mut cfg).expect("config rotation");
+    let cfg_dmg = m.value(&cfg);
     if rot > 0 {
-        println!("ротация из конфига: {} ротаций за {:.1} с", cfg.sim.rotation_count(), cfg.sim.f as f64 / 60.0);
+        println!("ротация из конфига: {} ротаций за {:.1} с", cfg.sim.rotation_count(), cfg.sim.result().0 as f64 / 60.0);
     }
     let lib = Arc::new(Pieces::parse(&base.sim, &text, d).expect("pieces"));
     let fill = lib.list.iter().position(|p| p.name == filler).expect("filler piece") as u16;
@@ -93,13 +67,13 @@ fn main() {
     let run = |opener: &[u16], order: &[u16]| -> (f64, f64) {
         let mut f = base.clone();
         f.plan = Some(Plan::cycle(lib.clone(), Cycle { opener: opener.to_vec(), order: order.to_vec(), filler: fill }));
-        match play(&mut f) {
-            Ok(()) => (value(&f), f.sim.f as f64 / 60.0 / rot.max(1) as f64),
+        match m.play(&mut f) {
+            Ok(()) => (m.value(&f), f.sim.result().0 as f64 / 60.0 / rot.max(1) as f64),
             Err(e) => {
                 if std::env::var("ERRS").is_ok() {
                     eprintln!("{opener:?} {order:?}: {e}");
                 }
-                (f64::NEG_INFINITY, 0.0)
+                (FAILED, 0.0)
             }
         }
     };
@@ -185,7 +159,7 @@ fn main() {
         .map(|(opener, order)| (run(&opener, &order), (opener, order)))
         .collect();
     res.sort_by(|a, b| b.0.0.partial_cmp(&a.0.0).unwrap());
-    let failed = res.iter().filter(|r| r.0.0 == f64::NEG_INFINITY).count();
+    let failed = res.iter().filter(|r| r.0.0 == FAILED).count();
     println!("перебор {:.1} с; с ошибкой боя {failed}", t.elapsed().as_secs_f64());
     let name = |v: &[u16]| v.iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" → ");
     if rot > 0 {

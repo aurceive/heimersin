@@ -28,6 +28,8 @@ pub struct ActionInfo {
     pub use_normalized_time: Option<NormalizedFn>,
     queued: Vec<(TaskFn, f64)>,
     serial: u64,
+    /// Действие, чья это анимация.
+    cause: super::rotation::Cause,
 }
 
 impl ActionInfo {
@@ -52,6 +54,7 @@ impl ActionInfo {
             use_normalized_time: None,
             queued: Vec::new(),
             serial: 0,
+            cause: Default::default(),
         }
     }
     /// По таблице кадров отмены: `table[next]`.
@@ -142,6 +145,7 @@ impl Sim {
         let a = &mut self.player.ani;
         a.serial += 1;
         info.serial = a.serial;
+        info.cause = super::rotation::Cause(self.end.cause);
         a.char = char;
         a.started = self.f;
         let prev = a.state;
@@ -172,11 +176,12 @@ impl Sim {
         let len = info.animation_length;
         let on_removed = info.on_removed.clone();
         let queued = std::mem::take(&mut info.queued);
+        let cause = info.cause.0;
         let mut rest = Vec::new();
         if !queued.is_empty() {
             for (f, delay) in queued {
                 if delay <= tp {
-                    f.call(self);
+                    self.caused(cause, |sim| f.call(sim));
                 } else {
                     rest.push((f, delay));
                 }
@@ -217,6 +222,7 @@ crate::canon_struct!(ActionInfo {
     time_passed,
     normalized_time_passed,
     use_normalized_time,
+    cause,
     queued,
     serial,
 });

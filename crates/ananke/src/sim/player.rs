@@ -160,6 +160,11 @@ impl Sim {
 
     /// Выполняет действие активного персонажа (или смену на `k`).
     pub fn exec(&mut self, t: Action, k: usize, p: &Params) -> Result<(), NotReady> {
+        self.end.actions += 1;
+        self.caused(self.end.actions, |sim| sim.exec_action(t, k, p))
+    }
+
+    fn exec_action(&mut self, t: Action, k: usize, p: &Params) -> Result<(), NotReady> {
         let c = self.player.active;
         if self.player.airborne != super::player::Airborne::Grounded
             && t != Action::LowPlunge

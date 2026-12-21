@@ -5,6 +5,9 @@
 //! за который каждый герой отряда сделал хотя бы один каст; следующая начинается со следующего
 //! выхода.
 
+use std::collections::HashSet;
+use std::hash::{Hash, Hasher};
+
 use super::Sim;
 use super::data::{Canon, Words};
 
@@ -15,7 +18,7 @@ pub struct Rotations {
     /// Кадры, на которых ротации закрылись (смена после закрывающего выхода).
     pub closed: Vec<i32>,
     /// Герои, у которых в текущей ротации уже был каст.
-    seen: u32,
+    pub seen: u32,
 }
 
 /// В вид счёт входит, только когда от него зависит конец боя.
@@ -51,5 +54,78 @@ impl Sim {
     /// Смена закончила бы последнюю ротацию боя: дальше действий нет.
     pub(super) fn last_rotation_done(&self) -> bool {
         self.rotations.limit > 0 && self.rotation_count() >= self.rotations.limit
+    }
+}
+
+/// Сколько кадров самое большее бой ждёт урона после последнего действия.
+pub const TAIL_CAP: i32 = 120;
+
+/// Конец боя по правилу т1: урон после последнего действия досчитывается, пока каждый вид урона
+/// каждого действия не нанёс урон хотя бы раз, но не дольше [`TAIL_CAP`]. **Вид урона** —
+/// действие, герой и название атаки. Действие — причина всего, что из него выросло: его задач,
+/// их задач и урона. Момент конца — последний первый удар вида после последнего действия.
+///
+/// В канонический вид ничего отсюда не входит, поэтому обход ветвей с хвостом не сочетается.
+#[derive(Clone, Default)]
+pub struct End {
+    /// Ждать хвост; иначе бой кончается с последним действием, как в gcsim.
+    pub tail: bool,
+    /// Номер действия, от которого идёт то, что сейчас выполняется; 0 — ни от какого.
+    pub(super) cause: u32,
+    pub(super) actions: u32,
+    /// Хеши видов урона, которые уже были.
+    seen: HashSet<u64>,
+    /// В этом кадре пришёл первый удар какого-то вида.
+    fresh: bool,
+    /// Кадр последнего действия.
+    last: Option<i32>,
+    /// Конец боя, как он известен сейчас: кадр и урон к нему.
+    at: (i32, f64),
+}
+
+/// Номер действия-причины. В вид не входит: на ход боя он не влияет.
+#[derive(Clone, Copy, Default)]
+pub(super) struct Cause(pub u32);
+
+impl Canon for Cause {
+    fn canon(&self, _: &mut Words) {}
+}
+
+impl Sim {
+    /// Выполняет `f` как следствие действия `cause`.
+    pub(super) fn caused<R>(&mut self, cause: u32, f: impl FnOnce(&mut Sim) -> R) -> R {
+        let old = std::mem::replace(&mut self.end.cause, cause);
+        let r = f(self);
+        self.end.cause = old;
+        r
+    }
+    /// Герой `c` нанёс урон атакой `abil`.
+    pub(super) fn count_hit(&mut self, c: usize, abil: &str) {
+        if !self.end.tail || self.end.cause == 0 {
+            return;
+        }
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        (self.end.cause, c, abil).hash(&mut h);
+        self.end.fresh |= self.end.seen.insert(h.finish());
+    }
+    pub(super) fn start_tail(&mut self) {
+        self.end.last = Some(self.f);
+        self.end.at = (self.f, self.combat.total_damage);
+    }
+    /// Кадр кончился: если в нём был ожидаемый удар, конец боя — не раньше него.
+    pub(super) fn count_frame(&mut self) {
+        if std::mem::take(&mut self.end.fresh) && self.end.last.is_some() {
+            self.end.at = (self.f, self.combat.total_damage);
+        }
+    }
+    pub(super) fn tail_done(&self) -> bool {
+        !self.end.tail || self.end.last.is_none_or(|l| self.f >= l + TAIL_CAP)
+    }
+    /// Длина боя и урон: с хвостом — к моменту конца по его правилу.
+    pub fn result(&self) -> (i32, f64) {
+        match self.end.last {
+            Some(_) if self.end.tail => self.end.at,
+            _ => (self.f, self.combat.total_damage),
+        }
     }
 }

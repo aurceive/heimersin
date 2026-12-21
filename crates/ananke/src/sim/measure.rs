@@ -1,0 +1,141 @@
+//! Мера ротации — общая для всех программ поиска: подготовка боя, счёт и оценка.
+//!
+//! - `rot = 0`: бой ровно `d` кадров, оценка — урон.
+//! - `rot = n`: бой ровно в `n` ротаций (docs/rotation.md) с хвостом по правилу т1, оценка — DPS;
+//!   `d` — только предел. Бой, где `n` ротаций не набралось, оценки не имеет.
+
+use super::eval::Fight;
+use super::pieces::{Cycle, Pieces, Plan};
+use super::run::Step;
+use super::{Flags, SimResult};
+use std::sync::Arc;
+
+/// Сколько кадров действие ждёт готовности, прежде чем его пропустят (правило т1).
+pub const WAIT_CAP: i32 = 600;
+
+/// Бой без оценки.
+pub const FAILED: f64 = f64::NEG_INFINITY;
+
+#[derive(Clone, Copy, Debug)]
+pub struct Measure {
+    pub d: i32,
+    pub rot: u32,
+}
+
+impl Measure {
+    /// Бой конфига под эту меру: средний крит, ожидаемая энергия атак, невозможное пропускается.
+    pub fn fight(&self, src: &str) -> SimResult<Fight> {
+        let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
+        let mut f = super::trace::new_fight_with(src, false, flags)?;
+        f.sim.duration = self.d as f64 / 60.0;
+        f.sim.flags.skip_invalid = true;
+        // бой в n ротаций кончается вместе с программой
+        f.sim.flags.damage_mode = self.rot > 0;
+        f.sim.rotations.limit = self.rot;
+        if self.rot > 0 {
+            f.sim.flags.skip_waiting_after = WAIT_CAP;
+            f.sim.end.tail = true;
+        }
+        Ok(f)
+    }
+
+    /// Доигрывает бой; бой в n ротаций дальше предела — ошибка.
+    pub fn play(&self, f: &mut Fight) -> SimResult<()> {
+        while f.to_boundary()? == Step::Frame {
+            if self.rot > 0 && f.sim.f >= self.d {
+                return Err("the fight is too long".into());
+            }
+            f.frame()?;
+        }
+        Ok(())
+    }
+
+    /// Оценка доигранного боя.
+    pub fn value(&self, f: &Fight) -> f64 {
+        let (len, dmg) = f.sim.result();
+        match self.rot {
+            0 => dmg,
+            n if f.sim.rotation_count() == n => dmg * 60.0 / len as f64,
+            _ => FAILED,
+        }
+    }
+
+    /// Доиграть и оценить; ошибка боя — [`FAILED`].
+    pub fn score(&self, mut f: Fight) -> f64 {
+        if self.play(&mut f).is_ok() { self.value(&f) } else { FAILED }
+    }
+
+    /// Последовательность кусочков. На `d` кадрах она дополняется заполнителем, а в n ротациях
+    /// бой кончается, когда она вся сыграна.
+    pub fn sequence(&self, lib: &Arc<Pieces>, seq: Vec<u16>, filler: u16) -> Plan {
+        let order = if self.rot > 0 { vec![] } else { vec![filler] };
+        Plan::cycle(lib.clone(), Cycle { opener: seq, order, filler })
+    }
+
+    fn with(&self, base: &Fight, lib: &Arc<Pieces>, seq: &[u16], filler: u16) -> Fight {
+        let mut g = base.clone();
+        g.plan = Some(self.sequence(lib, seq.to_vec(), filler));
+        g
+    }
+
+    /// Последовательность без того, что не играется: пропущенных кусочков и, в бою на n ротаций,
+    /// всего после конца боя. Если оценка от этого падает, остаётся прежняя.
+    pub fn clean(&self, base: &Fight, lib: &Arc<Pieces>, seq: &[u16], filler: u16) -> Vec<u16> {
+        let score = |s: &[u16]| self.score(self.with(base, lib, s, filler));
+        let was = score(seq);
+        let (_, done) = places(&self.with(base, lib, seq, filler));
+        let mut out: Vec<u16> = done.iter().map(|&k| seq[k]).collect();
+        if score(&out) < was {
+            return seq.to_vec();
+        }
+        // последним начат кусочек, чья смена закончила бой
+        while self.rot > 0 && !out.is_empty() && score(&out[..out.len() - 1]) >= was {
+            out.pop();
+        }
+        out
+    }
+
+    /// Запас: кусочки последней ротации ещё дважды. Бой кончается по числу ротаций, запас не
+    /// играется, но с ним замена или удаление кусочка не лишает бой ротации. На `d` кадрах не нужен.
+    pub fn pad(&self, base: &Fight, lib: &Arc<Pieces>, seq: &mut Vec<u16>, filler: u16) {
+        let mut g = self.with(base, lib, seq, filler);
+        if self.rot == 0 || self.play(&mut g).is_err() {
+            return;
+        }
+        let from = g.sim.rotations.closed.last().copied().unwrap_or(0);
+        let (frames, done) = places(&self.with(base, lib, seq, filler));
+        let last: Vec<u16> = done.iter().filter(|&&k| frames[k] >= from - 60).map(|&k| seq[k]).collect();
+        seq.extend(last.iter().chain(&last));
+    }
+
+    /// Какой бой, для вывода.
+    pub fn name(&self) -> String {
+        if self.rot > 0 { format!("бой в {} ротаций, DPS", self.rot) } else { format!("бой {} кадров, урон", self.d) }
+    }
+}
+
+/// Кадр, на котором ротация доходит до каждого места, и что из неё выполнено (невозможные
+/// кусочки пропускаются, до поздних бой может не дойти).
+pub fn places(root: &Fight) -> (Vec<i32>, Vec<usize>) {
+    let mut g = root.clone();
+    let n = g.plan.as_ref().unwrap().cycle.as_ref().unwrap().opener.len();
+    let (mut frames, mut done) = (Vec::new(), Vec::new());
+    loop {
+        let fr = g.sim.f;
+        let Ok(s) = g.to_boundary() else { break };
+        let p = g.plan.as_ref().unwrap();
+        let at = (p.at as usize).min(n);
+        if at > frames.len() {
+            frames.resize(at, fr);
+            // начат последний пройденный; пройденные до него в том же кадре — пропущены
+            let seq = &p.cycle.as_ref().unwrap().opener;
+            if p.cur.is_some_and(|c| c.0 == seq[at - 1]) {
+                done.push(at - 1);
+            }
+        }
+        if s == Step::End || g.frame().is_err() {
+            break;
+        }
+    }
+    (frames, done)
+}

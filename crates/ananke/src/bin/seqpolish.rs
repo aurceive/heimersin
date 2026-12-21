@@ -1,7 +1,7 @@
 //! Улучшение ротации подстановкой кусочков из большого пула — отбор пула в обстановке свободной
 //! ротации, а не цикла.
 //!
-//! `seqpolish config.txt pieces.txt -seq "a b c ..." -filler имя [-d кадров боя] [-s секунд]
+//! `seqpolish config.txt pieces.txt -seq "a b c ..." -filler имя [-d кадров боя] [-rot n] [-s секунд]
 //!  [-short n] [-top n] [-o отбор.txt] [-replay ротация.txt]`
 //!
 //! Для каждого места ротации пробуются: замена на любой кусочек пула, вставка любого кусочка перед
@@ -9,6 +9,8 @@
 //! местом. Лучшее улучшение принимается сразу. Первый проход — по всему пулу; следующие — по
 //! коротком списку (лучшие `-short` на каждом месте), пока улучшают; потом снова по всему пулу.
 //! Конец — полный проход без улучшений (местный оптимум по этим ходам) или время `-s`.
+//!
+//! `-rot n` — бой ровно в `n` ротаций, оценка — DPS (docs/rotation.md); `-d` тогда — предел.
 //!
 //! `-o` — кусочки для `seqsearch`: из самой ротации и лучшие `-top` на каждом месте (последний
 //! полный проход). `-replay` — ротация программой конфига, для проверки обычным прогоном.
@@ -18,45 +20,16 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use ananke::sim::eval::Fight;
+use ananke::sim::measure::{FAILED, Measure, places};
 use ananke::sim::pieces::{Cycle, Pieces, Plan};
-use ananke::sim::run::Step;
 use rayon::prelude::*;
 
 /// Бой с другой последовательностью; место в ней и текущий кусочек сохраняются.
-fn with_seq(f: &Fight, seq: Vec<u16>, filler: u16) -> Fight {
+fn with_seq(m: &Measure, f: &Fight, seq: Vec<u16>, filler: u16) -> Fight {
     let mut g = f.clone();
-    g.plan.as_mut().unwrap().cycle = Some(Arc::new(Cycle { opener: seq, order: vec![filler], filler }));
+    let p = g.plan.as_mut().unwrap();
+    p.cycle = m.sequence(&p.lib, seq, filler).cycle;
     g
-}
-
-fn damage(mut g: Fight) -> f64 {
-    if g.run().is_ok() { g.sim.combat.total_damage } else { 0.0 }
-}
-
-/// Кадр, на котором ротация доходит до каждого места, и что из неё выполнено (невозможные
-/// кусочки пропускаются, до поздних бой может не дойти).
-fn trace(root: &Fight) -> (Vec<i32>, Vec<usize>) {
-    let mut g = root.clone();
-    let n = g.plan.as_ref().unwrap().cycle.as_ref().unwrap().opener.len();
-    let (mut frames, mut done) = (Vec::new(), Vec::new());
-    loop {
-        let fr = g.sim.f;
-        let Ok(s) = g.to_boundary() else { break };
-        let p = g.plan.as_ref().unwrap();
-        let at = (p.at as usize).min(n);
-        if at > frames.len() {
-            frames.resize(at, fr);
-            // начат последний пройденный; пройденные до него в том же кадре — пропущены
-            let seq = &p.cycle.as_ref().unwrap().opener;
-            if p.cur.is_some_and(|c| c.0 == seq[at - 1]) {
-                done.push(at - 1);
-            }
-        }
-        if s == Step::End || g.frame().is_err() {
-            break;
-        }
-    }
-    (frames, done)
 }
 
 /// Снимок боя перед местом `i`: после кадра `at`, до `to_boundary`.
@@ -71,7 +44,7 @@ fn snapshot(root: &Fight, at: i32) -> Fight {
 
 fn main() {
     ananke::init_threads();
-    let (mut d, mut secs, mut short, mut top) = (6000, 540.0, 40usize, 4usize);
+    let (mut d, mut rot, mut secs, mut short, mut top) = (0, 0u32, 540.0, 40usize, 4usize);
     let (mut spec, mut filler, mut out, mut replay): (Option<String>, Option<String>, Option<String>, Option<String>) = (None, None, None, None);
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
@@ -79,6 +52,7 @@ fn main() {
         let mut val = || args.next().unwrap_or_else(|| panic!("{a} needs a value"));
         match a.as_str() {
             "-d" => d = val().parse().expect("-d"),
+            "-rot" => rot = val().parse().expect("-rot"),
             "-s" => secs = val().parse().expect("-s"),
             "-short" => short = val().parse().expect("-short"),
             "-top" => top = val().parse().expect("-top"),
@@ -89,14 +63,14 @@ fn main() {
             _ => files.push(a),
         }
     }
+    if d == 0 {
+        d = if rot > 0 { 1500 * rot as i32 } else { 6000 };
+    }
     let src = std::fs::read_to_string(&files[0]).expect("read config");
     let text = std::fs::read_to_string(&files[1]).expect("read pieces");
-    let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
-    let mut base = ananke::sim::trace::new_fight_with(&src, false, flags).expect("fight");
-    base.sim.duration = d as f64 / 60.0;
-    base.sim.flags.damage_mode = false;
-    base.sim.flags.skip_invalid = true;
-    let cfg = damage(base.clone());
+    let m = Measure { d, rot };
+    let mut base = m.fight(&src).expect("fight");
+    let cfg = m.score(base.clone());
     let lib = Arc::new(Pieces::parse(&base.sim, &text, d).expect("pieces"));
     let ids: HashMap<&str, u16> = lib.list.iter().enumerate().map(|(i, p)| (p.name.as_str(), i as u16)).collect();
     let id = |n: &str| *ids.get(n).unwrap_or_else(|| panic!("no piece {n}"));
@@ -107,9 +81,11 @@ fn main() {
     base.plan = Some(Plan::cycle(lib.clone(), Cycle { opener: vec![], order: vec![fill], filler: fill }));
 
     let t = Instant::now();
-    let mut cur = damage(with_seq(&base, seq.clone(), fill));
+    let mut cur = m.score(with_seq(&m, &base, seq.clone(), fill));
+    assert!(cur > FAILED, "-seq does not play {rot} rotations");
+    m.pad(&base, &lib, &mut seq, fill);
     let pct = |x: f64| (x / cfg - 1.0) * 100.0;
-    println!("кусочков {}; бой {d} кадров; ротация из конфига {cfg:.0}; начало {cur:.0} {:+.2}%", lib.list.len(), pct(cur));
+    println!("кусочков {}; {}; ротация из конфига {cfg:.0}; начало {cur:.0} {:+.2}%", lib.list.len(), m.name(), pct(cur));
     let all: Vec<u16> = (0..lib.list.len() as u16).collect();
     let mut list = all.clone();
     let mut full = true;
@@ -123,8 +99,8 @@ fn main() {
         }
         let mut i = 0;
         loop {
-            let root = with_seq(&base, seq.clone(), fill);
-            let (frames, _) = trace(&root);
+            let root = with_seq(&m, &base, seq.clone(), fill);
+            let (frames, _) = places(&root);
             if i >= frames.len() {
                 break;
             }
@@ -148,7 +124,7 @@ fn main() {
                 s.swap(i, i + 1);
                 moves.push((s, None));
             }
-            let vals: Vec<f64> = moves.par_iter().map(|m| damage(with_seq(&snap, m.0.clone(), fill))).collect();
+            let vals: Vec<f64> = moves.par_iter().map(|x| m.score(with_seq(&m, &snap, x.0.clone(), fill))).collect();
             tried += moves.len();
             let mut order: Vec<usize> = (0..moves.len()).collect();
             order.sort_by(|&a, &b| vals[b].partial_cmp(&vals[a]).unwrap());
@@ -178,11 +154,8 @@ fn main() {
             i += 1;
         }
         // невыполненные кусочки — прочь, если урон от этого не меняется
-        let (_, done) = trace(&with_seq(&base, seq.clone(), fill));
-        let clean: Vec<u16> = done.iter().map(|&k| seq[k]).collect();
-        if damage(with_seq(&base, clean.clone(), fill)) >= cur {
-            seq = clean;
-        }
+        seq = m.clean(&base, &lib, &seq, fill);
+        m.pad(&base, &lib, &mut seq, fill);
         println!("проход {} кончен: {cur:.0} {:+.2}%  ({:.0} с)", if full { "полный" } else { "короткий" }, pct(cur), t.elapsed().as_secs_f64());
         let gained = cur > before * (1.0 + 1e-9);
         if full && !gained {
@@ -198,8 +171,9 @@ fn main() {
             s.into_iter().collect()
         };
     }
+    seq = m.clean(&base, &lib, &seq, fill);
     println!("\nлучшая: {cur:.0}  {:+.2}% к конфигу; проб {tried}, {:.0} с\n{}", pct(cur), t.elapsed().as_secs_f64(), show(&seq));
-    let (frames, _) = trace(&with_seq(&base, seq.clone(), fill));
+    let (frames, _) = places(&with_seq(&m, &base, seq.clone(), fill));
     println!("начала, с: {}", frames.iter().map(|f| format!("{:.1}", *f as f64 / 60.0)).collect::<Vec<_>>().join(" "));
     // программы кусочков — из текста пула
     let progs: HashMap<&str, &str> =

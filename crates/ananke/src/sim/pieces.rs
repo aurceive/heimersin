@@ -47,6 +47,7 @@ pub struct Plan {
 pub struct Cycle {
     /// Открытие: кусочки до цикла, по одному разу (невозможный пропускается).
     pub opener: Vec<u16>,
+    /// Кусочки по кругу; пусто — бой кончается после открытия.
     pub order: Vec<u16>,
     pub filler: u16,
 }
@@ -163,6 +164,9 @@ impl Fight {
                     continue;
                 }
                 let n = cy.order.len();
+                if n == 0 {
+                    return Ok(None);
+                }
                 let at = plan.at as usize - o;
                 let pick = (0..n).map(|k| (at + k) % n).find(|&k| piece_possible(&self.sim, &lib.list[cy.order[k] as usize]));
                 let plan = self.plan.as_mut().unwrap();

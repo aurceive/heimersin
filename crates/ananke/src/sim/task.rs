@@ -16,6 +16,8 @@ struct Task {
     at: i32,
     id: u64,
     f: TaskFn,
+    /// Действие, от которого пошла задача ([`super::rotation`]); вне вида.
+    cause: u32,
 }
 
 impl PartialEq for Task {
@@ -43,14 +45,14 @@ pub struct Queue {
 }
 
 impl Queue {
-    pub fn add(&mut self, now: i32, f: TaskFn, delay: i32) {
-        self.heap.push(Task { at: now + delay, id: self.counter, f });
+    pub fn add(&mut self, now: i32, f: TaskFn, delay: i32, cause: u32) {
+        self.heap.push(Task { at: now + delay, id: self.counter, f, cause });
         self.counter += 1;
     }
-    /// Следующая задача, срок которой наступил к кадру `now`.
-    pub fn pop_due(&mut self, now: i32) -> Option<TaskFn> {
+    /// Следующая задача, срок которой наступил к кадру `now`, и её причина.
+    pub fn pop_due(&mut self, now: i32) -> Option<(TaskFn, u32)> {
         if self.heap.peek().is_some_and(|t| t.at <= now) {
-            return self.heap.pop().map(|t| t.f);
+            return self.heap.pop().map(|t| (t.f, t.cause));
         }
         None
     }

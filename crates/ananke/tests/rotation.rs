@@ -3,6 +3,7 @@
 use ananke::sim::Flags;
 use ananke::sim::data::{Canon, Words};
 use ananke::sim::eval::Fight;
+use ananke::sim::measure::Measure;
 use ananke::sim::trace::new_fight_with;
 
 fn fight(limit: u32) -> Fight {
@@ -55,4 +56,24 @@ fn count_is_in_the_canonical_view_only_with_a_limit() {
     };
     assert_eq!(view(0, 0), view(0, 400));
     assert_ne!(view(6, 0), view(6, 400));
+}
+
+/// Конец боя с хвостом — как у оценщика т1 (`rot score`, giplest): лучшая ротация т1 повторена
+/// 5 раз (`-reps 5 -minfight 1`) и 8 раз (до 100 с, цель T2 — 285 472,5).
+#[test]
+fn tail_ends_the_fight_as_t1_does() {
+    let src = include_str!("../../../tools/human/user-t1-best.txt");
+    let (head, body) = src.split_once("active yaemiko;").unwrap();
+    // в файле цикл из 8 кругов, в круге — шесть одинаковых ротаций т1
+    let one = body.split("# rotation").nth(1).unwrap().split_once('\n').unwrap().1;
+    for (reps, tail, dps) in [(5, true, 278084.3), (5, false, 278298.3), (8, true, 285472.5), (8, false, 285447.2)] {
+        let m = Measure { d: 9000, rot: 1 };
+        let mut f = m.fight(&format!("{head}active danica;\n{}", one.repeat(reps))).unwrap();
+        f.sim.rotations.limit = 0;
+        f.sim.end.tail = tail;
+        m.play(&mut f).unwrap();
+        let (len, dmg) = f.sim.result();
+        let got = dmg * 60.0 / len as f64;
+        assert!((got - dps).abs() < 0.06, "{reps} раз, хвост {tail}: {got}, у т1 {dps}");
+    }
 }

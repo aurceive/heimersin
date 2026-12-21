@@ -155,14 +155,14 @@ impl Sim {
                 self.dist_deliver(next, k);
             }
             let Some(at) = self.tasks.peek_due(now) else { break };
-            let t = self.tasks.pop_due(now).unwrap();
+            let (t, cause) = self.tasks.pop_due(now).unwrap();
             if drops {
                 match done.iter_mut().find(|x| x.0 == at) {
                     Some(x) => x.1 += 1,
                     None => done.push((at, 1)),
                 }
             }
-            t.call(self);
+            self.caused(cause, |sim| t.call(sim));
         }
         if drops {
             self.dist_energy_drop();
@@ -176,6 +176,7 @@ impl Sim {
         if self.edist.is_some() {
             self.dist_normalize();
         }
+        self.count_frame();
         Ok(self.stop_check())
     }
 
@@ -200,7 +201,7 @@ impl Sim {
     fn stop_check(&self) -> bool {
         if self.flags.damage_mode {
             if self.run.no_more_actions {
-                return true;
+                return self.tail_done();
             }
             return self.combat.enemies.iter().all(|e| !e.base.alive);
         }
@@ -292,6 +293,7 @@ impl Sim {
     fn queue_action(&mut self, next: Option<ActionEval>) -> F {
         let Some(next) = next else {
             self.run.no_more_actions = true;
+            self.start_tail();
             return Ok(Flow::Frame(Phase::Queue));
         };
         match next.action {

@@ -38,3 +38,36 @@ fn polished_rotation_replays_as_config() {
     let again: f64 = t.lines().next().unwrap().rsplit(' ').next().unwrap().parse().unwrap();
     assert!((again - dmg).abs() <= 1.0, "polish {dmg} vs replay {again}\n{text}\n{t}");
 }
+
+/// Бой ровно в две ротации: улучшенная последовательность записывается программой, и общая мера
+/// (`Measure`, как у `score -rot 2`) даёт тот же DPS; `seqsearch -tail` от неё не хуже.
+#[test]
+fn two_rotations_replay_and_search() {
+    use ananke::sim::measure::Measure;
+    let dir = env!("CARGO_MANIFEST_DIR");
+    let cfg = format!("{dir}/tests/fight/user.txt");
+    let pieces = format!("{dir}/../../tools/human/user-pieces.txt");
+    let replay = std::env::temp_dir().join("ananke-seqpolish-rot.txt");
+    let start = "danica-skill-far yae-3 odette-2 danica-burst honor-432 yae-2 odette-2 danica-burst honor-432";
+    let out = Command::new(env!("CARGO_BIN_EXE_seqpolish"))
+        .args([&cfg, &pieces, "-rot", "2", "-seq", start, "-filler", "t-attack", "-replay", replay.to_str().unwrap()])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout).to_string();
+    assert!(out.status.success(), "{text}{}", String::from_utf8_lossy(&out.stderr));
+    let (first, dps) = (number_after(&text, "начало "), number_after(&text, "лучшая: "));
+    assert!(dps >= first, "{text}");
+    let m = Measure { d: 3000, rot: 2 };
+    let again = m.score(m.fight(&std::fs::read_to_string(&replay).unwrap()).unwrap());
+    assert!((again - dps).abs() <= 1.0, "polish {dps}, replay {again}\n{text}");
+
+    let seq = text.split("лучшая: ").nth(1).unwrap().lines().nth(1).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_seqsearch"))
+        .args([&cfg, &pieces, "-rot", "2", "-tail", seq, "-filler", "t-attack", "-B", "3", "-b", "120"])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout).to_string();
+    assert!(out.status.success(), "{text}{}", String::from_utf8_lossy(&out.stderr));
+    let found = number_after(&text, "целиком: ");
+    assert!(found >= dps - 1.0, "search {found}, start {dps}\n{text}");
+}

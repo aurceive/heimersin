@@ -92,7 +92,7 @@ impl Sim {
             return;
         }
         let now = self.f;
-        self.combat.enemies[i].queue.add(now, f, delay);
+        self.combat.enemies[i].queue.add(now, f, delay, self.end.cause);
     }
 
     pub(super) fn enemy_tick(&mut self, i: usize) {
@@ -109,8 +109,8 @@ impl Sim {
     fn enemy_queue_run(&mut self, i: usize) {
         loop {
             let now = self.f;
-            let Some(t) = self.combat.enemies[i].queue.pop_due(now) else { break };
-            t.call(self);
+            let Some((t, cause)) = self.combat.enemies[i].queue.pop_due(now) else { break };
+            self.caused(cause, |sim| t.call(sim));
         }
     }
 
@@ -151,6 +151,7 @@ impl Sim {
                     sim.char_damage.resize(who + 1, 0.0);
                 }
                 sim.char_damage[who] += actual;
+                sim.count_hit(who, &atk.info.abil);
                 sim.hits.push(Hit { enemy: i, crit, damage: actual });
                 sim.emit(Ev::EnemyDamage, &mut Args::Damage { target: t, atk, amount: actual });
                 let cbr = AttackCb { target: t, atk, damage: actual };

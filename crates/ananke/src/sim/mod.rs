@@ -22,6 +22,7 @@ pub mod mods;
 pub mod pieces;
 pub mod player;
 pub mod react;
+pub mod measure;
 pub mod rotation;
 pub mod run;
 pub mod shield;
@@ -91,6 +92,8 @@ pub struct Sim {
     pub dropped: u32,
     /// Счёт ротаций ([`rotation`]).
     pub rotations: rotation::Rotations,
+    /// Причины урона и хвост после последнего действия (вне вида, см. [`rotation::End`]).
+    pub end: rotation::End,
 }
 
 /// Исходы бросков при обходе всех ветвей: заданные заранее и сделанные.
@@ -116,11 +119,11 @@ impl Sim {
     /// Задача через `delay` кадров: функция без захвата и её данные.
     pub fn add_task<D: data::Data>(&mut self, d: D, f: fn(&mut Sim, &D), delay: i32) {
         let now = self.f;
-        self.tasks.add(now, task::task(d, f), delay);
+        self.tasks.add(now, task::task(d, f), delay, self.end.cause);
     }
     pub fn add_task_fn(&mut self, t: task::TaskFn, delay: i32) {
         let now = self.f;
-        self.tasks.add(now, t, delay);
+        self.tasks.add(now, t, delay, self.end.cause);
     }
     pub fn custom(&self, k: &str) -> f64 {
         self.custom.get(k).copied().unwrap_or(0.0)
@@ -191,6 +194,7 @@ impl Sim {
             hits: Vec::new(),
             char_damage: Vec::new(),
             rotations: Default::default(),
+            end: Default::default(),
             dropped: 0,
         };
         sim.flags.damage_mode = cfg.settings.damage_mode;
@@ -442,6 +446,7 @@ impl data::Canon for Sim {
             char_damage: _,
             dropped: _,
             rotations,
+            end: _,
         } = self;
         debug_assert!(hits.is_empty(), "canonical view in the middle of a hit");
         // вид с точностью до сдвига во времени — без самого кадра, кадры событий относительно него

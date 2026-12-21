@@ -642,7 +642,7 @@ impl Sim {
             return;
         }
         let now = self.f;
-        self.chars[c].queue.add(now, super::task::task(d, f), delay);
+        self.chars[c].queue.add(now, super::task::task(d, f), delay, self.end.cause);
     }
     pub fn queue_char_task_fn(&mut self, c: usize, f: TaskFn, delay: i32) {
         if delay == 0 {
@@ -650,7 +650,7 @@ impl Sim {
             return;
         }
         let now = self.f;
-        self.chars[c].queue.add(now, f, delay);
+        self.chars[c].queue.add(now, f, delay, self.end.cause);
     }
     pub(super) fn char_tick(&mut self, c: usize) {
         let ch = &mut self.chars[c];
@@ -661,8 +661,8 @@ impl Sim {
         }
         loop {
             let now = self.f;
-            let Some(t) = self.chars[c].queue.pop_due(now) else { break };
-            t.call(self);
+            let Some((t, cause)) = self.chars[c].queue.pop_due(now) else { break };
+            self.caused(cause, |sim| t.call(sim));
         }
     }
     pub fn char_apply_hitlag(&mut self, c: usize, factor: f64, dur: f64) {
