@@ -1,0 +1,40 @@
+//! Подстановка кусочков в ротацию: результат не хуже начала, и записанная ротация (`-replay`)
+//! обычным прогоном конфига даёт тот же урон.
+
+use std::process::Command;
+
+fn number_after(text: &str, mark: &str) -> f64 {
+    let at = text.find(mark).unwrap_or_else(|| panic!("no {mark}: {text}")) + mark.len();
+    text[at..].split_whitespace().next().unwrap().parse().unwrap()
+}
+
+#[test]
+fn polished_rotation_replays_as_config() {
+    let dir = env!("CARGO_MANIFEST_DIR");
+    let cfg = format!("{dir}/tests/fight/user.txt");
+    let pieces = format!("{dir}/../../tools/human/user-pieces.txt");
+    let names: Vec<String> = std::fs::read_to_string(&pieces)
+        .unwrap()
+        .lines()
+        .filter_map(|l| l.split('#').next().unwrap().split_once(':').map(|x| x.0.trim().to_string()))
+        .collect();
+    let tmp = std::env::temp_dir();
+    let (replay, dummy) = (tmp.join("ananke-seqpolish-replay.txt"), tmp.join("ananke-seqpolish-dummy.txt"));
+    // начало — нарочно плохое: первые кусочки файла подряд
+    let out = Command::new(env!("CARGO_BIN_EXE_seqpolish"))
+        .args([&cfg, &pieces, "-d", "1200", "-seq", &names[..3].join(" "), "-filler", &names[0], "-replay", replay.to_str().unwrap()])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout).to_string();
+    assert!(out.status.success(), "{text}{}", String::from_utf8_lossy(&out.stderr));
+    let (start, dmg) = (number_after(&text, "начало "), number_after(&text, "лучшая: "));
+    assert!(dmg > start, "{text}");
+    std::fs::write(&dummy, "x: tsaritsa attack:1\n").unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_cycles"))
+        .args([replay.to_str().unwrap(), dummy.to_str().unwrap(), "-d", "1200", "-filler", "x", "-open", "0", "-top", "0"])
+        .output()
+        .unwrap();
+    let t = String::from_utf8_lossy(&out.stdout).to_string();
+    let again: f64 = t.lines().next().unwrap().rsplit(' ').next().unwrap().parse().unwrap();
+    assert!((again - dmg).abs() <= 1.0, "polish {dmg} vs replay {again}\n{text}\n{t}");
+}

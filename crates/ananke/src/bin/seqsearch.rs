@@ -3,12 +3,16 @@
 //! найденной ротации точный.
 //!
 //! `seqsearch config.txt pieces.txt [-d кадров боя] [-b кадров в корзине] [-B состояний в корзине]
-//!  [-K на ключ] [-status] [-roll "a b c; d e f"] [-filler имя]`
+//!  [-K на ключ] [-status] [-roll "a b c; d e f"] [-tail "a b c ..."] [-near кадров] [-filler имя]`
 //!
 //! `-roll` — доигрывание: оценка состояния — урон боя, доигранного от него до конца циклом (каждый
 //! из данных циклов с каждого его места; лучший). Без `-roll` оценка близорука: урон сейчас плюс
 //! средняя скорость урона ротации из конфига до конца корзины. Каждое доигрывание — настоящая
 //! ротация «префикс + цикл», лучшая из них тоже кандидат в ответ.
+//!
+//! `-tail` — доигрывание хвостом готовой ротации (несколько — через `;`): с каждого её места, до
+//! которого она сама доходит в пределах `-near` кадров (300) от кадра состояния. Ответ не хуже
+//! такой ротации. Можно вместе с `-roll`.
 //!
 //! `-K` — сколько лучших держать на один ключ (по умолчанию 1: слияние); `-status` — в ключе и
 //! остаток статусов героев с конечным сроком (до 2 с, до 5 с, дольше).
@@ -26,7 +30,7 @@ use std::time::Instant;
 
 use ananke::sim::Oracle;
 use ananke::sim::eval::Fight;
-use ananke::sim::pieces::{Pieces, Plan};
+use ananke::sim::pieces::{Cycle, Pieces, Plan};
 use ananke::sim::run::Step;
 use ananke::sim::types::Action;
 use rayon::prelude::*;
@@ -41,21 +45,68 @@ struct Node {
     roll: Option<(usize, usize)>,
 }
 
-/// Циклы доигрывания (по кругу с каждого места) и заполнитель.
-static ROLL: std::sync::OnceLock<(Vec<Vec<u16>>, u16, Arc<Pieces>)> = std::sync::OnceLock::new();
+/// Чем доигрывать: циклы (по кругу с каждого места), готовые ротации с кадрами их мест (с места
+/// рядом по времени) и заполнитель.
+struct Roll {
+    cycles: Vec<Vec<u16>>,
+    tails: Vec<(Vec<u16>, Vec<i32>)>,
+    near: i32,
+    fill: u16,
+    lib: Arc<Pieces>,
+}
+
+impl Roll {
+    /// Продолжение (что, место): циклы, потом хвосты.
+    fn plan(&self, i: usize, r: usize) -> Cycle {
+        match self.cycles.get(i) {
+            Some(c) => Cycle { opener: vec![], order: c[r..].iter().chain(&c[..r]).copied().collect(), filler: self.fill },
+            None => Cycle { opener: self.tails[i - self.cycles.len()].0[r..].to_vec(), order: vec![self.fill], filler: self.fill },
+        }
+    }
+}
+
+static ROLL: std::sync::OnceLock<Roll> = std::sync::OnceLock::new();
+
+/// Кадры, на которых бой доходит до каждого места ротации.
+fn places(base: &Fight, lib: &Arc<Pieces>, seq: &[u16], fill: u16) -> Vec<i32> {
+    let mut g = base.clone();
+    g.plan = Some(Plan::cycle(lib.clone(), Cycle { opener: seq.to_vec(), order: vec![fill], filler: fill }));
+    let mut out = Vec::new();
+    loop {
+        let fr = g.sim.f;
+        let s = g.to_boundary().expect("-tail rotation");
+        let at = (g.plan.as_ref().unwrap().at as usize).min(seq.len());
+        if at > out.len() {
+            out.resize(at, fr);
+        }
+        if s == Step::End {
+            return out;
+        }
+        g.frame().expect("-tail rotation");
+    }
+}
 
 /// Лучшее доигрывание от узла: урон и (цикл, место).
 fn rollout(f: &Fight) -> Option<(f64, (usize, usize))> {
-    let (cycles, fill, lib) = ROLL.get()?;
+    let ro = ROLL.get()?;
+    let mut from: Vec<(usize, usize)> = ro.cycles.iter().enumerate().flat_map(|(i, c)| (0..c.len()).map(move |r| (i, r))).collect();
+    for (i, (_, at)) in ro.tails.iter().enumerate() {
+        let i = i + ro.cycles.len();
+        let n = from.len();
+        from.extend((0..at.len()).filter(|&r| (at[r] - f.sim.f).abs() <= ro.near).map(|r| (i, r)));
+        // рядом по времени ничего — ближайшее место
+        if from.len() == n
+            && let Some(r) = (0..at.len()).min_by_key(|&r| (at[r] - f.sim.f).abs())
+        {
+            from.push((i, r));
+        }
+    }
     let mut best: Option<(f64, (usize, usize))> = None;
-    for (i, c) in cycles.iter().enumerate() {
-        for r in 0..c.len() {
-            let order: Vec<u16> = c[r..].iter().chain(&c[..r]).copied().collect();
-            let mut g = f.clone();
-            g.plan = Some(Plan::cycle(lib.clone(), ananke::sim::pieces::Cycle { opener: vec![], order, filler: *fill }));
-            if g.run().is_ok() && best.is_none_or(|b| g.sim.combat.total_damage > b.0) {
-                best = Some((g.sim.combat.total_damage, (i, r)));
-            }
+    for (i, r) in from {
+        let mut g = f.clone();
+        g.plan = Some(Plan::cycle(ro.lib.clone(), ro.plan(i, r)));
+        if g.run().is_ok() && best.is_none_or(|b| g.sim.combat.total_damage > b.0) {
+            best = Some((g.sim.combat.total_damage, (i, r)));
         }
     }
     best
@@ -218,7 +269,8 @@ fn expand(n: &Node) -> Vec<Out> {
 fn main() {
     ananke::init_threads();
     let (mut d, mut bucket, mut beam, mut per_key) = (6000, 60, 300usize, 1usize);
-    let (mut roll_spec, mut filler): (Option<String>, Option<String>) = (None, None);
+    let (mut roll_spec, mut tail_spec, mut filler): (Option<String>, Option<String>, Option<String>) = (None, None, None);
+    let mut near = 300;
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -230,6 +282,8 @@ fn main() {
             "-K" => per_key = num("-K") as usize,
             "-status" => STATUS.store(true, std::sync::atomic::Ordering::Relaxed),
             "-roll" => roll_spec = args.next(),
+            "-tail" => tail_spec = args.next(),
+            "-near" => near = num("-near") as i32,
             "-filler" => filler = args.next(),
             _ => files.push(a),
         }
@@ -247,10 +301,13 @@ fn main() {
     let lib = Arc::new(Pieces::parse(&base.sim, &text, d).expect("pieces"));
     let rate = cfg_dmg / d as f64;
     let id = |n: &str| lib.list.iter().position(|p| p.name == n).unwrap_or_else(|| panic!("piece {n}")) as u16;
-    if let Some(spec) = &roll_spec {
-        let cycles: Vec<Vec<u16>> = spec.split(';').map(|c| c.split_whitespace().map(id).collect()).collect();
-        let fill = id(filler.as_deref().expect("-roll needs -filler"));
-        ROLL.set((cycles, fill, lib.clone())).ok().unwrap();
+    if roll_spec.is_some() || tail_spec.is_some() {
+        let lists = |spec: &Option<String>| -> Vec<Vec<u16>> {
+            spec.iter().flat_map(|x| x.split(';')).map(|c| c.split_whitespace().map(id).collect()).collect()
+        };
+        let fill = id(filler.as_deref().expect("-roll and -tail need -filler"));
+        let tails = lists(&tail_spec).into_iter().map(|t| (t.clone(), places(&base, &lib, &t, fill))).collect();
+        ROLL.set(Roll { cycles: lists(&roll_spec), tails, near, fill, lib: lib.clone() }).ok().unwrap();
     }
     base.plan = Some(Plan::free(lib.clone()));
     let base = to_first_choice(&base);
@@ -346,10 +403,11 @@ fn main() {
         }
     }
     if let Some((v, seq, (i, r))) = &best_roll {
-        let c = &ROLL.get().unwrap().0[*i];
-        let order: Vec<u16> = c[*r..].iter().chain(&c[..*r]).copied().collect();
+        let ro = ROLL.get().unwrap();
+        let c = ro.plan(*i, *r);
+        let (what, order) = if *i < ro.cycles.len() { ("цикл", c.order) } else { ("хвост", c.opener) };
         println!(
-            "\nлучшее доигрывание: {v:.0}  {:+.2}% к конфигу\nпрефикс: {}\nдальше цикл: {}",
+            "\nлучшее доигрывание: {v:.0}  {:+.2}% к конфигу\nпрефикс: {}\nдальше {what}: {}",
             (v / cfg_dmg - 1.0) * 100.0,
             seq.iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" → "),
             order.iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" → ")
