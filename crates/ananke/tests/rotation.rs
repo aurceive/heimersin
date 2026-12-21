@@ -68,7 +68,7 @@ fn tail_ends_the_fight_as_t1_does() {
     // в файле цикл из 8 кругов, в круге — шесть одинаковых ротаций т1
     let one = body.split("# rotation").nth(1).unwrap().split_once('\n').unwrap().1;
     for (reps, tail, dps) in [(5, true, 278084.3), (5, false, 278298.3), (8, true, 285472.5), (8, false, 285447.2)] {
-        let m = Measure { d: 9000, rot: 1, gcsim: true };
+        let m = Measure::new(9000, 1).gcsim(true);
         let mut f = m.fight(&format!("{head}active danica;\n{}", one.repeat(reps))).unwrap();
         f.sim.rotations.limit = 0;
         f.sim.end.tail = tail;
@@ -88,7 +88,7 @@ fn honor_ends_when_anastasya_leaves_the_field() {
         "{head}active anastasya;\nanastasya skill[hold=1], attack:3;\nyaemiko skill;\nanastasya attack:2;\nyaemiko skill;\n"
     );
     let after = |gcsim| {
-        let m = Measure { d: 9000, rot: 0, gcsim };
+        let m = Measure::new(9000, 0).gcsim(gcsim);
         let mut f = m.fight(&cfg).unwrap();
         let mut left = false;
         while f.to_boundary().unwrap() == Step::Frame && f.sim.f < 600 {
@@ -101,4 +101,21 @@ fn honor_ends_when_anastasya_leaves_the_field() {
     };
     assert!(after(true), "в gcsim честь переживает уход с поля");
     assert!(!after(false), "по правилу игры честь спадает при уходе");
+}
+
+/// Расклады энергии: оценка — среднее по раскладам, розыгрыш повторяется, расклады различаются.
+#[test]
+fn energy_layouts_average_and_repeat() {
+    let src = include_str!("fight/user.txt");
+    let m = Measure::new(9000, 6).energy(480, 720, 4, 1);
+    let f = m.fight(src).unwrap();
+    assert_eq!((f.sim.energy.start, f.sim.energy.end), (480, 720));
+    let each: Vec<f64> = m.roots(&f).into_iter().map(|g| m.score(g)).collect();
+    assert_eq!(each.len(), 4);
+    let mean = each.iter().sum::<f64>() / 4.0;
+    assert_eq!(m.score(f.clone()), mean);
+    assert_eq!(Measure::new(9000, 6).energy(480, 720, 4, 1).score(f.clone()), mean);
+    let firsts: Vec<u16> = m.rolls.iter().map(|r| r[0]).collect();
+    assert!(firsts.iter().any(|&x| x != firsts[0]), "расклады одинаковы: {firsts:?}");
+    assert!(m.rolls.iter().all(|r| r.iter().all(|&x| x < 240)));
 }

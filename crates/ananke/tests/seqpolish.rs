@@ -57,7 +57,7 @@ fn two_rotations_replay_and_search() {
     assert!(out.status.success(), "{text}{}", String::from_utf8_lossy(&out.stderr));
     let (first, dps) = (number_after(&text, "начало "), number_after(&text, "лучшая: "));
     assert!(dps >= first, "{text}");
-    let m = Measure { d: 3000, rot: 2, gcsim: false };
+    let m = Measure::new(3000, 2);
     let again = m.score(m.fight(&std::fs::read_to_string(&replay).unwrap()).unwrap());
     assert!((again - dps).abs() <= 1.0, "polish {dps}, replay {again}\n{text}");
 

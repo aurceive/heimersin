@@ -42,6 +42,13 @@ use self::task::Queue;
 use self::types::{Element, Stats, st};
 use crate::gcsl::config::Config;
 
+/// Один расклад энергии противника: сдвиг каждого выпадения от начала интервала.
+#[derive(Clone, Debug)]
+pub struct EnergyRolls {
+    pub offs: std::sync::Arc<Vec<u16>>,
+    pub used: u32,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Flags {
     pub damage_mode: bool,
@@ -76,6 +83,9 @@ pub struct Sim {
     pub duration: f64,
     pub energy: crate::gcsl::config::Energy,
     pub last_energy_drop: i32,
+    /// Заранее разыгранная энергия противника: сдвиги выпадений по порядку ([`measure`]).
+    /// Без неё случайный интервал — ветвь при обходе или ошибка.
+    pub energy_rolls: Option<EnergyRolls>,
     /// Энергия от обычных атак: шанс и накопленный шанс по персонажу и классу оружия.
     pub hit_energy: run::HitEnergy,
     pub trace: Option<trace::Trace>,
@@ -188,6 +198,7 @@ impl Sim {
             duration: cfg.settings.duration,
             energy: cfg.energy.clone(),
             last_energy_drop: 0,
+            energy_rolls: None,
             hit_energy: run::HitEnergy::default(),
             trace: None,
             vars: BTreeMap::new(),
@@ -440,6 +451,7 @@ impl data::Canon for Sim {
             duration,
             energy,
             last_energy_drop,
+            energy_rolls,
             hit_energy,
             trace: _,
             vars,
@@ -467,6 +479,9 @@ impl data::Canon for Sim {
         // часы энергии противника важны, только пока она идёт
         if energy.active {
             w.stamp(*last_energy_drop as i64);
+        }
+        if let Some(r) = energy_rolls {
+            w.word(r.used as u64);
         }
         hit_energy.canon(w);
         w.word(vars.len() as u64);

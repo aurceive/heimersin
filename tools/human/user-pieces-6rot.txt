@@ -1,4 +1,4 @@
-# Кусочки, отобранные seqpolish -rot 6 для user-best-6rot.txt
+# Пул устойчивого поиска (seqpolish -rot 6 -energy 480,720,16) для user-best-6rot.txt
 yaemiko-s46: yaemiko skill, attack:1, skill, skill
 odette-2: odette skill:2
 danica-s1: danica skill, burst
@@ -8,12 +8,19 @@ odette-s46: odette skill, skill
 danica-g2: danica burst
 yae-3: yae skill:3
 cfg-honor-1: tsaritsa skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:3, skill[unseal=4], attack:3, skill[unseal=3], attack:3, skill[unseal=2], attack:1
+anastasya-h161: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:3, dash, dash, attack:5, skill[unseal=3], attack:1, dash, attack:1
+anastasya-g4494: anastasya dash, attack:3
+honor-243: tsaritsa skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:3, skill[unseal=2], attack:3, skill[unseal=4], attack:3, skill[unseal=3], attack:3
+danica-s4: set_player_pos(0, -10); danica skill; set_player_pos(0, 0)
+anastasya-h26: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, dash, attack:5
+yaemiko-s45: yaemiko skill, attack:1, skill, attack:1, skill
+anastasya-g364: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:1, skill[unseal=3], attack:1
+yaemiko-g430: yaemiko attack:1
+anastasya-g1912: anastasya attack:5, skill, attack:1, dash, attack:1, dash, attack:1, burst, attack:1, dash, attack:3, dash, attack:3, dash, attack:5
 anastasya-fill: anastasya attack:5
 yaemiko-s54: set_player_pos(0, -10); yaemiko attack:1, skill, skill, attack:1, skill; set_player_pos(0, 0)
 yaemiko-g43: yaemiko skill, attack:1, skill, skill, attack:1
 yaemiko-s53: yaemiko attack:1, skill, attack:1, skill, skill
-yaemiko-g430: yaemiko attack:1
-yaemiko-s45: yaemiko skill, attack:1, skill, attack:1, skill
 yaemiko-g44: yaemiko skill, skill, skill, attack:1
 yaemiko-h55: yaemiko attack:1, skill, attack:1, skill, attack:1, skill
 yaemiko-g41: yaemiko attack:1, skill, attack:1, skill, attack:1, skill, attack:1
@@ -27,7 +34,6 @@ yae-2: yae skill:2
 odette-s45: odette skill, skill, attack:1
 odette-s53: odette skill, attack:1, skill
 danica-s3: danica skill
-danica-s4: set_player_pos(0, -10); danica skill; set_player_pos(0, 0)
 danica-s5: danica burst, skill
 danica-s6: set_player_pos(0, -10); danica skill, burst; set_player_pos(0, 0)
 odette-1: odette skill
@@ -42,3 +48,30 @@ anastasya-g3108: anastasya burst, skill[hold=1], attack:5
 anastasya-g3185: anastasya burst, skill[hold=1], dash, attack:5
 anastasya-g3404: anastasya burst, skill[hold=1], attack:3
 anastasya-g3557: anastasya burst
+anastasya-g4770: anastasya dash, attack:1, dash, attack:1
+anastasya-h3957: set_player_pos(0, -10); anastasya attack:1, dash, dash, attack:1; set_player_pos(0, 0)
+yae-attack: yae attack:3
+yaemiko-g448: yaemiko attack:3
+anastasya-g4333: anastasya attack:3
+anastasya-h3948: set_player_pos(0, -10); anastasya attack:3; set_player_pos(0, 0)
+yaemiko-g89: yaemiko burst
+yaemiko-g75: yaemiko skill, attack:1
+yaemiko-g48: yaemiko skill, skill, attack:1
+yaemiko-h57: yaemiko skill, attack:1, skill, attack:1
+anastasya-h128: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, dash, attack:3, dash, attack:5
+anastasya-h32: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, dash, attack:3, dash, attack:3, dash, attack:3
+anastasya-h14: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, skill[unseal=4], attack:5
+yaemiko-h250: yaemiko skill, attack:3, skill
+anastasya-g308: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:3, skill[unseal=3], attack:3
+yaemiko-g274: yaemiko burst, skill, attack:1
+anastasya-g345: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:1, dash, attack:1, skill[unseal=3], attack:3, dash, attack:3, dash, attack:5
+anastasya-g607: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:1, dash, attack:1
+anastasya-g21: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, skill[unseal=4], attack:3
+anastasya-g450: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, skill[unseal=3]
+anastasya-g403: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:5, dash
+anastasya-g22: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:1, dash, attack:3
+anastasya-g3598: anastasya burst, skill[hold=1], dash, attack:3
+anastasya-g3647: anastasya burst, attack:3
+anastasya-g3712: anastasya burst, attack:5
+anastasya-g365: anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, skill[unseal=4], attack:3, dash, attack:3, dash, dash, attack:1
+anastasya-g447: anastasya skill[hold=1], attack:3, burst, dash, attack:5, skill[unseal=2], attack:5, dash, attack:1, dash, attack:5, dash, attack:1, skill[unseal=3]

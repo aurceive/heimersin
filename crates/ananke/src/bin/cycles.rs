@@ -45,7 +45,7 @@ fn main() {
     }
     let src = std::fs::read_to_string(&files[0]).expect("read config");
     let text = std::fs::read_to_string(&files[1]).expect("read pieces");
-    let m = Measure { d, rot, gcsim: false };
+    let m = Measure::new(d, rot);
     let base = m.fight(&src).expect("fight");
     // ротация из конфига на той же длине боя
     let mut cfg = base.clone();

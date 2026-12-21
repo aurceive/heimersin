@@ -2,7 +2,7 @@
 //! ротации, а не цикла.
 //!
 //! `seqpolish config.txt pieces.txt -seq "a b c ..." -filler имя [-d кадров боя] [-rot n] [-s секунд]
-//!  [-short n] [-top n] [-o отбор.txt] [-replay ротация.txt]`
+//!  [-short n] [-top n] [-energy от,до,k] [-o отбор.txt] [-replay ротация.txt]`
 //!
 //! Для каждого места ротации пробуются: замена на любой кусочек пула, вставка любого кусочка перед
 //! местом, удаление, обмен с соседом. Каждая проба — настоящий бой до конца от снимка перед этим
@@ -11,6 +11,9 @@
 //! Конец — полный проход без улучшений (местный оптимум по этим ходам) или время `-s`.
 //!
 //! `-rot n` — бой ровно в `n` ротаций, оценка — DPS (docs/rotation.md); `-d` тогда — предел.
+//!
+//! `-energy 480,720,16` — оценка средняя по 16 раскладам энергии противника, выпадающей раз в
+//! 480–720 кадров (вместо интервала из конфига); снимки боя — по каждому раскладу.
 //!
 //! `-o` — кусочки для `seqsearch`: из самой ротации и лучшие `-top` на каждом месте (последний
 //! полный проход). `-replay` — ротация программой конфига, для проверки обычным прогоном.
@@ -45,6 +48,7 @@ fn snapshot(root: &Fight, at: i32) -> Fight {
 fn main() {
     ananke::init_threads();
     let (mut d, mut rot, mut secs, mut short, mut top) = (0, 0u32, 540.0, 40usize, 4usize);
+    let mut energy: Option<(i64, i64, u32)> = None;
     let (mut spec, mut filler, mut out, mut replay): (Option<String>, Option<String>, Option<String>, Option<String>) = (None, None, None, None);
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
@@ -60,6 +64,10 @@ fn main() {
             "-filler" => filler = Some(val()),
             "-o" => out = Some(val()),
             "-replay" => replay = Some(val()),
+            "-energy" => {
+                let v: Vec<i64> = val().split(',').map(|x| x.trim().parse().expect("-energy от,до,k")).collect();
+                energy = Some((v[0], v[1], v[2] as u32));
+            }
             _ => files.push(a),
         }
     }
@@ -68,7 +76,10 @@ fn main() {
     }
     let src = std::fs::read_to_string(&files[0]).expect("read config");
     let text = std::fs::read_to_string(&files[1]).expect("read pieces");
-    let m = Measure { d, rot, gcsim: false };
+    let mut m = Measure::new(d, rot);
+    if let Some((a, b, k)) = energy {
+        m = m.energy(a, b, k, 1);
+    }
     let mut base = m.fight(&src).expect("fight");
     let cfg = m.score(base.clone());
     let lib = Arc::new(Pieces::parse(&base.sim, &text, d).expect("pieces"));
@@ -99,12 +110,19 @@ fn main() {
         }
         let mut i = 0;
         loop {
-            let root = with_seq(&m, &base, seq.clone(), fill);
-            let (frames, _) = places(&root);
+            let roots = m.roots(&with_seq(&m, &base, seq.clone(), fill));
+            let (frames, _) = places(&roots[0]);
             if i >= frames.len() {
                 break;
             }
-            let snap = snapshot(&root, frames[i]);
+            // снимок перед местом в каждом раскладе; где до места бой не дошёл — с начала
+            let snaps: Vec<Fight> = roots
+                .iter()
+                .map(|r| {
+                    let (fr, _) = places(r);
+                    if i < fr.len() { snapshot(r, fr[i]) } else { r.clone() }
+                })
+                .collect();
             let mut moves: Vec<(Vec<u16>, Option<u16>)> = Vec::new();
             for &p in &list {
                 if p != seq[i] {
@@ -124,7 +142,10 @@ fn main() {
                 s.swap(i, i + 1);
                 moves.push((s, None));
             }
-            let vals: Vec<f64> = moves.par_iter().map(|x| m.score(with_seq(&m, &snap, x.0.clone(), fill))).collect();
+            let vals: Vec<f64> = moves
+                .par_iter()
+                .map(|x| Measure::mean(snaps.iter().map(|s| m.score(with_seq(&m, s, x.0.clone(), fill)))))
+                .collect();
             tried += moves.len();
             let mut order: Vec<usize> = (0..moves.len()).collect();
             order.sort_by(|&a, &b| vals[b].partial_cmp(&vals[a]).unwrap());
@@ -173,7 +194,7 @@ fn main() {
     }
     seq = m.clean(&base, &lib, &seq, fill);
     println!("\nлучшая: {cur:.0}  {:+.2}% к конфигу; проб {tried}, {:.0} с\n{}", pct(cur), t.elapsed().as_secs_f64(), show(&seq));
-    let (frames, _) = places(&with_seq(&m, &base, seq.clone(), fill));
+    let (frames, _) = places(&m.roots(&with_seq(&m, &base, seq.clone(), fill)).swap_remove(0));
     println!("начала, с: {}", frames.iter().map(|f| format!("{:.1}", *f as f64 / 60.0)).collect::<Vec<_>>().join(" "));
     // программы кусочков — из текста пула
     let progs: HashMap<&str, &str> =

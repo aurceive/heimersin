@@ -191,7 +191,15 @@ impl Sim {
         if (self.f - self.last_energy_drop) as i64 >= e.start {
             let span = e.end - e.start;
             // `Rand.Intn(span)`: равновероятно 0..span
-            let f = if span <= 1 { 0 } else { self.draw(&vec![1.0 / span as f64; span as usize]) as i32 };
+            let f = if span <= 1 {
+                0
+            } else if let Some(r) = self.energy_rolls.as_mut() {
+                let x = r.offs[r.used as usize % r.offs.len()] as i32 % span as i32;
+                r.used += 1;
+                x
+            } else {
+                self.draw(&vec![1.0 / span as f64; span as usize]) as i32
+            };
             self.last_energy_drop = self.f + f;
             let p = Particle { source: "drop".into(), num: e.amount as f64, ele: Element::None };
             self.add_task(p, |sim, p| sim.distribute_particle(p), f);
