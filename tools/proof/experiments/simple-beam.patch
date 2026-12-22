@@ -1,0 +1,45 @@
+--- a/crates/pronoia/src/bin/prove.rs
++++ b/crates/pronoia/src/bin/prove.rs
+@@ -1734,6 +1734,8 @@
+     }
+     // кадр 1 боя — это ноль: осталось `длина − (t − 1)`
+     // длины, которые ещё живы, и лучшее обещание
++    let simple: Option<Vec<f64>> = std::env::var("SIMPLE").ok().map(|x| x.split(',').map(|y| y.parse().unwrap()).collect());
++    let bounded = bounded && simple.is_none();
+     let bound = |s: &S, r: (u16, u16), floor: i64| -> Option<(i64, (u16, u16))> {
+         let t = s.t as usize - 1;
+         let lo = (r.0 as usize).max(t + m.least(s) as usize);
+@@ -1799,11 +1801,24 @@
+             !x.3
+         });
+         tally.beaten += all - v.len();
++        if let Some(p) = &simple {
++            // опыт: порядок пучка — без границы, по нескольким ценам
++            for x in v.iter_mut() {
++                let s = &arena[x.1 as usize].0;
++                let lose: f64 = (0..4).map(|i| p[i] * s.r[i] as f64).sum::<f64>() - p[4] * s.stam as f64 - p[5] * (s.k as f64 * 2.0 + (s.seen.count_ones()) as f64);
++                x.0 = s.g - (lose * SCALE) as i64;
++            }
++        }
+         // сначала обещающие: они и отсекают остальных
+         v.par_sort_unstable_by_key(|x| (-x.0, x.1));
+         ids.clear();
+         let mut fresh: HashMap<(usize, Ctx, u8, u8), Vec<S>> = HashMap::new();
++        let mut full = false;
+         for (_, i, r, _) in v {
++            if full {
++                free.push(i);
++                continue;
++            }
+             arena[i as usize].3 = r;
+             let (s, wait) = (arena[i as usize].0, arena[i as usize].2 == Wait);
+             let f = fresh.entry(s.key()).or_default();
+@@ -1816,7 +1831,7 @@
+             ids.push(i);
+             if beam > 0 && ids.len() >= beam {
+                 tally.lossy = true;
+-                break;
++                full = true;
+             }
+         }
+         for (k, new) in fresh {
