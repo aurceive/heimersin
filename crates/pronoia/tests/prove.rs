@@ -6,20 +6,65 @@ use std::process::Command;
 use ananke::sim::measure::Measure;
 use rayon::prelude::*;
 
-const BEST: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tools/proof/best.txt");
+const BEST: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tools/proof/c0/best.txt");
+/// Та же пара с ведьминым кругом: баффы Сахарозы по таймеру.
+const HEX: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tools/proof/hex/best.txt");
 
 fn prove(args: &[&str]) -> String {
-    let run = Command::new(env!("CARGO_BIN_EXE_prove")).arg(BEST).args(args).output().unwrap();
+    prove_for(BEST, args)
+}
+
+fn prove_for(best: &str, args: &[&str]) -> String {
+    let run = Command::new(env!("CARGO_BIN_EXE_prove")).arg(best).args(args).output().unwrap();
     let text = String::from_utf8_lossy(&run.stdout).to_string();
     assert!(run.status.success(), "{text}{}", String::from_utf8_lossy(&run.stderr));
     text
 }
 
+/// Всё, что проверяет `-test`: модель, граница, сравнение, ожидания, продажа баффов, ограничения границы.
+fn rules_hold(best: &str, args: &[&str]) {
+    let text = prove_for(best, &[&["-test", "300"], args].concat());
+    let clean = [
+        "неверно — 0,",
+        "позже срока — 0;",
+        "помогло в 0 из",
+        "строже — 0",
+        "разошёлся в 0 действиях",
+        "нарушены в 0 боях",
+        "в кадре — 0,",
+        "оплаченного — 0",
+        "ниже боя — 0",
+    ];
+    for x in clean {
+        assert!(text.contains(x), "{args:?}: нет «{x}»\n{text}");
+    }
+}
+
 #[test]
-fn model_is_not_stricter_and_bound_is_not_lower() {
-    let text = prove(&["-rot", "2", "-test", "300"]);
-    assert!(text.contains("строже — 0"), "{text}");
-    assert!(text.contains("ниже боя — 0"), "{text}");
+fn rules_hold_without_buffs() {
+    rules_hold(BEST, &["-rot", "2"]);
+    rules_hold(BEST, &["-rot", "2", "-easy"]);
+}
+
+#[test]
+fn rules_hold_with_buffs() {
+    rules_hold(HEX, &["-rot", "2"]);
+    rules_hold(HEX, &["-rot", "1", "-loose"]);
+    rules_hold(HEX, &["-rot", "2", "-loose", "-easy"]);
+    rules_hold(HEX, &["-rot", "2", "-near", "-easy"]);
+}
+
+/// Перебор с правилом сравнения — против перебора без него, с середины боя при малой выносливости. Прежняя
+/// ошибка (ожидание отсекал его же родитель) здесь видна.
+#[test]
+fn comparison_loses_nothing() {
+    for (best, mode) in [(BEST, vec![]), (HEX, vec!["-near", "-easy"])] {
+        let text = prove_for(best, &[&["-small", "60"][..], &mode].concat());
+        assert!(text.contains("разошлось 0;"), "{text}");
+        if best == BEST {
+            assert!(!text.contains("разошлось бы 0"), "{text}");
+        }
+    }
 }
 
 /// Все последовательности действий в симуляторе, пока последнее начинается не позже предела: ни модели, ни
@@ -77,7 +122,11 @@ fn one_circle_equals_brute_force() {
 
 #[test]
 fn saved_prices_close_their_part() {
-    let part = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tools/proof/5000.txt");
-    let text = prove(&["-rot", "6", "-known", BEST, "-s", "0", "-from", "5000", "-horizon", "6500", "-flat", "3500", "-prices", part]);
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tools/proof");
+    let long = format!("{dir}/c0/5000.txt");
+    let text = prove(&["-rot", "6", "-known", BEST, "-s", "0", "-from", "5000", "-horizon", "7000", "-flat", "3500", "-prices", &long]);
     assert!(text.contains("ДОКАЗАНО для любой длины"), "{text}");
+    let hex = format!("{dir}/hex/2700.txt");
+    let text = prove_for(HEX, &["-near", "-easy", "-rot", "6", "-known", HEX, "-s", "0", "-from", "2700", "-horizon", "2900", "-prices", &hex]);
+    assert!(text.contains("ДОКАЗАНО для боёв этой длины") && !text.contains("нашлось лучше"), "{text}");
 }
