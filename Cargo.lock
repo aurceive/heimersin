@@ -92,6 +92,7 @@ version = "0.0.0"
 dependencies = [
  "ananke",
  "rayon",
+ "serde_json",
 ]
 
 [[package]]
