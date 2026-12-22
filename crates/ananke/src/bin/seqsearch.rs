@@ -17,6 +17,10 @@
 //! `-rot n` — бой ровно в `n` ротаций, оценка — DPS (docs/rotation.md); нужны `-roll` или `-tail`,
 //! `-d` тогда — предел.
 //!
+//! **Без случайности.** Узел — один бой, поэтому поиск идёт по детерминированной мере, а не по цели.
+//! Он даёт начала для `seqpolish`; у найденного хвостом печатается и проверка на 300 раскладах
+//! случайной энергии.
+//!
 //! `-K` — сколько лучших держать на один ключ (по умолчанию 1: слияние); `-status` — в ключе и
 //! остаток статусов героев с конечным сроком (до 2 с, до 5 с, дольше).
 //!
@@ -197,7 +201,7 @@ fn step(n: &Node, k: u32) -> Result<(u32, Option<Out>), String> {
         if std::env::var("DEBUG").is_ok() && g.sim.f < 5000 {
             eprintln!("early end at {} after {} pieces, last {chosen}", g.sim.f, seq.len());
         }
-        return Ok((options, Some(Out::End(measure().value(&g), seq))));
+        return Ok((options, Some(Out::End(Measure::mean([Some(measure().value(&g))]), seq))));
     };
     let mut h = n.f.clone();
     h.sim.oracle = Some(Oracle::new(vec![k]));
@@ -435,7 +439,15 @@ fn main() {
         let whole = m.clean(&start, &lib, &whole, ro.fill);
         let mut g = start.clone();
         g.plan = Some(m.sequence(&lib, whole.clone(), ro.fill));
+        let fill = ro.fill;
         println!("целиком: {:.0}\n{}", m.score(g), whole.iter().map(|&k| lib.list[k as usize].name.as_str()).collect::<Vec<_>>().join(" "));
+        if rot > 0 {
+            let c = m.check(300);
+            let b = c.fight(&src).expect("fight");
+            let (s0, s) = (c.stats(&b), c.stats(&c.with(&b, &lib, &whole, fill)));
+            let (p, e) = s.versus(&s0);
+            println!("проверка со случайной энергией: {:.0} ± {:.0}, {p:+.2} ± {e:.2}% к конфигу; все ротации в {} из 300", s.mean, s.se, s.whole);
+        }
     }
     let (dmg, seq) = best.expect("no finished rotation");
     println!("\nлучшая: {dmg:.0}  {:+.2}% к конфигу; раскрыто {expanded}, {:.0} с", (dmg / cfg_dmg - 1.0) * 100.0, t.elapsed().as_secs_f64());

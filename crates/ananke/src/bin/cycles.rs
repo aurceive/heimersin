@@ -2,7 +2,8 @@
 //! одного кусочка за цикл, в любом порядке. Цикл повторяется весь бой; кусочек, невозможный в
 //! свой черёд, пропускается, а если невозможны все — заполнитель.
 //!
-//! `cycles config.txt pieces.txt [-d кадров боя] [-rot n] [-filler имя] [-top n] [-open n]`
+//! `cycles config.txt pieces.txt [-d кадров боя] [-rot n] [-filler имя] [-top n] [-open n]
+//!  [-energy от,до,k | -fixed]`
 //!
 //! `-rot n` — бой ровно в `n` ротаций (docs/rotation.md), сборки сравниваются по DPS; `-d` тогда —
 //! предел боя (сборка, не успевшая сделать `n` ротаций, не годится).
@@ -10,8 +11,10 @@
 //! Перед циклом — открытие: до `-open` кусочков (по умолчанию 1), по одному разу. Действие,
 //! невозможное в свой черёд (например, снятие печати, которая уже сошла), пропускается.
 //!
-//! Для сравнения считается и ротация из конфига на той же длине боя. Без случайности: средний
-//! крит, ожидаемая энергия атак.
+//! Для сравнения считается и ротация из конфига на той же длине боя. В бою на `n` ротаций оценка —
+//! среднее по раскладам случайной энергии (по умолчанию `-energy 480,720,16`), а у лучших `-top`
+//! ещё и проверка на 300 других раскладах: оценка лучшего из тысяч завышена отбором. `-fixed` и бой
+//! на `d` кадрах — без случайности.
 //!
 //! `-screen n` — отбор из большого пула (например, от `genpieces`): у каждого героя сначала
 //! первые `n` кусочков файла; перебор циклов без открытия даёт лучший цикл; каждый кусочек пула
@@ -28,8 +31,9 @@ use rayon::prelude::*;
 
 fn main() {
     ananke::init_threads();
-    let (mut d, mut filler, mut top, mut open) = (6000, "t-attack".to_string(), 15usize, 1usize);
+    let (mut d, mut filler, mut top, mut open) = (0, "t-attack".to_string(), 15usize, 1usize);
     let (mut screen, mut rot) = (0usize, 0u32);
+    let (mut energy, mut fixed): (Option<String>, bool) = (None, false);
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -40,17 +44,23 @@ fn main() {
             "-open" => open = args.next().and_then(|x| x.parse().ok()).expect("-open"),
             "-rot" => rot = args.next().and_then(|x| x.parse().ok()).expect("-rot"),
             "-screen" => screen = args.next().and_then(|x| x.parse().ok()).expect("-screen"),
+            "-energy" => energy = args.next(),
+            "-fixed" => fixed = true,
             _ => files.push(a),
         }
     }
+    if d == 0 {
+        d = if rot > 0 { 1500 * rot as i32 } else { 6000 };
+    }
     let src = std::fs::read_to_string(&files[0]).expect("read config");
     let text = std::fs::read_to_string(&files[1]).expect("read pieces");
-    let m = Measure::new(d, rot);
+    let m = Measure::new(d, rot).with_energy_arg(energy.as_deref(), fixed, 16);
     let base = m.fight(&src).expect("fight");
     // ротация из конфига на той же длине боя
-    let mut cfg = base.clone();
+    let mut cfg = m.roots(&base).swap_remove(0);
     m.play(&mut cfg).expect("config rotation");
-    let cfg_dmg = m.value(&cfg);
+    let cfg_dmg = m.score(base.clone());
+    assert!(cfg_dmg > FAILED, "the config rotation has no score");
     if rot > 0 {
         println!("ротация из конфига: {} ротаций за {:.1} с", cfg.sim.rotation_count(), cfg.sim.result().0 as f64 / 60.0);
     }
@@ -67,15 +77,20 @@ fn main() {
     let run = |opener: &[u16], order: &[u16]| -> (f64, f64) {
         let mut f = base.clone();
         f.plan = Some(Plan::cycle(lib.clone(), Cycle { opener: opener.to_vec(), order: order.to_vec(), filler: fill }));
-        match m.play(&mut f) {
-            Ok(()) => (m.value(&f), f.sim.result().0 as f64 / 60.0 / rot.max(1) as f64),
-            Err(e) => {
+        let mut all = Vec::new();
+        let mut len = 0.0;
+        for mut g in m.roots(&f) {
+            if let Err(e) = m.play(&mut g) {
                 if std::env::var("ERRS").is_ok() {
                     eprintln!("{opener:?} {order:?}: {e}");
                 }
-                (FAILED, 0.0)
+                return (FAILED, 0.0);
             }
+            all.push(Some(m.value(&g)));
+            len += g.sim.result().0 as f64 / 60.0 / rot.max(1) as f64;
         }
+        let n = all.len() as f64;
+        (Measure::mean(all), len / n)
     };
     let own_of = |h: usize| -> Vec<u16> { (0..lib.list.len() as u16).filter(|&k| lib.list[k as usize].char == h).collect() };
     let mut sets: Vec<Vec<u16>> = heroes.iter().map(|&h| own_of(h)).collect();
@@ -146,12 +161,13 @@ fn main() {
     }
     let plans: Vec<(Vec<u16>, Vec<u16>)> = openers.iter().flat_map(|o| cycles.iter().map(move |c| (o.clone(), c.clone()))).collect();
     println!(
-        "кусочков {}, героев {}, циклов {}, открытий {}, всего {}; бой {d} кадров; ротация из конфига {cfg_dmg:.0}",
+        "кусочков {}, героев {}, циклов {}, открытий {}, всего {}; {}; ротация из конфига {cfg_dmg:.0}",
         lib.list.len(),
         heroes.len(),
         cycles.len(),
         openers.len(),
-        plans.len()
+        plans.len(),
+        m.name()
     );
     let t = Instant::now();
     let mut res: Vec<((f64, f64), (Vec<u16>, Vec<u16>))> = plans
@@ -172,9 +188,21 @@ fn main() {
             }
         }
     }
+    let c = m.check(300);
+    let check = c.fight(&src).expect("fight");
+    let check_cfg = (!m.rolls.is_empty()).then(|| c.stats(&check));
+    if let Some(s) = &check_cfg {
+        println!("проверка, 300 других раскладов: конфиг {:.0} ± {:.0}", s.mean, s.se);
+    }
     for ((dmg, len), (opener, order)) in res.iter().take(top) {
         let len = if rot > 0 { format!("{len:5.1} с  ") } else { String::new() };
-        println!("{dmg:12.0}  {:+6.2}%  {len}[{}] {}", (dmg / cfg_dmg - 1.0) * 100.0, name(opener), name(order));
+        let checked = check_cfg.as_ref().map_or(String::new(), |s0| {
+            let mut f = check.clone();
+            f.plan = Some(Plan::cycle(lib.clone(), Cycle { opener: opener.clone(), order: order.clone(), filler: fill }));
+            let (p, e) = c.stats(&f).versus(s0);
+            format!("проверка {p:+.2} ± {e:.2}%  ")
+        });
+        println!("{dmg:12.0}  {:+6.2}%  {checked}{len}[{}] {}", (dmg / cfg_dmg - 1.0) * 100.0, name(opener), name(order));
     }
 }
 

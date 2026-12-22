@@ -1,5 +1,6 @@
 //! Ауры на целях и реакции. Сделаны те, что встречаются у отряда этапа 1 (крио и электро):
-//! нанесение и распад аур, сверхпроводник и звёздная проводимость с полем Полярной звезды.
+//! нанесение и распад аур, сверхпроводник и звёздная проводимость с полем Полярной звезды; пиро-аура и
+//! рассеивание — для отряда Варки; гидро и лунный заряд — для отряда Флинса.
 //! Реакции с другими аурами пока не нужны: их проверки падают, если такая аура появилась.
 
 use super::combat::{AttackEvent, AttackInfo, Gadget, GadgetTyp, Pos, Snapshot};
@@ -20,6 +21,13 @@ pub const STELLAR_CONDUCT_SHRED_KEY: &str = "polestar-field-phys-shred";
 pub const POLESTAR_FIELD_BONUS_STACKS_KEY: &str = "polestar-field-bonus-stacks";
 pub const POLESTAR_FIELD_STACKS_KEY: &str = "polestar-field-stacks";
 pub const STELLAR_SWIRL_BONUS_MULT_KEY: &str = "stellar-swirl-bonus-mult";
+pub const LUNAR_CHARGE_ENABLE_KEY: &str = "lunarcharge-enabled";
+/// Облако лунного заряда (общий статус).
+pub const LC_KEY: &str = "lunarcharged-cloud";
+/// Шанс лишнего удара лунного заряда.
+pub const LC_EXTRA_KEY: &str = "lunarcrystallize-bonus-hit-chance";
+const LC_ICD_KEY: &str = "lunarcharged-cloud-icd";
+const LC_SHARE: [f64; MAX_CHARS] = [0.6, 0.3, 0.05, 0.05];
 const SSC_RECORD_KEY: &str = "polestar-field-recorded";
 const SSC_STACK_ICD_KEY: &str = "polestar-field-icd";
 const SSC_FIELD_DUR: i32 = 6 * 60;
@@ -42,6 +50,10 @@ pub struct Reactable {
     ec_tick_src: i32,
     burning_tick_src: i32,
     superconduct_gcd: i32,
+    /// Рассеивание: электро, пиро, гидро, крио.
+    swirl_gcd: [i32; 4],
+    /// Кто последним вызвал лунный заряд.
+    lc_owner: usize,
 }
 
 impl Reactable {
@@ -53,6 +65,8 @@ impl Reactable {
             ec_tick_src: -1,
             burning_tick_src: -1,
             superconduct_gcd: -1,
+            swirl_gcd: [-1; 4],
+            lc_owner: 0,
         };
         r.decay_rate[AuraMod::Frozen as usize] = FRZ_DECAY_CAP;
         r
@@ -89,6 +103,14 @@ fn aura_of(e: Element) -> Option<AuraMod> {
         _ => return None,
     })
 }
+
+/// Рассеивание по стихиям: аура, событие, метки, имя.
+const SWIRLS: [(AuraMod, Element, Ev, u8, u16, &str); 4] = [
+    (AuraMod::Electro, Element::Electro, Ev::SwirlElectro, tag::SWIRL_ELECTRO, icd::TAG_SWIRL_ELECTRO, "swirl-electro"),
+    (AuraMod::Pyro, Element::Pyro, Ev::SwirlPyro, tag::SWIRL_PYRO, icd::TAG_SWIRL_PYRO, "swirl-pyro"),
+    (AuraMod::Hydro, Element::Hydro, Ev::SwirlHydro, tag::SWIRL_HYDRO, icd::TAG_SWIRL_HYDRO, "swirl-hydro"),
+    (AuraMod::Cryo, Element::Cryo, Ev::SwirlCryo, tag::SWIRL_CRYO, icd::TAG_SWIRL_CRYO, "swirl-cryo"),
+];
 
 impl Sim {
     fn rx(&mut self, t: TargetRef) -> &mut Reactable {
@@ -198,7 +220,14 @@ impl Sim {
         let length = 6.0 * dur + 420.0;
         let src = a.info.actor;
         if m == AuraMod::Pyro {
-            unimplemented!("pyro aura");
+            // пиро: замена, а не прибавка, и срок распада обновляется
+            if amt >= self.rx(t).aura_dur(m) {
+                self.set_aura_durability(t, m, amt, src);
+                if amt >= self.rx(t).aura_dur(m) {
+                    self.rx(t).decay_rate[m as usize] = amt / length;
+                }
+            }
+            return true;
         }
         // наложение: прибавка до нового значения, срок распада не меняется
         if self.rx(t).aura_dur(m) > ZERO_DUR {
@@ -227,7 +256,8 @@ impl Sim {
         };
         match a.info.element {
             Element::Electro => {
-                need(self, &[AuraMod::Quicken, AuraMod::Pyro, AuraMod::Hydro, AuraMod::Dendro]);
+                need(self, &[AuraMod::Quicken, AuraMod::Pyro, AuraMod::Dendro]);
+                self.try_lunar_charged(t, a);
                 self.try_frozen_superconduct(t, a);
                 self.try_superconduct(t, a);
             }
@@ -235,11 +265,203 @@ impl Sim {
                 self.try_superconduct(t, a);
                 need(self, &[AuraMod::Pyro, AuraMod::Hydro, AuraMod::BurningFuel]);
             }
-            Element::Pyro | Element::Hydro | Element::Anemo | Element::Geo | Element::Dendro => {
+            Element::Pyro => {
+                need(
+                    self,
+                    &[AuraMod::Electro, AuraMod::Hydro, AuraMod::Cryo, AuraMod::Frozen, AuraMod::Dendro, AuraMod::Quicken],
+                );
+            }
+            Element::Anemo => {
+                if self.custom.contains_key("stellar-swirl-enabled") {
+                    need(self, &[AuraMod::Cryo, AuraMod::Frozen]);
+                }
+                need(self, &[AuraMod::Frozen]);
+                self.try_swirl(t, a, 0);
+                self.try_swirl(t, a, 1);
+                self.try_swirl(t, a, 2);
+                self.try_swirl(t, a, 3);
+            }
+            Element::Hydro => {
+                need(self, &[AuraMod::Pyro, AuraMod::Cryo, AuraMod::Frozen, AuraMod::Dendro, AuraMod::Quicken]);
+                self.try_lunar_charged(t, a);
+            }
+            Element::Geo | Element::Dendro => {
                 unimplemented!("reactions of {}", a.info.element.name())
             }
             _ => {}
         }
+    }
+
+    /// Рассеивание стихии `k` (порядок — как в `swirl_gcd`): удар по самой цели и, через 4 кадра,
+    /// по остальным вокруг неё.
+    fn try_swirl(&mut self, t: TargetRef, a: &mut AttackEvent, k: usize) -> bool {
+        let (m, ele, ev, ..) = SWIRLS[k];
+        let src = a.info.durability;
+        if src < ZERO_DUR || self.aura_dur(t, m) < ZERO_DUR {
+            return false;
+        }
+        let used = self.reduce(t, ele, src, 0.5);
+        let dur = if used < src { 1.25 * (0.5 * used - 1.0) + 25.0 } else { 1.25 * (src - 1.0) + 25.0 };
+        a.info.durability -= used;
+        a.reacted = true;
+        self.emit(ev, &mut Args::Hit { target: t, atk: a });
+        let gcd = self.rx(t).swirl_gcd[k];
+        if gcd == -1 || self.f >= gcd {
+            self.queue_swirl(t, a.info.actor, k, dur);
+        }
+        // рядом с электро бывает гидро: остаток удара рассеивает и его
+        if ele == Element::Electro && a.info.durability > ZERO_DUR && self.aura_dur(t, AuraMod::Hydro) > ZERO_DUR {
+            self.try_swirl(t, a, 2);
+        }
+        true
+    }
+
+    fn queue_swirl(&mut self, t: TargetRef, actor: usize, k: usize, dur: Durability) {
+        let (_, ele, _, attack_tag, icd_tag, name) = SWIRLS[k];
+        self.rx(t).swirl_gcd[k] = self.f + 6;
+        let key = self.combat.key_of(t);
+        let mut ai = AttackInfo {
+            actor,
+            damage_src: key,
+            abil: name.into(),
+            attack_tag,
+            icd_tag,
+            icd_group: icd::GROUP_REACTION_A,
+            strike_type: StrikeType::Default,
+            element: ele,
+            ignore_def_percent: 1.0,
+            ..Default::default()
+        };
+        let em = self.char_stat(actor, st::EM);
+        let (flat, snap) = self.calc_reaction_dmg(actor, &ai, em);
+        ai.flat_dmg = 0.6 * flat;
+        let own = self.combat.single_target(key);
+        self.queue_attack_with_snap(ai.clone(), snap.clone(), own, 1, vec![]);
+        if ele == Element::Hydro {
+            ai.flat_dmg = 0.0;
+        }
+        ai.durability = dur;
+        ai.abil += " (aoe)";
+        let mut p = self.combat.circle_on_target(Pos::Target(t), None, 5.0);
+        p.ignored = vec![key];
+        self.queue_attack_with_snap(ai, snap, p, 5, vec![]);
+    }
+
+    /// Лунный заряд: гидро и электро на цели живут вместе, над полем висит облако и раз в 2 с бьёт.
+    fn try_lunar_charged(&mut self, t: TargetRef, a: &mut AttackEvent) -> bool {
+        let other = if a.info.element == Element::Hydro { AuraMod::Electro } else { AuraMod::Hydro };
+        if a.info.durability < ZERO_DUR || self.aura_dur(t, AuraMod::Frozen) > ZERO_DUR || self.aura_dur(t, other) < ZERO_DUR {
+            return false;
+        }
+        if !self.custom.contains_key(LUNAR_CHARGE_ENABLE_KEY) {
+            unimplemented!("electro-charged");
+        }
+        self.attach_or_refill(t, a);
+        a.reacted = true;
+        self.emit(Ev::LunarCharged, &mut Args::Hit { target: t, atk: a });
+        self.rx(t).lc_owner = a.info.actor;
+        if self.status_duration(LC_KEY) == 0 {
+            let f = self.f;
+            self.vars.insert("lunarcharged-cloud-last", f as f64);
+            self.add_task(super::data::At(f), |sim, src| sim.lc_tick(src.0), 9);
+        }
+        self.add_global_status(LC_KEY, 330);
+        true
+    }
+
+    fn lc_tick(&mut self, src: i32) {
+        if self.vars.get("lunarcharged-cloud-last").copied() != Some(src as f64) || self.status_duration(LC_KEY) == 0 {
+            return;
+        }
+        let area = self.combat.circle_on_target(Pos::Target(TargetRef::Player), None, 8.0);
+        for e in self.combat.enemies_within(&area) {
+            let t = TargetRef::Enemy(e);
+            if self.combat.enemies[e].status_active(LC_ICD_KEY, self.f)
+                || self.aura_dur(t, AuraMod::Electro) <= ZERO_DUR
+                || self.aura_dur(t, AuraMod::Hydro) <= ZERO_DUR
+            {
+                continue;
+            }
+            self.enemy_add_status(e, LC_ICD_KEY, 120, true);
+            let r = self.rx(t);
+            let who: [bool; MAX_CHARS] = std::array::from_fn(|c| {
+                r.durability[AuraMod::Hydro as usize][c] > ZERO_DUR || r.durability[AuraMod::Electro as usize][c] > ZERO_DUR
+            });
+            self.lc_attack(t, who, true);
+            if let Some(&p) = self.custom.get(LC_EXTRA_KEY) {
+                if self.roll("lunar-charged-extra", p) {
+                    self.add_task((t, who), |sim, &(t, who)| sim.lc_attack(t, who, false), 36);
+                }
+            }
+        }
+        self.add_task(super::data::At(src), |sim, src| sim.lc_tick(src.0), 6);
+    }
+
+    /// Удар облака: у каждого, чья аура на цели, — свой вклад с критом, и вклады идут по убыванию с
+    /// долями [`LC_SHARE`]. При среднем крите — точное ожидание по всем исходам критов.
+    fn lc_attack(&mut self, t: TargetRef, who: [bool; MAX_CHARS], consume: bool) {
+        let key = self.combat.key_of(t);
+        let p = self.combat.single_target(key);
+        let mut ai = AttackInfo {
+            damage_src: key,
+            abil: "lunarcharged".into(),
+            attack_tag: tag::REACTION_LUNAR_CHARGE,
+            icd_tag: icd::TAG_NONE,
+            icd_group: icd::GROUP_DEFAULT,
+            strike_type: StrikeType::Default,
+            element: Element::Electro,
+            ignore_def_percent: 1.0,
+            ..Default::default()
+        };
+        // урон без крита, шанс и урон крита
+        let mut parts: Vec<(f64, f64, f64)> = vec![];
+        for c in (0..self.chars.len()).filter(|&c| who[c]) {
+            ai.actor = c;
+            let snapshot = self.snapshot(c, &mut ai);
+            let mut ae = AttackEvent {
+                info: ai.clone(),
+                pattern: p.clone(),
+                snapshot,
+                source_frame: self.f,
+                callbacks: vec![],
+                reacted: false,
+            };
+            self.emit(Ev::SpecialReactionAttack, &mut Args::Hit { target: t, atk: &mut ae });
+            let s = ae.snapshot.stats;
+            let em = s[st::EM];
+            let react = self.react_bonus(c, &ae.info);
+            let base = crate::sim::tables::reaction::LVL_BASE[(self.chars[c].level - 1).clamp(0, 99) as usize];
+            let dmg = (3.0 * (1.0 + (6.0 * em) / (2000.0 + em) + react) * base * (1.0 + ae.info.base_dmg_bonus) + ae.info.flat_dmg)
+                * (1.0 + ae.info.elevation);
+            parts.push((dmg, s[st::CR], s[st::CD]));
+        }
+        if parts.is_empty() {
+            return;
+        }
+        let total = |crits: &dyn Fn(usize) -> bool| {
+            let mut v: Vec<f64> = parts.iter().enumerate().map(|(i, x)| if crits(i) { x.0 * (1.0 + x.2) } else { x.0 }).collect();
+            v.sort_by(|a, b| b.total_cmp(a));
+            v.iter().zip(LC_SHARE).fold(0.0, |s, (d, k)| s + d * k)
+        };
+        ai.flat_dmg = match self.flags.fixed_rand {
+            Some(x) => total(&|i| x <= parts[i].1),
+            None if self.flags.mean_crit => (0..1u32 << parts.len())
+                .map(|m| {
+                    let on = |i: usize| m >> i & 1 == 1;
+                    let w: f64 = parts.iter().enumerate().map(|(i, x)| if on(i) { x.1.clamp(0.0, 1.0) } else { 1.0 - x.1.clamp(0.0, 1.0) }).product();
+                    if w > 0.0 { w * total(&on) } else { 0.0 }
+                })
+                .sum(),
+            None => unimplemented!("lunar-charged with rolled crits"),
+        };
+        ai.actor = self.rx(t).lc_owner;
+        let cb = consume.then(|| {
+            super::combat::cb_fn(t, |sim, _, &t| {
+                sim.reduce_mod(t, AuraMod::Electro, 10.0);
+                sim.reduce_mod(t, AuraMod::Hydro, 10.0);
+            })
+        });
+        self.queue_attack_with_snap(ai, Snapshot::default(), p, 0, vec![cb]);
     }
 
     fn try_superconduct(&mut self, t: TargetRef, a: &mut AttackEvent) -> bool {
@@ -419,10 +641,14 @@ impl Sim {
 }
 
 impl Sim {
-    /// Урон трансформирующей реакции от уровня персонажа и мастерства (ещё не сделано).
-    fn calc_reaction_dmg(&mut self, _c: usize, _ai: &AttackInfo, _em: f64) -> (f64, Snapshot) {
-        unimplemented!("transformative reaction damage")
+    /// Урон трансформирующей реакции от уровня персонажа и мастерства.
+    fn calc_reaction_dmg(&mut self, c: usize, ai: &AttackInfo, em: f64) -> (f64, Snapshot) {
+        let lvl = self.chars[c].level;
+        let mut snap = Snapshot { stats: zero_stats(), char_lvl: lvl, source_frame: 0 };
+        snap.stats[st::EM] = em;
+        let base = crate::sim::tables::reaction::LVL_BASE[(lvl - 1).clamp(0, 99) as usize];
+        ((1.0 + (16.0 * em) / (2000.0 + em) + self.react_bonus(c, ai)) * base, snap)
     }
 }
 
-crate::canon_struct!(Reactable { durability, decay_rate, freeze_resist } time { ec_tick_src, burning_tick_src } until { superconduct_gcd });
+crate::canon_struct!(Reactable { durability, decay_rate, freeze_resist, lc_owner } time { ec_tick_src, burning_tick_src } until { superconduct_gcd, swirl_gcd });

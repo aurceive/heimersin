@@ -50,7 +50,7 @@ fn two_rotations_replay_and_search() {
     let replay = std::env::temp_dir().join("ananke-seqpolish-rot.txt");
     let start = "danica-skill-far yae-3 odette-2 danica-burst honor-432 yae-2 odette-2 danica-burst honor-432";
     let out = Command::new(env!("CARGO_BIN_EXE_seqpolish"))
-        .args([&cfg, &pieces, "-rot", "2", "-seq", start, "-filler", "t-attack", "-replay", replay.to_str().unwrap()])
+        .args([&cfg, &pieces, "-rot", "2", "-fixed", "-seq", start, "-filler", "t-attack", "-replay", replay.to_str().unwrap()])
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout).to_string();
@@ -70,4 +70,28 @@ fn two_rotations_replay_and_search() {
     assert!(out.status.success(), "{text}{}", String::from_utf8_lossy(&out.stderr));
     let found = number_after(&text, "целиком: ");
     assert!(found >= dps - 1.0, "search {found}, start {dps}\n{text}");
+}
+
+/// Со случайной энергией (по умолчанию для боя в n ротаций): записанная ротация на тех же раскладах
+/// даёт ту же оценку, а итог проверяется на других.
+#[test]
+fn polish_with_random_energy_replays_and_checks() {
+    use ananke::sim::measure::Measure;
+    let dir = env!("CARGO_MANIFEST_DIR");
+    let cfg = format!("{dir}/tests/fight/user.txt");
+    let pieces = format!("{dir}/../../tools/human/user-pieces.txt");
+    let replay = std::env::temp_dir().join("ananke-seqpolish-energy.txt");
+    let start = "danica-skill-far yae-3 odette-2 danica-burst honor-432 yae-2 odette-2 danica-burst honor-432";
+    let out = Command::new(env!("CARGO_BIN_EXE_seqpolish"))
+        .args([&cfg, &pieces, "-rot", "2", "-energy", "480,720,3", "-check", "20", "-s", "3"])
+        .args(["-seq", start, "-filler", "t-attack", "-replay", replay.to_str().unwrap()])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout).to_string();
+    assert!(out.status.success(), "{text}{}", String::from_utf8_lossy(&out.stderr));
+    assert!(text.contains("проверка, 20 других раскладов"), "{text}");
+    let dps = number_after(&text, "лучшая: ");
+    let m = Measure::new(3000, 2).with_energy_arg(Some("480,720,3"), false, 0);
+    let again = m.score(m.fight(&std::fs::read_to_string(&replay).unwrap()).unwrap());
+    assert!((again - dps).abs() <= 1.0, "polish {dps}, replay {again}\n{text}");
 }

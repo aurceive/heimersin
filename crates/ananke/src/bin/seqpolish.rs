@@ -2,7 +2,7 @@
 //! ротации, а не цикла.
 //!
 //! `seqpolish config.txt pieces.txt -seq "a b c ..." -filler имя [-d кадров боя] [-rot n] [-s секунд]
-//!  [-short n] [-top n] [-energy от,до,k] [-o отбор.txt] [-replay ротация.txt]`
+//!  [-short n] [-top n] [-energy от,до,k | -fixed] [-check k] [-o отбор.txt] [-replay ротация.txt]`
 //!
 //! Для каждого места ротации пробуются: замена на любой кусочек пула, вставка любого кусочка перед
 //! местом, удаление, обмен с соседом. Каждая проба — настоящий бой до конца от снимка перед этим
@@ -12,8 +12,12 @@
 //!
 //! `-rot n` — бой ровно в `n` ротаций, оценка — DPS (docs/rotation.md); `-d` тогда — предел.
 //!
-//! `-energy 480,720,16` — оценка средняя по 16 раскладам энергии противника, выпадающей раз в
-//! 480–720 кадров (вместо интервала из конфига); снимки боя — по каждому раскладу.
+//! `-energy 480,720,32` — оценка средняя по 32 раскладам случайной энергии противника (раз в 480–720
+//! кадров вместо интервала из конфига) и обычных атак; снимки боя — по каждому раскладу. В бою на
+//! `n` ротаций это по умолчанию. `-fixed` — один бой без случайности, как в т1: только для отсева.
+//!
+//! `-check` — начало и итог на `k` (300) раскладах, которых поиск не видел. Верить этому числу, а
+//! не оценке поиска: та завышена отбором.
 //!
 //! `-o` — кусочки для `seqsearch`: из самой ротации и лучшие `-top` на каждом месте (последний
 //! полный проход). `-replay` — ротация программой конфига, для проверки обычным прогоном.
@@ -48,7 +52,7 @@ fn snapshot(root: &Fight, at: i32) -> Fight {
 fn main() {
     ananke::init_threads();
     let (mut d, mut rot, mut secs, mut short, mut top) = (0, 0u32, 540.0, 40usize, 4usize);
-    let mut energy: Option<(i64, i64, u32)> = None;
+    let (mut energy, mut fixed, mut check): (Option<String>, bool, u32) = (None, false, 300);
     let (mut spec, mut filler, mut out, mut replay): (Option<String>, Option<String>, Option<String>, Option<String>) = (None, None, None, None);
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
@@ -64,10 +68,9 @@ fn main() {
             "-filler" => filler = Some(val()),
             "-o" => out = Some(val()),
             "-replay" => replay = Some(val()),
-            "-energy" => {
-                let v: Vec<i64> = val().split(',').map(|x| x.trim().parse().expect("-energy от,до,k")).collect();
-                energy = Some((v[0], v[1], v[2] as u32));
-            }
+            "-energy" => energy = Some(val()),
+            "-fixed" => fixed = true,
+            "-check" => check = val().parse().expect("-check"),
             _ => files.push(a),
         }
     }
@@ -76,10 +79,7 @@ fn main() {
     }
     let src = std::fs::read_to_string(&files[0]).expect("read config");
     let text = std::fs::read_to_string(&files[1]).expect("read pieces");
-    let mut m = Measure::new(d, rot);
-    if let Some((a, b, k)) = energy {
-        m = m.energy(a, b, k, 1);
-    }
+    let m = Measure::new(d, rot).with_energy_arg(energy.as_deref(), fixed, 32);
     let mut base = m.fight(&src).expect("fight");
     let cfg = m.score(base.clone());
     let lib = Arc::new(Pieces::parse(&base.sim, &text, d).expect("pieces"));
@@ -92,6 +92,7 @@ fn main() {
     base.plan = Some(Plan::cycle(lib.clone(), Cycle { opener: vec![], order: vec![fill], filler: fill }));
 
     let t = Instant::now();
+    let first = seq.clone();
     let mut cur = m.score(with_seq(&m, &base, seq.clone(), fill));
     assert!(cur > FAILED, "-seq does not play {rot} rotations");
     m.pad(&base, &lib, &mut seq, fill);
@@ -144,7 +145,7 @@ fn main() {
             }
             let vals: Vec<f64> = moves
                 .par_iter()
-                .map(|x| Measure::mean(snaps.iter().map(|s| m.score(with_seq(&m, s, x.0.clone(), fill)))))
+                .map(|x| Measure::mean(snaps.iter().map(|s| m.outcome(with_seq(&m, s, x.0.clone(), fill)))))
                 .collect();
             tried += moves.len();
             let mut order: Vec<usize> = (0..moves.len()).collect();
@@ -196,6 +197,17 @@ fn main() {
     println!("\nлучшая: {cur:.0}  {:+.2}% к конфигу; проб {tried}, {:.0} с\n{}", pct(cur), t.elapsed().as_secs_f64(), show(&seq));
     let (frames, _) = places(&m.roots(&with_seq(&m, &base, seq.clone(), fill)).swap_remove(0));
     println!("начала, с: {}", frames.iter().map(|f| format!("{:.1}", *f as f64 / 60.0)).collect::<Vec<_>>().join(" "));
+    if check > 0 && rot > 0 {
+        let c = m.check(check);
+        let b = c.fight(&src).expect("fight");
+        let s0 = c.stats(&b);
+        println!("проверка, {check} других раскладов: конфиг {:.0} ± {:.0}", s0.mean, s0.se);
+        for (what, q) in [("начало", &first), ("итог", &seq)] {
+            let s = c.stats(&c.with(&b, &lib, q, fill));
+            let (p, e) = s.versus(&s0);
+            println!("  {what}: {:.0} ± {:.0}, {p:+.2} ± {e:.2}% к конфигу; худший {:.0}, все ротации в {} из {check}", s.mean, s.se, s.min, s.whole);
+        }
+    }
     // программы кусочков — из текста пула
     let progs: HashMap<&str, &str> =
         text.lines().filter_map(|l| l.split('#').next().unwrap().trim().split_once(':')).map(|(n, p)| (n.trim(), p.trim().trim_end_matches(';'))).collect();

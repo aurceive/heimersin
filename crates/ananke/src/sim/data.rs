@@ -298,6 +298,21 @@ canon_tuple!(A, B, C, D, E);
 canon_tuple!(A, B, C, D, E, F);
 canon_tuple!(A, B, C, D, E, F, G);
 
+/// Кадр, до которого что-то действует: прошедшее неотличимо от небывшего.
+pub trait CanonUntil {
+    fn canon_until(&self, w: &mut Words);
+}
+impl CanonUntil for i32 {
+    fn canon_until(&self, w: &mut Words) {
+        w.until(*self as i64);
+    }
+}
+impl<const N: usize> CanonUntil for [i32; N] {
+    fn canon_until(&self, w: &mut Words) {
+        self.iter().for_each(|x| x.canon_until(w));
+    }
+}
+
 /// Кадр события в каноническом виде ([`Words::time`]).
 pub trait CanonTime {
     fn canon_time(&self, w: &mut Words);
@@ -369,7 +384,7 @@ macro_rules! canon_struct {
                 let Self { $($f,)* $($g,)* $($u),* } = self;
                 $($crate::sim::data::Canon::canon($f, w);)*
                 $($crate::sim::data::CanonTime::canon_time($g, w);)*
-                $(w.until(*$u as i64);)*
+                $($crate::sim::data::CanonUntil::canon_until($u, w);)*
             }
         }
     };

@@ -208,6 +208,16 @@ pub fn trace_config(src: &str) -> (Vec<String>, Result<(), String>) {
     fight_config(src, true)
 }
 
+/// То же, где любой бросок умений равен `x`: для сверки с gcsim, собранным с постоянным источником
+/// случайности (tests/fight/make.sh).
+pub fn trace_config_rand(src: &str, x: f64) -> (Vec<String>, Result<(), String>) {
+    let flags = super::Flags { mean_crit: true, expected_hit_energy: true, fixed_rand: Some(x), ..super::Flags::default() };
+    match new_fight_with(src, true, flags) {
+        Ok(f) => run_fight(f, true),
+        Err(e) => (Vec::new(), Err(e)),
+    }
+}
+
 /// Бой по тексту конфига в детерминированном режиме т1 (`-meancrit -expectedenergy`), до
 /// первого кадра; `trace` — вести след.
 pub fn new_fight(src: &str, trace: bool) -> Result<super::eval::Fight, String> {
@@ -231,10 +241,13 @@ pub fn new_fight_with(src: &str, trace: bool, flags: super::Flags) -> Result<sup
 /// Бой по тексту конфига в детерминированном режиме т1; `trace` — вести след. Итоговый урон
 /// — `sim.combat.total_damage`; здесь возвращается след (пустой без `trace`) и ошибка боя.
 pub fn fight_config(src: &str, trace: bool) -> (Vec<String>, Result<(), String>) {
-    let mut fight = match new_fight(src, trace) {
-        Ok(f) => f,
-        Err(e) => return (Vec::new(), Err(e)),
-    };
+    match new_fight(src, trace) {
+        Ok(f) => run_fight(f, trace),
+        Err(e) => (Vec::new(), Err(e)),
+    }
+}
+
+fn run_fight(mut fight: super::eval::Fight, trace: bool) -> (Vec<String>, Result<(), String>) {
     let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| fight.run()));
     let sim = &mut fight.sim;
     let res = match res {

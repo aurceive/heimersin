@@ -1,0 +1,968 @@
+{"action":"swap","char":"danica","ev":"action","f":1,"params":null}
+{"ev":"swap","f":13,"from":"danica","to":"yaemiko"}
+{"action":"skill","char":"yaemiko","ev":"action","f":13,"params":null}
+{"action":"attack","char":"yaemiko","ev":"action","f":50,"params":null}
+{"action":"skill","char":"yaemiko","ev":"action","f":64,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":74,"mod":"electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"409e1a023f8da4be","dur":"4039000000000000","ele":"electro","ev":"damage","f":74,"tag":1,"target":1}
+{"action":"skill","char":"yaemiko","ev":"action","f":101,"params":null}
+{"action":"swap","char":"yaemiko","ev":"action","f":121,"params":null}
+{"ev":"swap","f":133,"from":"yaemiko","to":"odette"}
+{"action":"skill","char":"odette","ev":"action","f":133,"params":null}
+{"dur":"4000d79435e50e00","ev":"aura","f":134,"mod":"electro","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40b151afe1823b94","dur":"4039000000000000","ele":"electro","ev":"damage","f":134,"tag":4,"target":1}
+{"ev":"aura_gone","f":156,"mod":"electro","target":1}
+{"change":"3fe87d566cf41f21","char":"anastasya","ev":"energy","f":156,"particle":true,"pre":"4049000000000000","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":156,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":156,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3ff1c36113404ea5","char":"odette","ev":"energy","f":156,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":156,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Adagio: Phantom Night Dancers","char":"odette","ev":"reaction","f":156,"name":"stellarconduct","target":1}
+{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b5beb646f56701","dur":"40171674c59d3180","ele":"cryo","ev":"damage","f":156,"tag":4,"target":1}
+{"action":"skill","char":"odette","ev":"action","f":174,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":185,"mod":"cryo","target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ba086ea88dfcfc","dur":"4039000000000000","ele":"cryo","ev":"damage","f":185,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40c68d43afd719bf","dur":"0000000000000000","ele":"electro","ev":"damage","f":185,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bd2f1e8b5819e1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":194,"tag":4,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40f3a14feb2b0b61","dur":"0000000000000000","ele":"electro","ev":"damage","f":197,"tag":35,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bd2f1e8b5819e1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":202,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40c6a66be5da645d","dur":"0000000000000000","ele":"electro","ev":"damage","f":222,"tag":4,"target":1}
+{"change":"3fe87d566cf41f21","char":"anastasya","ev":"energy","f":234,"particle":true,"pre":"4049000000000000","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":234,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":234,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"change":"3ff1c36113404ea5","char":"odette","ev":"energy","f":234,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":234,"num":"3ff0000000000000","src":"yaemiko"}
+{"abil":"Coda at Dawn's Tolling (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"41109a04db737b27","dur":"0000000000000000","ele":"cryo","ev":"damage","f":236,"tag":35,"target":1}
+{"action":"swap","char":"odette","ev":"action","f":251,"params":null}
+{"change":"4026f5810624dd2f","char":"anastasya","ev":"energy","f":256,"particle":true,"pre":"4049000000000000","src":"odette"}
+{"change":"400aa5119ce075f8","char":"yaemiko","ev":"energy","f":256,"particle":true,"pre":"4056800000000000","src":"odette"}
+{"change":"4011f367a0f9096c","char":"danica","ev":"energy","f":256,"particle":true,"pre":"404e000000000000","src":"odette"}
+{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":256,"particle":true,"pre":"404e000000000000","src":"odette"}
+{"ele":"cryo","ev":"particle","f":256,"num":"4014000000000000","src":"odette"}
+{"ev":"swap","f":263,"from":"odette","to":"danica"}
+{"action":"skill","char":"danica","ev":"action","f":263,"params":null}
+{"ev":"aura_gone","f":285,"mod":"cryo","target":1}
+{"abil":"Skill","char":"danica","ev":"reaction","f":285,"name":"stellarconduct","target":1}
+{"abil":"Skill","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40a41f9840c798e7","dur":"4020ce98b3a62d20","ele":"electro","ev":"damage","f":285,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":288,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40aeb29e98e99594","dur":"4039000000000000","ele":"cryo","ev":"damage","f":288,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40daa2718507da81","dur":"0000000000000000","ele":"cryo","ev":"damage","f":288,"tag":35,"target":1}
+{"action":"burst","char":"danica","ev":"action","f":303,"params":null}
+{"ev":"aura_gone","f":310,"mod":"cryo","target":1}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":310,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40cdb8e93ac5ffe3","dur":"4016aaaaaaaaaac0","ele":"electro","ev":"damage","f":310,"tag":4,"target":1}
+{"char":"danica","cost":"404e000000000000","ev":"burst","f":311,"pre":"404e000000000000"}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d3738883c6d0ee","dur":"0000000000000000","ele":"electro","ev":"damage","f":361,"tag":4,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40fd3bb4d5d7920d","dur":"0000000000000000","ele":"electro","ev":"damage","f":373,"tag":35,"target":1}
+{"change":"400e9cac083126e9","char":"anastasya","ev":"energy","f":385,"particle":true,"pre":"4049000000000000","src":"danica"}
+{"change":"4023fbcd35a85879","char":"yaemiko","ev":"energy","f":385,"particle":true,"pre":"4056800000000000","src":"danica"}
+{"change":"4036704189374bc7","char":"danica","ev":"energy","f":385,"particle":true,"pre":"0000000000000000","src":"danica"}
+{"change":"400aa5119ce075f8","char":"odette","ev":"energy","f":385,"particle":true,"pre":"404e000000000000","src":"danica"}
+{"ele":"electro","ev":"particle","f":385,"num":"4014000000000000","src":"danica"}
+{"dur":"4034000000000000","ev":"aura","f":397,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2ec0c913d6e34","dur":"4039000000000000","ele":"cryo","ev":"damage","f":397,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e01725792d4224","dur":"0000000000000000","ele":"cryo","ev":"damage","f":397,"tag":35,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40ce4a92e3449085","dur":"0000000000000000","ele":"electro","ev":"damage","f":398,"tag":4,"target":1}
+{"action":"swap","char":"danica","ev":"action","f":403,"params":null}
+{"ev":"aura_gone","f":405,"mod":"cryo","target":1}
+{"abil":"Burst","char":"danica","ev":"reaction","f":405,"name":"stellarconduct","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40b91243f820b39d","dur":"40151f7047dc1200","ele":"electro","ev":"damage","f":405,"tag":6,"target":1}
+{"abil":"Burst (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40da43f2f48d418d","dur":"0000000000000000","ele":"electro","ev":"damage","f":406,"tag":35,"target":1}
+{"change":"3fe87d566cf41f21","char":"anastasya","ev":"energy","f":410,"particle":true,"pre":"4049000000000000","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":410,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"4011f367a0f9096c","char":"danica","ev":"energy","f":410,"particle":true,"pre":"4036704189374bc7","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":410,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":410,"num":"3ff0000000000000","src":"yaemiko"}
+{"ev":"swap","f":415,"from":"danica","to":"anastasya"}
+{"action":"skill","char":"anastasya","ev":"action","f":415,"params":{"hold":1}}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40901eaa2386f123","dur":"0000000000000000","ele":"electro","ev":"damage","f":416,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":425,"mod":"cryo","target":1}
+{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40d179fa5ccf7b3c","dur":"4039000000000000","ele":"cryo","ev":"damage","f":425,"tag":4,"target":1}
+{"ev":"aura_gone","f":430,"mod":"cryo","target":1}
+{"abil":"Burst","char":"danica","ev":"reaction","f":430,"name":"stellarconduct","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"4092206176a87448","dur":"4014b3a62ce98b40","ele":"electro","ev":"damage","f":430,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":430,"mod":"electro","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40aabd28a3f99301","dur":"4039000000000000","ele":"electro","ev":"damage","f":430,"tag":4,"target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40909511a8bcda04","dur":"0000000000000000","ele":"electro","ev":"damage","f":445,"tag":6,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":470,"params":null}
+{"dur":"3ff4c59d31674d00","ev":"aura","f":471,"mod":"electro","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40be66cafbf5a94d","dur":"4039000000000000","ele":"electro","ev":"damage","f":471,"tag":6,"target":1}
+{"abil":"Burst (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40df4037436166eb","dur":"0000000000000000","ele":"electro","ev":"damage","f":472,"tag":35,"target":1}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40ec3e250d60b452","dur":"0000000000000000","ele":"cryo","ev":"damage","f":478,"tag":35,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":486,"mod":"electro","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d0196b9d13566b","dur":"4039000000000000","ele":"electro","ev":"damage","f":486,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":486,"params":null}
+{"ev":"aura_gone","f":492,"mod":"electro","target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":492,"particle":true,"pre":"4049000000000000","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":492,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":492,"particle":true,"pre":"403aed1b71758e22","src":"electro-res"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":492,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":492,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Normal 1","char":"anastasya","ev":"reaction","f":492,"name":"stellarconduct","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40ae341b5d7acd0d","dur":"4014d79435e50d80","ele":"cryo","ev":"damage","f":492,"tag":1,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40ed980ea345cae1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":506,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":518,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":522,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2aa2f9d2f8a1b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":522,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40deb221365b0fb9","dur":"0000000000000000","ele":"cryo","ev":"damage","f":522,"tag":35,"target":1}
+{"change":"403321eb851eb852","char":"anastasya","ev":"energy","f":525,"particle":true,"pre":"4049000000000000","src":"anastasya"}
+{"change":"400aa5119ce075f8","char":"yaemiko","ev":"energy","f":525,"particle":true,"pre":"4056800000000000","src":"anastasya"}
+{"change":"4011f367a0f9096c","char":"danica","ev":"energy","f":525,"particle":true,"pre":"403d9e6afcce1c58","src":"anastasya"}
+{"change":"4023fbcd35a85879","char":"odette","ev":"energy","f":525,"particle":true,"pre":"404e000000000000","src":"anastasya"}
+{"ele":"cryo","ev":"particle","f":525,"num":"4014000000000000","src":"anastasya"}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f1f6433ef85edc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":532,"tag":35,"target":1}
+{"action":"burst","char":"anastasya","ev":"action","f":534,"params":null}
+{"ev":"aura_gone","f":537,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":537,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ad3a98f7cd3785","dur":"4015d31674c59d40","ele":"electro","ev":"damage","f":537,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d7a5a3589d2f01","dur":"0000000000000000","ele":"electro","ev":"damage","f":537,"tag":4,"target":1}
+{"char":"anastasya","cost":"4049000000000000","ev":"burst","f":541,"pre":"4049000000000000"}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"4105704ee663642a","dur":"0000000000000000","ele":"electro","ev":"damage","f":549,"tag":35,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d0196b9d13566b","dur":"0000000000000000","ele":"electro","ev":"damage","f":574,"tag":4,"target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":586,"particle":true,"pre":"0000000000000000","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":586,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":586,"particle":true,"pre":"40410da272862f5a","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":586,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":586,"num":"3ff0000000000000","src":"yaemiko"}
+{"change":"40046872b020c49c","char":"anastasya","ev":"energy","f":601,"particle":true,"pre":"3ff46872b020c49c","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"yaemiko","ev":"energy","f":601,"particle":true,"pre":"4056800000000000","src":"drop"}
+{"change":"3ffcb8a5ce5b4246","char":"danica","ev":"energy","f":601,"particle":true,"pre":"4042664a38327675","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":601,"num":"3ff0000000000000","src":"drop"}
+{"dur":"4034000000000000","ev":"aura","f":631,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b6516237f2e48b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":631,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e259f29da427ab","dur":"0000000000000000","ele":"cryo","ev":"damage","f":631,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":642,"params":null}
+{"abil":"The Evernight Yields to Dawn (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"4120a633a6670a53","dur":"0000000000000000","ele":"cryo","ev":"damage","f":650,"tag":35,"target":1}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f284227bf1f005","dur":"0000000000000000","ele":"cryo","ev":"damage","f":650,"tag":35,"target":1}
+{"ev":"aura_gone","f":655,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":655,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ad01be715a848d","dur":"40171674c59d3180","ele":"electro","ev":"damage","f":655,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":658,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":662,"mod":"electro","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d0045ab9b54835","dur":"4039000000000000","ele":"electro","ev":"damage","f":662,"tag":4,"target":1}
+{"ev":"aura_gone","f":664,"mod":"electro","target":1}
+{"abil":"Normal 1","char":"anastasya","ev":"reaction","f":664,"name":"stellarconduct","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b172c7c6f465a0","dur":"401447dc11f70480","ele":"cryo","ev":"damage","f":664,"tag":1,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f366ead975f3f0","dur":"0000000000000000","ele":"cryo","ev":"damage","f":678,"tag":35,"target":1}
+{"action":"dash","char":"anastasya","ev":"action","f":682,"params":null}
+{"action":"attack","char":"anastasya","ev":"action","f":696,"params":null}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f284227bf1f005","dur":"0000000000000000","ele":"cryo","ev":"damage","f":704,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":712,"params":null}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d786b225892192","dur":"0000000000000000","ele":"electro","ev":"damage","f":713,"tag":4,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b172c7c6f465a0","dur":"0000000000000000","ele":"cryo","ev":"damage","f":718,"tag":1,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"41088430bfd381d3","dur":"0000000000000000","ele":"electro","ev":"damage","f":725,"tag":35,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f366ead975f3f0","dur":"0000000000000000","ele":"cryo","ev":"damage","f":732,"tag":35,"target":1}
+{"action":"dash","char":"anastasya","ev":"action","f":736,"params":null}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d0045ab9b54835","dur":"0000000000000000","ele":"electro","ev":"damage","f":750,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":750,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":756,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2da0bc9b35093","dur":"4039000000000000","ele":"cryo","ev":"damage","f":756,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e18781bc0fe0d5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":756,"tag":35,"target":1}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f284227bf1f005","dur":"0000000000000000","ele":"cryo","ev":"damage","f":758,"tag":35,"target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":762,"particle":true,"pre":"400e9cac083126ea","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":762,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":762,"particle":true,"pre":"40434c0f66a55087","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":762,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":762,"num":"3ff0000000000000","src":"yaemiko"}
+{"ev":"aura_gone","f":763,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":763,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ad01be715a848d","dur":"4014b3a62ce98b40","ele":"electro","ev":"damage","f":763,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":766,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":772,"mod":"cryo","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b172c7c6f465a0","dur":"4039000000000000","ele":"cryo","ev":"damage","f":772,"tag":1,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f366ead975f3f0","dur":"0000000000000000","ele":"cryo","ev":"damage","f":786,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":798,"params":null}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f78d4ed4b0db83","dur":"0000000000000000","ele":"cryo","ev":"damage","f":812,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":826,"params":null}
+{"ev":"aura_gone","f":838,"mod":"cryo","target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":838,"particle":true,"pre":"40146872b020c49c","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":838,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":838,"particle":true,"pre":"4044a4b72c5197a2","src":"electro-res"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":838,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":838,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":838,"name":"stellarconduct","target":1}
+{"dur":"4034000000000000","ev":"aura","f":838,"mod":"cryo","target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b0fc3b0ea43923","dur":"4039000000000000","ele":"cryo","ev":"damage","f":838,"tag":1,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d1f973794029bb","dur":"401c6bca1af28700","ele":"electro","ev":"damage","f":838,"tag":4,"target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b0fc3b0ea43923","dur":"0000000000000000","ele":"cryo","ev":"damage","f":846,"tag":1,"target":1}
+{"abil":"Normal 3 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40faeb3a5aaed502","dur":"0000000000000000","ele":"cryo","ev":"damage","f":856,"tag":35,"target":1}
+{"ev":"aura_gone","f":861,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":861,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ad01be715a848d","dur":"401662ce98b3a640","ele":"electro","ev":"damage","f":861,"tag":4,"target":1}
+{"action":"skill","char":"anastasya","ev":"action","f":862,"params":{"unseal":4}}
+{"dur":"4034000000000000","ev":"aura","f":865,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b68a9c6a993fc8","dur":"4039000000000000","ele":"cryo","ev":"damage","f":865,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e4f5abf554cc17","dur":"0000000000000000","ele":"cryo","ev":"damage","f":865,"tag":35,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":867,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40bfaad037d2086b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":867,"tag":4,"target":1}
+{"dur":"3fc674c59d316800","ev":"aura","f":872,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40bfaad037d2086b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":872,"tag":4,"target":1}
+{"dur":"3fc674c59d316800","ev":"aura","f":877,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40bfe522c0828207","dur":"4039000000000000","ele":"cryo","ev":"damage","f":877,"tag":4,"target":1}
+{"dur":"3fd674c59d316800","ev":"aura","f":887,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40bfe522c0828207","dur":"4039000000000000","ele":"cryo","ev":"damage","f":887,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40da85967183b20f","dur":"0000000000000000","ele":"electro","ev":"damage","f":889,"tag":4,"target":1}
+{"dur":"3fc674c59d316800","ev":"aura","f":892,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40bfe522c0828207","dur":"4039000000000000","ele":"cryo","ev":"damage","f":892,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":896,"params":null}
+{"abil":"Doom 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40fd45fb2a33c362","dur":"0000000000000000","ele":"cryo","ev":"damage","f":897,"tag":35,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"410c37c960d57c57","dur":"0000000000000000","ele":"electro","ev":"damage","f":901,"tag":35,"target":1}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f2fdad36eb034c","dur":"0000000000000000","ele":"cryo","ev":"damage","f":904,"tag":35,"target":1}
+{"action":"skill","char":"anastasya","ev":"action","f":906,"params":{"unseal":3}}
+{"abil":"Doom 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"410864fbf8807828","dur":"0000000000000000","ele":"cryo","ev":"damage","f":925,"tag":35,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d20e77aa59e7dc","dur":"0000000000000000","ele":"electro","ev":"damage","f":926,"tag":4,"target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":938,"particle":true,"pre":"4019828f5c28f5c3","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":938,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":938,"particle":true,"pre":"4045fd5ef1fddebd","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":938,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":938,"num":"3ff0000000000000","src":"yaemiko"}
+{"action":"attack","char":"anastasya","ev":"action","f":951,"params":null}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f2fdad36eb034c","dur":"0000000000000000","ele":"cryo","ev":"damage","f":959,"tag":35,"target":1}
+{"ev":"aura_gone","f":964,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":964,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ad290897e11789","dur":"401d8b3a62ce9900","ele":"electro","ev":"damage","f":964,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":967,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":973,"mod":"cryo","target":1}
+{"change":"3ff0000000000000","char":"anastasya","ev":"energy","f":973,"particle":false,"pre":"401e9cac083126ea","src":"na-ca-on-hit"}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b192ea5d90dc3a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":973,"tag":1,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f3e646345eb88d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":987,"tag":35,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":990,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b549216a28f0b6","dur":"4039000000000000","ele":"cryo","ev":"damage","f":990,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e427aed59d76f6","dur":"0000000000000000","ele":"cryo","ev":"damage","f":990,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":999,"params":null}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f827e7d394925e","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1013,"tag":35,"target":1}
+{"ev":"aura_gone","f":1014,"mod":"cryo","target":1}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":1014,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d20e77aa59e7dc","dur":"40173a62ce98b3c0","ele":"electro","ev":"damage","f":1014,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":1027,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":1039,"mod":"cryo","target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40af79fecbf440d7","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1039,"tag":1,"target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b11b834f350f2f","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1047,"tag":1,"target":1}
+{"abil":"Normal 3 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40fb9bed14cd9244","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1057,"tag":35,"target":1}
+{"ev":"aura_gone","f":1062,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":1062,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ad290897e11789","dur":"401662ce98b3a640","ele":"electro","ev":"damage","f":1062,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d7a2341caaa388","dur":"0000000000000000","ele":"electro","ev":"damage","f":1065,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":1073,"params":null}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"4109251e4e974a14","dur":"0000000000000000","ele":"electro","ev":"damage","f":1077,"tag":35,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1099,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b6b4204de5dcc8","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1099,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e57f40c71be504","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1099,"tag":35,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d20e77aa59e7dc","dur":"0000000000000000","ele":"electro","ev":"damage","f":1102,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1105,"mod":"cryo","target":1}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b49afbea2dcb0a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1105,"tag":1,"target":1}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b49afbea2dcb0a","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1105,"tag":1,"target":1}
+{"abil":"Normal 4 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"4100d7e7f614b8e9","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1105,"tag":35,"target":1}
+{"action":"dash","char":"anastasya","ev":"action","f":1105,"params":null}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":1114,"particle":true,"pre":"40214e5604189375","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":1114,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":1114,"particle":true,"pre":"40475606b7aa25d8","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":1114,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":1114,"num":"3ff0000000000000","src":"yaemiko"}
+{"action":"attack","char":"anastasya","ev":"action","f":1119,"params":null}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f284227bf1f005","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1127,"tag":35,"target":1}
+{"action":"dash","char":"anastasya","ev":"action","f":1129,"params":null}
+{"action":"attack","char":"anastasya","ev":"action","f":1143,"params":null}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f284227bf1f005","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1151,"tag":35,"target":1}
+{"ev":"aura_gone","f":1156,"mod":"cryo","target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":1156,"particle":true,"pre":"4023db645a1cac08","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":1156,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":1156,"particle":true,"pre":"4048aeae7d566cf3","src":"electro-res"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":1156,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":1156,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":1156,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ad01be715a848d","dur":"401a50d79435e540","ele":"electro","ev":"damage","f":1156,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":1159,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":1165,"mod":"cryo","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b172c7c6f465a0","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1165,"tag":1,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f366ead975f3f0","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1179,"tag":35,"target":1}
+{"ev":"aura_gone","f":1190,"mod":"cryo","target":1}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":1190,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d1f973794029bb","dur":"4016f286bca1af40","ele":"electro","ev":"damage","f":1190,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":1191,"params":null}
+{"change":"40046872b020c49c","char":"anastasya","ev":"energy","f":1201,"particle":true,"pre":"40266872b020c49c","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"yaemiko","ev":"energy","f":1201,"particle":true,"pre":"4056800000000000","src":"drop"}
+{"change":"3ffcb8a5ce5b4246","char":"danica","ev":"energy","f":1201,"particle":true,"pre":"404a07564302b40e","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":1201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":1201,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f78d4ed4b0db83","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1205,"tag":35,"target":1}
+{"action":"swap","char":"anastasya","ev":"action","f":1207,"params":null}
+{"ev":"swap","f":1219,"from":"anastasya","to":"yaemiko"}
+{"action":"skill","char":"yaemiko","ev":"action","f":1219,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":1224,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2da0bc9b35093","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1224,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e18781bc0fe0d5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1224,"tag":35,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40dc45619b6dc405","dur":"0000000000000000","ele":"electro","ev":"damage","f":1241,"tag":4,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"410d760074b8d8ba","dur":"0000000000000000","ele":"electro","ev":"damage","f":1253,"tag":35,"target":1}
+{"action":"skill","char":"yaemiko","ev":"action","f":1256,"params":null}
+{"ev":"aura_gone","f":1258,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":1258,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ad01be715a848d","dur":"4018c59d31674c80","ele":"electro","ev":"damage","f":1258,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d116bce7d09ef6","dur":"0000000000000000","ele":"electro","ev":"damage","f":1278,"tag":4,"target":1}
+{"change":"3fe87d566cf41f21","char":"anastasya","ev":"energy","f":1290,"particle":true,"pre":"402b828f5c28f5c3","src":"yaemiko"}
+{"change":"400aa5119ce075f8","char":"yaemiko","ev":"energy","f":1290,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":1290,"particle":true,"pre":"404aed1b71758e20","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":1290,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":1290,"num":"3ff0000000000000","src":"yaemiko"}
+{"action":"skill","char":"yaemiko","ev":"action","f":1293,"params":null}
+{"action":"swap","char":"yaemiko","ev":"action","f":1313,"params":null}
+{"abil":"Yae A1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40ea282ca68bc806","dur":"0000000000000000","ele":"electro","ev":"damage","f":1317,"tag":35,"target":1}
+{"ev":"swap","f":1325,"from":"yaemiko","to":"odette"}
+{"action":"skill","char":"odette","ev":"action","f":1325,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":1333,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b68a9c6a993fc8","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1333,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e4f5abf554cc17","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1333,"tag":35,"target":1}
+{"ev":"aura_gone","f":1340,"mod":"cryo","target":1}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":1340,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d33f553f008975","dur":"4014fb823ee08fc0","ele":"electro","ev":"damage","f":1340,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1348,"mod":"cryo","target":1}
+{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c8c435f4881524","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1348,"tag":4,"target":1}
+{"ev":"aura_gone","f":1353,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":1353,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ad01be715a848d","dur":"4014b3a62ce98b40","ele":"electro","ev":"damage","f":1353,"tag":4,"target":1}
+{"abil":"Yae A1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40e5cac12f657eda","dur":"0000000000000000","ele":"electro","ev":"damage","f":1354,"tag":35,"target":1}
+{"action":"skill","char":"odette","ev":"action","f":1366,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":1377,"mod":"cryo","target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c5cdbceff293c2","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1377,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d0a7b6acdc175c","dur":"0000000000000000","ele":"electro","ev":"damage","f":1377,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c8831c03c88b57","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1386,"tag":4,"target":1}
+{"abil":"Yae A1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40e79e455c5eacfa","dur":"0000000000000000","ele":"electro","ev":"damage","f":1391,"tag":35,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c8396811653d86","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1394,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40db36165d1314e9","dur":"0000000000000000","ele":"electro","ev":"damage","f":1414,"tag":4,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"41079e455c5eacfa","dur":"0000000000000000","ele":"electro","ev":"damage","f":1426,"tag":35,"target":1}
+{"abil":"Coda at Dawn's Tolling (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"4121d20a79e8ce23","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1428,"tag":35,"target":1}
+{"action":"swap","char":"odette","ev":"action","f":1443,"params":null}
+{"change":"4026f5810624dd2f","char":"anastasya","ev":"energy","f":1448,"particle":true,"pre":"402d0a64c2f837b5","src":"odette"}
+{"change":"400aa5119ce075f8","char":"yaemiko","ev":"energy","f":1448,"particle":true,"pre":"4056800000000000","src":"odette"}
+{"change":"4011f367a0f9096c","char":"danica","ev":"energy","f":1448,"particle":true,"pre":"404c45c33721d53b","src":"odette"}
+{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":1448,"particle":true,"pre":"404e000000000000","src":"odette"}
+{"ele":"cryo","ev":"particle","f":1448,"num":"4014000000000000","src":"odette"}
+{"action":"skill","char":"danica","ev":"action","f":1455,"params":null}
+{"ev":"swap","f":1455,"from":"odette","to":"danica"}
+{"change":"3fe87d566cf41f21","char":"anastasya","ev":"energy","f":1477,"particle":true,"pre":"4039fff2e48e8a72","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":1477,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"4011f367a0f9096c","char":"danica","ev":"energy","f":1477,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":1477,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":1477,"num":"3ff0000000000000","src":"yaemiko"}
+{"dur":"400c11f7047dc200","ev":"aura","f":1480,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b5e228b8a1c533","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1480,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e8009ab2a66a20","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1480,"tag":35,"target":1}
+{"abil":"Skill Entry","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40eaf60ada31748e","dur":"0000000000000000","ele":"electro","ev":"damage","f":1497,"tag":35,"target":1}
+{"action":"burst","char":"danica","ev":"action","f":1515,"params":null}
+{"ev":"aura_gone","f":1516,"mod":"cryo","target":1}
+{"change":"3fe87d566cf41f21","char":"anastasya","ev":"energy","f":1516,"particle":true,"pre":"403ac3dd97f62b6b","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":1516,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"4011f367a0f9096c","char":"danica","ev":"energy","f":1516,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":1516,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":1516,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":1516,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d2a491aa534aa5","dur":"40190d79435e5100","ele":"electro","ev":"damage","f":1516,"tag":4,"target":1}
+{"char":"danica","cost":"404e000000000000","ev":"burst","f":1523,"pre":"404e000000000000"}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40ceff01a9463b46","dur":"0000000000000000","ele":"electro","ev":"damage","f":1553,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1589,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b5c1039b461f03","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1589,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e5008fe676b2cb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1589,"tag":35,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d9981721c8c18e","dur":"0000000000000000","ele":"electro","ev":"damage","f":1590,"tag":4,"target":1}
+{"change":"400e9cac083126e9","char":"anastasya","ev":"energy","f":1597,"particle":true,"pre":"403b87c84b5dcc64","src":"danica"}
+{"change":"4023fbcd35a85879","char":"yaemiko","ev":"energy","f":1597,"particle":true,"pre":"4056800000000000","src":"danica"}
+{"change":"4036704189374bc7","char":"danica","ev":"energy","f":1597,"particle":true,"pre":"0000000000000000","src":"danica"}
+{"change":"400aa5119ce075f8","char":"odette","ev":"energy","f":1597,"particle":true,"pre":"404e000000000000","src":"danica"}
+{"ele":"electro","ev":"particle","f":1597,"num":"4014000000000000","src":"danica"}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"4105d39d8086252a","dur":"0000000000000000","ele":"electro","ev":"damage","f":1602,"tag":35,"target":1}
+{"action":"swap","char":"danica","ev":"action","f":1615,"params":null}
+{"ev":"aura_gone","f":1617,"mod":"cryo","target":1}
+{"abil":"Burst","char":"danica","ev":"reaction","f":1617,"name":"stellarconduct","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ba1773a011c626","dur":"4017ee08fb823f00","ele":"electro","ev":"damage","f":1617,"tag":6,"target":1}
+{"abil":"Burst (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40db04e043f77763","dur":"0000000000000000","ele":"electro","ev":"damage","f":1618,"tag":35,"target":1}
+{"ev":"swap","f":1627,"from":"danica","to":"anastasya"}
+{"action":"skill","char":"anastasya","ev":"action","f":1627,"params":{"hold":1}}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40909511a8bcda04","dur":"0000000000000000","ele":"electro","ev":"damage","f":1628,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1637,"mod":"cryo","target":1}
+{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40d1134c84a7ff33","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1637,"tag":4,"target":1}
+{"ev":"aura_gone","f":1642,"mod":"cryo","target":1}
+{"abil":"Burst","char":"danica","ev":"reaction","f":1642,"name":"stellarconduct","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"4092206176a87448","dur":"4014b3a62ce98b40","ele":"electro","ev":"damage","f":1642,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1642,"mod":"electro","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40aabd28a3f99301","dur":"4039000000000000","ele":"electro","ev":"damage","f":1642,"tag":4,"target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":1653,"particle":true,"pre":"403f5b5dcc63f141","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":1653,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":1653,"particle":true,"pre":"4036704189374bc7","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":1653,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":1653,"num":"3ff0000000000000","src":"yaemiko"}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40915d970a9ee6fd","dur":"0000000000000000","ele":"electro","ev":"damage","f":1657,"tag":6,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":1682,"params":null}
+{"dur":"3ff4c59d31674d00","ev":"aura","f":1683,"mod":"electro","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40bfd66c32a965d0","dur":"4039000000000000","ele":"electro","ev":"damage","f":1683,"tag":6,"target":1}
+{"abil":"Burst (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40e05d0ed440f8f2","dur":"0000000000000000","ele":"electro","ev":"damage","f":1684,"tag":35,"target":1}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40ec694ee9704726","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1690,"tag":35,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1692,"mod":"electro","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d0336fc2c1e27a","dur":"4039000000000000","ele":"electro","ev":"damage","f":1692,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":1698,"params":null}
+{"ev":"aura_gone","f":1704,"mod":"electro","target":1}
+{"abil":"Normal 1","char":"anastasya","ev":"reaction","f":1704,"name":"stellarconduct","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40ae62446025e9ce","dur":"4015af286bca1b00","ele":"cryo","ev":"damage","f":1704,"tag":1,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1714,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2c5e1063a703e","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1714,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40dedfac58687938","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1714,"tag":35,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40edc5492823730a","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1718,"tag":35,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d237144c7bb309","dur":"0000000000000000","ele":"electro","ev":"damage","f":1729,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":1730,"params":null}
+{"change":"403321eb851eb852","char":"anastasya","ev":"energy","f":1737,"particle":true,"pre":"404050f27bb2fec5","src":"anastasya"}
+{"change":"400aa5119ce075f8","char":"yaemiko","ev":"energy","f":1737,"particle":true,"pre":"4056800000000000","src":"anastasya"}
+{"change":"4011f367a0f9096c","char":"danica","ev":"energy","f":1737,"particle":true,"pre":"40392191148fd9fe","src":"anastasya"}
+{"change":"4023fbcd35a85879","char":"odette","ev":"energy","f":1737,"particle":true,"pre":"404e000000000000","src":"anastasya"}
+{"ele":"cryo","ev":"particle","f":1737,"num":"4014000000000000","src":"anastasya"}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f211b6ca1f1b26","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1744,"tag":35,"target":1}
+{"action":"burst","char":"anastasya","ev":"action","f":1746,"params":null}
+{"ev":"aura_gone","f":1749,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":1749,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae9c0c13c060b8","dur":"401859d31674c5c0","ele":"electro","ev":"damage","f":1749,"tag":4,"target":1}
+{"char":"anastasya","cost":"4049000000000000","ev":"burst","f":1753,"pre":"4049000000000000"}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d7cbd9ecdb4089","dur":"0000000000000000","ele":"electro","ev":"damage","f":1766,"tag":4,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"410592f3ea514ba8","dur":"0000000000000000","ele":"electro","ev":"damage","f":1778,"tag":35,"target":1}
+{"change":"40046872b020c49c","char":"anastasya","ev":"energy","f":1801,"particle":true,"pre":"0000000000000000","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"yaemiko","ev":"energy","f":1801,"particle":true,"pre":"4056800000000000","src":"drop"}
+{"change":"3ffcb8a5ce5b4246","char":"danica","ev":"energy","f":1801,"particle":true,"pre":"403d9e6afcce1c59","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":1801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":1801,"num":"3ff0000000000000","src":"drop"}
+{"dur":"4034000000000000","ev":"aura","f":1823,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b6727f2f4b97c2","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1823,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e2752cf9efdd27","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1823,"tag":35,"target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":1829,"particle":true,"pre":"40046872b020c49c","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":1829,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":1829,"particle":true,"pre":"403f69f559b3d07d","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":1829,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":1829,"num":"3ff0000000000000","src":"yaemiko"}
+{"action":"attack","char":"anastasya","ev":"action","f":1854,"params":null}
+{"abil":"The Evernight Yields to Dawn (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"412051b5096510c1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1862,"tag":35,"target":1}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f2262a5e31a39f","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1862,"tag":35,"target":1}
+{"ev":"aura_gone","f":1867,"mod":"cryo","target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":1867,"particle":true,"pre":"400e9cac083126ea","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":1867,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":1867,"particle":true,"pre":"40410da272862f5a","src":"electro-res"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":1867,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":1867,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":1867,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae375ccaa8e86a","dur":"4019e50d79435e80","ele":"electro","ev":"damage","f":1867,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1868,"mod":"electro","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d00b6446b661fa","dur":"4039000000000000","ele":"electro","ev":"damage","f":1868,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":1870,"params":null}
+{"ev":"aura_gone","f":1876,"mod":"electro","target":1}
+{"abil":"Normal 1","char":"anastasya","ev":"reaction","f":1876,"name":"stellarconduct","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b16d1eacdcfffc","dur":"40151f7047dc1200","ele":"cryo","ev":"damage","f":1876,"tag":1,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f30473d07b35d5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1890,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":1902,"params":null}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d00b6446b661fa","dur":"0000000000000000","ele":"electro","ev":"damage","f":1905,"tag":4,"target":1}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f715c82dc601ba","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1916,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":1930,"params":null}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40af364cb1b7e3eb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1942,"tag":1,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d791084e6b8b00","dur":"0000000000000000","ele":"electro","ev":"damage","f":1942,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1948,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2d3186fe2a978","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1948,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e12dc8afef6ef7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1948,"tag":35,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1950,"mod":"cryo","target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b0f6b86a351137","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1950,"tag":1,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"410af9eac0cf6345","dur":"0000000000000000","ele":"electro","ev":"damage","f":1954,"tag":35,"target":1}
+{"abil":"Normal 3 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40fa629d786c0791","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1960,"tag":35,"target":1}
+{"ev":"aura_gone","f":1965,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":1965,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae375ccaa8e86a","dur":"40158b3a62ce98c0","ele":"electro","ev":"damage","f":1965,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":1976,"params":null}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":2005,"particle":true,"pre":"40146872b020c49c","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":2005,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":2005,"particle":true,"pre":"4042664a38327675","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":2005,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":2005,"num":"3ff0000000000000","src":"yaemiko"}
+{"change":"3ff0000000000000","char":"anastasya","ev":"energy","f":2008,"particle":false,"pre":"4019828f5c28f5c3","src":"na-ca-on-hit"}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b2cc07e72694f3","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2008,"tag":1,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2008,"mod":"cryo","target":1}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b2cc07e72694f3","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2008,"tag":1,"target":1}
+{"abil":"Normal 4 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"410018c3f8bd80d7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2008,"tag":35,"target":1}
+{"action":"dash","char":"anastasya","ev":"action","f":2008,"params":null}
+{"action":"attack","char":"anastasya","ev":"action","f":2022,"params":null}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f2262a5e31a39f","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2030,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2038,"params":null}
+{"ev":"aura_gone","f":2044,"mod":"cryo","target":1}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":2044,"name":"stellarconduct","target":1}
+{"dur":"4034000000000000","ev":"aura","f":2044,"mod":"cryo","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b2f13a9adf8dfb","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2044,"tag":1,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d2015930481f10","dur":"40187dc11f704800","ele":"electro","ev":"damage","f":2044,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2057,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b93bca2b50e36f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2057,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e706e2b8325675","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2057,"tag":35,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f30473d07b35d5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2058,"tag":35,"target":1}
+{"ev":"aura_gone","f":2063,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":2063,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae375ccaa8e86a","dur":"40148fb823ee0900","ele":"electro","ev":"damage","f":2063,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2070,"params":null}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d03115626e650b","dur":"0000000000000000","ele":"electro","ev":"damage","f":2081,"tag":4,"target":1}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f84cd2b6eb6023","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2084,"tag":35,"target":1}
+{"action":"skill","char":"anastasya","ev":"action","f":2086,"params":{"unseal":4}}
+{"dur":"4034000000000000","ev":"aura","f":2091,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40bd847b383e070f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2091,"tag":4,"target":1}
+{"dur":"3fc674c59d316800","ev":"aura","f":2096,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40c00af0c7f55c85","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2096,"tag":4,"target":1}
+{"dur":"3fc674c59d316800","ev":"aura","f":2101,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40c00af0c7f55c85","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2101,"tag":4,"target":1}
+{"dur":"3fd674c59d316800","ev":"aura","f":2111,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40c00af0c7f55c85","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2111,"tag":4,"target":1}
+{"dur":"3fc674c59d316800","ev":"aura","f":2116,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40c00af0c7f55c85","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2116,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40dab0724e0c5bb8","dur":"0000000000000000","ele":"electro","ev":"damage","f":2118,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2120,"params":null}
+{"abil":"Doom 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40fd72b83f260349","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2121,"tag":35,"target":1}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f31ab355ad83d1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2128,"tag":35,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"410c6562e5e7c6d0","dur":"0000000000000000","ele":"electro","ev":"damage","f":2130,"tag":35,"target":1}
+{"action":"skill","char":"anastasya","ev":"action","f":2130,"params":{"unseal":3}}
+{"abil":"Doom 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"41088a44349fad67","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2149,"tag":35,"target":1}
+{"ev":"aura_gone","f":2154,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":2154,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae89a74f8a061e","dur":"40190d79435e5100","ele":"electro","ev":"damage","f":2154,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2175,"params":null}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":2181,"particle":true,"pre":"401d828f5c28f5c3","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":2181,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":2181,"particle":true,"pre":"4043bef1fddebd90","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":2181,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":2181,"num":"3ff0000000000000","src":"yaemiko"}
+{"dur":"4034000000000000","ev":"aura","f":2182,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b318effac8440a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2182,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e2153f0a098248","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2182,"tag":35,"target":1}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f31ab355ad83d1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2183,"tag":35,"target":1}
+{"action":"dash","char":"anastasya","ev":"action","f":2185,"params":null}
+{"action":"attack","char":"anastasya","ev":"action","f":2199,"params":null}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f31ab355ad83d1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2207,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2215,"params":null}
+{"ev":"aura_gone","f":2220,"mod":"cryo","target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":2220,"particle":true,"pre":"40214e5604189375","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":2220,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":2220,"particle":true,"pre":"40451799c38b04ab","src":"electro-res"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":2220,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":2220,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":2220,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d22ba57f15bb8b","dur":"4018c59d31674c80","ele":"electro","ev":"damage","f":2220,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2221,"mod":"cryo","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b1adc6138ade98","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2221,"tag":1,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f404afcdfaf54d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2235,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2247,"params":null}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d22ba57f15bb8b","dur":"0000000000000000","ele":"electro","ev":"damage","f":2257,"tag":4,"target":1}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f84cd2b6eb6023","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2261,"tag":35,"target":1}
+{"action":"dash","char":"anastasya","ev":"action","f":2263,"params":null}
+{"ev":"aura_gone","f":2266,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":2266,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae89a74f8a061e","dur":"401979435e50d7c0","ele":"electro","ev":"damage","f":2266,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2277,"params":null}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f31ab355ad83d1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2285,"tag":35,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2291,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b6d5cfc66c7129","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2291,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e59f25f8f32a7b","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2291,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2293,"params":null}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40dab0724e0c5bb8","dur":"0000000000000000","ele":"electro","ev":"damage","f":2294,"tag":4,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b33781f2737d7e","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2299,"tag":1,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"410c6562e5e7c6d0","dur":"0000000000000000","ele":"electro","ev":"damage","f":2306,"tag":35,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f404afcdfaf54d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2313,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2325,"params":null}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f715c82dc601ba","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2339,"tag":35,"target":1}
+{"action":"dash","char":"anastasya","ev":"action","f":2341,"params":null}
+{"action":"attack","char":"anastasya","ev":"action","f":2355,"params":null}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":2357,"particle":true,"pre":"4023db645a1cac08","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":2357,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":2357,"particle":true,"pre":"4046704189374bc6","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":2357,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":2357,"num":"3ff0000000000000","src":"yaemiko"}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f2262a5e31a39f","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2363,"tag":35,"target":1}
+{"ev":"aura_gone","f":2368,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":2368,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae375ccaa8e86a","dur":"401daf286bca1b40","ele":"electro","ev":"damage","f":2368,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2371,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":2377,"mod":"cryo","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b16d1eacdcfffc","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2377,"tag":1,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f30473d07b35d5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2391,"tag":35,"target":1}
+{"ev":"aura_gone","f":2396,"mod":"cryo","target":1}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":2396,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d2015930481f10","dur":"40161af286bca1c0","ele":"electro","ev":"damage","f":2396,"tag":4,"target":1}
+{"change":"40046872b020c49c","char":"anastasya","ev":"energy","f":2401,"particle":true,"pre":"40266872b020c49c","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"yaemiko","ev":"energy","f":2401,"particle":true,"pre":"4056800000000000","src":"drop"}
+{"change":"3ffcb8a5ce5b4246","char":"danica","ev":"energy","f":2401,"particle":true,"pre":"4047c8e94ee392e1","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":2401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":2401,"num":"3ff0000000000000","src":"drop"}
+{"action":"attack","char":"anastasya","ev":"action","f":2403,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":2416,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2d3186fe2a978","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2416,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e12dc8afef6ef7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2416,"tag":35,"target":1}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f715c82dc601ba","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2417,"tag":35,"target":1}
+{"action":"swap","char":"anastasya","ev":"action","f":2419,"params":null}
+{"ev":"swap","f":2431,"from":"anastasya","to":"yaemiko"}
+{"action":"skill","char":"yaemiko","ev":"action","f":2431,"params":null}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d347ca245e763a","dur":"0000000000000000","ele":"electro","ev":"damage","f":2433,"tag":4,"target":1}
+{"action":"skill","char":"yaemiko","ev":"action","f":2468,"params":null}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40dc51cd74e8d7ab","dur":"0000000000000000","ele":"electro","ev":"damage","f":2470,"tag":4,"target":1}
+{"ev":"aura_gone","f":2475,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":2475,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae375ccaa8e86a","dur":"401c000000000040","ele":"electro","ev":"damage","f":2475,"tag":4,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"4109a5a9b912ca03","dur":"0000000000000000","ele":"electro","ev":"damage","f":2482,"tag":35,"target":1}
+{"action":"dash","char":"yaemiko","ev":"action","f":2488,"params":null}
+{"action":"skill","char":"yaemiko","ev":"action","f":2510,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":2525,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b6824cce8f76dc","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2525,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e48a6412e701f5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2525,"tag":35,"target":1}
+{"abil":"Yae A1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40ece30139fdcea3","dur":"0000000000000000","ele":"electro","ev":"damage","f":2529,"tag":35,"target":1}
+{"action":"swap","char":"yaemiko","ev":"action","f":2530,"params":null}
+{"change":"3fe87d566cf41f21","char":"anastasya","ev":"energy","f":2533,"particle":true,"pre":"402b828f5c28f5c3","src":"yaemiko"}
+{"change":"400aa5119ce075f8","char":"yaemiko","ev":"energy","f":2533,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":2533,"particle":true,"pre":"4048aeae7d566cf3","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":2533,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":2533,"num":"3ff0000000000000","src":"yaemiko"}
+{"ev":"swap","f":2542,"from":"yaemiko","to":"odette"}
+{"action":"skill","char":"odette","ev":"action","f":2542,"params":null}
+{"ev":"aura_gone","f":2552,"mod":"cryo","target":1}
+{"change":"3fe87d566cf41f21","char":"anastasya","ev":"energy","f":2552,"particle":true,"pre":"402d0a64c2f837b5","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":2552,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":2552,"particle":true,"pre":"404a07564302b40e","src":"electro-res"}
+{"change":"3ff1c36113404ea5","char":"odette","ev":"energy","f":2552,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":2552,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":2552,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d347ca245e763a","dur":"4017ca1af286bcc0","ele":"electro","ev":"damage","f":2552,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2565,"mod":"cryo","target":1}
+{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c74b0cb8bb5acd","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2565,"tag":4,"target":1}
+{"abil":"Yae A1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40e749569dfe7e7f","dur":"0000000000000000","ele":"electro","ev":"damage","f":2566,"tag":35,"target":1}
+{"ev":"aura_gone","f":2570,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":2570,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ade51245c7cab5","dur":"4014b3a62ce98b40","ele":"electro","ev":"damage","f":2570,"tag":4,"target":1}
+{"action":"skill","char":"odette","ev":"action","f":2583,"params":null}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d09b4132a86b9c","dur":"0000000000000000","ele":"electro","ev":"damage","f":2589,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2594,"mod":"cryo","target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c59cb97fe33b61","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2594,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c84c01eaa4babf","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2603,"tag":4,"target":1}
+{"abil":"Yae A1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40e6c5ea5e35c298","dur":"0000000000000000","ele":"electro","ev":"damage","f":2608,"tag":35,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c802f3a65ab15f","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2611,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40db21bb5f1759a7","dur":"0000000000000000","ele":"electro","ev":"damage","f":2631,"tag":4,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"410684343e5164a4","dur":"0000000000000000","ele":"electro","ev":"damage","f":2643,"tag":35,"target":1}
+{"abil":"Coda at Dawn's Tolling (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"4120fafb71c85ea1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2645,"tag":35,"target":1}
+{"action":"swap","char":"odette","ev":"action","f":2660,"params":null}
+{"change":"4026f5810624dd2f","char":"anastasya","ev":"energy","f":2665,"particle":true,"pre":"402e923a29c779a7","src":"odette"}
+{"change":"400aa5119ce075f8","char":"yaemiko","ev":"energy","f":2665,"particle":true,"pre":"4056800000000000","src":"odette"}
+{"change":"4011f367a0f9096c","char":"danica","ev":"energy","f":2665,"particle":true,"pre":"404b5ffe08aefb29","src":"odette"}
+{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":2665,"particle":true,"pre":"404e000000000000","src":"odette"}
+{"ele":"cryo","ev":"particle","f":2665,"num":"4014000000000000","src":"odette"}
+{"action":"skill","char":"danica","ev":"action","f":2672,"params":null}
+{"ev":"swap","f":2672,"from":"odette","to":"danica"}
+{"change":"3fe87d566cf41f21","char":"anastasya","ev":"energy","f":2689,"particle":true,"pre":"403ac3dd97f62b6b","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":2689,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"4011f367a0f9096c","char":"danica","ev":"energy","f":2689,"particle":true,"pre":"404d9e6afcce1c56","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":2689,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":2689,"num":"3ff0000000000000","src":"yaemiko"}
+{"dur":"400c11f7047dc200","ev":"aura","f":2697,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b590f7e6301f18","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2697,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e6bd343d753c1f","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2697,"tag":35,"target":1}
+{"abil":"Skill Entry","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40e98ac6e9a81d94","dur":"0000000000000000","ele":"electro","ev":"damage","f":2714,"tag":35,"target":1}
+{"ev":"aura_gone","f":2728,"mod":"cryo","target":1}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":2728,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d278c5eb304134","dur":"401859d31674c5c0","ele":"electro","ev":"damage","f":2728,"tag":4,"target":1}
+{"action":"burst","char":"danica","ev":"action","f":2732,"params":null}
+{"char":"danica","cost":"404e000000000000","ev":"burst","f":2740,"pre":"404e000000000000"}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40ceb630b2beed07","dur":"0000000000000000","ele":"electro","ev":"damage","f":2765,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2806,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b51f97e8657ade","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2806,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e2ca9bb341c864","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2806,"tag":35,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d91fd6b70e2392","dur":"0000000000000000","ele":"electro","ev":"damage","f":2807,"tag":4,"target":1}
+{"change":"400e9cac083126e9","char":"anastasya","ev":"energy","f":2814,"particle":true,"pre":"403b87c84b5dcc64","src":"danica"}
+{"change":"4023fbcd35a85879","char":"yaemiko","ev":"energy","f":2814,"particle":true,"pre":"4056800000000000","src":"danica"}
+{"change":"4036704189374bc7","char":"danica","ev":"energy","f":2814,"particle":true,"pre":"0000000000000000","src":"danica"}
+{"change":"400aa5119ce075f8","char":"odette","ev":"energy","f":2814,"particle":true,"pre":"404e000000000000","src":"danica"}
+{"ele":"electro","ev":"particle","f":2814,"num":"4014000000000000","src":"danica"}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"41067cefd9c08362","dur":"0000000000000000","ele":"electro","ev":"damage","f":2819,"tag":35,"target":1}
+{"action":"swap","char":"danica","ev":"action","f":2832,"params":null}
+{"ev":"aura_gone","f":2834,"mod":"cryo","target":1}
+{"abil":"Burst","char":"danica","ev":"reaction","f":2834,"name":"stellarconduct","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ba3bf38ec2222a","dur":"4017ee08fb823f00","ele":"electro","ev":"damage","f":2834,"tag":6,"target":1}
+{"abil":"Burst (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40dbd67a74925bf8","dur":"0000000000000000","ele":"electro","ev":"damage","f":2835,"tag":35,"target":1}
+{"ev":"swap","f":2844,"from":"danica","to":"anastasya"}
+{"action":"skill","char":"anastasya","ev":"action","f":2844,"params":{"hold":1}}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"4090ac441dc4e0cd","dur":"0000000000000000","ele":"electro","ev":"damage","f":2845,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2854,"mod":"cryo","target":1}
+{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40d1342a7267d100","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2854,"tag":4,"target":1}
+{"ev":"aura_gone","f":2859,"mod":"cryo","target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":2859,"particle":true,"pre":"403f5b5dcc63f141","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":2859,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":2859,"particle":true,"pre":"4036704189374bc7","src":"electro-res"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":2859,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":2859,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Burst","char":"danica","ev":"reaction","f":2859,"name":"stellarconduct","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"409239bcecd08b4d","dur":"4014b3a62ce98b40","ele":"electro","ev":"damage","f":2859,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2859,"mod":"electro","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40aae29061b9307b","dur":"4039000000000000","ele":"electro","ev":"damage","f":2859,"tag":4,"target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":2865,"particle":true,"pre":"404050f27bb2fec5","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":2865,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":2865,"particle":true,"pre":"40392191148fd9fe","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":2865,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":2865,"num":"3ff0000000000000","src":"yaemiko"}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"409175e2024909d3","dur":"0000000000000000","ele":"electro","ev":"damage","f":2874,"tag":6,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2899,"params":null}
+{"dur":"3ff4c59d31674d00","ev":"aura","f":2900,"mod":"electro","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40c0017af0e6a5e4","dur":"4039000000000000","ele":"electro","ev":"damage","f":2900,"tag":6,"target":1}
+{"abil":"Burst (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40e0dbffc369baab","dur":"0000000000000000","ele":"electro","ev":"damage","f":2901,"tag":35,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2904,"mod":"electro","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d046e9bcc08f21","dur":"4039000000000000","ele":"electro","ev":"damage","f":2904,"tag":4,"target":1}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40ed45b626d0c56d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2907,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2915,"params":null}
+{"ev":"aura_gone","f":2921,"mod":"electro","target":1}
+{"abil":"Normal 1","char":"anastasya","ev":"reaction","f":2921,"name":"stellarconduct","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40ae9cc013e0e7b7","dur":"4015f7047dc11f80","ele":"cryo","ev":"damage","f":2921,"tag":1,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2931,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2ea037023c7b4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2931,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40dfcf2db06ba3af","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2931,"tag":35,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40eeac3bdbc76ec4","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2935,"tag":35,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d24cfa2c0d37c1","dur":"0000000000000000","ele":"electro","ev":"damage","f":2941,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":2947,"params":null}
+{"change":"403321eb851eb852","char":"anastasya","ev":"energy","f":2954,"particle":true,"pre":"4040f436113404ea","src":"anastasya"}
+{"change":"400aa5119ce075f8","char":"yaemiko","ev":"energy","f":2954,"particle":true,"pre":"4056800000000000","src":"anastasya"}
+{"change":"4011f367a0f9096c","char":"danica","ev":"energy","f":2954,"particle":true,"pre":"403bd2e09fe86834","src":"anastasya"}
+{"change":"4023fbcd35a85879","char":"odette","ev":"energy","f":2954,"particle":true,"pre":"404e000000000000","src":"anastasya"}
+{"ele":"cryo","ev":"particle","f":2954,"num":"4014000000000000","src":"anastasya"}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f29de31dd27910","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2961,"tag":35,"target":1}
+{"action":"burst","char":"anastasya","ev":"action","f":2963,"params":null}
+{"ev":"aura_gone","f":2966,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":2966,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40aec6ddfaadd828","dur":"401859d31674c5c0","ele":"electro","ev":"damage","f":2966,"tag":4,"target":1}
+{"char":"anastasya","cost":"4049000000000000","ev":"burst","f":2970,"pre":"4049000000000000"}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d7e8757189bb8e","dur":"0000000000000000","ele":"electro","ev":"damage","f":2983,"tag":4,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"41063a50a3d7a348","dur":"0000000000000000","ele":"electro","ev":"damage","f":2995,"tag":35,"target":1}
+{"change":"40046872b020c49c","char":"anastasya","ev":"energy","f":3001,"particle":true,"pre":"0000000000000000","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"yaemiko","ev":"energy","f":3001,"particle":true,"pre":"4056800000000000","src":"drop"}
+{"change":"3ffcb8a5ce5b4246","char":"danica","ev":"energy","f":3001,"particle":true,"pre":"404027dd44135548","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":3001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":3001,"num":"3ff0000000000000","src":"drop"}
+{"dur":"4034000000000000","ev":"aura","f":3040,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b74a87d0d52be5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3040,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e5411c84a799d0","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3040,"tag":35,"target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":3041,"particle":true,"pre":"40046872b020c49c","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":3041,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":3041,"particle":true,"pre":"40410da272862f5a","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":3041,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":3041,"num":"3ff0000000000000","src":"yaemiko"}
+{"action":"attack","char":"anastasya","ev":"action","f":3071,"params":null}
+{"abil":"The Evernight Yields to Dawn (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"412051b5096510c1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3079,"tag":35,"target":1}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f2262a5e31a39f","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3079,"tag":35,"target":1}
+{"ev":"aura_gone","f":3080,"mod":"cryo","target":1}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":3080,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d2015930481f10","dur":"401979435e50d7c0","ele":"electro","ev":"damage","f":3080,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3084,"mod":"electro","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40abf6f3559a8aaa","dur":"4039000000000000","ele":"electro","ev":"damage","f":3084,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3087,"params":null}
+{"ev":"aura_gone","f":3093,"mod":"electro","target":1}
+{"abil":"Normal 1","char":"anastasya","ev":"reaction","f":3093,"name":"stellarconduct","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b16d1eacdcfffc","dur":"4015435e50d79440","ele":"cryo","ev":"damage","f":3093,"tag":1,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f30473d07b35d5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3107,"tag":35,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d00b6446b661fa","dur":"0000000000000000","ele":"electro","ev":"damage","f":3117,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3119,"params":null}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f715c82dc601ba","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3133,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3147,"params":null}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40af364cb1b7e3eb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3159,"tag":1,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d791084e6b8b00","dur":"0000000000000000","ele":"electro","ev":"damage","f":3159,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3165,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2d3186fe2a978","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3165,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e12dc8afef6ef7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3165,"tag":35,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3167,"mod":"cryo","target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b0f6b86a351137","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3167,"tag":1,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"410af9eac0cf6345","dur":"0000000000000000","ele":"electro","ev":"damage","f":3171,"tag":35,"target":1}
+{"abil":"Normal 3 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40fa629d786c0791","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3177,"tag":35,"target":1}
+{"ev":"aura_gone","f":3182,"mod":"cryo","target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":3182,"particle":true,"pre":"400e9cac083126ea","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":3182,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":3182,"particle":true,"pre":"4042664a38327675","src":"electro-res"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":3182,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":3182,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":3182,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae375ccaa8e86a","dur":"40158b3a62ce98c0","ele":"electro","ev":"damage","f":3182,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3193,"params":null}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":3217,"particle":true,"pre":"40146872b020c49c","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":3217,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":3217,"particle":true,"pre":"4043bef1fddebd90","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":3217,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":3217,"num":"3ff0000000000000","src":"yaemiko"}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b2cc07e72694f3","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3225,"tag":1,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3225,"mod":"cryo","target":1}
+{"change":"3ff0000000000000","char":"anastasya","ev":"energy","f":3225,"particle":false,"pre":"4019828f5c28f5c3","src":"na-ca-on-hit"}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b2cc07e72694f3","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3225,"tag":1,"target":1}
+{"abil":"Normal 4 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"410018c3f8bd80d7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3225,"tag":35,"target":1}
+{"action":"dash","char":"anastasya","ev":"action","f":3225,"params":null}
+{"action":"attack","char":"anastasya","ev":"action","f":3239,"params":null}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f2262a5e31a39f","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3247,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3255,"params":null}
+{"ev":"aura_gone","f":3256,"mod":"cryo","target":1}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":3256,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d2015930481f10","dur":"4017ca1af286bcc0","ele":"electro","ev":"damage","f":3256,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3261,"mod":"cryo","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b16d1eacdcfffc","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3261,"tag":1,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3274,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b93bca2b50e36f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3274,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e706e2b8325675","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3274,"tag":35,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f30473d07b35d5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3275,"tag":35,"target":1}
+{"ev":"aura_gone","f":3280,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":3280,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae89a74f8a061e","dur":"40148fb823ee0900","ele":"electro","ev":"damage","f":3280,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3287,"params":null}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d03115626e650b","dur":"0000000000000000","ele":"electro","ev":"damage","f":3293,"tag":4,"target":1}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f84cd2b6eb6023","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3301,"tag":35,"target":1}
+{"action":"skill","char":"anastasya","ev":"action","f":3303,"params":{"unseal":4}}
+{"dur":"4034000000000000","ev":"aura","f":3308,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40bd847b383e070f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3308,"tag":4,"target":1}
+{"dur":"3fc674c59d316800","ev":"aura","f":3313,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40c00af0c7f55c85","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3313,"tag":4,"target":1}
+{"dur":"3fc674c59d316800","ev":"aura","f":3318,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40c00af0c7f55c85","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3318,"tag":4,"target":1}
+{"dur":"3fd674c59d316800","ev":"aura","f":3328,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40c00af0c7f55c85","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3328,"tag":4,"target":1}
+{"dur":"3fc674c59d316800","ev":"aura","f":3333,"mod":"cryo","target":1}
+{"abil":"Doom 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40c00af0c7f55c85","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3333,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40dab0724e0c5bb8","dur":"0000000000000000","ele":"electro","ev":"damage","f":3335,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3337,"params":null}
+{"abil":"Doom 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40fd72b83f260349","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3338,"tag":35,"target":1}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f31ab355ad83d1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3345,"tag":35,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"410c6562e5e7c6d0","dur":"0000000000000000","ele":"electro","ev":"damage","f":3347,"tag":35,"target":1}
+{"action":"skill","char":"anastasya","ev":"action","f":3347,"params":{"unseal":3}}
+{"abil":"Doom 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"41088a44349fad67","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3366,"tag":35,"target":1}
+{"ev":"aura_gone","f":3371,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":3371,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae89a74f8a061e","dur":"40190d79435e5100","ele":"electro","ev":"damage","f":3371,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3392,"params":null}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":3393,"particle":true,"pre":"401d828f5c28f5c3","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":3393,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":3393,"particle":true,"pre":"40451799c38b04ab","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":3393,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":3393,"num":"3ff0000000000000","src":"yaemiko"}
+{"dur":"4034000000000000","ev":"aura","f":3399,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b318effac8440a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3399,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e2153f0a098248","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3399,"tag":35,"target":1}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f31ab355ad83d1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3400,"tag":35,"target":1}
+{"action":"dash","char":"anastasya","ev":"action","f":3402,"params":null}
+{"action":"attack","char":"anastasya","ev":"action","f":3416,"params":null}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f31ab355ad83d1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3424,"tag":35,"target":1}
+{"ev":"aura_gone","f":3432,"mod":"cryo","target":1}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":3432,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d22ba57f15bb8b","dur":"401811f7047dc140","ele":"electro","ev":"damage","f":3432,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3432,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":3438,"mod":"cryo","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b1adc6138ade98","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3438,"tag":1,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f404afcdfaf54d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3452,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3464,"params":null}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d22ba57f15bb8b","dur":"0000000000000000","ele":"electro","ev":"damage","f":3469,"tag":4,"target":1}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f84cd2b6eb6023","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3478,"tag":35,"target":1}
+{"action":"dash","char":"anastasya","ev":"action","f":3480,"params":null}
+{"ev":"aura_gone","f":3483,"mod":"cryo","target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":3483,"particle":true,"pre":"40214e5604189375","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":3483,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":3483,"particle":true,"pre":"4046704189374bc6","src":"electro-res"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":3483,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":3483,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":3483,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae89a74f8a061e","dur":"401979435e50d7c0","ele":"electro","ev":"damage","f":3483,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3494,"params":null}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f31ab355ad83d1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3502,"tag":35,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3508,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b6d5cfc66c7129","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3508,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e59f25f8f32a7b","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3508,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3510,"params":null}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40dab0724e0c5bb8","dur":"0000000000000000","ele":"electro","ev":"damage","f":3511,"tag":4,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b3145e46a985bd","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3516,"tag":1,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"410bafa6d35b950b","dur":"0000000000000000","ele":"electro","ev":"damage","f":3523,"tag":35,"target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f38491cf3b1592","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3530,"tag":35,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3542,"params":null}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f7b14d7258b0f0","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3556,"tag":35,"target":1}
+{"action":"dash","char":"anastasya","ev":"action","f":3558,"params":null}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":3569,"particle":true,"pre":"4023db645a1cac08","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":3569,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":3569,"particle":true,"pre":"4047c8e94ee392e1","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":3569,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":3569,"num":"3ff0000000000000","src":"yaemiko"}
+{"action":"attack","char":"anastasya","ev":"action","f":3572,"params":null}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f2a06ed9ef93b8","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3580,"tag":35,"target":1}
+{"ev":"aura_gone","f":3585,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":3585,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae60820d197745","dur":"401daf286bca1b40","ele":"electro","ev":"damage","f":3585,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3588,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":3594,"mod":"cryo","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b18d726033ef4b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3594,"tag":1,"target":1}
+{"change":"40046872b020c49c","char":"anastasya","ev":"energy","f":3601,"particle":true,"pre":"40266872b020c49c","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"yaemiko","ev":"energy","f":3601,"particle":true,"pre":"4056800000000000","src":"drop"}
+{"change":"3ffcb8a5ce5b4246","char":"danica","ev":"energy","f":3601,"particle":true,"pre":"40492191148fd9fc","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":3601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":3601,"num":"3ff0000000000000","src":"drop"}
+{"ev":"aura_gone","f":3608,"mod":"cryo","target":1}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":3608,"name":"stellarconduct","target":1}
+{"abil":"Normal 1 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f38491cf3b1592","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3608,"tag":35,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d2167f57aeed4d","dur":"4015af286bca1b00","ele":"electro","ev":"damage","f":3608,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3620,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":3633,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2f604355576c2","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3633,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e1a183dcfc789f","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3633,"tag":35,"target":1}
+{"abil":"Normal 2 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40f7b14d7258b0f0","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3634,"tag":35,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d2167f57aeed4d","dur":"0000000000000000","ele":"electro","ev":"damage","f":3645,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3648,"params":null}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b1163079d14725","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3660,"tag":1,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3668,"mod":"cryo","target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b1163079d14725","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3668,"tag":1,"target":1}
+{"abil":"Normal 3 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40fb145e3ef59bfb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3678,"tag":35,"target":1}
+{"ev":"aura_gone","f":3683,"mod":"cryo","target":1}
+{"abil":"Skill (Coordinated)","char":"danica","ev":"reaction","f":3683,"name":"stellarconduct","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40ae60820d197745","dur":"40158b3a62ce98c0","ele":"electro","ev":"damage","f":3683,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d7acb6b94027d5","dur":"0000000000000000","ele":"electro","ev":"damage","f":3687,"tag":4,"target":1}
+{"action":"attack","char":"anastasya","ev":"action","f":3694,"params":null}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"4108abcef825852e","dur":"0000000000000000","ele":"electro","ev":"damage","f":3699,"tag":35,"target":1}
+{"change":"3ff0000000000000","char":"anastasya","ev":"energy","f":3726,"particle":false,"pre":"402b828f5c28f5c3","src":"na-ca-on-hit"}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b2eee691a326bb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3726,"tag":1,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3726,"mod":"cryo","target":1}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40b2eee691a326bb","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3726,"tag":1,"target":1}
+{"abil":"Normal 4 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"41008534eb135513","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3726,"tag":35,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3742,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b96a998c17f7a3","dur":"4039000000000000","ele":"cryo","ev":"damage","f":3742,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40e7a203a218b70c","dur":"0000000000000000","ele":"cryo","ev":"damage","f":3742,"tag":35,"target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":3745,"particle":true,"pre":"402d828f5c28f5c3","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":3745,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":3745,"particle":true,"pre":"404a07564302b40e","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":3745,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":3745,"num":"3ff0000000000000","src":"yaemiko"}
+{"ev":"aura_gone","f":3784,"mod":"cryo","target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":3784,"particle":true,"pre":"403007ced916872b","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":3784,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":3784,"particle":true,"pre":"404b5ffe08aefb29","src":"electro-res"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":3784,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":3784,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Sesshou Sakura Tick","char":"yaemiko","ev":"reaction","f":3784,"name":"stellarconduct","target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d1ec3308e150d4","dur":"4019e50d79435e80","ele":"electro","ev":"damage","f":3784,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40cff11771b4c0e9","dur":"0000000000000000","ele":"electro","ev":"damage","f":3821,"tag":4,"target":1}
+{"abil":"Sesshou Sakura Tick","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40d66a3eadb8a0f3","dur":"0000000000000000","ele":"electro","ev":"damage","f":3863,"tag":4,"target":1}
+{"abil":"Sesshou Sakura (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"41029d85f81dc26a","dur":"0000000000000000","ele":"electro","ev":"damage","f":3875,"tag":35,"target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":3921,"particle":true,"pre":"40314e5604189375","src":"yaemiko"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":3921,"particle":true,"pre":"4056800000000000","src":"yaemiko"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":3921,"particle":true,"pre":"404cb8a5ce5b4244","src":"yaemiko"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":3921,"particle":true,"pre":"404e000000000000","src":"yaemiko"}
+{"ele":"electro","ev":"particle","f":3921,"num":"3ff0000000000000","src":"yaemiko"}
+{"action":"attack","char":"anastasya","ev":"action","f":4126,"params":null}
+{"abil":"Normal 0 (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40e0026a37ad7ed8","dur":"0000000000000000","ele":"cryo","ev":"damage","f":4134,"tag":35,"target":1}
+{"action":"swap","char":"anastasya","ev":"action","f":4136,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":4139,"mod":"electro","target":1}
+{"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40a73e220eb53a74","dur":"4039000000000000","ele":"electro","ev":"damage","f":4139,"tag":4,"target":1}
+{"ev":"swap","f":4148,"from":"anastasya","to":"yaemiko"}
+{"action":"attack","char":"yaemiko","ev":"action","f":4148,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":4172,"mod":"electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"yaemiko","dmg":"40b31703ca106662","dur":"4039000000000000","ele":"electro","ev":"damage","f":4172,"tag":1,"target":1}
+{"change":"3ff87d566cf41f21","char":"anastasya","ev":"energy","f":4201,"particle":true,"pre":"403294dd2f1a9fbf","src":"drop"}
+{"change":"4001c36113404ea5","char":"yaemiko","ev":"energy","f":4201,"particle":true,"pre":"4056800000000000","src":"drop"}
+{"change":"3ffcb8a5ce5b4246","char":"danica","ev":"energy","f":4201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":4201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":4201,"num":"3ff0000000000000","src":"drop"}
+{"action":"swap","char":"yaemiko","ev":"action","f":4362,"params":null}
+{"ev":"swap","f":4374,"from":"yaemiko","to":"anastasya"}
+{"action":"dash","char":"anastasya","ev":"action","f":4374,"params":null}
+{"action":"attack","char":"anastasya","ev":"action","f":4388,"params":null}
+{"ev":"aura_gone","f":4396,"mod":"electro","target":1}
+{"change":"3ff46872b020c49c","char":"anastasya","ev":"energy","f":4396,"particle":true,"pre":"40341cb295e9e1b1","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"yaemiko","ev":"energy","f":4396,"particle":true,"pre":"4056800000000000","src":"electro-res"}
+{"change":"40058a7c5ac471b4","char":"danica","ev":"energy","f":4396,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":4396,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":4396,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Normal 0","char":"anastasya","ev":"reaction","f":4396,"name":"stellarconduct","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"anastasya","dmg":"40abee6ec7e15eda","dur":"4029b823ee08fb91","ele":"cryo","ev":"damage","f":4396,"tag":1,"target":1}
+{"damage":"417119b2503ec4b9","duration":4397,"ev":"end","f":4397}

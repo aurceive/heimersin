@@ -2,12 +2,27 @@
 
 use std::collections::BTreeMap;
 
+use super::types::WeaponClass;
 use super::event::{Args, Ev, REACTION_EVENTS};
-use super::mods::Mod;
-use super::react::{STELLAR_CONDUCT_SHRED_KEY, SUPERCONDUCT_SHRED_KEY};
-use super::data::Data;
-use super::types::{Stats, TargetRef, st, tag, zero_stats};
+use super::mods::{Kind, Mod, stat_fn};
+use super::react::{POLESTAR_FIELD_KEY, STELLAR_CONDUCT_SHRED_KEY, SUPERCONDUCT_SHRED_KEY};
+use super::data::{At, Data};
+use super::types::{Element, Stats, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
+
+/// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
+/// мера поиска ([`super::measure`]).
+pub fn weapon_class(key: &str) -> Option<WeaponClass> {
+    Some(match key {
+        "jadevista" => WeaponClass::Bow,
+        "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
+        | "wanderingevenstar" => WeaponClass::Catalyst,
+        "deathmatch" => WeaponClass::Spear,
+        "bladeofatonement" | "serpentspine" => WeaponClass::Claymore,
+        "exaiphanesblade" | "wolffang" => WeaponClass::Sword,
+        _ => return None,
+    })
+}
 
 pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
     let r = sim.chars[c].weapon.refine as f64;
@@ -37,6 +52,41 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
             sim.subscribe(Ev::StellarConduct, &k, (c, bonus), on_stellar);
             sim.subscribe(Ev::StellarSwirl, &k, (c, bonus), on_stellar);
         }
+        "wintersheavyheart" => {
+            // «Сияние: звёздный отблеск» у носителя: поле Полярной звезды или звёздное рассеивание
+            fn glimmer(sim: &Sim, c: usize) -> bool {
+                sim.status_active(c, POLESTAR_FIELD_KEY) || sim.status_active(c, "stellar-swirl")
+            }
+            fn count(sim: &Sim, e: &[Element]) -> f64 {
+                sim.chars.iter().filter(|x| e.contains(&x.element)).count().min(4) as f64
+            }
+            sim.add_mod(
+                c,
+                Mod::stat("winters-heavy-heart", -1, Some(st::ATKP), (c, 0.036 + r * 0.012), |sim, &(c, k)| {
+                    let mut m = zero_stats();
+                    m[st::ATKP] = if glimmer(sim, c) { 0.0 } else { k * count(sim, &[Element::Electro]) };
+                    Some(m)
+                }),
+            );
+            sim.add_mod(
+                c,
+                Mod::stat("winters-heavy-heart-em", -1, Some(st::EM), (c, r), |sim, &(c, r)| {
+                    let mut m = zero_stats();
+                    m[st::EM] = if glimmer(sim, c) {
+                        (15.0 + r * 5.0) * count(sim, &[Element::Cryo, Element::Electro])
+                    } else {
+                        (18.0 + r * 6.0) * count(sim, &[Element::Cryo])
+                    };
+                    Some(m)
+                }),
+            );
+            sim.add_mod(
+                c,
+                Mod::react("winters-heavy-heart-react", -1, (c, 0.045 + r * 0.015), |sim, ai, &(c, k)| {
+                    if tag::is_stellar(ai.attack_tag) && glimmer(sim, c) { k * count(sim, &[Element::Cryo, Element::Electro]) } else { 0.0 }
+                }),
+            );
+        }
         "bladeofatonement" => {
             let mut em = zero_stats();
             em[st::EM] = 48.0 + r * 16.0;
@@ -64,8 +114,127 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 return Err("exaiphanesblade on the traveler is not implemented yet".into());
             }
         }
+        "serpentspine" => {
+            // клинок за каждые 4 с на поле; урона по игроку нет, поэтому стаки не теряются
+            let n = sim.chars[c].weapon.params.get("stacks").copied().unwrap_or(0).min(5);
+            sim.ext::<Spine>(c).stacks = n;
+            fn check(sim: &mut Sim, c: usize) {
+                if sim.player.active == c {
+                    let s = sim.ext::<Spine>(c);
+                    s.stacks = (s.stacks + 1).min(5);
+                }
+                sim.queue_char_task(c, c, |sim, &c| check(sim, c), 240);
+            }
+            sim.queue_char_task(c, c, |sim, &c| check(sim, c), 240);
+            let m = Mod::stat("spine", -1, None, (c, 0.05 + r * 0.01), |sim, &(c, k)| {
+                let n = sim.ext_ref::<Spine>(c).map_or(0, |s| s.stacks);
+                let mut m = zero_stats();
+                m[st::DMGP] = n as f64 * k;
+                (n > 0).then_some(m)
+            });
+            sim.add_mod(c, m);
+        }
+        // всё в init_weapon
+        "wanderingevenstar" => {}
+        "deathmatch" => {
+            // с двумя врагами рядом прибавка другая; враг в боях один
+            let mut m = zero_stats();
+            m[st::ATKP] = 0.18 + 0.06 * r;
+            sim.add_mod(c, Mod::stat("deathmatch", -1, None, m, |sim, m| {
+                if sim.combat.enemies.len() > 1 {
+                    unimplemented!("deathmatch with several enemies");
+                }
+                Some(*m)
+            }));
+        }
+        "sacrificialjade" => {
+            let on = sim.chars[c].weapon.params.get("stacks") == Some(&1);
+            *sim.ext::<Jade>(c) = Jade { on, last_swap: -1 };
+            let m = Mod::stat("sacrificial-jade", -1, None, (c, r), |sim, &(c, r)| {
+                let mut m = zero_stats();
+                if sim.ext_ref::<Jade>(c).is_some_and(|j| j.on) {
+                    m[st::HPP] = 0.24 + 0.08 * r;
+                    m[st::EM] = 30.0 + 10.0 * r;
+                }
+                Some(m)
+            });
+            sim.add_mod(c, m);
+            sim.subscribe(Ev::CharacterSwap, &format!("sacrificial-jade-{ck}"), c, |sim, a, &c| {
+                let Args::Swap { prev, next } = a else { return };
+                if *prev == c {
+                    jade_wait(sim, c, true);
+                } else if *next == c {
+                    jade_wait(sim, c, false);
+                }
+            });
+        }
+        "oathsworneye" => {
+            let mut m = zero_stats();
+            m[st::ER] = 0.18 + 0.06 * r;
+            sim.subscribe(Ev::Skill, &format!("oathsworn-{ck}"), (c, m), |sim, _, &(c, m)| {
+                if sim.player.active == c {
+                    sim.add_mod(c, Mod::stat_const("oathsworn", 10 * 60, None, m).hitlag());
+                }
+            });
+        }
+        "thrillingtalesofdragonslayers" => {
+            const ICD: &str = "ttds-icd";
+            let mut m = zero_stats();
+            m[st::ATKP] = 0.18 + r * 0.06;
+            sim.subscribe(Ev::CharacterSwap, &format!("ttds-swap-{ck}"), (c, m), |sim, a, &(c, m)| {
+                let Args::Swap { prev, next } = a else { return };
+                let (prev, next) = (*prev, *next);
+                // последняя секунда отката не мешает, если носитель вышел на поле
+                if next == c && sim.mod_duration(c, ICD) < 60 {
+                    sim.delete_mod(c, ICD);
+                }
+                if prev != c || sim.status_active(c, ICD) {
+                    return;
+                }
+                sim.add_status(c, ICD, 21 * 60, true);
+                let on = sim.player.active;
+                if !sim.status_active(on, "ttds") {
+                    sim.add_mod(on, Mod::stat_const("ttds", 600, Some(st::ATKP), m).hitlag());
+                }
+            });
+        }
+        "wolffang" => {
+            let m = Mod::attack("wolf-fang", -1, 0.12 + 0.04 * r, |_, atk, _, &k| {
+                let mut m = zero_stats();
+                m[st::DMGP] = k;
+                (fang_tag(atk.info.attack_tag, false) || fang_tag(atk.info.attack_tag, true)).then_some(m)
+            });
+            sim.add_mod(c, m);
+            for (name, burst) in [("wolf-fang-skill", false), ("wolf-fang-burst", true)] {
+                sim.subscribe(Ev::EnemyDamage, &format!("{name}-{ck}"), (c, burst, 0.015 + 0.005 * r), |sim, a, &(c, burst, cr)| {
+                    let Args::Damage { atk, .. } = a else { return };
+                    if atk.info.actor != c || sim.player.active != c || !fang_tag(atk.info.attack_tag, burst) {
+                        return;
+                    }
+                    let name = if burst { "wolf-fang-burst" } else { "wolf-fang-skill" };
+                    let icd = format!("{name}-icd");
+                    if sim.status_active(c, &icd) {
+                        return;
+                    }
+                    sim.add_status(c, &icd, 6, true);
+                    let on = sim.status_active(c, name);
+                    let n = &mut sim.ext::<WolfFang>(c).stacks[burst as usize];
+                    *n = if on { (*n + 1).min(4) } else { 1 };
+                    let m = Mod::attack(name, 10 * 60, (c, burst, cr), |sim, atk, _, &(c, burst, cr)| {
+                        if !fang_tag(atk.info.attack_tag, burst) {
+                            return None;
+                        }
+                        let mut m = zero_stats();
+                        m[st::CR] = cr * sim.ext_ref::<WolfFang>(c)?.stacks[burst as usize] as f64;
+                        Some(m)
+                    });
+                    sim.add_mod(c, m.hitlag());
+                });
+            }
+        }
         _ => return Err(format!("weapon {key} is not implemented yet")),
     }
+    debug_assert!(weapon_class(key).is_some(), "{key}: add its class");
     Ok(())
 }
 
@@ -75,6 +244,70 @@ fn subscribe_reactions<D: Data>(sim: &mut Sim, key: &str, d: D, f: fn(&mut Sim, 
         sim.subscribe(e, key, d.clone(), f);
     }
 }
+
+/// «Жертвенный нефрит»: прибавка действует; кадр последнего выхода или ухода.
+#[derive(Clone, Default)]
+struct Jade {
+    on: bool,
+    last_swap: i32,
+}
+crate::canon_struct!(Jade { on } time { last_swap });
+
+/// Прибавка приходит через 5 с вне поля и уходит через 10 с на поле.
+fn jade_wait(sim: &mut Sim, c: usize, off_field: bool) {
+    let src = sim.f;
+    sim.ext::<Jade>(c).last_swap = src;
+    sim.add_task(
+        (c, At(src), off_field),
+        |sim, &(c, At(src), off)| {
+            if sim.ext::<Jade>(c).last_swap == src && (sim.player.active != c) == off {
+                sim.ext::<Jade>(c).on = off;
+            }
+        },
+        if off_field { 5 * 60 } else { 10 * 60 },
+    );
+}
+
+/// «Скитающаяся звезда»: раз в 10 с атака от мастерства — себе и, меньше, остальным.
+fn evenstar(sim: &mut Sim, c: usize) {
+    let r = sim.chars[c].weapon.refine as f64;
+    let v = (0.18 + r * 0.06) * sim.non_extra_stat(c, st::EM);
+    for i in std::iter::once(c).chain((0..sim.chars.len()).filter(|&i| i != c)).collect::<Vec<_>>() {
+        let (key, v) = if i == c { ("wanderingevenstar".to_string(), v) } else { (format!("wanderingevenstar-{}", sim.chars[c].key), v * 0.3) };
+        let amount = stat_fn(v, |_, &v| {
+            let mut m = zero_stats();
+            m[st::ATK] = v;
+            Some(m)
+        });
+        sim.add_mod(i, Mod::new(&key, 12 * 60, Kind::Stat { stat: Some(st::ATK), extra: true, amount }).hitlag());
+    }
+    sim.queue_char_task(c, c, |sim, &c| evenstar(sim, c), 10 * 60);
+}
+
+#[derive(Clone, Default)]
+struct Spine {
+    stacks: i64,
+}
+/// Стаки «Волчьего клыка»: за навык и за взрыв.
+#[derive(Clone, Default)]
+struct WolfFang {
+    stacks: [i64; 2],
+}
+crate::canon_struct!(Spine { stacks });
+crate::canon_struct!(WolfFang { stacks });
+
+fn fang_tag(t: u8, burst: bool) -> bool {
+    if burst { t == tag::ELEMENTAL_BURST } else { t == tag::ELEMENTAL_ART || t == tag::ELEMENTAL_ART_HOLD }
+}
+
+/// Сет `epochaladvent` (4): искры и кадр последнего пополнения.
+#[derive(Clone, Default)]
+struct Epochal {
+    spark: i64,
+    src: i32,
+}
+
+crate::canon_struct!(Epochal { spark } time { src });
 
 pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap<String, i64>) -> SimResult<()> {
     let ck = sim.chars[c].key.clone();
@@ -113,6 +346,143 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 }
             });
         }
+        "epochaladvent" => {
+            if count < 2 {
+                return Ok(());
+            }
+            let mut m = zero_stats();
+            m[st::ATKP] = 0.18;
+            sim.add_mod(c, Mod::stat_const("epochal-2pc", -1, Some(st::ATKP), m));
+            if count < 4 {
+                return Ok(());
+            }
+            sim.ext::<Epochal>(c);
+            sim.add_mod(
+                c,
+                Mod::attack("epochal-4pc", -1, c, |sim, atk, _, &c| {
+                    if atk.info.element != Element::Cryo || sim.ext_ref::<Epochal>(c).is_none_or(|e| e.spark == 0) {
+                        return None;
+                    }
+                    let mut m = zero_stats();
+                    m[st::CR] = if tag::is_stellar(atk.info.attack_tag) { 0.4 } else { 0.2 };
+                    Some(m)
+                }),
+            );
+            fn tick(sim: &mut Sim, c: usize) {
+                let src = sim.f;
+                sim.ext::<Epochal>(c).src = src;
+                queue(sim, c, src);
+            }
+            fn queue(sim: &mut Sim, c: usize, src: i32) {
+                sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| lose(sim, c, src), 3 * 60);
+            }
+            // искра уходит раз в 3 с, пока носитель на поле; новое действие начинает отсчёт заново
+            fn lose(sim: &mut Sim, c: usize, src: i32) {
+                if sim.player.active != c || sim.ext::<Epochal>(c).src != src {
+                    return;
+                }
+                let e = sim.ext::<Epochal>(c);
+                e.spark -= 1;
+                if e.spark > 0 {
+                    queue(sim, c, src);
+                }
+            }
+            let k = format!("epochal-4pc-{ck}");
+            for ev in [Ev::Skill, Ev::Burst, Ev::Attack] {
+                sim.subscribe(ev, &k, c, |sim, _, &c| {
+                    if sim.player.active == c {
+                        let e = sim.ext::<Epochal>(c);
+                        e.spark = (e.spark + 1).min(2);
+                        tick(sim, c);
+                    }
+                });
+            }
+            sim.subscribe(Ev::CharacterSwap, &k, c, |sim, a, &c| {
+                let Args::Swap { next, .. } = a else { return };
+                if *next == c && sim.ext::<Epochal>(c).spark > 0 {
+                    tick(sim, c);
+                }
+            });
+        }
+        "adaycarvedfromrisingwinds" => {
+            if count < 2 {
+                return Ok(());
+            }
+            let mut m = zero_stats();
+            m[st::ATKP] = 0.18;
+            sim.add_mod(c, Mod::stat_const("a-day-carved-from-rising-winds-2pc", -1, Some(st::ATKP), m));
+            if count < 4 {
+                return Ok(());
+            }
+            sim.subscribe(Ev::EnemyDamage, &format!("a-day-carved-from-rising-winds-4pc-{ck}"), c, |sim, a, &c| {
+                let Args::Damage { target: TargetRef::Enemy(_), atk, .. } = a else { return };
+                use tag::*;
+                if atk.info.actor != c || !matches!(atk.info.attack_tag, NORMAL | EXTRA | ELEMENTAL_ART | ELEMENTAL_ART_HOLD | ELEMENTAL_BURST) {
+                    return;
+                }
+                let mut m = zero_stats();
+                m[st::ATKP] = 0.25;
+                sim.add_mod(c, Mod::stat_const("blessing-of-pastoral-winds", 6 * 60, Some(st::ATKP), m).hitlag());
+                if sim.chars[c].is_hexerei {
+                    let mut m = zero_stats();
+                    m[st::CR] = 0.2;
+                    sim.add_mod(c, Mod::stat_const("resolve-of-pastoral-winds", 6 * 60, Some(st::CR), m).hitlag());
+                }
+            });
+        }
+        "viridescentvenerer" => {
+            if count >= 2 {
+                let mut m = zero_stats();
+                m[st::ANEMOP] = 0.15;
+                sim.add_mod(c, Mod::stat_const("vv-2pc", -1, Some(st::ANEMOP), m));
+            }
+            if count < 4 {
+                return Ok(());
+            }
+            use tag::*;
+            sim.add_mod(
+                c,
+                Mod::react("vv-4pc", -1, (), |_, ai, _| match ai.attack_tag {
+                    _ if ai.amped || ai.catalyzed => 0.0,
+                    SWIRL_CRYO | SWIRL_ELECTRO | SWIRL_HYDRO | SWIRL_PYRO => 0.6,
+                    DIRECT_STELLAR_SWIRL | REACTION_STELLAR_SWIRL => 0.2,
+                    _ => 0.0,
+                }),
+            );
+            fn shred(sim: &mut Sim, e: usize, ele: Element) {
+                sim.enemy_add_resist_mod(e, &format!("vv{}", ele.name()), 10 * 60, true, ele, -0.4);
+            }
+            for (ev, ele) in [
+                (Ev::SwirlCryo, Element::Cryo),
+                (Ev::StellarSwirl, Element::Cryo),
+                (Ev::SwirlElectro, Element::Electro),
+                (Ev::SwirlHydro, Element::Hydro),
+                (Ev::SwirlPyro, Element::Pyro),
+            ] {
+                sim.subscribe(ev, &format!("vv-4pc-{ck}"), (c, ele), |sim, a, &(c, ele)| {
+                    let Args::Hit { target: TargetRef::Enemy(e), atk } = a else { return };
+                    if atk.info.actor == c && sim.player.active == c {
+                        shred(sim, *e, ele);
+                    }
+                });
+            }
+            sim.subscribe(Ev::EnemyDamage, &format!("vv-4pc-secondary-{ck}"), c, |sim, a, &c| {
+                let Args::Damage { target: TargetRef::Enemy(e), atk, .. } = a else { return };
+                if atk.info.actor == c && sim.player.active == c && matches!(atk.info.attack_tag, SWIRL_CRYO | SWIRL_ELECTRO | SWIRL_HYDRO | SWIRL_PYRO) {
+                    shred(sim, *e, atk.info.element);
+                }
+            });
+        }
+        "celestialgift" => {
+            // четыре предмета — в init_sets: им нужен весь отряд
+            if count >= 2 {
+                let mut m = zero_stats();
+                m[st::ER] = 0.2;
+                sim.add_mod(c, Mod::stat_const("celestialgift-2pc", -1, Some(st::ER), m));
+            }
+        }
+        // лунные сеты — в init_sets: им нужен весь отряд
+        "nightoftheskysunveiling" | "aubadeofmorningstarandmoon" | "silkenmoonsserenade" => {}
         "tenacityofthemillelith" | "tom" => {
             if count >= 2 {
                 let mut m = zero_stats();
@@ -188,6 +558,11 @@ fn shredded(sim: &Sim, e: usize) -> bool {
 }
 
 pub fn init_weapon(sim: &mut Sim, c: usize) -> SimResult<()> {
+    match sim.chars[c].weapon.key.as_str() {
+        "sacrificialjade" if sim.player.active != c => jade_wait(sim, c, true),
+        "wanderingevenstar" => evenstar(sim, c),
+        _ => {}
+    }
     if sim.chars[c].weapon.key == "jadevista" {
         let ele = sim.chars[c].element;
         let (mut same, mut different) = (0, 0);
@@ -210,6 +585,158 @@ pub fn init_weapon(sim: &mut Sim, c: usize) -> SimResult<()> {
     Ok(())
 }
 
-pub fn init_sets(_sim: &mut Sim, _c: usize) -> SimResult<()> {
+pub fn init_sets(sim: &mut Sim, c: usize) -> SimResult<()> {
+    if sim.chars[c].sets.get("celestialgift").is_some_and(|&n| n >= 4) && sim.chars[c].is_hexerei {
+        init_celestial_gift(sim, c);
+    }
+    for (k, n) in sim.chars[c].sets.clone() {
+        match k.as_str() {
+            "nightoftheskysunveiling" => init_night(sim, c, n),
+            "aubadeofmorningstarandmoon" => init_aubade(sim, c, n),
+            "silkenmoonsserenade" => init_silken_moon(sim, c, n),
+            _ => {}
+        }
+    }
     Ok(())
+}
+
+fn one_stat(k: usize, v: f64) -> Stats {
+    let mut m = zero_stats();
+    m[k] = v;
+    m
+}
+
+/// Лунные реакции отряда сильнее на 10 %, пока у кого-то действует `key`.
+fn lunar_while(sim: &mut Sim, name: &str, key: &'static str) {
+    for i in 0..sim.chars.len() {
+        let m = Mod::react(name, -1, key.to_string(), |sim, ai, key| {
+            if tag::is_lunar(ai.attack_tag) && (0..sim.chars.len()).any(|i| sim.status_active(i, key)) { 0.1 } else { 0.0 }
+        });
+        sim.add_mod(i, m);
+    }
+}
+
+fn init_night(sim: &mut Sim, c: usize, n: i64) {
+    const CR: &str = "gleaming-moon-intent-cr";
+    if n >= 2 {
+        sim.add_mod(c, Mod::stat_const("skys-unveiling-2pc", -1, Some(st::EM), one_stat(st::EM, 80.0)));
+    }
+    if n < 4 {
+        return;
+    }
+    let cr = [0.0, 0.15, 0.30][sim.moonsign_level().min(2) as usize];
+    let key = format!("skys-unveiling-4pc-lc-{}", sim.chars[c].key);
+    for ev in [Ev::LunarCrystallize, Ev::LunarCharged, Ev::LunarBloom] {
+        sim.subscribe(ev, &key, (c, cr), |sim, a, &(c, cr)| {
+            let Args::Hit { target: TargetRef::Enemy(_), .. } = a else { return };
+            if sim.player.active == c {
+                sim.add_mod(c, Mod::stat_const(CR, 4 * 60, Some(st::CR), one_stat(st::CR, cr)));
+            }
+        });
+    }
+    lunar_while(sim, "gleaming-moon-intent-reaction", CR);
+}
+
+fn init_aubade(sim: &mut Sim, c: usize, n: i64) {
+    const ON: &str = "aubade-4pc-onfield";
+    if n >= 2 {
+        sim.add_mod(c, Mod::stat_const("aubade-2pc", -1, Some(st::EM), one_stat(st::EM, 80.0)));
+    }
+    if n < 4 {
+        return;
+    }
+    let buff = if sim.moonsign_level() >= 2 { 0.2 + 0.4 } else { 0.2 };
+    sim.subscribe(Ev::CharacterSwap, &format!("aubade-4pc-{}", sim.chars[c].key.clone()), c, |sim, a, &c| {
+        let Args::Swap { prev, next } = a else { return };
+        if *prev == c {
+            sim.delete_mod(c, ON);
+        } else if *next == c {
+            sim.add_status(c, ON, 180, true);
+        }
+    });
+    let m = Mod::react("aubade-4pc-dmg", -1, (c, buff), |sim, ai, &(c, v)| {
+        let works = sim.player.active != c || sim.status_active(c, ON);
+        if works && tag::is_lunar(ai.attack_tag) { v } else { 0.0 }
+    });
+    sim.add_mod(c, m);
+}
+
+fn init_silken_moon(sim: &mut Sim, c: usize, n: i64) {
+    const EM: &str = "gleaming-moon-devotion-em";
+    if n >= 2 {
+        sim.add_mod(c, Mod::stat_const("silken-moon-2pc", -1, Some(st::ER), one_stat(st::ER, 0.2)));
+    }
+    let lvl = sim.moonsign_level();
+    if n < 4 || lvl == 0 {
+        return;
+    }
+    let em = if lvl == 1 { 60.0 } else { 120.0 };
+    sim.subscribe(Ev::EnemyDamage, &format!("silken-moon-4pc-dmg-{}", sim.chars[c].key.clone()), (c, em), |sim, a, &(c, em)| {
+        let Args::Damage { target: TargetRef::Enemy(_), atk, .. } = a else { return };
+        if atk.info.actor != c || matches!(atk.info.element, Element::None | Element::Physical | Element::Frozen | Element::Quicken) {
+            return;
+        }
+        for i in 0..sim.chars.len() {
+            sim.add_mod(i, Mod::stat_const(EM, 8 * 60, Some(st::EM), one_stat(st::EM, em)));
+        }
+    });
+    lunar_while(sim, "gleaming-moon-devotion-reaction", EM);
+}
+
+/// `celestialgift` (4): навык носителя даёт отряду урон его стихии, а в ведьмином круге — и стихии
+/// активного героя, если её ещё нет.
+fn init_celestial_gift(sim: &mut Sim, c: usize) {
+    const HOLDER: &str = "celestialgift-4pc-holder";
+    const ACTIVE: &str = "celestialgift-4pc-active";
+    const ACTIVE_BUFF: &str = "celestialgift-4pc-active-buff";
+    const DUR: i32 = 20 * 60;
+    fn drop_active(sim: &mut Sim) {
+        for i in 0..sim.chars.len() {
+            sim.delete_mod(i, ACTIVE_BUFF);
+        }
+    }
+    let secret = sim.hexerei_count() >= 2;
+    let v = if secret { 0.4 } else { 0.2 };
+    sim.subscribe(Ev::Skill, &format!("{HOLDER}-{}", sim.chars[c].key.clone()), (c, v), |sim, _, &(c, v)| {
+        if sim.player.active != c {
+            return;
+        }
+        sim.add_status(c, ACTIVE, DUR, true);
+        let ele = sim.chars[c].element;
+        if (0..sim.chars.len()).any(|i| i != c && sim.chars[i].element == ele && sim.status_active(i, HOLDER)) {
+            return;
+        }
+        sim.add_status(c, HOLDER, DUR, true);
+        let stat = ele.dmg_stat().expect("element");
+        let mut m = zero_stats();
+        m[stat] = v;
+        for i in 0..sim.chars.len() {
+            sim.add_mod(i, Mod::stat_const(&format!("{HOLDER}-{}", ele.name()), DUR, Some(stat), m).hitlag());
+        }
+        drop_active(sim);
+    });
+    if !secret {
+        return;
+    }
+    // подписка одна на всех носителей
+    sim.subscribe(Ev::CharacterSwap, ACTIVE, v, |sim, _, &v| {
+        drop_active(sim);
+        let left = (0..sim.chars.len()).map(|i| sim.mod_duration(i, ACTIVE)).max().unwrap_or(0);
+        if left == 0 {
+            return;
+        }
+        let ele = sim.chars[sim.player.active].element;
+        if (0..sim.chars.len()).any(|i| sim.chars[i].element == ele && sim.status_active(i, HOLDER)) {
+            return;
+        }
+        let stat = ele.dmg_stat().expect("element");
+        for i in 0..sim.chars.len() {
+            let m = Mod::stat(ACTIVE_BUFF, left, Some(stat), (stat, v), |sim, &(stat, v)| {
+                let mut m = zero_stats();
+                m[stat] = v;
+                (0..sim.chars.len()).any(|i| sim.status_active(i, ACTIVE)).then_some(m)
+            });
+            sim.add_mod(i, m.hitlag());
+        }
+    });
 }

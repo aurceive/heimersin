@@ -372,8 +372,23 @@ impl Sim {
         let jump = self.dash_to_jump_length(c);
         ActionInfo::new((jump, length), |_, a, &(jump, length)| if a == Action::Jump { jump } else { length }, length, jump, AnimState::Dash)
     }
-    pub fn default_jump(&mut self, _c: usize, _p: &Params) -> KResult<ActionInfo> {
-        Err("jump is not implemented yet".into())
+    /// Прыжок с земли; удар в падении после него gcsim разрешает только под чужими баффами.
+    pub fn default_jump(&mut self, c: usize, _p: &Params) -> KResult<ActionInfo> {
+        use super::character::Body;
+        use super::types::WeaponClass;
+        let body = self.chars[c].body;
+        let f = if self.player.last_action.typ == Action::Dash {
+            if matches!(body, Body::Girl | Body::Boy) { 34 } else { 37 }
+        } else {
+            match body {
+                Body::Boy | Body::Girl => 31,
+                Body::Male => 28,
+                Body::Lady => 32,
+                Body::Loli => 29,
+            }
+        };
+        let low = if matches!(self.chars[c].weapon.class, WeaponClass::Sword | WeaponClass::Spear) { 5 } else { 4 };
+        Ok(ActionInfo::new(f, |_, _, &f| f, 60, low, AnimState::Jump))
     }
 }
 

@@ -3,7 +3,7 @@
 use ananke::sim::Flags;
 use ananke::sim::data::{Canon, Words};
 use ananke::sim::eval::Fight;
-use ananke::sim::measure::Measure;
+use ananke::sim::measure::{FAILED, Measure, Outcome};
 use ananke::sim::run::Step;
 use ananke::sim::trace::new_fight_with;
 
@@ -110,12 +110,108 @@ fn energy_layouts_average_and_repeat() {
     let m = Measure::new(9000, 6).energy(480, 720, 4, 1);
     let f = m.fight(src).unwrap();
     assert_eq!((f.sim.energy.start, f.sim.energy.end), (480, 720));
-    let each: Vec<f64> = m.roots(&f).into_iter().map(|g| m.score(g)).collect();
+    let each: Vec<f64> = m.roots(&f).into_iter().map(|g| m.outcome(g).unwrap().value).collect();
     assert_eq!(each.len(), 4);
     let mean = each.iter().sum::<f64>() / 4.0;
     assert_eq!(m.score(f.clone()), mean);
+    assert_eq!(m.stats(&f).each, each);
     assert_eq!(Measure::new(9000, 6).energy(480, 720, 4, 1).score(f.clone()), mean);
-    let firsts: Vec<u16> = m.rolls.iter().map(|r| r[0]).collect();
+    let firsts: Vec<u16> = m.rolls.iter().map(|r| r.1[0]).collect();
     assert!(firsts.iter().any(|&x| x != firsts[0]), "расклады одинаковы: {firsts:?}");
-    assert!(m.rolls.iter().all(|r| r.iter().all(|&x| x < 240)));
+    assert!(m.rolls.iter().all(|r| r.1.iter().all(|&x| x < 240)));
+}
+
+/// Поиск и проверка — на разных раскладах.
+#[test]
+fn check_layouts_are_not_the_search_ones() {
+    let m = Measure::new(9000, 6).with_energy_arg(None, false, 64);
+    let c = m.check(300);
+    assert_eq!((m.rolls.len(), c.rolls.len(), c.span), (64, 300, (480, 720)));
+    assert!(m.rolls.iter().all(|a| c.rolls.iter().all(|b| a.0 != b.0 && a.1 != b.1)));
+}
+
+/// Сорванный бой входит в среднее; оценки нет, когда сорвана больше чем половина или есть ошибка.
+#[test]
+fn broken_fights_count_in_the_mean() {
+    let o = |value, whole| Some(Outcome { value, whole });
+    assert_eq!(Measure::mean([o(300.0, true), o(200.0, true), o(100.0, false)]), 200.0);
+    assert_eq!(Measure::mean([o(300.0, true), o(200.0, false), o(100.0, false)]), FAILED);
+    assert_eq!(Measure::mean([o(300.0, true), None]), FAILED);
+    assert_eq!(Measure::mean([o(300.0, false)]), FAILED);
+}
+
+/// Случайная энергия противника и атак — как в gcsim: `gcsimref mean` без `-meancrit` и
+/// `-expectedenergy`, 1000 боёв с интервалом 480,720 (зёрна с 5000). Хвоста у gcsim нет, поэтому
+/// допуск шире погрешностей. С ожидаемой энергией атак «устойчивая» ротация выходила лучше конфига
+/// на 2 %, а на деле хуже.
+#[test]
+fn random_energy_agrees_with_gcsim() {
+    let c = Measure::new(9000, 6).check(600);
+    let run = |src: &str| c.stats(&c.fight(src).unwrap());
+    let cfg = run(include_str!("fight/user.txt"));
+    let fixed = run(include_str!("../../../tools/human/user-best-6rot-fixed.txt"));
+    let robust = run(include_str!("../../../tools/human/user-best-6rot.txt"));
+    // 600 боёв gcsim (зёрна с 9000)
+    let er = run(include_str!("../../../tools/human/user-best-6rot-er.txt"));
+    let rounds = run(include_str!("../../../tools/human/user-best-6rot-rounds.txt"));
+    let pair = run(include_str!("../../../tools/human/user-best-6rot-pair.txt"));
+    for (s, dps, se) in [(&cfg, 281_100.0, 142.0), (&fixed, 285_291.0, 247.0), (&robust, 278_826.0, 787.0), (&er, 291_366.0, 174.0), (&rounds, 293_665.0, 197.0), (&pair, 296_137.0, 175.0)] {
+        let d: f64 = s.mean - dps;
+        assert!(d.abs() < 3.0 * (s.se * s.se + se * se).sqrt() + 0.002 * dps, "{} ± {}, gcsim {dps} ± {se}", s.mean, s.se);
+    }
+    // другие отряды: 400 и 800 боёв gcsim
+    let varka = run(include_str!("../../../tools/human/varka-best.txt"));
+    let flins = run(include_str!("../../../tools/human/flins-best.txt"));
+    for (s, dps, se) in [(&varka, 143_400.0, 114.0), (&flins, 151_727.0, 71.0)] {
+        assert!((s.mean - dps).abs() < 3.0 * (s.se * s.se + se * se).sqrt() + 0.002 * dps, "{} ± {}, gcsim {dps} ± {se}", s.mean, s.se);
+    }
+    assert!(robust.mean < cfg.mean && cfg.mean < fixed.mean && fixed.mean < er.mean && er.mean < rounds.mean && rounds.mean < pair.mean);
+}
+
+/// Узел дерева ротаций: бой, сыгранный кусками с копиями между ними, — тот же, что бой целой
+/// программой, а ветвь от общего начала не трогает само начало.
+#[test]
+fn a_fight_in_parts_equals_the_whole_program() {
+    let parts = [
+        "yae skill:3; odette skill:2; danica skill, burst; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:3;",
+        "yae skill:3; odette skill:2; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5;",
+    ];
+    let src = include_str!("fight/user.txt");
+    let head = format!("{}active danica;\n", src.split("active danica;").next().unwrap());
+    let m = Measure::new(6000, 2).energy(480, 720, 2, 7);
+    let end = |mut f: Fight| {
+        m.play(&mut f).unwrap();
+        f.sim.result()
+    };
+    let whole: Vec<_> = m.roots(&m.fight(&format!("{head}{}{}", parts[0], parts[1])).unwrap()).into_iter().map(end).collect();
+    let code = |p: &str| ananke::sim::eval::compile(&ananke::gcsl::parse(p).unwrap().1);
+    let split: Vec<_> = m
+        .roots(&m.fight(&head).unwrap())
+        .into_iter()
+        .map(|mut f| {
+            assert!(f.extend(code(parts[0]), 6000).unwrap());
+            let before = f.canon_hash();
+            let mut other = f.clone();
+            other.extend(code("yae attack:3;"), 6000).unwrap();
+            assert_eq!(f.canon_hash(), before);
+            f.extend(code(parts[1]), 6000).unwrap();
+            f.extend(code(""), 6000).unwrap();
+            end(f)
+        })
+        .collect();
+    assert_eq!(split, whole);
+    assert!(whole[0].1 > 0.0);
+}
+
+/// Чужое оружие: gcsim такой бой играет, а в игре его нет — мера поиска от него отказывается.
+#[test]
+fn a_weapon_of_another_class_is_refused() {
+    let src = include_str!("fight/user.txt");
+    let m = Measure::new(6000, 1);
+    assert!(m.fight(src).is_ok());
+    for (own, other) in [("jadevista\" refine=1", "echoesoftheheart\" refine=5"), ("bladeofatonement", "exaiphanesblade")] {
+        assert!(src.contains(own));
+        let e = m.fight(&src.replace(own, other)).err().expect("refused").to_string();
+        assert!(e.contains("another class"), "{e}");
+    }
 }

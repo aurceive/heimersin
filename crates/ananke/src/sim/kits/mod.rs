@@ -1,8 +1,16 @@
 //! Наборы умений персонажей. Факты (кадры, множители, правила) — из gcsim; код свой.
 
 pub mod anastasya;
+pub mod columbina;
 pub mod danica;
+pub mod durin;
+pub mod flins;
+pub mod ineffa;
+pub mod nicole;
 pub mod odette;
+pub mod prune;
+pub mod sucrose;
+pub mod varka;
 pub mod yaemiko;
 
 use std::collections::BTreeMap;
@@ -20,16 +28,25 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "yaemiko" => &yaemiko::Yae,
         "odette" => &odette::Odette,
         "anastasya" => &anastasya::Anastasya,
+        "varka" => &varka::Varka,
+        "prune" => &prune::Prune,
+        "nicole" => &nicole::Nicole,
+        "durin" => &durin::Durin,
+        "flins" => &flins::Flins,
+        "columbina" => &columbina::Columbina,
+        "ineffa" => &ineffa::Ineffa,
+        "sucrose" => &sucrose::Sucrose,
         _ => return None,
     })
 }
 
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
-        "danica" => WeaponClass::Claymore,
-        "yaemiko" => WeaponClass::Catalyst,
-        "odette" => WeaponClass::Sword,
+        "danica" | "varka" => WeaponClass::Claymore,
+        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" => WeaponClass::Catalyst,
+        "odette" | "durin" => WeaponClass::Sword,
         "anastasya" => WeaponClass::Bow,
+        "flins" | "ineffa" => WeaponClass::Spear,
         _ => return None,
     })
 }
@@ -42,13 +59,24 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "yaemiko" => yaemiko::new(sim, c, params),
         "odette" => odette::new(sim, c, params),
         "anastasya" => anastasya::new(sim, c, params),
+        "varka" => varka::new(sim, c, params),
+        "prune" => prune::new(sim, c, params),
+        "nicole" => nicole::new(sim, c, params),
+        "durin" => durin::new(sim, c, params),
+        "flins" => flins::new(sim, c, params),
+        "columbina" => columbina::new(sim, c, params),
+        "ineffa" => ineffa::new(sim, c, params),
+        "sucrose" => sucrose::new(sim, c, params),
         _ => Err(format!("character {key} is not implemented yet")),
     }
 }
 
 pub(crate) fn body(key: &str) -> Body {
     match key {
-        "odette" => Body::Girl,
+        "odette" | "columbina" | "ineffa" | "sucrose" => Body::Girl,
+        "varka" | "flins" => Body::Male,
+        "prune" => Body::Loli,
+        "durin" => Body::Boy,
         _ => Body::Lady,
     }
 }
@@ -85,6 +113,35 @@ pub fn attack_info(sim: &Sim, c: usize, table: &[Frames], animation_length: i32,
     let spd = sim.char_stat(c, st::ATKSPD);
     let t = table[n];
     ActionInfo::new((t, spd), |_, a, (t, spd)| atk_spd_adjust(t[a as usize], *spd), animation_length, can_queue_after, AnimState::NormalAttack)
+}
+
+/// То же с замахом: он прибавляется уже после скорости атаки.
+pub fn attack_info_windup(sim: &Sim, c: usize, table: &[Frames], hitmark: i32, windup: i32) -> ActionInfo {
+    let n = sim.chars[c].normal_counter as usize;
+    let spd = sim.char_stat(c, st::ATKSPD);
+    let t = table[n];
+    ActionInfo::new(
+        (t, spd, windup),
+        |_, a, (t, spd, w)| atk_spd_adjust(t[a as usize], *spd) + w,
+        t[Action::Invalid as usize] + windup,
+        hitmark + windup,
+        AnimState::NormalAttack,
+    )
+}
+
+/// Кадры умения, сдвинутые на `offset`.
+pub fn abil_info_offset(t: Frames, can_queue_after: i32, offset: i32, state: AnimState) -> ActionInfo {
+    ActionInfo::new((t, offset), |_, a, (t, o)| t[a as usize] + o, t[Action::Invalid as usize] + offset, can_queue_after + offset, state)
+}
+
+/// Таблица: все действия через `n`, перечисленные — через свои кадры.
+pub fn table(n: i32, v: &[(Action, i32)]) -> Frames {
+    v.iter().fold(abil(n), |t, &(a, n)| set(t, a, n))
+}
+
+/// В ведьмином круге ли персонаж: по умолчанию — да.
+pub fn hexerei(p: &BTreeMap<String, i64>) -> bool {
+    p.get("hexerei").copied().unwrap_or(1) != 0
 }
 
 pub fn abil_info(t: Frames, can_queue_after: i32, state: AnimState) -> ActionInfo {

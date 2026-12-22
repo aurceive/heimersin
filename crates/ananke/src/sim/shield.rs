@@ -9,6 +9,8 @@ use super::Sim;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ShieldType {
     Crystallize = 0,
+    IneffaSkill = 23,
+    NicoleSkill = 25,
     DanicaSkill = 27,
 }
 

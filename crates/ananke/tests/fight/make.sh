@@ -1,8 +1,20 @@
 #!/bin/sh
 # Эталонные следы боёв: gcsimref из giplest (путь — первый аргумент), тот же режим, что у ananke.
-# sh make.sh /d/Projects/giplest.worktrees/aarum-worktree-20261218/.build/gcsimref.exe
+# sh make.sh /d/Projects/giplest.worktrees/aarum-worktree-20261218/.build/gcsimref.exe [gcsimrand.exe]
+#
+# У отряда Флинса есть случайные события. Для него нужен второй аргумент — gcsimref, собранный с
+# постоянным источником случайности: к копии .build/engine приложить fixed-rand.patch и собрать
+# engine/cmd/gcsimref. Любой бросок тогда равен GCSIM_RAND; так же бросает trace_config_rand.
 set -e
 cd "$(dirname "$0")"
 for c in *.txt; do
+  case "$c" in flins*) continue ;; esac
   "$1" trace -meancrit -expectedenergy "$c" > "${c%.txt}-gcsim.jsonl"
 done
+if [ -n "$2" ]; then
+  for x in flins:0.5 flins:0.95 flins-moves:0.05 flins-moves:0.95; do
+    c=${x%:*}
+    r=${x#*:}
+    GCSIM_RAND=$r "$2" trace -meancrit -expectedenergy "$c.txt" > "$c-rand$r-gcsim.jsonl"
+  done
+fi

@@ -114,6 +114,8 @@ impl Sim {
             let miss = if sim.flags.expected_hit_energy {
                 sim.hit_energy.summed[c][class] += chance;
                 sim.hit_energy.summed[c][class] < 1.0
+            } else if let Some(r) = sim.energy_rolls.as_mut() {
+                !r.chance(chance)
             } else {
                 // промах в gcsim — `Rand.Float64() > chance`
                 !sim.chance(chance)

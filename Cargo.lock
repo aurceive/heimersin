@@ -91,6 +91,7 @@ name = "pronoia"
 version = "0.0.0"
 dependencies = [
  "ananke",
+ "rayon",
 ]
 
 [[package]]

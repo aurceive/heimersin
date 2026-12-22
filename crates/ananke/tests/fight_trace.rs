@@ -3,10 +3,13 @@
 //!
 //! Конфиги — tests/fight/*.txt, эталоны `*-gcsim.jsonl` строит tests/fight/make.sh.
 
-use ananke::sim::trace::trace_config;
+use ananke::sim::trace::{trace_config, trace_config_rand};
 
 fn check(name: &str, cfg: &str, reference: &str) {
-    let (lines, res) = trace_config(cfg);
+    compare(name, trace_config(cfg), reference);
+}
+
+fn compare(name: &str, (lines, res): (Vec<String>, Result<(), String>), reference: &str) {
     let want: Vec<&str> = reference.lines().filter(|l| !l.is_empty()).collect();
     if let Some(i) = (0..want.len().max(lines.len())).find(|&i| want.get(i).copied() != lines.get(i).map(|s| s.as_str())) {
         panic!(
@@ -47,4 +50,28 @@ fn language_quirks() {
 #[test]
 fn many_environments() {
     check("gc", include_str!("fight/gc.txt"), include_str!("fight/gc-gcsim.jsonl"));
+}
+
+/// Сет «epochaladvent» и оружие `wintersheavyheart`: искры копятся, тают на поле и живут вне поля.
+#[test]
+fn epochal_set_and_winters_heavy_heart() {
+    check("epochal", include_str!("fight/epochal.txt"), include_str!("fight/epochal-gcsim.jsonl"));
+}
+
+/// Отряд Варки: ротация из базы KQM и бой, где есть все остальные действия четырёх героев.
+#[test]
+fn varka_squad() {
+    check("varka", include_str!("fight/varka.txt"), include_str!("fight/varka-gcsim.jsonl"));
+    check("varka-moves", include_str!("fight/varka-moves.txt"), include_str!("fight/varka-moves-gcsim.jsonl"));
+}
+
+/// Отряд Флинса. Частицы, лишний удар лунного заряда и криты вкладов случайны, поэтому в обоих
+/// симуляторах любой бросок равен одному числу.
+#[test]
+fn flins_squad() {
+    let (a, b) = (include_str!("fight/flins.txt"), include_str!("fight/flins-moves.txt"));
+    compare("flins 0.5", trace_config_rand(a, 0.5), include_str!("fight/flins-rand0.5-gcsim.jsonl"));
+    compare("flins 0.95", trace_config_rand(a, 0.95), include_str!("fight/flins-rand0.95-gcsim.jsonl"));
+    compare("flins-moves 0.05", trace_config_rand(b, 0.05), include_str!("fight/flins-moves-rand0.05-gcsim.jsonl"));
+    compare("flins-moves 0.95", trace_config_rand(b, 0.95), include_str!("fight/flins-moves-rand0.95-gcsim.jsonl"));
 }

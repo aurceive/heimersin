@@ -1,1 +1,4 @@
 //! pronoia: оптимизатор сборок и ротации поверх ananke. Постановка — docs/v1.md.
+
+pub mod build;
+pub mod kqms;

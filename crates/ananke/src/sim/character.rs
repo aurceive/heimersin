@@ -364,6 +364,15 @@ impl Sim {
     pub fn status_active(&self, c: usize, key: &str) -> bool {
         self.chars[c].status_active(key, self.f)
     }
+    /// Сколько кадров ещё действует модификатор с ключом; 0 — не действует.
+    pub fn mod_duration(&self, c: usize, key: &str) -> i32 {
+        let ch = &self.chars[c];
+        mods::find_active(&ch.mods, key, self.f).map_or(0, |i| (ch.mods[i].expiry() - self.f).max(0))
+    }
+    /// Сколько в отряде героев ведьминого круга.
+    pub fn hexerei_count(&self) -> usize {
+        self.chars.iter().filter(|c| c.is_hexerei).count()
+    }
     pub fn extend_status(&mut self, c: usize, key: &str, ext: i32) -> bool {
         let f = self.f;
         match mods::find_active(&self.chars[c].mods, key, f) {
@@ -742,6 +751,26 @@ impl Sim {
         if !ch.cd_queue[ai].is_empty() {
             self.start_cd_worker(c, a);
         }
+    }
+    /// Идущая перезарядка начинается заново с длиной `dur`; зарядов столько же.
+    pub fn discard_action_cooldown(&mut self, c: usize, a: Action, dur: i32) {
+        let ai = a as usize;
+        let ch = &self.chars[c];
+        if ch.charges[ai] == 1 + ch.extra_charges[ai] || ch.cd_queue[ai].is_empty() {
+            return;
+        }
+        let modified = self.cd_reduction(c, a, dur);
+        let f = self.f;
+        let ch = &mut self.chars[c];
+        ch.cd_queue[ai].remove(0);
+        ch.cd_started[ai] = f;
+        ch.cd_gen[ai] += 1;
+        ch.cd_queue[ai].push(modified);
+        self.start_cd_worker(c, a);
+    }
+    /// Заряды действия без оглядки на набор умений.
+    pub fn raw_charges(&self, c: usize, a: Action) -> i32 {
+        self.chars[c].charges[a as usize]
     }
     pub fn reduce_action_cooldown(&mut self, c: usize, a: Action, v: i32) {
         let ai = a as usize;

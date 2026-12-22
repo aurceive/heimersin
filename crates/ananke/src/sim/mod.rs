@@ -42,11 +42,24 @@ use self::task::Queue;
 use self::types::{Element, Stats, st};
 use crate::gcsl::config::Config;
 
-/// Один расклад энергии противника: сдвиг каждого выпадения от начала интервала.
+/// Один расклад случайной энергии: сдвиг каждого выпадения энергии противника от начала
+/// интервала и поток бросков для энергии от обычных атак.
 #[derive(Clone, Debug)]
 pub struct EnergyRolls {
     pub offs: std::sync::Arc<Vec<u16>>,
     pub used: u32,
+    pub seed: u64,
+    /// Сколько бросков на энергию от атак уже сделано.
+    pub hits: u32,
+}
+
+impl EnergyRolls {
+    /// Следующий бросок на энергию от атаки: событие с вероятностью `p`.
+    pub fn chance(&mut self, p: f64) -> bool {
+        self.hits += 1;
+        let x = data::mix(self.seed.wrapping_add((self.hits as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)));
+        ((x >> 11) as f64 / (1u64 << 53) as f64) < p
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -63,6 +76,9 @@ pub struct Flags {
     pub skip_invalid: bool,
     /// Анастасия теряет благословение чести, уходя с поля: так в игре, в gcsim — нет (реестр А17).
     pub honor_ends_on_swap: bool,
+    /// Любой бросок — это число (0..1): так сверяется след с gcsim, где источник случайности заменён
+    /// постоянным. Только для тестов.
+    pub fixed_rand: Option<f64>,
 }
 
 #[derive(Clone)]
@@ -83,8 +99,8 @@ pub struct Sim {
     pub duration: f64,
     pub energy: crate::gcsl::config::Energy,
     pub last_energy_drop: i32,
-    /// Заранее разыгранная энергия противника: сдвиги выпадений по порядку ([`measure`]).
-    /// Без неё случайный интервал — ветвь при обходе или ошибка.
+    /// Заранее разыгранная энергия противника и от атак ([`measure`]). Без неё случайный
+    /// интервал и случайная энергия атак — ветвь при обходе или ошибка.
     pub energy_rolls: Option<EnergyRolls>,
     /// Энергия от обычных атак: шанс и накопленный шанс по персонажу и классу оружия.
     pub hit_energy: run::HitEnergy,
@@ -173,6 +189,43 @@ impl Sim {
         }
         self.draw(&[p, 1.0 - p]) == 0
     }
+    /// Случайное событие умения с вероятностью `p`. С раскладами энергии — розыгрыш из расклада, при
+    /// обходе — ветвь, а в детерминированном бою оно случается, когда накопится шанс (`key` — чей).
+    pub fn roll(&mut self, key: &'static str, p: f64) -> bool {
+        if let Some(x) = self.flags.fixed_rand {
+            return x < p;
+        }
+        if let Some(r) = self.energy_rolls.as_mut() {
+            return r.chance(p);
+        }
+        if self.oracle.is_some() {
+            return self.chance(p);
+        }
+        let s = self.vars.entry(key).or_insert(0.5);
+        *s += p;
+        let hit = *s >= 1.0;
+        if hit {
+            *s -= 1.0;
+        }
+        hit
+    }
+    /// Одно из `n` равновероятных; в детерминированном бою — среднее.
+    pub fn roll_of(&mut self, n: usize) -> f64 {
+        if let Some(x) = self.flags.fixed_rand {
+            return (x * n as f64).floor();
+        }
+        if let Some(r) = self.energy_rolls.as_mut() {
+            return (0..n - 1).find(|k| r.chance(1.0 / (n - k) as f64)).unwrap_or(n - 1) as f64;
+        }
+        if self.oracle.is_some() {
+            return self.draw(&vec![1.0 / n as f64; n]) as f64;
+        }
+        (n - 1) as f64 / 2.0
+    }
+    /// Сколько в отряде лунных знаков.
+    pub fn moonsign_level(&self) -> i64 {
+        self.chars.iter().map(|c| c.moonsign).sum()
+    }
     pub fn active(&self) -> usize {
         self.player.active
     }
@@ -219,6 +272,7 @@ impl Sim {
         sim.setup_resonance();
         sim.setup_misc();
         sim.setup_hit_energy();
+        sim.setup_ascendant_gleam();
         sim.initialize_team()?;
         sim.emit0(Ev::Initialize);
         Ok(sim)
@@ -402,9 +456,64 @@ impl Sim {
                     }
                     self.subscribe(Ev::Hyperbloom, "electro-res", (), |_sim, _args, _| unimplemented!("hyperbloom"));
                 }
+                Element::Pyro => {
+                    for c in 0..n {
+                        let mut m = types::zero_stats();
+                        m[st::ATKP] = 0.25;
+                        self.add_mod(c, mods::Mod::stat_const("pyro-res", -1, None, m));
+                    }
+                }
+                Element::Anemo => {
+                    self.player.stam_mods.push(("anemo-res-stam".into(), -1, -0.15));
+                    for c in 0..n {
+                        let k = mods::Kind::Cooldown(mods::cooldown_fn((), |_, _, _| -0.05));
+                        self.add_mod(c, mods::Mod::new("anemo-res-cd", -1, k));
+                    }
+                }
                 Element::None | Element::Physical | Element::Frozen | Element::Quicken => {}
                 _ => unimplemented!("resonance of {}", k.name()),
             }
+        }
+    }
+
+    /// «Восходящее сияние»: навык или взрыв героя без лунного знака усиливает лунные реакции отряда.
+    fn setup_ascendant_gleam(&mut self) {
+        const KEY: &str = "ascendant-gleam";
+        if self.moonsign_level() < 2 {
+            return;
+        }
+        fn update(sim: &mut Sim, c: usize, src: i32) {
+            if sim.vars.get("ascendant-gleam-last").copied() != Some(src as f64) || !sim.status_active(c, KEY) {
+                return;
+            }
+            let v = match sim.chars[c].element {
+                Element::Electro | Element::Pyro | Element::Cryo => {
+                    types::total_atk(&sim.select_stat(c, true, &[st::BASE_ATK, st::ATKP, st::ATK])) * 0.009 / 100.0
+                }
+                Element::Hydro => types::max_hp(&sim.select_stat(c, true, &[st::BASE_HP, st::HPP, st::HP])) * 0.006 / 1000.0,
+                Element::Dendro | Element::Anemo => sim.non_extra_stat(c, st::EM) * 0.0225 / 100.0,
+                Element::Geo => sim.char_total_def(c, true) * 0.01 / 100.0,
+                _ => return,
+            };
+            sim.vars.insert("ascendant-gleam-buff", v.min(0.36));
+            sim.add_task((c, data::At(src)), |sim, &(c, src)| update(sim, c, src.0), 60);
+        }
+        for (e, k) in [(Ev::Skill, "ascendant-gleam-on-skill"), (Ev::Burst, "ascendant-gleam-on-burst")] {
+            self.subscribe(e, k, (), |sim, _, _| {
+                let f = sim.f;
+                sim.vars.insert("ascendant-gleam-last", f as f64);
+                let c = sim.player.active;
+                if sim.chars[c].moonsign != 0 {
+                    return;
+                }
+                for i in 0..sim.chars.len() {
+                    let m = mods::Mod::react(KEY, 20 * 60, (), |sim, ai, _| {
+                        if types::tag::is_lunar(ai.attack_tag) { sim.vars.get("ascendant-gleam-buff").copied().unwrap_or(0.0) } else { 0.0 }
+                    });
+                    sim.add_mod(i, m);
+                }
+                update(sim, c, f);
+            });
         }
     }
 
@@ -430,6 +539,7 @@ crate::canon_struct!(Flags {
     skip_waiting_after,
     skip_invalid,
     honor_ends_on_swap,
+    fixed_rand,
 });
 crate::canon_struct!(crate::gcsl::config::Energy { active, once, start, end, amount });
 
@@ -482,6 +592,7 @@ impl data::Canon for Sim {
         }
         if let Some(r) = energy_rolls {
             w.word(r.used as u64);
+            w.word(r.hits as u64);
         }
         hit_energy.canon(w);
         w.word(vars.len() as u64);

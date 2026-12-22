@@ -1,0 +1,1397 @@
+{"action":"swap","char":"varka","ev":"action","f":1,"params":null}
+{"ev":"swap","f":13,"from":"varka","to":"durin"}
+{"action":"skill","char":"durin","ev":"action","f":13,"params":null}
+{"change":"403e000000000000","char":"durin","ev":"energy","f":28,"particle":false,"pre":"4051800000000000","src":"durin-skill"}
+{"action":"skill","char":"durin","ev":"action","f":28,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":63,"mod":"pyro","target":1}
+{"abil":"Confirmation of Purity","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40b8df71c625f025","dur":"4039000000000000","ele":"pyro","ev":"damage","f":63,"tag":4,"target":1}
+{"action":"burst","char":"durin","ev":"action","f":78,"params":null}
+{"char":"durin","cost":"4051800000000000","ev":"burst","f":88,"pre":"4051800000000000"}
+{"change":"400550dae3e6c4c6","char":"varka","ev":"energy","f":163,"particle":true,"pre":"404e000000000000","src":"durin"}
+{"change":"400fe52157689ca1","char":"prune","ev":"energy","f":163,"particle":true,"pre":"4051800000000000","src":"durin"}
+{"change":"402acd20afa2f05a","char":"nicole","ev":"energy","f":163,"particle":true,"pre":"404e000000000000","src":"durin"}
+{"change":"4030a0ded288ce70","char":"durin","ev":"energy","f":163,"particle":true,"pre":"0000000000000000","src":"durin"}
+{"ele":"pyro","ev":"particle","f":163,"num":"4010000000000000","src":"durin"}
+{"dur":"4034000000000000","ev":"aura","f":175,"mod":"pyro","target":1}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40c1fc41b992e673","dur":"4039000000000000","ele":"pyro","ev":"damage","f":175,"tag":6,"target":1}
+{"action":"swap","char":"durin","ev":"action","f":180,"params":null}
+{"ev":"swap","f":192,"from":"durin","to":"prune"}
+{"action":"skill","char":"prune","ev":"action","f":192,"params":null}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40bd8e7fef31c7c6","dur":"0000000000000000","ele":"pyro","ev":"damage","f":199,"tag":6,"target":1}
+{"abil":"Ring-A-Ding-Ding! Hexhunter Chime DMG","char":"prune","ev":"reaction","f":218,"name":"swirl-pyro","target":1}
+{"abil":"Ring-A-Ding-Ding! Hexhunter Chime DMG","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40bef56e5546cf9a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":218,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":219,"tag":20,"target":1}
+{"action":"burst","char":"prune","ev":"action","f":222,"params":null}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40c93ddfdf84db49","dur":"0000000000000000","ele":"pyro","ev":"damage","f":232,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":234,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d1f164b13869d4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":234,"tag":6,"target":1}
+{"char":"prune","cost":"4051800000000000","ev":"burst","f":240,"pre":"4051800000000000"}
+{"abil":"The Bell Tolls! The Hunt Is On!","char":"prune","ev":"reaction","f":256,"name":"swirl-pyro","target":1}
+{"abil":"The Bell Tolls! The Hunt Is On!","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b1ed6765da7ae7","dur":"0000000000000000","ele":"anemo","ev":"damage","f":256,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":257,"tag":20,"target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d1f164b13869d4","dur":"0000000000000000","ele":"pyro","ev":"damage","f":292,"tag":6,"target":1}
+{"action":"swap","char":"prune","ev":"action","f":293,"params":null}
+{"ev":"swap","f":305,"from":"prune","to":"nicole"}
+{"action":"skill","char":"nicole","ev":"action","f":305,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":314,"mod":"pyro","target":1}
+{"abil":"Revelation: Uncreated Light","amp":"","amp_mult":"0000000000000000","cat":"","char":"nicole","dmg":"40bd001cfd6ac7df","dur":"4039000000000000","ele":"pyro","ev":"damage","f":314,"tag":4,"target":1}
+{"change":"4023fbcd35a85879","char":"varka","ev":"energy","f":318,"particle":true,"pre":"404e000000000000","src":"prune"}
+{"change":"403345532617c1bd","char":"prune","ev":"energy","f":318,"particle":true,"pre":"0000000000000000","src":"prune"}
+{"change":"40229cac083126e9","char":"nicole","ev":"energy","f":318,"particle":true,"pre":"404e000000000000","src":"prune"}
+{"change":"4010a0ded288ce70","char":"durin","ev":"energy","f":318,"particle":true,"pre":"4030a0ded288ce70","src":"prune"}
+{"ele":"anemo","ev":"particle","f":318,"num":"4014000000000000","src":"prune"}
+{"action":"burst","char":"nicole","ev":"action","f":337,"params":null}
+{"char":"nicole","cost":"404e000000000000","ev":"burst","f":349,"pre":"404e000000000000"}
+{"dur":"4034000000000000","ev":"aura","f":351,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40db747e349386d8","dur":"4039000000000000","ele":"pyro","ev":"damage","f":351,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":359,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ae62d7d62842a2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":359,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":360,"tag":20,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b7767ffa01edc9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":404,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":404,"particle":false,"pre":"403345532617c1bd","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40deedde77b32b59","dur":"0000000000000000","ele":"pyro","ev":"damage","f":410,"tag":6,"target":1}
+{"change":"400aa5119ce075f8","char":"varka","ev":"energy","f":414,"particle":true,"pre":"404e000000000000","src":"nicole"}
+{"change":"4019b1c432ca57a7","char":"prune","ev":"energy","f":414,"particle":true,"pre":"403545532617c1bd","src":"nicole"}
+{"change":"403beb020c49ba5e","char":"nicole","ev":"energy","f":414,"particle":true,"pre":"0000000000000000","src":"nicole"}
+{"change":"4028f14e3bcd35a8","char":"durin","ev":"energy","f":414,"particle":true,"pre":"4034c916872b020c","src":"nicole"}
+{"ele":"pyro","ev":"particle","f":414,"num":"4014000000000000","src":"nicole"}
+{"dur":"4034000000000000","ev":"aura","f":445,"mod":"pyro","target":1}
+{"abil":"Revelation: Ladder of Divine Ascent","amp":"","amp_mult":"0000000000000000","cat":"","char":"nicole","dmg":"40d572121c41af20","dur":"4039000000000000","ele":"pyro","ev":"damage","f":445,"tag":6,"target":1}
+{"action":"swap","char":"nicole","ev":"action","f":450,"params":null}
+{"ev":"swap","f":462,"from":"nicole","to":"varka"}
+{"action":"skill","char":"varka","ev":"action","f":462,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a906eee88a973e","dur":"0000000000000000","ele":"pyro","ev":"damage","f":467,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":469,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40df0ff07acd7e4c","dur":"4039000000000000","ele":"pyro","ev":"damage","f":469,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":476,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b53068650dac2e","dur":"0000000000000000","ele":"anemo","ev":"damage","f":476,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":477,"tag":20,"target":1}
+{"ev":"aura_gone","f":502,"mod":"pyro","target":1}
+{"abil":"Windbound Execution","char":"varka","ev":"reaction","f":502,"name":"swirl-pyro","target":1}
+{"abil":"Windbound Execution","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e78ff4d3826b8f","dur":"4028a1af286bca26","ele":"anemo","ev":"damage","f":502,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":503,"tag":20,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":520,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40bde2be16a34d89","dur":"0000000000000000","ele":"pyro","ev":"damage","f":521,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":521,"particle":false,"pre":"403bb1c432ca57a7","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e10e3cc70d5a05","dur":"0000000000000000","ele":"pyro","ev":"damage","f":528,"tag":6,"target":1}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":532,"tag":0,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":539,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f48966cf9e2a62","dur":"4039000000000000","ele":"pyro","ev":"damage","f":539,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":548,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40afe0cac2d052b7","dur":"0000000000000000","ele":"pyro","ev":"damage","f":584,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":586,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e11d888c2df936","dur":"4039000000000000","ele":"pyro","ev":"damage","f":586,"tag":6,"target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":589,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":589,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":589,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":589,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":590,"tag":20,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":593,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":593,"tag":6,"target":1}
+{"change":"4001c36113404ea5","char":"varka","ev":"energy","f":601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"40048e368f08461f","char":"prune","ev":"energy","f":601,"particle":true,"pre":"403db1c432ca57a7","src":"drop"}
+{"change":"4001de15ca6ca03c","char":"nicole","ev":"energy","f":601,"particle":true,"pre":"403beb020c49ba5e","src":"drop"}
+{"change":"3ffa9afe1da7b0b3","char":"durin","ev":"energy","f":601,"particle":true,"pre":"4040a0ded288ce70","src":"drop"}
+{"ele":"none","ev":"particle","f":601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4033fbcd35a8587a","char":"varka","ev":"energy","f":602,"particle":true,"pre":"404e000000000000","src":"varka"}
+{"change":"40371ffd60e94ee3","char":"prune","ev":"energy","f":602,"particle":true,"pre":"404021c58255b035","src":"varka"}
+{"change":"401acd20afa2f05a","char":"nicole","ev":"energy","f":602,"particle":true,"pre":"403e26c4c5974e66","src":"varka"}
+{"change":"4013f43e963dc486","char":"durin","ev":"energy","f":602,"particle":true,"pre":"404175b6c3760bf6","src":"varka"}
+{"ele":"anemo","ev":"particle","f":602,"num":"4018000000000000","src":"varka"}
+{"action":"walk","char":"varka","ev":"action","f":606,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":607,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"0000000000000000","ele":"pyro","ev":"damage","f":631,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":638,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":638,"particle":false,"pre":"404bb1c432ca57a6","src":"prune-c1"}
+{"action":"charge","char":"varka","ev":"action","f":640,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e11d888c2df936","dur":"0000000000000000","ele":"pyro","ev":"damage","f":645,"tag":6,"target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":681,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"0000000000000000","ele":"pyro","ev":"damage","f":681,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":681,"tag":2,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":698,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":699,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b039c0019da646","dur":"0000000000000000","ele":"pyro","ev":"damage","f":701,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":704,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e11d888c2df936","dur":"4039000000000000","ele":"pyro","ev":"damage","f":704,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":710,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":710,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":711,"tag":20,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":723,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"4039000000000000","ele":"pyro","ev":"damage","f":723,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":732,"params":null}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":753,"tag":0,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":755,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":755,"particle":false,"pre":"404cb1c432ca57a6","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e11d888c2df936","dur":"0000000000000000","ele":"pyro","ev":"damage","f":763,"tag":6,"target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":773,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":773,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":773,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":773,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":774,"tag":20,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":790,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":791,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"0000000000000000","ele":"pyro","ev":"damage","f":815,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b039c0019da646","dur":"0000000000000000","ele":"pyro","ev":"damage","f":818,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":822,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d34a6d5de10bb9","dur":"4039000000000000","ele":"pyro","ev":"damage","f":822,"tag":6,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":825,"params":null}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":827,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":827,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":828,"tag":20,"target":1}
+{"ev":"aura_gone","f":843,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 1","char":"varka","ev":"reaction","f":843,"name":"swirl-pyro","target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":843,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40d5ea91b4862be2","dur":"4026f286bca1af30","ele":"anemo","ev":"damage","f":843,"tag":1,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":844,"tag":20,"target":1}
+{"abil":"Sturm und Drang Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ec07c6ef0f60aa","dur":"0000000000000000","ele":"pyro","ev":"damage","f":853,"tag":1,"target":1}
+{"action":"skill","char":"varka","ev":"action","f":861,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":872,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":872,"particle":false,"pre":"404db1c432ca57a6","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d34a6d5de10bb9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":880,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":895,"mod":"pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"410477234c3d62f2","dur":"4039000000000000","ele":"pyro","ev":"damage","f":895,"tag":4,"target":1}
+{"abil":"Four Winds' Ascension","char":"varka","ev":"reaction","f":904,"name":"swirl-pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f0005b6b14de23","dur":"0000000000000000","ele":"anemo","ev":"damage","f":904,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":905,"tag":20,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":925,"params":null}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":934,"tag":0,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":935,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":939,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":939,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":944,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":944,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":944,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"4039000000000000","ele":"pyro","ev":"damage","f":944,"tag":1,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":945,"tag":20,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":953,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":989,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":989,"particle":false,"pre":"404eb1c432ca57a6","src":"prune-c1"}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":994,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":994,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f6dff4d1894f3c","dur":"4039000000000000","ele":"pyro","ev":"damage","f":994,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":994,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40940142aeea883a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":995,"tag":20,"target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":998,"tag":6,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":1011,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":1012,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1036,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":1045,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1052,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1057,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1057,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":1061,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1061,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1062,"tag":20,"target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":1086,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f6dff4d1894f3c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1086,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1086,"tag":2,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":1103,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":1104,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1106,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":1106,"particle":false,"pre":"404fb1c432ca57a6","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1116,"tag":6,"target":1}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1116,"tag":0,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1128,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1128,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":1137,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1169,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1174,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1174,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":1178,"name":"swirl-pyro","target":1}
+{"ev":"aura_gone","f":1178,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":1178,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1178,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1178,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f48fe3099421e2","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1178,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e2ef5a99c7bb56","dur":"40248fb823ee0900","ele":"anemo","ev":"damage","f":1178,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1179,"tag":20,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":1195,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":1196,"params":null}
+{"change":"4001c36113404ea5","char":"varka","ev":"energy","f":1201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"prune","ev":"energy","f":1201,"particle":true,"pre":"405058e219652bd3","src":"drop"}
+{"change":"4001de15ca6ca03c","char":"nicole","ev":"energy","f":1201,"particle":true,"pre":"40426d0678c0053e","src":"drop"}
+{"change":"3ffa9afe1da7b0b3","char":"durin","ev":"energy","f":1201,"particle":true,"pre":"4043f43e963dc487","src":"drop"}
+{"ele":"none","ev":"particle","f":1201,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ef6f17a36775a2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1220,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1223,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":1223,"particle":false,"pre":"4050d8769ec2ce46","src":"prune-c1"}
+{"action":"skill","char":"varka","ev":"action","f":1226,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1233,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1260,"mod":"pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ff3d262295c0ea","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1260,"tag":4,"target":1}
+{"abil":"Four Winds' Ascension","char":"varka","ev":"reaction","f":1269,"name":"swirl-pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ecc462b9cf9c86","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1269,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40940142aeea883a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1270,"tag":20,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1286,"tag":6,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":1290,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":1292,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40cfe11b48cb4c30","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1292,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1309,"mod":"pyro","target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":1309,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eec595330c8f24","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1309,"tag":1,"target":1}
+{"action":"swap","char":"varka","ev":"action","f":1315,"params":null}
+{"ev":"swap","f":1327,"from":"varka","to":"durin"}
+{"action":"skill","char":"durin","ev":"action","f":1327,"params":null}
+{"change":"403e000000000000","char":"durin","ev":"energy","f":1342,"particle":false,"pre":"4044c916872b020d","src":"durin-skill"}
+{"action":"skill","char":"durin","ev":"action","f":1342,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d3d0fc11e70bba","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1351,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1377,"mod":"pyro","target":1}
+{"abil":"Confirmation of Purity","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d61c79204f7d64","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1377,"tag":4,"target":1}
+{"action":"burst","char":"durin","ev":"action","f":1392,"params":null}
+{"char":"durin","cost":"4051800000000000","ev":"burst","f":1402,"pre":"4051800000000000"}
+{"change":"400550dae3e6c4c6","char":"varka","ev":"energy","f":1477,"particle":true,"pre":"404e000000000000","src":"durin"}
+{"change":"400fe52157689ca1","char":"prune","ev":"energy","f":1477,"particle":true,"pre":"405158769ec2ce46","src":"durin"}
+{"change":"402acd20afa2f05a","char":"nicole","ev":"energy","f":1477,"particle":true,"pre":"40438ae7d566cf42","src":"durin"}
+{"change":"4030a0ded288ce70","char":"durin","ev":"energy","f":1477,"particle":true,"pre":"0000000000000000","src":"durin"}
+{"ele":"pyro","ev":"particle","f":1477,"num":"4010000000000000","src":"durin"}
+{"dur":"4034000000000000","ev":"aura","f":1489,"mod":"pyro","target":1}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d941c110035b6d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1489,"tag":6,"target":1}
+{"action":"swap","char":"durin","ev":"action","f":1494,"params":null}
+{"ev":"swap","f":1506,"from":"durin","to":"prune"}
+{"action":"skill","char":"prune","ev":"action","f":1506,"params":null}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40c7b4c54d569f70","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1513,"tag":6,"target":1}
+{"abil":"Ring-A-Ding-Ding! Hexhunter Chime DMG","char":"prune","ev":"reaction","f":1532,"name":"swirl-pyro","target":1}
+{"abil":"Ring-A-Ding-Ding! Hexhunter Chime DMG","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40c3da302cc02696","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1532,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1533,"tag":20,"target":1}
+{"action":"burst","char":"prune","ev":"action","f":1536,"params":null}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0323ce51971d9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1546,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1548,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d706aaecacba7b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1548,"tag":6,"target":1}
+{"char":"prune","cost":"4051800000000000","ev":"burst","f":1554,"pre":"4051800000000000"}
+{"abil":"The Bell Tolls! The Hunt Is On!","char":"prune","ev":"reaction","f":1570,"name":"swirl-pyro","target":1}
+{"abil":"The Bell Tolls! The Hunt Is On!","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b6fdeabc92b473","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1570,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1571,"tag":20,"target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d230b950921008","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1606,"tag":6,"target":1}
+{"action":"swap","char":"prune","ev":"action","f":1607,"params":null}
+{"ev":"swap","f":1619,"from":"prune","to":"nicole"}
+{"action":"skill","char":"nicole","ev":"action","f":1619,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":1628,"mod":"pyro","target":1}
+{"abil":"Revelation: Uncreated Light","amp":"","amp_mult":"0000000000000000","cat":"","char":"nicole","dmg":"40bd001cfd6ac7df","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1628,"tag":4,"target":1}
+{"change":"4023fbcd35a85879","char":"varka","ev":"energy","f":1632,"particle":true,"pre":"404e000000000000","src":"prune"}
+{"change":"403345532617c1bd","char":"prune","ev":"energy","f":1632,"particle":true,"pre":"0000000000000000","src":"prune"}
+{"change":"40229cac083126e9","char":"nicole","ev":"energy","f":1632,"particle":true,"pre":"404a3e30014f8b58","src":"prune"}
+{"change":"4010a0ded288ce70","char":"durin","ev":"energy","f":1632,"particle":true,"pre":"4030a0ded288ce70","src":"prune"}
+{"ele":"anemo","ev":"particle","f":1632,"num":"4014000000000000","src":"prune"}
+{"action":"burst","char":"nicole","ev":"action","f":1651,"params":null}
+{"char":"nicole","cost":"404e000000000000","ev":"burst","f":1663,"pre":"404e000000000000"}
+{"dur":"4034000000000000","ev":"aura","f":1665,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40dbd565a3c318a8","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1665,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":1673,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ae62d7d62842a2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1673,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1674,"tag":20,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b7767ffa01edc9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1718,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":1718,"particle":false,"pre":"403345532617c1bd","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40df5b09004d5d8a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1724,"tag":6,"target":1}
+{"change":"400aa5119ce075f8","char":"varka","ev":"energy","f":1728,"particle":true,"pre":"404e000000000000","src":"nicole"}
+{"change":"4019b1c432ca57a7","char":"prune","ev":"energy","f":1728,"particle":true,"pre":"403545532617c1bd","src":"nicole"}
+{"change":"403beb020c49ba5e","char":"nicole","ev":"energy","f":1728,"particle":true,"pre":"0000000000000000","src":"nicole"}
+{"change":"4028f14e3bcd35a8","char":"durin","ev":"energy","f":1728,"particle":true,"pre":"4034c916872b020c","src":"nicole"}
+{"ele":"pyro","ev":"particle","f":1728,"num":"4014000000000000","src":"nicole"}
+{"dur":"4034000000000000","ev":"aura","f":1759,"mod":"pyro","target":1}
+{"abil":"Revelation: Ladder of Divine Ascent","amp":"","amp_mult":"0000000000000000","cat":"","char":"nicole","dmg":"40d572121c41af20","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1759,"tag":6,"target":1}
+{"action":"swap","char":"nicole","ev":"action","f":1764,"params":null}
+{"ev":"swap","f":1776,"from":"nicole","to":"varka"}
+{"action":"skill","char":"varka","ev":"action","f":1776,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a906eee88a973e","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1781,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1783,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40df7d9344343108","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1783,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":1790,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b53068650dac2e","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1790,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1791,"tag":20,"target":1}
+{"change":"4001c36113404ea5","char":"varka","ev":"energy","f":1801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"40048e368f08461f","char":"prune","ev":"energy","f":1801,"particle":true,"pre":"403bb1c432ca57a7","src":"drop"}
+{"change":"4001de15ca6ca03c","char":"nicole","ev":"energy","f":1801,"particle":true,"pre":"403beb020c49ba5e","src":"drop"}
+{"change":"3ffa9afe1da7b0b3","char":"durin","ev":"energy","f":1801,"particle":true,"pre":"4040a0ded288ce70","src":"drop"}
+{"ele":"none","ev":"particle","f":1801,"num":"3ff0000000000000","src":"drop"}
+{"ev":"aura_gone","f":1816,"mod":"pyro","target":1}
+{"abil":"Windbound Execution","char":"varka","ev":"reaction","f":1816,"name":"swirl-pyro","target":1}
+{"abil":"Windbound Execution","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e730c525a5942f","dur":"4028a1af286bca26","ele":"anemo","ev":"damage","f":1816,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1817,"tag":20,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":1834,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40bde2be16a34d89","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1835,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":1835,"particle":false,"pre":"403e438b04ab606b","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e14a6fa42c09d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1842,"tag":6,"target":1}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1846,"tag":0,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1853,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f48966cf9e2a62","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1853,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":1862,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40afe0cac2d052b7","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1898,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1900,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1900,"tag":6,"target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":1903,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":1903,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":1903,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1903,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1904,"tag":20,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":1907,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1907,"tag":6,"target":1}
+{"change":"4033fbcd35a8587a","char":"varka","ev":"energy","f":1916,"particle":true,"pre":"404e000000000000","src":"varka"}
+{"change":"40371ffd60e94ee3","char":"prune","ev":"energy","f":1916,"particle":true,"pre":"404021c58255b036","src":"varka"}
+{"change":"401acd20afa2f05a","char":"nicole","ev":"energy","f":1916,"particle":true,"pre":"403e26c4c5974e66","src":"varka"}
+{"change":"4013f43e963dc486","char":"durin","ev":"energy","f":1916,"particle":true,"pre":"404175b6c3760bf6","src":"varka"}
+{"ele":"anemo","ev":"particle","f":1916,"num":"4018000000000000","src":"varka"}
+{"action":"walk","char":"varka","ev":"action","f":1920,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":1921,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1945,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1952,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":1952,"particle":false,"pre":"404bb1c432ca57a8","src":"prune-c1"}
+{"action":"charge","char":"varka","ev":"action","f":1954,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1959,"tag":6,"target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":1995,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"0000000000000000","ele":"pyro","ev":"damage","f":1995,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1995,"tag":2,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":2012,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":2013,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b039c0019da646","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2015,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2018,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2018,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":2024,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2024,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2025,"tag":20,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2037,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2037,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":2046,"params":null}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2067,"tag":0,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2069,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":2069,"particle":false,"pre":"404cb1c432ca57a8","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2077,"tag":6,"target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":2087,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":2087,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2087,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2087,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2088,"tag":20,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":2104,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":2105,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2129,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b039c0019da646","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2132,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2136,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d34a6d5de10bb9","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2136,"tag":6,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":2139,"params":null}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":2141,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2141,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2142,"tag":20,"target":1}
+{"ev":"aura_gone","f":2157,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 1","char":"varka","ev":"reaction","f":2157,"name":"swirl-pyro","target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":2157,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40d5ea91b4862be2","dur":"4026f286bca1af30","ele":"anemo","ev":"damage","f":2157,"tag":1,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2158,"tag":20,"target":1}
+{"abil":"Sturm und Drang Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ec07c6ef0f60aa","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2167,"tag":1,"target":1}
+{"action":"skill","char":"varka","ev":"action","f":2175,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2186,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":2186,"particle":false,"pre":"404db1c432ca57a8","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d34a6d5de10bb9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2194,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2209,"mod":"pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"410477234c3d62f2","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2209,"tag":4,"target":1}
+{"abil":"Four Winds' Ascension","char":"varka","ev":"reaction","f":2218,"name":"swirl-pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f0005b6b14de23","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2218,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2219,"tag":20,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":2239,"params":null}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2248,"tag":0,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2249,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2253,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2253,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":2258,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2258,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2258,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2258,"tag":1,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2259,"tag":20,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":2267,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2303,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":2303,"particle":false,"pre":"404eb1c432ca57a8","src":"prune-c1"}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":2308,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":2308,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f6dff4d1894f3c","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2308,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2308,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40940142aeea883a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2309,"tag":20,"target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2312,"tag":6,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":2325,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":2326,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2350,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":2359,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2366,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2371,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2371,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":2375,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2375,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2376,"tag":20,"target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":2400,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f6dff4d1894f3c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2400,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2400,"tag":2,"target":1}
+{"change":"4001c36113404ea5","char":"varka","ev":"energy","f":2401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"prune","ev":"energy","f":2401,"particle":true,"pre":"404fb1c432ca57a8","src":"drop"}
+{"change":"4001de15ca6ca03c","char":"nicole","ev":"energy","f":2401,"particle":true,"pre":"40426d0678c0053e","src":"drop"}
+{"change":"3ffa9afe1da7b0b3","char":"durin","ev":"energy","f":2401,"particle":true,"pre":"4043f43e963dc487","src":"drop"}
+{"ele":"none","ev":"particle","f":2401,"num":"3ff0000000000000","src":"drop"}
+{"action":"walk","char":"varka","ev":"action","f":2417,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":2418,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2420,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":2420,"particle":false,"pre":"405058769ec2ce47","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2430,"tag":6,"target":1}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2430,"tag":0,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2442,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2442,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":2451,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2483,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2488,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2488,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":2492,"name":"swirl-pyro","target":1}
+{"ev":"aura_gone","f":2492,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":2492,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2492,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2492,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f48fe3099421e2","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2492,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e2ef5a99c7bb56","dur":"40248fb823ee0900","ele":"anemo","ev":"damage","f":2492,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2493,"tag":20,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":2509,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":2510,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ef6f17a36775a2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2534,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2537,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":2537,"particle":false,"pre":"4050d8769ec2ce47","src":"prune-c1"}
+{"action":"skill","char":"varka","ev":"action","f":2540,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2547,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2574,"mod":"pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ff3d262295c0ea","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2574,"tag":4,"target":1}
+{"abil":"Four Winds' Ascension","char":"varka","ev":"reaction","f":2583,"name":"swirl-pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ecc462b9cf9c86","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2583,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40940142aeea883a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2584,"tag":20,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2600,"tag":6,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":2604,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":2606,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40cfe11b48cb4c30","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2606,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2623,"mod":"pyro","target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":2623,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eec595330c8f24","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2623,"tag":1,"target":1}
+{"action":"swap","char":"varka","ev":"action","f":2629,"params":null}
+{"ev":"swap","f":2641,"from":"varka","to":"durin"}
+{"action":"skill","char":"durin","ev":"action","f":2641,"params":null}
+{"change":"403e000000000000","char":"durin","ev":"energy","f":2656,"particle":false,"pre":"4044c916872b020d","src":"durin-skill"}
+{"action":"skill","char":"durin","ev":"action","f":2656,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d3d0fc11e70bba","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2665,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2691,"mod":"pyro","target":1}
+{"abil":"Confirmation of Purity","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d61c79204f7d64","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2691,"tag":4,"target":1}
+{"action":"burst","char":"durin","ev":"action","f":2706,"params":null}
+{"char":"durin","cost":"4051800000000000","ev":"burst","f":2716,"pre":"4051800000000000"}
+{"change":"400550dae3e6c4c6","char":"varka","ev":"energy","f":2791,"particle":true,"pre":"404e000000000000","src":"durin"}
+{"change":"400fe52157689ca1","char":"prune","ev":"energy","f":2791,"particle":true,"pre":"405158769ec2ce47","src":"durin"}
+{"change":"402acd20afa2f05a","char":"nicole","ev":"energy","f":2791,"particle":true,"pre":"40438ae7d566cf42","src":"durin"}
+{"change":"4030a0ded288ce70","char":"durin","ev":"energy","f":2791,"particle":true,"pre":"0000000000000000","src":"durin"}
+{"ele":"pyro","ev":"particle","f":2791,"num":"4010000000000000","src":"durin"}
+{"dur":"4034000000000000","ev":"aura","f":2803,"mod":"pyro","target":1}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d941c110035b6d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2803,"tag":6,"target":1}
+{"action":"swap","char":"durin","ev":"action","f":2808,"params":null}
+{"ev":"swap","f":2820,"from":"durin","to":"prune"}
+{"action":"skill","char":"prune","ev":"action","f":2820,"params":null}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40c7b4c54d569f70","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2827,"tag":6,"target":1}
+{"abil":"Ring-A-Ding-Ding! Hexhunter Chime DMG","char":"prune","ev":"reaction","f":2846,"name":"swirl-pyro","target":1}
+{"abil":"Ring-A-Ding-Ding! Hexhunter Chime DMG","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40c3da302cc02696","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2846,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2847,"tag":20,"target":1}
+{"action":"burst","char":"prune","ev":"action","f":2850,"params":null}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0323ce51971d9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2860,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2862,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d706aaecacba7b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2862,"tag":6,"target":1}
+{"char":"prune","cost":"4051800000000000","ev":"burst","f":2868,"pre":"4051800000000000"}
+{"abil":"The Bell Tolls! The Hunt Is On!","char":"prune","ev":"reaction","f":2884,"name":"swirl-pyro","target":1}
+{"abil":"The Bell Tolls! The Hunt Is On!","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b6fdeabc92b473","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2884,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2885,"tag":20,"target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d230b950921008","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2920,"tag":6,"target":1}
+{"action":"swap","char":"prune","ev":"action","f":2921,"params":null}
+{"ev":"swap","f":2933,"from":"prune","to":"nicole"}
+{"action":"skill","char":"nicole","ev":"action","f":2933,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":2942,"mod":"pyro","target":1}
+{"abil":"Revelation: Uncreated Light","amp":"","amp_mult":"0000000000000000","cat":"","char":"nicole","dmg":"40bd001cfd6ac7df","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2942,"tag":4,"target":1}
+{"change":"4023fbcd35a85879","char":"varka","ev":"energy","f":2946,"particle":true,"pre":"404e000000000000","src":"prune"}
+{"change":"403345532617c1bd","char":"prune","ev":"energy","f":2946,"particle":true,"pre":"0000000000000000","src":"prune"}
+{"change":"40229cac083126e9","char":"nicole","ev":"energy","f":2946,"particle":true,"pre":"404a3e30014f8b58","src":"prune"}
+{"change":"4010a0ded288ce70","char":"durin","ev":"energy","f":2946,"particle":true,"pre":"4030a0ded288ce70","src":"prune"}
+{"ele":"anemo","ev":"particle","f":2946,"num":"4014000000000000","src":"prune"}
+{"action":"burst","char":"nicole","ev":"action","f":2965,"params":null}
+{"char":"nicole","cost":"404e000000000000","ev":"burst","f":2977,"pre":"404e000000000000"}
+{"dur":"4034000000000000","ev":"aura","f":2979,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40dbd565a3c318a8","dur":"4039000000000000","ele":"pyro","ev":"damage","f":2979,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":2987,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ae62d7d62842a2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2987,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":2988,"tag":20,"target":1}
+{"change":"3ff550dae3e6c4c6","char":"varka","ev":"energy","f":3001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"40048e368f08461f","char":"prune","ev":"energy","f":3001,"particle":true,"pre":"403345532617c1bd","src":"drop"}
+{"change":"400dc779a6b50b0f","char":"nicole","ev":"energy","f":3001,"particle":true,"pre":"0000000000000000","src":"drop"}
+{"change":"3ffa9afe1da7b0b3","char":"durin","ev":"energy","f":3001,"particle":true,"pre":"4034c916872b020c","src":"drop"}
+{"ele":"none","ev":"particle","f":3001,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b7767ffa01edc9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3032,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":3032,"particle":false,"pre":"4035d719f7f8ca81","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40df5b09004d5d8a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3038,"tag":6,"target":1}
+{"change":"400aa5119ce075f8","char":"varka","ev":"energy","f":3042,"particle":true,"pre":"404e000000000000","src":"nicole"}
+{"change":"4019b1c432ca57a7","char":"prune","ev":"energy","f":3042,"particle":true,"pre":"4037d719f7f8ca81","src":"nicole"}
+{"change":"403beb020c49ba5e","char":"nicole","ev":"energy","f":3042,"particle":true,"pre":"400dc779a6b50b0f","src":"nicole"}
+{"change":"4028f14e3bcd35a8","char":"durin","ev":"energy","f":3042,"particle":true,"pre":"403672c669057d17","src":"nicole"}
+{"ele":"pyro","ev":"particle","f":3042,"num":"4014000000000000","src":"nicole"}
+{"dur":"4034000000000000","ev":"aura","f":3073,"mod":"pyro","target":1}
+{"abil":"Revelation: Ladder of Divine Ascent","amp":"","amp_mult":"0000000000000000","cat":"","char":"nicole","dmg":"40d572121c41af20","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3073,"tag":6,"target":1}
+{"action":"swap","char":"nicole","ev":"action","f":3078,"params":null}
+{"ev":"swap","f":3090,"from":"nicole","to":"varka"}
+{"action":"skill","char":"varka","ev":"action","f":3090,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a906eee88a973e","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3095,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3097,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40df7d9344343108","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3097,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":3104,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b53068650dac2e","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3104,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3105,"tag":20,"target":1}
+{"ev":"aura_gone","f":3130,"mod":"pyro","target":1}
+{"abil":"Windbound Execution","char":"varka","ev":"reaction","f":3130,"name":"swirl-pyro","target":1}
+{"abil":"Windbound Execution","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e78ff4d3826b8f","dur":"4028a1af286bca26","ele":"anemo","ev":"damage","f":3130,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3131,"tag":20,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":3148,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40bde2be16a34d89","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3149,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":3149,"particle":false,"pre":"403e438b04ab606b","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e14a6fa42c09d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3156,"tag":6,"target":1}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3160,"tag":0,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3167,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f48966cf9e2a62","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3167,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":3176,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40afe0cac2d052b7","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3212,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3214,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3214,"tag":6,"target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":3217,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":3217,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3217,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3217,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3218,"tag":20,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":3221,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3221,"tag":6,"target":1}
+{"change":"4033fbcd35a8587a","char":"varka","ev":"energy","f":3230,"particle":true,"pre":"404e000000000000","src":"varka"}
+{"change":"40371ffd60e94ee3","char":"prune","ev":"energy","f":3230,"particle":true,"pre":"404021c58255b036","src":"varka"}
+{"change":"401acd20afa2f05a","char":"nicole","ev":"energy","f":3230,"particle":true,"pre":"403fa3f141205bc0","src":"varka"}
+{"change":"4013f43e963dc486","char":"durin","ev":"energy","f":3230,"particle":true,"pre":"404175b6c3760bf6","src":"varka"}
+{"ele":"anemo","ev":"particle","f":3230,"num":"4018000000000000","src":"varka"}
+{"action":"walk","char":"varka","ev":"action","f":3234,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":3235,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3259,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3266,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":3266,"particle":false,"pre":"404bb1c432ca57a8","src":"prune-c1"}
+{"action":"charge","char":"varka","ev":"action","f":3268,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3273,"tag":6,"target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":3309,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3309,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3309,"tag":2,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":3326,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":3327,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b039c0019da646","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3329,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3332,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3332,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":3338,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3338,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3339,"tag":20,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3351,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3351,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":3360,"params":null}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3381,"tag":0,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3383,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":3383,"particle":false,"pre":"404cb1c432ca57a8","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3391,"tag":6,"target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":3401,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":3401,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3401,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3401,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3402,"tag":20,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":3418,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":3419,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3443,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b039c0019da646","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3446,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3450,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d34a6d5de10bb9","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3450,"tag":6,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":3453,"params":null}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":3455,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3455,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3456,"tag":20,"target":1}
+{"ev":"aura_gone","f":3471,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 1","char":"varka","ev":"reaction","f":3471,"name":"swirl-pyro","target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":3471,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40d5ea91b4862be2","dur":"4026f286bca1af30","ele":"anemo","ev":"damage","f":3471,"tag":1,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3472,"tag":20,"target":1}
+{"abil":"Sturm und Drang Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ec07c6ef0f60aa","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3481,"tag":1,"target":1}
+{"action":"skill","char":"varka","ev":"action","f":3489,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3500,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":3500,"particle":false,"pre":"404db1c432ca57a8","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d34a6d5de10bb9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3508,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3523,"mod":"pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"410477234c3d62f2","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3523,"tag":4,"target":1}
+{"abil":"Four Winds' Ascension","char":"varka","ev":"reaction","f":3532,"name":"swirl-pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f0005b6b14de23","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3532,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3533,"tag":20,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":3553,"params":null}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3562,"tag":0,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3563,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3567,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3567,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":3572,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3572,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3572,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3572,"tag":1,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3573,"tag":20,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":3581,"params":null}
+{"change":"4001c36113404ea5","char":"varka","ev":"energy","f":3601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"prune","ev":"energy","f":3601,"particle":true,"pre":"404eb1c432ca57a8","src":"drop"}
+{"change":"4001de15ca6ca03c","char":"nicole","ev":"energy","f":3601,"particle":true,"pre":"40432b9cb6848beb","src":"drop"}
+{"change":"3ffa9afe1da7b0b3","char":"durin","ev":"energy","f":3601,"particle":true,"pre":"4043f43e963dc487","src":"drop"}
+{"ele":"none","ev":"particle","f":3601,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3617,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":3617,"particle":false,"pre":"404fb0ed3d859c8d","src":"prune-c1"}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":3622,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":3622,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f6dff4d1894f3c","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3622,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3622,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40940142aeea883a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3623,"tag":20,"target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3626,"tag":6,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":3639,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":3640,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3664,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":3673,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3680,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3685,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3685,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":3689,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3689,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3690,"tag":20,"target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":3714,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f6dff4d1894f3c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3714,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3714,"tag":2,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":3731,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":3732,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3734,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":3734,"particle":false,"pre":"405058769ec2ce46","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3744,"tag":6,"target":1}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3744,"tag":0,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3756,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3756,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":3765,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3797,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3802,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3802,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":3806,"name":"swirl-pyro","target":1}
+{"ev":"aura_gone","f":3806,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":3806,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3806,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3806,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f48fe3099421e2","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3806,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e2ef5a99c7bb56","dur":"40248fb823ee0900","ele":"anemo","ev":"damage","f":3806,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3807,"tag":20,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":3823,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":3824,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ef6f17a36775a2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3848,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3851,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":3851,"particle":false,"pre":"4050d8769ec2ce46","src":"prune-c1"}
+{"action":"skill","char":"varka","ev":"action","f":3854,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3861,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3888,"mod":"pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ff3d262295c0ea","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3888,"tag":4,"target":1}
+{"abil":"Four Winds' Ascension","char":"varka","ev":"reaction","f":3897,"name":"swirl-pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ecc462b9cf9c86","dur":"0000000000000000","ele":"anemo","ev":"damage","f":3897,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40940142aeea883a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3898,"tag":20,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3914,"tag":6,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":3918,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":3920,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40cfe11b48cb4c30","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3920,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":3937,"mod":"pyro","target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":3937,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eec595330c8f24","dur":"4039000000000000","ele":"pyro","ev":"damage","f":3937,"tag":1,"target":1}
+{"action":"swap","char":"varka","ev":"action","f":3943,"params":null}
+{"ev":"swap","f":3955,"from":"varka","to":"durin"}
+{"action":"skill","char":"durin","ev":"action","f":3955,"params":null}
+{"change":"403e000000000000","char":"durin","ev":"energy","f":3970,"particle":false,"pre":"4044c916872b020d","src":"durin-skill"}
+{"action":"skill","char":"durin","ev":"action","f":3970,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d3d0fc11e70bba","dur":"0000000000000000","ele":"pyro","ev":"damage","f":3979,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4005,"mod":"pyro","target":1}
+{"abil":"Confirmation of Purity","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d61c79204f7d64","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4005,"tag":4,"target":1}
+{"action":"burst","char":"durin","ev":"action","f":4020,"params":null}
+{"char":"durin","cost":"4051800000000000","ev":"burst","f":4030,"pre":"4051800000000000"}
+{"change":"400550dae3e6c4c6","char":"varka","ev":"energy","f":4105,"particle":true,"pre":"404e000000000000","src":"durin"}
+{"change":"400fe52157689ca1","char":"prune","ev":"energy","f":4105,"particle":true,"pre":"405158769ec2ce46","src":"durin"}
+{"change":"402acd20afa2f05a","char":"nicole","ev":"energy","f":4105,"particle":true,"pre":"4044497e132b55ef","src":"durin"}
+{"change":"4030a0ded288ce70","char":"durin","ev":"energy","f":4105,"particle":true,"pre":"0000000000000000","src":"durin"}
+{"ele":"pyro","ev":"particle","f":4105,"num":"4010000000000000","src":"durin"}
+{"dur":"4034000000000000","ev":"aura","f":4117,"mod":"pyro","target":1}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d941c110035b6d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4117,"tag":6,"target":1}
+{"action":"swap","char":"durin","ev":"action","f":4122,"params":null}
+{"ev":"swap","f":4134,"from":"durin","to":"prune"}
+{"action":"skill","char":"prune","ev":"action","f":4134,"params":null}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40c7b4c54d569f70","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4141,"tag":6,"target":1}
+{"abil":"Ring-A-Ding-Ding! Hexhunter Chime DMG","char":"prune","ev":"reaction","f":4160,"name":"swirl-pyro","target":1}
+{"abil":"Ring-A-Ding-Ding! Hexhunter Chime DMG","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40c3da302cc02696","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4160,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4161,"tag":20,"target":1}
+{"action":"burst","char":"prune","ev":"action","f":4164,"params":null}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0323ce51971d9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4174,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4176,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d706aaecacba7b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4176,"tag":6,"target":1}
+{"char":"prune","cost":"4051800000000000","ev":"burst","f":4182,"pre":"4051800000000000"}
+{"abil":"The Bell Tolls! The Hunt Is On!","char":"prune","ev":"reaction","f":4198,"name":"swirl-pyro","target":1}
+{"abil":"The Bell Tolls! The Hunt Is On!","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b6fdeabc92b473","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4198,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4199,"tag":20,"target":1}
+{"change":"3ff550dae3e6c4c6","char":"varka","ev":"energy","f":4201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"4011212d77318fc5","char":"prune","ev":"energy","f":4201,"particle":true,"pre":"0000000000000000","src":"drop"}
+{"change":"4001de15ca6ca03c","char":"nicole","ev":"energy","f":4201,"particle":true,"pre":"404afcc63f141206","src":"drop"}
+{"change":"3ffa9afe1da7b0b3","char":"durin","ev":"energy","f":4201,"particle":true,"pre":"4030a0ded288ce70","src":"drop"}
+{"ele":"none","ev":"particle","f":4201,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d230b950921008","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4234,"tag":6,"target":1}
+{"action":"swap","char":"prune","ev":"action","f":4235,"params":null}
+{"ev":"swap","f":4247,"from":"prune","to":"nicole"}
+{"action":"skill","char":"nicole","ev":"action","f":4247,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":4256,"mod":"pyro","target":1}
+{"abil":"Revelation: Uncreated Light","amp":"","amp_mult":"0000000000000000","cat":"","char":"nicole","dmg":"40bd001cfd6ac7df","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4256,"tag":4,"target":1}
+{"change":"4023fbcd35a85879","char":"varka","ev":"energy","f":4260,"particle":true,"pre":"404e000000000000","src":"prune"}
+{"change":"403345532617c1bd","char":"prune","ev":"energy","f":4260,"particle":true,"pre":"4011212d77318fc5","src":"prune"}
+{"change":"40229cac083126e9","char":"nicole","ev":"energy","f":4260,"particle":true,"pre":"404c1aa79bbadc0a","src":"prune"}
+{"change":"4010a0ded288ce70","char":"durin","ev":"energy","f":4260,"particle":true,"pre":"40324a8eb463497b","src":"prune"}
+{"ele":"anemo","ev":"particle","f":4260,"num":"4014000000000000","src":"prune"}
+{"action":"burst","char":"nicole","ev":"action","f":4279,"params":null}
+{"char":"nicole","cost":"404e000000000000","ev":"burst","f":4291,"pre":"404e000000000000"}
+{"dur":"4034000000000000","ev":"aura","f":4293,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40dbd565a3c318a8","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4293,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":4301,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ae62d7d62842a2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4301,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4302,"tag":20,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b7767ffa01edc9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4346,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":4346,"particle":false,"pre":"40378d9e83e425ae","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40df5b09004d5d8a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4352,"tag":6,"target":1}
+{"change":"400aa5119ce075f8","char":"varka","ev":"energy","f":4356,"particle":true,"pre":"404e000000000000","src":"nicole"}
+{"change":"4019b1c432ca57a7","char":"prune","ev":"energy","f":4356,"particle":true,"pre":"40398d9e83e425ae","src":"nicole"}
+{"change":"403beb020c49ba5e","char":"nicole","ev":"energy","f":4356,"particle":true,"pre":"0000000000000000","src":"nicole"}
+{"change":"4028f14e3bcd35a8","char":"durin","ev":"energy","f":4356,"particle":true,"pre":"403672c669057d17","src":"nicole"}
+{"ele":"pyro","ev":"particle","f":4356,"num":"4014000000000000","src":"nicole"}
+{"dur":"4034000000000000","ev":"aura","f":4387,"mod":"pyro","target":1}
+{"abil":"Revelation: Ladder of Divine Ascent","amp":"","amp_mult":"0000000000000000","cat":"","char":"nicole","dmg":"40d572121c41af20","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4387,"tag":6,"target":1}
+{"action":"swap","char":"nicole","ev":"action","f":4392,"params":null}
+{"ev":"swap","f":4404,"from":"nicole","to":"varka"}
+{"action":"skill","char":"varka","ev":"action","f":4404,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a906eee88a973e","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4409,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4411,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40df7d9344343108","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4411,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":4418,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b53068650dac2e","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4418,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4419,"tag":20,"target":1}
+{"ev":"aura_gone","f":4444,"mod":"pyro","target":1}
+{"abil":"Windbound Execution","char":"varka","ev":"reaction","f":4444,"name":"swirl-pyro","target":1}
+{"abil":"Windbound Execution","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e730c525a5942f","dur":"4028a1af286bca26","ele":"anemo","ev":"damage","f":4444,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4445,"tag":20,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":4462,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40bde2be16a34d89","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4463,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":4463,"particle":false,"pre":"403ffa0f9096bb98","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e14a6fa42c09d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4470,"tag":6,"target":1}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4474,"tag":0,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4481,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f48966cf9e2a62","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4481,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":4490,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40afe0cac2d052b7","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4526,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4528,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4528,"tag":6,"target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":4531,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":4531,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4531,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4531,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4532,"tag":20,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":4535,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4535,"tag":6,"target":1}
+{"change":"4033fbcd35a8587a","char":"varka","ev":"energy","f":4544,"particle":true,"pre":"404e000000000000","src":"varka"}
+{"change":"40371ffd60e94ee3","char":"prune","ev":"energy","f":4544,"particle":true,"pre":"4040fd07c84b5dcc","src":"varka"}
+{"change":"401acd20afa2f05a","char":"nicole","ev":"energy","f":4544,"particle":true,"pre":"403beb020c49ba5e","src":"varka"}
+{"change":"4013f43e963dc486","char":"durin","ev":"energy","f":4544,"particle":true,"pre":"404175b6c3760bf6","src":"varka"}
+{"ele":"anemo","ev":"particle","f":4544,"num":"4018000000000000","src":"varka"}
+{"action":"walk","char":"varka","ev":"action","f":4548,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":4549,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4573,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4580,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":4580,"particle":false,"pre":"404c8d0678c0053e","src":"prune-c1"}
+{"action":"charge","char":"varka","ev":"action","f":4582,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4587,"tag":6,"target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":4623,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4623,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4623,"tag":2,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":4640,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":4641,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b039c0019da646","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4643,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4646,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4646,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":4652,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4652,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4653,"tag":20,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4665,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4665,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":4674,"params":null}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4695,"tag":0,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4697,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":4697,"particle":false,"pre":"404d8d0678c0053e","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4705,"tag":6,"target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":4715,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":4715,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4715,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4715,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4716,"tag":20,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":4732,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":4733,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4757,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b039c0019da646","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4760,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4764,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d34a6d5de10bb9","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4764,"tag":6,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":4767,"params":null}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":4769,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4769,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4770,"tag":20,"target":1}
+{"ev":"aura_gone","f":4785,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 1","char":"varka","ev":"reaction","f":4785,"name":"swirl-pyro","target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":4785,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40d5ea91b4862be2","dur":"4026f286bca1af30","ele":"anemo","ev":"damage","f":4785,"tag":1,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4786,"tag":20,"target":1}
+{"abil":"Sturm und Drang Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ec07c6ef0f60aa","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4795,"tag":1,"target":1}
+{"change":"4001c36113404ea5","char":"varka","ev":"energy","f":4801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"prune","ev":"energy","f":4801,"particle":true,"pre":"404e8d0678c0053e","src":"drop"}
+{"change":"4001de15ca6ca03c","char":"nicole","ev":"energy","f":4801,"particle":true,"pre":"40414f251c193b3a","src":"drop"}
+{"change":"3ffa9afe1da7b0b3","char":"durin","ev":"energy","f":4801,"particle":true,"pre":"4043f43e963dc487","src":"drop"}
+{"ele":"none","ev":"particle","f":4801,"num":"3ff0000000000000","src":"drop"}
+{"action":"skill","char":"varka","ev":"action","f":4803,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4814,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":4814,"particle":false,"pre":"404f8c2f837b4a23","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d34a6d5de10bb9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4822,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4837,"mod":"pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"410477234c3d62f2","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4837,"tag":4,"target":1}
+{"abil":"Four Winds' Ascension","char":"varka","ev":"reaction","f":4846,"name":"swirl-pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f0005b6b14de23","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4846,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4847,"tag":20,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":4867,"params":null}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4876,"tag":0,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4877,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4881,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4881,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":4886,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4886,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4886,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4886,"tag":1,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4887,"tag":20,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":4895,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4931,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":4931,"particle":false,"pre":"40504617c1bda512","src":"prune-c1"}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":4936,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":4936,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f6dff4d1894f3c","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4936,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4936,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40940142aeea883a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4937,"tag":20,"target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4940,"tag":6,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":4953,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":4954,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4978,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":4987,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":4994,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4999,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":4999,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":5003,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5003,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5004,"tag":20,"target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":5028,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f6dff4d1894f3c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5028,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5028,"tag":2,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":5045,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":5046,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5048,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":5048,"particle":false,"pre":"4050c617c1bda512","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5058,"tag":6,"target":1}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5058,"tag":0,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5070,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5070,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":5079,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5111,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5116,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5116,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":5120,"name":"swirl-pyro","target":1}
+{"ev":"aura_gone","f":5120,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":5120,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5120,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5120,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f48fe3099421e2","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5120,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e2ef5a99c7bb56","dur":"40248fb823ee0900","ele":"anemo","ev":"damage","f":5120,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5121,"tag":20,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":5137,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":5138,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ef6f17a36775a2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5162,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5165,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":5165,"particle":false,"pre":"40514617c1bda512","src":"prune-c1"}
+{"action":"skill","char":"varka","ev":"action","f":5168,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5175,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5202,"mod":"pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ff3d262295c0ea","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5202,"tag":4,"target":1}
+{"abil":"Four Winds' Ascension","char":"varka","ev":"reaction","f":5211,"name":"swirl-pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ecc462b9cf9c86","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5211,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40940142aeea883a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5212,"tag":20,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5228,"tag":6,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":5232,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":5234,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40cfe11b48cb4c30","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5234,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5251,"mod":"pyro","target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":5251,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eec595330c8f24","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5251,"tag":1,"target":1}
+{"action":"swap","char":"varka","ev":"action","f":5257,"params":null}
+{"ev":"swap","f":5269,"from":"varka","to":"durin"}
+{"action":"skill","char":"durin","ev":"action","f":5269,"params":null}
+{"change":"403e000000000000","char":"durin","ev":"energy","f":5284,"particle":false,"pre":"4044c916872b020d","src":"durin-skill"}
+{"action":"skill","char":"durin","ev":"action","f":5284,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d3d0fc11e70bba","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5293,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5319,"mod":"pyro","target":1}
+{"abil":"Confirmation of Purity","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d61c79204f7d64","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5319,"tag":4,"target":1}
+{"action":"burst","char":"durin","ev":"action","f":5334,"params":null}
+{"char":"durin","cost":"4051800000000000","ev":"burst","f":5344,"pre":"4051800000000000"}
+{"change":"3ff550dae3e6c4c6","char":"varka","ev":"energy","f":5401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"prune","ev":"energy","f":5401,"particle":true,"pre":"4051800000000000","src":"drop"}
+{"change":"4001de15ca6ca03c","char":"nicole","ev":"energy","f":5401,"particle":true,"pre":"40426d0678c0053e","src":"drop"}
+{"change":"40062bd3c3611340","char":"durin","ev":"energy","f":5401,"particle":true,"pre":"0000000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":5401,"num":"3ff0000000000000","src":"drop"}
+{"change":"400550dae3e6c4c6","char":"varka","ev":"energy","f":5419,"particle":true,"pre":"404e000000000000","src":"durin"}
+{"change":"400fe52157689ca1","char":"prune","ev":"energy","f":5419,"particle":true,"pre":"4051800000000000","src":"durin"}
+{"change":"402acd20afa2f05a","char":"nicole","ev":"energy","f":5419,"particle":true,"pre":"40438ae7d566cf42","src":"durin"}
+{"change":"4030a0ded288ce70","char":"durin","ev":"energy","f":5419,"particle":true,"pre":"40062bd3c3611340","src":"durin"}
+{"ele":"pyro","ev":"particle","f":5419,"num":"4010000000000000","src":"durin"}
+{"dur":"4034000000000000","ev":"aura","f":5431,"mod":"pyro","target":1}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d941c110035b6d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5431,"tag":6,"target":1}
+{"action":"swap","char":"durin","ev":"action","f":5436,"params":null}
+{"ev":"swap","f":5448,"from":"durin","to":"prune"}
+{"action":"skill","char":"prune","ev":"action","f":5448,"params":null}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40c7b4c54d569f70","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5455,"tag":6,"target":1}
+{"abil":"Ring-A-Ding-Ding! Hexhunter Chime DMG","char":"prune","ev":"reaction","f":5474,"name":"swirl-pyro","target":1}
+{"abil":"Ring-A-Ding-Ding! Hexhunter Chime DMG","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40c3da302cc02696","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5474,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5475,"tag":20,"target":1}
+{"action":"burst","char":"prune","ev":"action","f":5478,"params":null}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0323ce51971d9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5488,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5490,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d706aaecacba7b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5490,"tag":6,"target":1}
+{"char":"prune","cost":"4051800000000000","ev":"burst","f":5496,"pre":"4051800000000000"}
+{"abil":"The Bell Tolls! The Hunt Is On!","char":"prune","ev":"reaction","f":5512,"name":"swirl-pyro","target":1}
+{"abil":"The Bell Tolls! The Hunt Is On!","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b6fdeabc92b473","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5512,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5513,"tag":20,"target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d230b950921008","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5548,"tag":6,"target":1}
+{"action":"swap","char":"prune","ev":"action","f":5549,"params":null}
+{"ev":"swap","f":5561,"from":"prune","to":"nicole"}
+{"action":"skill","char":"nicole","ev":"action","f":5561,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":5570,"mod":"pyro","target":1}
+{"abil":"Revelation: Uncreated Light","amp":"","amp_mult":"0000000000000000","cat":"","char":"nicole","dmg":"40bd001cfd6ac7df","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5570,"tag":4,"target":1}
+{"change":"4023fbcd35a85879","char":"varka","ev":"energy","f":5574,"particle":true,"pre":"404e000000000000","src":"prune"}
+{"change":"403345532617c1bd","char":"prune","ev":"energy","f":5574,"particle":true,"pre":"0000000000000000","src":"prune"}
+{"change":"40229cac083126e9","char":"nicole","ev":"energy","f":5574,"particle":true,"pre":"404a3e30014f8b58","src":"prune"}
+{"change":"4010a0ded288ce70","char":"durin","ev":"energy","f":5574,"particle":true,"pre":"403366594af4f0d8","src":"prune"}
+{"ele":"anemo","ev":"particle","f":5574,"num":"4014000000000000","src":"prune"}
+{"action":"burst","char":"nicole","ev":"action","f":5593,"params":null}
+{"char":"nicole","cost":"404e000000000000","ev":"burst","f":5605,"pre":"404e000000000000"}
+{"dur":"4034000000000000","ev":"aura","f":5607,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40dbd565a3c318a8","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5607,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":5615,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ae62d7d62842a2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5615,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5616,"tag":20,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b7767ffa01edc9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5660,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":5660,"particle":false,"pre":"403345532617c1bd","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40df5b09004d5d8a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5666,"tag":6,"target":1}
+{"change":"400aa5119ce075f8","char":"varka","ev":"energy","f":5670,"particle":true,"pre":"404e000000000000","src":"nicole"}
+{"change":"4019b1c432ca57a7","char":"prune","ev":"energy","f":5670,"particle":true,"pre":"403545532617c1bd","src":"nicole"}
+{"change":"403beb020c49ba5e","char":"nicole","ev":"energy","f":5670,"particle":true,"pre":"0000000000000000","src":"nicole"}
+{"change":"4028f14e3bcd35a8","char":"durin","ev":"energy","f":5670,"particle":true,"pre":"40378e90ff972474","src":"nicole"}
+{"ele":"pyro","ev":"particle","f":5670,"num":"4014000000000000","src":"nicole"}
+{"dur":"4034000000000000","ev":"aura","f":5701,"mod":"pyro","target":1}
+{"abil":"Revelation: Ladder of Divine Ascent","amp":"","amp_mult":"0000000000000000","cat":"","char":"nicole","dmg":"40d572121c41af20","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5701,"tag":6,"target":1}
+{"action":"swap","char":"nicole","ev":"action","f":5706,"params":null}
+{"ev":"swap","f":5718,"from":"nicole","to":"varka"}
+{"action":"skill","char":"varka","ev":"action","f":5718,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a906eee88a973e","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5723,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5725,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40df7d9344343108","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5725,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":5732,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b53068650dac2e","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5732,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5733,"tag":20,"target":1}
+{"ev":"aura_gone","f":5758,"mod":"pyro","target":1}
+{"abil":"Windbound Execution","char":"varka","ev":"reaction","f":5758,"name":"swirl-pyro","target":1}
+{"abil":"Windbound Execution","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e78ff4d3826b8f","dur":"4028a1af286bca26","ele":"anemo","ev":"damage","f":5758,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5759,"tag":20,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":5776,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40bde2be16a34d89","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5777,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":5777,"particle":false,"pre":"403bb1c432ca57a7","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e14a6fa42c09d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5784,"tag":6,"target":1}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5788,"tag":0,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5795,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f48966cf9e2a62","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5795,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":5804,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40afe0cac2d052b7","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5840,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5842,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5842,"tag":6,"target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":5845,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":5845,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5845,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5845,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5846,"tag":20,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":5849,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5849,"tag":6,"target":1}
+{"change":"4033fbcd35a8587a","char":"varka","ev":"energy","f":5858,"particle":true,"pre":"404e000000000000","src":"varka"}
+{"change":"40371ffd60e94ee3","char":"prune","ev":"energy","f":5858,"particle":true,"pre":"403db1c432ca57a7","src":"varka"}
+{"change":"401acd20afa2f05a","char":"nicole","ev":"energy","f":5858,"particle":true,"pre":"403beb020c49ba5e","src":"varka"}
+{"change":"4013f43e963dc486","char":"durin","ev":"energy","f":5858,"particle":true,"pre":"4042039c0ebedfa4","src":"varka"}
+{"ele":"anemo","ev":"particle","f":5858,"num":"4018000000000000","src":"varka"}
+{"action":"walk","char":"varka","ev":"action","f":5862,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":5863,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5887,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5894,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":5894,"particle":false,"pre":"404a68e0c9d9d345","src":"prune-c1"}
+{"action":"charge","char":"varka","ev":"action","f":5896,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5901,"tag":6,"target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":5937,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5937,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5937,"tag":2,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":5954,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":5955,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b039c0019da646","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5957,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5960,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5960,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":5966,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5966,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":5967,"tag":20,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5979,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"4039000000000000","ele":"pyro","ev":"damage","f":5979,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":5988,"params":null}
+{"change":"4001c36113404ea5","char":"varka","ev":"energy","f":6001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"40048e368f08461f","char":"prune","ev":"energy","f":6001,"particle":true,"pre":"404b68e0c9d9d345","src":"drop"}
+{"change":"4001de15ca6ca03c","char":"nicole","ev":"energy","f":6001,"particle":true,"pre":"40414f251c193b3a","src":"drop"}
+{"change":"3ffa9afe1da7b0b3","char":"durin","ev":"energy","f":6001,"particle":true,"pre":"40448223e1869835","src":"drop"}
+{"ele":"none","ev":"particle","f":6001,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6009,"tag":0,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6011,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":6011,"particle":false,"pre":"404cb1c432ca57a7","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6019,"tag":6,"target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":6029,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":6029,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6029,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6029,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6030,"tag":20,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":6046,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":6047,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6071,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b039c0019da646","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6074,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6078,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d34a6d5de10bb9","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6078,"tag":6,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":6081,"params":null}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":6083,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6083,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6084,"tag":20,"target":1}
+{"ev":"aura_gone","f":6099,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 1","char":"varka","ev":"reaction","f":6099,"name":"swirl-pyro","target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":6099,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40d5ea91b4862be2","dur":"4026f286bca1af30","ele":"anemo","ev":"damage","f":6099,"tag":1,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6100,"tag":20,"target":1}
+{"abil":"Sturm und Drang Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ec07c6ef0f60aa","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6109,"tag":1,"target":1}
+{"action":"skill","char":"varka","ev":"action","f":6117,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6128,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":6128,"particle":false,"pre":"404db1c432ca57a7","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d34a6d5de10bb9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6136,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6151,"mod":"pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"410477234c3d62f2","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6151,"tag":4,"target":1}
+{"abil":"Four Winds' Ascension","char":"varka","ev":"reaction","f":6160,"name":"swirl-pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f0005b6b14de23","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6160,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6161,"tag":20,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":6181,"params":null}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6190,"tag":0,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6191,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6195,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6195,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":6200,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6200,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6200,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6200,"tag":1,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6201,"tag":20,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":6209,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6245,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":6245,"particle":false,"pre":"404eb1c432ca57a7","src":"prune-c1"}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":6250,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":6250,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f6dff4d1894f3c","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6250,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6250,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40940142aeea883a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6251,"tag":20,"target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6254,"tag":6,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":6267,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":6268,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6292,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":6301,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6308,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6313,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6313,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":6317,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6317,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6318,"tag":20,"target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":6342,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f6dff4d1894f3c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6342,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6342,"tag":2,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":6359,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":6360,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6362,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":6362,"particle":false,"pre":"404fb1c432ca57a7","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6372,"tag":6,"target":1}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6372,"tag":0,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6384,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6384,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":6393,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6425,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6430,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6430,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":6434,"name":"swirl-pyro","target":1}
+{"ev":"aura_gone","f":6434,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":6434,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6434,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6434,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f48fe3099421e2","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6434,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e2ef5a99c7bb56","dur":"40248fb823ee0900","ele":"anemo","ev":"damage","f":6434,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6435,"tag":20,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":6451,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":6452,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ef6f17a36775a2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6476,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6479,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":6479,"particle":false,"pre":"405058e219652bd4","src":"prune-c1"}
+{"action":"skill","char":"varka","ev":"action","f":6482,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6489,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6516,"mod":"pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ff3d262295c0ea","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6516,"tag":4,"target":1}
+{"abil":"Four Winds' Ascension","char":"varka","ev":"reaction","f":6525,"name":"swirl-pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ecc462b9cf9c86","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6525,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40940142aeea883a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6526,"tag":20,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6542,"tag":6,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":6546,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":6548,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40cfe11b48cb4c30","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6548,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6565,"mod":"pyro","target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":6565,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eec595330c8f24","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6565,"tag":1,"target":1}
+{"action":"swap","char":"varka","ev":"action","f":6571,"params":null}
+{"ev":"swap","f":6583,"from":"varka","to":"durin"}
+{"action":"skill","char":"durin","ev":"action","f":6583,"params":null}
+{"change":"403e000000000000","char":"durin","ev":"energy","f":6598,"particle":false,"pre":"404556fbd273d5bb","src":"durin-skill"}
+{"action":"skill","char":"durin","ev":"action","f":6598,"params":null}
+{"change":"3ff550dae3e6c4c6","char":"varka","ev":"energy","f":6601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"prune","ev":"energy","f":6601,"particle":true,"pre":"4050d8e219652bd4","src":"drop"}
+{"change":"4001de15ca6ca03c","char":"nicole","ev":"energy","f":6601,"particle":true,"pre":"40426d0678c0053e","src":"drop"}
+{"change":"40062bd3c3611340","char":"durin","ev":"energy","f":6601,"particle":true,"pre":"4051800000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":6601,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d3d0fc11e70bba","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6607,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6633,"mod":"pyro","target":1}
+{"abil":"Confirmation of Purity","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d61c79204f7d64","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6633,"tag":4,"target":1}
+{"action":"burst","char":"durin","ev":"action","f":6648,"params":null}
+{"char":"durin","cost":"4051800000000000","ev":"burst","f":6658,"pre":"4051800000000000"}
+{"change":"400550dae3e6c4c6","char":"varka","ev":"energy","f":6733,"particle":true,"pre":"404e000000000000","src":"durin"}
+{"change":"400fe52157689ca1","char":"prune","ev":"energy","f":6733,"particle":true,"pre":"405158769ec2ce47","src":"durin"}
+{"change":"402acd20afa2f05a","char":"nicole","ev":"energy","f":6733,"particle":true,"pre":"40438ae7d566cf42","src":"durin"}
+{"change":"4030a0ded288ce70","char":"durin","ev":"energy","f":6733,"particle":true,"pre":"0000000000000000","src":"durin"}
+{"ele":"pyro","ev":"particle","f":6733,"num":"4010000000000000","src":"durin"}
+{"dur":"4034000000000000","ev":"aura","f":6745,"mod":"pyro","target":1}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d941c110035b6d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6745,"tag":6,"target":1}
+{"action":"swap","char":"durin","ev":"action","f":6750,"params":null}
+{"ev":"swap","f":6762,"from":"durin","to":"prune"}
+{"action":"skill","char":"prune","ev":"action","f":6762,"params":null}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40c7b4c54d569f70","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6769,"tag":6,"target":1}
+{"abil":"Ring-A-Ding-Ding! Hexhunter Chime DMG","char":"prune","ev":"reaction","f":6788,"name":"swirl-pyro","target":1}
+{"abil":"Ring-A-Ding-Ding! Hexhunter Chime DMG","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40c3da302cc02696","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6788,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6789,"tag":20,"target":1}
+{"action":"burst","char":"prune","ev":"action","f":6792,"params":null}
+{"abil":"As the Light Shifts","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0323ce51971d9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6802,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6804,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d706aaecacba7b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6804,"tag":6,"target":1}
+{"char":"prune","cost":"4051800000000000","ev":"burst","f":6810,"pre":"4051800000000000"}
+{"abil":"The Bell Tolls! The Hunt Is On!","char":"prune","ev":"reaction","f":6826,"name":"swirl-pyro","target":1}
+{"abil":"The Bell Tolls! The Hunt Is On!","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b6fdeabc92b473","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6826,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6827,"tag":20,"target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d230b950921008","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6862,"tag":6,"target":1}
+{"action":"swap","char":"prune","ev":"action","f":6863,"params":null}
+{"ev":"swap","f":6875,"from":"prune","to":"nicole"}
+{"action":"skill","char":"nicole","ev":"action","f":6875,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":6884,"mod":"pyro","target":1}
+{"abil":"Revelation: Uncreated Light","amp":"","amp_mult":"0000000000000000","cat":"","char":"nicole","dmg":"40bd001cfd6ac7df","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6884,"tag":4,"target":1}
+{"change":"4023fbcd35a85879","char":"varka","ev":"energy","f":6888,"particle":true,"pre":"404e000000000000","src":"prune"}
+{"change":"403345532617c1bd","char":"prune","ev":"energy","f":6888,"particle":true,"pre":"0000000000000000","src":"prune"}
+{"change":"40229cac083126e9","char":"nicole","ev":"energy","f":6888,"particle":true,"pre":"404a3e30014f8b58","src":"prune"}
+{"change":"4010a0ded288ce70","char":"durin","ev":"energy","f":6888,"particle":true,"pre":"4030a0ded288ce70","src":"prune"}
+{"ele":"anemo","ev":"particle","f":6888,"num":"4014000000000000","src":"prune"}
+{"action":"burst","char":"nicole","ev":"action","f":6907,"params":null}
+{"char":"nicole","cost":"404e000000000000","ev":"burst","f":6919,"pre":"404e000000000000"}
+{"dur":"4034000000000000","ev":"aura","f":6921,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40dbd565a3c318a8","dur":"4039000000000000","ele":"pyro","ev":"damage","f":6921,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":6929,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ae62d7d62842a2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6929,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6930,"tag":20,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b7767ffa01edc9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6974,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":6974,"particle":false,"pre":"403345532617c1bd","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40df5b09004d5d8a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":6980,"tag":6,"target":1}
+{"change":"400aa5119ce075f8","char":"varka","ev":"energy","f":6984,"particle":true,"pre":"404e000000000000","src":"nicole"}
+{"change":"4019b1c432ca57a7","char":"prune","ev":"energy","f":6984,"particle":true,"pre":"403545532617c1bd","src":"nicole"}
+{"change":"403beb020c49ba5e","char":"nicole","ev":"energy","f":6984,"particle":true,"pre":"0000000000000000","src":"nicole"}
+{"change":"4028f14e3bcd35a8","char":"durin","ev":"energy","f":6984,"particle":true,"pre":"4034c916872b020c","src":"nicole"}
+{"ele":"pyro","ev":"particle","f":6984,"num":"4014000000000000","src":"nicole"}
+{"dur":"4034000000000000","ev":"aura","f":7015,"mod":"pyro","target":1}
+{"abil":"Revelation: Ladder of Divine Ascent","amp":"","amp_mult":"0000000000000000","cat":"","char":"nicole","dmg":"40d572121c41af20","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7015,"tag":6,"target":1}
+{"action":"swap","char":"nicole","ev":"action","f":7020,"params":null}
+{"ev":"swap","f":7032,"from":"nicole","to":"varka"}
+{"action":"skill","char":"varka","ev":"action","f":7032,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a906eee88a973e","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7037,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7039,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40df7d9344343108","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7039,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":7046,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b53068650dac2e","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7046,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7047,"tag":20,"target":1}
+{"ev":"aura_gone","f":7072,"mod":"pyro","target":1}
+{"abil":"Windbound Execution","char":"varka","ev":"reaction","f":7072,"name":"swirl-pyro","target":1}
+{"abil":"Windbound Execution","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e730c525a5942f","dur":"4028a1af286bca26","ele":"anemo","ev":"damage","f":7072,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7073,"tag":20,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":7090,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40bde2be16a34d89","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7091,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":7091,"particle":false,"pre":"403bb1c432ca57a7","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e14a6fa42c09d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7098,"tag":6,"target":1}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7102,"tag":0,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7109,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f48966cf9e2a62","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7109,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":7118,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40afe0cac2d052b7","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7154,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7156,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7156,"tag":6,"target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":7159,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":7159,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7159,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7159,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7160,"tag":20,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":7163,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7163,"tag":6,"target":1}
+{"change":"4033fbcd35a8587a","char":"varka","ev":"energy","f":7172,"particle":true,"pre":"404e000000000000","src":"varka"}
+{"change":"40371ffd60e94ee3","char":"prune","ev":"energy","f":7172,"particle":true,"pre":"403db1c432ca57a7","src":"varka"}
+{"change":"401acd20afa2f05a","char":"nicole","ev":"energy","f":7172,"particle":true,"pre":"403beb020c49ba5e","src":"varka"}
+{"change":"4013f43e963dc486","char":"durin","ev":"energy","f":7172,"particle":true,"pre":"4040a0ded288ce70","src":"varka"}
+{"ele":"anemo","ev":"particle","f":7172,"num":"4018000000000000","src":"varka"}
+{"action":"walk","char":"varka","ev":"action","f":7176,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":7177,"params":null}
+{"change":"4001c36113404ea5","char":"varka","ev":"energy","f":7201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"40048e368f08461f","char":"prune","ev":"energy","f":7201,"particle":true,"pre":"404a68e0c9d9d345","src":"drop"}
+{"change":"4001de15ca6ca03c","char":"nicole","ev":"energy","f":7201,"particle":true,"pre":"40414f251c193b3a","src":"drop"}
+{"change":"3ffa9afe1da7b0b3","char":"durin","ev":"energy","f":7201,"particle":true,"pre":"40431f66a5508701","src":"drop"}
+{"ele":"none","ev":"particle","f":7201,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7201,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7208,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":7208,"particle":false,"pre":"404bb1c432ca57a7","src":"prune-c1"}
+{"action":"charge","char":"varka","ev":"action","f":7210,"params":null}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7215,"tag":6,"target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":7251,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7251,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7251,"tag":2,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":7268,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":7269,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b039c0019da646","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7271,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7274,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7274,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":7280,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7280,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7281,"tag":20,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7293,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7293,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":7302,"params":null}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7323,"tag":0,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7325,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":7325,"particle":false,"pre":"404cb1c432ca57a7","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40e159f16637082b","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7333,"tag":6,"target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":7343,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":7343,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40faf103e5b879c4","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7343,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7343,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7344,"tag":20,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":7360,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":7361,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f497db68df1cca","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7385,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b039c0019da646","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7388,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7392,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d34a6d5de10bb9","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7392,"tag":6,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":7395,"params":null}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":7397,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7397,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40a12c26f0b9805a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7398,"tag":20,"target":1}
+{"ev":"aura_gone","f":7413,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 1","char":"varka","ev":"reaction","f":7413,"name":"swirl-pyro","target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":7413,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40d5ea91b4862be2","dur":"4026f286bca1af30","ele":"anemo","ev":"damage","f":7413,"tag":1,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7414,"tag":20,"target":1}
+{"abil":"Sturm und Drang Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ec07c6ef0f60aa","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7423,"tag":1,"target":1}
+{"action":"skill","char":"varka","ev":"action","f":7431,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40be6c48030797c5","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7442,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":7442,"particle":false,"pre":"404db1c432ca57a7","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d34a6d5de10bb9","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7450,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7465,"mod":"pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"410477234c3d62f2","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7465,"tag":4,"target":1}
+{"abil":"Four Winds' Ascension","char":"varka","ev":"reaction","f":7474,"name":"swirl-pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f0005b6b14de23","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7474,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40978fb4f0254b1d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7475,"tag":20,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":7495,"params":null}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7504,"tag":0,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7505,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7509,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7509,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":7514,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7514,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7514,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7514,"tag":1,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7515,"tag":20,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":7523,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7559,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":7559,"particle":false,"pre":"404eb1c432ca57a7","src":"prune-c1"}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":7564,"name":"swirl-pyro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":7564,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f6dff4d1894f3c","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7564,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7564,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40940142aeea883a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7565,"tag":20,"target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7568,"tag":6,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":7581,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":7582,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7606,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":7615,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7622,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7627,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7627,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":7631,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7631,"tag":6,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7632,"tag":20,"target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":7656,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f6dff4d1894f3c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7656,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e510929e88ff5a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7656,"tag":2,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":7673,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":7674,"params":null}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7676,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":7676,"particle":false,"pre":"404fb1c432ca57a7","src":"prune-c1"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7686,"tag":6,"target":1}
+{"abil":"Arcane Projection","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eba70fc275b68c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7686,"tag":0,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7698,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f17c1ae51e09f3","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7698,"tag":1,"target":1}
+{"action":"charge","char":"varka","ev":"action","f":7707,"params":null}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7739,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7744,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7744,"tag":6,"target":1}
+{"abil":"Witchlure Bell","char":"prune","ev":"reaction","f":7748,"name":"swirl-pyro","target":1}
+{"ev":"aura_gone","f":7748,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","char":"varka","ev":"reaction","f":7748,"name":"swirl-pyro","target":1}
+{"abil":"Witchlure Bell","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40badc10d39d6e7d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7748,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7748,"mod":"pyro","target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40f48fe3099421e2","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7748,"tag":2,"target":1}
+{"abil":"Sturm und Drang Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40e2ef5a99c7bb56","dur":"40248fb823ee0900","ele":"anemo","ev":"damage","f":7748,"tag":2,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"409d2929f961a4d2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7749,"tag":20,"target":1}
+{"action":"walk","char":"varka","ev":"action","f":7765,"params":null}
+{"action":"attack","char":"varka","ev":"action","f":7766,"params":null}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ef6f17a36775a2","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7790,"tag":1,"target":1}
+{"abil":"Banehunter Oathhammer (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40b9d4b111101b6c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7793,"tag":6,"target":1}
+{"change":"4000000000000000","char":"prune","ev":"energy","f":7793,"particle":false,"pre":"405058e219652bd4","src":"prune-c1"}
+{"action":"skill","char":"varka","ev":"action","f":7796,"params":null}
+{"change":"4001c36113404ea5","char":"varka","ev":"energy","f":7801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"prune","ev":"energy","f":7801,"particle":true,"pre":"4050d8e219652bd4","src":"drop"}
+{"change":"4001de15ca6ca03c","char":"nicole","ev":"energy","f":7801,"particle":true,"pre":"40426d0678c0053e","src":"drop"}
+{"change":"3ffa9afe1da7b0b3","char":"durin","ev":"energy","f":7801,"particle":true,"pre":"4043f43e963dc487","src":"drop"}
+{"ele":"none","ev":"particle","f":7801,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40d0610115bf139d","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7803,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7830,"mod":"pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ff3d262295c0ea","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7830,"tag":4,"target":1}
+{"abil":"Four Winds' Ascension","char":"varka","ev":"reaction","f":7839,"name":"swirl-pyro","target":1}
+{"abil":"Four Winds' Ascension","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40ecc462b9cf9c86","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7839,"tag":4,"target":1}
+{"abil":"swirl-pyro","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40940142aeea883a","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7840,"tag":20,"target":1}
+{"abil":"Banehunter Oathhammer Ricochet (C4)","amp":"","amp_mult":"0000000000000000","cat":"","char":"prune","dmg":"40ab8d89abccea0c","dur":"0000000000000000","ele":"pyro","ev":"damage","f":7856,"tag":6,"target":1}
+{"action":"attack","char":"varka","ev":"action","f":7860,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":7862,"mod":"pyro","target":1}
+{"abil":"Dragon of White Flame","amp":"","amp_mult":"0000000000000000","cat":"","char":"durin","dmg":"40cfe11b48cb4c30","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7862,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7879,"mod":"pyro","target":1}
+{"change":"3ff0000000000000","char":"varka","ev":"energy","f":7879,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Sturm und Drang Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"varka","dmg":"40eec595330c8f24","dur":"4039000000000000","ele":"pyro","ev":"damage","f":7879,"tag":1,"target":1}
+{"damage":"41719ab55845d78b","duration":7880,"ev":"end","f":7880}

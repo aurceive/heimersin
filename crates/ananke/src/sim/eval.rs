@@ -1437,6 +1437,28 @@ impl Fight {
         Ok(())
     }
 
+    /// Играет ещё один кусок программы с места, где бою нужно действие, и останавливается, когда
+    /// бою нужно следующее, а кусок кончился. Копия боя здесь — узел дерева ротаций: продолжить её
+    /// другим куском — то же, что сыграть с начала программу из этих кусков. `false` — бой кончился
+    /// раньше (предел ротаций или кадр `cap`).
+    pub fn extend(&mut self, code: Arc<Code>, cap: i32) -> SimResult<bool> {
+        self.vm = Vm::new(code);
+        loop {
+            match self.sim.run_phases()? {
+                Step::Await => {
+                    let Some(a) = self.vm.resume(&mut self.sim)? else { return Ok(true) };
+                    if a.action == Action::Swap && a.char != self.sim.player.active && self.sim.last_rotation_done() {
+                        return Ok(false);
+                    }
+                    self.sim.input(Some(a))?;
+                }
+                Step::Frame if self.sim.f >= cap => return Ok(false),
+                Step::Frame => self.frame()?,
+                Step::End => return Ok(false),
+            }
+        }
+    }
+
     /// Хеш канонического вида.
     pub fn canon_hash(&self) -> u64 {
         let mut w = Words::default();

@@ -232,6 +232,7 @@ pub mod tag {
     pub const WEAPON_SKILL: u8 = 8;
     pub const MONA_BUBBLE_BREAK: u8 = 9;
     pub const NIGHTSOUL: u8 = 10;
+    pub const VARKA_SPECIAL: u8 = 12;
     pub const NONE_STAT: u8 = 15;
     pub const OVERLOAD: u8 = 16;
     pub const SUPERCONDUCT: u8 = 17;

@@ -6,3 +6,4 @@ publish.workspace = true
 
 [dependencies]
 ananke = { path = "../ananke" }
+rayon = "1.12.0"
