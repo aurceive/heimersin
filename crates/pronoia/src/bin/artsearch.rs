@@ -90,31 +90,6 @@ fn random(seed: u64) -> Art {
     a
 }
 
-/// Сборка с `k` свободными роллами ВЭ: лишние роллы — в крит. шанс, крит. урон, атаку; недостающие —
-/// оттуда же в обратном порядке.
-fn with_er(a: &Art, k: u8) -> Art {
-    let i = |s: &str| sub(s).expect("substat");
-    let (er, order) = (i("er"), ["cr", "cd", "atk%", "atk", "em", "hp%", "hp", "def%", "def"].map(i));
-    let mut b = *a;
-    if SANDS[b.sands as usize] == "er" {
-        b.sands = SANDS.iter().position(|s| *s == "atk%").expect("sands") as u8;
-    }
-    b.free[er] = 0;
-    // при смене песков предел мог уменьшиться
-    (0..10).for_each(|j| b.free[j] = b.free[j].min(b.cap(j)));
-    b.free[er] = k;
-    let sum = |b: &Art| b.free.iter().sum::<u8>();
-    while sum(&b) > FREE {
-        let j = *order.iter().rev().find(|&&j| b.free[j] > 0).expect("rolls");
-        b.free[j] -= 1;
-    }
-    while sum(&b) < FREE {
-        let j = *order.iter().find(|&&j| b.free[j] < b.cap(j)).expect("room");
-        b.free[j] += 1;
-    }
-    b
-}
-
 /// Подъём: лучший ход всех героев, пока улучшает.
 fn climb(arts: &mut [Art], er: &[Option<u8>], score: &(dyn Fn(&[Art]) -> f64 + Sync), names: &[&str], t: &Instant, verbose: bool) -> (f64, usize) {
     let mut cur = score(arts);
@@ -181,7 +156,7 @@ fn main() {
     let start = arts.clone();
     for (a, e) in arts.iter_mut().zip(&er) {
         if let Some(e) = e {
-            *a = with_er(a, *e);
+            *a = a.with_er(*e, false);
         }
     }
     let t = Instant::now();
@@ -196,7 +171,7 @@ fn main() {
         let x0 = f(&x);
         for (a, e) in x.iter_mut().zip(&er) {
             if let Some(e) = e {
-                *a = with_er(a, *e);
+                *a = a.with_er(*e, false);
             }
         }
         let (v, n) = climb(&mut x, &er, &f, &names, &t, false);

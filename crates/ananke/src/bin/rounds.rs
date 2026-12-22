@@ -1,7 +1,7 @@
 //! Круги ротации из отдельных действий и ожиданий, без готовых кусочков.
 //!
 //! `rounds ротация.txt -o out [-fixed | -energy от,до,k [-pick n]] [-width n] [-inserts n] [-nowait]
-//!  [-places 1,2,…] [-s секунд] [-keep n]`
+//!  [-places 1,2,…] [-s секунд] [-keep n] [-ready] [-more ротация.txt]…`
 //!
 //! Ротация — конфиг, где после `active` каждая строка — один круг (так пишет `space -beam`); если строк
 //! не столько, сколько кругов (`-rot`, 6), программа разворачивается в круги по тому, что она сыграла. Круги
@@ -19,7 +19,11 @@
 //! представителях: расклады делятся на группы по DPS нынешней ротации, вес представителя — доля его
 //! группы. Обычно это один типичный расклад и несколько неудачных. Лучшие круги проверяются на всех.
 //!
-//! Начала — все разные круги ротации, каждое на каждом месте.
+//! Начала — все разные круги ротации, каждое на каждом месте. `-more` — ещё и круги другой ротации того же
+//! отряда (ключ можно повторять): так от разных поисков берётся лучшее.
+//!
+//! `-ready` — в списке ещё и взрыв по готовности (`burst?`, [`ananke::sim::ready`]): нужен, когда энергия случайна и
+//! её впритык. Без ключа он есть, если есть в начальной ротации.
 //!
 //! `out.txt` — ротация; `out.pool` — лучшие круги каждого места, до `-keep`, строками файла
 //! пространства (`p<место>n<номер>`).
@@ -31,6 +35,7 @@ use std::time::Instant;
 use ananke::gcsl;
 use ananke::sim::eval::{Code, Fight, compile};
 use ananke::sim::measure::Measure;
+use ananke::sim::ready::{fold, unfold};
 use rayon::prelude::*;
 
 /// Дольше этого готовности действия не ждут, кадров.
@@ -90,7 +95,8 @@ struct Place {
 }
 
 fn code(p: &str) -> Arc<Code> {
-    compile(&gcsl::parse(&if p.is_empty() { String::new() } else { format!("{p};") }).unwrap_or_else(|e| panic!("{p}: {e:?}")).1)
+    let p = unfold(p);
+    compile(&gcsl::parse(&if p.is_empty() || p.ends_with([';', '}']) { p.clone() } else { format!("{p};") }).unwrap_or_else(|e| panic!("{p}: {e:?}")).1)
 }
 
 /// Признак: счёт потраченного по 2 бита, атака в серии, кто на поле.
@@ -224,7 +230,9 @@ impl Search<'_> {
         }
         let g = self.extend(&x.fights, &self.acts[a as usize], LONG)?;
         // круг начинается сменой; невозможное действие бой пропускает, и время не идёт
-        if g.iter().zip(&x.fights).any(|(g, f)| g.sim.rotations.closed.len() != p.closed || g.sim.f == f.sim.f) {
+        // а взрыв по готовности может не случиться, но не во всех раскладах сразу
+        let idle = g.iter().zip(&x.fights).filter(|(g, f)| g.sim.f == f.sim.f).count();
+        if g.iter().any(|g| g.sim.rotations.closed.len() != p.closed) || idle > 0 && (!what.ends_with('?') || idle == g.len()) {
             return None;
         }
         let (d, t) = self.finish(&self.extend(&g, tail, i32::MAX)?, &p.rest, p.end, p.closed)?;
@@ -290,8 +298,9 @@ fn main() {
     ananke::init_threads();
     let (mut files, mut out, mut energy, mut fixed) = (vec![], None, None, false);
     let (mut width, mut inserts, mut waits, mut secs, mut keep) = (16usize, 2usize, true, 600.0f64, 40usize);
-    let (mut pick, mut rounds) = (5usize, 6usize);
+    let (mut pick, mut rounds, mut ready) = (5usize, 6usize, false);
     let mut places: Vec<usize> = vec![];
+    let mut more: Vec<String> = vec![];
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut val = || args.next().unwrap_or_else(|| panic!("{a} needs a value"));
@@ -304,6 +313,8 @@ fn main() {
             "-pick" => pick = val().parse().expect("-pick"),
             "-inserts" => inserts = val().parse().expect("-inserts"),
             "-places" => places = val().split(',').map(|x| x.parse().expect("-places")).collect(),
+            "-ready" => ready = true,
+            "-more" => more.push(val()),
             "-nowait" => waits = false,
             "-s" => secs = val().parse().expect("-s"),
             "-keep" => keep = val().parse().expect("-keep"),
@@ -314,7 +325,11 @@ fn main() {
     let src = std::fs::read_to_string(&files[0]).expect("read rotation");
     let head: String = src.lines().take_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect();
     let active = src.lines().find(|l| l.starts_with("active")).expect("active").to_string();
-    let mut rot: Vec<String> = src.lines().skip_while(|l| !l.starts_with("active")).skip(1).map(|l| l.trim().trim_end_matches(';').to_string()).filter(|l| !l.is_empty()).collect();
+    let circles = |src: &str| -> Vec<String> {
+        src.lines().skip_while(|l| !l.starts_with("active")).skip(1).map(|l| fold(l.trim()).trim_end_matches(';').to_string()).filter(|l| !l.is_empty()).collect()
+    };
+    let mut rot = circles(&src);
+    let more: Vec<String> = more.iter().flat_map(|p| circles(&std::fs::read_to_string(p).expect("read -more"))).collect();
     let m = |n: usize| Measure::new(2400 * n as i32, n as u32).with_energy_arg(energy.as_deref(), fixed, 64);
     if rot.len() != rounds {
         rot = m(rounds).circles(&src).expect("fight");
@@ -329,9 +344,13 @@ fn main() {
     let base = m.roots(&m.fight(&format!("{head}{active}\n")).expect("fight"));
     let names: Vec<String> = base[0].sim.chars.iter().map(|c| c.key.clone()).collect();
     // шаг нужен не всем: он в списке у героя, который шагает уже в начальной ротации
-    let walks = |n: &str| rot.iter().flat_map(|r| r.split("; ")).any(|e| e.split_once(' ').is_some_and(|(w, l)| w == n && l.split(", ").any(|a| a == "walk")));
+    let walks = |n: &str| rot.iter().chain(&more).flat_map(|r| r.split("; ")).any(|e| e.split_once(' ').is_some_and(|(w, l)| w == n && l.split(", ").any(|a| a == "walk")));
+    ready |= rot.iter().chain(&more).any(|r| r.contains('?'));
     let list_of = |n: &str| {
         let mut v = moves(n);
+        if ready {
+            v.push(("burst?", true));
+        }
         if walks(n) && !v.iter().any(|a| a.0 == "walk") {
             v.push(("walk", false));
         }
@@ -403,7 +422,7 @@ fn main() {
             let closed = start[0].sim.rotations.closed.len() + (start[0].sim.rotations.seen != 0) as usize;
             let place = Place { start, rest, end, closed };
             let mut olds: Vec<Vec<u8>> = vec![];
-            for l in std::iter::once(&rot[k]).chain(&rot) {
+            for l in std::iter::once(&rot[k]).chain(&rot).chain(&more) {
                 let o = actions(&list, &s.names, l).unwrap_or_else(|| panic!("unknown action in: {l}"));
                 if !olds.contains(&o) {
                     olds.push(o);
@@ -456,8 +475,8 @@ fn main() {
             }
         }
     }
-    let body: String = rot.iter().map(|r| format!("{r};\n")).collect();
+    let body: String = rot.iter().map(|r| unfold(&format!("{r};")) + "\n").collect();
     std::fs::write(format!("{out}.txt"), format!("{head}{active}\n{body}")).expect("write");
-    let lines: String = pool.iter().enumerate().flat_map(|(k, v)| v.iter().enumerate().map(move |(i, x)| format!("p{}n{i}: {x};\n", k + 1))).collect();
+    let lines: String = pool.iter().enumerate().flat_map(|(k, v)| v.iter().enumerate().map(move |(i, x)| format!("p{}n{i}: {}\n", k + 1, unfold(&format!("{x};"))))).collect();
     std::fs::write(format!("{out}.pool"), lines).expect("write");
 }

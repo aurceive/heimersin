@@ -83,6 +83,31 @@ impl Art {
         Ok(a)
     }
 
+    /// Сборка с `k` свободными роллами ВЭ и песками ВЭ, если `sands` (иначе пески ВЭ меняются на
+    /// атаку): лишние роллы — в крит. шанс, крит. урон, атаку; недостающие — оттуда же в обратном порядке.
+    pub fn with_er(&self, k: u8, sands: bool) -> Art {
+        let i = |s: &str| sub(s).expect("substat");
+        let (er, order) = (i("er"), ["cr", "cd", "atk%", "atk", "em", "hp%", "hp", "def%", "def"].map(i));
+        let mut b = *self;
+        if sands != (SANDS[b.sands as usize] == "er") {
+            b.sands = SANDS.iter().position(|s| *s == if sands { "er" } else { "atk%" }).expect("sands") as u8;
+        }
+        b.free[er] = 0;
+        // при смене песков предел мог уменьшиться
+        (0..10).for_each(|j| b.free[j] = b.free[j].min(b.cap(j)));
+        b.free[er] = k;
+        let sum = |b: &Art| b.free.iter().sum::<u8>();
+        while sum(&b) > FREE {
+            let j = *order.iter().rev().find(|&&j| b.free[j] > 0).expect("rolls");
+            b.free[j] -= 1;
+        }
+        while sum(&b) < FREE {
+            let j = *order.iter().find(|&&j| b.free[j] < b.cap(j)).expect("room");
+            b.free[j] += 1;
+        }
+        b
+    }
+
     /// Короткая запись: основные статы и свободные роллы.
     pub fn show(&self) -> String {
         let m = self.mains();
@@ -107,7 +132,7 @@ impl Squad {
         let mut i = 0;
         while i < lines.len() {
             let l = lines[i].trim();
-            if let Some((name, _)) = l.split_once(" add stats ") {
+            if let Some((name, _)) = l.split_once(" add stats ").filter(|_| !l.starts_with(['#', '/'])) {
                 let j = i + 1;
                 if j >= lines.len() || !lines[j].trim().starts_with(&format!("{name} add stats ")) {
                     return Err(format!("{name}: no substat line after line {}", i + 1));

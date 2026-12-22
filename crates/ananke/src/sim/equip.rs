@@ -14,12 +14,12 @@ use super::{Sim, SimResult};
 /// мера поиска ([`super::measure`]).
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
-        "jadevista" => WeaponClass::Bow,
+        "jadevista" | "favoniuswarbow" => WeaponClass::Bow,
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
-        | "wanderingevenstar" => WeaponClass::Catalyst,
-        "deathmatch" => WeaponClass::Spear,
-        "bladeofatonement" | "serpentspine" => WeaponClass::Claymore,
-        "exaiphanesblade" | "wolffang" => WeaponClass::Sword,
+        | "wanderingevenstar" | "favoniuscodex" => WeaponClass::Catalyst,
+        "deathmatch" | "favoniuslance" => WeaponClass::Spear,
+        "bladeofatonement" | "serpentspine" | "favoniusgreatsword" => WeaponClass::Claymore,
+        "exaiphanesblade" | "wolffang" | "favoniussword" => WeaponClass::Sword,
         _ => return None,
     })
 }
@@ -196,6 +196,22 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 if !sim.status_active(on, "ttds") {
                     sim.add_mod(on, Mod::stat_const("ttds", 600, Some(st::ATKP), m).hitlag());
                 }
+            });
+        }
+        "favoniuscodex" | "favoniuslance" | "favoniusgreatsword" | "favoniussword" | "favoniuswarbow" => {
+            const ICD: &str = "favonius-cd";
+            let (prob, cd) = (0.5 + r * 0.1, 810 - r as i32 * 90);
+            sim.subscribe(Ev::EnemyDamage, &format!("favo-{ck}"), (c, prob, cd), |sim, a, &(c, prob, cd)| {
+                let Args::Damage { atk, amount, .. } = a else { return };
+                if *amount == 0.0 || atk.info.actor != c || sim.player.active != c || sim.status_active(c, ICD) {
+                    return;
+                }
+                if !sim.crit_proc("favonius", prob) {
+                    return;
+                }
+                let (src, d) = (format!("favonius-{}", sim.chars[c].key), sim.chars[c].particle_delay);
+                sim.queue_particle(&src, 3.0, Element::None, d);
+                sim.add_status(c, ICD, cd, true);
             });
         }
         "wolffang" => {

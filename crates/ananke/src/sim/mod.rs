@@ -22,6 +22,7 @@ pub mod mods;
 pub mod pieces;
 pub mod player;
 pub mod react;
+pub mod ready;
 pub mod measure;
 pub mod rotation;
 pub mod run;

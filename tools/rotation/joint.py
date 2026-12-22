@@ -1,6 +1,6 @@
 """Совместный поиск ротации и сборки (docs/joint-search.md).
 
-    python tools/rotation/joint.py папка начало.txt -er имя=k,имя=k [-turns 2] [-s 120] [-width 12] [-fixed | -pick 4] [-threads 10]
+    python tools/rotation/joint.py папка начало.txt -er имя=k,имя=k [-turns 2] [-s 120] [-width 12] [-fixed | -pick 4] [-threads 10] [-rolls 24,64]
 
 Порядок — как у людей: ротация, потом энергия, потом остальные статы.
 1. Артефакты под начало при заданном ВЭ (`artsearch -er`).
@@ -8,7 +8,8 @@
    `-fixed` — строгая: быстрее, но выигрыш часто теряется на срывах.
 3. Артефакты при случайной энергии, ВЭ теперь свободно.
 Шаги 2–3 повторяются `-turns` раз или пока растёт среднее на 300 проверочных раскладах. Начало —
-конфиг, где после `active` каждая строка — один круг. Лучшая пара — `папка/best.txt`.
+конфиг, где после `active` каждая строка — один круг. Лучшая пара — `папка/best.txt`. `-rolls` — на
+скольких раскладах подбираются артефакты и ротация: без энергии от врагов бой почти не случаен, хватает 1,2.
 
 Поиск ведётся на одних раскладах, выбирается по другим; окончательную оценку снимать в gcsim.
 """
@@ -31,6 +32,7 @@ ap.add_argument("-width", default="12")
 ap.add_argument("-fixed", action="store_true")
 ap.add_argument("-pick", default="4")
 ap.add_argument("-threads", default="10")
+ap.add_argument("-rolls", default="24,64")
 a = ap.parse_args()
 root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 os.makedirs(a.dir, exist_ok=True)
@@ -51,7 +53,7 @@ def score(p):
 
 
 def arts(src, out, *er):
-    text = run("artsearch", src, "-energy", "480,720,24", "-check", "0", "-o", out, *er)
+    text = run("artsearch", src, "-energy", "480,720," + a.rolls.split(",")[0], "-check", "0", "-o", out, *er)
     return " | ".join(x.strip() for x in text.split("лучшая:")[1].split("\n")[1:5])
 
 
@@ -69,7 +71,7 @@ b = arts(f("cur.txt"), f("a0.txt"), *(["-er", a.er] if a.er else []))
 say(f"сборка при ВЭ {a.er}", f("a0.txt"), b)
 cur = f("a0.txt")
 for k in range(1, a.turns + 1):
-    run("rounds", cur, "-o", f(f"r{k}"), *(["-fixed"] if a.fixed else ["-energy", "480,720,64", "-pick", a.pick]), "-nowait", "-width", a.width, "-s", a.s)
+    run("rounds", cur, "-o", f(f"r{k}"), *(["-fixed"] if a.fixed else ["-energy", "480,720," + a.rolls.split(",")[1], "-pick", a.pick]), "-nowait", "-width", a.width, "-s", a.s)
     say(f"круг {k}, ротация", f(f"r{k}.txt"))
     b = arts(f(f"r{k}.txt"), f(f"a{k}.txt"))
     v = say(f"круг {k}, сборка", f(f"a{k}.txt"), b)

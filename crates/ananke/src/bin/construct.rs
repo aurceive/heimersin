@@ -142,8 +142,9 @@ impl Squad {
         let cancel: String = CANCELS[p.cancel].iter().map(|a| format!("{n} {a}; ")).collect();
         let open = if p.skill > 0 { self.cast(c, first[p.first], true) } else { String::new() };
         let extra: String = extra[p.extra].iter().map(|u| format!("{hits}{cancel}{n} {u}; ")).collect();
-        let burst = if extra.is_empty() { String::new() } else { format!("{hits}{n} burst; ") };
-        format!("let t = f(); {open}{burst}{extra}while f() - t < {} {{ {}{hits}{cancel}}} ", p.field, casts(1))
+        // особые навыки бывают только после взрыва: нет энергии — нет и их
+        let burst = if extra.is_empty() { String::new() } else { format!("{hits}if .{n}.burst.ready {{ {n} burst; {extra}}} ") };
+        format!("let t = f(); {open}{burst}while f() - t < {} {{ {}{hits}{cancel}}} ", p.field, casts(1))
     }
 
     fn circle(&self, carry: usize, p: &Circle) -> String {

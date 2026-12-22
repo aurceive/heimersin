@@ -344,6 +344,19 @@ impl Sim {
         c
     }
 
+    /// Сработал ли эффект «при крите с шансом `prob`» у удара, который сейчас обрабатывается. При обходе
+    /// ветвей крит разыгрывается вместе с уроном ([`Sim::hit_crit`]); иначе урон остаётся средним, а
+    /// случайно только само срабатывание, как в gcsim с `-meancrit`.
+    pub fn crit_proc(&mut self, key: &'static str, prob: f64) -> bool {
+        match self.hits.last().expect("crit_proc outside of damage handling").crit {
+            Crit::Mean { p, .. } if self.oracle.is_none() => match self.flags.fixed_rand {
+                Some(_) => self.roll(key, p) && self.roll(key, prob),
+                None => self.roll(key, p * prob),
+            },
+            _ => self.hit_crit() && self.roll(key, prob),
+        }
+    }
+
     /// Урон удара, который сейчас обрабатывается: среднее, пока крит не разыгран.
     pub fn hit_damage(&self) -> f64 {
         self.hits.last().expect("hit_damage outside of damage handling").damage
