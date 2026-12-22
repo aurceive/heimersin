@@ -11,6 +11,42 @@ use crate::gcsl::names::hex;
 #[derive(Clone, Default)]
 pub struct Trace {
     pub lines: Vec<String>,
+    /// Что от какого действия пошло ([`Sim::attach_causes`]).
+    pub causes: Option<Causes>,
+}
+
+/// Действия боя и модификаторы, которые от них пошли: линии для программы `align`.
+#[derive(Default, Clone, Debug)]
+pub struct Causes {
+    pub acts: Vec<Act>,
+    pub sets: Vec<ModSet>,
+    /// Энергия: кадр, герой, сколько пришло (потолок не учтён), частицей ли и от какого действия. Меньше нуля — потрачена:
+    /// столько нужно было взрыву.
+    pub energy: Vec<(i32, usize, f64, bool, u32)>,
+}
+
+/// Выполненное действие: его номер — причина всего, что из него выросло.
+#[derive(Clone, Debug)]
+pub struct Act {
+    pub cause: u32,
+    pub f: i32,
+    pub char: usize,
+    pub action: super::types::Action,
+    /// Действие вместе с параметрами, как в программе.
+    pub text: String,
+    /// На кого смена.
+    pub to: usize,
+}
+
+/// Модификатор поставлен или обновлён.
+#[derive(Clone, Debug)]
+pub struct ModSet {
+    pub f: i32,
+    /// На ком: герой или враг (`None`).
+    pub on: Option<usize>,
+    pub key: String,
+    pub dur: i32,
+    pub cause: u32,
 }
 
 fn ele(e: Element) -> &'static str {
@@ -114,6 +150,33 @@ impl Sim {
         }
     }
 
+    /// Записывать, от какого действия пошёл каждый модификатор.
+    pub fn attach_causes(&mut self) {
+        self.trace.get_or_insert_with(Trace::default).causes = Some(Causes::default());
+    }
+    pub(super) fn note_set(&mut self, on: Option<usize>, key: &str, dur: i32) {
+        let (f, cause) = (self.f, self.end.cause);
+        if let Some(c) = self.trace.as_mut().and_then(|t| t.causes.as_mut()) {
+            c.sets.push(ModSet { f, on, key: key.to_string(), dur, cause });
+        }
+    }
+    pub(super) fn note_energy(&mut self, c: usize, e: f64, particle: bool) {
+        let (f, cause) = (self.f, self.end.cause);
+        if let Some(x) = self.trace.as_mut().and_then(|t| t.causes.as_mut()) {
+            x.energy.push((f, c, e, particle, cause));
+        }
+    }
+    pub(super) fn note_act(&mut self, action: super::types::Action, p: &super::types::Params, char: usize, to: usize) {
+        let (f, cause) = (self.f, self.end.cause);
+        if let Some(c) = self.trace.as_mut().and_then(|t| t.causes.as_mut()) {
+            let mut text = action.name().to_string();
+            if !p.is_empty() {
+                text += &format!("[{}]", p.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(","));
+            }
+            c.acts.push(Act { cause, f, char, action, text, to });
+        }
+    }
+
     /// Бухгалтерия урона: у каждого удара — множители формулы урона (для модели ресурсов).
     /// Строки `hit` в том же следе.
     pub fn attach_ledger(&mut self) {
@@ -166,6 +229,7 @@ impl Sim {
                 "elep": elep, "dmgp": s[st::DMGP], "cr": s[st::CR], "cd": s[st::CD], "em": s[st::EM],
                 "def": defmod, "res": resmod, "stacks": stacks, "elev": i.elevation, "dmg": *amount,
                 "active": sim.player.active, "rb": rb, "parts": parts,
+                "cause": sim.end.cause, "snap": atk.snapshot.source_frame, "amped": i.amped,
                 "batk": s[st::BASE_ATK], "atkp": s[st::ATKP], "atkf": s[st::ATK],
                 "mods": sim.chars[i.actor].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key.clone()).collect::<Vec<_>>(),
                 "emods": sim.combat.enemies[e].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key.clone()).collect::<Vec<_>>(),

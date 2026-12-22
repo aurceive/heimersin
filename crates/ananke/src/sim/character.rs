@@ -348,11 +348,15 @@ impl Sim {
     pub fn add_status(&mut self, c: usize, key: &str, dur: i32, hitlag: bool) {
         let f = self.f;
         mods::add(&mut self.chars[c].mods, Mod::status(key, dur, hitlag, f), f);
+        self.note_set(Some(c), key, dur);
     }
     /// Добавляет модификатор статов, атаки, перезарядки или реакций; срок — от текущего кадра.
     pub fn add_mod(&mut self, c: usize, mut m: Mod) {
         let f = self.f;
         m.set_expiry(f);
+        if self.trace.is_some() {
+            self.note_set(Some(c), &m.key, m.dur);
+        }
         mods::add(&mut self.chars[c].mods, m, f);
     }
     pub fn add_stat_mod(&mut self, c: usize, m: Mod) {
@@ -585,6 +589,7 @@ impl Sim {
         if ch.energy < 0.0 {
             ch.energy = 0.0;
         }
+        self.note_energy(c, e, false);
         self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre, change: e, src, particle: false });
     }
     pub fn consume_energy(&mut self, c: usize, delay: i32) {
@@ -600,6 +605,7 @@ impl Sim {
             }
             let pre = sim.chars[c].energy;
             sim.chars[c].energy = (pre - amount).max(0.0);
+            sim.note_energy(c, -amount, false);
             sim.emit(Ev::EnergyBurst, &mut Args::EnergyBurst { char: c, pre, cost: amount });
         }
         if delay == 0 {
@@ -621,6 +627,7 @@ impl Sim {
         if ch.energy > ch.energy_max {
             ch.energy = ch.energy_max;
         }
+        self.note_energy(c, amt, true);
         self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre, change: amt, src: &p.source, particle: true });
     }
 

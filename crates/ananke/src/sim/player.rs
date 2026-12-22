@@ -215,6 +215,7 @@ impl Sim {
             _ => return Err(NotReady::Err(format!("invalid action: {}", t.name()))),
         };
         r.map_err(NotReady::Err)?;
+        self.note_act(t, p, c, k);
         if t != Action::Attack {
             self.reset_all_normal_counter();
         }

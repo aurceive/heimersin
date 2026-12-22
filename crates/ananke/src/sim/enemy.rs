@@ -70,6 +70,7 @@ impl Sim {
     pub fn enemy_add_status(&mut self, i: usize, key: &str, dur: i32, hitlag: bool) {
         let f = self.f;
         mods::add(&mut self.combat.enemies[i].mods, Mod::status(key, dur, hitlag, f), f);
+        self.note_set(None, key, dur);
     }
     pub fn enemy_add_resist_mod(&mut self, i: usize, key: &str, dur: i32, hitlag: bool, ele: Element, value: f64) {
         let f = self.f;
@@ -77,6 +78,7 @@ impl Sim {
         m.hitlag = hitlag;
         m.set_expiry(f);
         mods::add(&mut self.combat.enemies[i].mods, m, f);
+        self.note_set(None, key, dur);
     }
     pub fn enemy_add_def_mod(&mut self, i: usize, key: &str, dur: i32, hitlag: bool, value: f64) {
         let f = self.f;
@@ -84,6 +86,7 @@ impl Sim {
         m.hitlag = hitlag;
         m.set_expiry(f);
         mods::add(&mut self.combat.enemies[i].mods, m, f);
+        self.note_set(None, key, dur);
     }
 
     pub fn queue_enemy_task(&mut self, i: usize, f: TaskFn, delay: i32) {

@@ -20,6 +20,7 @@ ananke считает бои трёх отрядов (user, Варка, Флин
 | [docs/rotation-space.md](docs/rotation-space.md) | **Пространство ротаций: как устроено и как искать поддеревьями** |
 | [docs/joint-search.md](docs/joint-search.md) | **Совместный поиск ротации и сборки: лучшая пара** |
 | [docs/squads.md](docs/squads.md) | **Отряды Варки и Флинса: перенос и результаты** |
+| [docs/lines.md](docs/lines.md) | **Ротация как линии баффов и урона: выравнивание** |
 | [docs/proof.md](docs/proof.md) | **Доказанная лучшая ротация: Прюн + Сахароза** |
 | [docs/no-energy.md](docs/no-energy.md) | **Второй вариант условий: без энергии на старте и от врагов** |
 | [docs/architecture.md](docs/architecture.md) | Устройство: модель боя, случайность, план формулы, этапы |
