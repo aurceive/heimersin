@@ -1,0 +1,11 @@
+# Пространство действий внутри одной ротации отряда user: 7 мест по 6 вариантов после взрыва Анастасии,
+# 6^7 = 279 936 листов. До дерева — ротация и начало второй, после — ещё одна (docs/rotation-space.md).
+before: yae skill:3; odette skill:2; danica skill, burst; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, dash, attack:5; yae skill:3; odette skill:2; danica burst; anastasya skill[hold=1], attack:3, burst;
+layer 7
+a1: anastasya attack:1;
+a3: anastasya attack:3;
+a5: anastasya attack:5;
+d: anastasya dash;
+u2: anastasya skill[unseal=2];
+u3: anastasya skill[unseal=3];
+after: yae skill:3; odette skill:2; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, dash, attack:5;

@@ -1,4 +1,4 @@
-# Пул устойчивого поиска (seqpolish -rot 6 -energy 480,720,16) для user-best-6rot.txt
+# Пул прежнего поиска с ожидаемой энергией атак (seqpolish -rot 6 -energy 480,720,16) для user-best-6rot.txt
 yaemiko-s46: yaemiko skill, attack:1, skill, skill
 odette-2: odette skill:2
 danica-s1: danica skill, burst
