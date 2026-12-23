@@ -1,5 +1,5 @@
 # Митя с0, Одетта с0, Валерий с0, Сахароза с6: лучшая найденная пара, с нуля (docs/solve.md). Строка — круг.
-# score -rot 6 — 125 309 ± 213 DPS; gcsim — 125 293 ± 218 (500 боёв).
+# score -rot 6 — 127 530 ± 122 DPS; gcsim — 127 686 ± 168 (800 боёв).
 mitya char lvl=90/90 cons=0 talent=10,10,10;
 mitya add weapon="dawningfrost" refine=1 lvl=90/90;
 mitya add set="deepshadow" count=4;
@@ -16,7 +16,7 @@ valeriy char lvl=90/90 cons=0 talent=10,10,10;
 valeriy add weapon="favoniussword" refine=5 lvl=90/90;
 valeriy add set="noblesseoblige" count=4;
 valeriy add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
-valeriy add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*8 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*3 cr=0.0331*9 cd=0.0662*8;
+valeriy add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*8 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*3 cr=0.0331*10 cd=0.0662*7;
 
 sucrose char lvl=90/90 cons=6 talent=10,10,10;
 sucrose add weapon="wanderingevenstar" refine=1 lvl=90/90;
@@ -29,9 +29,9 @@ target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
 energy every interval=600,601 amount=1;
 
 active odette;
-if .odette.burst.ready { odette burst; } odette skill, attack:1; valeriy skill, burst, charge; sucrose attack:1, skill, burst; mitya attack:1, skill[hold=1], dash, charge, walk, attack:1, walk, attack:1, walk, walk, charge, attack:1, walk, attack:1, charge; if .sucrose.burst.ready { sucrose burst; }
-odette skill, skill; valeriy attack:2, skill, dash, burst, charge; sucrose attack:1, walk, attack:1; mitya attack:1, walk, charge, walk, attack:1; sucrose attack:1, skill, dash; mitya skill[hold=1], charge, walk, burst, charge, walk, attack:1, walk, attack:1;
-odette skill, skill; valeriy burst, skill, charge; sucrose attack:1, dash, skill, dash; mitya attack:1, walk, charge, walk, attack:1, skill[hold=1], dash, charge, walk, attack:1, walk, attack:1, charge, attack:1;
-mitya walk, dash; odette attack:1, walk; if .valeriy.burst.ready { valeriy burst; } odette skill, dash, walk, walk, attack:1; sucrose burst, attack:1; odette skill, attack:1, walk; if .sucrose.burst.ready { sucrose burst; } valeriy skill, burst, walk, charge; sucrose attack:1, walk, skill, dash; mitya attack:1, charge, walk, attack:1; if .sucrose.burst.ready { sucrose burst; } sucrose charge; mitya skill[hold=1], dash, charge;
-mitya walk, attack:1; sucrose skill, walk, attack:1, charge; mitya attack:1, charge; odette burst, skill, walk, walk; valeriy skill, burst, charge; sucrose attack:1, skill, dash; mitya attack:1, charge, attack:1, skill[hold=1], charge;
-sucrose attack:1, skill, dash, attack:1; odette skill, skill, attack:1; sucrose attack:1, burst, dash; mitya attack:1, charge; valeriy burst, attack:1, charge; sucrose attack:1, charge; mitya attack:1, charge, walk, burst, charge, dash;
+odette skill, skill, attack:1; valeriy skill, burst, charge; sucrose skill, burst, attack:1; mitya attack:1, skill[hold=1], dash, charge, attack:2, charge, attack:1, dash, charge; if .sucrose.burst.ready { sucrose burst; }
+odette skill, skill; valeriy skill, dash, attack:2, burst, charge; sucrose attack:1, skill, dash; mitya attack:1, charge, attack:1; sucrose attack:1, skill, dash; mitya skill[hold=1], charge, burst, charge, attack:1, dash;
+odette skill, skill; valeriy burst, skill, charge; sucrose attack:1, dash, skill, dash; mitya attack:1, charge, attack:1, skill[hold=1], dash, charge, attack:2, charge, attack:1;
+odette attack:2, walk, attack:2; if .sucrose.burst.ready { sucrose burst; } if .mitya.burst.ready { mitya burst; } sucrose attack:1; odette skill, skill, walk, attack:1; if .sucrose.burst.ready { sucrose burst; } valeriy skill, walk, walk; if .valeriy.burst.ready { valeriy burst; } valeriy charge; sucrose attack:1, charge; mitya attack:1, charge; if .valeriy.burst.ready { valeriy burst; } mitya attack:1; sucrose attack:1, charge; mitya skill[hold=1], dash, charge;
+mitya attack:1; sucrose skill, walk, attack:1, charge; mitya attack:1, charge; odette burst, skill; valeriy skill, burst, charge; sucrose attack:1, skill, dash; mitya attack:1, charge, skill[hold=1], dash, attack:1, charge;
+sucrose attack:1, dash, skill; odette attack:1, walk, skill, skill; mitya attack:1, charge; sucrose attack:1, dash, burst; valeriy attack:1, burst, charge; sucrose attack:1, charge; mitya attack:1, charge, burst, charge, dash;

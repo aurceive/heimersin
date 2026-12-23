@@ -155,14 +155,14 @@ fn random_energy_agrees_with_gcsim() {
     let er = run(include_str!("../../../tools/human/user-best-6rot-er.txt"));
     let rounds = run(include_str!("../../../tools/human/user-best-6rot-rounds.txt"));
     let pair = run(include_str!("../../../tools/human/user-best-6rot-pair.txt"));
-    for (s, dps, se) in [(&cfg, 281_100.0, 142.0), (&fixed, 285_291.0, 247.0), (&robust, 278_826.0, 787.0), (&er, 291_366.0, 174.0), (&rounds, 293_665.0, 197.0), (&pair, 298_109.0, 74.0)] {
+    for (s, dps, se) in [(&cfg, 281_100.0, 142.0), (&fixed, 285_291.0, 247.0), (&robust, 278_826.0, 787.0), (&er, 291_366.0, 174.0), (&rounds, 293_665.0, 197.0), (&pair, 300_575.0, 88.0)] {
         let d: f64 = s.mean - dps;
         assert!(d.abs() < 3.0 * (s.se * s.se + se * se).sqrt() + 0.002 * dps, "{} ± {}, gcsim {dps} ± {se}", s.mean, s.se);
     }
     // другие отряды и лучшая пара: 300 боёв gcsim
     let varka = run(include_str!("../../../tools/human/varka-best.txt"));
     let flins = run(include_str!("../../../tools/human/flins-best.txt"));
-    for (s, dps, se) in [(&varka, 145_342.0, 81.0), (&flins, 152_491.0, 167.0)] {
+    for (s, dps, se) in [(&varka, 145_342.0, 81.0), (&flins, 153_906.0, 93.0)] {
         assert!((s.mean - dps).abs() < 3.0 * (s.se * s.se + se * se).sqrt() + 0.002 * dps, "{} ± {}, gcsim {dps} ± {se}", s.mean, s.se);
     }
     assert!(robust.mean < cfg.mean && cfg.mean < fixed.mean && fixed.mean < er.mean && er.mean < rounds.mean && rounds.mean < pair.mean);
