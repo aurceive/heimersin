@@ -2,7 +2,7 @@
 //!
 //! `solve отряд.txt [-carry герой] [-s секунд] [-o out] [-seeds] [-walk]`. Из файла берётся только сборка — всё до
 //! `active`. Этапы: построить круг для каждого порядка поддержек; правки всех кругов — каждому началу; полный
-//! спуск — лучшим; встряски — двум; последняя четверть времени — то же на раскладах случайной энергии.
+//! спуск — лучшим; встряски — трём, потом двум; последняя четверть времени — то же на раскладах случайной энергии.
 //! `-cut 0.05` — без случайности искать с запасом: частицы дают на 5 % меньше энергии (сам включается, когда нужно).
 //! `-from ротация.txt` — начать с готовой, а не строить (можно несколько).
 //! `-walk` — разрешить шаг после атаки и тем, у кого он в gcsim не измерен.
@@ -126,14 +126,15 @@ fn main() {
     }
     let quiet = |_: &str, _: f64| ();
     // все ротации этапа — одновременно: пачки правок у одной ротации занимают не все потоки
-    type Step<'a> = &'a (dyn Fn(&Rot, &dyn Fn() -> bool) -> Option<(f64, Rot)> + Sync);
+    type Step<'a> = &'a (dyn Fn(&Rot, u64, &dyn Fn() -> bool) -> Option<(f64, Rot)> + Sync);
     let stage = |name: &str, pool: &mut Vec<Seed>, keep: usize, until: f64, f: Step| {
         pool.truncate(keep);
         let late = || now() > until * secs;
         std::thread::scope(|s| {
-            for x in pool.iter_mut() {
-                s.spawn(|| {
-                    if let Some((d, r)) = f(&x.rot, &late) {
+            for (i, x) in pool.iter_mut().enumerate() {
+                let late = &late;
+                s.spawn(move || {
+                    if let Some((d, r)) = f(&x.rot, i as u64, late) {
                         (x.dps, x.rot) = (d, r);
                     }
                 });
@@ -143,8 +144,8 @@ fn main() {
         pool.dedup_by(|a, b| a.rot == b.rot);
         println!("[{:5.1} с] {name}: {}", now(), show(&mut pool.iter().map(|x| (x.tag.as_str(), x.dps))));
     };
-    stage("правки всех кругов", &mut pool, 99, 0.3, &|r, late| p.descend(r, false, 0, late, &quiet));
-    stage("полный спуск", &mut pool, 4, 0.5, &|r, late| p.descend(r, true, 0, late, &quiet));
+    stage("правки всех кругов", &mut pool, 99, 0.3, &|r, _, late| p.descend(r, false, 0, late, &quiet));
+    stage("полный спуск", &mut pool, 4, 0.5, &|r, _, late| p.descend(r, true, 0, late, &quiet));
     let from: Vec<Rot> = pool.iter().map(|x| x.rot.clone()).collect();
     // энергия впритык: на раскладах лучшая теряет заметно — дальше ищем с запасом
     let few = plain.clone().energy(480, 720, 32, SEARCH_SEED);
@@ -162,7 +163,15 @@ fn main() {
         q.drop = DROP;
         q
     };
-    stage("встряски", &mut pool, 2, 0.75, &|r, late| shaker(r).shake(r, &from, &KICKS, false, seed, late, &quiet));
+    stage("встряски", &mut pool, 3, 0.62, &|r, i, late| shaker(r).shake(r, &from, &KICKS, false, seed * 100 + i, late, &quiet));
+    let from: Vec<Rot> = from.into_iter().chain(pool.iter().map(|x| x.rot.clone())).collect();
+    // отставшая цепочка — копия лучшей с другим зерном
+    if let [a, b, ..] = &mut pool[..] {
+        if b.dps < a.dps * 0.99 {
+            (b.dps, b.rot, b.tag) = (a.dps, a.rot.clone(), a.tag.clone());
+        }
+    }
+    stage("ещё", &mut pool, 2, 0.75, &|r, i, late| shaker(r).shake(r, &from, &KICKS, false, seed * 100 + 50 + i, late, &quiet));
 
     // случайная энергия: спуск и встряски на представителях раскладов; принимается то, что лучше на всех 200
     // здесь есть и «взрыв, если готов»: без него в неудачном раскладе ротация стоит и ждёт энергию
