@@ -46,6 +46,9 @@ pub struct Measure {
     /// Расклады: зерно бросков на энергию атак и сдвиги выпадений энергии противника от начала
     /// интервала. Пусто — бой детерминированный.
     pub rolls: Vec<(u64, Arc<Vec<u16>>)>,
+    /// Запас: на какую долю меньше энергии дают частицы. Только для поиска без раскладов: найденное с запасом реже
+    /// срывается, когда энергия случайна.
+    pub cut: f64,
 }
 
 /// Оценка одного доигранного боя.
@@ -87,7 +90,7 @@ fn mean_se(v: &[f64]) -> (f64, f64) {
 
 impl Measure {
     pub fn new(d: i32, rot: u32) -> Measure {
-        Measure { d, rot, gcsim: false, span: (0, 0), rolls: vec![] }
+        Measure { d, rot, gcsim: false, span: (0, 0), rolls: vec![], cut: 0.0 }
     }
 
     /// Правила gcsim (сверка).
@@ -170,6 +173,7 @@ impl Measure {
         }
         f.sim.duration = self.d as f64 / 60.0;
         f.sim.flags.skip_invalid = true;
+        f.sim.flags.energy_cut = self.cut;
         // бой в n ротаций кончается вместе с программой
         f.sim.flags.damage_mode = self.rot > 0;
         f.sim.rotations.limit = self.rot;

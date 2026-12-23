@@ -3,6 +3,7 @@
 //! `solve отряд.txt [-carry герой] [-s секунд] [-o out] [-seeds] [-walk]`. Из файла берётся только сборка — всё до
 //! `active`. Этапы: построить круг для каждого порядка поддержек; правки всех кругов — каждому началу; полный
 //! спуск — лучшим; встряски — двум; последняя четверть времени — то же на раскладах случайной энергии.
+//! `-cut 0.05` — без случайности искать с запасом: частицы дают на 5 % меньше энергии (сам включается, когда нужно).
 //! `-from ротация.txt` — начать с готовой, а не строить (можно несколько).
 //! `-walk` — разрешить шаг после атаки и тем, у кого он в gcsim не измерен.
 
@@ -18,6 +19,10 @@ use rayon::prelude::*;
 const ROUNDS: usize = 6;
 /// На сколько вариант может отстать от исходной ротации на границе круга, доля урона боя.
 const DROP: f64 = 0.005;
+/// Если на раскладах энергии ротация теряет больше этой доли, встряски идут с запасом: частицы дают меньше на [`MARGIN`].
+const TIGHT: f64 = 0.015;
+const MARGIN: f64 = 0.05;
+/// Виды встрясок: пачка мелких правок и одна крупная, которая меняет строение круга.
 const KICKS: [Kick; 2] = [Kick { edits: (2, 4), loss: (0.0, 0.03) }, Kick { edits: (1, 1), loss: (0.02, 0.1) }];
 
 struct Seed {
@@ -31,6 +36,7 @@ fn main() {
     let (mut files, mut out, mut secs, mut carry, mut laps, mut seed) = (vec![], None, 60.0f64, None, 1usize, 1u64);
     let (mut seeds_only, mut walk) = (false, false);
     let mut from_files: Vec<String> = vec![];
+    let mut cut: Option<f64> = None;
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut val = || args.next().unwrap_or_else(|| panic!("{a} needs a value"));
@@ -40,6 +46,7 @@ fn main() {
             "-carry" => carry = Some(val()),
             "-seed" => seed = val().parse().expect("-seed"),
             "-laps" => laps = val().parse().expect("-laps"),
+            "-cut" => cut = Some(val().parse().expect("-cut")),
             "-from" => from_files.push(val()),
             "-seeds" => seeds_only = true,
             "-walk" => walk = true,
@@ -50,7 +57,8 @@ fn main() {
     let now = || t0.elapsed().as_secs_f64();
     let src = std::fs::read_to_string(&files[0]).expect("read config");
     let head: String = src.lines().take_while(|l| !l.starts_with("active") && !l.starts_with("fn ")).map(|l| format!("{l}\n")).collect();
-    let fixed = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32);
+    let plain = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32);
+    let fixed = Measure { cut: cut.unwrap_or(0.0), ..plain.clone() };
     let first = head.lines().find_map(|l| l.split_once(" char ").map(|x| x.0)).expect("a hero");
     let any = fixed.fight(&format!("{head}active {first};\n")).expect("config");
     let names: Vec<String> = any.sim.chars.iter().map(|c| c.key.clone()).collect();
@@ -108,11 +116,6 @@ fn main() {
     }
     let mut p = Polish::new(&fixed, &team, &[(0, 1.0)]);
     p.drop = DROP;
-    let shaker = || {
-        let mut q = Polish::new(&fixed, &team, &[(0, 1.0)]);
-        q.drop = DROP;
-        q
-    };
     let mut pool: Vec<Seed> = vec![];
     for (_, c, tag) in built {
         if let Some((dps, rot)) = p.read(&c).and_then(|r| Some((p.value(&r)?, r))) {
@@ -137,7 +140,23 @@ fn main() {
     stage("правки всех кругов", &mut pool, 99, 0.3, &|r, late| p.descend(r, false, 0, late, &quiet));
     stage("полный спуск", &mut pool, 4, 0.5, &|r, late| p.descend(r, true, 0, late, &quiet));
     let from: Vec<Rot> = pool.iter().map(|x| x.rot.clone()).collect();
-    stage("встряски", &mut pool, 2, 0.75, &|r, late| shaker().shake(r, &from, &KICKS, false, seed, late, &quiet));
+    // энергия впритык: на раскладах лучшая теряет заметно — дальше ищем с запасом
+    let few = plain.clone().energy(480, 720, 32, SEARCH_SEED);
+    let kept = pool.first().and_then(|x| Some(mean(&team.each(&few, &p.write(&x.rot))?) / x.dps)).unwrap_or(1.0);
+    let tight = Measure { cut: cut.unwrap_or(if kept < 1.0 - TIGHT { MARGIN } else { 0.0 }), ..plain.clone() };
+    if tight.cut != fixed.cut {
+        println!("[{:5.1} с] на раскладах −{:.1} %: дальше с запасом энергии {:.0} %", now(), (1.0 - kept) * 100.0, tight.cut * 100.0);
+    }
+    // с запасом ротация может и не сыграться целиком — тогда без него
+    let shaker = |r: &Rot| {
+        let mut q = Polish::new(&tight, &team, &[(0, 1.0)]);
+        if q.value(r).is_none() {
+            q = Polish::new(&fixed, &team, &[(0, 1.0)]);
+        }
+        q.drop = DROP;
+        q
+    };
+    stage("встряски", &mut pool, 2, 0.75, &|r, late| shaker(r).shake(r, &from, &KICKS, false, seed, late, &quiet));
 
     // случайная энергия: спуск и встряски на представителях раскладов; принимается то, что лучше на всех 64
     // здесь есть и «взрыв, если готов»: без него в неудачном раскладе ротация стоит и ждёт энергию
@@ -145,7 +164,7 @@ fn main() {
     let old = p;
     let mut team = team.clone();
     team.list.extend((0..names.len()).map(|who| acts::Act { who, what: "burst?", counts: true }));
-    let p = Polish::new(&fixed, &team, &[(0, 1.0)]);
+    let p = Polish::new(&plain, &team, &[(0, 1.0)]);
     for x in &mut pool {
         x.rot = p.read(&old.write(&x.rot)).expect("known actions");
     }

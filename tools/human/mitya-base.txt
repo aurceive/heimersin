@@ -18,7 +18,7 @@ valeriy add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
 valeriy add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*6 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*6 cr=0.0331*12 cd=0.0662*2;
 
 sucrose char lvl=90/90 cons=6 talent=10,10,10;
-sucrose add weapon="sacrificialfragments" refine=5 lvl=90/90;
+sucrose add weapon="wanderingevenstar" refine=1 lvl=90/90;
 sucrose add set="vv" count=4;
 sucrose add stats hp=4780 atk=311 em=186.5 em=186.5 em=186.5;
 sucrose add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*8 er=0.0551*12 cr=0.0331*4 cd=0.0662*2;

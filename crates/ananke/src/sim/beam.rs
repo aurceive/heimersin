@@ -102,7 +102,10 @@ impl Team {
         let v = m.roots(&m.fight(&self.file(circles)).ok()?);
         let one = |f: &Fight| {
             let mut g = f.clone();
-            m.play(&mut g).ok()?;
+            if m.play(&mut g).is_err() {
+                // в этом раскладе ротация невозможна
+                return (!m.rolls.is_empty()).then_some(0.0);
+            }
             let x = m.value(&g);
             (x.whole || !m.rolls.is_empty()).then_some(x.value)
         };

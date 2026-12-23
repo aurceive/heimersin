@@ -307,22 +307,37 @@ impl<'a> Polish<'a> {
         v
     }
 
-    /// Правки набора `sets` к ротации `cur`, в случайном порядке, без повторов.
+    /// Правка, которая почти никогда не помогает (меньше 0,1 удачи на тысячу проб — подсчёт на шести отрядах,
+    /// docs/solve.md): чужое действие в одном или нескольких кругах. `n` — во скольких кругах правка.
+    fn hopeless(&self, c: &[u8], e: Edit, n: u32) -> bool {
+        let who = |p: usize| c.get(p).map(|&a| self.who(a));
+        n as usize + 1 < self.team.rounds
+            && match e {
+                Edit::Insert(p, a) => who(p as usize) != Some(self.who(a)) && (p == 0 || who(p as usize - 1) != Some(self.who(a))),
+                Edit::Replace(p, a) => who(p as usize) != Some(self.who(a)),
+                _ => false,
+            }
+    }
+
+    /// Правки набора `sets` к ротации `cur`, в случайном порядке, без повторов. Порядок именно случайный: если
+    /// вперёд идут самые удачливые правки, спуск быстрее, а вершины хуже (docs/solve.md).
     fn jobs(&self, cur: &Rot, wide: bool, seed: u64) -> Vec<(Rot, Mark)> {
         let mut seen: HashSet<Rot> = HashSet::new();
-        let mut v: Vec<(Rot, Mark)> = vec![];
+        let mut v: Vec<(u64, (Rot, Mark))> = vec![];
         for (set, like) in self.sets(wide) {
             for e in self.edits(&cur[like]) {
+                if self.hopeless(&cur[like], e, set.count_ones()) {
+                    continue;
+                }
                 if let Some(x) = Self::with(cur, set, like, e) {
                     if seen.insert(x.clone()) {
-                        v.push((x, (set, like, e)));
+                        v.push((super::data::mix(seed ^ (v.len() as u64) << 20), (x, (set, like, e))));
                     }
                 }
             }
         }
-        let mut keyed: Vec<(u64, (Rot, Mark))> = v.into_iter().enumerate().map(|(i, x)| (super::data::mix(seed ^ (i as u64) << 20), x)).collect();
-        keyed.sort_by_key(|x| x.0);
-        keyed.into_iter().map(|x| x.1).collect()
+        v.sort_by_key(|x| x.0);
+        v.into_iter().map(|x| x.1).collect()
     }
 
     /// Спуск, пока есть лучшая правка и не вышло время. Правки берутся пачками в случайном порядке: из пачки

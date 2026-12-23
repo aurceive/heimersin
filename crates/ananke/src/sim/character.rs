@@ -609,7 +609,7 @@ impl Sim {
         }
     }
     pub fn receive_particle(&mut self, c: usize, p: &Particle, active: bool, party: usize) {
-        let amt = self.particle_energy(c, p, active, party);
+        let amt = self.particle_energy(c, p, active, party) * (1.0 - self.flags.energy_cut);
         if self.edist.is_some() {
             self.dist_add(c, amt, false);
             self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre: f64::NAN, change: amt, src: &p.source, particle: true });

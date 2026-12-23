@@ -78,6 +78,8 @@ pub struct Flags {
     /// Энергия от обычных атак — ожидаемая (накопление шанса до 1).
     pub expected_hit_energy: bool,
     pub skip_waiting_after: i32,
+    /// На какую долю меньше энергии дают частицы: запас для поиска без случайности.
+    pub energy_cut: f64,
     pub skip_invalid: bool,
     /// Анастасия теряет благословение чести, уходя с поля: так в игре, в gcsim — нет (реестр А17).
     pub honor_ends_on_swap: bool,
@@ -555,6 +557,7 @@ crate::canon_struct!(Flags {
     mean_crit,
     expected_hit_energy,
     skip_waiting_after,
+    energy_cut,
     skip_invalid,
     honor_ends_on_swap,
     fixed_rand,
