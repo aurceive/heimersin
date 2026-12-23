@@ -31,7 +31,7 @@ fn main() {
     ananke::init_threads();
     let (mut files, mut out, mut tables, mut check) = (vec![], None, false, 300u32);
     let (mut two, mut only, mut rolls, mut all, mut wide): (bool, Option<String>, u32, bool, bool) = (true, None, 0, false, false);
-    let mut exits = 2usize;
+    let (mut exits, mut walk) = (2usize, false);
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
@@ -41,6 +41,7 @@ fn main() {
             "-exits" => exits = args.next().and_then(|x| x.parse().ok()).expect("-exits"),
             "-all" => all = true,
             "-wide" => wide = true,
+            "-walk" => walk = true,
             "-energy" => rolls = args.next().and_then(|x| x.parse().ok()).expect("-energy"),
             "-carry" => only = args.next(),
             "-check" => check = args.next().and_then(|x| x.parse().ok()).expect("-check"),
@@ -55,7 +56,7 @@ fn main() {
     let f = m.fight(&format!("{head}{any}\n")).expect("fight");
     let names: Vec<String> = f.sim.chars.iter().map(|c| c.key.clone()).collect();
     let hits = f.sim.chars.iter().map(|c| c.normal_hit_num as usize).collect();
-    let mut s = Squad { head, names, hits, m, wide, exits, rolls };
+    let mut s = Squad { head, names, hits, m, wide, exits, rolls, keep: false, laps: usize::MAX, walk };
     let t = Instant::now();
     let mut found: Vec<(f64, Plan)> = vec![];
     let carries: Vec<usize> = (0..s.names.len()).filter(|&c| only.as_ref().is_none_or(|o| *o == s.names[c])).collect();

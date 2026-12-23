@@ -131,6 +131,23 @@ impl<'a> Polish<'a> {
         self.legal(r).then(|| self.finish(&self.roots[first], r.iter().flatten(), None))?
     }
 
+    /// Та же ротация без действий, до которых бой не дошёл.
+    pub fn trim(&self, r: &Rot) -> Rot {
+        let mut v = self.roots[self.who(r[0][0])].clone();
+        let mut out = r.clone();
+        for (i, c) in r.iter().enumerate() {
+            for (k, &a) in c.iter().enumerate() {
+                let ended = v.iter_mut().map(|f| !f.extend(self.acts[a as usize].clone(), self.m.d).unwrap_or(false)).fold(true, |s, e| s & e);
+                if ended {
+                    out[i].truncate(k + 1);
+                    out.truncate(i + 1);
+                    return out;
+                }
+            }
+        }
+        out
+    }
+
     /// Бои перед каждым действием ротации и её ход по кругам.
     fn marks(&self, r: &Rot, dps: f64) -> (Vec<Vec<Fight>>, Pace) {
         let mut v = self.roots[self.who(r[0][0])].clone();

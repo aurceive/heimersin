@@ -63,7 +63,8 @@ pub fn mean(v: &[f64]) -> f64 {
 }
 
 impl Team {
-    /// `ready` — добавить взрывы (и навыки со сбросом отката) по готовности, `all` — все отмены всем.
+    /// `ready` — добавить взрывы (и навыки со сбросом отката) по готовности, `all` — все отмены всем (шаг — тем, у кого он
+    /// измерен, [`acts::walks`]).
     pub fn new(m: &Measure, src: &str, rounds: usize, ready: bool, all: bool) -> (Team, Vec<String>) {
         let head: String = src.lines().take_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect();
         let sim = m.fight(src).expect("fight").sim;
@@ -77,7 +78,7 @@ impl Team {
         for (who, n) in names.iter().enumerate() {
             // все отмены всем: в обычном списке у героя только те, что ему когда-либо пригодились
             for what in ["dash", "jump", "walk", "charge"].into_iter().filter(|_| all) {
-                if !list.iter().any(|a| a.who == who && a.what == what) {
+                if !list.iter().any(|a| a.who == who && a.what == what) && (what != "walk" || acts::walks(n)) {
                     list.push(Act { who, what, counts: false });
                 }
             }

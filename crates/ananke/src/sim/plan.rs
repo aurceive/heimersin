@@ -3,6 +3,7 @@
 
 use rayon::prelude::*;
 
+use super::acts;
 use super::measure::Measure;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -77,6 +78,8 @@ pub struct Squad {
     pub keep: bool,
     /// Сколько раз пройти все шаги подбора, если они ещё помогают.
     pub laps: usize,
+    /// Шаг после атаки и тем, у кого он в gcsim не измерен.
+    pub walk: bool,
 }
 
 /// Навыки с параметрами — из описания умений: вид первого навыка и то, что жмут после взрыва.
@@ -262,7 +265,7 @@ pub fn fit_circle(s: &Squad, cur: &mut Plan, best: &mut f64, h: usize) -> bool {
         const FIELDS: [i32; 7] = [240, 360, 480, 600, 720, 840, 960];
         let mut v = vec![];
         for hits in 1..=s.hits[carry] {
-            for cancel in 0..CANCELS.len() {
+            for cancel in (0..CANCELS.len()).filter(|&k| s.walk || acts::walks(&s.names[carry]) || !CANCELS[k].contains(&"walk")) {
                 for (skill, burst) in [(0, 1), (0, 2), (1, 0), (1, 1), (2, 0), (2, 2)] {
                     for field in FIELDS {
                         let main = Carry { hits, cancel, skill, burst, field, ..cur.half[h].main.clone() };

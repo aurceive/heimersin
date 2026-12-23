@@ -37,6 +37,6 @@ fn main() {
     let (d, x) = if climb { p.climb(&r, &late, &log) } else { p.descend(&r, true, pairs, &late, &log) }.expect("value");
     println!("итог {d:.1} за {:.1} с", t.elapsed().as_secs_f64());
     if let Some(o) = out {
-        std::fs::write(format!("{o}.txt"), team.file(&p.write(&x))).expect("write");
+        std::fs::write(format!("{o}.txt"), team.file(&p.write(&p.trim(&x)))).expect("write");
     }
 }

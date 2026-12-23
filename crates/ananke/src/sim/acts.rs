@@ -30,6 +30,12 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
     v
 }
 
+/// Измерен ли в gcsim шаг после обычной атаки. У этих героев нет: стоит то же число, что и до следующей атаки, а
+/// шаг ещё и сбрасывает серию — «выстрел, шаг, выстрел» выходит быстрее, чем в игре. Искать с ним нечестно.
+pub fn walks(key: &str) -> bool {
+    !["anastasya", "faruzan"].contains(&key)
+}
+
 pub fn code(p: &str) -> Arc<Code> {
     let p = unfold(p);
     compile(&gcsl::parse(&if p.is_empty() || p.ends_with([';', '}']) { p.clone() } else { format!("{p};") }).unwrap_or_else(|e| panic!("{p}: {e:?}")).1)
