@@ -4,9 +4,12 @@ pub mod anastasya;
 pub mod columbina;
 pub mod danica;
 pub mod durin;
+pub mod faruzan;
 pub mod flins;
 pub mod ineffa;
+pub mod luminecryo;
 pub mod mitya;
+pub mod mizuki;
 pub mod nicole;
 pub mod odette;
 pub mod prune;
@@ -41,6 +44,9 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "sucrose" => &sucrose::Sucrose,
         "sandrone" => &sandrone::Sandrone,
         "mitya" => &mitya::Mitya,
+        "yumemizukimizuki" => &mizuki::Mizuki,
+        "faruzan" => &faruzan::Faruzan,
+        "luminecryo" => &luminecryo::LumineCryo,
         "valeriy" => &valeriy::Valeriy,
         _ => return None,
     })
@@ -49,9 +55,9 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "danica" | "varka" | "sandrone" => WeaponClass::Claymore,
-        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" => WeaponClass::Catalyst,
-        "odette" | "durin" | "valeriy" => WeaponClass::Sword,
-        "anastasya" => WeaponClass::Bow,
+        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" => WeaponClass::Catalyst,
+        "odette" | "durin" | "valeriy" | "luminecryo" => WeaponClass::Sword,
+        "anastasya" | "faruzan" => WeaponClass::Bow,
         "flins" | "ineffa" => WeaponClass::Spear,
         _ => return None,
     })
@@ -75,6 +81,9 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "sucrose" => sucrose::new(sim, c, params),
         "sandrone" => sandrone::new(sim, c, params),
         "mitya" => mitya::new(sim, c, params),
+        "yumemizukimizuki" => mizuki::new(sim, c, params),
+        "faruzan" => faruzan::new(sim, c, params),
+        "luminecryo" => luminecryo::new(sim, c, params),
         "valeriy" => valeriy::new(sim, c, params),
         _ => Err(format!("character {key} is not implemented yet")),
     }
@@ -82,7 +91,7 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
 
 pub(crate) fn body(key: &str) -> Body {
     match key {
-        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" => Body::Girl,
+        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" => Body::Girl,
         "varka" | "flins" | "valeriy" => Body::Male,
         "prune" => Body::Loli,
         "durin" | "mitya" => Body::Boy,

@@ -440,8 +440,11 @@ impl Sim {
                         });
                         self.add_mod(c, m);
                     }
-                    self.subscribe(Ev::SpecialReactionAttack, "cryo-res-lunarcharge", (), |_sim, _args, _| {
-                        unimplemented!("lunar reactions")
+                    self.subscribe(Ev::SpecialReactionAttack, "cryo-res-lunarcharge", (), |sim, args, _| {
+                        let event::Args::Hit { target, atk } = args else { return };
+                        if target.kind() == types::TargetKind::Enemy && (sim.aura_contains(*target, Element::Cryo) || sim.aura_contains(*target, Element::Frozen)) {
+                            atk.snapshot.stats[st::CR] += 0.15;
+                        }
                     });
                 }
                 Element::Electro => {

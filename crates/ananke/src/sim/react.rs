@@ -425,7 +425,7 @@ impl Sim {
             ignore_def_percent: 1.0,
             ..Default::default()
         };
-        let Some(flat) = self.shared_dmg(t, &ai, &p, who, 3.0, 1.0) else { return };
+        let Some((flat, snap)) = self.shared_dmg(t, &ai, &p, who, 3.0, 1.0) else { return };
         ai.flat_dmg = flat;
         ai.actor = self.rx(t).lc_owner;
         let cb = consume.then(|| {
@@ -434,13 +434,13 @@ impl Sim {
                 sim.reduce_mod(t, AuraMod::Hydro, 10.0);
             })
         });
-        self.queue_attack_with_snap(ai, Snapshot::default(), p, 0, vec![cb]);
+        self.queue_attack_with_snap(ai, snap, p, 0, vec![cb]);
     }
 
     /// Урон реакции от нескольких героев: у каждого свой вклад с критом, вклады идут по убыванию с долями
     /// [`LC_SHARE`]. `k` — множитель реакции, `mult` — множитель удара. При среднем крите — точное ожидание по
     /// всем исходам критов. `None` — вклада нет ни у кого.
-    fn shared_dmg(&mut self, t: TargetRef, ai: &AttackInfo, p: &super::combat::AttackPattern, who: [bool; MAX_CHARS], k: f64, mult: f64) -> Option<f64> {
+    fn shared_dmg(&mut self, t: TargetRef, ai: &AttackInfo, p: &super::combat::AttackPattern, who: [bool; MAX_CHARS], k: f64, mult: f64) -> Option<(f64, Snapshot)> {
         let mut ai = ai.clone();
         // урон без крита, шанс и урон крита
         let mut parts: Vec<(f64, f64, f64)> = vec![];
@@ -468,22 +468,30 @@ impl Sim {
         if parts.is_empty() {
             return None;
         }
+        // урон и был ли крит у главного вклада
         let total = |crits: &dyn Fn(usize) -> bool| {
-            let mut v: Vec<f64> = parts.iter().enumerate().map(|(i, x)| if crits(i) { x.0 * (1.0 + x.2) } else { x.0 }).collect();
-            v.sort_by(|a, b| b.total_cmp(a));
-            v.iter().zip(LC_SHARE).fold(0.0, |s, (d, k)| s + d * k)
+            let mut v: Vec<(f64, bool)> = parts.iter().enumerate().map(|(i, x)| if crits(i) { (x.0 * (1.0 + x.2), true) } else { (x.0, false) }).collect();
+            v.sort_by(|a, b| b.0.total_cmp(&a.0));
+            (v.iter().zip(LC_SHARE).fold(0.0, |s, (d, k)| s + d.0 * k), v[0].1 as u8 as f64)
         };
-        Some(match self.flags.fixed_rand {
+        let (flat, crit) = match self.flags.fixed_rand {
             Some(x) => total(&|i| x <= parts[i].1),
-            None if self.flags.mean_crit => (0..1u32 << parts.len())
-                .map(|m| {
-                    let on = |i: usize| m >> i & 1 == 1;
-                    let w: f64 = parts.iter().enumerate().map(|(i, x)| if on(i) { x.1.clamp(0.0, 1.0) } else { 1.0 - x.1.clamp(0.0, 1.0) }).product();
-                    if w > 0.0 { w * total(&on) } else { 0.0 }
-                })
-                .sum(),
+            None if self.flags.mean_crit => (0..1u32 << parts.len()).fold((0.0, 0.0), |s, m| {
+                let on = |i: usize| m >> i & 1 == 1;
+                let w: f64 = parts.iter().enumerate().map(|(i, x)| if on(i) { x.1.clamp(0.0, 1.0) } else { 1.0 - x.1.clamp(0.0, 1.0) }).product();
+                if w > 0.0 {
+                    let (d, c) = total(&on);
+                    (s.0 + w * d, s.1 + w * c)
+                } else {
+                    s
+                }
+            }),
             None => unimplemented!("shared reactions with rolled crits"),
-        })
+        };
+        // сам удар — крит, если крит был у главного вклада: урон это не меняет, но «Фавоний» срабатывает
+        let mut snap = Snapshot::default();
+        snap.stats[st::CR] = crit;
+        Some((flat, snap))
     }
 
     /// Звёздное рассеивание крио: удар по всем рядом и вихрь, который копит заряды и взрывается.
@@ -546,9 +554,9 @@ impl Sim {
         let mult = mult * (1.0 + self.custom(STELLAR_SWIRL_BONUS_MULT_KEY));
         for e in self.combat.enemies_within(p) {
             let t = TargetRef::Enemy(e);
-            let Some(flat) = self.shared_dmg(t, &ai, p, who, 1.0, mult) else { continue };
+            let Some((flat, snap)) = self.shared_dmg(t, &ai, p, who, 1.0, mult) else { continue };
             let one = self.combat.single_target(self.combat.key_of(t));
-            self.queue_attack_with_snap(AttackInfo { flat_dmg: flat, ..ai.clone() }, Snapshot::default(), one, delay, vec![]);
+            self.queue_attack_with_snap(AttackInfo { flat_dmg: flat, ..ai.clone() }, snap, one, delay, vec![]);
         }
     }
 

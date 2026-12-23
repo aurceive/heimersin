@@ -96,14 +96,15 @@ impl Team {
         format!("{}active {first};\n{}", self.head, circles.iter().map(|r| unfold(&format!("{r};")) + "\n").collect::<String>())
     }
 
-    /// DPS в каждом раскладе; `None` — где-то не все круги.
+    /// DPS в каждом раскладе. Без раскладов `None` — не все круги; в раскладе такой бой входит своим DPS: ротация
+    /// встала без энергии, и это её цена.
     pub fn each(&self, m: &Measure, circles: &[String]) -> Option<Vec<f64>> {
         let v = m.roots(&m.fight(&self.file(circles)).ok()?);
         let one = |f: &Fight| {
             let mut g = f.clone();
             m.play(&mut g).ok()?;
             let x = m.value(&g);
-            x.whole.then_some(x.value)
+            (x.whole || !m.rolls.is_empty()).then_some(x.value)
         };
         v.par_iter().map(one).collect()
     }

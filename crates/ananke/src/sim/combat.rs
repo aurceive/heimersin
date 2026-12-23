@@ -200,6 +200,9 @@ pub struct Gadget {
     pub on_kill: Option<GadgetFn>,
     pub on_expiry: Option<GadgetFn>,
     pub on_think: Option<GadgetFn>,
+    /// Игрок касается гаджета (он всегда рядом) — начиная с кадра `touch_from`.
+    pub on_touch: Option<GadgetFn>,
+    pub touch_from: i32,
     pub think_interval: i32,
     pub duration: i32,
     pub since_last_think: i32,
@@ -216,6 +219,7 @@ crate::fn_kind!(
 pub enum GadgetTyp {
     PolestarField,
     StellarVortex,
+    YumemiSnack,
 }
 
 impl Gadget {
@@ -227,6 +231,8 @@ impl Gadget {
             on_kill: None,
             on_expiry: None,
             on_think: None,
+            on_touch: None,
+            touch_from: 0,
             think_interval: 0,
             duration: 0,
             since_last_think: 0,
@@ -235,7 +241,7 @@ impl Gadget {
     }
     pub fn limit(typ: GadgetTyp) -> usize {
         match typ {
-            GadgetTyp::PolestarField | GadgetTyp::StellarVortex => 0,
+            GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::YumemiSnack => 0,
         }
     }
 }
@@ -551,7 +557,16 @@ impl Sim {
     }
 
     pub(super) fn combat_tick(&mut self) {
-        // столкновения гаджетов: у поля Полярной звезды их нет
+        // касания: до хода врагов; у поля и вихря их нет
+        for i in 0..self.combat.gadgets.len() {
+            let Some(g) = self.combat.gadgets.get(i).and_then(|g| g.as_ref()) else { continue };
+            if self.f >= g.touch_from {
+                if let Some(f) = g.on_touch.clone() {
+                    let key = g.base.key;
+                    f.call(self, key);
+                }
+            }
+        }
         for i in 0..self.combat.enemies.len() {
             self.enemy_tick(i);
         }
@@ -739,7 +754,7 @@ crate::canon_struct!(TargetBase {
     icd_dmg_counter,
 });
 crate::canon_enum!(GadgetTyp);
-crate::canon_struct!(Gadget { base, typ, on_kill, on_expiry, on_think, think_interval, duration, since_last_think, area } time { src });
+crate::canon_struct!(Gadget { base, typ, on_kill, on_expiry, on_think, on_touch, think_interval, duration, since_last_think, area } time { src, touch_from });
 /// Пустые места в списке объектов и счётчик их уборки на ход боя не влияют (объект ищется по
 /// ключу, порядок живых тот же), поэтому в вид не входят.
 impl crate::sim::data::Canon for Combat {

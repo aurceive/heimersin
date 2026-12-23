@@ -57,7 +57,7 @@ fn main() {
 
     // начала: каждый порядок поддержек, касты по готовности и с ожиданием
     let mut jobs: Vec<(usize, Vec<usize>, bool)> = vec![];
-    for c in (0..names.len()).filter(|&c| carry.as_ref().is_none_or(|x| *x == names[c])) {
+    for c in (0..names.len()).filter(|&c| carry.as_ref().is_none_or(|x| names[c].contains(x.as_str()))) {
         for o in plan::orders(&(0..names.len()).filter(|&x| x != c).collect::<Vec<_>>()) {
             jobs.extend([false, true].map(|wait| (c, o.clone(), wait)));
         }

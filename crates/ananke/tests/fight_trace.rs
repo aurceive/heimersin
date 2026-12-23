@@ -117,3 +117,13 @@ fn mitya_squad() {
     compare("mitya-moves 0.05", trace_config_rand(moves, 0.05), include_str!("fight/mitya-moves-rand0.05-gcsim.jsonl"));
     compare("mitya-moves 0.5", trace_config_rand(moves, 0.5), include_str!("fight/mitya-moves-rand0.5-gcsim.jsonl"));
 }
+
+/// Мидзуки с2, Одетта, крио-Люмин с6, Фарузан с6: сон, закуски, звёздная заряженная атака, вихри Фарузан.
+#[test]
+fn mizuki_squad() {
+    let (main, moves) = (include_str!("fight/mizuki.txt"), include_str!("fight/mizuki-moves.txt"));
+    compare("mizuki 0.5", trace_config_rand(main, 0.5), include_str!("fight/mizuki-rand0.5-gcsim.jsonl"));
+    compare("mizuki 0.95", trace_config_rand(main, 0.95), include_str!("fight/mizuki-rand0.95-gcsim.jsonl"));
+    compare("mizuki-moves 0.05", trace_config_rand(moves, 0.05), include_str!("fight/mizuki-moves-rand0.05-gcsim.jsonl"));
+    compare("mizuki-moves 0.95", trace_config_rand(moves, 0.95), include_str!("fight/mizuki-moves-rand0.95-gcsim.jsonl"));
+}
