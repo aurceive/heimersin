@@ -65,6 +65,12 @@ impl Plan {
 pub const CANCELS: [&[&str]; 8] =
     [&[], &["dash"], &["jump"], &["walk"], &["charge"], &["charge", "dash"], &["charge", "walk"], &["charge", "jump"]];
 
+/// Чем кончается связка носителя: отмены, у Сандроне — ещё лучи.
+pub fn cancels(key: &str) -> Vec<Vec<&'static str>> {
+    let v = CANCELS.iter().map(|c| c.to_vec());
+    if key == "sandrone" { v.filter(|c| !c.contains(&"charge")).chain(acts::BEAMS.map(|b| vec![b])).collect() } else { v.collect() }
+}
+
 pub struct Squad {
     pub head: String,
     pub names: Vec<String>,
@@ -125,7 +131,7 @@ impl Squad {
             s + &one(p.burst, "burst")
         };
         let hits = format!("{n} attack; {}", casts(2)).repeat(p.hits);
-        let cancel: String = CANCELS[p.cancel].iter().map(|a| format!("{n} {a}; ")).collect();
+        let cancel: String = cancels(n)[p.cancel].iter().map(|a| format!("{n} {a}; ")).collect();
         let open = if p.skill > 0 { self.cast(c, first[p.first], true) } else { String::new() };
         let extra: String = extra[p.extra].iter().map(|u| format!("{hits}{cancel}{n} {u}; ")).collect();
         // особые навыки бывают только после взрыва: нет энергии — нет и их
@@ -264,8 +270,13 @@ pub fn fit_circle(s: &Squad, cur: &mut Plan, best: &mut f64, h: usize) -> bool {
         // особых — следом, иначе вариантов в десятки раз больше (`-wide` — всё сразу)
         const FIELDS: [i32; 7] = [240, 360, 480, 600, 720, 840, 960];
         let mut v = vec![];
-        for hits in 1..=s.hits[carry] {
-            for cancel in (0..CANCELS.len()).filter(|&k| s.walk || acts::walks(&s.names[carry]) || !CANCELS[k].contains(&"walk")) {
+        let ends = cancels(&s.names[carry]);
+        // без ударов — только если связка что-то делает и так
+        for hits in 0..=s.hits[carry] {
+            for cancel in (0..ends.len()).filter(|&k| s.walk || acts::walks(&s.names[carry]) || !ends[k].contains(&"walk")) {
+                if hits == 0 && !ends[cancel].iter().any(|a| a.contains('[')) {
+                    continue;
+                }
                 for (skill, burst) in [(0, 1), (0, 2), (1, 0), (1, 1), (2, 0), (2, 2)] {
                     for field in FIELDS {
                         let main = Carry { hits, cancel, skill, burst, field, ..cur.half[h].main.clone() };

@@ -233,6 +233,8 @@ pub mod tag {
     pub const MONA_BUBBLE_BREAK: u8 = 9;
     pub const NIGHTSOUL: u8 = 10;
     pub const VARKA_SPECIAL: u8 = 12;
+    pub const SANDRONE_BEAM: u8 = 13;
+    pub const VALERIY_SPECIAL: u8 = 14;
     pub const NONE_STAT: u8 = 15;
     pub const OVERLOAD: u8 = 16;
     pub const SUPERCONDUCT: u8 = 17;

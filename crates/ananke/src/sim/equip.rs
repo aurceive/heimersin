@@ -18,7 +18,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
         | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" => WeaponClass::Catalyst,
         "deathmatch" | "favoniuslance" | "prospectorsshovel" => WeaponClass::Spear,
-        "bladeofatonement" | "serpentspine" | "favoniusgreatsword" => WeaponClass::Claymore,
+        "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
         "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" => WeaponClass::Sword,
         _ => return None,
     })
@@ -212,6 +212,29 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 let (src, d) = (format!("favonius-{}", sim.chars[c].key), sim.chars[c].particle_delay);
                 sim.queue_particle(&src, 3.0, Element::None, d);
                 sim.add_status(c, ICD, cd, true);
+            });
+        }
+        // после реакции или урона навыка на поле
+        "mailedflower" => {
+            let mut m = zero_stats();
+            m[st::ATKP] = 0.09 + r * 0.03;
+            m[st::EM] = 36.0 + r * 12.0;
+            fn buff(sim: &mut Sim, c: usize, m: Stats) {
+                if sim.player.active == c {
+                    sim.add_mod(c, Mod::stat_const("mailedflower", 8 * 60, None, m).hitlag());
+                }
+            }
+            sim.subscribe(Ev::EnemyDamage, &format!("mailedflower-skill-{ck}"), (c, m), |sim, a, &(c, m)| {
+                let Args::Damage { atk, .. } = a else { return };
+                if atk.info.actor == c && matches!(atk.info.attack_tag, tag::ELEMENTAL_ART | tag::ELEMENTAL_ART_HOLD) {
+                    buff(sim, c, m);
+                }
+            });
+            subscribe_reactions(sim, &format!("mailedflower-{ck}"), (c, m), |sim, a, &(c, m)| {
+                let Args::Hit { atk, .. } = a else { return };
+                if atk.info.actor == c {
+                    buff(sim, c, m);
+                }
             });
         }
         "prospectorsshovel" => {

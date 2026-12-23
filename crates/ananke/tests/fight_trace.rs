@@ -99,3 +99,10 @@ fn no_energy_and_favonius() {
     compare("favonius 0.5", trace_config_rand(a, 0.5), include_str!("fight/varka-favonius-rand0.5-gcsim.jsonl"));
     compare("favonius 0.05", trace_config_rand(a, 0.05), include_str!("fight/varka-favonius-rand0.05-gcsim.jsonl"));
 }
+
+/// Сандроне: луч заряженной атаки меняет длину на ходу, навык тратит расшифровку.
+#[test]
+fn sandrone_squad() {
+    check("sandrone", include_str!("fight/sandrone.txt"), include_str!("fight/sandrone-gcsim.jsonl"));
+    check("sandrone-moves", include_str!("fight/sandrone-moves.txt"), include_str!("fight/sandrone-moves-gcsim.jsonl"));
+}

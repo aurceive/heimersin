@@ -15,6 +15,23 @@ pub struct Act {
 }
 pub const WAIT: usize = 9;
 
+/// Лучи Сандроне: по одному, два… шесть ударов, короткий и до конца.
+pub const BEAMS: [&str; 8] = [
+    "charge[frames=1]",
+    "charge[frames=61]",
+    "charge[frames=121]",
+    "charge[frames=181]",
+    "charge[frames=241]",
+    "charge[frames=301]",
+    "charge[frames=361]",
+    "charge",
+];
+
+/// Рывок, прыжок, шаг и заряженная — только у того, кто уже на поле.
+pub fn stays(what: &str) -> bool {
+    matches!(what.split('[').next(), Some("dash" | "jump" | "walk" | "charge"))
+}
+
 /// Действия героя. Новому герою — своя строка; без неё — общий набор.
 pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
     let mut v = vec![("attack:1", false), ("dash", false), ("jump", false), ("skill", true), ("burst", true)];
@@ -24,6 +41,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
             v.extend([("skill[hold=1]", true), ("skill[unseal=2]", true), ("skill[unseal=3]", true), ("skill[unseal=4]", true)]);
         }
         "danica" => v = vec![("skill", true), ("burst", true), ("attack:1", false)],
+        // луч: длина в кадрах, удар раз в секунду; без длины — пока не кончится расшифровка
+        "sandrone" => v.extend(BEAMS.map(|b| (b, false))),
         "varka" => v.extend([("charge", false), ("walk", false)]),
         _ => v.push(("charge", false)),
     }

@@ -361,7 +361,7 @@ impl Search<'_> {
             return None;
         }
         let who = if who == WAIT { active } else { who };
-        if who != active && matches!(what, "dash" | "jump" | "charge" | "walk") {
+        if who != active && acts::stays(what) {
             return None;
         }
         let step = |f: &Fight| -> Option<Fight> {

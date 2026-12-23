@@ -85,7 +85,7 @@ impl<'a> Polish<'a> {
             if who == WAIT {
                 return active != usize::MAX;
             }
-            let ok = who == active || !matches!(what, "dash" | "jump" | "walk" | "charge");
+            let ok = who == active || !acts::stays(what);
             active = who;
             ok
         })

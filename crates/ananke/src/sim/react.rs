@@ -14,6 +14,9 @@ use crate::sim::tables::icd;
 
 pub const MAX_CHARS: usize = 4;
 
+pub const STELLAR_SWIRL_ENABLE_KEY: &str = "stellar-swirl-enabled";
+/// Статус отряда после звёздного рассеивания.
+pub const STELLAR_SWIRL_KEY: &str = "stellar-swirl";
 pub const STELLAR_CONDUCT_ENABLE_KEY: &str = "stellar-conduct-enabled";
 pub const SUPERCONDUCT_SHRED_KEY: &str = "superconduct-phys-shred";
 pub const POLESTAR_FIELD_KEY: &str = "polestar-field";
