@@ -238,6 +238,13 @@ impl Sim {
             None => self.roll_of(n) as usize,
         }
     }
+    /// То же, что `rand.Intn(n)` в gcsim: старшая половина того же числа.
+    pub fn roll_intn(&mut self, n: usize) -> usize {
+        match self.flags.fixed_rand {
+            Some(x) => (((x * (1u64 << 63) as f64) as u64 >> 32) % n as u64) as usize,
+            None => self.roll_of(n) as usize,
+        }
+    }
     /// Сколько в отряде лунных знаков.
     pub fn moonsign_level(&self) -> i64 {
         self.chars.iter().map(|c| c.moonsign).sum()

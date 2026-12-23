@@ -56,7 +56,7 @@ fn main() {
     let f = m.fight(&format!("{head}{any}\n")).expect("fight");
     let names: Vec<String> = f.sim.chars.iter().map(|c| c.key.clone()).collect();
     let hits = f.sim.chars.iter().map(|c| c.normal_hit_num as usize).collect();
-    let mut s = Squad { head, names, hits, m, wide, exits, rolls, keep: false, laps: usize::MAX, walk };
+    let mut s = Squad { head, names, hits, m, wide, exits, rolls, keep: false, laps: usize::MAX, walk, vortex: false };
     let t = Instant::now();
     let mut found: Vec<(f64, Plan)> = vec![];
     let carries: Vec<usize> = (0..s.names.len()).filter(|&c| only.as_ref().is_none_or(|o| *o == s.names[c])).collect();

@@ -127,3 +127,18 @@ fn mizuki_squad() {
     compare("mizuki-moves 0.05", trace_config_rand(moves, 0.05), include_str!("fight/mizuki-moves-rand0.05-gcsim.jsonl"));
     compare("mizuki-moves 0.95", trace_config_rand(moves, 0.95), include_str!("fight/mizuki-moves-rand0.95-gcsim.jsonl"));
 }
+
+/// «Морозный рассвет», «Песнь странника» и «Церемония» на отряде Мити.
+#[test]
+fn dawning_frost_widsith_and_noblesse() {
+    let cfg = include_str!("fight/mitya-gear.txt");
+    compare("mitya-gear 0.5", trace_config_rand(cfg, 0.5), include_str!("fight/mitya-gear-rand0.5-gcsim.jsonl"));
+    compare("mitya-gear 0.05", trace_config_rand(cfg, 0.05), include_str!("fight/mitya-gear-rand0.05-gcsim.jsonl"));
+}
+
+/// «Клинок озарения» у Путешественницы и «Новый побег» у Одетты.
+#[test]
+fn traveler_blade_and_new_bough() {
+    let cfg = include_str!("fight/mizuki-gear.txt");
+    compare("mizuki-gear 0.5", trace_config_rand(cfg, 0.5), include_str!("fight/mizuki-gear-rand0.5-gcsim.jsonl"));
+}

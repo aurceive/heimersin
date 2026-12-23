@@ -87,6 +87,9 @@ impl Team {
                 list.push(Act { who, what: "skill?", counts: true });
             }
         }
+        // звёздный вихрь подбрасывает прыгнувшего, и бой обрывается: прыжок там — лотерея
+        let vortex = sim.custom.contains_key(super::react::STELLAR_SWIRL_ENABLE_KEY) && sim.chars.iter().any(|c| c.element == super::types::Element::Anemo);
+        list.retain(|a| a.what != "jump" || !vortex || does(&names[a.who], "jump"));
         (Team { head, names, list, rounds }, start)
     }
 

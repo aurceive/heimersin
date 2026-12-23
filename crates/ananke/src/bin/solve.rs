@@ -63,7 +63,8 @@ fn main() {
     let any = fixed.fight(&format!("{head}active {first};\n")).expect("config");
     let names: Vec<String> = any.sim.chars.iter().map(|c| c.key.clone()).collect();
     let hits: Vec<usize> = any.sim.chars.iter().map(|c| c.normal_hit_num as usize).collect();
-    let squad = Squad { head: head.clone(), names: names.clone(), hits, m: fixed.clone(), wide: false, exits: 1, rolls: 0, keep: true, laps, walk };
+    let vortex = any.sim.custom.contains_key("stellar-swirl-enabled") && any.sim.chars.iter().any(|c| c.element == ananke::sim::types::Element::Anemo);
+    let squad = Squad { head: head.clone(), names: names.clone(), hits, m: fixed.clone(), wide: false, exits: 1, rolls: 0, keep: true, laps, walk, vortex };
 
     // начала: каждый порядок поддержек, касты по готовности и с ожиданием
     let mut jobs: Vec<(usize, Vec<usize>, bool)> = vec![];
@@ -158,9 +159,9 @@ fn main() {
     };
     stage("встряски", &mut pool, 2, 0.75, &|r, late| shaker(r).shake(r, &from, &KICKS, false, seed, late, &quiet));
 
-    // случайная энергия: спуск и встряски на представителях раскладов; принимается то, что лучше на всех 64
+    // случайная энергия: спуск и встряски на представителях раскладов; принимается то, что лучше на всех 200
     // здесь есть и «взрыв, если готов»: без него в неудачном раскладе ротация стоит и ждёт энергию
-    let m = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).energy(480, 720, 64, SEARCH_SEED);
+    let m = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).energy(480, 720, 200, SEARCH_SEED);
     let old = p;
     let mut team = team.clone();
     team.list.extend((0..names.len()).map(|who| acts::Act { who, what: "burst?", counts: true }));
@@ -174,7 +175,7 @@ fn main() {
     pool.extend(ready.iter().filter_map(|x| Some(Seed { dps: 0.0, rot: p.read(&x.0)?, tag: "как было".into() })));
     let mut v: Vec<(Vec<f64>, Seed)> = pool.into_iter().map(|x| (score(&m, &x.rot), x)).collect();
     v.sort_by(|a, b| mean(&b.0).total_cmp(&mean(&a.0)));
-    println!("[{:5.1} с] 64 расклада: {}", now(), show(&mut v.iter().map(|x| (x.1.tag.as_str(), mean(&x.0)))));
+    println!("[{:5.1} с] 200 раскладов: {}", now(), show(&mut v.iter().map(|x| (x.1.tag.as_str(), mean(&x.0)))));
     let (mut each, mut best) = v.swap_remove(0);
     let late = || now() > secs;
     let mut turn = 0;

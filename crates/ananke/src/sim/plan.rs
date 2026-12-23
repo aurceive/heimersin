@@ -86,6 +86,8 @@ pub struct Squad {
     pub laps: usize,
     /// Шаг после атаки и тем, у кого он в gcsim не измерен.
     pub walk: bool,
+    /// Звёздное рассеивание в отряде: без прыжков.
+    pub vortex: bool,
 }
 
 /// Навыки с параметрами — из описания умений: вид первого навыка и то, что жмут после взрыва.
@@ -272,9 +274,11 @@ pub fn fit_circle(s: &Squad, cur: &mut Plan, best: &mut f64, h: usize) -> bool {
         const FIELDS: [i32; 7] = [240, 360, 480, 600, 720, 840, 960];
         let mut v = vec![];
         let ends = cancels(&s.names[carry]);
+        // звёздный вихрь подбрасывает прыгнувшего
+        let vortex = s.vortex;
         // без ударов — только если связка что-то делает и так
         for hits in 0..=s.hits[carry] {
-            for cancel in (0..ends.len()).filter(|&k| s.walk || acts::walks(&s.names[carry]) || !ends[k].contains(&"walk")) {
+            for cancel in (0..ends.len()).filter(|&k| !(vortex && ends[k].contains(&"jump"))).filter(|&k| s.walk || acts::walks(&s.names[carry]) || !ends[k].contains(&"walk")) {
                 if hits == 0 && !ends[cancel].iter().any(|a| a.contains('[')) {
                     continue;
                 }

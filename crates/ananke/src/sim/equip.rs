@@ -16,10 +16,10 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "jadevista" | "favoniuswarbow" => WeaponClass::Bow,
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
-        | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" => WeaponClass::Catalyst,
+        | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" | "dawningfrost" | "thewidsith" => WeaponClass::Catalyst,
         "deathmatch" | "favoniuslance" | "prospectorsshovel" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
-        "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" => WeaponClass::Sword,
+        "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" => WeaponClass::Sword,
         _ => return None,
     })
 }
@@ -111,8 +111,68 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
         "exaiphanesblade" => {
             // действует только на путешественника
             if ck.starts_with("aether") || ck.starts_with("lumine") {
-                return Err("exaiphanesblade on the traveler is not implemented yet".into());
+                let (atkp, energy) = if r >= 3.0 { (r * 0.08, 5.0) } else { (0.12 + r * 0.04, 3.0) };
+                sim.subscribe(Ev::EnemyHit, &format!("exaiphanes-blade-on-hit-{ck}"), (c, atkp, energy), |sim, a, &(c, atkp, energy)| {
+                    const ICD: &str = "exaiphanes-blade-icd";
+                    let Args::Hit { atk, .. } = a else { return };
+                    if atk.info.actor != c || sim.status_active(c, ICD) {
+                        return;
+                    }
+                    sim.add_status(c, ICD, 300, true);
+                    let mut m = zero_stats();
+                    m[st::ATKP] = atkp;
+                    sim.add_mod(c, Mod::stat_const("exaiphanes-blade-atk", 480, Some(st::ATKP), m).hitlag());
+                    sim.add_energy(c, "exaiphanes-blade", energy);
+                });
+                if r >= 2.0 {
+                    let mut m = zero_stats();
+                    m[st::CD] = 7.0 * 0.06;
+                    sim.add_mod(c, Mod::stat_const("exaiphanes-blade-cd", -1, Some(st::CD), m));
+                }
             }
+        }
+        // до трёх побегов за удары в течение 12 с после навыка; в звёздном отблеске каждый даёт больше
+        "newbough" => {
+            const STACKS: [&str; 3] = ["new-bough-verdant-1", "new-bough-verdant-2", "new-bough-verdant-3"];
+            const WINDOW: &str = "new-bough-skill-window";
+            const ICD: &str = "new-bough-stack-icd";
+            fn stacks(sim: &Sim, c: usize) -> f64 {
+                STACKS.iter().filter(|k| sim.mod_duration(c, k) > 0).count() as f64
+            }
+            fn glimmer(sim: &Sim, c: usize) -> bool {
+                sim.status_active(c, POLESTAR_FIELD_KEY) || sim.status_active(c, "stellar-swirl")
+            }
+            let atk = Mod::stat("new-bough-atk", -1, Some(st::ATKP), (c, r), |sim, &(c, r)| {
+                let mut m = zero_stats();
+                m[st::ATKP] = if glimmer(sim, c) { 0.045 + 0.015 * r } else { 0.03 + 0.01 * r } * stacks(sim, c);
+                (m[st::ATKP] != 0.0).then_some(m)
+            });
+            sim.add_mod(c, atk);
+            let em = Mod::stat("new-bough-em", -1, Some(st::EM), (c, r), |sim, &(c, r)| {
+                let mut m = zero_stats();
+                m[st::EM] = if glimmer(sim, c) { 0.0 } else { 15.0 + 5.0 * r } * stacks(sim, c);
+                (m[st::EM] != 0.0).then_some(m)
+            });
+            sim.add_mod(c, em);
+            let stellar = Mod::react("new-bough-stellar", -1, (c, r), |sim, ai, &(c, r)| {
+                if tag::is_stellar(ai.attack_tag) && glimmer(sim, c) { (0.06 + 0.02 * r) * stacks(sim, c) } else { 0.0 }
+            });
+            sim.add_mod(c, stellar);
+            sim.subscribe(Ev::Skill, &format!("new-bough-skill-{ck}"), c, |sim, _, &c| {
+                if sim.player.active == c {
+                    sim.add_status(c, WINDOW, 720, true);
+                }
+            });
+            sim.subscribe(Ev::EnemyDamage, &format!("new-bough-hit-{ck}"), c, |sim, a, &c| {
+                let Args::Damage { atk, .. } = a else { return };
+                if atk.info.actor != c || sim.mod_duration(c, WINDOW) == 0 || sim.mod_duration(c, ICD) > 0 {
+                    return;
+                }
+                // свободное место или то, что кончится раньше
+                let slot = (0..3).min_by_key(|&i| (sim.mod_duration(c, STACKS[i]), i)).unwrap();
+                sim.add_status(c, STACKS[slot], 360, true);
+                sim.add_status(c, ICD, 60, true);
+            });
         }
         "serpentspine" => {
             // клинок за каждые 4 с на поле; урона по игроку нет, поэтому стаки не теряются
@@ -212,6 +272,48 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 let (src, d) = (format!("favonius-{}", sim.chars[c].key), sim.chars[c].particle_delay);
                 sim.queue_particle(&src, 3.0, Element::None, d);
                 sim.add_status(c, ICD, cd, true);
+            });
+        }
+        // мастерство после урона заряженной атакой и после урона навыком, на поле
+        "dawningfrost" => {
+            let em = |x: f64| {
+                let mut m = zero_stats();
+                m[st::EM] = x;
+                m
+            };
+            let (ca, skill) = (em(54.0 + r * 18.0), em(36.0 + r * 12.0));
+            sim.subscribe(Ev::EnemyDamage, &format!("dawning-frost-{ck}-ondamage"), (c, ca, skill), |sim, a, &(c, ca, skill)| {
+                let Args::Damage { atk, .. } = a else { return };
+                if atk.info.actor != c || sim.player.active != c {
+                    return;
+                }
+                match atk.info.attack_tag {
+                    tag::EXTRA => sim.add_mod(c, Mod::stat_const("dawning-frost-ca", 600, None, ca).hitlag()),
+                    tag::ELEMENTAL_ART | tag::ELEMENTAL_ART_HOLD => sim.add_mod(c, Mod::stat_const("dawning-frost-skill", 600, None, skill).hitlag()),
+                    _ => {}
+                }
+            });
+        }
+        // при выходе на поле раз в 30 с — одна из трёх песен наугад
+        "thewidsith" => {
+            const ICD: &str = "widsith-icd";
+            sim.subscribe(Ev::CharacterSwap, &format!("width-{ck}"), (c, r), |sim, a, &(c, r)| {
+                let Args::Swap { next, .. } = a else { return };
+                if *next != c || sim.status_active(c, ICD) {
+                    return;
+                }
+                sim.add_status(c, ICD, 1800, true);
+                let mut m = zero_stats();
+                match sim.roll_intn(3) {
+                    0 => m[st::EM] = 180.0 + r * 60.0,
+                    1 => {
+                        for s in [st::PYROP, st::HYDROP, st::CRYOP, st::ELECTROP, st::ANEMOP, st::GEOP, st::DENDROP] {
+                            m[s] = 0.36 + r * 0.12;
+                        }
+                    }
+                    _ => m[st::ATKP] = 0.45 + r * 0.15,
+                }
+                sim.add_mod(c, Mod::stat_const("widsith", 600, None, m).hitlag());
             });
         }
         // после реакции или урона навыка на поле
@@ -493,6 +595,30 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                     sim.add_mod(c, Mod::stat_const("resolve-of-pastoral-winds", 6 * 60, Some(st::CR), m).hitlag());
                 }
             });
+        }
+        "noblesseoblige" => {
+            if count >= 2 {
+                let burst = Mod::attack("nob-2pc", -1, (), |_, atk, _, _| {
+                    let mut m = zero_stats();
+                    m[st::DMGP] = 0.20;
+                    (atk.info.attack_tag == tag::ELEMENTAL_BURST).then_some(m)
+                });
+                sim.add_mod(c, burst);
+            }
+            if count >= 4 {
+                // у некоторых героев (из перенесённых — крио-Путешественница) свой взрыв бафф не получает: кадр задержки
+                sim.subscribe(Ev::Burst, &format!("nob-4pc-{ck}"), c, |sim, _, &c| {
+                    if sim.player.active != c {
+                        return;
+                    }
+                    let mut m = zero_stats();
+                    m[st::ATKP] = 0.2;
+                    for i in 0..sim.chars.len() {
+                        let late = (i == c && sim.chars[c].key == "luminecryo") as i32;
+                        sim.queue_char_task(i, (i, m), |sim, &(i, m)| sim.add_mod(i, Mod::stat_const("nob-4pc", 720, Some(st::ATKP), m).hitlag()), late);
+                    }
+                });
+            }
         }
         "viridescentvenerer" => {
             if count >= 2 {

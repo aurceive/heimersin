@@ -3,7 +3,7 @@ mizuki char lvl=90/90 cons=2 talent=10,10,10;
 mizuki add weapon="echoesoftheheart" refine=5 lvl=90/90;
 mizuki add set="vv" count=4;
 mizuki add stats hp=4780 atk=311 em=186.5 em=186.5 em=186.5;
-mizuki add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*8 er=0.0551*4 cr=0.0331*8 cd=0.0662*6;
+mizuki add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*6 er=0.0551*6 cr=0.0331*8 cd=0.0662*8;
 
 odette char lvl=90/90 cons=0 talent=10,10,10;
 odette add weapon="exaiphanesblade" refine=5 lvl=90/90;
@@ -21,7 +21,7 @@ faruzan char lvl=90/90 cons=6 talent=10,10,10;
 faruzan add weapon="favoniuswarbow" refine=5 lvl=90/90;
 faruzan add set="tom" count=4;
 faruzan add stats hp=4780 atk=311 er=0.518 atk%=0.466 cr=0.311;
-faruzan add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*4 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*10 cr=0.0331*12 cd=0.0662*2;
+faruzan add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*6 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*10 cr=0.0331*10 cd=0.0662*2;
 
 options swap_delay=12 iteration=200;
 target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;

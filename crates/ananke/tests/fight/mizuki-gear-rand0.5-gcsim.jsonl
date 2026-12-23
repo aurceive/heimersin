@@ -1,0 +1,834 @@
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":1,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"408aef5f9c0847b9","dur":"4039000000000000","ele":"anemo","ev":"damage","f":18,"tag":1,"target":1}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":19,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40882c1689d2e6f1","dur":"0000000000000000","ele":"anemo","ev":"damage","f":48,"tag":1,"target":1}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":56,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409262d56774d4b1","dur":"0000000000000000","ele":"anemo","ev":"damage","f":103,"tag":1,"target":1}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":129,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"408aef5f9c0847b9","dur":"4039000000000000","ele":"anemo","ev":"damage","f":146,"tag":1,"target":1}
+{"action":"charge","char":"yumemizukimizuki","ev":"action","f":149,"params":null}
+{"change":"3ff0000000000000","char":"yumemizukimizuki","ev":"energy","f":174,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a0becce9f51e3c","dur":"4039000000000000","ele":"anemo","ev":"damage","f":174,"tag":2,"target":1}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":197,"params":null}
+{"action":"dash","char":"yumemizukimizuki","ev":"action","f":207,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"408aef5f9c0847b9","dur":"4039000000000000","ele":"anemo","ev":"damage","f":214,"tag":1,"target":1}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":227,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"408aef5f9c0847b9","dur":"0000000000000000","ele":"anemo","ev":"damage","f":244,"tag":1,"target":1}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":245,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40882c1689d2e6f1","dur":"0000000000000000","ele":"anemo","ev":"damage","f":274,"tag":1,"target":1}
+{"action":"charge","char":"yumemizukimizuki","ev":"action","f":281,"params":null}
+{"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a0becce9f51e3c","dur":"4039000000000000","ele":"anemo","ev":"damage","f":306,"tag":2,"target":1}
+{"action":"skill","char":"yumemizukimizuki","ev":"action","f":329,"params":null}
+{"abil":"Aisa Utamakura Pilgrimage","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40915af69d05e06b","dur":"4039000000000000","ele":"anemo","ev":"damage","f":331,"tag":4,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"408aff52e4074f1d","dur":"4039000000000000","ele":"anemo","ev":"damage","f":377,"tag":4,"target":1}
+{"action":"dash","char":"yumemizukimizuki","ev":"action","f":379,"params":null}
+{"action":"burst","char":"yumemizukimizuki","ev":"action","f":399,"params":null}
+{"char":"yumemizukimizuki","cost":"404e000000000000","ev":"burst","f":403,"pre":"404e000000000000"}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"408aff52e4074f1d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":421,"tag":4,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":431,"particle":true,"pre":"0000000000000000","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":431,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":431,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":431,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":431,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"408aff52e4074f1d","dur":"4039000000000000","ele":"anemo","ev":"damage","f":465,"tag":4,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":477,"particle":true,"pre":"400d4a2339c0ebee","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":477,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":477,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":477,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":477,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"abil":"Anraku Secret Spring Therapy","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409c46c1d6aec451","dur":"4049000000000000","ele":"anemo","ev":"damage","f":492,"tag":6,"target":1}
+{"action":"skill","char":"yumemizukimizuki","ev":"action","f":492,"params":null}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"408aff52e4074f1d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":509,"tag":4,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":521,"particle":true,"pre":"401d4a2339c0ebee","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":521,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":521,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":521,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":521,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"action":"swap","char":"yumemizukimizuki","ev":"action","f":522,"params":null}
+{"ev":"swap","f":534,"from":"yumemizukimizuki","to":"faruzan"}
+{"action":"attack","char":"faruzan","ev":"action","f":534,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"408c621bc78b5d6c","dur":"4039000000000000","ele":"physical","ev":"damage","f":558,"tag":1,"target":1}
+{"action":"attack","char":"faruzan","ev":"action","f":560,"params":null}
+{"change":"400192e1ef73c0c1","char":"yumemizukimizuki","ev":"energy","f":565,"particle":true,"pre":"4025f79a6b50b0f2","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":565,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":565,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"402016cfca2d3542","char":"faruzan","ev":"energy","f":565,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":565,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"408ac4ffc0609ae9","dur":"4039000000000000","ele":"physical","ev":"damage","f":580,"tag":1,"target":1}
+{"action":"attack","char":"faruzan","ev":"action","f":581,"params":null}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40922d7c9c4bc758","dur":"4039000000000000","ele":"anemo","ev":"damage","f":600,"tag":6,"target":1}
+{"change":"3ff76e82949a5657","char":"yumemizukimizuki","ev":"energy","f":601,"particle":true,"pre":"402a5c52e72da122","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"401573bfb83c4703","char":"faruzan","ev":"energy","f":601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":601,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"4090de175834b7b6","dur":"4039000000000000","ele":"physical","ev":"damage","f":615,"tag":1,"target":1}
+{"action":"attack","char":"faruzan","ev":"action","f":620,"params":null}
+{"change":"401192e1ef73c0c1","char":"yumemizukimizuki","ev":"energy","f":658,"particle":true,"pre":"402d4a2339c0ebed","src":"favonius-faruzan"}
+{"change":"400ff94855da2729","char":"odette","ev":"energy","f":658,"particle":true,"pre":"404e000000000000","src":"favonius-faruzan"}
+{"change":"401474299d883ba2","char":"luminecryo","ev":"energy","f":658,"particle":true,"pre":"404e000000000000","src":"favonius-faruzan"}
+{"change":"403016cfca2d3542","char":"faruzan","ev":"energy","f":658,"particle":true,"pre":"4054000000000000","src":"favonius-faruzan"}
+{"ele":"none","ev":"particle","f":658,"num":"4008000000000000","src":"favonius-faruzan"}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"409667fe238d45fc","dur":"4039000000000000","ele":"physical","ev":"damage","f":659,"tag":1,"target":1}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40922d7c9c4bc758","dur":"0000000000000000","ele":"anemo","ev":"damage","f":690,"tag":6,"target":1}
+{"action":"attack","char":"faruzan","ev":"action","f":706,"params":null}
+{"action":"skill","char":"faruzan","ev":"action","f":720,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"408c621bc78b5d6c","dur":"4039000000000000","ele":"physical","ev":"damage","f":730,"tag":1,"target":1}
+{"abil":"Wind Realm of Nasamjnin","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40a9602e7b31558c","dur":"4039000000000000","ele":"anemo","ev":"damage","f":734,"tag":4,"target":1}
+{"action":"aim","char":"faruzan","ev":"action","f":755,"params":null}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40942e0057cfb705","dur":"4039000000000000","ele":"anemo","ev":"damage","f":780,"tag":6,"target":1}
+{"abil":"Fully-Charged Aimed Shot (Hurricane Arrow)","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40a362791ed9ccab","dur":"4039000000000000","ele":"anemo","ev":"damage","f":814,"tag":2,"target":1}
+{"action":"attack","char":"faruzan","ev":"action","f":815,"params":null}
+{"action":"aim","char":"faruzan","ev":"action","f":829,"params":{"hold":0}}
+{"change":"3ff0000000000000","char":"faruzan","ev":"energy","f":839,"particle":false,"pre":"4054000000000000","src":"na-ca-on-hit"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"408eb762b0bbdb7f","dur":"4039000000000000","ele":"physical","ev":"damage","f":839,"tag":1,"target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40a3ee8afda83481","dur":"4039000000000000","ele":"anemo","ev":"damage","f":847,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":847,"particle":false,"pre":"4054000000000000","src":"faruzan-c4"}
+{"abil":"Aimed Shot","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"408e1e8262dc0b12","dur":"4039000000000000","ele":"physical","ev":"damage","f":854,"tag":2,"target":1}
+{"action":"burst","char":"faruzan","ev":"action","f":855,"params":null}
+{"char":"faruzan","cost":"4054000000000000","ev":"burst","f":858,"pre":"4054000000000000"}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"4098aa006b533507","dur":"0000000000000000","ele":"anemo","ev":"damage","f":870,"tag":6,"target":1}
+{"abil":"The Wind's Secret Ways","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40d201453d9e06ef","dur":"4039000000000000","ele":"anemo","ev":"damage","f":909,"tag":6,"target":1}
+{"action":"aim","char":"faruzan","ev":"action","f":916,"params":null}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b44aa3ef78deb0","dur":"4039000000000000","ele":"anemo","ev":"damage","f":942,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":942,"particle":false,"pre":"0000000000000000","src":"faruzan-c4"}
+{"change":"401192e1ef73c0c1","char":"yumemizukimizuki","ev":"energy","f":947,"particle":true,"pre":"403309ca18bd6627","src":"faruzan"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":947,"particle":true,"pre":"404e000000000000","src":"faruzan"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":947,"particle":true,"pre":"404e000000000000","src":"faruzan"}
+{"change":"403016cfca2d3542","char":"faruzan","ev":"energy","f":947,"particle":true,"pre":"4000000000000000","src":"faruzan"}
+{"ele":"anemo","ev":"particle","f":947,"num":"4000000000000000","src":"faruzan"}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a3ede6e5b91911","dur":"4039000000000000","ele":"anemo","ev":"damage","f":960,"tag":6,"target":1}
+{"abil":"Fully-Charged Aimed Shot","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b4cf1f550df38f","dur":"4039000000000000","ele":"anemo","ev":"damage","f":1012,"tag":2,"target":1}
+{"action":"aim","char":"faruzan","ev":"action","f":1012,"params":null}
+{"change":"401192e1ef73c0c1","char":"yumemizukimizuki","ev":"energy","f":1042,"particle":true,"pre":"40376e82949a5657","src":"favonius-faruzan"}
+{"change":"400ff94855da2729","char":"odette","ev":"energy","f":1042,"particle":true,"pre":"404e000000000000","src":"favonius-faruzan"}
+{"change":"401474299d883ba2","char":"luminecryo","ev":"energy","f":1042,"particle":true,"pre":"404e000000000000","src":"favonius-faruzan"}
+{"change":"403016cfca2d3542","char":"faruzan","ev":"energy","f":1042,"particle":true,"pre":"403216cfca2d3542","src":"favonius-faruzan"}
+{"ele":"none","ev":"particle","f":1042,"num":"4008000000000000","src":"favonius-faruzan"}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a20c20c44cdc14","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1050,"tag":6,"target":1}
+{"action":"dash","char":"faruzan","ev":"action","f":1098,"params":null}
+{"abil":"Fully-Charged Aimed Shot","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b4cf1f550df38f","dur":"4039000000000000","ele":"anemo","ev":"damage","f":1108,"tag":2,"target":1}
+{"action":"attack","char":"faruzan","ev":"action","f":1118,"params":null}
+{"action":"swap","char":"faruzan","ev":"action","f":1132,"params":null}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a041c4e0092a0c","dur":"4039000000000000","ele":"anemo","ev":"damage","f":1140,"tag":6,"target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b44aa3ef78deb0","dur":"4039000000000000","ele":"anemo","ev":"damage","f":1141,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":1141,"particle":false,"pre":"404116cfca2d3542","src":"faruzan-c4"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"408c621bc78b5d6c","dur":"4039000000000000","ele":"physical","ev":"damage","f":1142,"tag":1,"target":1}
+{"ev":"swap","f":1144,"from":"faruzan","to":"luminecryo"}
+{"action":"attack","char":"luminecryo","ev":"action","f":1144,"params":null}
+{"change":"4014000000000000","char":"luminecryo","ev":"energy","f":1160,"particle":false,"pre":"404e000000000000","src":"exaiphanes-blade"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a767727bb7bdc2","dur":"4039000000000000","ele":"physical","ev":"damage","f":1160,"tag":1,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":1174,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a9941d9adc2f8c","dur":"0000000000000000","ele":"physical","ev":"damage","f":1184,"tag":1,"target":1}
+{"change":"3ff76e82949a5657","char":"yumemizukimizuki","ev":"energy","f":1201,"particle":true,"pre":"403bd33b10774687","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":1201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"4006b9f559b3d07c","char":"luminecryo","ev":"energy","f":1201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"4009be19437b886a","char":"faruzan","ev":"energy","f":1201,"particle":true,"pre":"404216cfca2d3542","src":"drop"}
+{"ele":"none","ev":"particle","f":1201,"num":"3ff0000000000000","src":"drop"}
+{"action":"attack","char":"luminecryo","ev":"action","f":1201,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40af336788af4ec7","dur":"0000000000000000","ele":"physical","ev":"damage","f":1220,"tag":1,"target":1}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a3ede6e5b91911","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1230,"tag":6,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":1236,"params":null}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b12baa6e8bb26c","dur":"4039000000000000","ele":"physical","ev":"damage","f":1259,"tag":1,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":1282,"params":null}
+{"change":"3ff0000000000000","char":"luminecryo","ev":"energy","f":1296,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b4d7bde3d3dcba","dur":"0000000000000000","ele":"physical","ev":"damage","f":1296,"tag":1,"target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b55db869aee294","dur":"4039000000000000","ele":"anemo","ev":"damage","f":1329,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":1329,"particle":false,"pre":"4043b2b15e64edc9","src":"faruzan-c4"}
+{"action":"attack","char":"luminecryo","ev":"action","f":1356,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40aa2fb6e500d8fa","dur":"4039000000000000","ele":"physical","ev":"damage","f":1372,"tag":1,"target":1}
+{"action":"charge","char":"luminecryo","ev":"action","f":1394,"params":null}
+{"abil":"Charge 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b0762242b64215","dur":"0000000000000000","ele":"physical","ev":"damage","f":1408,"tag":2,"target":1}
+{"abil":"Charge 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b545f523032a13","dur":"0000000000000000","ele":"physical","ev":"damage","f":1419,"tag":2,"target":1}
+{"change":"401192e1ef73c0c1","char":"yumemizukimizuki","ev":"energy","f":1429,"particle":true,"pre":"403d4a2339c0ebec","src":"faruzan"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":1429,"particle":true,"pre":"404e000000000000","src":"faruzan"}
+{"change":"4006b9f559b3d07c","char":"luminecryo","ev":"energy","f":1429,"particle":true,"pre":"404e000000000000","src":"faruzan"}
+{"change":"40234e92f29ca64f","char":"faruzan","ev":"energy","f":1429,"particle":true,"pre":"4044b2b15e64edc9","src":"faruzan"}
+{"ele":"anemo","ev":"particle","f":1429,"num":"4000000000000000","src":"faruzan"}
+{"action":"attack","char":"luminecryo","ev":"action","f":1452,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40aa2fb6e500d8fa","dur":"4039000000000000","ele":"physical","ev":"damage","f":1468,"tag":1,"target":1}
+{"action":"charge","char":"luminecryo","ev":"action","f":1490,"params":null}
+{"change":"3ff0000000000000","char":"luminecryo","ev":"energy","f":1504,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Charge 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b0762242b64215","dur":"0000000000000000","ele":"physical","ev":"damage","f":1504,"tag":2,"target":1}
+{"change":"4014000000000000","char":"luminecryo","ev":"energy","f":1515,"particle":false,"pre":"404e000000000000","src":"exaiphanes-blade"}
+{"abil":"Charge 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b545f523032a13","dur":"0000000000000000","ele":"physical","ev":"damage","f":1515,"tag":2,"target":1}
+{"action":"skill","char":"luminecryo","ev":"action","f":1524,"params":null}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b55db869aee294","dur":"4039000000000000","ele":"anemo","ev":"damage","f":1537,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":1537,"particle":false,"pre":"404986561b0c175d","src":"faruzan-c4"}
+{"dur":"4034000000000000","ev":"aura","f":1543,"mod":"cryo","target":1}
+{"abil":"Ice Fog Piercer","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40bd05d794569a52","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1543,"tag":4,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":1556,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40aa2fb6e500d8fa","dur":"4039000000000000","ele":"physical","ev":"damage","f":1572,"tag":1,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":1586,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a9941d9adc2f8c","dur":"0000000000000000","ele":"physical","ev":"damage","f":1596,"tag":1,"target":1}
+{"action":"burst","char":"luminecryo","ev":"action","f":1602,"params":null}
+{"char":"luminecryo","cost":"404e000000000000","ev":"burst","f":1608,"pre":"404e000000000000"}
+{"change":"400192e1ef73c0c1","char":"yumemizukimizuki","ev":"energy","f":1643,"particle":true,"pre":"4040d76ddaceee0e","src":"luminecryo"}
+{"change":"4017faf640639d5e","char":"odette","ev":"energy","f":1643,"particle":true,"pre":"404e000000000000","src":"luminecryo"}
+{"change":"4029913404ea4a8c","char":"luminecryo","ev":"energy","f":1643,"particle":true,"pre":"0000000000000000","src":"luminecryo"}
+{"change":"40134e92f29ca650","char":"faruzan","ev":"energy","f":1643,"particle":true,"pre":"404a86561b0c175d","src":"luminecryo"}
+{"ele":"cryo","ev":"particle","f":1643,"num":"4008000000000000","src":"luminecryo"}
+{"dur":"4008fb823ee09080","ev":"aura","f":1644,"mod":"cryo","target":1}
+{"abil":"Frostbound Javelin","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b173dfcfd61c1a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1644,"tag":6,"target":1}
+{"abil":"Frostbound Javelin","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b173dfcfd61c1a","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1677,"tag":6,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":1677,"params":null}
+{"abil":"Frostbound Javelin","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b173dfcfd61c1a","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1682,"tag":6,"target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40aa2fb6e500d8fa","dur":"0000000000000000","ele":"physical","ev":"damage","f":1693,"tag":1,"target":1}
+{"action":"dash","char":"luminecryo","ev":"action","f":1699,"params":null}
+{"action":"attack","char":"luminecryo","ev":"action","f":1719,"params":null}
+{"abil":"Pressurized Collapse","char":"faruzan","ev":"reaction","f":1726,"name":"stellarswirl","target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b738d909a73aa7","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1726,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":1726,"particle":false,"pre":"404cf028795fac27","src":"faruzan-c4"}
+{"dur":"402e8b3a62ce98de","ev":"aura","f":1729,"mod":"cryo","target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"409b1684f0d95cd5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1729,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b3532df3d7524b","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1729,"tag":34,"target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40aa2fb6e500d8fa","dur":"4039000000000000","ele":"physical","ev":"damage","f":1735,"tag":1,"target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"409b1684f0d95cd5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1742,"tag":4,"target":1}
+{"action":"charge","char":"luminecryo","ev":"action","f":1757,"params":null}
+{"change":"3ff0000000000000","char":"luminecryo","ev":"energy","f":1771,"particle":false,"pre":"4029913404ea4a8c","src":"na-ca-on-hit"}
+{"abil":"Charge 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b0762242b64215","dur":"0000000000000000","ele":"physical","ev":"damage","f":1771,"tag":2,"target":1}
+{"abil":"Charge 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b545f523032a13","dur":"0000000000000000","ele":"physical","ev":"damage","f":1782,"tag":2,"target":1}
+{"action":"swap","char":"luminecryo","ev":"action","f":1782,"params":null}
+{"ev":"swap","f":1794,"from":"luminecryo","to":"odette"}
+{"action":"skill","char":"odette","ev":"action","f":1794,"params":null}
+{"change":"3ff76e82949a5657","char":"yumemizukimizuki","ev":"energy","f":1801,"particle":true,"pre":"4041f09bf9c62a1a","src":"drop"}
+{"change":"4001c36113404ea5","char":"odette","ev":"energy","f":1801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":1801,"particle":true,"pre":"402b913404ea4a8c","src":"drop"}
+{"change":"4009be19437b886a","char":"faruzan","ev":"energy","f":1801,"particle":true,"pre":"404df028795fac27","src":"drop"}
+{"ele":"none","ev":"particle","f":1801,"num":"3ff0000000000000","src":"drop"}
+{"dur":"4034000000000000","ev":"aura","f":1817,"mod":"cryo","target":1}
+{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b4cf842540cc34","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1817,"tag":4,"target":1}
+{"change":"401192e1ef73c0c1","char":"yumemizukimizuki","ev":"energy","f":1826,"particle":true,"pre":"4042ac100e6afccd","src":"faruzan"}
+{"change":"4001c36113404ea5","char":"odette","ev":"energy","f":1826,"particle":true,"pre":"404e000000000000","src":"faruzan"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":1826,"particle":true,"pre":"402ef9e59f2ba9d2","src":"faruzan"}
+{"change":"40234e92f29ca64f","char":"faruzan","ev":"energy","f":1826,"particle":true,"pre":"404f8c0a0d9764ae","src":"faruzan"}
+{"ele":"anemo","ev":"particle","f":1826,"num":"4000000000000000","src":"faruzan"}
+{"action":"skill","char":"odette","ev":"action","f":1835,"params":null}
+{"dur":"3ff047dc11f70500","ev":"aura","f":1846,"mod":"cryo","target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2d8bd7fde46f3","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1846,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2d8bd7fde46f3","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1855,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2d8bd7fde46f3","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1863,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"41003ac093fe7235","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1897,"tag":36,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1907,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40cd1e5451d73b78","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1907,"tag":34,"target":1}
+{"change":"4014000000000000","char":"luminecryo","ev":"energy","f":1911,"particle":false,"pre":"4031314b9cb6848c","src":"exaiphanes-blade"}
+{"dur":"401847dc11f704c8","ev":"aura","f":1911,"mod":"cryo","target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"409b1684f0d95cd5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1911,"tag":4,"target":1}
+{"action":"attack","char":"odette","ev":"action","f":1913,"params":null}
+{"change":"400d4a2339c0ebed","char":"yumemizukimizuki","ev":"energy","f":1917,"particle":true,"pre":"4044de6c4c5974e5","src":"odette"}
+{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":1917,"particle":true,"pre":"404e000000000000","src":"odette"}
+{"change":"4029913404ea4a8a","char":"luminecryo","ev":"energy","f":1917,"particle":true,"pre":"4036314b9cb6848c","src":"odette"}
+{"change":"402016cfca2d3542","char":"faruzan","ev":"energy","f":1917,"particle":true,"pre":"40522fd7651f4721","src":"odette"}
+{"ele":"cryo","ev":"particle","f":1917,"num":"4014000000000000","src":"odette"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a63df617529c6a","dur":"4039000000000000","ele":"physical","ev":"damage","f":1922,"tag":1,"target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"4099a61fccb70463","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1924,"tag":4,"target":1}
+{"abil":"Pressurized Collapse","char":"faruzan","ev":"reaction","f":1930,"name":"stellarswirl","target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b738d909a73aa7","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1930,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":1930,"particle":false,"pre":"4054000000000000","src":"faruzan-c4"}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40c69d5862b59189","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1933,"tag":34,"target":1}
+{"action":"attack","char":"odette","ev":"action","f":1936,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a7a39db013cf1d","dur":"0000000000000000","ele":"physical","ev":"damage","f":1945,"tag":1,"target":1}
+{"dur":"402f50d79435e538","ev":"aura","f":1949,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a1fc5ec8e68bbc","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1949,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d13efd68739f23","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1949,"tag":36,"target":1}
+{"action":"attack","char":"odette","ev":"action","f":1961,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"409dee8a12618910","dur":"0000000000000000","ele":"physical","ev":"damage","f":1977,"tag":1,"target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a1e94fad84bed5","dur":"4039000000000000","ele":"physical","ev":"damage","f":1992,"tag":1,"target":1}
+{"action":"swap","char":"odette","ev":"action","f":1994,"params":null}
+{"ev":"swap","f":2006,"from":"odette","to":"yumemizukimizuki"}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":2006,"params":null}
+{"abil":"Normal 0","char":"yumemizukimizuki","ev":"reaction","f":2023,"name":"stellarswirl","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a15c3a8cca84ed","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2023,"tag":1,"target":1}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":2024,"params":null}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c81ab0b2edca85","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2026,"tag":34,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409b508d13506593","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2053,"tag":1,"target":1}
+{"dur":"40302f286bca1b07","ev":"aura","f":2058,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ac04ddcb995d93","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2058,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40dbe17014dde56e","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2058,"tag":36,"target":1}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":2061,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":2087,"mod":"cryo","target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a14e63281917c1","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2087,"tag":4,"target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a14e63281917c1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2100,"tag":4,"target":1}
+{"action":"skill","char":"yumemizukimizuki","ev":"action","f":2102,"params":null}
+{"abil":"Aisa Utamakura Pilgrimage","char":"yumemizukimizuki","ev":"reaction","f":2104,"name":"stellarswirl","target":1}
+{"abil":"Aisa Utamakura Pilgrimage","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a4acbb500bd9a4","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2104,"tag":4,"target":1}
+{"abil":"Stellar Swirl (Mizuki C1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40df67f51e5fb97e","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2107,"tag":34,"target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a6aa407469a99b","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2108,"tag":1,"target":1}
+{"abil":"Mizuki C1 (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40eb411d277008ce","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2110,"tag":36,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2111,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40f1388558b45d1c","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2111,"tag":34,"target":1}
+{"abil":"Pressurized Collapse","char":"faruzan","ev":"reaction","f":2137,"name":"stellarswirl","target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b80f22586733de","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2137,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":2137,"particle":false,"pre":"4054000000000000","src":"faruzan-c4"}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40d03d6a736c1e43","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2140,"tag":34,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","char":"yumemizukimizuki","ev":"reaction","f":2150,"name":"stellarswirl","target":1}
+{"ev":"aura_gone","f":2150,"mod":"cryo","target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40d2570b753f74c1","dur":"402979435e50d7b3","ele":"anemo","ev":"damage","f":2150,"tag":4,"target":1}
+{"abil":"Mizuki Revelation: Radiance (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40fed10a34ba4c1c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2152,"tag":36,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40b34ec56037bcfe","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2153,"tag":34,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2183,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40aebee8a09636b8","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2183,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d9c3c9709bb2b9","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2183,"tag":36,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a0998630d13e8b","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2194,"tag":4,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":2204,"particle":true,"pre":"4046b30e7ff583a4","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":2204,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":2204,"particle":true,"pre":"40417cf2cf95d4e8","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":2204,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":2204,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"change":"401d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":2237,"particle":true,"pre":"404887b0b3919263","src":"faruzan"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":2237,"particle":true,"pre":"404e000000000000","src":"faruzan"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":2237,"particle":true,"pre":"4041ea0902de00d1","src":"faruzan"}
+{"change":"40234e92f29ca64f","char":"faruzan","ev":"energy","f":2237,"particle":true,"pre":"4054000000000000","src":"faruzan"}
+{"ele":"anemo","ev":"particle","f":2237,"num":"4000000000000000","src":"faruzan"}
+{"abil":"Dreamdrifter Continuous Attack","char":"yumemizukimizuki","ev":"reaction","f":2238,"name":"stellarswirl","target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409c86adaab77590","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2238,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c8c0cea96f1206","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2241,"tag":34,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":2250,"particle":true,"pre":"404c30f51ac9afe1","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":2250,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":2250,"particle":true,"pre":"4042c435696e58a2","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":2250,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":2250,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"change":"4014000000000000","char":"luminecryo","ev":"energy","f":2263,"particle":false,"pre":"4043314b9cb6848b","src":"exaiphanes-blade"}
+{"dur":"4034000000000000","ev":"aura","f":2263,"mod":"cryo","target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40aba3a303374895","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2263,"tag":4,"target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40aba3a303374895","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2276,"tag":4,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409937a9ac6133ba","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2282,"tag":4,"target":1}
+{"dur":"4030531674c59d42","ev":"aura","f":2292,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b65fc88676e03c","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2292,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40dfae56a2b7dbe7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2292,"tag":36,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":2294,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":2294,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":2294,"particle":true,"pre":"4045b14b9cb6848b","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":2294,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":2294,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"dur":"4034000000000000","ev":"aura","f":2318,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation (Mizuki C1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40f44eed3b30f3ce","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2318,"tag":34,"target":1}
+{"abil":"Mizuki C1 (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40ecce06f83ffec2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2321,"tag":36,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","char":"yumemizukimizuki","ev":"reaction","f":2326,"name":"stellarswirl","target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409937a9ac6133ba","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2326,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40cde405275440c8","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2329,"tag":34,"target":1}
+{"action":"swap","char":"yumemizukimizuki","ev":"action","f":2332,"params":null}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":2338,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":2338,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":2338,"particle":true,"pre":"40461e61cffeb074","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":2338,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":2338,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"ev":"swap","f":2344,"from":"yumemizukimizuki","to":"luminecryo"}
+{"action":"attack","char":"luminecryo","ev":"action","f":2344,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a8cb94b05c4b5f","dur":"4039000000000000","ele":"physical","ev":"damage","f":2360,"tag":1,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40d1939aa65e6bc4","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2370,"tag":4,"target":1}
+{"abil":"Mizuki Revelation: Radiance (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40fc83ebf9fbfffe","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2372,"tag":36,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":2374,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a8383f891c41b4","dur":"0000000000000000","ele":"physical","ev":"damage","f":2384,"tag":1,"target":1}
+{"change":"3ff76e82949a5657","char":"yumemizukimizuki","ev":"energy","f":2401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":2401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"4006b9f559b3d07c","char":"luminecryo","ev":"energy","f":2401,"particle":true,"pre":"40468b780346dc5d","src":"drop"}
+{"change":"4009be19437b886a","char":"faruzan","ev":"energy","f":2401,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":2401,"num":"3ff0000000000000","src":"drop"}
+{"action":"attack","char":"luminecryo","ev":"action","f":2401,"params":null}
+{"dur":"403077047dc11f7c","ev":"aura","f":2417,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ee1208624158","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2417,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ceca21a0f868d1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2417,"tag":36,"target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40ad8b13342c9b2a","dur":"0000000000000000","ele":"physical","ev":"damage","f":2420,"tag":1,"target":1}
+{"action":"charge","char":"luminecryo","ev":"action","f":2448,"params":null}
+{"dur":"4032ace98b3a62e4","ev":"aura","f":2459,"mod":"cryo","target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a06306181f9822","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2459,"tag":4,"target":1}
+{"change":"4014000000000000","char":"luminecryo","ev":"energy","f":2462,"particle":false,"pre":"4047f71758e21965","src":"travelercryo-c1"}
+{"abil":"Charge 0 (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40f4bef5dba7f2e4","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2462,"tag":36,"target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a06306181f9822","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2472,"tag":4,"target":1}
+{"abil":"Charge 1 (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40f870a2be6028c5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2473,"tag":36,"target":1}
+{"dur":"4031f047dc11f70b","ev":"aura","f":2507,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40dddcf9cfe64229","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2507,"tag":34,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":2520,"params":null}
+{"dur":"40086bca1af28780","ev":"aura","f":2526,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40aa38de8e89de20","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2526,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d268cd2adc774d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2526,"tag":36,"target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a8cb94b05c4b5f","dur":"4039000000000000","ele":"physical","ev":"damage","f":2536,"tag":1,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":2550,"params":null}
+{"change":"3ff0000000000000","char":"luminecryo","ev":"energy","f":2560,"particle":false,"pre":"404a771758e21965","src":"na-ca-on-hit"}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a8383f891c41b4","dur":"0000000000000000","ele":"physical","ev":"damage","f":2560,"tag":1,"target":1}
+{"dur":"400fb823ee08fc80","ev":"aura","f":2651,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ee1208624158","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2651,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ceca21a0f868d1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2651,"tag":36,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":2760,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a9aedec90537e5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2760,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d130c26ea15c1d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2760,"tag":36,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":2885,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a4e0c765650908","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2885,"tag":4,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":2994,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a3418d51e68bb8","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2994,"tag":4,"target":1}
+{"change":"3ff76e82949a5657","char":"yumemizukimizuki","ev":"energy","f":3001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":3001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"4006b9f559b3d07c","char":"luminecryo","ev":"energy","f":3001,"particle":true,"pre":"404af71758e21965","src":"drop"}
+{"change":"4009be19437b886a","char":"faruzan","ev":"energy","f":3001,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":3001,"num":"3ff0000000000000","src":"drop"}
+{"ev":"aura_gone","f":3564,"mod":"cryo","target":1}
+{"ele":"dendro","ev":"aura_gone","f":3564,"target":1}
+{"change":"3ff76e82949a5657","char":"yumemizukimizuki","ev":"energy","f":3601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":3601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"4006b9f559b3d07c","char":"luminecryo","ev":"energy","f":3601,"particle":true,"pre":"404c62b6ae7d566d","src":"drop"}
+{"change":"4009be19437b886a","char":"faruzan","ev":"energy","f":3601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":3601,"num":"3ff0000000000000","src":"drop"}
+{"change":"3ff76e82949a5657","char":"yumemizukimizuki","ev":"energy","f":4201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":4201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"4006b9f559b3d07c","char":"luminecryo","ev":"energy","f":4201,"particle":true,"pre":"404dce5604189375","src":"drop"}
+{"change":"4009be19437b886a","char":"faruzan","ev":"energy","f":4201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":4201,"num":"3ff0000000000000","src":"drop"}
+{"action":"burst","char":"luminecryo","ev":"action","f":4201,"params":null}
+{"char":"luminecryo","cost":"404e000000000000","ev":"burst","f":4207,"pre":"404e000000000000"}
+{"change":"4014000000000000","char":"luminecryo","ev":"energy","f":4243,"particle":false,"pre":"0000000000000000","src":"exaiphanes-blade"}
+{"dur":"4034000000000000","ev":"aura","f":4243,"mod":"cryo","target":1}
+{"abil":"Frostbound Javelin","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b48a23ff710a7b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":4243,"tag":6,"target":1}
+{"action":"swap","char":"luminecryo","ev":"action","f":4274,"params":null}
+{"abil":"Frostbound Javelin","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b48a23ff710a7b","dur":"0000000000000000","ele":"cryo","ev":"damage","f":4276,"tag":6,"target":1}
+{"abil":"Frostbound Javelin","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b48a23ff710a7b","dur":"0000000000000000","ele":"cryo","ev":"damage","f":4278,"tag":6,"target":1}
+{"dur":"3ff5555555555600","ev":"aura","f":4281,"mod":"cryo","target":1}
+{"abil":"Frostbound Javelin","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b48a23ff710a7b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":4281,"tag":6,"target":1}
+{"abil":"Frostbound Javelin","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b48a23ff710a7b","dur":"0000000000000000","ele":"cryo","ev":"damage","f":4285,"tag":6,"target":1}
+{"ev":"swap","f":4286,"from":"luminecryo","to":"faruzan"}
+{"action":"skill","char":"faruzan","ev":"action","f":4286,"params":null}
+{"abil":"Wind Realm of Nasamjnin","char":"faruzan","ev":"reaction","f":4300,"name":"stellarswirl","target":1}
+{"abil":"Wind Realm of Nasamjnin","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40ab00b2499d94a4","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4300,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b0b72d3bf74df3","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4303,"tag":34,"target":1}
+{"action":"dash","char":"faruzan","ev":"action","f":4314,"params":null}
+{"action":"aim","char":"faruzan","ev":"action","f":4334,"params":null}
+{"abil":"Fully-Charged Aimed Shot (Hurricane Arrow)","char":"faruzan","ev":"reaction","f":4393,"name":"stellarswirl","target":1}
+{"ev":"aura_gone","f":4393,"mod":"cryo","target":1}
+{"abil":"Fully-Charged Aimed Shot (Hurricane Arrow)","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40a4a0a6c23fc90b","dur":"4031dc11f7047dd2","ele":"anemo","ev":"damage","f":4393,"tag":2,"target":1}
+{"action":"burst","char":"faruzan","ev":"action","f":4394,"params":null}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b0b72d3bf74df3","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4396,"tag":34,"target":1}
+{"char":"faruzan","cost":"4054000000000000","ev":"burst","f":4397,"pre":"4054000000000000"}
+{"change":"401192e1ef73c0c1","char":"yumemizukimizuki","ev":"energy","f":4400,"particle":true,"pre":"404e000000000000","src":"favonius-faruzan"}
+{"change":"400ff94855da2729","char":"odette","ev":"energy","f":4400,"particle":true,"pre":"404e000000000000","src":"favonius-faruzan"}
+{"change":"401474299d883ba2","char":"luminecryo","ev":"energy","f":4400,"particle":true,"pre":"4014000000000000","src":"favonius-faruzan"}
+{"change":"403016cfca2d3542","char":"faruzan","ev":"energy","f":4400,"particle":true,"pre":"0000000000000000","src":"favonius-faruzan"}
+{"ele":"none","ev":"particle","f":4400,"num":"4008000000000000","src":"favonius-faruzan"}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40a3ee8afda83481","dur":"4039000000000000","ele":"anemo","ev":"damage","f":4426,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":4426,"particle":false,"pre":"403016cfca2d3542","src":"faruzan-c4"}
+{"abil":"The Wind's Secret Ways","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40d201453d9e06ef","dur":"4039000000000000","ele":"anemo","ev":"damage","f":4448,"tag":6,"target":1}
+{"action":"attack","char":"faruzan","ev":"action","f":4455,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"408eb762b0bbdb7f","dur":"4039000000000000","ele":"physical","ev":"damage","f":4479,"tag":1,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4481,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40c64991a549bd44","dur":"4039000000000000","ele":"cryo","ev":"damage","f":4481,"tag":34,"target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b44aa3ef78deb0","dur":"4039000000000000","ele":"anemo","ev":"damage","f":4481,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":4481,"particle":false,"pre":"403216cfca2d3542","src":"faruzan-c4"}
+{"action":"attack","char":"faruzan","ev":"action","f":4481,"params":null}
+{"action":"swap","char":"faruzan","ev":"action","f":4491,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"408ed3d454ea0fb6","dur":"4039000000000000","ele":"physical","ev":"damage","f":4501,"tag":1,"target":1}
+{"ev":"swap","f":4503,"from":"faruzan","to":"odette"}
+{"action":"burst","char":"odette","ev":"action","f":4503,"params":null}
+{"char":"odette","cost":"404e000000000000","ev":"burst","f":4510,"pre":"404e000000000000"}
+{"change":"401192e1ef73c0c1","char":"yumemizukimizuki","ev":"energy","f":4526,"particle":true,"pre":"404e000000000000","src":"faruzan"}
+{"change":"4001c36113404ea5","char":"odette","ev":"energy","f":4526,"particle":true,"pre":"0000000000000000","src":"faruzan"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":4526,"particle":true,"pre":"40243a14cec41dd1","src":"faruzan"}
+{"change":"40234e92f29ca64f","char":"faruzan","ev":"energy","f":4526,"particle":true,"pre":"403416cfca2d3542","src":"faruzan"}
+{"ele":"anemo","ev":"particle","f":4526,"num":"4000000000000000","src":"faruzan"}
+{"action":"skill","char":"odette","ev":"action","f":4610,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":4615,"mod":"cryo","target":1}
+{"abil":"Presto: Bluebird Finale (Slash)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b536d6a279ae6b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":4615,"tag":6,"target":1}
+{"dur":"3fcaf286bca1b000","ev":"aura","f":4621,"mod":"cryo","target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2d8bd7fde46f3","dur":"4039000000000000","ele":"cryo","ev":"damage","f":4621,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2d8bd7fde46f3","dur":"0000000000000000","ele":"cryo","ev":"damage","f":4630,"tag":4,"target":1}
+{"abil":"Presto: Bluebird Finale (Slash)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b5aa71754e4981","dur":"0000000000000000","ele":"cryo","ev":"damage","f":4631,"tag":6,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2d8bd7fde46f3","dur":"0000000000000000","ele":"cryo","ev":"damage","f":4638,"tag":4,"target":1}
+{"abil":"Presto: Bluebird Finale (Slash)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b5aa71754e4981","dur":"0000000000000000","ele":"cryo","ev":"damage","f":4643,"tag":6,"target":1}
+{"dur":"3fed31674c59d400","ev":"aura","f":4647,"mod":"cryo","target":1}
+{"abil":"Presto: Bluebird Finale (Final)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c0bde3a252658d","dur":"4039000000000000","ele":"cryo","ev":"damage","f":4647,"tag":6,"target":1}
+{"abil":"Pressurized Collapse","char":"faruzan","ev":"reaction","f":4663,"name":"stellarswirl","target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b738d909a73aa7","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4663,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":4663,"particle":false,"pre":"403dbe19437b886a","src":"faruzan-c4"}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40c3c6d6a43d2481","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4666,"tag":34,"target":1}
+{"abil":"Coda at Dawn's Tolling (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"4107e1bfba9862bd","dur":"0000000000000000","ele":"cryo","ev":"damage","f":4672,"tag":36,"target":1}
+{"action":"attack","char":"odette","ev":"action","f":4688,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a754d14ab18442","dur":"4039000000000000","ele":"physical","ev":"damage","f":4697,"tag":1,"target":1}
+{"action":"attack","char":"odette","ev":"action","f":4711,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a7a39db013cf1d","dur":"0000000000000000","ele":"physical","ev":"damage","f":4720,"tag":1,"target":1}
+{"change":"400d4a2339c0ebed","char":"yumemizukimizuki","ev":"energy","f":4721,"particle":true,"pre":"404e000000000000","src":"odette"}
+{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":4721,"particle":true,"pre":"4001c36113404ea5","src":"odette"}
+{"change":"4029913404ea4a8a","char":"luminecryo","ev":"energy","f":4721,"particle":true,"pre":"4027a2c669057d17","src":"odette"}
+{"change":"402016cfca2d3542","char":"faruzan","ev":"energy","f":4721,"particle":true,"pre":"403fbe19437b886a","src":"odette"}
+{"ele":"cryo","ev":"particle","f":4721,"num":"4014000000000000","src":"odette"}
+{"dur":"402d7dc11f7047e8","ev":"aura","f":4724,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a1fc5ec8e68bbc","dur":"4039000000000000","ele":"cryo","ev":"damage","f":4724,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d60c740f69961d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":4724,"tag":36,"target":1}
+{"change":"3ff76e82949a5657","char":"yumemizukimizuki","ev":"energy","f":4801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"odette","ev":"energy","f":4801,"particle":true,"pre":"4032df9724745390","src":"drop"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":4801,"particle":true,"pre":"403899fd36f7e3d0","src":"drop"}
+{"change":"4009be19437b886a","char":"faruzan","ev":"energy","f":4801,"particle":true,"pre":"4043e4c094491186","src":"drop"}
+{"ele":"none","ev":"particle","f":4801,"num":"3ff0000000000000","src":"drop"}
+{"dur":"400e08fb823ee180","ev":"aura","f":4833,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5818c5dcd6e1b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":4833,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40da5dbeb058cd09","dur":"0000000000000000","ele":"cryo","ev":"damage","f":4833,"tag":36,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":4844,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40dadc512f4abb33","dur":"4039000000000000","ele":"cryo","ev":"damage","f":4844,"tag":34,"target":1}
+{"abil":"Pressurized Collapse","char":"faruzan","ev":"reaction","f":4866,"name":"stellarswirl","target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b738d909a73aa7","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4866,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":4866,"particle":false,"pre":"404580a22880ca0d","src":"faruzan-c4"}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40c89f4a6b59d643","dur":"0000000000000000","ele":"anemo","ev":"damage","f":4869,"tag":34,"target":1}
+{"dur":"4030e2ce98b3a639","ev":"aura","f":4958,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a256b10f77e62d","dur":"4039000000000000","ele":"cryo","ev":"damage","f":4958,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d727394cbff52d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":4958,"tag":36,"target":1}
+{"change":"401192e1ef73c0c1","char":"yumemizukimizuki","ev":"energy","f":4966,"particle":true,"pre":"404e000000000000","src":"faruzan"}
+{"change":"4001c36113404ea5","char":"odette","ev":"energy","f":4966,"particle":true,"pre":"4035180346dc5d65","src":"faruzan"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":4966,"particle":true,"pre":"403a4e5604189373","src":"faruzan"}
+{"change":"40234e92f29ca64f","char":"faruzan","ev":"energy","f":4966,"particle":true,"pre":"404680a22880ca0d","src":"faruzan"}
+{"ele":"anemo","ev":"particle","f":4966,"num":"4000000000000000","src":"faruzan"}
+{"dur":"40339f7047dc1202","ev":"aura","f":5047,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40dadc512f4abb33","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5047,"tag":34,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":5067,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a4198cf65d209d","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5067,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d8233dd3942c88","dur":"0000000000000000","ele":"cryo","ev":"damage","f":5067,"tag":36,"target":1}
+{"abil":"Pressurized Collapse","char":"faruzan","ev":"reaction","f":5100,"name":"stellarswirl","target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b58c017ba4a7b9","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5100,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":5100,"particle":false,"pre":"404b5446e527f3a1","src":"faruzan-c4"}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40c89f4a6b59d643","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5103,"tag":34,"target":1}
+{"dur":"4030e2ce98b3a639","ev":"aura","f":5192,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a256b10f77e62d","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5192,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d47bba770809e7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":5192,"tag":36,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5281,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40d782c593e39fde","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5281,"tag":34,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":5301,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a4858cc8986b0f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5301,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d6750282c0d30f","dur":"0000000000000000","ele":"cryo","ev":"damage","f":5301,"tag":36,"target":1}
+{"action":"swap","char":"odette","ev":"action","f":5320,"params":null}
+{"ev":"swap","f":5332,"from":"odette","to":"yumemizukimizuki"}
+{"action":"skill","char":"yumemizukimizuki","ev":"action","f":5332,"params":null}
+{"abil":"Pressurized Collapse","char":"faruzan","ev":"reaction","f":5334,"name":"stellarswirl","target":1}
+{"abil":"Aisa Utamakura Pilgrimage","char":"yumemizukimizuki","ev":"reaction","f":5334,"name":"stellarswirl","target":1}
+{"ev":"aura_gone","f":5334,"mod":"cryo","target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b78175fb3f429a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5334,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":5334,"particle":false,"pre":"404c5446e527f3a1","src":"faruzan-c4"}
+{"abil":"Aisa Utamakura Pilgrimage","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a084ce02f8fed8","dur":"4028a1af286bca40","ele":"anemo","ev":"damage","f":5334,"tag":4,"target":1}
+{"abil":"Stellar Swirl (Mizuki C1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40dbefdd974b3553","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5337,"tag":34,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40ced94626742844","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5337,"tag":34,"target":1}
+{"abil":"Mizuki C1 (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40e3144819c83b02","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5340,"tag":36,"target":1}
+{"action":"burst","char":"yumemizukimizuki","ev":"action","f":5366,"params":null}
+{"char":"yumemizukimizuki","cost":"404e000000000000","ev":"burst","f":5370,"pre":"404e000000000000"}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40cca9e3106c885d","dur":"4039000000000000","ele":"anemo","ev":"damage","f":5380,"tag":4,"target":1}
+{"abil":"Mizuki Revelation: Radiance (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40f8a26121c908b1","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5382,"tag":36,"target":1}
+{"change":"400386c226809d49","char":"yumemizukimizuki","ev":"energy","f":5401,"particle":true,"pre":"0000000000000000","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":5401,"particle":true,"pre":"4037506f6944673a","src":"drop"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":5401,"particle":true,"pre":"403c02aed1394316","src":"drop"}
+{"change":"4009be19437b886a","char":"faruzan","ev":"energy","f":5401,"particle":true,"pre":"404d5446e527f3a1","src":"drop"}
+{"ele":"none","ev":"particle","f":5401,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409aaece55a413d0","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5424,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5426,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40adb694eb449fc2","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5426,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40dbf03592082a78","dur":"0000000000000000","ele":"cryo","ev":"damage","f":5426,"tag":36,"target":1}
+{"change":"401d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":5434,"particle":true,"pre":"400386c226809d49","src":"faruzan"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":5434,"particle":true,"pre":"4038a57d1782d386","src":"faruzan"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":5434,"particle":true,"pre":"403db7079e59f2b9","src":"faruzan"}
+{"change":"40234e92f29ca64f","char":"faruzan","ev":"energy","f":5434,"particle":true,"pre":"404ef028795fac28","src":"faruzan"}
+{"ele":"anemo","ev":"particle","f":5434,"num":"4000000000000000","src":"faruzan"}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":5434,"particle":true,"pre":"402386c226809d49","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":5434,"particle":true,"pre":"4039fa8ac5c13fd2","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":5434,"particle":true,"pre":"403f6b606b7aa25c","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":5434,"particle":true,"pre":"4051e1e69b036ade","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":5434,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"abil":"Anraku Secret Spring Therapy","char":"yumemizukimizuki","ev":"reaction","f":5459,"name":"stellarswirl","target":1}
+{"ev":"aura_gone","f":5459,"mod":"cryo","target":1}
+{"abil":"Anraku Secret Spring Therapy","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40ade0a71991c258","dur":"4028a1af286bca40","ele":"anemo","ev":"damage","f":5459,"tag":6,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40cc9c765b4ae159","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5462,"tag":34,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409693a9afa0a605","dur":"4039000000000000","ele":"anemo","ev":"damage","f":5468,"tag":4,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":5480,"particle":true,"pre":"402ad94af4f0d844","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":5480,"particle":true,"pre":"403aa5119ce075f8","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":5480,"particle":true,"pre":"404022c669057d17","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":5480,"particle":true,"pre":"405316cfca2d3543","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":5480,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409aaece55a413d0","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5512,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5515,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40de136144e89b63","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5515,"tag":34,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":5524,"particle":true,"pre":"403115e9e1b089a0","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":5524,"particle":true,"pre":"403b4f9873ffac1e","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":5524,"particle":true,"pre":"40408fdc9c4da900","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":5524,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":5524,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"dur":"4034000000000000","ev":"aura","f":5535,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b3d6be8631ca0b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5535,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40df8ac816e09870","dur":"0000000000000000","ele":"cryo","ev":"damage","f":5535,"tag":36,"target":1}
+{"abil":"Pressurized Collapse","char":"faruzan","ev":"reaction","f":5545,"name":"stellarswirl","target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b80f22586733de","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5545,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":5545,"particle":false,"pre":"4054000000000000","src":"faruzan-c4"}
+{"abil":"Stellar Swirl (Mizuki C1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40dcba9fb0a2871d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5548,"tag":34,"target":1}
+{"abil":"Mizuki C1 (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40ec22cd920652e0","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5551,"tag":36,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","char":"yumemizukimizuki","ev":"reaction","f":5556,"name":"stellarswirl","target":1}
+{"ev":"aura_gone","f":5556,"mod":"cryo","target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"4099b22f973f7bcf","dur":"4026f286bca1af35","ele":"anemo","ev":"damage","f":5556,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40ca474dda1f6397","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5559,"tag":34,"target":1}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a5bdb611e1329d","dur":"4039000000000000","ele":"anemo","ev":"damage","f":5567,"tag":6,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":5568,"particle":true,"pre":"4034bf2e48e8a71e","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":5568,"particle":true,"pre":"403bfa1f4b1ee244","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":5568,"particle":true,"pre":"4040fcf2cf95d4e9","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":5568,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":5568,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40cf5fddd1d9f041","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5600,"tag":4,"target":1}
+{"abil":"Mizuki Revelation: Radiance (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40fee6928b4f65c8","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5602,"tag":36,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409aaece55a413d0","dur":"4039000000000000","ele":"anemo","ev":"damage","f":5644,"tag":4,"target":1}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a3b023bedf7bb7","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5657,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5660,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ad65b118c1258b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5660,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d71d5b060d87d9","dur":"0000000000000000","ele":"cryo","ev":"damage","f":5660,"tag":36,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"4099b22f973f7bcf","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5688,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5726,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40e2653ad896a291","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5726,"tag":34,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","char":"yumemizukimizuki","ev":"reaction","f":5732,"name":"stellarswirl","target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409e5e8e4e2a8355","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5732,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c9baa8dd302de5","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5735,"tag":34,"target":1}
+{"abil":"Munen Shockwave","char":"yumemizukimizuki","ev":"reaction","f":5747,"name":"stellarswirl","target":1}
+{"ev":"aura_gone","f":5747,"mod":"cryo","target":1}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a42f609833159e","dur":"4026ce98b3a62cf2","ele":"anemo","ev":"damage","f":5747,"tag":6,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c9baa8dd302de5","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5750,"tag":34,"target":1}
+{"action":"swap","char":"yumemizukimizuki","ev":"action","f":5757,"params":null}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40b474715776e670","dur":"4039000000000000","ele":"anemo","ev":"damage","f":5759,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":5759,"particle":false,"pre":"4054000000000000","src":"faruzan-c4"}
+{"ev":"swap","f":5769,"from":"yumemizukimizuki","to":"odette"}
+{"action":"skill","char":"odette","ev":"action","f":5769,"params":null}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40cf5fddd1d9f041","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5776,"tag":4,"target":1}
+{"abil":"Mizuki Revelation: Radiance (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40f58179bbe68a7c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5778,"tag":36,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":5792,"mod":"cryo","target":1}
+{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b973273b2c936f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5792,"tag":4,"target":1}
+{"action":"skill","char":"odette","ev":"action","f":5810,"params":null}
+{"dur":"3ff047dc11f70500","ev":"aura","f":5821,"mod":"cryo","target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bb445e27dd0995","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5821,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b915f0392783b2","dur":"0000000000000000","ele":"cryo","ev":"damage","f":5830,"tag":4,"target":1}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409b4098ee717332","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5837,"tag":6,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b915f0392783b2","dur":"0000000000000000","ele":"cryo","ev":"damage","f":5838,"tag":4,"target":1}
+{"change":"401192e1ef73c0c1","char":"yumemizukimizuki","ev":"energy","f":5859,"particle":true,"pre":"40386872b020c49c","src":"faruzan"}
+{"change":"4001c36113404ea5","char":"odette","ev":"energy","f":5859,"particle":true,"pre":"403ca4a6223e186a","src":"faruzan"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":5859,"particle":true,"pre":"40416a0902de00d2","src":"faruzan"}
+{"change":"40234e92f29ca64f","char":"faruzan","ev":"energy","f":5859,"particle":true,"pre":"4054000000000000","src":"faruzan"}
+{"ele":"anemo","ev":"particle","f":5859,"num":"4000000000000000","src":"faruzan"}
+{"abil":"Coda at Dawn's Tolling (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"410b9a1b075a83fd","dur":"0000000000000000","ele":"cryo","ev":"damage","f":5872,"tag":36,"target":1}
+{"action":"swap","char":"odette","ev":"action","f":5887,"params":null}
+{"change":"400d4a2339c0ebed","char":"yumemizukimizuki","ev":"energy","f":5892,"particle":true,"pre":"403ccd2b2bfdb4cc","src":"odette"}
+{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":5892,"particle":true,"pre":"403edd1244a6223f","src":"odette"}
+{"change":"4029913404ea4a8a","char":"luminecryo","ev":"energy","f":5892,"particle":true,"pre":"40424435696e58a3","src":"odette"}
+{"change":"402016cfca2d3542","char":"faruzan","ev":"energy","f":5892,"particle":true,"pre":"4054000000000000","src":"odette"}
+{"ele":"cryo","ev":"particle","f":5892,"num":"4014000000000000","src":"odette"}
+{"ev":"swap","f":5899,"from":"odette","to":"luminecryo"}
+{"action":"skill","char":"luminecryo","ev":"action","f":5899,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":5913,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation (Mizuki C1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40e468dbc67d54eb","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5913,"tag":34,"target":1}
+{"abil":"Mizuki C1 (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40dcd76a37ff09b5","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5916,"tag":36,"target":1}
+{"change":"4014000000000000","char":"luminecryo","ev":"energy","f":5918,"particle":false,"pre":"4048a8826aa8eb46","src":"exaiphanes-blade"}
+{"dur":"4034000000000000","ev":"aura","f":5918,"mod":"cryo","target":1}
+{"abil":"Ice Fog Piercer","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40c0927e3f9687fa","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5918,"tag":4,"target":1}
+{"dur":"400c11f7047dc200","ev":"aura","f":5924,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a6fb5cab5f79a9","dur":"4039000000000000","ele":"cryo","ev":"damage","f":5924,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d371a19e51146e","dur":"0000000000000000","ele":"cryo","ev":"damage","f":5924,"tag":36,"target":1}
+{"abil":"Munen Shockwave","char":"yumemizukimizuki","ev":"reaction","f":5927,"name":"stellarswirl","target":1}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409b4098ee717332","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5927,"tag":6,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c4e472726eda1d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5930,"tag":34,"target":1}
+{"change":"3ff76e82949a5657","char":"yumemizukimizuki","ev":"energy","f":6001,"particle":true,"pre":"40403b37c99ae925","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":6001,"particle":true,"pre":"4047c21ea35935fd","src":"drop"}
+{"change":"4006b9f559b3d07c","char":"luminecryo","ev":"energy","f":6001,"particle":true,"pre":"404b28826aa8eb46","src":"drop"}
+{"change":"4009be19437b886a","char":"faruzan","ev":"energy","f":6001,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":6001,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409415d3b0d8a32f","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6017,"tag":6,"target":1}
+{"change":"400192e1ef73c0c1","char":"yumemizukimizuki","ev":"energy","f":6018,"particle":true,"pre":"4040f6abde3fbbd8","src":"luminecryo"}
+{"change":"4017faf640639d5e","char":"odette","ev":"energy","f":6018,"particle":true,"pre":"40486ca57a786c23","src":"luminecryo"}
+{"change":"4029913404ea4a8c","char":"luminecryo","ev":"energy","f":6018,"particle":true,"pre":"404c9421c044284e","src":"luminecryo"}
+{"change":"40134e92f29ca650","char":"faruzan","ev":"energy","f":6018,"particle":true,"pre":"4054000000000000","src":"luminecryo"}
+{"ele":"cryo","ev":"particle","f":6018,"num":"4008000000000000","src":"luminecryo"}
+{"action":"burst","char":"luminecryo","ev":"action","f":6018,"params":null}
+{"char":"luminecryo","cost":"404e000000000000","ev":"burst","f":6024,"pre":"404e000000000000"}
+{"dur":"4030531674c59d35","ev":"aura","f":6033,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a9aedec90537e5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6033,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d28e40d833cd37","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6033,"tag":36,"target":1}
+{"change":"4014000000000000","char":"luminecryo","ev":"energy","f":6060,"particle":false,"pre":"0000000000000000","src":"travelercryo-c1"}
+{"abil":"Frostbound Javelin (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40e1885da2a5a872","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6060,"tag":36,"target":1}
+{"dur":"4032650d79435e58","ev":"aura","f":6086,"mod":"cryo","target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a06306181f9822","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6086,"tag":4,"target":1}
+{"change":"4014000000000000","char":"luminecryo","ev":"energy","f":6093,"particle":false,"pre":"4014000000000000","src":"travelercryo-c1"}
+{"abil":"Frostbound Javelin (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40e2841a3f98a441","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6093,"tag":36,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":6093,"params":null}
+{"abil":"Frostbound Javelin (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40e2841a3f98a441","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6098,"tag":36,"target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a06306181f9822","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6099,"tag":4,"target":1}
+{"abil":"Munen Shockwave","char":"yumemizukimizuki","ev":"reaction","f":6107,"name":"stellarswirl","target":1}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409415d3b0d8a32f","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6107,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6107,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40ddcecbff484b4f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6107,"tag":34,"target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a8cb94b05c4b5f","dur":"4039000000000000","ele":"physical","ev":"damage","f":6109,"tag":1,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c17ef22c19bce7","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6110,"tag":34,"target":1}
+{"action":"charge","char":"luminecryo","ev":"action","f":6131,"params":null}
+{"change":"4014000000000000","char":"luminecryo","ev":"energy","f":6145,"particle":false,"pre":"4024000000000000","src":"travelercryo-c1"}
+{"abil":"Charge 0 (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40f5a608bba44b39","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6145,"tag":36,"target":1}
+{"abil":"Charge 1 (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40f870a2be6028c5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6156,"tag":36,"target":1}
+{"dur":"40305c11f7047dd7","ev":"aura","f":6158,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a57aa8e71a4dc8","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6158,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ccc03e3f098034","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6158,"tag":36,"target":1}
+{"abil":"Munen Shockwave","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"409415d3b0d8a32f","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6197,"tag":6,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":6203,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a8cb94b05c4b5f","dur":"0000000000000000","ele":"physical","ev":"damage","f":6219,"tag":1,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":6233,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a8383f891c41b4","dur":"0000000000000000","ele":"physical","ev":"damage","f":6243,"tag":1,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":6260,"params":null}
+{"dur":"4009d31674c59e00","ev":"aura","f":6267,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a9aedec90537e5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6267,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d130c26ea15c1d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6267,"tag":36,"target":1}
+{"change":"4014000000000000","char":"luminecryo","ev":"energy","f":6279,"particle":false,"pre":"402e000000000000","src":"exaiphanes-blade"}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40ad8b13342c9b2a","dur":"4039000000000000","ele":"physical","ev":"damage","f":6279,"tag":1,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":6295,"params":null}
+{"dur":"4032ace98b3a62d9","ev":"aura","f":6302,"mod":"cryo","target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a06306181f9822","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6302,"tag":4,"target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40a06306181f9822","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6315,"tag":4,"target":1}
+{"change":"3ff0000000000000","char":"luminecryo","ev":"energy","f":6318,"particle":false,"pre":"4034000000000000","src":"na-ca-on-hit"}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b0422594d1113c","dur":"0000000000000000","ele":"physical","ev":"damage","f":6318,"tag":1,"target":1}
+{"action":"attack","char":"luminecryo","ev":"action","f":6341,"params":null}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40b3bc480c9ea100","dur":"0000000000000000","ele":"physical","ev":"damage","f":6355,"tag":1,"target":1}
+{"action":"swap","char":"luminecryo","ev":"action","f":6365,"params":null}
+{"ev":"swap","f":6377,"from":"luminecryo","to":"faruzan"}
+{"action":"attack","char":"faruzan","ev":"action","f":6377,"params":null}
+{"action":"skill","char":"faruzan","ev":"action","f":6391,"params":null}
+{"dur":"400bca1af286bd80","ev":"aura","f":6392,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ee1208624158","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6392,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ceca21a0f868d1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6392,"tag":36,"target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"408e33fd1af67d4e","dur":"4039000000000000","ele":"physical","ev":"damage","f":6401,"tag":1,"target":1}
+{"abil":"Wind Realm of Nasamjnin","char":"faruzan","ev":"reaction","f":6405,"name":"stellarswirl","target":1}
+{"abil":"Wind Realm of Nasamjnin","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40ab00b2499d94a4","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6405,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40c1e9d80e2fb490","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6408,"tag":34,"target":1}
+{"action":"aim","char":"faruzan","ev":"action","f":6426,"params":null}
+{"abil":"Fully-Charged Aimed Shot (Hurricane Arrow)","char":"faruzan","ev":"reaction","f":6485,"name":"stellarswirl","target":1}
+{"ev":"aura_gone","f":6485,"mod":"cryo","target":1}
+{"abil":"Fully-Charged Aimed Shot (Hurricane Arrow)","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40a4a0a6c23fc90b","dur":"403086bca1af2878","ele":"anemo","ev":"damage","f":6485,"tag":2,"target":1}
+{"action":"swap","char":"faruzan","ev":"action","f":6486,"params":null}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40c0e4353f33e6bc","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6488,"tag":34,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6496,"mod":"cryo","target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"409b1684f0d95cd5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6496,"tag":4,"target":1}
+{"ev":"swap","f":6498,"from":"faruzan","to":"yumemizukimizuki"}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":6498,"params":null}
+{"change":"401d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":6501,"particle":true,"pre":"40420fd9fd36f7e4","src":"favonius-faruzan"}
+{"change":"400ff94855da2729","char":"odette","ev":"energy","f":6501,"particle":true,"pre":"404b6c044284dfcf","src":"favonius-faruzan"}
+{"change":"401474299d883ba2","char":"luminecryo","ev":"energy","f":6501,"particle":true,"pre":"4035000000000000","src":"favonius-faruzan"}
+{"change":"40234e92f29ca650","char":"faruzan","ev":"energy","f":6501,"particle":true,"pre":"4054000000000000","src":"favonius-faruzan"}
+{"ele":"none","ev":"particle","f":6501,"num":"4008000000000000","src":"favonius-faruzan"}
+{"dur":"4034000000000000","ev":"aura","f":6501,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ed8c3008b88b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6501,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40cf6dbf6e38bbef","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6501,"tag":36,"target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"409b1684f0d95cd5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6509,"tag":4,"target":1}
+{"abil":"Normal 0","char":"yumemizukimizuki","ev":"reaction","f":6515,"name":"stellarswirl","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"4090850cc0bf174f","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6515,"tag":1,"target":1}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":6516,"params":null}
+{"abil":"Pressurized Collapse","char":"faruzan","ev":"reaction","f":6518,"name":"stellarswirl","target":1}
+{"ev":"aura_gone","f":6518,"mod":"cryo","target":1}
+{"abil":"Pressurized Collapse","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40a535b3b947c77e","dur":"402662ce98b3a63d","ele":"anemo","ev":"damage","f":6518,"tag":4,"target":1}
+{"change":"4000000000000000","char":"faruzan","ev":"energy","f":6518,"particle":false,"pre":"4054000000000000","src":"faruzan-c4"}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c1049d8b751844","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6518,"tag":34,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40c4b8697d04863d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6521,"tag":34,"target":1}
+{"change":"3ff0000000000000","char":"yumemizukimizuki","ev":"energy","f":6545,"particle":false,"pre":"4045b91e646f1562","src":"na-ca-on-hit"}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"4090661964b4dc3b","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6545,"tag":1,"target":1}
+{"action":"charge","char":"yumemizukimizuki","ev":"action","f":6552,"params":null}
+{"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a6b878425c2dcd","dur":"4039000000000000","ele":"anemo","ev":"damage","f":6577,"tag":2,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6586,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"faruzan","dmg":"40e3a55a4df26849","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6586,"tag":34,"target":1}
+{"action":"charge","char":"yumemizukimizuki","ev":"action","f":6600,"params":null}
+{"change":"400386c226809d49","char":"yumemizukimizuki","ev":"energy","f":6601,"particle":true,"pre":"4046391e646f1562","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":6601,"particle":true,"pre":"404d6b98c7e28242","src":"drop"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":6601,"particle":true,"pre":"403a1d0a67620ee8","src":"drop"}
+{"change":"4009be19437b886a","char":"faruzan","ev":"energy","f":6601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":6601,"num":"3ff0000000000000","src":"drop"}
+{"change":"401d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":6618,"particle":true,"pre":"4047718a86d71f37","src":"faruzan"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":6618,"particle":true,"pre":"404e000000000000","src":"faruzan"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":6618,"particle":true,"pre":"403bd1633482be8b","src":"faruzan"}
+{"change":"40234e92f29ca64f","char":"faruzan","ev":"energy","f":6618,"particle":true,"pre":"4054000000000000","src":"faruzan"}
+{"ele":"anemo","ev":"particle","f":6618,"num":"4000000000000000","src":"faruzan"}
+{"abil":"Charge","char":"yumemizukimizuki","ev":"reaction","f":6625,"name":"stellarswirl","target":1}
+{"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40a91adaaae47264","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6625,"tag":2,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6626,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a76ec5cca76d39","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6626,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d0ca97b0395585","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6626,"tag":36,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40b6fd5b2b26a612","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6628,"tag":34,"target":1}
+{"action":"skill","char":"yumemizukimizuki","ev":"action","f":6648,"params":null}
+{"abil":"Aisa Utamakura Pilgrimage","char":"yumemizukimizuki","ev":"reaction","f":6650,"name":"stellarswirl","target":1}
+{"abil":"Aisa Utamakura Pilgrimage","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"4098547215e3973d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6650,"tag":4,"target":1}
+{"abil":"Stellar Swirl (Mizuki C1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40db6e06f7fd3a70","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6653,"tag":34,"target":1}
+{"abil":"Mizuki C1 (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40e9843846186f4b","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6656,"tag":36,"target":1}
+{"change":"4014000000000000","char":"luminecryo","ev":"energy","f":6672,"particle":false,"pre":"403d85bc01a36e2e","src":"exaiphanes-blade"}
+{"dur":"4034000000000000","ev":"aura","f":6672,"mod":"cryo","target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40aae302e014cd20","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6672,"tag":4,"target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40aae302e014cd20","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6685,"tag":4,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","char":"yumemizukimizuki","ev":"reaction","f":6696,"name":"stellarswirl","target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c8551b3f9409ba","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6696,"tag":4,"target":1}
+{"abil":"Mizuki Revelation: Radiance (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"410200c45b27ff39","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6698,"tag":36,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40cd57602a650b14","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6699,"tag":34,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6735,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b482433912c298","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6735,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40db7aee63a5860f","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6735,"tag":36,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"4092ec614175a058","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6740,"tag":4,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":6750,"particle":true,"pre":"404b1aceee0f3cb5","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":6750,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":6750,"particle":true,"pre":"404142de00d1b717","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":6750,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":6750,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"abil":"Dreamdrifter Continuous Attack","char":"yumemizukimizuki","ev":"reaction","f":6784,"name":"stellarswirl","target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40908ed51946ec4d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6784,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c95256b114ded7","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6787,"tag":34,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":6796,"particle":true,"pre":"404cef7121ab4b74","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":6796,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":6796,"particle":true,"pre":"4041aff43419e300","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":6796,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":6796,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"dur":"4034000000000000","ev":"aura","f":6806,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40eef5dfcab5b305","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6806,"tag":34,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40908ed51946ec4d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6828,"tag":4,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":6840,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":6840,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":6840,"particle":true,"pre":"40421d0a67620ee9","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":6840,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":6840,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"dur":"4034000000000000","ev":"aura","f":6848,"mod":"cryo","target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40aa2bbeae2e1859","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6848,"tag":4,"target":1}
+{"dur":"4030e2ce98b3a63d","ev":"aura","f":6860,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b0cab62f52bc5a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6860,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d5b684c57fc07f","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6860,"tag":36,"target":1}
+{"abil":"Frostpierce Star","amp":"","amp_mult":"0000000000000000","cat":"","char":"luminecryo","dmg":"40aa2bbeae2e1859","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6861,"tag":4,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","char":"yumemizukimizuki","ev":"reaction","f":6872,"name":"stellarswirl","target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40908ed51946ec4d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6872,"tag":4,"target":1}
+{"abil":"Stellar Swirl (Mizuki C1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40db18f86d09df0d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6875,"tag":34,"target":1}
+{"abil":"Mizuki C1 (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40e934461937fee9","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6878,"tag":36,"target":1}
+{"change":"400d4a2339c0ebee","char":"yumemizukimizuki","ev":"energy","f":6884,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":6884,"particle":true,"pre":"404e000000000000","src":"yumemizukimizuki"}
+{"change":"3feb458cd20afa2e","char":"luminecryo","ev":"energy","f":6884,"particle":true,"pre":"40428a209aaa3ad2","src":"yumemizukimizuki"}
+{"change":"40134e92f29ca64f","char":"faruzan","ev":"energy","f":6884,"particle":true,"pre":"4054000000000000","src":"yumemizukimizuki"}
+{"ele":"anemo","ev":"particle","f":6884,"num":"3ff0000000000000","src":"yumemizukimizuki"}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c714f117733995","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6916,"tag":4,"target":1}
+{"abil":"Mizuki Revelation: Radiance (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40ff81579f85fea4","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6918,"tag":36,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","char":"yumemizukimizuki","ev":"reaction","f":6960,"name":"stellarswirl","target":1}
+{"ev":"aura_gone","f":6960,"mod":"cryo","target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40908ed51946ec4d","dur":"4031047dc11f7054","ele":"anemo","ev":"damage","f":6960,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c914ce826c3758","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6963,"tag":34,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6969,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b097fa81563940","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6969,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d4b0d40791eac4","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6969,"tag":36,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40908ed51946ec4d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7004,"tag":4,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","char":"yumemizukimizuki","ev":"reaction","f":7048,"name":"stellarswirl","target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40908ed51946ec4d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7048,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c43783bc4d42cf","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7051,"tag":34,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":7053,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40eddbd145ee8b07","dur":"4039000000000000","ele":"cryo","ev":"damage","f":7053,"tag":34,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c714f117733995","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7092,"tag":4,"target":1}
+{"abil":"Mizuki Revelation: Radiance (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40fc1a0a75309836","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7094,"tag":36,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","char":"yumemizukimizuki","ev":"reaction","f":7136,"name":"stellarswirl","target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40908ed51946ec4d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7136,"tag":4,"target":1}
+{"abil":"Stellar Swirl (Mizuki C1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40d86c48bfbe3ba3","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7139,"tag":34,"target":1}
+{"abil":"Mizuki C1 (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40e67b3b90f3acf8","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7142,"tag":36,"target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40908ed51946ec4d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7180,"tag":4,"target":1}
+{"change":"400386c226809d49","char":"yumemizukimizuki","ev":"energy","f":7201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":7201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ffb458cd20afa2e","char":"luminecryo","ev":"energy","f":7201,"particle":true,"pre":"4042f736cdf266bb","src":"drop"}
+{"change":"4009be19437b886a","char":"faruzan","ev":"energy","f":7201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":7201,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Dreamdrifter Continuous Attack","char":"yumemizukimizuki","ev":"reaction","f":7224,"name":"stellarswirl","target":1}
+{"ev":"aura_gone","f":7224,"mod":"cryo","target":1}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40908ed51946ec4d","dur":"4036000000000034","ele":"anemo","ev":"damage","f":7224,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40ad70d446866219","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7227,"tag":34,"target":1}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":7249,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"408f6c9a3609a903","dur":"4039000000000000","ele":"anemo","ev":"damage","f":7266,"tag":1,"target":1}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":7267,"params":null}
+{"abil":"Dreamdrifter Continuous Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c152e5ffaef942","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7268,"tag":4,"target":1}
+{"abil":"Mizuki Revelation: Radiance (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40ee01d61a22333e","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7270,"tag":36,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"408c336fa0cb62c4","dur":"0000000000000000","ele":"anemo","ev":"damage","f":7296,"tag":1,"target":1}
+{"action":"attack","char":"yumemizukimizuki","ev":"action","f":7304,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":7317,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"yumemizukimizuki","dmg":"40c6bfc2854863eb","dur":"4039000000000000","ele":"cryo","ev":"damage","f":7317,"tag":34,"target":1}
+{"damage":"4152cb4137dcda47","duration":7342,"ev":"end","f":7342}
