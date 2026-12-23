@@ -32,37 +32,14 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Instant;
 
-use ananke::gcsl;
-use ananke::sim::eval::{Code, Fight, compile};
+use ananke::sim::acts::{self, Act, WAIT, actions, code};
+use ananke::sim::eval::{Code, Fight};
 use ananke::sim::measure::Measure;
 use ananke::sim::ready::{fold, unfold};
 use rayon::prelude::*;
 
 /// Дольше этого готовности действия не ждут, кадров.
 const LONG: i32 = 200;
-
-/// Действие: кто (место в отряде, [`WAIT`] — ожидание), чем и входит ли в признак.
-struct Act {
-    who: usize,
-    what: &'static str,
-    counts: bool,
-}
-const WAIT: usize = 9;
-
-/// Действия героя. Новому герою — своя строка; без неё — общий набор.
-fn moves(key: &str) -> Vec<(&'static str, bool)> {
-    let mut v = vec![("attack:1", false), ("dash", false), ("jump", false), ("skill", true), ("burst", true)];
-    match key {
-        // чужая печать — номером владельца
-        "anastasya" => {
-            v.extend([("skill[hold=1]", true), ("skill[unseal=2]", true), ("skill[unseal=3]", true), ("skill[unseal=4]", true)]);
-        }
-        "danica" => v = vec![("skill", true), ("burst", true), ("attack:1", false)],
-        "varka" => v.extend([("charge", false), ("walk", false)]),
-        _ => v.push(("charge", false)),
-    }
-    v
-}
 
 type Fights = Vec<Fight>;
 
@@ -94,11 +71,6 @@ struct Place {
     closed: usize,
 }
 
-fn code(p: &str) -> Arc<Code> {
-    let p = unfold(p);
-    compile(&gcsl::parse(&if p.is_empty() || p.ends_with([';', '}']) { p.clone() } else { format!("{p};") }).unwrap_or_else(|e| panic!("{p}: {e:?}")).1)
-}
-
 /// Признак: счёт потраченного по 2 бита, атака в серии, кто на поле.
 fn key(list: &[Act], path: &[u8]) -> u64 {
     let (mut used, mut series, mut active) = (0u64, 0u64, WAIT);
@@ -118,38 +90,6 @@ fn key(list: &[Act], path: &[u8]) -> u64 {
         }
     }
     used | series << 56 | (active as u64) << 60
-}
-
-/// Действия круга, записанного строкой; `None` — в нём есть то, чего нет в списке.
-fn actions(list: &[Act], names: &[String], text: &str) -> Option<Vec<u8>> {
-    let find = |who: usize, what: &str| list.iter().position(|a| a.who == who && a.what == what).map(|a| a as u8);
-    let mut out = vec![];
-    for cmd in text.split(';').map(str::trim).filter(|c| !c.is_empty()) {
-        if let Some(k) = cmd.strip_prefix("wait(").and_then(|c| c.strip_suffix(')')) {
-            let mut k: u32 = k.parse().ok()?;
-            for (n, what) in [(20, "wait(20)"), (5, "wait(5)")] {
-                out.extend(std::iter::repeat_n(find(WAIT, what)?, (k / n) as usize));
-                k %= n;
-            }
-            if k > 0 {
-                return None;
-            }
-            continue;
-        }
-        let (who, rest) = cmd.split_once(' ')?;
-        let who = match who {
-            "tsaritsa" => "anastasya",
-            "yae" => "yaemiko",
-            x => x,
-        };
-        let who = names.iter().position(|n| n == who)?;
-        for x in rest.split(',').map(str::trim) {
-            let (what, k) = x.split_once(':').map_or((x, 1), |(w, k)| (w, k.parse().unwrap_or(1)));
-            let what = if what == "attack" { "attack:1" } else { what };
-            out.extend(std::iter::repeat_n(find(who, what)?, k));
-        }
-    }
-    Some(out)
 }
 
 impl Search<'_> {
@@ -190,37 +130,6 @@ impl Search<'_> {
         Some(s)
     }
 
-    /// Программа круга: подряд идущие действия одного героя — одной командой, атаки — числом.
-    fn text(&self, path: &[u8]) -> String {
-        let mut out: Vec<(usize, Vec<(&str, u32)>)> = vec![];
-        for &a in path {
-            let Act { who, what, .. } = self.list[a as usize];
-            if who == WAIT {
-                let k: u32 = what[5..what.len() - 1].parse().expect("wait(n)");
-                match out.last_mut() {
-                    Some((WAIT, l)) => l[0].1 += k,
-                    _ => out.push((WAIT, vec![("wait", k)])),
-                }
-                continue;
-            }
-            if out.last().is_none_or(|l| l.0 != who) {
-                out.push((who, vec![]));
-            }
-            let l = &mut out.last_mut().unwrap().1;
-            match (what, l.last_mut()) {
-                ("attack:1", Some((w, k))) if *w == "attack" => *k += 1,
-                ("attack:1", _) => l.push(("attack", 1)),
-                _ => l.push((what, 0)),
-            }
-        }
-        let one = |(w, k): &(&str, u32)| if *k > 0 { format!("{w}:{k}") } else { w.to_string() };
-        let cmd = |(who, l): &(usize, Vec<(&str, u32)>)| {
-            let l = l.iter().map(one).collect::<Vec<_>>().join(", ");
-            if *who == WAIT { format!("wait({})", l.trim_start_matches("wait:")) } else { format!("{} {l}", self.names[*who]) }
-        };
-        out.iter().map(cmd).collect::<Vec<_>>().join("; ")
-    }
-
     /// Узел после действия `a`; дальше — остаток круга `tail`.
     fn child(&self, x: &Node, a: u8, tail: &Arc<Code>, p: &Place) -> Option<Node> {
         let Act { who, what, .. } = self.list[a as usize];
@@ -256,7 +165,7 @@ impl Search<'_> {
 
     /// Правки круга `old`: лучшие круги и число сыгранных проб.
     fn edit(&self, old: &[u8], p: &Place) -> (Vec<(f64, Vec<u8>)>, usize) {
-        let tails: Vec<Arc<Code>> = (0..=old.len()).map(|i| code(&self.text(&old[i..]))).collect();
+        let tails: Vec<Arc<Code>> = (0..=old.len()).map(|i| code(&acts::text(&self.list, &self.names, &old[i..]))).collect();
         let value = |g: Option<Fights>| g.and_then(|g| self.finish(&g, &p.rest, p.end, p.closed)).map(|(d, t)| d - self.lam * t);
         let Some(v) = value(self.extend(&p.start, &tails[0], i32::MAX)) else { return (vec![], 1) };
         let mut beam = vec![Node { fights: p.start.clone(), path: vec![], value: v }];
@@ -346,22 +255,9 @@ fn main() {
     // шаг нужен не всем: он в списке у героя, который шагает уже в начальной ротации
     let walks = |n: &str| rot.iter().chain(&more).flat_map(|r| r.split("; ")).any(|e| e.split_once(' ').is_some_and(|(w, l)| w == n && l.split(", ").any(|a| a == "walk")));
     ready |= rot.iter().chain(&more).any(|r| r.contains('?'));
-    let list_of = |n: &str| {
-        let mut v = moves(n);
-        if ready {
-            v.push(("burst?", true));
-        }
-        if walks(n) && !v.iter().any(|a| a.0 == "walk") {
-            v.push(("walk", false));
-        }
-        v
-    };
-    let own = names.iter().enumerate().flat_map(|(who, n)| list_of(n).into_iter().map(move |(what, counts)| Act { who, what, counts }));
-    let pause = ["wait(5)", "wait(20)"].map(|what| Act { who: WAIT, what, counts: false });
-    let list: Vec<Act> = own.chain(pause.into_iter().filter(|_| waits)).collect();
+    let list = acts::list_of(&names, ready, walks, waits);
     assert!(2 * list.iter().filter(|a| a.counts).count() <= 56 && list.len() < 256, "too many actions");
-    let acts: Vec<Arc<Code>> =
-        list.iter().map(|a| code(&if a.who == WAIT { a.what.to_string() } else { format!("{} {}", names[a.who], a.what) })).collect();
+    let acts = acts::codes(&list, &names);
     let list = Arc::new(list);
     let mut s = Search { m: &m, acts, list: list.clone(), names, width, inserts, lam: 0.0, weights: vec![1.0 / base.len() as f64; base.len()] };
     let empty = code("");
@@ -438,7 +334,7 @@ fn main() {
             found.sort_by(|x, y| y.0.total_cmp(&x.0));
             let mut list: Vec<String> = vec![];
             for (_, n) in &found {
-                let x = s.text(n);
+                let x = acts::text(&s.list, &s.names, n);
                 if !list.contains(&x) {
                     list.push(x);
                 }

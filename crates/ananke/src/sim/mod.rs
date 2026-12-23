@@ -5,6 +5,7 @@
 //! задачи, энергия от врага, событие кадра, проверка конца.
 
 pub mod action;
+pub mod acts;
 pub mod character;
 pub mod choose;
 pub mod combat;
