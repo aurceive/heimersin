@@ -7,6 +7,7 @@
 //! `-from ротация.txt` — начать с готовой, а не строить (можно несколько).
 //! `-walk` — разрешить шаг после атаки и тем, у кого он в gcsim не измерен.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
 use ananke::sim::acts;
@@ -124,16 +125,20 @@ fn main() {
         }
     }
     let quiet = |_: &str, _: f64| ();
-    let stage = |name: &str, pool: &mut Vec<Seed>, keep: usize, until: f64, f: &dyn Fn(&Rot, &dyn Fn() -> bool) -> Option<(f64, Rot)>| {
+    // все ротации этапа — одновременно: пачки правок у одной ротации занимают не все потоки
+    type Step<'a> = &'a (dyn Fn(&Rot, &dyn Fn() -> bool) -> Option<(f64, Rot)> + Sync);
+    let stage = |name: &str, pool: &mut Vec<Seed>, keep: usize, until: f64, f: Step| {
         pool.truncate(keep);
-        let n = pool.len();
-        for (i, x) in pool.iter_mut().enumerate() {
-            // остаток времени этапа — поровну на оставшихся
-            let end = now() + (until * secs - now()).max(0.0) / (n - i) as f64;
-            if let Some((d, r)) = f(&x.rot, &|| now() > end) {
-                (x.dps, x.rot) = (d, r);
+        let late = || now() > until * secs;
+        std::thread::scope(|s| {
+            for x in pool.iter_mut() {
+                s.spawn(|| {
+                    if let Some((d, r)) = f(&x.rot, &late) {
+                        (x.dps, x.rot) = (d, r);
+                    }
+                });
             }
-        }
+        });
         pool.sort_by(|a, b| b.dps.total_cmp(&a.dps));
         pool.dedup_by(|a, b| a.rot == b.rot);
         println!("[{:5.1} с] {name}: {}", now(), show(&mut pool.iter().map(|x| (x.tag.as_str(), x.dps))));
@@ -182,11 +187,26 @@ fn main() {
     while !late() {
         let (pick, weights) = groups(&each, 3 + turn as usize % 3);
         let chosen: Vec<(usize, f64)> = pick.into_iter().zip(weights).collect();
-        let mut q = Polish::new(&m, &team, &chosen);
-        q.drop = DROP;
-        let found = if turn == 0 { q.descend(&best.rot, true, 0, &late, &quiet) } else { q.shake(&best.rot, &from, &KICKS, true, seed + turn, &late, &quiet) };
+        // две встряски разом; первая удача останавливает другую
+        let stop = AtomicBool::new(false);
+        let quit = || late() || stop.load(Ordering::Relaxed);
+        let one = |k: u64| {
+            let mut q = Polish::new(&m, &team, &chosen);
+            q.drop = DROP;
+            let was = q.value(&best.rot)?;
+            let x = if turn == 0 { q.descend(&best.rot, true, 0, &quit, &quiet) } else { q.shake(&best.rot, &from, &KICKS, true, seed + 2 * turn + k, &quit, &quiet) };
+            if x.as_ref().is_some_and(|x| x.0 > was) {
+                stop.store(true, Ordering::Relaxed);
+            }
+            x
+        };
+        let found: Vec<Rot> = std::thread::scope(|s| {
+            let v: Vec<_> = (0..if turn == 0 { 1 } else { 2 }).map(|k| s.spawn(move || one(k))).collect();
+            v.into_iter().filter_map(|h| h.join().expect("a chain")).map(|x| x.1).collect()
+        });
         turn += 1;
-        let Some((e, r)) = found.map(|(_, r)| (score(&m, &r), r)).filter(|x| mean(&x.0) > mean(&each) + 1e-6) else { continue };
+        let fresh = found.into_iter().map(|r| (score(&m, &r), r)).max_by(|a, b| mean(&a.0).total_cmp(&mean(&b.0)));
+        let Some((e, r)) = fresh.filter(|x| mean(&x.0) > mean(&each) + 1e-6) else { continue };
         (each, best.rot) = (e, r);
         println!("[{:5.1} с] на раскладах: {:.0}", now(), mean(&each));
     }

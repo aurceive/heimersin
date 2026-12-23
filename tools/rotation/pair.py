@@ -60,10 +60,11 @@ def take(p, what):
 
 
 build = a.build
+take(build, "как в файле")
 for k in range(1, a.turns + 1):
     run("solve", build, "-carry", a.carry, "-s", a.s, "-seed", k, "-o", at(f"b{k}"))
     any_ = take(at(f"b{k}.txt"), f"круг {k}, с нуля")
-    if k > 1:
+    if os.path.exists(at("best.txt")):
         run("solve", build, "-from", at("best.txt"), "-s", a.s, "-seed", k, "-o", at(f"f{k}"))
         any_ |= take(at(f"f{k}.txt"), f"круг {k}, от лучшей")
     run("artsearch", at("best.txt"), "-energy", f"480,720,{a.rolls}", "-check", 0, "-o", at(f"a{k}.txt"))
