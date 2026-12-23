@@ -84,6 +84,13 @@ fn sacrificial_catalyst() {
     compare("sacrificial 0.95", trace_config_rand(a, 0.95), include_str!("fight/flins-sac-rand0.95-gcsim.jsonl"));
 }
 
+/// «Лопата старателя» у Флинса и Инеффы: прибавка к лунному заряду.
+#[test]
+fn prospectors_shovel() {
+    let a = include_str!("fight/flins-shovel.txt");
+    compare("shovel 0.05", trace_config_rand(a, 0.05), include_str!("fight/flins-shovel-rand0.05-gcsim.jsonl"));
+}
+
 /// Без энергии: пустой старт (`start_energy=0`), врагам нечего дать, взрывы по готовности. И «Фавоний» у Прюн:
 /// при броске 0,05 он срабатывает, при 0,5 критов нет.
 #[test]

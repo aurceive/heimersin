@@ -12,7 +12,7 @@ for c in *.txt; do
   "$1" trace -meancrit -expectedenergy "$c" > "${c%.txt}-gcsim.jsonl"
 done
 if [ -n "$2" ]; then
-  for x in flins:0.5 flins:0.95 flins-moves:0.05 flins-moves:0.95 flins-sac:0.05 flins-sac:0.95 varka-favonius:0.5 varka-favonius:0.05; do
+  for x in flins:0.5 flins:0.95 flins-moves:0.05 flins-moves:0.95 flins-sac:0.05 flins-sac:0.95 flins-shovel:0.05 varka-favonius:0.5 varka-favonius:0.05; do
     c=${x%:*}
     r=${x#*:}
     GCSIM_RAND=$r "$2" trace -meancrit -expectedenergy "$c.txt" > "$c-rand$r-gcsim.jsonl"

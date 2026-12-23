@@ -1,7 +1,9 @@
 //! Ротация пучком по всему бою, из отдельных действий (docs/wide.md).
 //!
 //! `wide ротация.txt -o out [-tail] [-ahead n] [-width n] [-part n] [-bin кадров] [-memory кадров] [-cap секунд]
-//!  [-fixed | -energy от,до,k] [-rolls k] [-pick n] [-tops n] [-lambda x] [-settle кадров] [-ready] [-rot n] [-s секунд]`
+//!  [-fixed | -energy от,до,k] [-rolls k] [-pick n] [-tops n] [-lambda x] [-settle кадров] [-ready] [-all] [-rot n] [-s секунд]`
+//!
+//! `-all` — рывок, прыжок, шаг и заряженная у каждого героя, даже если в его списке их нет.
 //!
 //! Узел — бой, где сыграно начало. Узлы идут по времени корзинами по `-bin` кадров; в корзине остаётся `-width`
 //! лучших, не больше `-part` с одинаковым положением (кто на поле, кто кастовал в круге, круг, атака в серии).
@@ -364,7 +366,7 @@ fn main() {
     ananke::init_threads();
     let (mut files, mut out, mut width, mut bin, mut settle, mut secs, mut lam, mut rounds) = (vec![], None, 100usize, 12i32, 600i32, 60.0f64, 0.0f64, 6usize);
     let (mut part, mut memory, mut cap) = (0usize, 150i32, 130i32);
-    let mut repeat = false;
+    let (mut repeat, mut all) = (false, false);
     let (mut tail, mut ahead, mut tops) = (false, 1usize, 4usize);
     let (mut energy, mut fixed, mut pick, mut ready, mut rolls) = (None, false, 4usize, false, 64u32);
     let mut args = std::env::args().skip(1);
@@ -381,6 +383,7 @@ fn main() {
             "-ready" => ready = true,
             "-tail" => tail = true,
             "-repeat" => repeat = true,
+            "-all" => all = true,
             "-tops" => tops = val().parse().expect("-tops"),
             "-ahead" => ahead = val().parse().expect("-ahead"),
             "-memory" => memory = val().parse().expect("-memory"),
@@ -407,6 +410,12 @@ fn main() {
     let does = |n: &str, what: &str| start.iter().flat_map(|r| r.split("; ")).any(|e| e.split_once(' ').is_some_and(|(w, l)| w == n && l.split(", ").any(|a| a.split(':').next() == Some(what))));
     let mut list = acts::list_of(&names, ready || start.iter().any(|r| r.contains("burst?")), |n| does(n, "walk"), start.iter().any(|r| r.contains("wait(")));
     for (who, n) in names.iter().enumerate() {
+        // все отмены всем: в обычном списке у героя только те, что ему когда-либо пригодились
+        for what in ["dash", "jump", "walk", "charge"].into_iter().filter(|_| all) {
+            if !list.iter().any(|a| a.who == who && a.what == what) {
+                list.push(Act { who, what, counts: false });
+            }
+        }
         let resets = m.fight(&src).expect("fight").sim.chars[who].weapon.key.starts_with("sacrificialfragments") || m.fight(&src).expect("fight").sim.chars[who].weapon.key.starts_with("sacrificialsword");
         if resets && ready || does(n, "skill?") {
             list.push(Act { who, what: "skill?", counts: true });

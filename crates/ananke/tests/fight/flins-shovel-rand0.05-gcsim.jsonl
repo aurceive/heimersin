@@ -1,0 +1,1408 @@
+{"action":"attack","char":"flins","ev":"action","f":1,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a34294afe4b81","dur":"4039000000000000","ele":"physical","ev":"damage","f":12,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":20,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a7382e4d912f7","dur":"0000000000000000","ele":"physical","ev":"damage","f":31,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":41,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a061824f236e81","dur":"0000000000000000","ele":"physical","ev":"damage","f":57,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":70,"params":null}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"4092c54b31663565","dur":"4039000000000000","ele":"physical","ev":"damage","f":90,"tag":1,"target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"4092c54b31663565","dur":"0000000000000000","ele":"physical","ev":"damage","f":99,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":110,"params":null}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a67ef8f6f2950a","dur":"0000000000000000","ele":"physical","ev":"damage","f":139,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":186,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a34294afe4b81","dur":"4039000000000000","ele":"physical","ev":"damage","f":197,"tag":1,"target":1}
+{"action":"charge","char":"flins","ev":"action","f":216,"params":null}
+{"change":"3ff0000000000000","char":"flins","ev":"energy","f":244,"particle":false,"pre":"4054000000000000","src":"na-ca-on-hit"}
+{"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40ae2e405a2b6c0e","dur":"4039000000000000","ele":"physical","ev":"damage","f":244,"tag":2,"target":1}
+{"action":"dash","char":"flins","ev":"action","f":244,"params":null}
+{"action":"attack","char":"flins","ev":"action","f":263,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a34294afe4b81","dur":"0000000000000000","ele":"physical","ev":"damage","f":274,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":282,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a7382e4d912f7","dur":"0000000000000000","ele":"physical","ev":"damage","f":293,"tag":1,"target":1}
+{"action":"charge","char":"flins","ev":"action","f":314,"params":null}
+{"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40ae2e405a2b6c0e","dur":"4039000000000000","ele":"physical","ev":"damage","f":342,"tag":2,"target":1}
+{"action":"jump","char":"flins","ev":"action","f":342,"params":null}
+{"action":"attack","char":"flins","ev":"action","f":370,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a34294afe4b81","dur":"4039000000000000","ele":"physical","ev":"damage","f":381,"tag":1,"target":1}
+{"action":"swap","char":"flins","ev":"action","f":386,"params":null}
+{"ev":"swap","f":398,"from":"flins","to":"ineffa"}
+{"action":"attack","char":"ineffa","ev":"action","f":398,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"4097d87bc336cf73","dur":"4039000000000000","ele":"physical","ev":"damage","f":407,"tag":1,"target":1}
+{"action":"attack","char":"ineffa","ev":"action","f":418,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40976ccbea5182ef","dur":"0000000000000000","ele":"physical","ev":"damage","f":435,"tag":1,"target":1}
+{"action":"attack","char":"ineffa","ev":"action","f":445,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"408f27511dac51ed","dur":"0000000000000000","ele":"physical","ev":"damage","f":455,"tag":1,"target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"408f27511dac51ed","dur":"4039000000000000","ele":"physical","ev":"damage","f":466,"tag":1,"target":1}
+{"action":"attack","char":"ineffa","ev":"action","f":486,"params":null}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40a33095430cf0cd","dur":"0000000000000000","ele":"physical","ev":"damage","f":513,"tag":1,"target":1}
+{"action":"attack","char":"ineffa","ev":"action","f":548,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"4097d87bc336cf73","dur":"4039000000000000","ele":"physical","ev":"damage","f":557,"tag":1,"target":1}
+{"action":"charge","char":"ineffa","ev":"action","f":583,"params":null}
+{"change":"3ff550dae3e6c4c6","char":"flins","ev":"energy","f":601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"ineffa","ev":"energy","f":601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":601,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40b03f7141b7cf77","dur":"4039000000000000","ele":"physical","ev":"damage","f":606,"tag":2,"target":1}
+{"action":"skill","char":"ineffa","ev":"action","f":632,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":658,"mod":"electro","target":1}
+{"abil":"Cleaning Mode: Carrier Frequency","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ab5ce50eba6a37","dur":"4039000000000000","ele":"electro","ev":"damage","f":658,"tag":4,"target":1}
+{"action":"swap","char":"ineffa","ev":"action","f":663,"params":null}
+{"ev":"swap","f":675,"from":"ineffa","to":"columbina"}
+{"action":"attack","char":"columbina","ev":"action","f":675,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":698,"mod":"hydro","target":1}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":698,"particle":true,"pre":"4054000000000000","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":698,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3ff4f694467381d8","char":"columbina","ev":"energy","f":698,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":698,"particle":true,"pre":"4054000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":698,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Normal 0","char":"columbina","ev":"reaction","f":698,"name":"lunarcharged","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"408b843149b73adb","dur":"4039000000000000","ele":"hydro","ev":"damage","f":698,"tag":1,"target":1}
+{"action":"attack","char":"columbina","ev":"action","f":699,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40df8f8d885f797b","dur":"0000000000000000","ele":"electro","ev":"damage","f":707,"tag":29,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"408589c928f5814d","dur":"0000000000000000","ele":"hydro","ev":"damage","f":719,"tag":1,"target":1}
+{"action":"attack","char":"columbina","ev":"action","f":719,"params":null}
+{"dur":"4029e50d79435e6b","ev":"aura","f":742,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":742,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae673765b2aee5","dur":"4039000000000000","ele":"electro","ev":"damage","f":742,"tag":4,"target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"409132331f44cce5","dur":"0000000000000000","ele":"hydro","ev":"damage","f":760,"tag":1,"target":1}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e1c137e724c327","dur":"0000000000000000","ele":"electro","ev":"damage","f":780,"tag":31,"target":1}
+{"action":"charge","char":"columbina","ev":"action","f":790,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40df8f8d885f797b","dur":"0000000000000000","ele":"electro","ev":"damage","f":833,"tag":29,"target":1}
+{"ev":"aura_gone","f":833,"mod":"hydro","target":1}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":842,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":842,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3ff4f694467381d8","char":"columbina","ev":"energy","f":842,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":842,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":842,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"4034000000000000","ev":"aura","f":845,"mod":"hydro","target":1}
+{"abil":"Charge Attack","char":"columbina","ev":"reaction","f":845,"name":"lunarcharged","target":1}
+{"abil":"Charge Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40a110c52bd3656c","dur":"4039000000000000","ele":"hydro","ev":"damage","f":845,"tag":2,"target":1}
+{"dur":"402c59d31674c5d2","ev":"aura","f":861,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":861,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae673765b2aee5","dur":"4039000000000000","ele":"electro","ev":"damage","f":861,"tag":4,"target":1}
+{"action":"attack","char":"columbina","ev":"action","f":884,"params":null}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e1c137e724c327","dur":"0000000000000000","ele":"electro","ev":"damage","f":899,"tag":31,"target":1}
+{"dur":"4001f7047dc12000","ev":"aura","f":909,"mod":"hydro","target":1}
+{"abil":"Normal 0","char":"columbina","ev":"reaction","f":909,"name":"lunarcharged","target":1}
+{"change":"3ff0000000000000","char":"columbina","ev":"energy","f":909,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"408b843149b73adb","dur":"4039000000000000","ele":"hydro","ev":"damage","f":909,"tag":1,"target":1}
+{"action":"charge","char":"columbina","ev":"action","f":910,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40df8f8d885f797b","dur":"0000000000000000","ele":"electro","ev":"damage","f":959,"tag":29,"target":1}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":961,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":961,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3ff4f694467381d8","char":"columbina","ev":"energy","f":961,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":961,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":961,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"4027ee08fb823efa","ev":"aura","f":965,"mod":"hydro","target":1}
+{"abil":"Charge Attack","char":"columbina","ev":"reaction","f":965,"name":"lunarcharged","target":1}
+{"abil":"Charge Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40a110c52bd3656c","dur":"4039000000000000","ele":"hydro","ev":"damage","f":965,"tag":2,"target":1}
+{"action":"jump","char":"columbina","ev":"action","f":967,"params":null}
+{"dur":"402c59d31674c5d6","ev":"aura","f":980,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":980,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae673765b2aee5","dur":"4039000000000000","ele":"electro","ev":"damage","f":980,"tag":4,"target":1}
+{"action":"skill","char":"columbina","ev":"action","f":1015,"params":null}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e1c137e724c327","dur":"0000000000000000","ele":"electro","ev":"damage","f":1018,"tag":31,"target":1}
+{"dur":"4003ee08fb823f80","ev":"aura","f":1036,"mod":"hydro","target":1}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":1036,"particle":true,"pre":"4054000000000000","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":1036,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3ff4f694467381d8","char":"columbina","ev":"energy","f":1036,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":1036,"particle":true,"pre":"4054000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":1036,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Skill","char":"columbina","ev":"reaction","f":1036,"name":"lunarcharged","target":1}
+{"abil":"Skill","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40cae9a679489a3f","dur":"4039000000000000","ele":"hydro","ev":"damage","f":1036,"tag":4,"target":1}
+{"action":"burst","char":"columbina","ev":"action","f":1043,"params":null}
+{"char":"columbina","cost":"404e000000000000","ev":"burst","f":1049,"pre":"404e000000000000"}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":1080,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":1080,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3ff4f694467381d8","char":"columbina","ev":"energy","f":1080,"particle":true,"pre":"0000000000000000","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":1080,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":1080,"num":"3ff0000000000000","src":"ineffa"}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40df8f8d885f797b","dur":"0000000000000000","ele":"electro","ev":"damage","f":1085,"tag":29,"target":1}
+{"dur":"402c59d31674c5d9","ev":"aura","f":1099,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":1099,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae673765b2aee5","dur":"4039000000000000","ele":"electro","ev":"damage","f":1099,"tag":4,"target":1}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e41527ade605eb","dur":"0000000000000000","ele":"electro","ev":"damage","f":1137,"tag":31,"target":1}
+{"dur":"402c35e50d79437a","ev":"aura","f":1153,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":1153,"name":"lunarcharged","target":1}
+{"dur":"4034000000000000","ev":"aura","f":1153,"mod":"hydro","target":1}
+{"abil":"Burst","char":"columbina","ev":"reaction","f":1153,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40be21c5692b50d4","dur":"4039000000000000","ele":"hydro","ev":"damage","f":1153,"tag":4,"target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40d9f269fe1e3044","dur":"4049000000000000","ele":"hydro","ev":"damage","f":1153,"tag":6,"target":1}
+{"action":"attack","char":"columbina","ev":"action","f":1174,"params":null}
+{"abil":"Normal 0","char":"columbina","ev":"reaction","f":1197,"name":"lunarcharged","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"408b843149b73adb","dur":"4039000000000000","ele":"hydro","ev":"damage","f":1197,"tag":1,"target":1}
+{"action":"attack","char":"columbina","ev":"action","f":1198,"params":null}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":1199,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":1199,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3ff4f694467381d8","char":"columbina","ev":"energy","f":1199,"particle":true,"pre":"3ff4f694467381d8","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":1199,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":1199,"num":"3ff0000000000000","src":"ineffa"}
+{"change":"3ff550dae3e6c4c6","char":"flins","ev":"energy","f":1201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":1201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"4004f694467381d8","char":"columbina","ev":"energy","f":1201,"particle":true,"pre":"4004f694467381d8","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":1201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":1201,"num":"3ff0000000000000","src":"drop"}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e22aec69387cad","dur":"0000000000000000","ele":"electro","ev":"damage","f":1211,"tag":29,"target":1}
+{"dur":"402c59d31674c5dc","ev":"aura","f":1218,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":1218,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":1218,"tag":4,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"4085b8f98707d96d","dur":"0000000000000000","ele":"hydro","ev":"damage","f":1218,"tag":1,"target":1}
+{"action":"attack","char":"columbina","ev":"action","f":1218,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e22aec69387cad","dur":"0000000000000000","ele":"electro","ev":"damage","f":1247,"tag":29,"target":1}
+{"change":"3fe550dae3e6c4c6","char":"flins","ev":"energy","f":1253,"particle":true,"pre":"4054000000000000","src":"columbina"}
+{"change":"3fe550dae3e6c4c6","char":"ineffa","ev":"energy","f":1253,"particle":true,"pre":"404e000000000000","src":"columbina"}
+{"change":"400f71de69ad42c4","char":"columbina","ev":"energy","f":1253,"particle":true,"pre":"4014f694467381d8","src":"columbina"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":1253,"particle":true,"pre":"4054000000000000","src":"columbina"}
+{"ele":"hydro","ev":"particle","f":1253,"num":"3ff0000000000000","src":"columbina"}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e426a2f06db38e","dur":"0000000000000000","ele":"electro","ev":"damage","f":1256,"tag":31,"target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"409157e0128da304","dur":"0000000000000000","ele":"hydro","ev":"damage","f":1259,"tag":1,"target":1}
+{"action":"swap","char":"columbina","ev":"action","f":1259,"params":null}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":1270,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40be21c5692b50d4","dur":"4039000000000000","ele":"hydro","ev":"damage","f":1270,"tag":4,"target":1}
+{"ev":"swap","f":1271,"from":"columbina","to":"sucrose"}
+{"action":"attack","char":"sucrose","ev":"action","f":1271,"params":null}
+{"abil":"Normal 0","char":"sucrose","ev":"reaction","f":1288,"name":"swirl-electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40812f275bb371e0","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1288,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":1288,"params":null}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"electro","ev":"damage","f":1289,"tag":23,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407f7174c4def66d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1306,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":1314,"params":null}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":1318,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":1318,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":1318,"particle":true,"pre":"402257c1bda5119d","src":"ineffa"}
+{"change":"3ffa94467381d7dc","char":"sucrose","ev":"energy","f":1318,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":1318,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"4030ace98b3a62e4","ev":"aura","f":1337,"mod":"electro","target":1}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":1337,"particle":true,"pre":"4054000000000000","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":1337,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":1337,"particle":true,"pre":"4023ea400fba8827","src":"electro-res"}
+{"change":"3ffa94467381d7dc","char":"sucrose","ev":"energy","f":1337,"particle":true,"pre":"4054000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":1337,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":1337,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40b37d84d3c65978","dur":"4039000000000000","ele":"electro","ev":"damage","f":1337,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e7db7a81415ce3","dur":"0000000000000000","ele":"electro","ev":"damage","f":1337,"tag":29,"target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4083be5c2a020898","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1342,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":1347,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e7db7a81415ce3","dur":"0000000000000000","ele":"electro","ev":"damage","f":1373,"tag":29,"target":1}
+{"ev":"aura_gone","f":1375,"mod":"electro","target":1}
+{"abil":"Normal 3","char":"sucrose","ev":"reaction","f":1375,"name":"swirl-electro","target":1}
+{"abil":"Normal 3","char":"sucrose","ev":"reaction","f":1375,"name":"swirl-hydro","target":1}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40eab136277caf3a","dur":"0000000000000000","ele":"electro","ev":"damage","f":1375,"tag":31,"target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40889b32a35210de","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1375,"tag":1,"target":1}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"electro","ev":"damage","f":1376,"tag":23,"target":1}
+{"abil":"swirl-hydro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"hydro","ev":"damage","f":1376,"tag":21,"target":1}
+{"dur":"40281674c59d31a9","ev":"aura","f":1387,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c3403e1fa2c8f9","dur":"4039000000000000","ele":"hydro","ev":"damage","f":1387,"tag":4,"target":1}
+{"action":"charge","char":"sucrose","ev":"action","f":1401,"params":null}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":1437,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":1437,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":1437,"particle":true,"pre":"40257cbe61cffeb1","src":"ineffa"}
+{"change":"3ffa94467381d7dc","char":"sucrose","ev":"energy","f":1437,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":1437,"num":"3ff0000000000000","src":"ineffa"}
+{"abil":"Charge Attack","char":"sucrose","ev":"reaction","f":1440,"name":"swirl-hydro","target":1}
+{"change":"3ff0000000000000","char":"sucrose","ev":"energy","f":1440,"particle":false,"pre":"4054000000000000","src":"na-ca-on-hit"}
+{"abil":"Charge Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"409eda0be6aea60a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1440,"tag":2,"target":1}
+{"abil":"swirl-hydro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"hydro","ev":"damage","f":1441,"tag":21,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":1455,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":1456,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":1456,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40b37d84d3c65978","dur":"4039000000000000","ele":"electro","ev":"damage","f":1456,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e82f4811697ca3","dur":"0000000000000000","ele":"electro","ev":"damage","f":1463,"tag":29,"target":1}
+{"ev":"aura_gone","f":1463,"mod":"hydro","target":1}
+{"ev":"aura_gone","f":1472,"mod":"electro","target":1}
+{"abil":"Normal 0","char":"sucrose","ev":"reaction","f":1472,"name":"swirl-electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40812f275bb371e0","dur":"40187dc11f7047dc","ele":"anemo","ev":"damage","f":1472,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":1472,"params":null}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"electro","ev":"damage","f":1473,"tag":23,"target":1}
+{"change":"3fe550dae3e6c4c6","char":"flins","ev":"energy","f":1487,"particle":true,"pre":"4054000000000000","src":"columbina"}
+{"change":"3fe550dae3e6c4c6","char":"ineffa","ev":"energy","f":1487,"particle":true,"pre":"404e000000000000","src":"columbina"}
+{"change":"4002ddebd9018e75","char":"columbina","ev":"energy","f":1487,"particle":true,"pre":"40270f3cb3e5753b","src":"columbina"}
+{"change":"3ffa94467381d7dc","char":"sucrose","ev":"energy","f":1487,"particle":true,"pre":"4054000000000000","src":"columbina"}
+{"ele":"hydro","ev":"particle","f":1487,"num":"3ff0000000000000","src":"columbina"}
+{"abil":"Gravity Interference (Lunar-Charged)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40f6b95b557020a8","dur":"0000000000000000","ele":"electro","ev":"damage","f":1488,"tag":31,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407f7174c4def66d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1490,"tag":1,"target":1}
+{"action":"dash","char":"sucrose","ev":"action","f":1490,"params":null}
+{"action":"skill","char":"sucrose","ev":"action","f":1491,"params":null}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ec71b959b2fcee","dur":"0000000000000000","ele":"electro","ev":"damage","f":1494,"tag":31,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e9f9aed49686eb","dur":"0000000000000000","ele":"electro","ev":"damage","f":1499,"tag":29,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1504,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c3f007d4495ce1","dur":"4039000000000000","ele":"hydro","ev":"damage","f":1504,"tag":4,"target":1}
+{"abil":"Astable Anemohypostasis Creation-6308","char":"sucrose","ev":"reaction","f":1533,"name":"swirl-hydro","target":1}
+{"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40afe5e9c695404c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1533,"tag":4,"target":1}
+{"abil":"swirl-hydro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"hydro","ev":"damage","f":1534,"tag":21,"target":1}
+{"action":"charge","char":"sucrose","ev":"action","f":1547,"params":null}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":1556,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":1556,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":1556,"particle":true,"pre":"402bc6b7aa25d8d8","src":"ineffa"}
+{"change":"3ffa94467381d7dc","char":"sucrose","ev":"energy","f":1556,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":1556,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"4034000000000000","ev":"aura","f":1575,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":1575,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40b37d84d3c65978","dur":"4039000000000000","ele":"electro","ev":"damage","f":1575,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ed5ac5473626f5","dur":"0000000000000000","ele":"electro","ev":"damage","f":1589,"tag":29,"target":1}
+{"ev":"aura_gone","f":1589,"mod":"hydro","target":1}
+{"ev":"aura_gone","f":1601,"mod":"electro","target":1}
+{"abil":"Charge Attack","char":"sucrose","ev":"reaction","f":1601,"name":"swirl-electro","target":1}
+{"abil":"Charge Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"409eda0be6aea60a","dur":"401b4c59d31674d0","ele":"anemo","ev":"damage","f":1601,"tag":2,"target":1}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"electro","ev":"damage","f":1602,"tag":23,"target":1}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40efbb55e667a17b","dur":"0000000000000000","ele":"electro","ev":"damage","f":1613,"tag":31,"target":1}
+{"action":"charge","char":"sucrose","ev":"action","f":1613,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":1621,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c3f007d4495ce1","dur":"4039000000000000","ele":"hydro","ev":"damage","f":1621,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ed5ac5473626f5","dur":"0000000000000000","ele":"electro","ev":"damage","f":1625,"tag":29,"target":1}
+{"change":"400550dae3e6c4c6","char":"flins","ev":"energy","f":1633,"particle":true,"pre":"4054000000000000","src":"sucrose"}
+{"change":"400550dae3e6c4c6","char":"ineffa","ev":"energy","f":1633,"particle":true,"pre":"404e000000000000","src":"sucrose"}
+{"change":"400927e52157689d","char":"columbina","ev":"energy","f":1633,"particle":true,"pre":"402d5935fc3b4f62","src":"sucrose"}
+{"change":"4033ef34d6a161e5","char":"sucrose","ev":"energy","f":1633,"particle":true,"pre":"4054000000000000","src":"sucrose"}
+{"ele":"anemo","ev":"particle","f":1633,"num":"4010000000000000","src":"sucrose"}
+{"abil":"Charge Attack","char":"sucrose","ev":"reaction","f":1652,"name":"swirl-hydro","target":1}
+{"abil":"Charge Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"409eda0be6aea60a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1652,"tag":2,"target":1}
+{"abil":"swirl-hydro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"hydro","ev":"damage","f":1653,"tag":21,"target":1}
+{"action":"skill","char":"sucrose","ev":"action","f":1658,"params":null}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":1675,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":1675,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":1675,"particle":true,"pre":"4031d197a24894c5","src":"ineffa"}
+{"change":"3ffa94467381d7dc","char":"sucrose","ev":"energy","f":1675,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":1675,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"4034000000000000","ev":"aura","f":1694,"mod":"electro","target":1}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":1694,"particle":true,"pre":"4054000000000000","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":1694,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":1694,"particle":true,"pre":"40329ad6cb53500a","src":"electro-res"}
+{"change":"3ffa94467381d7dc","char":"sucrose","ev":"energy","f":1694,"particle":true,"pre":"4054000000000000","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":1694,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":1694,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40b37d84d3c65978","dur":"4039000000000000","ele":"electro","ev":"damage","f":1694,"tag":4,"target":1}
+{"abil":"Astable Anemohypostasis Creation-6308","char":"sucrose","ev":"reaction","f":1700,"name":"swirl-electro","target":1}
+{"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40afe5e9c695404c","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1700,"tag":4,"target":1}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"electro","ev":"damage","f":1701,"tag":23,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ed5ac5473626f5","dur":"0000000000000000","ele":"electro","ev":"damage","f":1715,"tag":29,"target":1}
+{"ev":"aura_gone","f":1715,"mod":"electro","target":1}
+{"ev":"aura_gone","f":1715,"mod":"hydro","target":1}
+{"action":"burst","char":"sucrose","ev":"action","f":1715,"params":null}
+{"change":"3fe550dae3e6c4c6","char":"flins","ev":"energy","f":1721,"particle":true,"pre":"4054000000000000","src":"columbina"}
+{"change":"3fe550dae3e6c4c6","char":"ineffa","ev":"energy","f":1721,"particle":true,"pre":"404e000000000000","src":"columbina"}
+{"change":"4002ddebd9018e75","char":"columbina","ev":"energy","f":1721,"particle":true,"pre":"40336415f45e0b4f","src":"columbina"}
+{"change":"3ffa94467381d7dc","char":"sucrose","ev":"energy","f":1721,"particle":true,"pre":"4054000000000000","src":"columbina"}
+{"ele":"hydro","ev":"particle","f":1721,"num":"3ff0000000000000","src":"columbina"}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40efbb55e667a17b","dur":"0000000000000000","ele":"electro","ev":"damage","f":1732,"tag":31,"target":1}
+{"char":"sucrose","cost":"4054000000000000","ev":"burst","f":1736,"pre":"4054000000000000"}
+{"dur":"4034000000000000","ev":"aura","f":1738,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c3f007d4495ce1","dur":"4039000000000000","ele":"hydro","ev":"damage","f":1738,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ed5ac5473626f5","dur":"0000000000000000","ele":"electro","ev":"damage","f":1751,"tag":29,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":1764,"params":null}
+{"abil":"Normal 0","char":"sucrose","ev":"reaction","f":1781,"name":"swirl-hydro","target":1}
+{"change":"3ff0000000000000","char":"sucrose","ev":"energy","f":1781,"particle":false,"pre":"0000000000000000","src":"na-ca-on-hit"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40812f275bb371e0","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1781,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":1781,"params":null}
+{"abil":"swirl-hydro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"hydro","ev":"damage","f":1782,"tag":21,"target":1}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":1794,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":1794,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":1794,"particle":true,"pre":"4035bfd36f7e3d1e","src":"ineffa"}
+{"change":"3ffa94467381d7dc","char":"sucrose","ev":"energy","f":1794,"particle":true,"pre":"3ff0000000000000","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":1794,"num":"3ff0000000000000","src":"ineffa"}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407f7174c4def66d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1799,"tag":1,"target":1}
+{"change":"400550dae3e6c4c6","char":"flins","ev":"energy","f":1800,"particle":true,"pre":"4054000000000000","src":"sucrose"}
+{"change":"400550dae3e6c4c6","char":"ineffa","ev":"energy","f":1800,"particle":true,"pre":"404e000000000000","src":"sucrose"}
+{"change":"400927e52157689d","char":"columbina","ev":"energy","f":1800,"particle":true,"pre":"403689129888f863","src":"sucrose"}
+{"change":"4033ef34d6a161e5","char":"sucrose","ev":"energy","f":1800,"particle":true,"pre":"40054a2339c0ebee","src":"sucrose"}
+{"ele":"anemo","ev":"particle","f":1800,"num":"4010000000000000","src":"sucrose"}
+{"change":"3ff550dae3e6c4c6","char":"flins","ev":"energy","f":1801,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":1801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":1801,"particle":true,"pre":"4039ae0f3cb3e577","src":"drop"}
+{"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":1801,"particle":true,"pre":"403698793dd97f63","src":"drop"}
+{"ele":"none","ev":"particle","f":1801,"num":"3ff0000000000000","src":"drop"}
+{"action":"attack","char":"sucrose","ev":"action","f":1807,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":1813,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":1813,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40b37d84d3c65978","dur":"4039000000000000","ele":"electro","ev":"damage","f":1813,"tag":4,"target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4083be5c2a020898","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1835,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":1840,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ed5ac5473626f5","dur":"0000000000000000","ele":"electro","ev":"damage","f":1841,"tag":29,"target":1}
+{"ev":"aura_gone","f":1841,"mod":"hydro","target":1}
+{"abil":"Gravity Interference (Lunar-Charged)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40fe4fa94ffc5005","dur":"0000000000000000","ele":"electro","ev":"damage","f":1848,"tag":31,"target":1}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40efbb55e667a17b","dur":"0000000000000000","ele":"electro","ev":"damage","f":1851,"tag":31,"target":1}
+{"ev":"aura_gone","f":1852,"mod":"electro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":1852,"name":"swirl-electro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a65a5355d3416a","dur":"401ef286bca1af54","ele":"anemo","ev":"damage","f":1852,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1852,"mod":"electro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40886f876dd57251","dur":"4039000000000000","ele":"electro","ev":"damage","f":1852,"tag":6,"target":1}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"electro","ev":"damage","f":1853,"tag":23,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1855,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":1855,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c49fd188eff0c9","dur":"4039000000000000","ele":"hydro","ev":"damage","f":1855,"tag":4,"target":1}
+{"abil":"Normal 3","char":"sucrose","ev":"reaction","f":1868,"name":"swirl-electro","target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40889b32a35210de","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1868,"tag":1,"target":1}
+{"action":"jump","char":"sucrose","ev":"action","f":1868,"params":null}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"electro","ev":"damage","f":1869,"tag":23,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40ed5ac5473626f5","dur":"0000000000000000","ele":"electro","ev":"damage","f":1877,"tag":29,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":1899,"params":null}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":1913,"particle":true,"pre":"4054000000000000","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":1913,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":1913,"particle":true,"pre":"403b408d8ec95c01","src":"ineffa"}
+{"change":"3ffa94467381d7dc","char":"sucrose","ev":"energy","f":1913,"particle":true,"pre":"4039eb020c49ba5e","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":1913,"num":"3ff0000000000000","src":"ineffa"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40812f275bb371e0","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1916,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":1916,"params":null}
+{"ev":"aura_gone","f":1934,"mod":"electro","target":1}
+{"abil":"Normal 1","char":"sucrose","ev":"reaction","f":1934,"name":"swirl-electro","target":1}
+{"abil":"Normal 1","char":"sucrose","ev":"reaction","f":1934,"name":"swirl-hydro","target":1}
+{"change":"3ff0000000000000","char":"sucrose","ev":"energy","f":1934,"particle":false,"pre":"403b94467381d7dc","src":"na-ca-on-hit"}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407f7174c4def66d","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1934,"tag":1,"target":1}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"electro","ev":"damage","f":1935,"tag":23,"target":1}
+{"abil":"swirl-hydro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"hydro","ev":"damage","f":1935,"tag":21,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":1942,"params":null}
+{"change":"3fe550dae3e6c4c6","char":"flins","ev":"energy","f":1955,"particle":true,"pre":"4054000000000000","src":"columbina"}
+{"change":"3fe550dae3e6c4c6","char":"ineffa","ev":"energy","f":1955,"particle":true,"pre":"404e000000000000","src":"columbina"}
+{"change":"4002ddebd9018e75","char":"columbina","ev":"energy","f":1955,"particle":true,"pre":"403c09ccb7d41746","src":"columbina"}
+{"change":"3ffa94467381d7dc","char":"sucrose","ev":"energy","f":1955,"particle":true,"pre":"403c94467381d7dc","src":"columbina"}
+{"ele":"hydro","ev":"particle","f":1955,"num":"3ff0000000000000","src":"columbina"}
+{"ev":"aura_gone","f":1965,"mod":"hydro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":1965,"name":"swirl-hydro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a65a5355d3416a","dur":"4020f286bca1af80","ele":"anemo","ev":"damage","f":1965,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":1965,"mod":"electro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40886f876dd57251","dur":"4039000000000000","ele":"electro","ev":"damage","f":1965,"tag":6,"target":1}
+{"abil":"swirl-hydro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"hydro","ev":"damage","f":1966,"tag":21,"target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4083be5c2a020898","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1970,"tag":1,"target":1}
+{"action":"swap","char":"sucrose","ev":"action","f":1970,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":1972,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":1972,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c49fd188eff0c9","dur":"4039000000000000","ele":"hydro","ev":"damage","f":1972,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e55552105b754f","dur":"0000000000000000","ele":"electro","ev":"damage","f":1973,"tag":29,"target":1}
+{"ev":"swap","f":1982,"from":"sucrose","to":"flins"}
+{"action":"skill","char":"flins","ev":"action","f":1982,"params":null}
+{"abil":"Arcane Light (0 dmg)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"0000000000000000","dur":"0000000000000000","ele":"electro","ev":"damage","f":2001,"tag":0,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":2001,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e55552105b754f","dur":"0000000000000000","ele":"electro","ev":"damage","f":2009,"tag":29,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2012,"mod":"electro","target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":2012,"particle":true,"pre":"4054000000000000","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":2012,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":2012,"particle":true,"pre":"403e658a32f44915","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":2012,"particle":true,"pre":"403e3d8adab9f55a","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":2012,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Normal 0 (Skill)","char":"flins","ev":"reaction","f":2012,"name":"lunarcharged","target":1}
+{"abil":"Normal 0 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a848f33f5b3eb2","dur":"4039000000000000","ele":"electro","ev":"damage","f":2012,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":2020,"params":null}
+{"abil":"Normal 1 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40b0fec653615d04","dur":"0000000000000000","ele":"electro","ev":"damage","f":2031,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":2041,"params":null}
+{"abil":"Normal 2 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40b50ccddfc25fac","dur":"0000000000000000","ele":"electro","ev":"damage","f":2057,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":2070,"params":null}
+{"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":2078,"name":"swirl-electro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":2078,"mod":"electro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","char":"sucrose","ev":"reaction","f":2078,"name":"lunarcharged","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a65a5355d3416a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2078,"tag":6,"target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40886f876dd57251","dur":"4039000000000000","ele":"electro","ev":"damage","f":2078,"tag":6,"target":1}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"electro","ev":"damage","f":2079,"tag":23,"target":1}
+{"dur":"402b1674c59d3152","ev":"aura","f":2089,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":2089,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c49fd188eff0c9","dur":"4039000000000000","ele":"hydro","ev":"damage","f":2089,"tag":4,"target":1}
+{"dur":"402d59d31674c5ba","ev":"aura","f":2090,"mod":"electro","target":1}
+{"abil":"Normal 3 (Skill)","char":"flins","ev":"reaction","f":2090,"name":"lunarcharged","target":1}
+{"abil":"Normal 3 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a81efcaeebbab9","dur":"4039000000000000","ele":"electro","ev":"damage","f":2090,"tag":1,"target":1}
+{"abil":"Normal 3 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a81efcaeebbab9","dur":"0000000000000000","ele":"electro","ev":"damage","f":2099,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":2110,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40f0c8f7ac094812","dur":"0000000000000000","ele":"electro","ev":"damage","f":2111,"tag":29,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":2112,"particle":true,"pre":"4054000000000000","src":"flins"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":2112,"particle":true,"pre":"404e000000000000","src":"flins"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":2112,"particle":true,"pre":"403f2ec95bff045a","src":"flins"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":2112,"particle":true,"pre":"403f3cb3e5753a3f","src":"flins"}
+{"ele":"electro","ev":"particle","f":2112,"num":"3ff0000000000000","src":"flins"}
+{"abil":"Normal 4 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40bce8665b3e1744","dur":"0000000000000000","ele":"electro","ev":"damage","f":2139,"tag":1,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40f0c8f7ac094812","dur":"0000000000000000","ele":"electro","ev":"damage","f":2147,"tag":29,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":2186,"params":null}
+{"change":"3ff1c36113404ea5","char":"flins","ev":"energy","f":2189,"particle":true,"pre":"4054000000000000","src":"columbina"}
+{"change":"3fe550dae3e6c4c6","char":"ineffa","ev":"energy","f":2189,"particle":true,"pre":"404e000000000000","src":"columbina"}
+{"change":"4002ddebd9018e75","char":"columbina","ev":"energy","f":2189,"particle":true,"pre":"403ff8088509bf9f","src":"columbina"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":2189,"particle":true,"pre":"40401dee78183f92","src":"columbina"}
+{"ele":"hydro","ev":"particle","f":2189,"num":"3ff0000000000000","src":"columbina"}
+{"ev":"aura_gone","f":2191,"mod":"electro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":2191,"name":"swirl-electro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":2191,"name":"swirl-hydro","target":1}
+{"dur":"4034000000000000","ev":"aura","f":2191,"mod":"electro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","char":"sucrose","ev":"reaction","f":2191,"name":"lunarcharged","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a65a5355d3416a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":2191,"tag":6,"target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40886f876dd57251","dur":"4039000000000000","ele":"electro","ev":"damage","f":2191,"tag":6,"target":1}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"electro","ev":"damage","f":2192,"tag":23,"target":1}
+{"abil":"swirl-hydro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"hydro","ev":"damage","f":2192,"tag":21,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":2197,"mod":"electro","target":1}
+{"abil":"Normal 0 (Skill)","char":"flins","ev":"reaction","f":2197,"name":"lunarcharged","target":1}
+{"change":"3ff0000000000000","char":"flins","ev":"energy","f":2197,"particle":false,"pre":"4054000000000000","src":"na-ca-on-hit"}
+{"abil":"Normal 0 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40b0d61edebc5f57","dur":"4039000000000000","ele":"electro","ev":"damage","f":2197,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":2205,"params":null}
+{"dur":"4033698b3a62ce97","ev":"aura","f":2206,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":2206,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c54f9b3d9684b0","dur":"4039000000000000","ele":"hydro","ev":"damage","f":2206,"tag":4,"target":1}
+{"abil":"Gravity Interference (Lunar-Charged)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"410037776a87ebd5","dur":"0000000000000000","ele":"electro","ev":"damage","f":2208,"tag":31,"target":1}
+{"abil":"Normal 1 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40b0fec653615d04","dur":"0000000000000000","ele":"electro","ev":"damage","f":2216,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":2226,"params":null}
+{"abil":"Normal 2 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40b50ccddfc25fac","dur":"0000000000000000","ele":"electro","ev":"damage","f":2242,"tag":1,"target":1}
+{"action":"charge","char":"flins","ev":"action","f":2257,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40f0c8f7ac094812","dur":"0000000000000000","ele":"electro","ev":"damage","f":2261,"tag":29,"target":1}
+{"dur":"40290d79435e50f0","ev":"aura","f":2285,"mod":"electro","target":1}
+{"abil":"Charge","char":"flins","ev":"reaction","f":2285,"name":"lunarcharged","target":1}
+{"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c09d4642c27b42","dur":"4039000000000000","ele":"electro","ev":"damage","f":2285,"tag":2,"target":1}
+{"action":"skill","char":"flins","ev":"action","f":2285,"params":null}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":2297,"particle":true,"pre":"4054000000000000","src":"flins"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":2297,"particle":true,"pre":"404e000000000000","src":"flins"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":2297,"particle":true,"pre":"404129e30014f8b7","src":"flins"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":2297,"particle":true,"pre":"40409d82fd75e205","src":"flins"}
+{"ele":"electro","ev":"particle","f":2297,"num":"3ff0000000000000","src":"flins"}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40f0c8f7ac094812","dur":"0000000000000000","ele":"electro","ev":"damage","f":2297,"tag":29,"target":1}
+{"dur":"3fe9d31674c59e00","ev":"aura","f":2308,"mod":"electro","target":1}
+{"abil":"Northland Spearstorm","char":"flins","ev":"reaction","f":2308,"name":"lunarcharged","target":1}
+{"abil":"Northland Spearstorm","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c9c86b409605a3","dur":"4039000000000000","ele":"electro","ev":"damage","f":2308,"tag":4,"target":1}
+{"action":"burst","char":"flins","ev":"action","f":2313,"params":null}
+{"char":"flins","cost":"403e000000000000","ev":"burst","f":2316,"pre":"4054000000000000"}
+{"dur":"402b7047dc11f71b","ev":"aura","f":2323,"mod":"hydro","target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":2323,"particle":true,"pre":"4049000000000000","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":2323,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":2323,"particle":true,"pre":"40418e82949a5659","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":2323,"particle":true,"pre":"40411d1782d38478","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":2323,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":2323,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c54f9b3d9684b0","dur":"4039000000000000","ele":"hydro","ev":"damage","f":2323,"tag":4,"target":1}
+{"abil":"Thunderous Symphony","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"41018e67c420c420","dur":"0000000000000000","ele":"electro","ev":"damage","f":2357,"tag":31,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":2366,"params":null}
+{"abil":"Thunderous Symphony","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"41098951f9b54192","dur":"0000000000000000","ele":"electro","ev":"damage","f":2375,"tag":31,"target":1}
+{"dur":"40035e50d7943680","ev":"aura","f":2377,"mod":"electro","target":1}
+{"abil":"Normal 0 (Skill)","char":"flins","ev":"reaction","f":2377,"name":"lunarcharged","target":1}
+{"abil":"Normal 0 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40b0d61edebc5f57","dur":"4039000000000000","ele":"electro","ev":"damage","f":2377,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":2385,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40f0c8f7ac094812","dur":"0000000000000000","ele":"electro","ev":"damage","f":2387,"tag":29,"target":1}
+{"abil":"Normal 1 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40b0fec653615d04","dur":"0000000000000000","ele":"electro","ev":"damage","f":2396,"tag":1,"target":1}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":2401,"particle":true,"pre":"404aaa5119ce0760","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":2401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":2401,"particle":true,"pre":"4041f322291fb3fb","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":2401,"particle":true,"pre":"40419cac083126eb","src":"drop"}
+{"ele":"none","ev":"particle","f":2401,"num":"3ff0000000000000","src":"drop"}
+{"action":"attack","char":"flins","ev":"action","f":2406,"params":null}
+{"abil":"Normal 2 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40b50ccddfc25fac","dur":"0000000000000000","ele":"electro","ev":"damage","f":2422,"tag":1,"target":1}
+{"change":"3ff1c36113404ea5","char":"flins","ev":"energy","f":2423,"particle":true,"pre":"404bc6872b020c4a","src":"columbina"}
+{"change":"3fe550dae3e6c4c6","char":"ineffa","ev":"energy","f":2423,"particle":true,"pre":"404e000000000000","src":"columbina"}
+{"change":"4002ddebd9018e75","char":"columbina","ev":"energy","f":2423,"particle":true,"pre":"4042bc61522a6f40","src":"columbina"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":2423,"particle":true,"pre":"40429bd512ec6bd0","src":"columbina"}
+{"ele":"hydro","ev":"particle","f":2423,"num":"3ff0000000000000","src":"columbina"}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40ee23c760bbecfa","dur":"0000000000000000","ele":"electro","ev":"damage","f":2423,"tag":29,"target":1}
+{"action":"charge","char":"flins","ev":"action","f":2437,"params":null}
+{"dur":"402b1674c59d318b","ev":"aura","f":2440,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":2440,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c54f9b3d9684b0","dur":"4039000000000000","ele":"hydro","ev":"damage","f":2440,"tag":4,"target":1}
+{"dur":"40290d79435e50c4","ev":"aura","f":2465,"mod":"electro","target":1}
+{"abil":"Charge","char":"flins","ev":"reaction","f":2465,"name":"lunarcharged","target":1}
+{"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c09d4642c27b42","dur":"4039000000000000","ele":"electro","ev":"damage","f":2465,"tag":2,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":2477,"particle":true,"pre":"404c54a2339c0ebf","src":"flins"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":2477,"particle":true,"pre":"404e000000000000","src":"flins"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":2477,"particle":true,"pre":"4043ea400fba8827","src":"flins"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":2477,"particle":true,"pre":"40431b69984a0e43","src":"flins"}
+{"ele":"electro","ev":"particle","f":2477,"num":"3ff0000000000000","src":"flins"}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40ed3c0eeed741b2","dur":"0000000000000000","ele":"electro","ev":"damage","f":2519,"tag":29,"target":1}
+{"abil":"Gravity Interference (Lunar-Charged)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40fc50bb902a2eb1","dur":"0000000000000000","ele":"electro","ev":"damage","f":2568,"tag":31,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40e6e116d12e06e5","dur":"0000000000000000","ele":"electro","ev":"damage","f":2645,"tag":29,"target":1}
+{"ev":"aura_gone","f":2645,"mod":"electro","target":1}
+{"ev":"aura_gone","f":2645,"mod":"hydro","target":1}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":3001,"particle":true,"pre":"404dfef34d6a161e","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":3001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":3001,"particle":true,"pre":"40444edfa43fe5c9","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":3001,"particle":true,"pre":"40439afe1da7b0b6","src":"drop"}
+{"ele":"none","ev":"particle","f":3001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":3601,"particle":true,"pre":"404f1b295e9e1b08","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":3601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":3601,"particle":true,"pre":"4045181ecd4aa10e","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":3601,"particle":true,"pre":"40449a272862f59b","src":"drop"}
+{"ele":"none","ev":"particle","f":3601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":4201,"particle":true,"pre":"40501bafb7e90ff9","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":4201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":4201,"particle":true,"pre":"4045e15df6555c53","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":4201,"particle":true,"pre":"40459950331e3a80","src":"drop"}
+{"ele":"none","ev":"particle","f":4201,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":4801,"particle":true,"pre":"4050a9cac083126e","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":4801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":4801,"particle":true,"pre":"4046aa9d1f601798","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":4801,"particle":true,"pre":"404698793dd97f65","src":"drop"}
+{"ele":"none","ev":"particle","f":4801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":5401,"particle":true,"pre":"405137e5c91d14e3","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":5401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":5401,"particle":true,"pre":"404773dc486ad2dd","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":5401,"particle":true,"pre":"404797a24894c44a","src":"drop"}
+{"ele":"none","ev":"particle","f":5401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":6001,"particle":true,"pre":"4051c600d1b71758","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":6001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":6001,"particle":true,"pre":"40483d1b71758e22","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":6001,"particle":true,"pre":"404896cb5350092f","src":"drop"}
+{"ele":"none","ev":"particle","f":6001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":6601,"particle":true,"pre":"4052541bda5119cd","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":6601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":6601,"particle":true,"pre":"4049065a9a804967","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":6601,"particle":true,"pre":"404995f45e0b4e14","src":"drop"}
+{"ele":"none","ev":"particle","f":6601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":7201,"particle":true,"pre":"4052e236e2eb1c42","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":7201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":7201,"particle":true,"pre":"4049cf99c38b04ac","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":7201,"particle":true,"pre":"404a951d68c692f9","src":"drop"}
+{"ele":"none","ev":"particle","f":7201,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":7801,"particle":true,"pre":"40537051eb851eb7","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":7801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":7801,"particle":true,"pre":"404a98d8ec95bff1","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":7801,"particle":true,"pre":"404b94467381d7de","src":"drop"}
+{"ele":"none","ev":"particle","f":7801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":8401,"particle":true,"pre":"4053fe6cf41f212c","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":8401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":8401,"particle":true,"pre":"404b621815a07b36","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":8401,"particle":true,"pre":"404c936f7e3d1cc3","src":"drop"}
+{"ele":"none","ev":"particle","f":8401,"num":"3ff0000000000000","src":"drop"}
+{"action":"burst","char":"flins","ev":"action","f":8401,"params":null}
+{"char":"flins","cost":"4054000000000000","ev":"burst","f":8405,"pre":"4054000000000000"}
+{"action":"swap","char":"flins","ev":"action","f":8492,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":8494,"mod":"electro","target":1}
+{"abil":"Cometh the Night (Initial)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c19ba58c0bda17","dur":"4039000000000000","ele":"electro","ev":"damage","f":8494,"tag":6,"target":1}
+{"ev":"swap","f":8504,"from":"flins","to":"ineffa"}
+{"action":"burst","char":"ineffa","ev":"action","f":8504,"params":null}
+{"char":"ineffa","cost":"404e000000000000","ev":"burst","f":8508,"pre":"404e000000000000"}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":8511,"tag":31,"target":1}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":8520,"tag":31,"target":1}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":8529,"tag":31,"target":1}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":8538,"tag":31,"target":1}
+{"abil":"Cometh the Night (Final)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40f3e4957bfb4c34","dur":"0000000000000000","ele":"electro","ev":"damage","f":8565,"tag":31,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":8615,"mod":"electro","target":1}
+{"abil":"Supreme Instruction: Cyclonic Exterminator","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40dacaf59e6bdd55","dur":"4039000000000000","ele":"electro","ev":"damage","f":8615,"tag":6,"target":1}
+{"action":"attack","char":"ineffa","ev":"action","f":8631,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"4097d87bc336cf73","dur":"4039000000000000","ele":"physical","ev":"damage","f":8640,"tag":1,"target":1}
+{"action":"attack","char":"ineffa","ev":"action","f":8651,"params":null}
+{"dur":"3ff31674c59d3200","ev":"aura","f":8657,"mod":"electro","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae673765b2aee5","dur":"4039000000000000","ele":"electro","ev":"damage","f":8657,"tag":4,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40976ccbea5182ef","dur":"0000000000000000","ele":"physical","ev":"damage","f":8668,"tag":1,"target":1}
+{"action":"swap","char":"ineffa","ev":"action","f":8676,"params":null}
+{"ev":"swap","f":8688,"from":"ineffa","to":"columbina"}
+{"action":"charge","char":"columbina","ev":"action","f":8688,"params":null}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":8757,"particle":true,"pre":"0000000000000000","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":8757,"particle":true,"pre":"0000000000000000","src":"ineffa"}
+{"change":"3ff4f694467381d8","char":"columbina","ev":"energy","f":8757,"particle":true,"pre":"404c2b573eab367b","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":8757,"particle":true,"pre":"404d929888f861a8","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":8757,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"4034000000000000","ev":"aura","f":8760,"mod":"hydro","target":1}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":8760,"particle":true,"pre":"3ffff94855da2728","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":8760,"particle":true,"pre":"3ffff94855da2728","src":"electro-res"}
+{"change":"3ff4f694467381d8","char":"columbina","ev":"energy","f":8760,"particle":true,"pre":"404cd30be0ded28a","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":8760,"particle":true,"pre":"404e122d0e56041b","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":8760,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Charge Attack","char":"columbina","ev":"reaction","f":8760,"name":"lunarcharged","target":1}
+{"abil":"Charge Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40a110c52bd3656c","dur":"4039000000000000","ele":"hydro","ev":"damage","f":8760,"tag":2,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e51ea208d78e22","dur":"0000000000000000","ele":"electro","ev":"damage","f":8769,"tag":29,"target":1}
+{"dur":"402bca1af286bcdc","ev":"aura","f":8776,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":8776,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae673765b2aee5","dur":"4039000000000000","ele":"electro","ev":"damage","f":8776,"tag":4,"target":1}
+{"action":"attack","char":"columbina","ev":"action","f":8782,"params":null}
+{"dur":"40274c59d31674ba","ev":"aura","f":8807,"mod":"hydro","target":1}
+{"abil":"Normal 0","char":"columbina","ev":"reaction","f":8807,"name":"lunarcharged","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"408b843149b73adb","dur":"4039000000000000","ele":"hydro","ev":"damage","f":8807,"tag":1,"target":1}
+{"action":"attack","char":"columbina","ev":"action","f":8808,"params":null}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e3dadfd4da1819","dur":"0000000000000000","ele":"electro","ev":"damage","f":8814,"tag":31,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"408589c928f5814d","dur":"0000000000000000","ele":"hydro","ev":"damage","f":8828,"tag":1,"target":1}
+{"action":"dash","char":"columbina","ev":"action","f":8828,"params":null}
+{"action":"jump","char":"columbina","ev":"action","f":8832,"params":null}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":8876,"particle":true,"pre":"400ff94855da2728","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":8876,"particle":true,"pre":"400ff94855da2728","src":"ineffa"}
+{"change":"3ff4f694467381d8","char":"columbina","ev":"energy","f":8876,"particle":true,"pre":"404d7ac083126e99","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":8876,"particle":true,"pre":"404e91c193b3a68e","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":8876,"num":"3ff0000000000000","src":"ineffa"}
+{"action":"attack","char":"columbina","ev":"action","f":8884,"params":null}
+{"dur":"4010b3a62ce98bb4","ev":"aura","f":8895,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":8895,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae673765b2aee5","dur":"4039000000000000","ele":"electro","ev":"damage","f":8895,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e1f2681fdf96af","dur":"0000000000000000","ele":"electro","ev":"damage","f":8895,"tag":29,"target":1}
+{"change":"3ff0000000000000","char":"columbina","ev":"energy","f":8907,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"408b843149b73adb","dur":"0000000000000000","ele":"hydro","ev":"damage","f":8907,"tag":1,"target":1}
+{"action":"swap","char":"columbina","ev":"action","f":8907,"params":null}
+{"ev":"swap","f":8919,"from":"columbina","to":"flins"}
+{"action":"attack","char":"flins","ev":"action","f":8919,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a34294afe4b81","dur":"4039000000000000","ele":"physical","ev":"damage","f":8930,"tag":1,"target":1}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e3dadfd4da1819","dur":"0000000000000000","ele":"electro","ev":"damage","f":8933,"tag":31,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":8938,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a7382e4d912f7","dur":"0000000000000000","ele":"physical","ev":"damage","f":8949,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":8959,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a061824f236e81","dur":"0000000000000000","ele":"physical","ev":"damage","f":8975,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":8988,"params":null}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":8995,"particle":true,"pre":"4017faf640639d5e","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":8995,"particle":true,"pre":"4017faf640639d5e","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":8995,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":8995,"particle":true,"pre":"404f115619114901","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":8995,"num":"3ff0000000000000","src":"ineffa"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":9001,"particle":true,"pre":"4022a6bf8769ec2d","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":9001,"particle":true,"pre":"401ff94855da2728","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":9001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":9001,"particle":true,"pre":"404f90ea9e6eeb74","src":"drop"}
+{"ele":"none","ev":"particle","f":9001,"num":"3ff0000000000000","src":"drop"}
+{"change":"3ff0000000000000","char":"flins","ev":"energy","f":9008,"particle":false,"pre":"40271797cc39ffd6","src":"na-ca-on-hit"}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"4092d44cf7777b97","dur":"4039000000000000","ele":"physical","ev":"damage","f":9008,"tag":1,"target":1}
+{"dur":"402b3a62ce98b390","ev":"aura","f":9014,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":9014,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":9014,"tag":4,"target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a1bb013f2c80c","dur":"0000000000000000","ele":"physical","ev":"damage","f":9017,"tag":1,"target":1}
+{"action":"skill","char":"flins","ev":"action","f":9017,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e1dc89872afe24","dur":"0000000000000000","ele":"electro","ev":"damage","f":9033,"tag":29,"target":1}
+{"ev":"aura_gone","f":9033,"mod":"hydro","target":1}
+{"abil":"Arcane Light (0 dmg)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"0000000000000000","dur":"0000000000000000","ele":"electro","ev":"damage","f":9036,"tag":0,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":9036,"params":null}
+{"abil":"Normal 0 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a5f5e57b91877d","dur":"0000000000000000","ele":"electro","ev":"damage","f":9047,"tag":1,"target":1}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e48dc4ef12ec2d","dur":"0000000000000000","ele":"electro","ev":"damage","f":9052,"tag":31,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":9055,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":9066,"mod":"electro","target":1}
+{"abil":"Normal 1 (Skill)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a62aec6cc1c73e","dur":"4039000000000000","ele":"electro","ev":"damage","f":9066,"tag":1,"target":1}
+{"action":"skill","char":"flins","ev":"action","f":9071,"params":null}
+{"dur":"3fe9d31674c59e00","ev":"aura","f":9094,"mod":"electro","target":1}
+{"abil":"Northland Spearstorm","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c0d09efd997e1e","dur":"4039000000000000","ele":"electro","ev":"damage","f":9094,"tag":4,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":9114,"particle":true,"pre":"40291797cc39ffd6","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":9114,"particle":true,"pre":"4022a6bf8769ec2d","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":9114,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":9114,"particle":true,"pre":"40504809d495182d","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":9114,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"402ba62ce98b3a60","ev":"aura","f":9133,"mod":"electro","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":9133,"tag":4,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":9147,"particle":true,"pre":"402fc0dc33721d54","src":"flins"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":9147,"particle":true,"pre":"4026a5e892253112","src":"flins"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":9147,"particle":true,"pre":"404e000000000000","src":"flins"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":9147,"particle":true,"pre":"405087d41743e966","src":"flins"}
+{"ele":"electro","ev":"particle","f":9147,"num":"3ff0000000000000","src":"flins"}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e48dc4ef12ec2d","dur":"0000000000000000","ele":"electro","ev":"damage","f":9171,"tag":31,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":9233,"particle":true,"pre":"403335104d551d69","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":9233,"particle":true,"pre":"402aa5119ce075f7","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":9233,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":9233,"particle":true,"pre":"4050c79e59f2ba9f","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":9233,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"4010b3a62ce98bb4","ev":"aura","f":9252,"mod":"electro","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":9252,"tag":4,"target":1}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e3ec285bfd5c3f","dur":"0000000000000000","ele":"electro","ev":"damage","f":9290,"tag":31,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":9352,"particle":true,"pre":"403689b280f12c28","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":9352,"particle":true,"pre":"402ea43aa79bbadc","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":9352,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":9352,"particle":true,"pre":"405107689ca18bd8","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":9352,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"4010b3a62ce98bb4","ev":"aura","f":9371,"mod":"electro","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":9371,"tag":4,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":9471,"particle":true,"pre":"4039de54b48d3ae7","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":9471,"particle":true,"pre":"403151b1d92b7fe0","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":9471,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":9471,"particle":true,"pre":"40514732df505d11","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":9471,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"4010b3a62ce98bb4","ev":"aura","f":9490,"mod":"electro","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":9490,"tag":4,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":9590,"particle":true,"pre":"403d32f6e82949a6","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":9590,"particle":true,"pre":"403351465e892252","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":9590,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":9590,"particle":true,"pre":"405186fd21ff2e4a","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":9590,"num":"3ff0000000000000","src":"ineffa"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":9601,"particle":true,"pre":"404043cc8de2ac32","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":9601,"particle":true,"pre":"403550dae3e6c4c4","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":9601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":9601,"particle":true,"pre":"4051c6c764adff83","src":"drop"}
+{"ele":"none","ev":"particle","f":9601,"num":"3ff0000000000000","src":"drop"}
+{"dur":"4010b3a62ce98bb4","ev":"aura","f":9609,"mod":"electro","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae673765b2aee5","dur":"4039000000000000","ele":"electro","ev":"damage","f":9609,"tag":4,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":9709,"particle":true,"pre":"404160029f16b11c","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":9709,"particle":true,"pre":"4036a5e892253110","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":9709,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":9709,"particle":true,"pre":"4052465bea0ba1f6","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":9709,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"4010b3a62ce98bb4","ev":"aura","f":9728,"mod":"electro","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae673765b2aee5","dur":"4039000000000000","ele":"electro","ev":"damage","f":9728,"tag":4,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":9828,"particle":true,"pre":"40430a53b8e4b87c","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":9828,"particle":true,"pre":"4038a57d1782d382","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":9828,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":9828,"particle":true,"pre":"405286262cba732f","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":9828,"num":"3ff0000000000000","src":"ineffa"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":10201,"particle":true,"pre":"4044b4a4d2b2bfdc","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":10201,"particle":true,"pre":"403aa5119ce075f4","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":10201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":10201,"particle":true,"pre":"4052c5f06f694468","src":"drop"}
+{"ele":"none","ev":"particle","f":10201,"num":"3ff0000000000000","src":"drop"}
+{"ev":"aura_gone","f":10298,"mod":"electro","target":1}
+{"ele":"pyro","ev":"aura_gone","f":10298,"target":1}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":10801,"particle":true,"pre":"4045d0dae3e6c4c6","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":10801,"particle":true,"pre":"403bfa1f4b1ee240","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":10801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":10801,"particle":true,"pre":"40534584f4c6e6db","src":"drop"}
+{"ele":"none","ev":"particle","f":10801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":11401,"particle":true,"pre":"4046ed10f51ac9b0","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":11401,"particle":true,"pre":"403d4f2cf95d4e8c","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":11401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":11401,"particle":true,"pre":"4053c5197a24894e","src":"drop"}
+{"ele":"none","ev":"particle","f":11401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":12001,"particle":true,"pre":"40480947064ece9a","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":12001,"particle":true,"pre":"403ea43aa79bbad8","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":12001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":12001,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":12001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":12601,"particle":true,"pre":"4049257d1782d384","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":12601,"particle":true,"pre":"403ff94855da2724","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":12601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":12601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":12601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":13201,"particle":true,"pre":"404a41b328b6d86e","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":13201,"particle":true,"pre":"4040a72b020c49b8","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":13201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":13201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":13201,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":13801,"particle":true,"pre":"404b5de939eadd58","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":13801,"particle":true,"pre":"404151b1d92b7fde","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":13801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":13801,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":13801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":14401,"particle":true,"pre":"404c7a1f4b1ee242","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":14401,"particle":true,"pre":"4041fc38b04ab604","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":14401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":14401,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":14401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":15001,"particle":true,"pre":"404d96555c52e72c","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":15001,"particle":true,"pre":"4042a6bf8769ec2a","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":15001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":15001,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":15001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":15601,"particle":true,"pre":"404eb28b6d86ec16","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":15601,"particle":true,"pre":"404351465e892250","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":15601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":15601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":15601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":16201,"particle":true,"pre":"404fcec17ebaf100","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":16201,"particle":true,"pre":"4043fbcd35a85876","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":16201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":16201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":16201,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":16801,"particle":true,"pre":"4050757bc7f77af5","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":16801,"particle":true,"pre":"4044a6540cc78e9c","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":16801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":16801,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":16801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":17401,"particle":true,"pre":"40510396d0917d6a","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":17401,"particle":true,"pre":"404550dae3e6c4c2","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":17401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":17401,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":17401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":18001,"particle":true,"pre":"405191b1d92b7fdf","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":18001,"particle":true,"pre":"4045fb61bb05fae8","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":18001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":18001,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":18001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":18601,"particle":true,"pre":"40521fcce1c58254","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":18601,"particle":true,"pre":"4046a5e89225310e","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":18601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":18601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":18601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":19201,"particle":true,"pre":"4052ade7ea5f84c9","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":19201,"particle":true,"pre":"4047506f69446734","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":19201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":19201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":19201,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":19801,"particle":true,"pre":"40533c02f2f9873e","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":19801,"particle":true,"pre":"4047faf640639d5a","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":19801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":19801,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":19801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":20401,"particle":true,"pre":"4053ca1dfb9389b3","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":20401,"particle":true,"pre":"4048a57d1782d380","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":20401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":20401,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":20401,"num":"3ff0000000000000","src":"drop"}
+{"action":"burst","char":"flins","ev":"action","f":20401,"params":null}
+{"char":"flins","cost":"4054000000000000","ev":"burst","f":20405,"pre":"4054000000000000"}
+{"dur":"4034000000000000","ev":"aura","f":20494,"mod":"electro","target":1}
+{"abil":"Cometh the Night (Initial)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c19ba58c0bda17","dur":"4039000000000000","ele":"electro","ev":"damage","f":20494,"tag":6,"target":1}
+{"action":"dash","char":"flins","ev":"action","f":20504,"params":null}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":20511,"tag":31,"target":1}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":20520,"tag":31,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":20523,"params":null}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":20529,"tag":31,"target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a34294afe4b81","dur":"4039000000000000","ele":"physical","ev":"damage","f":20534,"tag":1,"target":1}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":20538,"tag":31,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":20542,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a7382e4d912f7","dur":"0000000000000000","ele":"physical","ev":"damage","f":20553,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":20563,"params":null}
+{"abil":"Cometh the Night (Final)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40f3e4957bfb4c34","dur":"0000000000000000","ele":"electro","ev":"damage","f":20565,"tag":31,"target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a061824f236e81","dur":"0000000000000000","ele":"physical","ev":"damage","f":20579,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":20592,"params":null}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"4092c54b31663565","dur":"4039000000000000","ele":"physical","ev":"damage","f":20612,"tag":1,"target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"4092c54b31663565","dur":"0000000000000000","ele":"physical","ev":"damage","f":20621,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":20632,"params":null}
+{"change":"3ff0000000000000","char":"flins","ev":"energy","f":20661,"particle":false,"pre":"0000000000000000","src":"na-ca-on-hit"}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a67ef8f6f2950a","dur":"0000000000000000","ele":"physical","ev":"damage","f":20661,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":20708,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a34294afe4b81","dur":"4039000000000000","ele":"physical","ev":"damage","f":20719,"tag":1,"target":1}
+{"action":"charge","char":"flins","ev":"action","f":20738,"params":null}
+{"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40ae2e405a2b6c0e","dur":"4039000000000000","ele":"physical","ev":"damage","f":20766,"tag":2,"target":1}
+{"action":"swap","char":"flins","ev":"action","f":20781,"params":null}
+{"ev":"swap","f":20793,"from":"flins","to":"sucrose"}
+{"action":"attack","char":"sucrose","ev":"action","f":20793,"params":null}
+{"ev":"aura_gone","f":20810,"mod":"electro","target":1}
+{"abil":"Normal 0","char":"sucrose","ev":"reaction","f":20810,"name":"swirl-electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4080cf5df8aac731","dur":"40148fb823ee08c8","ele":"anemo","ev":"damage","f":20810,"tag":1,"target":1}
+{"action":"burst","char":"sucrose","ev":"action","f":20810,"params":null}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b8c6c8a0e7baaf","dur":"0000000000000000","ele":"electro","ev":"damage","f":20811,"tag":23,"target":1}
+{"char":"sucrose","cost":"4054000000000000","ev":"burst","f":20831,"pre":"4054000000000000"}
+{"action":"dash","char":"sucrose","ev":"action","f":20857,"params":null}
+{"action":"skill","char":"sucrose","ev":"action","f":20858,"params":null}
+{"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40af341c0a4f6f06","dur":"4039000000000000","ele":"anemo","ev":"damage","f":20900,"tag":4,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":20915,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4080cf5df8aac731","dur":"0000000000000000","ele":"anemo","ev":"damage","f":20932,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":20932,"params":null}
+{"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a5ddba6ff3c8f4","dur":"4039000000000000","ele":"anemo","ev":"damage","f":20947,"tag":6,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407ec2302db65be9","dur":"0000000000000000","ele":"anemo","ev":"damage","f":20950,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":20958,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4083504e951a04fb","dur":"4039000000000000","ele":"anemo","ev":"damage","f":20986,"tag":1,"target":1}
+{"action":"charge","char":"sucrose","ev":"action","f":20986,"params":null}
+{"change":"400550dae3e6c4c6","char":"flins","ev":"energy","f":21000,"particle":true,"pre":"3ff0000000000000","src":"sucrose"}
+{"change":"400550dae3e6c4c6","char":"ineffa","ev":"energy","f":21000,"particle":true,"pre":"40495003eea209a6","src":"sucrose"}
+{"change":"400927e52157689d","char":"columbina","ev":"energy","f":21000,"particle":true,"pre":"404e000000000000","src":"sucrose"}
+{"change":"4033ef34d6a161e5","char":"sucrose","ev":"energy","f":21000,"particle":true,"pre":"0000000000000000","src":"sucrose"}
+{"ele":"anemo","ev":"particle","f":21000,"num":"4010000000000000","src":"sucrose"}
+{"change":"3ff550dae3e6c4c6","char":"flins","ev":"energy","f":21001,"particle":true,"pre":"400d50dae3e6c4c6","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":21001,"particle":true,"pre":"404aa5119ce075f2","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":21001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":21001,"particle":true,"pre":"4033ef34d6a161e5","src":"drop"}
+{"ele":"none","ev":"particle","f":21001,"num":"3ff0000000000000","src":"drop"}
+{"change":"3ff0000000000000","char":"sucrose","ev":"energy","f":21025,"particle":false,"pre":"403741bda5119ce0","src":"na-ca-on-hit"}
+{"abil":"Charge Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"409e2e13490a8a1f","dur":"4039000000000000","ele":"anemo","ev":"damage","f":21025,"tag":2,"target":1}
+{"action":"swap","char":"sucrose","ev":"action","f":21025,"params":null}
+{"ev":"swap","f":21037,"from":"sucrose","to":"columbina"}
+{"action":"skill","char":"columbina","ev":"action","f":21037,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":21058,"mod":"hydro","target":1}
+{"abil":"Skill","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40cae9a679489a3f","dur":"4039000000000000","ele":"hydro","ev":"damage","f":21058,"tag":4,"target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":21060,"name":"swirl-hydro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a5ddba6ff3c8f4","dur":"0000000000000000","ele":"anemo","ev":"damage","f":21060,"tag":6,"target":1}
+{"abil":"swirl-hydro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b4c782708dd8aa","dur":"0000000000000000","ele":"hydro","ev":"damage","f":21061,"tag":21,"target":1}
+{"action":"attack","char":"columbina","ev":"action","f":21078,"params":null}
+{"dur":"402c047dc11f704c","ev":"aura","f":21101,"mod":"hydro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40908283f90789b7","dur":"4039000000000000","ele":"hydro","ev":"damage","f":21101,"tag":1,"target":1}
+{"action":"burst","char":"columbina","ev":"action","f":21101,"params":null}
+{"char":"columbina","cost":"404e000000000000","ev":"burst","f":21107,"pre":"404e000000000000"}
+{"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":21173,"name":"swirl-hydro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a5ddba6ff3c8f4","dur":"0000000000000000","ele":"anemo","ev":"damage","f":21173,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":21173,"mod":"hydro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4082b508d4746141","dur":"4039000000000000","ele":"hydro","ev":"damage","f":21173,"tag":6,"target":1}
+{"abil":"swirl-hydro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b4c782708dd8aa","dur":"0000000000000000","ele":"hydro","ev":"damage","f":21174,"tag":21,"target":1}
+{"dur":"402e31674c59d33f","ev":"aura","f":21175,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c214433f19fd4c","dur":"4039000000000000","ele":"hydro","ev":"damage","f":21175,"tag":4,"target":1}
+{"dur":"4035435e50d79440","ev":"aura","f":21211,"mod":"hydro","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40df22e597576d20","dur":"4049000000000000","ele":"hydro","ev":"damage","f":21211,"tag":6,"target":1}
+{"action":"swap","char":"columbina","ev":"action","f":21223,"params":null}
+{"ev":"swap","f":21235,"from":"columbina","to":"ineffa"}
+{"action":"skill","char":"ineffa","ev":"action","f":21235,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":21261,"mod":"electro","target":1}
+{"change":"3ffff94855da2728","char":"flins","ev":"energy","f":21261,"particle":true,"pre":"4013fca42aed1394","src":"electro-res"}
+{"change":"400aa5119ce075f8","char":"ineffa","ev":"energy","f":21261,"particle":true,"pre":"404b4f9873ffac18","src":"electro-res"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":21261,"particle":true,"pre":"0000000000000000","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21261,"particle":true,"pre":"403841bda5119ce0","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":21261,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Cleaning Mode: Carrier Frequency","char":"ineffa","ev":"reaction","f":21261,"name":"lunarcharged","target":1}
+{"abil":"Cleaning Mode: Carrier Frequency","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40b17b5974138af8","dur":"4039000000000000","ele":"electro","ev":"damage","f":21261,"tag":4,"target":1}
+{"action":"attack","char":"ineffa","ev":"action","f":21267,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ee1a36640c3c38","dur":"0000000000000000","ele":"electro","ev":"damage","f":21270,"tag":29,"target":1}
+{"change":"3fe550dae3e6c4c6","char":"flins","ev":"energy","f":21275,"particle":true,"pre":"401bfaf640639d5e","src":"columbina"}
+{"change":"3ff1c36113404ea5","char":"ineffa","ev":"energy","f":21275,"particle":true,"pre":"404cf9e98dcdb378","src":"columbina"}
+{"change":"4002ddebd9018e75","char":"columbina","ev":"energy","f":21275,"particle":true,"pre":"3fe927e52157689d","src":"columbina"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21275,"particle":true,"pre":"403940e6afcce1c5","src":"columbina"}
+{"ele":"hydro","ev":"particle","f":21275,"num":"3ff0000000000000","src":"columbina"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"4097d87bc336cf73","dur":"4039000000000000","ele":"physical","ev":"damage","f":21276,"tag":1,"target":1}
+{"ev":"aura_gone","f":21286,"mod":"electro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":21286,"name":"swirl-electro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":21286,"name":"swirl-hydro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a5ddba6ff3c8f4","dur":"0000000000000000","ele":"anemo","ev":"damage","f":21286,"tag":6,"target":1}
+{"dur":"4030c7dc11f7049a","ev":"aura","f":21286,"mod":"hydro","target":1}
+{"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4082b508d4746141","dur":"4039000000000000","ele":"hydro","ev":"damage","f":21286,"tag":6,"target":1}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40ba8d26ac437867","dur":"0000000000000000","ele":"electro","ev":"damage","f":21287,"tag":23,"target":1}
+{"abil":"swirl-hydro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b4c782708dd8aa","dur":"0000000000000000","ele":"hydro","ev":"damage","f":21287,"tag":21,"target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c214433f19fd4c","dur":"4039000000000000","ele":"hydro","ev":"damage","f":21292,"tag":4,"target":1}
+{"action":"charge","char":"ineffa","ev":"action","f":21302,"params":null}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ee1a36640c3c38","dur":"0000000000000000","ele":"electro","ev":"damage","f":21306,"tag":29,"target":1}
+{"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40b03f7141b7cf77","dur":"4039000000000000","ele":"physical","ev":"damage","f":21325,"tag":2,"target":1}
+{"action":"swap","char":"ineffa","ev":"action","f":21349,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":21353,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":21353,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40b36c9c4815b6d9","dur":"4039000000000000","ele":"electro","ev":"damage","f":21353,"tag":4,"target":1}
+{"ev":"swap","f":21361,"from":"ineffa","to":"flins"}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ef683d8369629d","dur":"0000000000000000","ele":"electro","ev":"damage","f":21391,"tag":31,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ee1a36640c3c38","dur":"0000000000000000","ele":"electro","ev":"damage","f":21408,"tag":29,"target":1}
+{"dur":"40233ee08fb82457","ev":"aura","f":21409,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":21409,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c214433f19fd4c","dur":"4039000000000000","ele":"hydro","ev":"damage","f":21409,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e839811c6f2aa5","dur":"0000000000000000","ele":"electro","ev":"damage","f":21444,"tag":29,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":21453,"particle":true,"pre":"401ea5119ce075f7","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":21453,"particle":true,"pre":"404d88049667b5ed","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":21453,"particle":true,"pre":"400927e52157689c","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21453,"particle":true,"pre":"403a400fba8826aa","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":21453,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"402c59d31674c5c0","ev":"aura","f":21472,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":21472,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae673765b2aee5","dur":"4039000000000000","ele":"electro","ev":"damage","f":21472,"tag":4,"target":1}
+{"change":"3ff1c36113404ea5","char":"flins","ev":"energy","f":21509,"particle":true,"pre":"4025fbcd35a8587a","src":"columbina"}
+{"change":"3fe550dae3e6c4c6","char":"ineffa","ev":"energy","f":21509,"particle":true,"pre":"404e000000000000","src":"columbina"}
+{"change":"4002ddebd9018e75","char":"columbina","ev":"energy","f":21509,"particle":true,"pre":"400f71de69ad42c3","src":"columbina"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21509,"particle":true,"pre":"403b3f38c5436b8f","src":"columbina"}
+{"ele":"hydro","ev":"particle","f":21509,"num":"3ff0000000000000","src":"columbina"}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e9356d08db8a3e","dur":"0000000000000000","ele":"electro","ev":"damage","f":21510,"tag":31,"target":1}
+{"dur":"40106bca1af28738","ev":"aura","f":21526,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":21526,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c214433f19fd4c","dur":"4039000000000000","ele":"hydro","ev":"damage","f":21526,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e839811c6f2aa5","dur":"0000000000000000","ele":"electro","ev":"damage","f":21534,"tag":29,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e839811c6f2aa5","dur":"0000000000000000","ele":"electro","ev":"damage","f":21570,"tag":29,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":21572,"particle":true,"pre":"402834395810624f","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":21572,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":21572,"particle":true,"pre":"401927e52157689c","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21572,"particle":true,"pre":"403c3e61cffeb074","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":21572,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"402c59d31674c5c4","ev":"aura","f":21591,"mod":"electro","target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":21591,"particle":true,"pre":"402edd7dbf487fcd","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":21591,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":21591,"particle":true,"pre":"401c4ce1c58255b0","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21591,"particle":true,"pre":"403d3d8adab9f559","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":21591,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":21591,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae673765b2aee5","dur":"4039000000000000","ele":"electro","ev":"damage","f":21591,"tag":4,"target":1}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":21601,"particle":true,"pre":"4032c36113404ea6","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":21601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":21601,"particle":true,"pre":"401f71de69ad42c4","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":21601,"particle":true,"pre":"403e3cb3e5753a3e","src":"drop"}
+{"ele":"none","ev":"particle","f":21601,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e94b5e98c99487","dur":"0000000000000000","ele":"electro","ev":"damage","f":21629,"tag":31,"target":1}
+{"dur":"402c35e50d794351","ev":"aura","f":21643,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":21643,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c2b959b7c83c83","dur":"4039000000000000","ele":"hydro","ev":"damage","f":21643,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e771b3d68bfa7c","dur":"0000000000000000","ele":"electro","ev":"damage","f":21660,"tag":29,"target":1}
+{"abil":"Gravity Interference (Lunar-Charged)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40f786e00e1fa891","dur":"0000000000000000","ele":"electro","ev":"damage","f":21661,"tag":31,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":21691,"particle":true,"pre":"4034fbcd35a8587b","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":21691,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":21691,"particle":true,"pre":"4022ddebd9018e76","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21691,"particle":true,"pre":"40401d82fd75e204","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":21691,"num":"3ff0000000000000","src":"ineffa"}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e771b3d68bfa7c","dur":"0000000000000000","ele":"electro","ev":"damage","f":21696,"tag":29,"target":1}
+{"dur":"402c59d31674c5c7","ev":"aura","f":21710,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":21710,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":21710,"tag":4,"target":1}
+{"change":"3ff1c36113404ea5","char":"flins","ev":"energy","f":21743,"particle":true,"pre":"4038506f6944673a","src":"columbina"}
+{"change":"3fe550dae3e6c4c6","char":"ineffa","ev":"energy","f":21743,"particle":true,"pre":"404e000000000000","src":"columbina"}
+{"change":"4002ddebd9018e75","char":"columbina","ev":"energy","f":21743,"particle":true,"pre":"4024706a2b170500","src":"columbina"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21743,"particle":true,"pre":"40409d1782d38477","src":"columbina"}
+{"ele":"hydro","ev":"particle","f":21743,"num":"3ff0000000000000","src":"columbina"}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e94b5e98c99487","dur":"0000000000000000","ele":"electro","ev":"damage","f":21748,"tag":31,"target":1}
+{"dur":"402c35e50d79435a","ev":"aura","f":21760,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":21760,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40bf34eadcf864db","dur":"4039000000000000","ele":"hydro","ev":"damage","f":21760,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e40a4004f4fc8a","dur":"0000000000000000","ele":"electro","ev":"damage","f":21786,"tag":29,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":21810,"particle":true,"pre":"40396ca57a786c24","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":21810,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":21810,"particle":true,"pre":"402927e52157689d","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21810,"particle":true,"pre":"40411cac083126ea","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":21810,"num":"3ff0000000000000","src":"ineffa"}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e40a4004f4fc8a","dur":"0000000000000000","ele":"electro","ev":"damage","f":21822,"tag":29,"target":1}
+{"dur":"402c59d31674c5ca","ev":"aura","f":21829,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":21829,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":21829,"tag":4,"target":1}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e5fb9f6b7ffb61","dur":"0000000000000000","ele":"electro","ev":"damage","f":21867,"tag":31,"target":1}
+{"dur":"402c35e50d794364","ev":"aura","f":21877,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":21877,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40bf34eadcf864db","dur":"4039000000000000","ele":"hydro","ev":"damage","f":21877,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e40a4004f4fc8a","dur":"0000000000000000","ele":"electro","ev":"damage","f":21912,"tag":29,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":21929,"particle":true,"pre":"403cc147ae147ae3","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":21929,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":21929,"particle":true,"pre":"402aba63736cdf27","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21929,"particle":true,"pre":"40419c408d8ec95d","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":21929,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"402c59d31674c5ce","ev":"aura","f":21948,"mod":"electro","target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":21948,"particle":true,"pre":"40400af4f0d844d1","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":21948,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":21948,"particle":true,"pre":"402c4ce1c58255b1","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21948,"particle":true,"pre":"40421bd512ec6bd0","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":21948,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":21948,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":21948,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e40a4004f4fc8a","dur":"0000000000000000","ele":"electro","ev":"damage","f":21948,"tag":29,"target":1}
+{"change":"3ff1c36113404ea5","char":"flins","ev":"energy","f":21977,"particle":true,"pre":"4041b5460aa64c30","src":"columbina"}
+{"change":"3fe550dae3e6c4c6","char":"ineffa","ev":"energy","f":21977,"particle":true,"pre":"404e000000000000","src":"columbina"}
+{"change":"4002ddebd9018e75","char":"columbina","ev":"energy","f":21977,"particle":true,"pre":"402ddf601797cc3b","src":"columbina"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21977,"particle":true,"pre":"40429b69984a0e43","src":"columbina"}
+{"ele":"hydro","ev":"particle","f":21977,"num":"3ff0000000000000","src":"columbina"}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e5fb9f6b7ffb61","dur":"0000000000000000","ele":"electro","ev":"damage","f":21986,"tag":31,"target":1}
+{"dur":"402c35e50d79436c","ev":"aura","f":21994,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":21994,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c024082862bc71","dur":"4039000000000000","ele":"hydro","ev":"damage","f":21994,"tag":4,"target":1}
+{"abil":"Gravity Interference (Lunar-Charged)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40f3d6af3231200c","dur":"0000000000000000","ele":"electro","ev":"damage","f":22021,"tag":31,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e40a4004f4fc8a","dur":"0000000000000000","ele":"electro","ev":"damage","f":22038,"tag":29,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":22048,"particle":true,"pre":"4042436113404ea5","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":22048,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":22048,"particle":true,"pre":"40314b6d86ec17ec","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":22048,"particle":true,"pre":"40431afe1da7b0b6","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":22048,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"402c59d31674c5d2","ev":"aura","f":22067,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":22067,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":22067,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e2d0192e0a6b5d","dur":"0000000000000000","ele":"electro","ev":"damage","f":22074,"tag":29,"target":1}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e4c83f8383437c","dur":"0000000000000000","ele":"electro","ev":"damage","f":22105,"tag":31,"target":1}
+{"dur":"402c35e50d794376","ev":"aura","f":22111,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":22111,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c024082862bc71","dur":"4039000000000000","ele":"hydro","ev":"damage","f":22111,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e2d0192e0a6b5d","dur":"0000000000000000","ele":"electro","ev":"damage","f":22164,"tag":29,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":22167,"particle":true,"pre":"4043edb22d0e5604","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":22167,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":22167,"particle":true,"pre":"403214acaff6d331","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":22167,"particle":true,"pre":"40439a92a3055329","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":22167,"num":"3ff0000000000000","src":"ineffa"}
+{"dur":"402c59d31674c5d5","ev":"aura","f":22186,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":22186,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":22186,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e2d0192e0a6b5d","dur":"0000000000000000","ele":"electro","ev":"damage","f":22200,"tag":29,"target":1}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":22201,"particle":true,"pre":"4045980346dc5d64","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":22201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":22201,"particle":true,"pre":"4032ddebd9018e76","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":22201,"particle":true,"pre":"40441a272862f59c","src":"drop"}
+{"ele":"none","ev":"particle","f":22201,"num":"3ff0000000000000","src":"drop"}
+{"change":"3ff1c36113404ea5","char":"flins","ev":"energy","f":22211,"particle":true,"pre":"4046b4395810624e","src":"columbina"}
+{"change":"3fe550dae3e6c4c6","char":"ineffa","ev":"energy","f":22211,"particle":true,"pre":"404e000000000000","src":"columbina"}
+{"change":"4002ddebd9018e75","char":"columbina","ev":"energy","f":22211,"particle":true,"pre":"4034706a2b170500","src":"columbina"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":22211,"particle":true,"pre":"40451950331e3a81","src":"columbina"}
+{"ele":"hydro","ev":"particle","f":22211,"num":"3ff0000000000000","src":"columbina"}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e4c83f8383437c","dur":"0000000000000000","ele":"electro","ev":"damage","f":22224,"tag":31,"target":1}
+{"dur":"402c35e50d79437e","ev":"aura","f":22228,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":22228,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c024082862bc71","dur":"4039000000000000","ele":"hydro","ev":"damage","f":22228,"tag":4,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":22286,"particle":true,"pre":"4047425460aa64c3","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":22286,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":22286,"particle":true,"pre":"4036cc27a63736cf","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":22286,"particle":true,"pre":"404598e4b87bdcf4","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":22286,"num":"3ff0000000000000","src":"ineffa"}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e2d0192e0a6b5d","dur":"0000000000000000","ele":"electro","ev":"damage","f":22290,"tag":29,"target":1}
+{"dur":"402c59d31674c5d8","ev":"aura","f":22305,"mod":"electro","target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":22305,"particle":true,"pre":"4048eca57a786c22","src":"electro-res"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":22305,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":22305,"particle":true,"pre":"40379566cf41f214","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":22305,"particle":true,"pre":"404618793dd97f67","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":22305,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":22305,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":22305,"tag":4,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e2d0192e0a6b5d","dur":"0000000000000000","ele":"electro","ev":"damage","f":22326,"tag":29,"target":1}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e4c83f8383437c","dur":"0000000000000000","ele":"electro","ev":"damage","f":22343,"tag":31,"target":1}
+{"dur":"402c35e50d794384","ev":"aura","f":22345,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":22345,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c0ad9ae2494674","dur":"4039000000000000","ele":"hydro","ev":"damage","f":22345,"tag":4,"target":1}
+{"abil":"Gravity Interference (Lunar-Charged)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40f2d7aea82a12a3","dur":"0000000000000000","ele":"electro","ev":"damage","f":22381,"tag":31,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":22405,"particle":true,"pre":"404a96f694467382","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":22405,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":22405,"particle":true,"pre":"40385ea5f84cad59","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":22405,"particle":true,"pre":"4046980dc33721da","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":22405,"num":"3ff0000000000000","src":"ineffa"}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e2d0192e0a6b5d","dur":"0000000000000000","ele":"electro","ev":"damage","f":22416,"tag":29,"target":1}
+{"dur":"402c59d31674c5dc","ev":"aura","f":22424,"mod":"electro","target":1}
+{"abil":"Birgitta","char":"ineffa","ev":"reaction","f":22424,"name":"lunarcharged","target":1}
+{"abil":"Birgitta","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40ae81ae83203300","dur":"4039000000000000","ele":"electro","ev":"damage","f":22424,"tag":4,"target":1}
+{"change":"3ff1c36113404ea5","char":"flins","ev":"energy","f":22445,"particle":true,"pre":"404c4147ae147ae2","src":"columbina"}
+{"change":"3fe550dae3e6c4c6","char":"ineffa","ev":"energy","f":22445,"particle":true,"pre":"404e000000000000","src":"columbina"}
+{"change":"4002ddebd9018e75","char":"columbina","ev":"energy","f":22445,"particle":true,"pre":"403927e52157689e","src":"columbina"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":22445,"particle":true,"pre":"404717a24894c44d","src":"columbina"}
+{"ele":"hydro","ev":"particle","f":22445,"num":"3ff0000000000000","src":"columbina"}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e2d0192e0a6b5d","dur":"0000000000000000","ele":"electro","ev":"damage","f":22452,"tag":29,"target":1}
+{"dur":"402c35e50d794389","ev":"aura","f":22462,"mod":"hydro","target":1}
+{"abil":"Skill (DoT)","char":"columbina","ev":"reaction","f":22462,"name":"lunarcharged","target":1}
+{"abil":"Skill (DoT)","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40c0ad9ae2494674","dur":"4039000000000000","ele":"hydro","ev":"damage","f":22462,"tag":4,"target":1}
+{"abil":"Birgitta (A1)","amp":"","amp_mult":"0000000000000000","cat":"","char":"ineffa","dmg":"40e27248fce6aef3","dur":"0000000000000000","ele":"electro","ev":"damage","f":22462,"tag":31,"target":1}
+{"change":"400aa5119ce075f8","char":"flins","ev":"energy","f":22524,"particle":true,"pre":"404ccf62b6ae7d57","src":"ineffa"}
+{"change":"3ffff94855da2728","char":"ineffa","ev":"energy","f":22524,"particle":true,"pre":"404e000000000000","src":"ineffa"}
+{"change":"3fe927e52157689d","char":"columbina","ev":"energy","f":22524,"particle":true,"pre":"403b83a29c779a6d","src":"ineffa"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":22524,"particle":true,"pre":"40479736cdf266c0","src":"ineffa"}
+{"ele":"electro","ev":"particle","f":22524,"num":"3ff0000000000000","src":"ineffa"}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e06cf38901ab6e","dur":"0000000000000000","ele":"electro","ev":"damage","f":22542,"tag":29,"target":1}
+{"abil":"lunarcharged","amp":"","amp_mult":"0000000000000000","cat":"","char":"columbina","dmg":"40e06cf38901ab6e","dur":"0000000000000000","ele":"electro","ev":"damage","f":22668,"tag":29,"target":1}
+{"ev":"aura_gone","f":22668,"mod":"electro","target":1}
+{"ev":"aura_gone","f":22668,"mod":"hydro","target":1}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":22801,"particle":true,"pre":"404e79b3d07c84b6","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":22801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":22801,"particle":true,"pre":"403c4ce1c58255b2","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":22801,"particle":true,"pre":"404816cb53500933","src":"drop"}
+{"ele":"none","ev":"particle","f":22801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":23401,"particle":true,"pre":"404f95e9e1b089a0","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":23401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":23401,"particle":true,"pre":"403ddf601797cc3c","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":23401,"particle":true,"pre":"404915f45e0b4e18","src":"drop"}
+{"ele":"none","ev":"particle","f":23401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":24001,"particle":true,"pre":"4050590ff9724745","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":24001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":24001,"particle":true,"pre":"403f71de69ad42c6","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":24001,"particle":true,"pre":"404a151d68c692fd","src":"drop"}
+{"ele":"none","ev":"particle","f":24001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":24601,"particle":true,"pre":"4050e72b020c49ba","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":24601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":24601,"particle":true,"pre":"4040822e5de15ca8","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":24601,"particle":true,"pre":"404b14467381d7e2","src":"drop"}
+{"ele":"none","ev":"particle","f":24601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":25201,"particle":true,"pre":"405175460aa64c2f","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":25201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":25201,"particle":true,"pre":"40414b6d86ec17ed","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":25201,"particle":true,"pre":"404c136f7e3d1cc7","src":"drop"}
+{"ele":"none","ev":"particle","f":25201,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":25801,"particle":true,"pre":"4052036113404ea4","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":25801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":25801,"particle":true,"pre":"404214acaff6d332","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":25801,"particle":true,"pre":"404d129888f861ac","src":"drop"}
+{"ele":"none","ev":"particle","f":25801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":26401,"particle":true,"pre":"4052917c1bda5119","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":26401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":26401,"particle":true,"pre":"4042ddebd9018e77","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":26401,"particle":true,"pre":"404e11c193b3a691","src":"drop"}
+{"ele":"none","ev":"particle","f":26401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":27001,"particle":true,"pre":"40531f972474538e","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":27001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":27001,"particle":true,"pre":"4043a72b020c49bc","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":27001,"particle":true,"pre":"404f10ea9e6eeb76","src":"drop"}
+{"ele":"none","ev":"particle","f":27001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":27601,"particle":true,"pre":"4053adb22d0e5603","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":27601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":27601,"particle":true,"pre":"4044706a2b170501","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":27601,"particle":true,"pre":"40500809d495182e","src":"drop"}
+{"ele":"none","ev":"particle","f":27601,"num":"3ff0000000000000","src":"drop"}
+{"action":"burst","char":"flins","ev":"action","f":27601,"params":null}
+{"char":"flins","cost":"4054000000000000","ev":"burst","f":27605,"pre":"4054000000000000"}
+{"dur":"4034000000000000","ev":"aura","f":27694,"mod":"electro","target":1}
+{"abil":"Cometh the Night (Initial)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c19ba58c0bda17","dur":"4039000000000000","ele":"electro","ev":"damage","f":27694,"tag":6,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":27703,"params":null}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":27711,"tag":31,"target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a34294afe4b81","dur":"4039000000000000","ele":"physical","ev":"damage","f":27714,"tag":1,"target":1}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":27720,"tag":31,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":27722,"params":null}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":27729,"tag":31,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a7382e4d912f7","dur":"0000000000000000","ele":"physical","ev":"damage","f":27733,"tag":1,"target":1}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":27738,"tag":31,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":27743,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a061824f236e81","dur":"0000000000000000","ele":"physical","ev":"damage","f":27759,"tag":1,"target":1}
+{"abil":"Cometh the Night (Final)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40f3e4957bfb4c34","dur":"0000000000000000","ele":"electro","ev":"damage","f":27765,"tag":31,"target":1}
+{"action":"swap","char":"flins","ev":"action","f":27765,"params":null}
+{"ev":"swap","f":27777,"from":"flins","to":"sucrose"}
+{"action":"attack","char":"sucrose","ev":"action","f":27777,"params":null}
+{"abil":"Normal 0","char":"sucrose","ev":"reaction","f":27794,"name":"swirl-electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4080cf5df8aac731","dur":"0000000000000000","ele":"anemo","ev":"damage","f":27794,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":27794,"params":null}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b8c6c8a0e7baaf","dur":"0000000000000000","ele":"electro","ev":"damage","f":27795,"tag":23,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407ec2302db65be9","dur":"0000000000000000","ele":"anemo","ev":"damage","f":27812,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":27820,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4083504e951a04fb","dur":"0000000000000000","ele":"anemo","ev":"damage","f":27848,"tag":1,"target":1}
+{"action":"charge","char":"sucrose","ev":"action","f":27848,"params":null}
+{"ev":"aura_gone","f":27887,"mod":"electro","target":1}
+{"abil":"Charge Attack","char":"sucrose","ev":"reaction","f":27887,"name":"swirl-electro","target":1}
+{"abil":"Charge Attack","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"409e2e13490a8a1f","dur":"40366bca1af286f2","ele":"anemo","ev":"damage","f":27887,"tag":2,"target":1}
+{"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b8c6c8a0e7baaf","dur":"0000000000000000","ele":"electro","ev":"damage","f":27888,"tag":23,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":27902,"params":null}
+{"change":"3ff0000000000000","char":"sucrose","ev":"energy","f":27919,"particle":false,"pre":"4050879e59f2baa1","src":"na-ca-on-hit"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4080cf5df8aac731","dur":"4039000000000000","ele":"anemo","ev":"damage","f":27919,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":27919,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407ec2302db65be9","dur":"0000000000000000","ele":"anemo","ev":"damage","f":27937,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":27945,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4083504e951a04fb","dur":"4039000000000000","ele":"anemo","ev":"damage","f":27973,"tag":1,"target":1}
+{"action":"attack","char":"sucrose","ev":"action","f":27978,"params":null}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"4088120a30194cac","dur":"0000000000000000","ele":"anemo","ev":"damage","f":28006,"tag":1,"target":1}
+{"action":"skill","char":"sucrose","ev":"action","f":28006,"params":null}
+{"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40af341c0a4f6f06","dur":"4039000000000000","ele":"anemo","ev":"damage","f":28048,"tag":4,"target":1}
+{"action":"swap","char":"sucrose","ev":"action","f":28062,"params":null}
+{"ev":"swap","f":28074,"from":"sucrose","to":"flins"}
+{"action":"skill","char":"flins","ev":"action","f":28074,"params":null}
+{"abil":"Arcane Light (0 dmg)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"0000000000000000","dur":"0000000000000000","ele":"electro","ev":"damage","f":28093,"tag":0,"target":1}
+{"action":"skill","char":"flins","ev":"action","f":28096,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":28119,"mod":"electro","target":1}
+{"abil":"Northland Spearstorm","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40bee50b780d7059","dur":"4039000000000000","ele":"electro","ev":"damage","f":28119,"tag":4,"target":1}
+{"change":"4011c36113404ea5","char":"flins","ev":"energy","f":28148,"particle":true,"pre":"0000000000000000","src":"sucrose"}
+{"change":"400550dae3e6c4c6","char":"ineffa","ev":"energy","f":28148,"particle":true,"pre":"404e000000000000","src":"sucrose"}
+{"change":"400927e52157689d","char":"columbina","ev":"energy","f":28148,"particle":true,"pre":"404539a95421c046","src":"sucrose"}
+{"change":"4027ebd9018e7579","char":"sucrose","ev":"energy","f":28148,"particle":true,"pre":"4050c79e59f2baa1","src":"sucrose"}
+{"ele":"anemo","ev":"particle","f":28148,"num":"4010000000000000","src":"sucrose"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":28201,"particle":true,"pre":"4011c36113404ea5","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":28201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":28201,"particle":true,"pre":"4046cc27a63736d0","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":28201,"particle":true,"pre":"4053c5197a248950","src":"drop"}
+{"ele":"none","ev":"particle","f":28201,"num":"3ff0000000000000","src":"drop"}
+{"ev":"aura_gone","f":28689,"mod":"electro","target":1}
+{"ele":"pyro","ev":"aura_gone","f":28689,"target":1}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":28801,"particle":true,"pre":"401aa5119ce075f8","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":28801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":28801,"particle":true,"pre":"40479566cf41f215","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":28801,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":28801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":29401,"particle":true,"pre":"4021c36113404ea5","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":29401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":29401,"particle":true,"pre":"40485ea5f84cad5a","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":29401,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":29401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":30001,"particle":true,"pre":"402634395810624e","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":30001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":30001,"particle":true,"pre":"404927e52157689f","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":30001,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":30001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":30601,"particle":true,"pre":"402aa5119ce075f7","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":30601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":30601,"particle":true,"pre":"4049f1244a6223e4","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":30601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":30601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":31201,"particle":true,"pre":"402f15e9e1b089a0","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":31201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":31201,"particle":true,"pre":"404aba63736cdf29","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":31201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":31201,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":31801,"particle":true,"pre":"4031c36113404ea5","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":31801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":31801,"particle":true,"pre":"404b83a29c779a6e","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":31801,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":31801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":32401,"particle":true,"pre":"4033fbcd35a8587a","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":32401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":32401,"particle":true,"pre":"404c4ce1c58255b3","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":32401,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":32401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":33001,"particle":true,"pre":"403634395810624f","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":33001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":33001,"particle":true,"pre":"404d1620ee8d10f8","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":33001,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":33001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":33601,"particle":true,"pre":"40386ca57a786c24","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":33601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":33601,"particle":true,"pre":"404ddf601797cc3d","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":33601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":33601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":34201,"particle":true,"pre":"403aa5119ce075f9","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":34201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":34201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":34201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":34201,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":34801,"particle":true,"pre":"403cdd7dbf487fce","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":34801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":34801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":34801,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":34801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":35401,"particle":true,"pre":"403f15e9e1b089a3","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":35401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":35401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":35401,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":35401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":36001,"particle":true,"pre":"4040a72b020c49bc","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":36001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":36001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":36001,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":36001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":36601,"particle":true,"pre":"4041c36113404ea6","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":36601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":36601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":36601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":36601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":37201,"particle":true,"pre":"4042df9724745390","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":37201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":37201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":37201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":37201,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":37801,"particle":true,"pre":"4043fbcd35a8587a","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":37801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":37801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":37801,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":37801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":38401,"particle":true,"pre":"4045180346dc5d64","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":38401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":38401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":38401,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":38401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":39001,"particle":true,"pre":"404634395810624e","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":39001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":39001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":39001,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":39001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":39601,"particle":true,"pre":"4047506f69446738","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":39601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":39601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":39601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":39601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":40201,"particle":true,"pre":"40486ca57a786c22","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":40201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":40201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":40201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":40201,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":40801,"particle":true,"pre":"404988db8bac710c","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":40801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":40801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":40801,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":40801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":41401,"particle":true,"pre":"404aa5119ce075f6","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":41401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":41401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":41401,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":41401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":42001,"particle":true,"pre":"404bc147ae147ae0","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":42001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":42001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":42001,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":42001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":42601,"particle":true,"pre":"404cdd7dbf487fca","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":42601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":42601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":42601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":42601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":43201,"particle":true,"pre":"404df9b3d07c84b4","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":43201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":43201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":43201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":43201,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":43801,"particle":true,"pre":"404f15e9e1b0899e","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":43801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":43801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":43801,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":43801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":44401,"particle":true,"pre":"4050190ff9724744","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":44401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":44401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":44401,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":44401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":45001,"particle":true,"pre":"4050a72b020c49b9","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":45001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":45001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":45001,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":45001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":45601,"particle":true,"pre":"405135460aa64c2e","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":45601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":45601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":45601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":45601,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":46201,"particle":true,"pre":"4051c36113404ea3","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":46201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":46201,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":46201,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":46201,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":46801,"particle":true,"pre":"4052517c1bda5118","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":46801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":46801,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":46801,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":46801,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":47401,"particle":true,"pre":"4052df972474538d","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":47401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":47401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":47401,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":47401,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":48001,"particle":true,"pre":"40536db22d0e5602","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":48001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":48001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":48001,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":48001,"num":"3ff0000000000000","src":"drop"}
+{"change":"4001c36113404ea5","char":"flins","ev":"energy","f":48601,"particle":true,"pre":"4053fbcd35a85877","src":"drop"}
+{"change":"3ff550dae3e6c4c6","char":"ineffa","ev":"energy","f":48601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3ff927e52157689d","char":"columbina","ev":"energy","f":48601,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":48601,"particle":true,"pre":"4054000000000000","src":"drop"}
+{"ele":"none","ev":"particle","f":48601,"num":"3ff0000000000000","src":"drop"}
+{"action":"burst","char":"flins","ev":"action","f":48601,"params":null}
+{"char":"flins","cost":"4054000000000000","ev":"burst","f":48605,"pre":"4054000000000000"}
+{"dur":"4034000000000000","ev":"aura","f":48694,"mod":"electro","target":1}
+{"abil":"Cometh the Night (Initial)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c19ba58c0bda17","dur":"4039000000000000","ele":"electro","ev":"damage","f":48694,"tag":6,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":48703,"params":null}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":48711,"tag":31,"target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a34294afe4b81","dur":"4039000000000000","ele":"physical","ev":"damage","f":48714,"tag":1,"target":1}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":48720,"tag":31,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":48722,"params":null}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":48729,"tag":31,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"409a7382e4d912f7","dur":"0000000000000000","ele":"physical","ev":"damage","f":48733,"tag":1,"target":1}
+{"abil":"Cometh the Night (Mid)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40c61a6a4a340df2","dur":"0000000000000000","ele":"electro","ev":"damage","f":48738,"tag":31,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":48743,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a061824f236e81","dur":"0000000000000000","ele":"physical","ev":"damage","f":48759,"tag":1,"target":1}
+{"abil":"Cometh the Night (Final)","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40f3e4957bfb4c34","dur":"0000000000000000","ele":"electro","ev":"damage","f":48765,"tag":31,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":48772,"params":null}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"4092c54b31663565","dur":"4039000000000000","ele":"physical","ev":"damage","f":48792,"tag":1,"target":1}
+{"abil":"Normal 3","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"4092c54b31663565","dur":"0000000000000000","ele":"physical","ev":"damage","f":48801,"tag":1,"target":1}
+{"action":"attack","char":"flins","ev":"action","f":48812,"params":null}
+{"abil":"Normal 4","amp":"","amp_mult":"0000000000000000","cat":"","char":"flins","dmg":"40a67ef8f6f2950a","dur":"0000000000000000","ele":"physical","ev":"damage","f":48841,"tag":1,"target":1}
+{"damage":"4157820f4574d4a7","duration":48842,"ev":"end","f":48842}

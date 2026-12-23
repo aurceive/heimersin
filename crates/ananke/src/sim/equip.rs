@@ -17,7 +17,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         "jadevista" | "favoniuswarbow" => WeaponClass::Bow,
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
         | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" => WeaponClass::Catalyst,
-        "deathmatch" | "favoniuslance" => WeaponClass::Spear,
+        "deathmatch" | "favoniuslance" | "prospectorsshovel" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" => WeaponClass::Claymore,
         "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" => WeaponClass::Sword,
         _ => return None,
@@ -213,6 +213,14 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 sim.queue_particle(&src, 3.0, Element::None, d);
                 sim.add_status(c, ICD, cd, true);
             });
+        }
+        "prospectorsshovel" => {
+            let m = Mod::react("prospectors-shovel", -1, 0.09 + 0.03 * r, |sim, ai, &k| match ai.attack_tag {
+                tag::EC => 4.0 * k,
+                tag::REACTION_LUNAR_CHARGE | tag::DIRECT_LUNAR_CHARGED => k * if sim.moonsign_level() >= 2 { 2.0 } else { 1.0 },
+                _ => 0.0,
+            });
+            sim.add_mod(c, m);
         }
         // урон навыка на поле с шансом сбрасывает откат навыка
         "sacrificialfragments" | "sacrificialsword" => {
