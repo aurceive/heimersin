@@ -2,7 +2,7 @@
 //!
 //! `solve отряд.txt [-carry герой] [-s секунд] [-o out] [-seeds] [-walk]`. Из файла берётся только сборка — всё до
 //! `active`. Этапы: построить круг для каждого порядка поддержек; правки всех кругов — каждому началу; полный
-//! спуск — лучшим; правки и пучок по очереди — двум последним. Случайности нет, в конце — проверка на раскладах.
+//! спуск — лучшим; встряски — двум; последняя четверть времени — то же на раскладах случайной энергии.
 //! `-walk` — разрешить шаг после атаки и тем, у кого он в gcsim не измерен.
 
 use std::time::Instant;
@@ -15,6 +15,10 @@ use ananke::sim::polish::{Polish, Rot};
 use rayon::prelude::*;
 
 const ROUNDS: usize = 6;
+/// На сколько вариант может отстать от исходной ротации на границе круга, доля урона боя.
+const DROP: f64 = 0.005;
+/// Насколько могут портить ротацию правки, из которых складываются встряски.
+const LOSSES: [f64; 2] = [0.01, 0.03];
 
 struct Seed {
     dps: f64,
@@ -24,7 +28,7 @@ struct Seed {
 
 fn main() {
     ananke::init_threads();
-    let (mut files, mut out, mut secs, mut carry, mut laps) = (vec![], None, 60.0f64, None, 1usize);
+    let (mut files, mut out, mut secs, mut carry, mut laps, mut seed) = (vec![], None, 60.0f64, None, 1usize, 1u64);
     let (mut seeds_only, mut walk) = (false, false);
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -33,6 +37,7 @@ fn main() {
             "-o" => out = Some(val()),
             "-s" => secs = val().parse().expect("-s"),
             "-carry" => carry = Some(val()),
+            "-seed" => seed = val().parse().expect("-seed"),
             "-laps" => laps = val().parse().expect("-laps"),
             "-seeds" => seeds_only = true,
             "-walk" => walk = true,
@@ -86,7 +91,12 @@ fn main() {
         team.list.push(acts::Act { who, what: "walk", counts: false });
     }
     let mut p = Polish::new(&fixed, &team, &[(0, 1.0)]);
-    p.drop = 0.005;
+    p.drop = DROP;
+    let shaker = || {
+        let mut q = Polish::new(&fixed, &team, &[(0, 1.0)]);
+        q.drop = DROP;
+        q
+    };
     let mut pool: Vec<Seed> = vec![];
     for (_, c, tag) in built {
         if let Some((dps, rot)) = p.read(&c).and_then(|r| Some((p.value(&r)?, r))) {
@@ -108,11 +118,12 @@ fn main() {
         pool.dedup_by(|a, b| a.rot == b.rot);
         println!("[{:5.1} с] {name}: {}", now(), show(&mut pool.iter().map(|x| (x.tag.as_str(), x.dps))));
     };
-    stage("правки всех кругов", &mut pool, 99, 0.35, &|r, late| p.descend(r, false, 0, late, &quiet));
-    stage("полный спуск", &mut pool, 4, 0.55, &|r, late| p.descend(r, true, 0, late, &quiet));
-    stage("с пучком", &mut pool, 2, 0.75, &|r, late| p.climb(r, late, &quiet));
+    stage("правки всех кругов", &mut pool, 99, 0.3, &|r, late| p.descend(r, false, 0, late, &quiet));
+    stage("полный спуск", &mut pool, 4, 0.5, &|r, late| p.descend(r, true, 0, late, &quiet));
+    let from: Vec<Rot> = pool.iter().map(|x| x.rot.clone()).collect();
+    stage("встряски", &mut pool, 2, 0.75, &|r, late| shaker().shake(r, &from, &LOSSES, false, seed, late, &quiet));
 
-    // случайная энергия: спуск на представителях раскладов, принимается только то, что лучше на всех раскладах
+    // случайная энергия: спуск и встряски на представителях раскладов; принимается то, что лучше на всех 64
     let m = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).energy(480, 720, 64, SEARCH_SEED);
     let score = |m: &Measure, r: &Rot| team.each(m, &p.write(r)).unwrap_or_else(|| vec![0.0]);
     let mut v: Vec<(Vec<f64>, Seed)> = pool.into_iter().map(|x| (score(&m, &x.rot), x)).collect();
@@ -120,19 +131,16 @@ fn main() {
     println!("[{:5.1} с] 64 расклада: {}", now(), show(&mut v.iter().map(|x| (x.1.tag.as_str(), mean(&x.0)))));
     let (mut each, mut best) = v.swap_remove(0);
     let late = || now() > secs;
-    let mut few = 3;
-    while !late() && each.len() > 1 && few <= 12 {
-        let (pick, weights) = groups(&each, few);
+    let mut turn = 0;
+    while !late() {
+        let (pick, weights) = groups(&each, 3 + turn as usize % 3);
         let chosen: Vec<(usize, f64)> = pick.into_iter().zip(weights).collect();
         let mut q = Polish::new(&m, &team, &chosen);
-        q.drop = p.drop;
-        let found = q.descend(&best.rot, true, 0, &late, &quiet);
-        let fresh = found.map(|(_, r)| (score(&m, &r), r)).filter(|x| mean(&x.0) > mean(&each) + 1e-6);
-        match fresh {
-            Some((e, r)) => (each, best.rot) = (e, r),
-            // на выбранных лучше, на всех — нет: представителей мало
-            None => few *= 2,
-        }
+        q.drop = DROP;
+        let found = if turn == 0 { q.descend(&best.rot, true, 0, &late, &quiet) } else { q.shake(&best.rot, &from, &LOSSES, true, seed + turn, &late, &quiet) };
+        turn += 1;
+        let Some((e, r)) = found.map(|(_, r)| (score(&m, &r), r)).filter(|x| mean(&x.0) > mean(&each) + 1e-6) else { continue };
+        (each, best.rot) = (e, r);
         println!("[{:5.1} с] на раскладах: {:.0}", now(), mean(&each));
     }
     let sure = score(&m.check(300), &best.rot);

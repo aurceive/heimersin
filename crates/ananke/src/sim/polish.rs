@@ -363,6 +363,136 @@ impl<'a> Polish<'a> {
         Some((best, cur))
     }
 
+    /// Выходы круга: герой и его действия подряд; ожидания — часть выхода, за которым стоят.
+    fn exits(&self, c: &[u8]) -> Vec<(usize, Vec<u8>)> {
+        let mut v: Vec<(usize, Vec<u8>)> = vec![];
+        for &a in c {
+            let who = self.who(a);
+            match v.last_mut() {
+                Some((w, l)) if *w == who || who == WAIT => l.push(a),
+                _ => v.push((who, vec![a])),
+            }
+        }
+        v
+    }
+
+    /// Перенос готовых кусков: круг целиком или выходы одного героя — из любого круга любой из ротаций
+    /// `from` в один круг, во все или во все, кроме первого.
+    pub fn copies(&self, cur: &Rot, from: &[Rot]) -> Vec<Rot> {
+        let n = cur.len();
+        let mut sources: Vec<&Vec<u8>> = from.iter().chain([cur]).flatten().collect();
+        sources.sort();
+        sources.dedup();
+        let sets: Vec<Vec<usize>> = (0..n).map(|i| vec![i]).chain([(0..n).collect(), (1..n).collect()]).collect();
+        let mut seen: HashSet<Rot> = HashSet::from([cur.clone()]);
+        let mut out = vec![];
+        for s in sources {
+            let own = self.exits(s);
+            for who in (0..=self.team.names.len()).map(|w| (w < self.team.names.len()).then_some(w)) {
+                for set in &sets {
+                    let mut x = cur.clone();
+                    for &i in set {
+                        let Some(who) = who else {
+                            x[i] = s.clone();
+                            continue;
+                        };
+                        // выходы по порядку; лишний старый убирается, лишний новый не переносится
+                        let mut new = own.iter().filter(|e| e.0 == who);
+                        let parts = self.exits(&x[i]).into_iter().map(|(w, l)| if w == who { new.next().map_or(vec![], |e| e.1.clone()) } else { l });
+                        let c: Vec<u8> = parts.flatten().collect();
+                        if !c.is_empty() {
+                            x[i] = c;
+                        }
+                    }
+                    if seen.insert(x.clone()) {
+                        out.push(x);
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Переносы, пока помогают.
+    fn mix(&self, cur: &mut Rot, best: &mut f64, from: &[Rot], late: &dyn Fn() -> bool) -> bool {
+        let mut any = false;
+        while !late() {
+            let jobs = self.copies(cur, from).into_iter().map(|x| (x, ())).collect();
+            let Some((d, x, _)) = self.play(cur, *best, jobs).into_iter().max_by(|a, b| a.0.total_cmp(&b.0)).filter(|x| x.0 > *best * (1.0 + 1e-9)) else { break };
+            (*best, *cur, any) = (d, x, true);
+        }
+        any
+    }
+
+    /// Встряски до конца времени: две–четыре случайные правки из тех, что портят ротацию не больше чем на
+    /// `loss` (по очереди из списка), короткий спуск общими правками и переносами, а если вышло близко к лучшей — полный.
+    /// `once` — до первой удачи.
+    pub fn shake(&mut self, start: &Rot, from: &[Rot], losses: &[f64], once: bool, seed: u64, late: &dyn Fn() -> bool, log: &dyn Fn(&str, f64)) -> Option<(f64, Rot)> {
+        let mut cur = start.clone();
+        let mut best = self.value(&cur)?;
+        let mut turn = seed << 32;
+        let mut roll = |n: usize| {
+            turn += 1;
+            (super::data::mix(turn) % n.max(1) as u64) as usize
+        };
+        let drop = self.drop;
+        let mut near: Vec<(f64, Mark)> = vec![];
+        let mut round = 0;
+        while !late() {
+            let loss = losses[round % losses.len()];
+            round += 1;
+            self.drop = drop.max(loss);
+            if near.is_empty() {
+                let most = losses.iter().fold(0.0f64, |a, &b| a.max(b));
+                self.drop = drop.max(most);
+                let v = self.play(&cur, best, self.jobs(&cur, false, 1));
+                near = v.into_iter().filter(|x| x.0 > best * (1.0 - most)).map(|x| (x.0, x.2)).collect();
+                near.sort_by(|a, b| b.0.total_cmp(&a.0));
+                self.drop = drop.max(loss);
+                if near.is_empty() {
+                    break;
+                }
+            }
+            let few = near.iter().take_while(|x| x.0 > best * (1.0 - loss)).count().max(near.len().min(20));
+            // пачка встрясок сразу: дальше идёт лучшая
+            let mut kicks: Vec<(Rot, ())> = vec![];
+            for _ in 0..200 {
+                let mut x = cur.clone();
+                for _ in 0..2 + roll(3) {
+                    let (set, like, e) = near[roll(few)].1;
+                    x = Self::with(&x, set, like, e).unwrap_or(x);
+                }
+                kicks.push((x, ()));
+            }
+            let mut v = self.play(&cur, best, kicks);
+            v.retain(|x| x.1 != cur);
+            v.sort_by(|a, b| b.0.total_cmp(&a.0));
+            v.truncate(40);
+            if v.is_empty() {
+                continue;
+            }
+            let x = v.swap_remove(roll(v.len())).1;
+            self.drop = drop;
+            let (mut d, mut x) = self.descend(&x, false, 0, late, &|_, _| ())?;
+            let mut pool = from.to_vec();
+            pool.push(cur.clone());
+            self.mix(&mut x, &mut d, &pool, late);
+            if d > best * 0.997 && x != cur {
+                (d, x) = self.descend(&x, true, 0, late, &|_, _| ())?;
+            }
+            if d > best * (1.0 + 1e-9) {
+                (best, cur) = (d, x);
+                near.clear();
+                log("встряска", best);
+                if once {
+                    break;
+                }
+            }
+        }
+        self.drop = drop;
+        Some((best, cur))
+    }
+
     /// Полный спуск, а когда правки кончились — проход пучка вокруг ротации, и снова правки. Пучки по очереди
     /// трёх видов; кончается, когда не помог ни один или вышло время.
     pub fn climb(&self, start: &Rot, late: &dyn Fn() -> bool, log: &dyn Fn(&str, f64)) -> Option<(f64, Rot)> {
