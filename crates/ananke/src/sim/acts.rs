@@ -7,6 +7,7 @@ use super::ready::unfold;
 use crate::gcsl;
 
 /// Действие: кто (место в отряде, [`WAIT`] — ожидание), чем и входит ли в признак.
+#[derive(Clone, Copy, Debug)]
 pub struct Act {
     pub who: usize,
     pub what: &'static str,

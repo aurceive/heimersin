@@ -10,3 +10,10 @@ publish = false
 [profile.release]
 lto = "thin"
 codegen-units = 1
+
+# для тестов: та же скорость боя без долгой сборки (tools/test.sh)
+[profile.quick]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true

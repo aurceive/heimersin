@@ -1,0 +1,370 @@
+//! Спуск по правкам круга, применённым сразу ко многим кругам (docs/solve.md).
+//!
+//! Правка одного круга часто не окупается: сэкономленное время уходит на ожидание отката в следующем. Та же
+//! правка во всех кругах окупается. Поэтому здесь ротация — шесть записей кругов, а правка (вставить, убрать,
+//! заменить, перенести отрезок) задана местом в круге и применяется ко всем кругам набора, где на этом месте то
+//! же действие. Каждая правка — целый бой; начало боя до первой правки общее и не переигрывается.
+
+use std::collections::HashSet;
+use std::sync::Arc;
+
+use rayon::prelude::*;
+
+use super::acts::{self, Act, WAIT, code};
+use super::beam::{self, Opts, Team};
+use super::eval::{Code, Fight};
+use super::measure::Measure;
+
+/// Ротация: действия каждого круга номерами из списка отряда.
+pub type Rot = Vec<Vec<u8>>;
+
+/// Правка на месте круга.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Edit {
+    Insert(u8, u8),
+    Delete(u8, u8),
+    Replace(u8, u8),
+    /// Отрезок: откуда, длина, куда (место в круге без отрезка).
+    Move(u8, u8, u8),
+}
+
+/// Правка и где она: набор кругов, круг-образец.
+type Mark = (u32, usize, Edit);
+
+pub struct Polish<'a> {
+    m: &'a Measure,
+    pub team: &'a Team,
+    acts: Vec<Arc<Code>>,
+    empty: Arc<Code>,
+    /// Начало боя для каждого первого героя, в каждом раскладе.
+    roots: Vec<Vec<Fight>>,
+    weights: Vec<f64>,
+    /// На сколько (доля урона боя) можно отстать от исходной ротации на границе круга, прежде чем бой обрывается.
+    pub drop: f64,
+}
+
+/// Исходная ротация на границах кругов, по раскладам: урон минус λ·время. λ — её DPS.
+struct Pace {
+    lam: f64,
+    at: Vec<Vec<f64>>,
+    room: f64,
+}
+
+impl<'a> Polish<'a> {
+    /// `chosen` — расклады меры с весами; у меры без случайности один.
+    pub fn new(m: &'a Measure, team: &'a Team, chosen: &[(usize, f64)]) -> Polish<'a> {
+        let empty = code("");
+        let start = |n: &String| -> Vec<Fight> {
+            let all = m.roots(&m.fight(&format!("{}active {n};\n", team.head)).expect("fight"));
+            let one = |&(i, _): &(usize, f64)| {
+                let mut f = all[i].clone();
+                f.extend(empty.clone(), i32::MAX).expect("start");
+                f
+            };
+            chosen.iter().map(one).collect()
+        };
+        Polish { m, team, acts: acts::codes(&team.list, &team.names), roots: team.names.iter().map(start).collect(), empty: empty.clone(), weights: chosen.iter().map(|x| x.1).collect(), drop: 0.02 }
+    }
+
+    pub fn read(&self, circles: &[String]) -> Option<Rot> {
+        circles.iter().map(|c| acts::actions(&self.team.list, &self.team.names, c)).collect()
+    }
+    pub fn write(&self, r: &Rot) -> Vec<String> {
+        r.iter().map(|c| acts::text(&self.team.list, &self.team.names, c)).collect()
+    }
+
+    fn who(&self, a: u8) -> usize {
+        self.team.list[a as usize].who
+    }
+
+    /// Можно ли так записать: рывок, прыжок, шаг и заряженная — только у того, кто уже на поле.
+    fn legal(&self, r: &Rot) -> bool {
+        let mut active = usize::MAX;
+        r.iter().flatten().all(|&a| {
+            let Act { who, what, .. } = self.team.list[a as usize];
+            if who == WAIT {
+                return active != usize::MAX;
+            }
+            let ok = who == active || !matches!(what, "dash" | "jump" | "walk" | "charge");
+            active = who;
+            ok
+        })
+    }
+
+    /// Доиграть бой действиями `rest`; DPS или `None`, если что-то невозможно или кругов меньше.
+    fn finish<'b>(&self, v: &[Fight], rest: impl Iterator<Item = &'b u8> + Clone, pace: Option<&Pace>) -> Option<f64> {
+        let mut sum = 0.0;
+        for (i, (f, w)) in v.iter().zip(&self.weights).enumerate() {
+            let mut g = f.clone();
+            let mut closed = f.sim.rotations.closed.len();
+            for &a in rest.clone() {
+                let ended = !g.extend(self.acts[a as usize].clone(), self.m.d).ok()?;
+                if g.sim.dropped > 0 {
+                    return None;
+                }
+                if ended {
+                    break;
+                }
+                if g.sim.rotations.closed.len() > closed {
+                    closed = g.sim.rotations.closed.len();
+                    if let Some(p) = pace {
+                        let s = g.sim.combat.total_damage - p.lam * g.sim.f as f64;
+                        if p.at[i].get(closed - 1).is_some_and(|x| s < x - p.room) {
+                            return None;
+                        }
+                    }
+                }
+            }
+            let _ = g.extend(self.empty.clone(), self.m.d).ok()?;
+            self.m.play(&mut g).ok()?;
+            let x = self.m.value(&g);
+            if !x.whole || g.sim.dropped > 0 {
+                return None;
+            }
+            sum += x.value * w;
+        }
+        Some(sum)
+    }
+
+    pub fn value(&self, r: &Rot) -> Option<f64> {
+        let first = self.who(*r[0].first()?);
+        self.legal(r).then(|| self.finish(&self.roots[first], r.iter().flatten(), None))?
+    }
+
+    /// Бои перед каждым действием ротации и её ход по кругам.
+    fn marks(&self, r: &Rot, dps: f64) -> (Vec<Vec<Fight>>, Pace) {
+        let mut v = self.roots[self.who(r[0][0])].clone();
+        let mut out = vec![];
+        let lam = dps / 60.0;
+        let mut at = vec![vec![]; v.len()];
+        for &a in r.iter().flatten() {
+            out.push(v.clone());
+            for (f, at) in v.iter_mut().zip(&mut at) {
+                let _ = f.extend(self.acts[a as usize].clone(), self.m.d);
+                if f.sim.rotations.closed.len() > at.len() {
+                    at.push(f.sim.combat.total_damage - lam * f.sim.f as f64);
+                }
+            }
+        }
+        let room = self.drop * v[0].sim.combat.total_damage;
+        (out, Pace { lam, at, room })
+    }
+
+    /// Все правки круга `c`.
+    fn edits(&self, c: &[u8]) -> Vec<Edit> {
+        let n = c.len() as u8;
+        let mut v = vec![];
+        for p in 0..=n {
+            for a in 0..self.team.list.len() as u8 {
+                v.push(Edit::Insert(p, a));
+                if p < n && c[p as usize] != a {
+                    v.push(Edit::Replace(p, a));
+                }
+            }
+            for k in 1..=3 {
+                if p + k <= n {
+                    v.push(Edit::Delete(p, k));
+                }
+            }
+        }
+        for from in 0..n {
+            // отрезок до трёх действий или весь выход
+            let who = self.who(c[from as usize]);
+            let exit = c[from as usize..].iter().take_while(|&&a| self.who(a) == who).count() as u8;
+            let start = from == 0 || self.who(c[from as usize - 1]) != who;
+            let mut lens: Vec<u8> = (1..=3).filter(|k| from + k <= n).collect();
+            if start && exit > 3 {
+                lens.push(exit);
+            }
+            for k in lens {
+                v.extend((0..=n - k).filter(|&to| to != from).map(|to| Edit::Move(from, k, to)));
+            }
+        }
+        v
+    }
+
+    /// Правка круга; `like` — круг, по которому она задана: действия вокруг места должны быть те же.
+    fn apply(c: &[u8], like: &[u8], e: Edit) -> Option<Vec<u8>> {
+        let same = |a: usize, b: usize| a <= b && b <= c.len() && b <= like.len() && c[a..b] == like[a..b];
+        let mut v = c.to_vec();
+        match e {
+            Edit::Insert(p, a) => {
+                let p = p as usize;
+                if p > c.len() || !same(p.saturating_sub(1), p) {
+                    return None;
+                }
+                v.insert(p, a);
+            }
+            Edit::Delete(p, k) => {
+                let (p, k) = (p as usize, k as usize);
+                if !same(p, p + k) {
+                    return None;
+                }
+                v.drain(p..p + k);
+            }
+            Edit::Replace(p, a) => {
+                if !same(p as usize, p as usize + 1) {
+                    return None;
+                }
+                v[p as usize] = a;
+            }
+            Edit::Move(from, k, to) => {
+                let (from, k, to) = (from as usize, k as usize, to as usize);
+                if !same(from, from + k) || to + k > c.len() {
+                    return None;
+                }
+                let part: Vec<u8> = v.drain(from..from + k).collect();
+                v.splice(to..to, part);
+            }
+        }
+        (!v.is_empty()).then_some(v)
+    }
+
+    fn with(r: &Rot, set: u32, like: usize, e: Edit) -> Option<Rot> {
+        let mut out = r.clone();
+        let mut any = false;
+        for (i, c) in r.iter().enumerate() {
+            if set >> i & 1 == 1 {
+                if let Some(x) = Self::apply(c, &r[like], e) {
+                    out[i] = x;
+                    any = true;
+                }
+            }
+        }
+        any.then_some(out)
+    }
+
+    /// Оценки вариантов: каждый играется с первого отличия от `r`.
+    fn play<T: Send + Sync>(&self, r: &Rot, dps: f64, v: Vec<(Rot, T)>) -> Vec<(f64, Rot, T)> {
+        let (marks, pace) = self.marks(r, dps);
+        let old: Vec<u8> = r.iter().flatten().copied().collect();
+        let one = |(x, t): (Rot, T)| -> Option<(f64, Rot, T)> {
+            if !self.legal(&x) {
+                return None;
+            }
+            let new: Vec<u8> = x.iter().flatten().copied().collect();
+            let same = old.iter().zip(&new).take_while(|(a, b)| a == b).count().min(old.len() - 1);
+            let d = if same == 0 { self.finish(&self.roots[self.who(new[0])], new.iter(), Some(&pace)) } else { self.finish(&marks[same], new[same..].iter(), Some(&pace)) };
+            Some((d?, x, t))
+        };
+        v.into_par_iter().with_max_len(4).filter_map(one).collect()
+    }
+
+    /// Наборы кругов для правки: все, все кроме первого, через один, хвосты и каждый отдельно.
+    fn sets(&self, wide: bool) -> Vec<(u32, usize)> {
+        let n = self.team.rounds;
+        let all = (1u32 << n) - 1;
+        let mut v = vec![(all, n / 2), (all & !1, n / 2)];
+        if wide {
+            v.extend([(all & 0b101010, 1), (all & 0b010100, 2)]);
+            v.extend((2..n - 1).map(|k| (all & !((1 << k) - 1), k)));
+            v.extend((0..n).map(|k| (1 << k, k)));
+        }
+        v
+    }
+
+    /// Правки набора `sets` к ротации `cur`, в случайном порядке, без повторов.
+    fn jobs(&self, cur: &Rot, wide: bool, seed: u64) -> Vec<(Rot, Mark)> {
+        let mut seen: HashSet<Rot> = HashSet::new();
+        let mut v: Vec<(Rot, Mark)> = vec![];
+        for (set, like) in self.sets(wide) {
+            for e in self.edits(&cur[like]) {
+                if let Some(x) = Self::with(cur, set, like, e) {
+                    if seen.insert(x.clone()) {
+                        v.push((x, (set, like, e)));
+                    }
+                }
+            }
+        }
+        let mut keyed: Vec<(u64, (Rot, Mark))> = v.into_iter().enumerate().map(|(i, x)| (super::data::mix(seed ^ (i as u64) << 20), x)).collect();
+        keyed.sort_by_key(|x| x.0);
+        keyed.into_iter().map(|x| x.1).collect()
+    }
+
+    /// Спуск, пока есть лучшая правка и не вышло время. Правки берутся пачками в случайном порядке: из пачки
+    /// применяются все, что помогают, одна за другой. Сначала правки всех кругов сразу, когда их больше нет — и
+    /// отдельных кругов, потом пары: к каждой из `pairs` лучших правок ещё одна.
+    /// `deep` — и правки отдельных кругов, иначе только общие.
+    pub fn descend(&self, start: &Rot, deep: bool, pairs: usize, late: &dyn Fn() -> bool, log: &dyn Fn(&str, f64)) -> Option<(f64, Rot)> {
+        const PACK: usize = 1500;
+        let mut cur = start.clone();
+        let mut best = self.value(&cur)?;
+        let (mut wide, mut turn) = (false, 0u64);
+        'all: while !late() {
+            turn += 1;
+            let mut near: Vec<(f64, Rot)> = vec![];
+            let mut jobs = self.jobs(&cur, wide, turn);
+            while !jobs.is_empty() {
+                if late() {
+                    break 'all;
+                }
+                let rest = jobs.split_off(PACK.min(jobs.len()));
+                let mut v = self.play(&cur, best, std::mem::replace(&mut jobs, rest));
+                v.sort_by(|a, b| b.0.total_cmp(&a.0));
+                let good: Vec<Mark> = v.iter().take_while(|x| x.0 > best * (1.0 + 1e-9)).map(|x| x.2).collect();
+                if good.is_empty() {
+                    near.extend(v.into_iter().take(pairs).map(|x| (x.0, x.1)));
+                    continue;
+                }
+                (best, cur) = (v[0].0, v.swap_remove(0).1);
+                let mut left = good;
+                loop {
+                    let again: Vec<(Rot, Mark)> = left.iter().filter_map(|&(set, like, e)| Some((Self::with(&cur, set, like, e)?, (set, like, e)))).collect();
+                    let mut v = self.play(&cur, best, again);
+                    v.sort_by(|a, b| b.0.total_cmp(&a.0));
+                    let Some((d, x, _)) = v.first().filter(|x| x.0 > best * (1.0 + 1e-9)) else { break };
+                    (best, cur) = (*d, x.clone());
+                    left = v.iter().skip(1).filter(|x| x.0 > best * 0.98).map(|x| x.2).collect();
+                }
+                log(if wide { "правки" } else { "правки всех" }, best);
+                continue 'all;
+            }
+            if !wide && deep {
+                wide = true;
+                continue;
+            }
+            if !deep || pairs == 0 {
+                break;
+            }
+            near.sort_by(|a, b| b.0.total_cmp(&a.0));
+            let mut found: Option<(f64, Rot)> = None;
+            for (_, x) in near.into_iter().take(pairs) {
+                if late() {
+                    break;
+                }
+                let v = self.play(&x, best, self.jobs(&x, false, turn));
+                if let Some(t) = v.into_iter().max_by(|a, b| a.0.total_cmp(&b.0)).filter(|t| t.0 > best * (1.0 + 1e-9)) {
+                    found = Some((t.0, t.1));
+                    break;
+                }
+            }
+            let Some(t) = found else { break };
+            (best, cur) = t;
+            wide = false;
+            log("пара", best);
+        }
+        Some((best, cur))
+    }
+
+    /// Полный спуск, а когда правки кончились — проход пучка вокруг ротации, и снова правки. Пучки по очереди
+    /// трёх видов; кончается, когда не помог ни один или вышло время.
+    pub fn climb(&self, start: &Rot, late: &dyn Fn() -> bool, log: &dyn Fn(&str, f64)) -> Option<(f64, Rot)> {
+        let far = Opts { width: 4, part: 4, bin: 60, ahead: 9, ..Opts::default() };
+        let near = Opts { width: 10, part: 5, bin: 30, ahead: 1, ..Opts::default() };
+        let beams = [far, near.clone(), Opts { slack: 0.5, ..near }];
+        let (mut d, mut x) = self.descend(start, true, 0, late, log)?;
+        let (mut idle, mut k) = (0, 0);
+        while !late() && idle < beams.len() {
+            let o = &beams[k % beams.len()];
+            k += 1;
+            idle += 1;
+            let found = beam::pass(self.m, self.m, self.team, &self.write(&x), d, o, 1).0.into_iter().next();
+            if let Some((b, r)) = found.and_then(|b| Some((b.dps, self.read(&b.circles)?))) {
+                log("пучок", b);
+                idle = 0;
+                (d, x) = self.descend(&r, true, 0, late, log)?;
+            }
+        }
+        Some((d, x))
+    }
+}

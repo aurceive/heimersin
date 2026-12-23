@@ -368,6 +368,7 @@ impl Sim {
         if l > 0 && self.f - self.run.queued_at >= l {
             return Ok(self.drop_action());
         }
+        self.waited += 1;
         Ok(Flow::Frame(Phase::ReadyCheck))
     }
 

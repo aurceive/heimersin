@@ -6,6 +6,7 @@
 
 pub mod action;
 pub mod acts;
+pub mod beam;
 pub mod character;
 pub mod choose;
 pub mod combat;
@@ -21,7 +22,9 @@ pub mod geom;
 pub mod kits;
 pub mod mods;
 pub mod pieces;
+pub mod plan;
 pub mod player;
+pub mod polish;
 pub mod react;
 pub mod ready;
 pub mod measure;
@@ -120,6 +123,8 @@ pub struct Sim {
     pub char_damage: Vec<f64>,
     /// Сколько действий пропущено как невозможные (`skip_invalid`, долгое ожидание; вне вида).
     pub dropped: u32,
+    /// Сколько кадров действия ждали готовности (вне вида).
+    pub waited: u32,
     /// Счёт ротаций ([`rotation`]).
     pub rotations: rotation::Rotations,
     /// Причины урона и хвост после последнего действия (вне вида, см. [`rotation::End`]).
@@ -264,6 +269,7 @@ impl Sim {
             rotations: Default::default(),
             end: Default::default(),
             dropped: 0,
+            waited: 0,
         };
         sim.flags.damage_mode = cfg.settings.damage_mode;
         sim.flags.def_halt = cfg.settings.defhalt;
@@ -572,6 +578,7 @@ impl data::Canon for Sim {
             hits,
             char_damage: _,
             dropped: _,
+            waited: _,
             rotations,
             end: _,
         } = self;
