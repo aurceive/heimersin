@@ -6,11 +6,13 @@ pub mod danica;
 pub mod durin;
 pub mod flins;
 pub mod ineffa;
+pub mod mitya;
 pub mod nicole;
 pub mod odette;
 pub mod prune;
 pub mod sandrone;
 pub mod sucrose;
+pub mod valeriy;
 pub mod varka;
 pub mod yaemiko;
 
@@ -38,6 +40,8 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "ineffa" => &ineffa::Ineffa,
         "sucrose" => &sucrose::Sucrose,
         "sandrone" => &sandrone::Sandrone,
+        "mitya" => &mitya::Mitya,
+        "valeriy" => &valeriy::Valeriy,
         _ => return None,
     })
 }
@@ -45,8 +49,8 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "danica" | "varka" | "sandrone" => WeaponClass::Claymore,
-        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" => WeaponClass::Catalyst,
-        "odette" | "durin" => WeaponClass::Sword,
+        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" => WeaponClass::Catalyst,
+        "odette" | "durin" | "valeriy" => WeaponClass::Sword,
         "anastasya" => WeaponClass::Bow,
         "flins" | "ineffa" => WeaponClass::Spear,
         _ => return None,
@@ -70,6 +74,8 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "ineffa" => ineffa::new(sim, c, params),
         "sucrose" => sucrose::new(sim, c, params),
         "sandrone" => sandrone::new(sim, c, params),
+        "mitya" => mitya::new(sim, c, params),
+        "valeriy" => valeriy::new(sim, c, params),
         _ => Err(format!("character {key} is not implemented yet")),
     }
 }
@@ -77,9 +83,9 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
 pub(crate) fn body(key: &str) -> Body {
     match key {
         "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" => Body::Girl,
-        "varka" | "flins" => Body::Male,
+        "varka" | "flins" | "valeriy" => Body::Male,
         "prune" => Body::Loli,
-        "durin" => Body::Boy,
+        "durin" | "mitya" => Body::Boy,
         _ => Body::Lady,
     }
 }

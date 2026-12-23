@@ -8,7 +8,12 @@ fn main() {
     ananke::init_threads();
     let path = std::env::args().nth(1).expect("usage: trace config.txt");
     let src = std::fs::read_to_string(&path).expect("read config");
-    let (lines, res) = ananke::sim::trace::trace_config(&src);
+    // постоянный бросок вместо среднего — для сверки со случайными событиями
+    let roll = std::env::var("ANANKE_RAND").ok().and_then(|x| x.parse().ok());
+    let (lines, res) = match roll {
+        Some(x) => ananke::sim::trace::trace_config_rand(&src, x),
+        None => ananke::sim::trace::trace_config(&src),
+    };
     let out = std::io::stdout();
     let mut w = std::io::BufWriter::new(out.lock());
     for l in &lines {

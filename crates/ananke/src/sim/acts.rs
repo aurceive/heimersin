@@ -43,6 +43,7 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "danica" => v = vec![("skill", true), ("burst", true), ("attack:1", false)],
         // луч: длина в кадрах, удар раз в секунду; без длины — пока не кончится расшифровка
         "sandrone" => v.extend(BEAMS.map(|b| (b, false))),
+        "mitya" => v.extend([("skill[hold=1]", true), ("skill[recast=1]", false), ("charge", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),
         _ => v.push(("charge", false)),
     }

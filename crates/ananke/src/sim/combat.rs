@@ -215,6 +215,7 @@ crate::fn_kind!(
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GadgetTyp {
     PolestarField,
+    StellarVortex,
 }
 
 impl Gadget {
@@ -234,7 +235,7 @@ impl Gadget {
     }
     pub fn limit(typ: GadgetTyp) -> usize {
         match typ {
-            GadgetTyp::PolestarField => 0,
+            GadgetTyp::PolestarField | GadgetTyp::StellarVortex => 0,
         }
     }
 }

@@ -389,6 +389,11 @@ impl Sim {
             }
         };
         let low = if matches!(self.chars[c].weapon.class, WeaponClass::Sword | WeaponClass::Spear) { 5 } else { 4 };
+        // после взрыва звёздного вихря прыжок высокий: дальше возможна только атака в падении
+        if self.status_duration(super::react::SSW_AIRBORNE_KEY) > 0 {
+            self.player.airborne = Airborne::StellarSwirl;
+            self.add_global_status(super::react::SSW_AIRBORNE_KEY, 0);
+        }
         Ok(ActionInfo::new(f, |_, _, &f| f, 60, low, AnimState::Jump))
     }
 }

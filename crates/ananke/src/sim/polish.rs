@@ -131,8 +131,19 @@ impl<'a> Polish<'a> {
         self.legal(r).then(|| self.finish(&self.roots[first], r.iter().flatten(), None))?
     }
 
-    /// Та же ротация без действий, до которых бой не дошёл.
+    /// Та же ротация без действий, до которых бой не дошёл. Последнее действие бой только завершает (смена
+    /// закрывает круг), оно само не играется, поэтому может быть невозможным: тогда вместо него — начало круга.
     pub fn trim(&self, r: &Rot) -> Rot {
+        let old = self.value(r).unwrap_or(0.0);
+        let cut = self.cut(r);
+        let first = cut[0][0];
+        let mut last = cut.clone();
+        let end = last.last_mut().and_then(|c| c.last_mut()).expect("an action");
+        *end = first;
+        if self.value(&last).is_some_and(|d| d >= old - 1e-6) { last } else { cut }
+    }
+
+    fn cut(&self, r: &Rot) -> Rot {
         let mut v = self.roots[self.who(r[0][0])].clone();
         let mut out = r.clone();
         for (i, c) in r.iter().enumerate() {

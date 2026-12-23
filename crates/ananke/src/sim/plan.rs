@@ -102,6 +102,7 @@ pub fn special(key: &str) -> (Vec<&'static str>, Vec<Vec<&'static str>>) {
             }
             (vec!["skill", "skill[hold=1]"], v)
         }
+        "mitya" => (vec!["skill", "skill[hold=1]"], vec![vec![]]),
         _ => (vec!["skill"], vec![vec![]]),
     }
 }

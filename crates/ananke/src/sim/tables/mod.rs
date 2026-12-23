@@ -15,3 +15,8 @@ pub mod columbina;
 pub mod ineffa;
 pub mod sucrose;
 pub mod sandrone;
+pub mod mitya;
+pub mod valeriy;
+pub mod faruzan;
+pub mod mizuki;
+pub mod luminecryo;

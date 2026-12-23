@@ -39,7 +39,9 @@ def kind(v):
 
 
 for name in sys.argv[2:]:
-    src = open(os.path.join(sys.argv[1], "internal", "characters", name, f"zz_{name}.dm.go"), encoding="utf8").read()
+    # имя:файл — когда таблицы лежат не в zz_имя.dm.go
+    name, _, file = name.partition(":")
+    src = open(os.path.join(sys.argv[1], "internal", "characters", file or f"{name}/zz_{name}.dm.go"), encoding="utf8").read()
     src = re.sub(r"//[^\n]*", "", src)
     lines = [f"// Сгенерировано tools/gen_tables.py из данных gcsim; не править руками.\n\n//! Множители талантов {name} по уровню таланта (индекс — уровень − 1).\n\n"]
     for m in re.finditer(r"\n\t(\w+)\s*=\s*(?:\[\])+float64\{", src):

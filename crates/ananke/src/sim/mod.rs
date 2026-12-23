@@ -229,6 +229,13 @@ impl Sim {
         }
         (n - 1) as f64 / 2.0
     }
+    /// Место из `n` равновероятных, как `rand.Int() % n` в gcsim (при постоянном броске — его же число).
+    pub fn roll_int(&mut self, n: usize) -> usize {
+        match self.flags.fixed_rand {
+            Some(x) => ((x * (1u64 << 63) as f64) as u64 % n as u64) as usize,
+            None => self.roll_of(n) as usize,
+        }
+    }
     /// Сколько в отряде лунных знаков.
     pub fn moonsign_level(&self) -> i64 {
         self.chars.iter().map(|c| c.moonsign).sum()

@@ -31,6 +31,15 @@ pub const LC_KEY: &str = "lunarcharged-cloud";
 pub const LC_EXTRA_KEY: &str = "lunarcrystallize-bonus-hit-chance";
 const LC_ICD_KEY: &str = "lunarcharged-cloud-icd";
 const LC_SHARE: [f64; MAX_CHARS] = [0.6, 0.3, 0.05, 0.05];
+const SSW_CONTRIBUTION_KEY: &str = "stellar-swirl-contribution-";
+const SSW_OWNER_KEY: &str = "stellar-swirl-owner";
+const SSW_STACK_KEY: &str = "stellar-swirl-stacks";
+const SSW_MAX_STACKS: f64 = 6.0;
+const SSW_DURATION: i32 = 181;
+const SSW_MULT: [f64; 7] = [0.0, 2.0, 2.0, 3.0, 3.0, 3.0, 3.0];
+const SSW_RADIUS: [f64; 7] = [0.0, 6.0, 6.0, 8.0, 8.0, 8.0, 8.0];
+/// После взрыва вихря следующий прыжок — высокий, из него возможна только атака в падении.
+pub const SSW_AIRBORNE_KEY: &str = "ssw-airborne-buff";
 const SSC_RECORD_KEY: &str = "polestar-field-recorded";
 const SSC_STACK_ICD_KEY: &str = "polestar-field-icd";
 const SSC_FIELD_DUR: i32 = 6 * 60;
@@ -275,9 +284,6 @@ impl Sim {
                 );
             }
             Element::Anemo => {
-                if self.custom.contains_key("stellar-swirl-enabled") {
-                    need(self, &[AuraMod::Cryo, AuraMod::Frozen]);
-                }
                 need(self, &[AuraMod::Frozen]);
                 self.try_swirl(t, a, 0);
                 self.try_swirl(t, a, 1);
@@ -299,6 +305,9 @@ impl Sim {
     /// по остальным вокруг неё.
     fn try_swirl(&mut self, t: TargetRef, a: &mut AttackEvent, k: usize) -> bool {
         let (m, ele, ev, ..) = SWIRLS[k];
+        if ele == Element::Cryo && self.custom.contains_key(STELLAR_SWIRL_ENABLE_KEY) {
+            return self.try_stellar_swirl(t, a, m);
+        }
         let src = a.info.durability;
         if src < ZERO_DUR || self.aura_dur(t, m) < ZERO_DUR {
             return false;
@@ -416,6 +425,23 @@ impl Sim {
             ignore_def_percent: 1.0,
             ..Default::default()
         };
+        let Some(flat) = self.shared_dmg(t, &ai, &p, who, 3.0, 1.0) else { return };
+        ai.flat_dmg = flat;
+        ai.actor = self.rx(t).lc_owner;
+        let cb = consume.then(|| {
+            super::combat::cb_fn(t, |sim, _, &t| {
+                sim.reduce_mod(t, AuraMod::Electro, 10.0);
+                sim.reduce_mod(t, AuraMod::Hydro, 10.0);
+            })
+        });
+        self.queue_attack_with_snap(ai, Snapshot::default(), p, 0, vec![cb]);
+    }
+
+    /// Урон реакции от нескольких героев: у каждого свой вклад с критом, вклады идут по убыванию с долями
+    /// [`LC_SHARE`]. `k` — множитель реакции, `mult` — множитель удара. При среднем крите — точное ожидание по
+    /// всем исходам критов. `None` — вклада нет ни у кого.
+    fn shared_dmg(&mut self, t: TargetRef, ai: &AttackInfo, p: &super::combat::AttackPattern, who: [bool; MAX_CHARS], k: f64, mult: f64) -> Option<f64> {
+        let mut ai = ai.clone();
         // урон без крита, шанс и урон крита
         let mut parts: Vec<(f64, f64, f64)> = vec![];
         for c in (0..self.chars.len()).filter(|&c| who[c]) {
@@ -434,19 +460,20 @@ impl Sim {
             let em = s[st::EM];
             let react = self.react_bonus(c, &ae.info);
             let base = crate::sim::tables::reaction::LVL_BASE[(self.chars[c].level - 1).clamp(0, 99) as usize];
-            let dmg = (3.0 * (1.0 + (6.0 * em) / (2000.0 + em) + react) * base * (1.0 + ae.info.base_dmg_bonus) + ae.info.flat_dmg)
+            let dmg = (k * (1.0 + (6.0 * em) / (2000.0 + em) + react) * base * (1.0 + ae.info.base_dmg_bonus) + ae.info.flat_dmg)
                 * (1.0 + ae.info.elevation);
+            let dmg = mult * dmg;
             parts.push((dmg, s[st::CR], s[st::CD]));
         }
         if parts.is_empty() {
-            return;
+            return None;
         }
         let total = |crits: &dyn Fn(usize) -> bool| {
             let mut v: Vec<f64> = parts.iter().enumerate().map(|(i, x)| if crits(i) { x.0 * (1.0 + x.2) } else { x.0 }).collect();
             v.sort_by(|a, b| b.total_cmp(a));
             v.iter().zip(LC_SHARE).fold(0.0, |s, (d, k)| s + d * k)
         };
-        ai.flat_dmg = match self.flags.fixed_rand {
+        Some(match self.flags.fixed_rand {
             Some(x) => total(&|i| x <= parts[i].1),
             None if self.flags.mean_crit => (0..1u32 << parts.len())
                 .map(|m| {
@@ -455,16 +482,106 @@ impl Sim {
                     if w > 0.0 { w * total(&on) } else { 0.0 }
                 })
                 .sum(),
-            None => unimplemented!("lunar-charged with rolled crits"),
+            None => unimplemented!("shared reactions with rolled crits"),
+        })
+    }
+
+    /// Звёздное рассеивание крио: удар по всем рядом и вихрь, который копит заряды и взрывается.
+    fn try_stellar_swirl(&mut self, t: TargetRef, a: &mut AttackEvent, m: AuraMod) -> bool {
+        if a.info.durability < ZERO_DUR || self.aura_dur(t, m) < ZERO_DUR {
+            return false;
+        }
+        a.reacted = true;
+        self.emit(Ev::StellarSwirl, &mut Args::Hit { target: t, atk: a });
+        self.queue_stellar_swirl(t, a.info.actor);
+        let used = self.reduce(t, Element::Cryo, a.info.durability, 0.5);
+        a.info.durability -= used;
+        true
+    }
+
+    fn queue_stellar_swirl(&mut self, t: TargetRef, actor: usize) {
+        for c in 0..self.chars.len() {
+            self.add_status(c, STELLAR_SWIRL_KEY, 8 * 60 + self.custom("stellar-swirl-bonus-dur") as i32, false);
+        }
+        let ai = AttackInfo {
+            actor,
+            damage_src: self.combat.key_of(t),
+            abil: "Stellar Swirl".into(),
+            attack_tag: tag::REACTION_STELLAR_SWIRL,
+            icd_tag: icd::TAG_SWIRL_CRYO,
+            icd_group: icd::GROUP_REACTION_A,
+            strike_type: StrikeType::Default,
+            element: Element::Anemo,
+            ignore_def_percent: 1.0,
+            ..Default::default()
         };
-        ai.actor = self.rx(t).lc_owner;
-        let cb = consume.then(|| {
-            super::combat::cb_fn(t, |sim, _, &t| {
-                sim.reduce_mod(t, AuraMod::Electro, 10.0);
-                sim.reduce_mod(t, AuraMod::Hydro, 10.0);
-            })
+        let r = self.rx(t);
+        let (cryo, frozen) = (r.durability[AuraMod::Cryo as usize], r.durability[AuraMod::Frozen as usize]);
+        let who: [bool; MAX_CHARS] =
+            std::array::from_fn(|c| c == actor || cryo[c] > ZERO_DUR || frozen[c] > ZERO_DUR && self.chars[c].element == Element::Cryo);
+        let p = self.combat.circle_on_target(Pos::Target(t), None, 5.0);
+        self.stellar_swirl_hit(ai, &p, who, 0.75, 3);
+        for c in (0..self.chars.len()).filter(|&c| who[c]) {
+            self.custom.insert(format!("{SSW_CONTRIBUTION_KEY}{c}"), 1.0);
+        }
+        self.custom.insert(SSW_OWNER_KEY.into(), actor as f64);
+        let stacks = (self.custom(SSW_STACK_KEY) + 1.0).min(SSW_MAX_STACKS);
+        self.custom.insert(SSW_STACK_KEY.into(), stacks);
+        let old = self.combat.gadgets.iter().flatten().find(|g| g.typ == GadgetTyp::StellarVortex).map(|g| g.base.key);
+        let vortex = old.unwrap_or_else(|| {
+            let pos = self.combat.player.pos();
+            let mut g = Gadget::new(self, pos, 1.0, GadgetTyp::StellarVortex);
+            g.duration = SSW_DURATION;
+            g.on_kill = Some(super::combat::gadget_fn((), |sim, key, _| sim.vortex_explode(key)));
+            g.on_expiry = g.on_kill.clone();
+            self.add_gadget(g)
         });
-        self.queue_attack_with_snap(ai, Snapshot::default(), p, 0, vec![cb]);
+        if stacks >= SSW_MAX_STACKS {
+            self.kill_gadget(vortex);
+        }
+    }
+
+    /// Удар рассеивания или вихря по каждому врагу в области.
+    fn stellar_swirl_hit(&mut self, ai: AttackInfo, p: &super::combat::AttackPattern, who: [bool; MAX_CHARS], mult: f64, delay: i32) {
+        let mult = mult * (1.0 + self.custom(STELLAR_SWIRL_BONUS_MULT_KEY));
+        for e in self.combat.enemies_within(p) {
+            let t = TargetRef::Enemy(e);
+            let Some(flat) = self.shared_dmg(t, &ai, p, who, 1.0, mult) else { continue };
+            let one = self.combat.single_target(self.combat.key_of(t));
+            self.queue_attack_with_snap(AttackInfo { flat_dmg: flat, ..ai.clone() }, Snapshot::default(), one, delay, vec![]);
+        }
+    }
+
+    fn vortex_explode(&mut self, key: i32) {
+        let who: [bool; MAX_CHARS] = std::array::from_fn(|c| self.custom(&format!("{SSW_CONTRIBUTION_KEY}{c}")) == 1.0);
+        for c in 0..self.chars.len() {
+            self.custom.insert(format!("{SSW_CONTRIBUTION_KEY}{c}"), 0.0);
+        }
+        let ai = AttackInfo {
+            actor: self.custom(SSW_OWNER_KEY) as usize,
+            damage_src: key,
+            abil: "Stellar Swirl Detonation".into(),
+            attack_tag: tag::REACTION_STELLAR_SWIRL,
+            icd_tag: icd::TAG_NONE,
+            icd_group: icd::GROUP_DEFAULT,
+            strike_type: StrikeType::Default,
+            element: Element::Cryo,
+            durability: 25.0,
+            ignore_def_percent: 1.0,
+            ..Default::default()
+        };
+        let stacks = self.custom(SSW_STACK_KEY) as usize;
+        let Some(pos) = self.combat.gadget(key).map(|g| g.base.pos()) else { return };
+        let p = self.combat.circle_on_target(Pos::Point(pos), None, SSW_RADIUS[stacks]);
+        self.stellar_swirl_hit(ai, &p, who, SSW_MULT[stacks], 0);
+        self.custom.insert(SSW_STACK_KEY.into(), 0.0);
+        self.add_global_status(SSW_AIRBORNE_KEY, 5 * 60);
+        // вихрь подбрасывает того, кто только что прыгнул
+        if self.current_state() == super::types::AnimState::Jump && self.f - self.current_state_start() <= 10 && self.combat.player.within(&p) {
+            self.player.airborne = super::player::Airborne::StellarSwirl;
+        }
+        let owner = self.custom(SSW_OWNER_KEY) as usize;
+        self.emit(Ev::StellarVortexDetonate, &mut Args::Vortex { char: owner, pattern: &p });
     }
 
     fn try_superconduct(&mut self, t: TargetRef, a: &mut AttackEvent) -> bool {

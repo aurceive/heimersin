@@ -106,3 +106,14 @@ fn sandrone_squad() {
     check("sandrone", include_str!("fight/sandrone.txt"), include_str!("fight/sandrone-gcsim.jsonl"));
     check("sandrone-moves", include_str!("fight/sandrone-moves.txt"), include_str!("fight/sandrone-moves-gcsim.jsonl"));
 }
+
+/// Митя, Одетта, Валерий, Сахароза: звёздная проводимость и звёздное рассеивание с вихрем, призмы Мити, порыв
+/// Валерия. Криты рассеивания и тройки взрыва Валерия случайны — бросок постоянный.
+#[test]
+fn mitya_squad() {
+    let (main, moves) = (include_str!("fight/mitya.txt"), include_str!("fight/mitya-moves.txt"));
+    compare("mitya 0.5", trace_config_rand(main, 0.5), include_str!("fight/mitya-rand0.5-gcsim.jsonl"));
+    compare("mitya 0.95", trace_config_rand(main, 0.95), include_str!("fight/mitya-rand0.95-gcsim.jsonl"));
+    compare("mitya-moves 0.05", trace_config_rand(moves, 0.05), include_str!("fight/mitya-moves-rand0.05-gcsim.jsonl"));
+    compare("mitya-moves 0.5", trace_config_rand(moves, 0.5), include_str!("fight/mitya-moves-rand0.5-gcsim.jsonl"));
+}

@@ -358,7 +358,9 @@ impl Sim {
             Ok(()) | Err(NotReady::Noop) => return Ok(Flow::Next(Phase::Execute)),
             Err(NotReady::Action) | Err(NotReady::Player) => {}
             Err(NotReady::Err(e)) => {
-                if self.flags.skip_invalid {
+                // в воздухе невозможно всё, кроме атаки в падении, и время не идёт: пропускать нечего; то же — когда
+                // программа крутится на одних невозможных действиях
+                if self.flags.skip_invalid && self.player.airborne == super::player::Airborne::Grounded && self.dropped < 500 {
                     return Ok(self.drop_action());
                 }
                 return Err(e);
@@ -396,7 +398,9 @@ impl Sim {
                 return Ok(Flow::Next(Phase::Queue));
             }
             Err(e) => {
-                if self.flags.skip_invalid {
+                // в воздухе невозможно всё, кроме атаки в падении, и время не идёт: пропускать нечего; то же — когда
+                // программа крутится на одних невозможных действиях
+                if self.flags.skip_invalid && self.player.airborne == super::player::Airborne::Grounded && self.dropped < 500 {
                     return Ok(self.drop_action());
                 }
                 return Err(format!(
