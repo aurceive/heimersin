@@ -146,7 +146,8 @@ fn broken_fights_count_in_the_mean() {
 /// на 2 %, а на деле хуже.
 #[test]
 fn random_energy_agrees_with_gcsim() {
-    let c = Measure::new(9000, 6).check(600);
+    // прежние ротации user отменяют н5 Анастасии раньше, чем можно в игре (А23), и сверяются по правилам gcsim
+    let c = Measure::new(9000, 6).gcsim(true).check(600);
     let run = |src: &str| c.stats(&c.fight(src).unwrap());
     let cfg = run(include_str!("fight/user.txt"));
     let fixed = run(include_str!("../../../rotations/user/history/fixed.txt"));
@@ -154,11 +155,15 @@ fn random_energy_agrees_with_gcsim() {
     // 600 боёв gcsim (зёрна с 9000)
     let er = run(include_str!("../../../rotations/user/history/er.txt"));
     let rounds = run(include_str!("../../../rotations/user/history/rounds.txt"));
-    let pair = run(include_str!("../../../rotations/user/best.txt"));
+    let pair = run(include_str!("../../../rotations/user/history/early-n5.txt"));
     for (s, dps, se) in [(&cfg, 281_100.0, 142.0), (&fixed, 285_291.0, 247.0), (&robust, 278_826.0, 787.0), (&er, 291_366.0, 174.0), (&rounds, 293_665.0, 197.0), (&pair, 300_575.0, 88.0)] {
         let d: f64 = s.mean - dps;
         assert!(d.abs() < 3.0 * (s.se * s.se + se * se).sqrt() + 0.002 * dps, "{} ± {}, gcsim {dps} ± {se}", s.mean, s.se);
     }
+    // лучшая сейчас — по правилам игры; эталон — gcsim с правкой fight/honor-n5.patch, 1200 боёв
+    let g = Measure::new(9000, 6).check(600);
+    let best = g.stats(&g.fight(include_str!("../../../rotations/user/best.txt")).unwrap());
+    assert!((best.mean - 292_556.0).abs() < 3.0 * (best.se * best.se + 185.0f64.powi(2)).sqrt() + 0.002 * 292_556.0, "{} ± {}", best.mean, best.se);
     // другие отряды и лучшая пара: 300 боёв gcsim
     let varka = run(include_str!("../../../rotations/varka/best.txt"));
     let flins = run(include_str!("../../../rotations/flins/best.txt"));

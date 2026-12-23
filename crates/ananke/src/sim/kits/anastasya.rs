@@ -56,14 +56,16 @@ const NORMAL_HIT_NUM: i64 = 5;
 
 const ATTACK_HITMARKS: [&[i32]; 5] = [&[17], &[25], &[11, 26], &[15, 24, 35], &[17]];
 const HONOR_HITMARKS: [&[i32]; 5] = [&[8], &[6, 6 + 14], &[14], &[12, 12 + 8, 12 + 8 + 10], &[32, 32, 32]];
+/// Удары н5 в игре, по логам пользователя (docs/characters/anastasya.md): отмена до третьего срезает оставшиеся.
+const HONOR_N5_IN_TURN: &[i32] = &[32, 39, 50];
 const HONOR_HALT: [f64; 5] = [0.02, 0.03, 0.03, 0.03, 0.03];
 
 fn attack_frames() -> [Frames; 5] {
     [normal_cancel(17, 35), normal_cancel(25, 26), normal_cancel(26, 39), normal_cancel(35, 44), normal_cancel(17, 52)]
 }
 
-fn honor_frames() -> [Frames; 5] {
-    [normal_cancel(8, 14), normal_cancel(20, 28), normal_cancel(14, 26), normal_cancel(30, 40), normal_cancel(32, 72)]
+fn honor_frames(n5: i32) -> [Frames; 5] {
+    [normal_cancel(8, 14), normal_cancel(20, 28), normal_cancel(14, 26), normal_cancel(30, 40), normal_cancel(n5, 72)]
 }
 
 pub fn new(sim: &mut Sim, c: usize, _p: &BTreeMap<String, i64>) -> SimResult<()> {
@@ -494,7 +496,8 @@ fn attack_honor(sim: &mut Sim, c: usize) -> ActionInfo {
     if n == 4 {
         ai.is_deployable = true;
     }
-    let hm = HONOR_HITMARKS[n];
+    let n5 = if sim.flags.honor_n5_in_turn { HONOR_N5_IN_TURN } else { HONOR_HITMARKS[4] };
+    let hm = if n == 4 { n5 } else { HONOR_HITMARKS[n] };
     for (i, &d) in hm.iter().enumerate() {
         if i == hm.len() - 1 {
             to_stellar(sim, c, &mut ai, t::SKILL_ATTACK_SSC[n][lvl] * b, t::SKILL_ATTACK_S_SW[n][lvl] * b);
@@ -508,7 +511,7 @@ fn attack_honor(sim: &mut Sim, c: usize) -> ActionInfo {
         _ => 30.0,
     };
     unseal_points(sim, c, pts);
-    let fr = honor_frames();
+    let fr = honor_frames(n5[n5.len() - 1]);
     let info = attack_info(sim, c, &fr, fr[n][Action::Invalid as usize], hm[hm.len() - 1]);
     sim.chars[c].advance_normal_index();
     info

@@ -1,5 +1,5 @@
-# Отряд user без энергии: пусто на старте, враги энергии не дают (docs/search/no-energy.md, docs/search/wide.md). Строка после active — круг.
-# score -rot 6 — 282 050 ± 0 DPS, +7,5 % к ротации конфига с подобранной энергией; gcsim — 282 028 ± 189.
+# Отряд user без энергии (пусто на старте, враги её не дают) по правилам игры, с медленным н5 Анастасии (docs/registry.md, А23). Строка — круг.
+# score -rot 6 — 264 017 ± 11 DPS; gcsim с тем же правилом — 263 821 ± 174 (300 боёв).
 tsaritsa char lvl=90/90 cons=0 talent=10,10,10 +params=[start_energy=0];
 tsaritsa add weapon="jadevista" refine=1 lvl=90/90;
 tsaritsa add set="deepshadow" count=4;
@@ -27,10 +27,10 @@ odette add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 
 options swap_delay=12 iteration=200;
 target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
 
-active yaemiko;
-yaemiko skill, dash, skill, skill; odette skill, skill; danica skill; anastasya skill[hold=1], attack:5, dash, attack:5, dash, attack:4, dash, attack:3, dash, attack:5, dash, attack:3; wait(20); anastasya attack:1;
-yaemiko skill, skill, skill; odette skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:1, skill[unseal=4], attack:3, dash, attack:1; wait(10); anastasya attack:2, dash, attack:4, skill[unseal=3], attack:2;
-yaemiko skill, skill, skill; odette skill; wait(5); odette skill; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:1, skill[unseal=4], attack:3, dash, attack:3, dash, attack:4, skill[unseal=3], attack:2;
-yaemiko skill, skill, skill; odette skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst, attack:2, dash, attack:2, dash, attack:5, dash, attack:3, dash, attack:1, skill[unseal=2], attack:2, dash, attack:3, skill[unseal=3], attack:5, dash, attack:1;
-yaemiko skill, skill, skill; odette skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst, attack:2, dash, attack:2, dash, attack:5, dash, attack:3, dash, attack:1, skill[unseal=4], attack:2, dash, attack:3, skill[unseal=3], attack:5, dash; wait(10); anastasya attack:1;
-yaemiko skill, skill, skill; odette skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:1, skill[unseal=2], attack:3, dash, attack:1, dash, attack:1, skill[unseal=4], attack:3, dash, attack:3;
+active danica;
+danica skill; yaemiko skill, skill, skill; odette skill, skill; anastasya skill[hold=1], attack:5, dash, attack:11, dash, attack:10;
+danica skill; yaemiko skill, skill, skill; odette skill, skill; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, skill[unseal=3], attack:4, skill[unseal=4], attack:2;
+danica skill, burst; yaemiko skill, skill, skill; odette skill, skill, walk; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, skill[unseal=3], attack:4, skill[unseal=4], attack:2;
+danica skill, burst; yaemiko skill, walk, skill, skill; odette skill, skill; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:4, dash, attack:1, skill[unseal=4], attack:5, skill[unseal=3], attack:2;
+danica skill, burst; yaemiko skill, walk, skill, skill; odette skill, skill; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, skill[unseal=3], attack:4, skill[unseal=4], attack:2;
+danica skill, burst; yaemiko skill, skill, skill; odette skill, skill, walk; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, dash, attack:5, skill[unseal=4], attack:1, skill[unseal=3], attack:3;

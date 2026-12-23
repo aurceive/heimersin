@@ -275,7 +275,11 @@ pub fn trace_config(src: &str) -> (Vec<String>, Result<(), String>) {
 /// То же, где любой бросок умений равен `x`: для сверки с gcsim, собранным с постоянным источником
 /// случайности (tests/fight/make.sh).
 pub fn trace_config_rand(src: &str, x: f64) -> (Vec<String>, Result<(), String>) {
-    let flags = super::Flags { mean_crit: true, expected_hit_energy: true, fixed_rand: Some(x), ..super::Flags::default() };
+    trace_config_with(src, super::Flags { mean_crit: true, expected_hit_energy: true, fixed_rand: Some(x), ..super::Flags::default() })
+}
+
+/// То же с данными флагами.
+pub fn trace_config_with(src: &str, flags: super::Flags) -> (Vec<String>, Result<(), String>) {
     match new_fight_with(src, true, flags) {
         Ok(f) => run_fight(f, true),
         Err(e) => (Vec::new(), Err(e)),

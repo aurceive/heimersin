@@ -50,20 +50,20 @@ fn two_rotations_replay_and_search() {
     let replay = std::env::temp_dir().join("ananke-seqpolish-rot.txt");
     let start = "danica-skill-far yae-3 odette-2 danica-burst honor-432 yae-2 odette-2 danica-burst honor-432";
     let out = Command::new(env!("CARGO_BIN_EXE_seqpolish"))
-        .args([&cfg, &pieces, "-rot", "2", "-fixed", "-seq", start, "-filler", "t-attack", "-replay", replay.to_str().unwrap()])
+        .args([&cfg, &pieces, "-rot", "2", "-d", "3300", "-fixed", "-seq", start, "-filler", "t-attack", "-replay", replay.to_str().unwrap()])
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout).to_string();
     assert!(out.status.success(), "{text}{}", String::from_utf8_lossy(&out.stderr));
     let (first, dps) = (number_after(&text, "начало "), number_after(&text, "лучшая: "));
     assert!(dps >= first, "{text}");
-    let m = Measure::new(3000, 2);
+    let m = Measure::new(3300, 2);
     let again = m.score(m.fight(&std::fs::read_to_string(&replay).unwrap()).unwrap());
     assert!((again - dps).abs() <= 1.0, "polish {dps}, replay {again}\n{text}");
 
     let seq = text.split("лучшая: ").nth(1).unwrap().lines().nth(1).unwrap();
     let out = Command::new(env!("CARGO_BIN_EXE_seqsearch"))
-        .args([&cfg, &pieces, "-rot", "2", "-tail", seq, "-filler", "t-attack", "-B", "3", "-b", "120"])
+        .args([&cfg, &pieces, "-rot", "2", "-d", "3300", "-tail", seq, "-filler", "t-attack", "-B", "3", "-b", "120"])
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout).to_string();
@@ -83,7 +83,7 @@ fn polish_with_random_energy_replays_and_checks() {
     let replay = std::env::temp_dir().join("ananke-seqpolish-energy.txt");
     let start = "danica-skill-far yae-3 odette-2 danica-burst honor-432 yae-2 odette-2 danica-burst honor-432";
     let out = Command::new(env!("CARGO_BIN_EXE_seqpolish"))
-        .args([&cfg, &pieces, "-rot", "2", "-energy", "480,720,3", "-check", "20", "-s", "3"])
+        .args([&cfg, &pieces, "-rot", "2", "-d", "3300", "-energy", "480,720,3", "-check", "20", "-s", "3"])
         .args(["-seq", start, "-filler", "t-attack", "-replay", replay.to_str().unwrap()])
         .output()
         .unwrap();
@@ -91,7 +91,7 @@ fn polish_with_random_energy_replays_and_checks() {
     assert!(out.status.success(), "{text}{}", String::from_utf8_lossy(&out.stderr));
     assert!(text.contains("проверка, 20 других раскладов"), "{text}");
     let dps = number_after(&text, "лучшая: ");
-    let m = Measure::new(3000, 2).with_energy_arg(Some("480,720,3"), false, 0);
+    let m = Measure::new(3300, 2).with_energy_arg(Some("480,720,3"), false, 0);
     let again = m.score(m.fight(&std::fs::read_to_string(&replay).unwrap()).unwrap());
     assert!((again - dps).abs() <= 1.0, "polish {dps}, replay {again}\n{text}");
 }
