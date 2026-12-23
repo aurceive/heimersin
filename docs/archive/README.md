@@ -4,9 +4,9 @@
 
 | Документ | О чём | Где выводы |
 | --- | --- | --- |
-| [pronoia-architectures.md](pronoia-architectures.md) | Варианты устройства pronoia и замеры путей к доказательству, разделы 1–21 | [closed-paths.md](../closed-paths.md) |
+| [pronoia-architectures.md](pronoia-architectures.md) | Варианты устройства pronoia и замеры путей к доказательству, разделы 1–21 | [closed-paths.md](../proof/closed-paths.md) |
 | [branching-analysis.md](branching-analysis.md) | Как удешевляли обход ветвей случайности | [architecture.md](../architecture.md), «Случайность» |
-| [human-method.md](human-method.md) | Разбор вкладов отряда user, генератор, аддитивность, поиск — со всеми таблицами | [human-method.md](../human-method.md) |
+| [human-method.md](human-method.md) | Разбор вкладов отряда user, генератор, аддитивность, поиск — со всеми таблицами | [human-method.md](../search/human-method.md) |
 | [architecture.md](architecture.md) | Исходное устройство ananke и pronoia с подробностями сделанного | [architecture.md](../architecture.md) |
 
 **Код.** Программы замеров убраны из рабочего дерева. Состояние до сокращения отмечено локальным тегом `archive-2026-12-21`:

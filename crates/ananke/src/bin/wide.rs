@@ -1,4 +1,4 @@
-//! Ротация пучком по всему бою, из отдельных действий (docs/wide.md).
+//! Ротация пучком по всему бою, из отдельных действий (docs/search/wide.md).
 //!
 //! `wide ротация.txt -o out [-tail] [-ahead n] [-width n] [-part n] [-bin кадров] [-memory кадров] [-cap секунд]
 //!  [-fixed | -energy от,до,k] [-rolls k] [-pick n] [-tops n] [-lambda x] [-settle кадров] [-ready] [-all] [-rot n] [-s секунд]`
@@ -26,8 +26,8 @@
 
 use std::time::Instant;
 
-use ananke::sim::beam::{self, Opts, Team, mean};
-use ananke::sim::measure::Measure;
+use ananke::search::beam::{self, Opts, Team, mean};
+use ananke::search::measure::Measure;
 
 fn main() {
     ananke::init_threads();

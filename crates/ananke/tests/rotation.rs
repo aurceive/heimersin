@@ -1,9 +1,9 @@
-//! Счёт ротаций (docs/rotation.md): число, границы и конец боя.
+//! Счёт ротаций (docs/theory/rotation.md): число, границы и конец боя.
 
 use ananke::sim::Flags;
 use ananke::sim::data::{Canon, Words};
 use ananke::sim::eval::Fight;
-use ananke::sim::measure::{FAILED, Measure, Outcome};
+use ananke::search::measure::{FAILED, Measure, Outcome};
 use ananke::sim::run::Step;
 use ananke::sim::trace::new_fight_with;
 
@@ -63,7 +63,7 @@ fn count_is_in_the_canonical_view_only_with_a_limit() {
 /// 5 раз (`-reps 5 -minfight 1`) и 8 раз (до 100 с, цель T2 — 285 472,5).
 #[test]
 fn tail_ends_the_fight_as_t1_does() {
-    let src = include_str!("../../../tools/human/user-t1-best.txt");
+    let src = include_str!("../../../rotations/user/history/t1.txt");
     let (head, body) = src.split_once("active yaemiko;").unwrap();
     // в файле цикл из 8 кругов, в круге — шесть одинаковых ротаций т1
     let one = body.split("# rotation").nth(1).unwrap().split_once('\n').unwrap().1;
@@ -149,19 +149,19 @@ fn random_energy_agrees_with_gcsim() {
     let c = Measure::new(9000, 6).check(600);
     let run = |src: &str| c.stats(&c.fight(src).unwrap());
     let cfg = run(include_str!("fight/user.txt"));
-    let fixed = run(include_str!("../../../tools/human/user-best-6rot-fixed.txt"));
-    let robust = run(include_str!("../../../tools/human/user-best-6rot.txt"));
+    let fixed = run(include_str!("../../../rotations/user/history/fixed.txt"));
+    let robust = run(include_str!("../../../rotations/user/history/robust.txt"));
     // 600 боёв gcsim (зёрна с 9000)
-    let er = run(include_str!("../../../tools/human/user-best-6rot-er.txt"));
-    let rounds = run(include_str!("../../../tools/human/user-best-6rot-rounds.txt"));
-    let pair = run(include_str!("../../../tools/human/user-best-6rot-pair.txt"));
+    let er = run(include_str!("../../../rotations/user/history/er.txt"));
+    let rounds = run(include_str!("../../../rotations/user/history/rounds.txt"));
+    let pair = run(include_str!("../../../rotations/user/best.txt"));
     for (s, dps, se) in [(&cfg, 281_100.0, 142.0), (&fixed, 285_291.0, 247.0), (&robust, 278_826.0, 787.0), (&er, 291_366.0, 174.0), (&rounds, 293_665.0, 197.0), (&pair, 300_575.0, 88.0)] {
         let d: f64 = s.mean - dps;
         assert!(d.abs() < 3.0 * (s.se * s.se + se * se).sqrt() + 0.002 * dps, "{} ± {}, gcsim {dps} ± {se}", s.mean, s.se);
     }
     // другие отряды и лучшая пара: 300 боёв gcsim
-    let varka = run(include_str!("../../../tools/human/varka-best.txt"));
-    let flins = run(include_str!("../../../tools/human/flins-best.txt"));
+    let varka = run(include_str!("../../../rotations/varka/best.txt"));
+    let flins = run(include_str!("../../../rotations/flins/best.txt"));
     for (s, dps, se) in [(&varka, 145_342.0, 81.0), (&flins, 153_906.0, 93.0)] {
         assert!((s.mean - dps).abs() < 3.0 * (s.se * s.se + se * se).sqrt() + 0.002 * dps, "{} ± {}, gcsim {dps} ± {se}", s.mean, s.se);
     }

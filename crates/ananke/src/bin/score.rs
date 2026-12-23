@@ -1,4 +1,4 @@
-//! Оценка ротаций из конфигов одной мерой ([`ananke::sim::measure`]).
+//! Оценка ротаций из конфигов одной мерой ([`ananke::search::measure`]).
 //!
 //! `score [-rot n] [-tail | -notail] [-gcsim] [-energy от,до,k | -fixed] [-d кадров] config.txt ...`
 //!
@@ -9,7 +9,7 @@
 //! поиск их не видел. Первый конфиг в списке — основа для процентов. `-fixed` — без второй строки.
 //! `-gcsim` — правила gcsim там, где игра ведёт себя иначе (иначе — правила игры).
 
-use ananke::sim::measure::{Measure, Stats};
+use ananke::search::measure::{Measure, Stats};
 use ananke::sim::run::Step;
 
 fn main() {

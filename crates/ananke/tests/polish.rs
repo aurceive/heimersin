@@ -1,8 +1,8 @@
-//! Спуск правками кругов (`sim/polish.rs`): результат — настоящая ротация с тем же DPS, что и при игре заново.
+//! Спуск правками кругов (`search/polish.rs`): результат — настоящая ротация с тем же DPS, что и при игре заново.
 
-use ananke::sim::beam::Team;
-use ananke::sim::measure::Measure;
-use ananke::sim::polish::{Kick, Polish};
+use ananke::search::beam::Team;
+use ananke::search::measure::Measure;
+use ananke::search::polish::{Kick, Polish};
 
 /// Пара Прюн + Сахароза из доказательства, шесть одинаковых кругов.
 fn pair() -> (Measure, String) {

@@ -3,7 +3,7 @@
 
 use std::process::Command;
 
-use ananke::sim::measure::Measure;
+use ananke::search::measure::Measure;
 use pronoia::build::Squad;
 
 #[test]

@@ -1,9 +1,9 @@
-//! Доказательство лучшей ротации пары Прюн + Сахароза (docs/proof.md): модель и граница против симулятора,
+//! Доказательство лучшей ротации пары Прюн + Сахароза (docs/proof/proof.md): модель и граница против симулятора,
 //! один круг — против полного перебора в самом симуляторе, готовые цены — закрывают отрезок.
 
 use std::process::Command;
 
-use ananke::sim::measure::Measure;
+use ananke::search::measure::Measure;
 use rayon::prelude::*;
 
 const BEST: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tools/proof/c0/best.txt");

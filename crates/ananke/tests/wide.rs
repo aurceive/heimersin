@@ -1,4 +1,4 @@
-//! Пучок по всему бою (docs/wide.md) на паре с доказанной лучшей ротацией (docs/proof.md: 4 200,3 DPS).
+//! Пучок по всему бою (docs/search/wide.md) на паре с доказанной лучшей ротацией (docs/proof/proof.md: 4 200,3 DPS).
 
 use std::process::Command;
 

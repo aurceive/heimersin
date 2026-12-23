@@ -5,7 +5,7 @@
 //! `cycles config.txt pieces.txt [-d кадров боя] [-rot n] [-filler имя] [-top n] [-open n]
 //!  [-energy от,до,k | -fixed]`
 //!
-//! `-rot n` — бой ровно в `n` ротаций (docs/rotation.md), сборки сравниваются по DPS; `-d` тогда —
+//! `-rot n` — бой ровно в `n` ротаций (docs/theory/rotation.md), сборки сравниваются по DPS; `-d` тогда —
 //! предел боя (сборка, не успевшая сделать `n` ротаций, не годится).
 //!
 //! Перед циклом — открытие: до `-open` кусочков (по умолчанию 1), по одному разу. Действие,
@@ -25,7 +25,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use ananke::sim::measure::{FAILED, Measure};
+use ananke::search::measure::{FAILED, Measure};
 use ananke::sim::pieces::{Cycle, Pieces, Plan};
 use rayon::prelude::*;
 

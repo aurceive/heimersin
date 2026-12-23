@@ -3,6 +3,7 @@
 pub mod data;
 pub mod effects;
 pub mod gcsl;
+pub mod search;
 pub mod sim;
 pub mod stats;
 

@@ -1,4 +1,4 @@
-//! Поиск с нуля (`solve`, docs/solve.md) на паре с доказанной лучшей ротацией (docs/proof.md: 4 200,3 DPS).
+//! Поиск с нуля (`solve`, docs/search/solve.md) на паре с доказанной лучшей ротацией (docs/proof/proof.md: 4 200,3 DPS).
 
 use std::process::Command;
 

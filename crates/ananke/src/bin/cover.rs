@@ -11,7 +11,7 @@
 use std::collections::BTreeMap;
 
 use ananke::sim::eval::Fight;
-use ananke::sim::measure::Measure;
+use ananke::search::measure::Measure;
 use ananke::sim::mods::Kind;
 use ananke::sim::run::Step;
 use rayon::prelude::*;

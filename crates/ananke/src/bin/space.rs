@@ -25,7 +25,7 @@
 //!
 //! Без `-beam`: `out.json` — устройство, `out.bin` — f64: для каждой глубины 0..L урон и длина (с) к моменту
 //! выбора в каждом узле, потом урон и длина всего боя в каждом листе. Порядок — первый слой старший.
-//! Разбор — `tools/rotation/landscape.py`.
+//! Разбор — `tools/study/landscape.py`.
 
 use std::io::Write;
 use std::sync::Arc;
@@ -33,7 +33,7 @@ use std::time::Instant;
 
 use ananke::gcsl;
 use ananke::sim::eval::{Code, Fight, compile};
-use ananke::sim::measure::Measure;
+use ananke::search::measure::Measure;
 use rayon::prelude::*;
 
 type Point = [f64; 2];

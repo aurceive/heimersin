@@ -1,4 +1,4 @@
-# Отряд user без энергии: пусто на старте, враги энергии не дают (docs/no-energy.md). Строка после active — круг.
+# Отряд user без энергии: пусто на старте, враги энергии не дают (docs/search/no-energy.md). Строка после active — круг.
 # score -rot 6 — 280 720 DPS, +7,0 % к ротации конфига с подобранной энергией.
 tsaritsa char lvl=90/90 cons=0 talent=10,10,10 +params=[start_energy=0];
 tsaritsa add weapon="jadevista" refine=1 lvl=90/90;

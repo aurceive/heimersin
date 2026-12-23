@@ -1,0 +1,19 @@
+# Пространство из шести ротаций отряда user: 8 вариантов каждой, 8^6 = 262 144 листа (docs/theory/rotation-space.md).
+layer 1
+short: yae skill:3; odette skill:2; danica skill, burst; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, dash, attack:5;
+quick: yae skill:3; odette skill:2; danica skill, burst; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, dash, attack:3;
+mid: yae skill:3; odette skill:2; danica skill, burst; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, skill[unseal=4], attack:5;
+long: yae skill:3; odette skill:2; danica skill, burst; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:3, skill[unseal=2], attack:3, skill[unseal=4], attack:3, skill[unseal=3], attack:3, dash, attack:1;
+dskill: yae skill:3; odette skill:2; danica skill; anastasya skill[hold=1], dash, attack:5, dash, attack:5, dash, attack:5, dash, attack:3;
+order: odette skill:2; danica skill, burst; yae skill:3; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:3, skill[unseal=2], attack:3, skill[unseal=4], attack:3, skill[unseal=3], attack:3, dash, attack:1;
+oburst: yae skill:3; odette skill:2, burst; danica skill, burst; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:3, skill[unseal=2], attack:3, skill[unseal=4], attack:3, skill[unseal=3], attack:3, dash, attack:1;
+yburst: yae skill:3, burst; odette skill:2; danica skill, burst; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, dash, attack:5;
+layer 5
+short: yae skill:3; odette skill:2; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, dash, attack:5;
+quick: yae skill:3; odette skill:2; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:3, dash, attack:3;
+mid: yae skill:3; odette skill:2; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, skill[unseal=4], attack:5;
+long: yae skill:3; odette skill:2; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:3, skill[unseal=2], attack:3, skill[unseal=4], attack:3, skill[unseal=3], attack:3, dash, attack:1;
+dskill: yae skill:3; odette skill:2; danica skill; anastasya skill[hold=1], dash, attack:5, dash, attack:5, dash, attack:5, dash, attack:3;
+order: odette skill:2; danica burst; yae skill:3; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:3, skill[unseal=2], attack:3, skill[unseal=4], attack:3, skill[unseal=3], attack:3, dash, attack:1;
+oburst: yae skill:3; odette skill:2, burst; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:3, skill[unseal=2], attack:3, skill[unseal=4], attack:3, skill[unseal=3], attack:3, dash, attack:1;
+yburst: yae skill:3, burst; odette skill:2; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:1, skill[unseal=3], attack:5, dash, attack:1, dash, attack:5;

@@ -1,13 +1,13 @@
-//! Спуск по правкам круга во всех кругах сразу (docs/solve.md): `polish ротация.txt [-o out] [-s секунд] [-pairs n] [-climb] [-drop доля]`.
+//! Спуск по правкам круга во всех кругах сразу (docs/search/solve.md): `polish ротация.txt [-o out] [-s секунд] [-pairs n] [-climb] [-drop доля]`.
 //! `-shake 2,4,0,0.01/1,1,0.03,0.1` — встряски, виды через `/`: правок от и до, потеря от и до.
 //! `-climb` — чередовать с проходами пучка.
 //! Без случайности.
 
 use std::time::Instant;
 
-use ananke::sim::beam::Team;
-use ananke::sim::measure::Measure;
-use ananke::sim::polish::{Kick, Polish};
+use ananke::search::beam::Team;
+use ananke::search::measure::Measure;
+use ananke::search::polish::{Kick, Polish};
 
 fn main() {
     ananke::init_threads();

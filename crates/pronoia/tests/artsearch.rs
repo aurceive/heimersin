@@ -7,7 +7,7 @@ use pronoia::build::Squad;
 
 #[test]
 fn er_is_held_and_the_build_is_valid() {
-    let src = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tools/human/user-best-6rot-rounds.txt");
+    let src = concat!(env!("CARGO_MANIFEST_DIR"), "/../../rotations/user/history/rounds.txt");
     let out = std::env::temp_dir().join("pronoia-artsearch-er.txt");
     let run = Command::new(env!("CARGO_BIN_EXE_artsearch"))
         .args([src, "-energy", "480,720,1", "-check", "0", "-er", "tsaritsa=5,danica=8", "-o", out.to_str().unwrap()])

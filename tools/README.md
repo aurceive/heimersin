@@ -1,0 +1,27 @@
+# Инструменты
+
+Скрипты запускаются из корня проекта. Нужен Python 3, для `landscape.py` ещё и numpy. Программы на Rust собирает `cargo build --release`, лежат они в `target/release`. Как запускать, сказано в начале каждого файла.
+
+## Скрипты
+
+| Папка | Что внутри |
+| --- | --- |
+| [search](search) | Поиск лучшей пары. Главный — `pair.py`: ротация и артефакты по очереди. `gear.py`, `gear_energy.py` — отбор оружия и сетов в gcsim; `dry.py` — конфиг для условий «без энергии» |
+| [study](study) | Изучение: `laws.py` и `definition.py` — проверка теории на базе KQM, `landscape.py` и `space_pool.py` — пространство ротаций, `decompose.py` — урон по вкладам баффов (вход — `ledger`) |
+| [gcsim](gcsim) | Связь с gcsim: `gen_gcsim.py`, `gen_tables.py` — таблицы талантов; `tracediff.sh`, `tracerand.sh`, `trace_diff.py` — сверка следов боя |
+| [proof](proof) | Доказательство для пары Прюн + Сахароза: `prove.py`, цены и лучшие ротации |
+| `test.sh` | Все тесты крейта параллельно, около минуты: `sh tools/test.sh ananke` |
+
+Остальное в `search` — прежние способы, `solve` их обогнал, но они ещё нужны: `joint.py` (порядок «ротация → энергия → статы»), `wide.py`, `both.py`, `jump.py`, `lean.py`, `orders.py` (пучок и спуски), `mix.py` и `pool_space.py` (пересборка из кругов).
+
+## Программы
+
+| Задача | Программы |
+| --- | --- |
+| **Ротация** | `solve` — с нуля за минуту; `polish` — улучшить готовую; `wide`, `rounds` — пучок и правка кругов; `construct` — построить по теории; `align` — по линиям баффов |
+| **Ротация из кусочков** | `genpieces`, `cycles`, `seqpolish`, `seqsearch` |
+| **Сборка** | `artsearch` — артефакты; `energy` — взрывы и ВЭ |
+| **Оценка** | `score` — DPS; `exact` — точное матожидание; `cover`, `ledger`, `effects` — баффы и вклады; `space` — пространство ротаций |
+| **Проверка** | `trace`, `gcsimcheck` — сверка с gcsim; `bench` — скорость; `prove` — доказательство |
+
+`artsearch`, `energy` и `prove` — из крейта pronoia, остальные — из ananke.

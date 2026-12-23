@@ -1,4 +1,4 @@
-# Доказанно лучшая ротация пары Прюн + Сахароза, 6 кругов, бесконечная энергия (docs/proof.md): 4 200,3125 DPS.
+# Доказанно лучшая ротация пары Прюн + Сахароза, 6 кругов, бесконечная энергия (docs/proof/proof.md): 4 200,3125 DPS.
 # Оружие, сеты и статы — из отрядов Варки и Флинса; обе С0, hexerei=0.
 options swap_delay=12 iteration=1000 ignore_burst_energy=true;
 prune char lvl=90/90 cons=0 talent=9,9,9 +params=[hexerei=0];

@@ -1,0 +1,38 @@
+# Пара user с меньшим ВЭ и почти без разброса (docs/search/joint-search.md). Каждая строка после active — один круг.
+# score -rot 6 — 294 947 ± 17 DPS, +4,9 % к конфигу; gcsim — 294 936 ± 122.
+	# Build assumptions
+tsaritsa char lvl=90/90 cons=0 talent=10,10,10;
+tsaritsa add weapon="jadevista" refine=1 lvl=90/90;
+tsaritsa add set="deepshadow" count=4;
+tsaritsa add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cd=0.622;
+tsaritsa add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*3 er=0.0551*4 cr=0.0331*11 cd=0.0662*10;
+
+yae char lvl=90/90 cons=1 talent=10,10,10;
+yae add weapon="echoesoftheheart" refine=5 lvl=90/90;
+yae add set="deepshadow" count=4;
+yae add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cd=0.622;
+yae add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*3 def=19.68*2 def%=0.062*2 em=19.82*3 er=0.0551*2 cr=0.0331*12 cd=0.0662*10;
+
+danica char lvl=90/90 cons=0 talent=10,10,10;
+danica add weapon="bladeofatonement" refine=5 lvl=90/90;
+danica add set="tom" count=4;
+danica add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 atk%=0.466;
+danica add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*6 atk%=0.0496*6 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*6 cr=0.0331*8 cd=0.0662*4;
+
+odette char lvl=90/90 cons=0 talent=10,10,10;
+odette add weapon="exaiphanesblade" refine=5 lvl=90/90;
+odette add set="heartofthefurnace" count=4;
+odette add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cd=0.622;
+odette add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*2 cr=0.0331*12 cd=0.0662*10;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+energy every interval=600,601 amount=1;
+
+active danica;
+yaemiko skill, attack:1, skill, skill; odette skill, skill; danica skill, burst; anastasya skill[hold=1], attack:3, burst, attack:2, dash, attack:2, dash, attack:3, dash, attack:5, dash, attack:3, skill[unseal=4], attack:1, dash, attack:1, dash, attack:4, skill[unseal=3], attack:3, dash, attack:1;
+yaemiko skill, skill, skill; odette skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:1, skill[unseal=2], attack:5, dash, attack:4, skill[unseal=3], attack:2;
+yaemiko skill, skill, skill; odette skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst, attack:1, skill[unseal=4], attack:5, dash, attack:5, dash, attack:5, dash, attack:4, skill[unseal=3], attack:2;
+yaemiko skill, skill, skill; odette skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst, attack:2, dash, attack:2, dash, attack:5, dash, attack:3, dash, attack:1, skill[unseal=2], attack:2, dash, attack:3, skill[unseal=3], attack:5, dash, attack:1;
+yaemiko skill, skill, skill; odette skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst, attack:1, skill[unseal=4], attack:5, dash, attack:5, dash, attack:5, dash, attack:3, dash, attack:1, dash, attack:1, skill[unseal=3], attack:2;
+yaemiko skill, skill, skill; odette skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:1, skill[unseal=2], attack:3, dash, attack:1, dash, attack:1, skill[unseal=4], attack:3, dash, attack:3;

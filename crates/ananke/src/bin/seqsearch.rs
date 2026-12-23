@@ -1,4 +1,4 @@
-//! Поиск по свободным последовательностям кусочков (двухуровневая постановка, docs/human-method.md):
+//! Поиск по свободным последовательностям кусочков (двухуровневая постановка, docs/search/human-method.md):
 //! после каждого кусочка — любой возможный, без ограничения «цикл». Переход — настоящий бой, урон
 //! найденной ротации точный.
 //!
@@ -14,7 +14,7 @@
 //! которого она сама доходит в пределах `-near` кадров (300) от кадра состояния. Ответ не хуже
 //! такой ротации. Можно вместе с `-roll`.
 //!
-//! `-rot n` — бой ровно в `n` ротаций, оценка — DPS (docs/rotation.md); нужны `-roll` или `-tail`,
+//! `-rot n` — бой ровно в `n` ротаций, оценка — DPS (docs/theory/rotation.md); нужны `-roll` или `-tail`,
 //! `-d` тогда — предел.
 //!
 //! **Без случайности.** Узел — один бой, поэтому поиск идёт по детерминированной мере, а не по цели.
@@ -37,7 +37,7 @@ use std::time::Instant;
 
 use ananke::sim::Oracle;
 use ananke::sim::eval::Fight;
-use ananke::sim::measure::{FAILED, Measure, places};
+use ananke::search::measure::{FAILED, Measure, places};
 use ananke::sim::pieces::{Cycle, Pieces, Plan};
 use ananke::sim::run::Step;
 use ananke::sim::types::Action;

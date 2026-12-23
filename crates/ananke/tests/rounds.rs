@@ -3,7 +3,7 @@
 
 use std::process::Command;
 
-use ananke::sim::measure::Measure;
+use ananke::search::measure::Measure;
 
 fn number_after(text: &str, mark: &str) -> f64 {
     let at = text.find(mark).unwrap_or_else(|| panic!("no {mark}: {text}")) + mark.len();

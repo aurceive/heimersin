@@ -1,4 +1,4 @@
-//! Ротация как линии: баффы, удары и касты на одной шкале времени (docs/lines.md).
+//! Ротация как линии: баффы, удары и касты на одной шкале времени (docs/theory/lines.md).
 //!
 //! `align ротация.txt [-o out] [-top n | -real] [-steps n] [-energy k] [-check k] [-lines] [-why]`
 //!
@@ -18,7 +18,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use ananke::sim::measure::{Measure, SEARCH_SEED};
+use ananke::search::measure::{Measure, SEARCH_SEED};
 use ananke::sim::mods::Kind;
 use ananke::sim::run::Step;
 use ananke::sim::types::Action;

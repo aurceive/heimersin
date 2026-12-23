@@ -3,7 +3,7 @@
 
 use std::process::Command;
 
-use ananke::sim::measure::Measure;
+use ananke::search::measure::Measure;
 
 #[test]
 fn built_rotation_replays_and_needs_no_program() {

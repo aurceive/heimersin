@@ -22,7 +22,7 @@
 //! Начала — все разные круги ротации, каждое на каждом месте. `-more` — ещё и круги другой ротации того же
 //! отряда (ключ можно повторять): так от разных поисков берётся лучшее.
 //!
-//! `-ready` — в списке ещё и взрыв по готовности (`burst?`, [`ananke::sim::ready`]): нужен, когда энергия случайна и
+//! `-ready` — в списке ещё и взрыв по готовности (`burst?`, [`ananke::search::ready`]): нужен, когда энергия случайна и
 //! её впритык. Без ключа он есть, если есть в начальной ротации.
 //!
 //! `out.txt` — ротация; `out.pool` — лучшие круги каждого места, до `-keep`, строками файла
@@ -32,10 +32,10 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Instant;
 
-use ananke::sim::acts::{self, Act, WAIT, actions, code};
+use ananke::search::acts::{self, Act, WAIT, actions, code};
 use ananke::sim::eval::{Code, Fight};
-use ananke::sim::measure::Measure;
-use ananke::sim::ready::{fold, unfold};
+use ananke::search::measure::Measure;
+use ananke::search::ready::{fold, unfold};
 use rayon::prelude::*;
 
 /// Дольше этого готовности действия не ждут, кадров.

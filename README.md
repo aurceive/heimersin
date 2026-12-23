@@ -9,30 +9,19 @@
 
 ## Состояние
 
-ananke считает бои шести отрядов (user, Варка, Флинс, Сандроне, Митя, Мидзуки) как gcsim, побайтно, а для user — и точное матожидание. Ротацию с нуля за минуту находит `solve`, подъём по артефактам — `artsearch` из pronoia; вместе их ведёт `tools/rotation/pair.py`. Оружие и сеты отбирает в gcsim `tools/rotation/gear.py`. Критический разбор — [docs/overview.md](docs/overview.md).
+ananke считает бои шести отрядов (user, Варка, Флинс, Сандроне, Митя, Мидзуки) как gcsim, побайтно, а для user — и точное матожидание. Ротацию с нуля за минуту находит `solve`, подъём по артефактам — `artsearch` из pronoia; вместе их ведёт `tools/search/pair.py`. Оружие и сеты отбирает в gcsim `tools/search/gear.py`. Критический разбор — [docs/overview.md](docs/overview.md).
 
-| Документ | О чём |
+## Где что лежит
+
+| Папка | Что внутри |
 | --- | --- |
-| [docs/overview.md](docs/overview.md) | **Обзор: что есть, что доказано, чего нет, что дальше** |
-| [docs/v1.md](docs/v1.md) | Что делает первая версия: вход, переменные, результат, цель |
-| [docs/rotation.md](docs/rotation.md) | **Что такое одна ротация и как их считать** |
-| [docs/rotation-theory.md](docs/rotation-theory.md) | **Теория: как строится ротация, законы и проверки** |
-| [docs/rotation-space.md](docs/rotation-space.md) | **Пространство ротаций: как устроено и как искать поддеревьями** |
-| [docs/joint-search.md](docs/joint-search.md) | **Совместный поиск ротации и сборки: лучшая пара** |
-| [docs/solve.md](docs/solve.md) | **Ротация с нуля за минуту**, нынешние рекорды |
-| [docs/squads.md](docs/squads.md) | **Другие отряды: перенос, сборки, результаты** |
-| [docs/lines.md](docs/lines.md) | **Ротация как линии баффов и урона: выравнивание** |
-| [docs/wide.md](docs/wide.md) | Поиск ротации пучком по всему бою |
-| [docs/proof-lessons.md](docs/proof-lessons.md) | Что доказательство дало основной задаче: недобор поиска, потолок баффов |
-| [docs/proof.md](docs/proof.md) | **Доказанная лучшая ротация: Прюн + Сахароза**, без баффов и с баффами по таймеру |
-| [docs/no-energy.md](docs/no-energy.md) | **Второй вариант условий: без энергии на старте и от врагов** |
-| [docs/architecture.md](docs/architecture.md) | Устройство: модель боя, случайность, план формулы, этапы |
-| [docs/questions.md](docs/questions.md) | Открытые вопросы и предложения по ним |
-| [docs/human-method.md](docs/human-method.md) | Поиск ротаций из кусочков: метод и результаты |
-| [docs/closed-paths.md](docs/closed-paths.md) | Пути к доказательству топ-1: что закрыто и почему |
-| [docs/registry.md](docs/registry.md), [docs/characters](docs/characters) | Расхождения с gcsim и игрой |
-| [docs/backlog.md](docs/backlog.md) | Очередь задач |
-| [docs/archive](docs/archive/README.md) | Полные разборы и замеры, убранный код |
+| [rotations](rotations/README.md) | Лучшие найденные ротации и сборки, по папке на отряд |
+| [docs](docs/README.md) | Документы: проект, `search` — поиск, `theory` — теория, `proof` — доказательство |
+| [tools](tools/README.md) | Скрипты и список всех программ |
+| [crates/ananke](crates/ananke) | Симулятор: `src/sim` — бой, `src/search` — поиск ротаций поверх боя, `src/gcsl` — язык конфигов, `src/bin` — программы, `tests/fight` — эталоны gcsim |
+| [crates/pronoia](crates/pronoia) | Артефакты, энергия, доказательство |
+
+Начать лучше с [обзора](docs/overview.md), а найти ротацию своему отряду — с [docs/search/solve.md](docs/search/solve.md).
 
 ## Сборка
 

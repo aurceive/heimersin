@@ -1,4 +1,4 @@
-//! Ротация по шагам теории (docs/rotation-theory.md), без готовых примеров.
+//! Ротация по шагам теории (docs/theory/rotation-theory.md), без готовых примеров.
 //!
 //! `construct config.txt -o out [-orders] [-check k] [-one] [-carry имя] [-energy k] [-all] [-wide] [-exits n]`
 //!
@@ -23,8 +23,8 @@
 
 use std::time::Instant;
 
-use ananke::sim::measure::{Measure, SEARCH_SEED};
-use ananke::sim::plan::*;
+use ananke::search::measure::{Measure, SEARCH_SEED};
+use ananke::search::plan::*;
 use rayon::prelude::*;
 
 fn main() {

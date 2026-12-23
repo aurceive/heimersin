@@ -10,7 +10,7 @@
 //! коротком списку (лучшие `-short` на каждом месте), пока улучшают; потом снова по всему пулу.
 //! Конец — полный проход без улучшений (местный оптимум по этим ходам) или время `-s`.
 //!
-//! `-rot n` — бой ровно в `n` ротаций, оценка — DPS (docs/rotation.md); `-d` тогда — предел.
+//! `-rot n` — бой ровно в `n` ротаций, оценка — DPS (docs/theory/rotation.md); `-d` тогда — предел.
 //!
 //! `-energy 480,720,32` — оценка средняя по 32 раскладам случайной энергии противника (раз в 480–720
 //! кадров вместо интервала из конфига) и обычных атак; снимки боя — по каждому раскладу. В бою на
@@ -27,7 +27,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use ananke::sim::eval::Fight;
-use ananke::sim::measure::{FAILED, Measure, places};
+use ananke::search::measure::{FAILED, Measure, places};
 use ananke::sim::pieces::{Cycle, Pieces, Plan};
 use rayon::prelude::*;
 

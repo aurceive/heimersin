@@ -1,4 +1,4 @@
-//! Ротация с нуля: по отряду и сборке, без готового примера (docs/solve.md).
+//! Ротация с нуля: по отряду и сборке, без готового примера (docs/search/solve.md).
 //!
 //! `solve отряд.txt [-carry герой] [-s секунд] [-o out] [-seeds] [-walk]`. Из файла берётся только сборка — всё до
 //! `active`. Этапы: построить круг для каждого порядка поддержек; правки всех кругов — каждому началу; полный
@@ -10,11 +10,11 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
-use ananke::sim::acts;
-use ananke::sim::beam::{self, Team, groups, mean};
-use ananke::sim::measure::{Measure, SEARCH_SEED};
-use ananke::sim::plan::{self, Carry, Circle, Exit, Plan, Squad};
-use ananke::sim::polish::{Kick, Polish, Rot};
+use ananke::search::acts;
+use ananke::search::beam::{self, Team, groups, mean};
+use ananke::search::measure::{Measure, SEARCH_SEED};
+use ananke::search::plan::{self, Carry, Circle, Exit, Plan, Squad};
+use ananke::search::polish::{Kick, Polish, Rot};
 use rayon::prelude::*;
 
 const ROUNDS: usize = 6;

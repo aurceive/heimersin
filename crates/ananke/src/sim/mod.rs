@@ -5,8 +5,6 @@
 //! задачи, энергия от врага, событие кадра, проверка конца.
 
 pub mod action;
-pub mod acts;
-pub mod beam;
 pub mod character;
 pub mod choose;
 pub mod combat;
@@ -22,12 +20,8 @@ pub mod geom;
 pub mod kits;
 pub mod mods;
 pub mod pieces;
-pub mod plan;
 pub mod player;
-pub mod polish;
 pub mod react;
-pub mod ready;
-pub mod measure;
 pub mod rotation;
 pub mod run;
 pub mod shield;
