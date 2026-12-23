@@ -28,6 +28,13 @@ pub enum Edit {
     Move(u8, u8, u8),
 }
 
+/// Вид встряски: сколько правок (от, до) и сколько каждая теряет (от, до), доля DPS.
+#[derive(Clone, Copy, Debug)]
+pub struct Kick {
+    pub edits: (usize, usize),
+    pub loss: (f64, f64),
+}
+
 /// Правка и где она: набор кругов, круг-образец.
 type Mark = (u32, usize, Edit);
 
@@ -41,6 +48,8 @@ pub struct Polish<'a> {
     weights: Vec<f64>,
     /// На сколько (доля урона боя) можно отстать от исходной ротации на границе круга, прежде чем бой обрывается.
     pub drop: f64,
+    /// Полный спуск после встряски — если до лучшей осталось меньше этого (доля её DPS).
+    pub deep: f64,
 }
 
 /// Исходная ротация на границах кругов, по раскладам: урон минус λ·время. λ — её DPS.
@@ -63,7 +72,7 @@ impl<'a> Polish<'a> {
             };
             chosen.iter().map(one).collect()
         };
-        Polish { m, team, acts: acts::codes(&team.list, &team.names), roots: team.names.iter().map(start).collect(), empty: empty.clone(), weights: chosen.iter().map(|x| x.1).collect(), drop: 0.02 }
+        Polish { m, team, acts: acts::codes(&team.list, &team.names), roots: team.names.iter().map(start).collect(), empty: empty.clone(), weights: chosen.iter().map(|x| x.1).collect(), drop: 0.02, deep: 0.997 }
     }
 
     pub fn read(&self, circles: &[String]) -> Option<Rot> {
@@ -442,10 +451,12 @@ impl<'a> Polish<'a> {
         any
     }
 
-    /// Встряски до конца времени: две–четыре случайные правки из тех, что портят ротацию не больше чем на
-    /// `loss` (по очереди из списка), короткий спуск общими правками и переносами, а если вышло близко к лучшей — полный.
+    /// Встряски до конца времени: несколько случайных правок сразу, короткий спуск общими правками и переносами, а
+    /// если вышло близко к лучшей — полный. Виды встрясок `kinds` — по очереди: сколько правок и насколько каждая
+    /// может портить ротацию (доля DPS, от и до).
     /// `once` — до первой удачи.
-    pub fn shake(&mut self, start: &Rot, from: &[Rot], losses: &[f64], once: bool, seed: u64, late: &dyn Fn() -> bool, log: &dyn Fn(&str, f64)) -> Option<(f64, Rot)> {
+    #[allow(clippy::too_many_arguments)]
+    pub fn shake(&mut self, start: &Rot, from: &[Rot], kinds: &[Kick], once: bool, seed: u64, late: &dyn Fn() -> bool, log: &dyn Fn(&str, f64)) -> Option<(f64, Rot)> {
         let mut cur = start.clone();
         let mut best = self.value(&cur)?;
         let mut turn = seed << 32;
@@ -454,30 +465,36 @@ impl<'a> Polish<'a> {
             (super::data::mix(turn) % n.max(1) as u64) as usize
         };
         let drop = self.drop;
+        let most = kinds.iter().fold(0.0f64, |a, b| a.max(b.loss.1));
+        // правки и сколько каждая теряет
         let mut near: Vec<(f64, Mark)> = vec![];
+        let mut stats = vec![(0u32, 0u32, 0u32); kinds.len()];
+        let mut peaks = vec![best];
         let mut round = 0;
         while !late() {
-            let loss = losses[round % losses.len()];
+            let k = round % kinds.len();
+            let kind = &kinds[k];
             round += 1;
-            self.drop = drop.max(loss);
             if near.is_empty() {
-                let most = losses.iter().fold(0.0f64, |a, &b| a.max(b));
                 self.drop = drop.max(most);
                 let v = self.play(&cur, best, self.jobs(&cur, false, 1));
-                near = v.into_iter().filter(|x| x.0 > best * (1.0 - most)).map(|x| (x.0, x.2)).collect();
-                near.sort_by(|a, b| b.0.total_cmp(&a.0));
-                self.drop = drop.max(loss);
+                near = v.into_iter().map(|x| (1.0 - x.0 / best, x.2)).filter(|x| x.0 <= most).collect();
+                near.sort_by(|a, b| a.0.total_cmp(&b.0));
                 if near.is_empty() {
                     break;
                 }
             }
-            let few = near.iter().take_while(|x| x.0 > best * (1.0 - loss)).count().max(near.len().min(20));
-            // пачка встрясок сразу: дальше идёт лучшая
+            let (a, b) = (near.partition_point(|x| x.0 < kind.loss.0), near.partition_point(|x| x.0 <= kind.loss.1));
+            if a == b {
+                continue;
+            }
+            // пачка встрясок сразу: дальше идёт одна из лучших
+            self.drop = drop.max(kind.loss.1);
             let mut kicks: Vec<(Rot, ())> = vec![];
-            for _ in 0..200 {
+            for _ in 0..if kind.edits.1 == 1 { 20 } else { 200 } {
                 let mut x = cur.clone();
-                for _ in 0..2 + roll(3) {
-                    let (set, like, e) = near[roll(few)].1;
+                for _ in 0..kind.edits.0 + roll(kind.edits.1 - kind.edits.0 + 1) {
+                    let (set, like, e) = near[a + roll(b - a)].1;
                     x = Self::with(&x, set, like, e).unwrap_or(x);
                 }
                 kicks.push((x, ()));
@@ -489,25 +506,33 @@ impl<'a> Polish<'a> {
             if v.is_empty() {
                 continue;
             }
+            stats[k].0 += 1;
             let x = v.swap_remove(roll(v.len())).1;
             self.drop = drop;
             let (mut d, mut x) = self.descend(&x, false, 0, late, &|_, _| ())?;
             let mut pool = from.to_vec();
             pool.push(cur.clone());
             self.mix(&mut x, &mut d, &pool, late);
-            if d > best * 0.997 && x != cur {
+            // у вершины, где полный спуск уже кончился, тот же DPS: второй раз туда не ходим
+            let seen = |d: f64, peaks: &[f64]| peaks.iter().any(|p| (p - d).abs() < best * 1e-9);
+            if d > best * self.deep && !seen(d, &peaks) {
+                stats[k].1 += 1;
                 (d, x) = self.descend(&x, true, 0, late, &|_, _| ())?;
+                peaks.push(d);
             }
             if d > best * (1.0 + 1e-9) {
+                stats[k].2 += 1;
                 (best, cur) = (d, x);
                 near.clear();
-                log("встряска", best);
+                log(&format!("встряска {k}"), best);
                 if once {
                     break;
                 }
             }
         }
         self.drop = drop;
+        // встрясок, из них дошло до полного спуска, удач
+        log(&format!("встрясок по видам {stats:?}"), best);
         Some((best, cur))
     }
 

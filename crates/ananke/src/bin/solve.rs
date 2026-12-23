@@ -3,22 +3,22 @@
 //! `solve отряд.txt [-carry герой] [-s секунд] [-o out] [-seeds] [-walk]`. Из файла берётся только сборка — всё до
 //! `active`. Этапы: построить круг для каждого порядка поддержек; правки всех кругов — каждому началу; полный
 //! спуск — лучшим; встряски — двум; последняя четверть времени — то же на раскладах случайной энергии.
+//! `-from ротация.txt` — начать с готовой, а не строить (можно несколько).
 //! `-walk` — разрешить шаг после атаки и тем, у кого он в gcsim не измерен.
 
 use std::time::Instant;
 
 use ananke::sim::acts;
-use ananke::sim::beam::{Team, groups, mean};
+use ananke::sim::beam::{self, Team, groups, mean};
 use ananke::sim::measure::{Measure, SEARCH_SEED};
 use ananke::sim::plan::{self, Carry, Circle, Exit, Plan, Squad};
-use ananke::sim::polish::{Polish, Rot};
+use ananke::sim::polish::{Kick, Polish, Rot};
 use rayon::prelude::*;
 
 const ROUNDS: usize = 6;
 /// На сколько вариант может отстать от исходной ротации на границе круга, доля урона боя.
 const DROP: f64 = 0.005;
-/// Насколько могут портить ротацию правки, из которых складываются встряски.
-const LOSSES: [f64; 2] = [0.01, 0.03];
+const KICKS: [Kick; 2] = [Kick { edits: (2, 4), loss: (0.0, 0.03) }, Kick { edits: (1, 1), loss: (0.02, 0.1) }];
 
 struct Seed {
     dps: f64,
@@ -30,6 +30,7 @@ fn main() {
     ananke::init_threads();
     let (mut files, mut out, mut secs, mut carry, mut laps, mut seed) = (vec![], None, 60.0f64, None, 1usize, 1u64);
     let (mut seeds_only, mut walk) = (false, false);
+    let mut from_files: Vec<String> = vec![];
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut val = || args.next().unwrap_or_else(|| panic!("{a} needs a value"));
@@ -39,6 +40,7 @@ fn main() {
             "-carry" => carry = Some(val()),
             "-seed" => seed = val().parse().expect("-seed"),
             "-laps" => laps = val().parse().expect("-laps"),
+            "-from" => from_files.push(val()),
             "-seeds" => seeds_only = true,
             "-walk" => walk = true,
             _ => files.push(a),
@@ -74,9 +76,23 @@ fn main() {
         let tag: Vec<String> = cur.half[0].slots.iter().map(|x| names[x.0].chars().take(3).collect()).collect();
         Some((best, circles, tag.join("-")))
     };
-    let mut built: Vec<(f64, Vec<String>, String)> = jobs.par_iter().filter_map(build).collect();
+    // готовые ротации (`-from`) вместо построенных: сборка — из первого файла, круги — то, что в них сыграно
+    let ready: Vec<(Vec<String>, String)> = from_files
+        .iter()
+        .map(|f| {
+            let t = std::fs::read_to_string(f).expect("read a start");
+            (beam::lines(&t), format!("{head}{}", t.lines().skip_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect::<String>()))
+        })
+        .collect();
+    let mut built: Vec<(f64, Vec<String>, String)> = if ready.is_empty() {
+        jobs.par_iter().filter_map(build).collect()
+    } else {
+        ready.iter().enumerate().filter_map(|(i, x)| Some((0.0, fixed.circles(&x.1).ok().filter(|c| c.len() == ROUNDS)?, format!("начало {}", i + 1)))).collect()
+    };
     built.sort_by(|a, b| b.0.total_cmp(&a.0));
-    built.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-6);
+    if ready.is_empty() {
+        built.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-6);
+    }
     let show = |v: &mut dyn Iterator<Item = (&str, f64)>| v.take(8).map(|x| format!("{} {:.0}", x.0, x.1)).collect::<Vec<_>>().join(", ");
     println!("[{:5.1} с] начала: {}", now(), show(&mut built.iter().map(|x| (x.2.as_str(), x.0))));
     if seeds_only {
@@ -121,7 +137,7 @@ fn main() {
     stage("правки всех кругов", &mut pool, 99, 0.3, &|r, late| p.descend(r, false, 0, late, &quiet));
     stage("полный спуск", &mut pool, 4, 0.5, &|r, late| p.descend(r, true, 0, late, &quiet));
     let from: Vec<Rot> = pool.iter().map(|x| x.rot.clone()).collect();
-    stage("встряски", &mut pool, 2, 0.75, &|r, late| shaker().shake(r, &from, &LOSSES, false, seed, late, &quiet));
+    stage("встряски", &mut pool, 2, 0.75, &|r, late| shaker().shake(r, &from, &KICKS, false, seed, late, &quiet));
 
     // случайная энергия: спуск и встряски на представителях раскладов; принимается то, что лучше на всех 64
     // здесь есть и «взрыв, если готов»: без него в неудачном раскладе ротация стоит и ждёт энергию
@@ -135,6 +151,8 @@ fn main() {
     }
     let from: Vec<Rot> = from.iter().map(|r| p.read(&old.write(r)).expect("known actions")).collect();
     let score = |m: &Measure, r: &Rot| team.each(m, &p.write(r)).unwrap_or_else(|| vec![0.0]);
+    // и сами готовые ротации, с условиями
+    pool.extend(ready.iter().filter_map(|x| Some(Seed { dps: 0.0, rot: p.read(&x.0)?, tag: "как было".into() })));
     let mut v: Vec<(Vec<f64>, Seed)> = pool.into_iter().map(|x| (score(&m, &x.rot), x)).collect();
     v.sort_by(|a, b| mean(&b.0).total_cmp(&mean(&a.0)));
     println!("[{:5.1} с] 64 расклада: {}", now(), show(&mut v.iter().map(|x| (x.1.tag.as_str(), mean(&x.0)))));
@@ -146,7 +164,7 @@ fn main() {
         let chosen: Vec<(usize, f64)> = pick.into_iter().zip(weights).collect();
         let mut q = Polish::new(&m, &team, &chosen);
         q.drop = DROP;
-        let found = if turn == 0 { q.descend(&best.rot, true, 0, &late, &quiet) } else { q.shake(&best.rot, &from, &LOSSES, true, seed + turn, &late, &quiet) };
+        let found = if turn == 0 { q.descend(&best.rot, true, 0, &late, &quiet) } else { q.shake(&best.rot, &from, &KICKS, true, seed + turn, &late, &quiet) };
         turn += 1;
         let Some((e, r)) = found.map(|(_, r)| (score(&m, &r), r)).filter(|x| mean(&x.0) > mean(&each) + 1e-6) else { continue };
         (each, best.rot) = (e, r);
