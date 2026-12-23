@@ -3,6 +3,12 @@
 //! видны замены и отписки, но не новые подписчики — как в gcsim.
 
 
+use std::any::TypeId;
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
+use std::sync::{LazyLock, RwLock};
+
+use super::data::Words;
 use super::combat::{AttackEvent, Particle};
 use super::types::{Action, AnimState, AuraMod, Failure, Params, TargetRef};
 use super::Sim;
@@ -148,12 +154,56 @@ pub enum Args<'a> {
 
 crate::fn_kind!(
     /// Обработчик события.
-    HookObj, Hook, hook, fn(sim: &mut Sim, args: &mut Args<'_>)
+    HookObj, HookBox, hook_box, fn(sim: &mut Sim, args: &mut Args<'_>)
 );
 
-#[derive(Clone)]
+/// Подписка живёт до конца программы: одинаковых (та же функция и те же данные) хранится одна. Подписки почти
+/// все ставит подготовка боя, поэтому разных мало, а копии боя и вызовы ничего не считают и не ждут.
+pub type Hook = &'static dyn HookObj;
+
+pub fn hook<D: super::data::Data>(d: D, f: fn(&mut Sim, &mut Args<'_>, &D)) -> Hook {
+    type Known = HashMap<(TypeId, Words), Hook>;
+    static KNOWN: LazyLock<RwLock<Known>> = LazyLock::new(Default::default);
+    let new = hook_box(d, f);
+    let mut w = Words::default();
+    new.canon_fx(&mut w);
+    let key = (TypeId::of::<D>(), w);
+    if let Some(h) = KNOWN.read().unwrap().get(&key) {
+        return *h;
+    }
+    *KNOWN.write().unwrap().entry(key).or_insert_with(|| Box::leak(new))
+}
+
+/// Ключ подписки или модификатора: строка, одна на всю программу.
+pub fn name(s: &str) -> &'static str {
+    static KNOWN: LazyLock<RwLock<HashSet<&'static str>>> = LazyLock::new(Default::default);
+    thread_local! {
+        static NEAR: RefCell<HashSet<&'static str>> = RefCell::new(HashSet::new());
+    }
+    NEAR.with_borrow_mut(|near| {
+        if let Some(x) = near.get(s) {
+            return *x;
+        }
+        let old = KNOWN.read().unwrap().get(s).copied();
+        let x = old.unwrap_or_else(|| {
+            let mut all = KNOWN.write().unwrap();
+            match all.get(s) {
+                Some(x) => x,
+                None => {
+                    let x: &'static str = Box::leak(s.to_string().into_boxed_str());
+                    all.insert(x);
+                    x
+                }
+            }
+        });
+        near.insert(x);
+        x
+    })
+}
+
+#[derive(Clone, Copy)]
 struct Sub {
-    key: String,
+    key: &'static str,
     f: Option<Hook>,
 }
 
@@ -175,7 +225,7 @@ impl Events {
         if let Some(s) = list.iter_mut().rev().find(|s| s.key == key) {
             s.f = Some(f);
         } else {
-            list.push(Sub { key: key.to_string(), f: Some(f) });
+            list.push(Sub { key: name(key), f: Some(f) });
         }
     }
     pub fn unsubscribe(&mut self, e: Ev, key: &str) {
@@ -187,10 +237,10 @@ impl Events {
     }
     /// Ключи действующих подписок на событие.
     pub fn listeners(&self, e: Ev) -> Vec<&str> {
-        self.subs[e as usize].iter().filter(|s| s.f.is_some()).map(|s| s.key.as_str()).collect()
+        self.subs[e as usize].iter().filter(|s| s.f.is_some()).map(|s| s.key).collect()
     }
     fn get(&self, e: Ev, i: usize) -> Option<Hook> {
-        self.subs[e as usize].get(i).and_then(|s| s.f.clone())
+        self.subs[e as usize].get(i).and_then(|s| s.f)
     }
     fn len(&self, e: Ev) -> usize {
         self.subs[e as usize].len()

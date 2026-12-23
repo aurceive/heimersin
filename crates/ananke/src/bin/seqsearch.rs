@@ -152,7 +152,7 @@ fn key(n: &Node) -> Key {
                 .filter(|m| m.dur > 0 && m.active(s.f))
                 .map(|m| {
                     let left = m.expiry() - s.f;
-                    (m.key.as_str(), if left <= 120 { 1 } else if left <= 300 { 2 } else { 3 })
+                    (m.key, if left <= 120 { 1 } else if left <= 300 { 2 } else { 3 })
                 })
                 .collect();
             st.sort();

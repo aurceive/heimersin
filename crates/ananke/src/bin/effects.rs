@@ -95,7 +95,7 @@ fn observe(path: &str) -> (BTreeMap<(String, String), Seen>, Applied, Vec<(Strin
         }
         for (h, mods) in holders {
             for m in mods.iter().filter(|m| m.active(now)) {
-                let k = (m.key.clone(), h.clone());
+                let k = (m.key.to_string(), h.clone());
                 let e = m.expiry();
                 let x = seen.entry(k.clone()).or_insert_with(|| Seen { first: now, ..Default::default() });
                 x.kind = kind_name(&m.kind);

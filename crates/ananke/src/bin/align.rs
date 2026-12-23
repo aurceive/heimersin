@@ -206,7 +206,7 @@ fn record(m: &Measure, src: &str) -> Fight {
         };
         for (c, ch) in f.sim.chars.iter().enumerate() {
             for md in ch.mods.iter().filter(|x| x.active(f.sim.f)) {
-                let key = Key { on: c, name: md.key.clone() };
+                let key = Key { on: c, name: md.key.to_string() };
                 let forever = md.dur < 0;
                 let (sort, on) = match &md.kind {
                     Kind::Stat { amount, .. } => (Sort::Stat, !forever || amount.call(&f.sim).is_some_and(|v| v.iter().any(|x| *x != 0.0))),
@@ -217,7 +217,7 @@ fn record(m: &Measure, src: &str) -> Fight {
             }
         }
         for md in f.sim.combat.enemies[0].mods.iter().filter(|x| x.active(f.sim.f)) {
-            let key = Key { on: FOE, name: md.key.clone() };
+            let key = Key { on: FOE, name: md.key.to_string() };
             match &md.kind {
                 Kind::Resist { ele, value } => see(key, Sort::Resist, ele.name().to_string(), *value, false, true),
                 Kind::Status => see(key, Sort::Late, String::new(), 0.0, false, true),

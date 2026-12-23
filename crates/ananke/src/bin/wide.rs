@@ -495,7 +495,9 @@ fn main() {
                 played.insert(format!("{}; {}", acts::text(&s.list, &names, &x.path), x.plan.as_ref().unwrap()));
             }
             plays += v.len() * s.acts.len();
-            let next: Vec<Node> = v.par_iter().flat_map_iter(|x| (0..s.acts.len() as u8).filter_map(|a| s.child(x, a))).collect();
+            // работа делится по парам «узел, действие»: узлов мало, а доигрывания долгие
+            let jobs: Vec<(usize, u8)> = (0..v.len()).flat_map(|i| (0..s.acts.len() as u8).map(move |a| (i, a))).collect();
+            let next: Vec<Node> = jobs.par_iter().with_max_len(1).filter_map(|&(i, a)| s.child(&v[i], a)).collect();
             for x in next {
                 bins.entry(x.at / bin).or_default().push(x);
             }
@@ -536,10 +538,10 @@ fn main() {
         let old = late(best.as_ref().map_or(src.as_str(), |b| &b.1));
         let top = few.into_iter().map(|x| (late(&x.2.0), x)).max_by(|a, b| a.0.total_cmp(&b.0)).filter(|x| !tail || x.0 > old).map(|x| x.1);
         let Some((dps, t, (text, circles))) = top else {
-            println!("шаг {turn}: лучше не нашлось, {plays} проб, {:.0} с", clock.elapsed().as_secs_f64());
+            println!("шаг {turn}: лучше не нашлось, {plays} проб, {:.1} с", clock.elapsed().as_secs_f64());
             break;
         };
-        println!("шаг {turn}: λ {:.0} → {dps:.0} DPS; {plays} проб, готовых {}, {:.0} с", s.lam, played.len(), clock.elapsed().as_secs_f64());
+        println!("шаг {turn}: λ {:.0} → {dps:.0} DPS; {plays} проб, готовых {}, {:.1} с", s.lam, played.len(), clock.elapsed().as_secs_f64());
         let grew = best.as_ref().is_none_or(|b| dps > b.0 * (1.0 + 1e-9));
         if grew {
             best = Some((dps, text, circles));

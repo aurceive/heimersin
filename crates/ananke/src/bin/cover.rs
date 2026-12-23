@@ -54,7 +54,7 @@ fn run(f: &Fight, carry: usize, undo: &[String], part: Option<usize>, limit: i32
     while f.to_boundary().expect("fight") == Step::Frame && f.sim.f < limit {
         let now = f.sim.f;
         let on = (f.sim.active() == carry) as usize;
-        let mut keys: Vec<String> = f.sim.chars.iter().flat_map(|c| &c.mods).chain(&f.sim.combat.enemies[0].mods).filter(|m| m.active(now)).map(|m| m.key.clone()).collect();
+        let mut keys: Vec<String> = f.sim.chars.iter().flat_map(|c| &c.mods).chain(&f.sim.combat.enemies[0].mods).filter(|m| m.active(now)).map(|m| m.key.to_string()).collect();
         keys.retain(|k| !k.starts_with("undo-"));
         keys.sort();
         keys.dedup();
@@ -65,7 +65,7 @@ fn run(f: &Fight, carry: usize, undo: &[String], part: Option<usize>, limit: i32
         let shred: Vec<_> = f.sim.combat.enemies[0]
             .mods
             .iter()
-            .filter(|m| m.active(now) && undo.contains(&m.key))
+            .filter(|m| m.active(now) && undo.iter().any(|u| u == m.key))
             .filter_map(|m| if let Kind::Resist { ele, value } = m.kind { Some((format!("undo-{}", m.key), ele, value)) } else { None })
             .collect();
         if part == Some(on) {

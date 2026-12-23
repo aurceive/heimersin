@@ -204,7 +204,7 @@ impl Sim {
                     super::mods::Kind::ReactBonus(amount) => {
                         let r = amount.call(sim, i);
                         if r != 0.0 {
-                            parts.insert(md.key.clone(), json!({"rb": r}));
+                            parts.insert(md.key.to_string(), json!({"rb": r}));
                         }
                         None
                     }
@@ -214,7 +214,7 @@ impl Sim {
                     let o: serde_json::Map<String, serde_json::Value> =
                         NAMES.iter().filter(|(k, _)| v[*k] != 0.0).map(|(k, n)| (n.to_string(), json!(v[*k]))).collect();
                     if !o.is_empty() {
-                        parts.insert(md.key.clone(), serde_json::Value::Object(o));
+                        parts.insert(md.key.to_string(), serde_json::Value::Object(o));
                     }
                 }
             }
@@ -231,8 +231,8 @@ impl Sim {
                 "active": sim.player.active, "rb": rb, "parts": parts,
                 "cause": sim.end.cause, "snap": atk.snapshot.source_frame, "amped": i.amped,
                 "batk": s[st::BASE_ATK], "atkp": s[st::ATKP], "atkf": s[st::ATK],
-                "mods": sim.chars[i.actor].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key.clone()).collect::<Vec<_>>(),
-                "emods": sim.combat.enemies[e].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key.clone()).collect::<Vec<_>>(),
+                "mods": sim.chars[i.actor].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key).collect::<Vec<_>>(),
+                "emods": sim.combat.enemies[e].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key).collect::<Vec<_>>(),
             });
             sim.trace_emit("hit", m.as_object().unwrap().clone());
         });

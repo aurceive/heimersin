@@ -391,27 +391,25 @@ impl Sim {
     /// Статы со всеми действующими модификаторами; истёкшие модификаторы статов удаляются.
     pub fn char_stats(&mut self, c: usize) -> Stats {
         let f = self.f;
+        let ended = |m: &Mod| matches!(m.kind, Kind::Stat { .. }) && m.expiry() <= f && m.expiry() != -1;
         let mut stats = self.chars[c].base_stats;
-        let n = self.chars[c].mods.len();
-        let mut keep = Vec::with_capacity(n);
-        for i in 0..n {
-            let m = &self.chars[c].mods[i];
+        let mut any = false;
+        for m in &self.chars[c].mods {
+            if ended(m) {
+                any = true;
+                continue;
+            }
             if let Kind::Stat { amount, .. } = &m.kind {
-                if m.expiry() <= f && m.expiry() != -1 {
-                    keep.push(false);
-                    continue;
-                }
-                let amount = amount.clone();
                 if let Some(a) = amount.call(self) {
                     for (s, v) in stats.iter_mut().zip(a.iter()) {
                         *s += v;
                     }
                 }
             }
-            keep.push(true);
         }
-        let mut it = keep.into_iter();
-        self.chars[c].mods.retain(|_| it.next().unwrap());
+        if any {
+            self.chars[c].mods.retain(|m| !ended(m));
+        }
         stats
     }
     /// Один стат с действующими модификаторами (без удаления истёкших).
@@ -506,47 +504,43 @@ impl Sim {
             return;
         }
         let f = self.f;
-        let n = self.chars[c].mods.len();
-        let mut keep = Vec::with_capacity(n);
-        for i in 0..n {
-            let m = &self.chars[c].mods[i];
+        let ended = |m: &Mod| matches!(m.kind, Kind::Attack(_)) && m.expiry() <= f && m.expiry() != -1;
+        let mut any = false;
+        for m in &self.chars[c].mods {
+            if ended(m) {
+                any = true;
+                continue;
+            }
             if let Kind::Attack(amount) = &m.kind {
-                if m.expiry() <= f && m.expiry() != -1 {
-                    keep.push(false);
-                    continue;
-                }
-                let amount = amount.clone();
                 if let Some(v) = amount.call(self, a, t) {
                     for (s, x) in a.snapshot.stats.iter_mut().zip(v.iter()) {
                         *s += x;
                     }
                 }
             }
-            keep.push(true);
         }
-        let mut it = keep.into_iter();
-        self.chars[c].mods.retain(|_| it.next().unwrap());
+        if any {
+            self.chars[c].mods.retain(|m| !ended(m));
+        }
     }
 
     pub fn react_bonus(&mut self, c: usize, ai: &AttackInfo) -> f64 {
         let f = self.f;
         let mut amt = 0.0;
-        let n = self.chars[c].mods.len();
-        let mut keep = Vec::with_capacity(n);
-        for i in 0..n {
-            let m = &self.chars[c].mods[i];
+        let ended = |m: &Mod| matches!(m.kind, Kind::ReactBonus(_)) && !m.active(f);
+        let mut any = false;
+        for m in &self.chars[c].mods {
+            if ended(m) {
+                any = true;
+                continue;
+            }
             if let Kind::ReactBonus(amount) = &m.kind {
-                if !m.active(f) {
-                    keep.push(false);
-                    continue;
-                }
-                let amount = amount.clone();
                 amt += amount.call(self, ai);
             }
-            keep.push(true);
         }
-        let mut it = keep.into_iter();
-        self.chars[c].mods.retain(|_| it.next().unwrap());
+        if any {
+            self.chars[c].mods.retain(|m| !ended(m));
+        }
         amt
     }
 

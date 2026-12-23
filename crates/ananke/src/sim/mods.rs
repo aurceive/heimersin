@@ -29,7 +29,7 @@ pub enum Kind {
 
 #[derive(Clone)]
 pub struct Mod {
-    pub key: String,
+    pub key: &'static str,
     /// Длительность; −1 — бессрочно.
     pub dur: i32,
     pub hitlag: bool,
@@ -40,7 +40,7 @@ pub struct Mod {
 
 impl Mod {
     pub fn new(key: &str, dur: i32, kind: Kind) -> Mod {
-        Mod { key: key.to_string(), dur, hitlag: false, expiry: 0, extension: 0, kind }
+        Mod { key: super::event::name(key), dur, hitlag: false, expiry: 0, extension: 0, kind }
     }
     pub fn with_hitlag(key: &str, dur: i32, kind: Kind) -> Mod {
         Mod { hitlag: true, ..Mod::new(key, dur, kind) }
@@ -88,7 +88,7 @@ impl Mod {
 
 /// Добавляет модификатор (срок уже выставлен); возвращает, заменил ли он действующий.
 pub fn add(mods: &mut Vec<Mod>, m: Mod, f: i32) -> bool {
-    match find(mods, &m.key) {
+    match find(mods, m.key) {
         None => {
             mods.push(m);
             false

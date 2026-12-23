@@ -434,6 +434,7 @@ macro_rules! fn_kind {
         pub trait $obj: Send + Sync {
             fn call(&self, $($a: $t),*) $(-> $r)?;
             fn canon_fx(&self, w: &mut $crate::sim::data::Words);
+            fn copy(&self) -> Box<dyn $obj>;
         }
         impl<D: $crate::sim::data::Data> $obj for $crate::sim::data::Fx<fn($($t,)* &D) $(-> $r)?, D> {
             #[inline]
@@ -444,15 +445,24 @@ macro_rules! fn_kind {
                 w.word(self.f as usize as u64);
                 self.d.canon(w);
             }
+            fn copy(&self) -> Box<dyn $obj> {
+                Box::new($crate::sim::data::Fx { f: self.f, d: self.d.clone() })
+            }
+        }
+        // у каждой копии боя функции свои: общие со счётчиком ссылок заставляли потоки ждать друг друга
+        impl Clone for Box<dyn $obj> {
+            fn clone(&self) -> Self {
+                (**self).copy()
+            }
         }
         impl $crate::sim::data::Canon for dyn $obj {
             fn canon(&self, w: &mut $crate::sim::data::Words) {
                 self.canon_fx(w);
             }
         }
-        pub type $ptr = std::sync::Arc<dyn $obj>;
+        pub type $ptr = Box<dyn $obj>;
         pub fn $make<D: $crate::sim::data::Data>(d: D, f: fn($($t,)* &D) $(-> $r)?) -> $ptr {
-            std::sync::Arc::new($crate::sim::data::Fx { f, d })
+            Box::new($crate::sim::data::Fx { f, d })
         }
     };
 }
