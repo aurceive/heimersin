@@ -8,7 +8,7 @@
 use std::time::Instant;
 
 use ananke::sim::acts;
-use ananke::sim::beam::{Team, mean};
+use ananke::sim::beam::{Team, groups, mean};
 use ananke::sim::measure::{Measure, SEARCH_SEED};
 use ananke::sim::plan::{self, Carry, Circle, Exit, Plan, Squad};
 use ananke::sim::polish::{Polish, Rot};
@@ -24,7 +24,7 @@ struct Seed {
 
 fn main() {
     ananke::init_threads();
-    let (mut files, mut out, mut secs, mut carry, mut laps) = (vec![], None, 120.0f64, None, 2usize);
+    let (mut files, mut out, mut secs, mut carry, mut laps) = (vec![], None, 60.0f64, None, 1usize);
     let (mut seeds_only, mut walk) = (false, false);
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -109,17 +109,35 @@ fn main() {
         println!("[{:5.1} с] {name}: {}", now(), show(&mut pool.iter().map(|x| (x.tag.as_str(), x.dps))));
     };
     stage("правки всех кругов", &mut pool, 99, 0.35, &|r, late| p.descend(r, false, 0, late, &quiet));
-    stage("полный спуск", &mut pool, 4, 0.65, &|r, late| p.descend(r, true, 0, late, &quiet));
-    stage("с пучком", &mut pool, 2, 1.0, &|r, late| p.climb(r, late, &quiet));
+    stage("полный спуск", &mut pool, 4, 0.55, &|r, late| p.descend(r, true, 0, late, &quiet));
+    stage("с пучком", &mut pool, 2, 0.75, &|r, late| p.climb(r, late, &quiet));
 
-    // проверка на раскладах энергии: выбирается тот, кто лучше на них
-    let m = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).energy(480, 720, 300, SEARCH_SEED);
-    let mut v: Vec<(f64, &Seed)> = pool.iter().map(|x| (team.each(&m, &p.write(&x.rot)).map_or(0.0, |v| mean(&v)), x)).collect();
-    v.sort_by(|a, b| b.0.total_cmp(&a.0));
-    for (d, x) in &v {
-        println!("[{:5.1} с] {}: без случайности {:.0}, 300 раскладов {d:.0}", now(), x.tag, x.dps);
+    // случайная энергия: спуск на представителях раскладов, принимается только то, что лучше на всех раскладах
+    let m = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).energy(480, 720, 64, SEARCH_SEED);
+    let score = |m: &Measure, r: &Rot| team.each(m, &p.write(r)).unwrap_or_else(|| vec![0.0]);
+    let mut v: Vec<(Vec<f64>, Seed)> = pool.into_iter().map(|x| (score(&m, &x.rot), x)).collect();
+    v.sort_by(|a, b| mean(&b.0).total_cmp(&mean(&a.0)));
+    println!("[{:5.1} с] 64 расклада: {}", now(), show(&mut v.iter().map(|x| (x.1.tag.as_str(), mean(&x.0)))));
+    let (mut each, mut best) = v.swap_remove(0);
+    let late = || now() > secs;
+    let mut few = 3;
+    while !late() && each.len() > 1 && few <= 12 {
+        let (pick, weights) = groups(&each, few);
+        let chosen: Vec<(usize, f64)> = pick.into_iter().zip(weights).collect();
+        let mut q = Polish::new(&m, &team, &chosen);
+        q.drop = p.drop;
+        let found = q.descend(&best.rot, true, 0, &late, &quiet);
+        let fresh = found.map(|(_, r)| (score(&m, &r), r)).filter(|x| mean(&x.0) > mean(&each) + 1e-6);
+        match fresh {
+            Some((e, r)) => (each, best.rot) = (e, r),
+            // на выбранных лучше, на всех — нет: представителей мало
+            None => few *= 2,
+        }
+        println!("[{:5.1} с] на раскладах: {:.0}", now(), mean(&each));
     }
+    let sure = score(&m.check(300), &best.rot);
+    println!("[{:5.1} с] итог {}: без случайности {:.0}, другие 300 раскладов {:.0}", now(), best.tag, p.value(&best.rot).unwrap_or(0.0), mean(&sure));
     if let Some(o) = out {
-        std::fs::write(format!("{o}.txt"), team.file(&p.write(&p.trim(&v[0].1.rot)))).expect("write");
+        std::fs::write(format!("{o}.txt"), team.file(&p.write(&p.trim(&best.rot)))).expect("write");
     }
 }

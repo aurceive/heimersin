@@ -578,7 +578,7 @@ pub fn split(list: &[Act], names: &[String], body: &str) -> Option<Vec<String>> 
 }
 
 /// Группы раскладов по DPS: границы — самые большие скачки. Представитель каждой и её вес.
-fn groups(v: &[f64], pick: usize) -> (Vec<usize>, Vec<f64>) {
+pub fn groups(v: &[f64], pick: usize) -> (Vec<usize>, Vec<f64>) {
     let mut order: Vec<usize> = (0..v.len()).collect();
     order.sort_by(|&a, &b| v[b].total_cmp(&v[a]));
     let mut cuts: Vec<usize> = (1..v.len()).filter(|&i| v[order[i - 1]] - v[order[i]] > 1.0).collect();
