@@ -26,7 +26,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Instant;
 
-use ananke::sim::acts::{self, Act, code};
+use ananke::sim::acts::{self, Act, WAIT, code};
 use ananke::sim::eval::{Code, Fight};
 use ananke::sim::measure::Measure;
 use ananke::sim::ready::{fold, unfold};
@@ -152,7 +152,12 @@ impl Search<'_> {
             let mut i = 0;
             while i < acts.len() {
                 let who = self.list[acts[i] as usize].who;
-                let j = i + acts[i..].iter().take_while(|&&a| self.list[a as usize].who == who).count();
+                if who == WAIT {
+                    i += 1;
+                    continue;
+                }
+                // ожидание — часть выхода, в котором оно стоит
+                let j = i + acts[i..].iter().take_while(|&&a| [who, WAIT].contains(&self.list[a as usize].who)).count();
                 let mut e = Exit { who, before: done[who], casts: vec![], since: vec![], tails: vec![], texts: vec![] };
                 mark = mark.max(f.sim.f);
                 for k in i..j {
@@ -272,6 +277,10 @@ impl Search<'_> {
     fn child(&self, x: &Node, a: u8) -> Option<Node> {
         let Act { who, what, .. } = self.list[a as usize];
         let active = x.look.key.0;
+        if who == WAIT && x.path.is_empty() {
+            return None;
+        }
+        let who = if who == WAIT { active } else { who };
         if who != active && matches!(what, "dash" | "jump" | "charge" | "walk") {
             return None;
         }
@@ -396,7 +405,7 @@ fn main() {
     let start = if lines.len() == rounds { lines } else { m.circles(&src).expect("circles") };
     // шаг — только тому, кто шагает уже в этой ротации; по готовности — кому велено или кто уже так делает
     let does = |n: &str, what: &str| start.iter().flat_map(|r| r.split("; ")).any(|e| e.split_once(' ').is_some_and(|(w, l)| w == n && l.split(", ").any(|a| a.split(':').next() == Some(what))));
-    let mut list = acts::list_of(&names, ready || start.iter().any(|r| r.contains("burst?")), |n| does(n, "walk"), false);
+    let mut list = acts::list_of(&names, ready || start.iter().any(|r| r.contains("burst?")), |n| does(n, "walk"), start.iter().any(|r| r.contains("wait(")));
     for (who, n) in names.iter().enumerate() {
         let resets = m.fight(&src).expect("fight").sim.chars[who].weapon.key.starts_with("sacrificialfragments") || m.fight(&src).expect("fight").sim.chars[who].weapon.key.starts_with("sacrificialsword");
         if resets && ready || does(n, "skill?") {
@@ -547,6 +556,9 @@ fn split(list: &[Act], names: &[String], body: &str) -> Option<Vec<String>> {
     let (mut out, mut seen, mut from, mut active) = (vec![], 0u32, 0, usize::MAX);
     for (i, &a) in path.iter().enumerate() {
         let Act { who, what, counts } = list[a as usize];
+        if who == WAIT {
+            continue;
+        }
         if who != active {
             if seen == (1 << names.len()) - 1 {
                 out.push(acts::text(list, names, &path[from..i]));

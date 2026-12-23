@@ -70,6 +70,8 @@ def load(p):
     for l in lines:
         exits = []
         for e in l.split("; "):
+            if " " not in e:
+                continue  # ожидания поиску не нужны
             who, acts = e.split(" ", 1)
             v = []
             for x in acts.split(", "):

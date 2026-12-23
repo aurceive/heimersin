@@ -8,7 +8,7 @@ use pronoia::build::Squad;
 
 #[test]
 fn bursts_wait_for_energy() {
-    let src = include_str!("../../../tools/human/user-no-energy.txt");
+    let src = include_str!("user-no-energy.txt");
     let (head, body) = src.split_once("active danica;\n").unwrap();
     let circles: Vec<&str> = body.lines().take(2).collect();
     // взрыв хочется и в первом круге

@@ -1,5 +1,5 @@
-# Отряд Флинса (Флинс, Инеффа, Коломбина, Сахароза): лучшая найденная пара «ротация + артефакты» (docs/squads.md). Строка после active — круг.
-# score -rot 6 — 151 403 ± 118 DPS, +1,5 % к ротации базы KQM; gcsim — 151 727 ± 71.
+# Отряд Флинса (Флинс, Инеффа, Коломбина, Сахароза): лучшая найденная пара «ротация + артефакты» (docs/wide.md). Строка после active — круг.
+# score -rot 6 — 152 293 ± 161 DPS, +2,1 % к ротации базы KQM; gcsim — 152 491 ± 167 (300 боёв).
 options swap_delay=12 iteration=1000;
 
 flins char lvl=90/90 cons=0 talent=9,9,9;
@@ -30,9 +30,9 @@ target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=999999999; # standard ST target
 energy every interval=600,601 amount=1; # standard Energy drops
 
 active ineffa;
-ineffa skill; columbina skill; sucrose attack:2; columbina burst; sucrose attack:1, skill, dash; flins skill, attack:1, skill, attack:1, burst, attack:4, dash, attack:4, dash, attack:2, skill, attack:1, burst, attack:4;
-sucrose skill, dash, attack:1; ineffa skill, burst; columbina attack:1, skill; flins attack:1; sucrose attack:1, burst; flins skill, attack:1, skill, burst, attack:3, charge, dash, attack:3, charge, dash, attack:2, skill, dash, burst, attack:4;
-sucrose attack:1, skill; ineffa skill; columbina attack:1, charge, skill; sucrose attack:1, charge; columbina burst; sucrose skill, jump, attack:1; flins skill, attack:1, skill, dash, burst, attack:1, dash, attack:3, dash, attack:3, charge, dash, attack:2, skill, burst, attack:1, dash, attack:1, dash;
-sucrose attack:1, skill, dash; ineffa skill, burst, dash, attack:1; columbina skill, dash, attack:1; sucrose attack:1, burst; flins skill, attack:1, skill, dash, burst, attack:4, dash, attack:3, charge, dash, attack:2, skill, attack:1, burst, attack:1, dash, attack:3;
-sucrose attack:1, charge, skill, dash; ineffa skill, attack:1, jump; sucrose attack:1, charge; columbina skill, dash, burst; sucrose attack:1, skill, dash; flins skill, skill, attack:1, burst, attack:3, charge, jump, attack:3, charge, dash, attack:1, skill, burst, attack:2, dash, attack:2;
-sucrose attack:1; ineffa skill, burst, jump; columbina skill, attack:1; sucrose attack:1, skill, dash, burst; flins skill, attack:1, skill, dash, burst, attack:1, dash, attack:3, dash, attack:4, dash, attack:1, dash, skill, attack:1, burst, dash, attack:2;
+ineffa skill; columbina skill, burst; sucrose attack, skill, dash; flins skill, skill, attack, burst, attack, dash, attack, attack, attack, attack, jump, attack, attack, attack, attack, jump, skill, burst, attack;
+sucrose skill, attack; flins attack, attack; ineffa skill, burst, attack; columbina skill, jump; sucrose attack, burst; flins skill, attack, skill, burst, attack, jump, attack, attack, attack, charge, jump, attack, attack, attack, attack, dash, skill, burst, attack;
+sucrose attack, attack, charge; ineffa skill, jump; sucrose skill, jump, attack, attack, attack, charge, attack; columbina skill, burst; sucrose skill, jump, attack; flins skill, attack, skill, attack, burst, attack, attack, attack, jump, attack, attack, attack, attack, dash, attack, attack, attack, skill, burst, attack;
+sucrose skill, attack; ineffa attack, skill, burst; columbina attack, skill; sucrose attack, burst, attack, charge; flins skill, attack, attack, skill, burst, dash, attack, attack, attack, attack, jump, jump, attack, attack, attack, attack, attack, skill, burst, attack;
+sucrose attack, attack, skill, dash, attack, attack; ineffa skill, attack, attack; flins attack, attack, jump, dash; columbina skill, burst; sucrose skill, jump, attack; flins skill, attack, skill, attack, burst, attack, jump, attack, attack, charge, attack, charge, attack, skill, burst, attack;
+sucrose attack, skill; flins attack, attack, jump; ineffa skill, burst, jump; sucrose attack, dash, burst; columbina skill, attack; flins skill, attack, skill, burst, attack;
