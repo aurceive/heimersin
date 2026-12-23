@@ -21,6 +21,8 @@ fn main() {
             "-s" => secs = val().parse().expect("-s"),
             "-pairs" => pairs = val().parse().expect("-pairs"),
             "-all" => all = true,
+            // только причесать конец
+            "-trim" => secs = -1.0,
             "-climb" => climb = true,
             "-seed" => seed = val().parse().expect("-seed"),
             "-shake" => shake = val().parse().expect("-shake"),

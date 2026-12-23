@@ -24,7 +24,7 @@ use super::{EnergyRolls, Flags, SimResult};
 use rayon::prelude::*;
 use std::sync::Arc;
 
-/// Сколько кадров действие ждёт готовности, прежде чем его пропустят (правило т1).
+/// Сколько кадров действие ждёт готовности, прежде чем его пропустят (правило т1); только без раскладов.
 pub const WAIT_CAP: i32 = 600;
 
 /// Розыгрыш раскладов для поиска.
@@ -174,7 +174,9 @@ impl Measure {
         f.sim.flags.damage_mode = self.rot > 0;
         f.sim.rotations.limit = self.rot;
         if self.rot > 0 {
-            f.sim.flags.skip_waiting_after = WAIT_CAP;
+            // со случайной энергией ждут до конца, как в gcsim: иначе поиск находит ротации, которым пропуск взрыва
+            // по этому правилу выгоден, а сыграть их так нельзя. Пропуск записывают явно: `burst?`
+            f.sim.flags.skip_waiting_after = if self.rolls.is_empty() { WAIT_CAP } else { 0 };
             f.sim.end.tail = true;
         }
         if !self.rolls.is_empty() && f.sim.energy.active && !f.sim.energy.once {

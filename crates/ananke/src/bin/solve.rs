@@ -124,7 +124,16 @@ fn main() {
     stage("встряски", &mut pool, 2, 0.75, &|r, late| shaker().shake(r, &from, &LOSSES, false, seed, late, &quiet));
 
     // случайная энергия: спуск и встряски на представителях раскладов; принимается то, что лучше на всех 64
+    // здесь есть и «взрыв, если готов»: без него в неудачном раскладе ротация стоит и ждёт энергию
     let m = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).energy(480, 720, 64, SEARCH_SEED);
+    let old = p;
+    let mut team = team.clone();
+    team.list.extend((0..names.len()).map(|who| acts::Act { who, what: "burst?", counts: true }));
+    let p = Polish::new(&fixed, &team, &[(0, 1.0)]);
+    for x in &mut pool {
+        x.rot = p.read(&old.write(&x.rot)).expect("known actions");
+    }
+    let from: Vec<Rot> = from.iter().map(|r| p.read(&old.write(r)).expect("known actions")).collect();
     let score = |m: &Measure, r: &Rot| team.each(m, &p.write(r)).unwrap_or_else(|| vec![0.0]);
     let mut v: Vec<(Vec<f64>, Seed)> = pool.into_iter().map(|x| (score(&m, &x.rot), x)).collect();
     v.sort_by(|a, b| mean(&b.0).total_cmp(&mean(&a.0)));

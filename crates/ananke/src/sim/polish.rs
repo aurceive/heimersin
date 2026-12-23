@@ -131,16 +131,23 @@ impl<'a> Polish<'a> {
         self.legal(r).then(|| self.finish(&self.roots[first], r.iter().flatten(), None))?
     }
 
-    /// Та же ротация без действий, до которых бой не дошёл. Последнее действие бой только завершает (смена
-    /// закрывает круг), оно само не играется, поэтому может быть невозможным: тогда вместо него — начало круга.
+    /// Та же ротация без действий, до которых бой не дошёл. Последнее действие бой только завершает: смена закрывает
+    /// круг, само оно не играется, поэтому поиск мог взять и невозможное, и то, чего ждать долго. Вместо него —
+    /// обычная атака другого героя.
     pub fn trim(&self, r: &Rot) -> Rot {
         let old = self.value(r).unwrap_or(0.0);
         let cut = self.cut(r);
-        let first = cut[0][0];
-        let mut last = cut.clone();
-        let end = last.last_mut().and_then(|c| c.last_mut()).expect("an action");
-        *end = first;
-        if self.value(&last).is_some_and(|d| d >= old - 1e-6) { last } else { cut }
+        let flat: Vec<u8> = cut.iter().flatten().copied().collect();
+        // у Даники атака во время навыка невозможна
+        let hits = (0..self.team.list.len() as u8).filter(|&a| self.team.list[a as usize].what == "attack:1" && self.team.names[self.who(a)] != "danica");
+        for a in hits.filter(|&a| flat.len() < 2 || self.who(a) != self.who(flat[flat.len() - 2])) {
+            let mut x = cut.clone();
+            *x.last_mut().and_then(|c| c.last_mut()).expect("an action") = a;
+            if self.value(&x).is_some_and(|d| d >= old - 1e-6) {
+                return x;
+            }
+        }
+        cut
     }
 
     fn cut(&self, r: &Rot) -> Rot {
