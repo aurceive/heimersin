@@ -65,7 +65,7 @@ fn main() {
     let names: Vec<String> = any.sim.chars.iter().map(|c| c.key.clone()).collect();
     let hits: Vec<usize> = any.sim.chars.iter().map(|c| c.normal_hit_num as usize).collect();
     let vortex = any.sim.custom.contains_key("stellar-swirl-enabled") && any.sim.chars.iter().any(|c| c.element == ananke::sim::types::Element::Anemo);
-    let squad = Squad { head: head.clone(), names: names.clone(), hits, m: fixed.clone(), wide: false, exits: 1, rolls: 0, keep: true, laps, walk, vortex };
+    let squad = Squad { head: head.clone(), names: names.clone(), hits, m: fixed.clone(), wide: false, exits: 1, rolls: 0, keep: true, laps, walk, vortex, longest: i32::MAX };
 
     // начала: каждый порядок поддержек, касты по готовности и с ожиданием
     let mut jobs: Vec<(usize, Vec<usize>, bool)> = vec![];
@@ -74,17 +74,17 @@ fn main() {
             jobs.extend([false, true].map(|wait| (c, o.clone(), wait)));
         }
     }
-    let build = |(c, order, wait): &(usize, Vec<usize>, bool)| {
-        let main = Carry { hits: squad.hits[*c], cancel: 0, skill: 1, burst: 1, first: 0, extra: 0, field: 600 };
+    let build = |squad: &Squad, (c, order, wait): &(usize, Vec<usize>, bool)| {
+        let main = Carry { hits: squad.hits[*c], cancel: 0, skill: 1, burst: 1, first: 0, extra: 0, field: squad.longest.min(600) };
         let exit = |wait| Exit { skills: 1, burst: 1, attack: 0, wait };
         let mut slots: Vec<(usize, Exit)> = order.iter().map(|&x| (x, exit(*wait))).collect();
         slots.push((*c, exit(false)));
         let mut cur = Plan { carry: *c, half: vec![Circle { slots, main }] };
         let mut best = squad.play(&cur).map_or(0.0, |x| x.0);
-        plan::fit_circle(&squad, &mut cur, &mut best, 0);
+        plan::fit_circle(squad, &mut cur, &mut best, 0);
         let circles = fixed.circles(&squad.program(&cur)).ok().filter(|c| best > 0.0 && c.len() == ROUNDS)?;
         let tag: Vec<String> = cur.half[0].slots.iter().map(|x| names[x.0].chars().take(3).collect()).collect();
-        Some((best, circles, tag.join("-")))
+        Some((best, circles, tag.join("-"), cur.half[0].main.field))
     };
     // готовые ротации (`-from`) вместо построенных: сборка — из первого файла, круги — то, что в них сыграно
     let ready: Vec<(Vec<String>, String)> = from_files
@@ -95,7 +95,20 @@ fn main() {
         })
         .collect();
     let mut built: Vec<(f64, Vec<String>, String)> = if ready.is_empty() {
-        jobs.par_iter().filter_map(build).collect()
+        let mut v: Vec<(usize, _)> = jobs.par_iter().enumerate().filter_map(|(i, j)| Some((i, build(&squad, j)?))).collect();
+        v.sort_by(|a, b| b.1.0.total_cmp(&a.1.0));
+        // двум лучшим — ещё и круг, где носитель на поле не дольше половины: из длинного круга в короткий правками не
+        // перейти
+        let short: Vec<_> = v
+            .iter()
+            .take(2)
+            .flat_map(|x| [2, 4].map(|k| (x.0, x.1.3 / k)))
+            .collect::<Vec<_>>()
+            .into_par_iter()
+            .filter_map(|(i, f)| build(&Squad { longest: f.max(40), head: squad.head.clone(), names: squad.names.clone(), hits: squad.hits.clone(), m: squad.m.clone(), ..squad }, &jobs[i]))
+            .map(|x| (x.0, x.1, format!("{}*", x.2)))
+            .collect();
+        v.into_iter().map(|x| (x.1.0, x.1.1, x.1.2)).chain(short).collect()
     } else {
         ready.iter().enumerate().filter_map(|(i, x)| Some((0.0, fixed.circles(&x.1).ok().filter(|c| c.len() == ROUNDS)?, format!("начало {}", i + 1)))).collect()
     };

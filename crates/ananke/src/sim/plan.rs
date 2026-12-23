@@ -88,6 +88,8 @@ pub struct Squad {
     pub walk: bool,
     /// Звёздное рассеивание в отряде: без прыжков.
     pub vortex: bool,
+    /// Наибольшее время поля носителя, кадры.
+    pub longest: i32,
 }
 
 /// Навыки с параметрами — из описания умений: вид первого навыка и то, что жмут после взрыва.
@@ -271,7 +273,9 @@ pub fn fit_circle(s: &Squad, cur: &mut Plan, best: &mut f64, h: usize) -> bool {
         let mut changed = false;
         // связка, касты носителя и время поля — вместе: они и есть его выход; вид навыка и порядок
         // особых — следом, иначе вариантов в десятки раз больше (`-wide` — всё сразу)
-        const FIELDS: [i32; 7] = [240, 360, 480, 600, 720, 840, 960];
+        const FIELDS: [i32; 9] = [60, 120, 240, 360, 480, 600, 720, 840, 960];
+        // короткие поля — только когда длинные запрещены: иначе вариантов больше, а толку нет
+        let fields = || FIELDS.into_iter().filter(|&f| f <= s.longest && (f >= 240 || s.longest < 960));
         let mut v = vec![];
         let ends = cancels(&s.names[carry]);
         // звёздный вихрь подбрасывает прыгнувшего
@@ -283,7 +287,7 @@ pub fn fit_circle(s: &Squad, cur: &mut Plan, best: &mut f64, h: usize) -> bool {
                     continue;
                 }
                 for (skill, burst) in [(0, 1), (0, 2), (1, 0), (1, 1), (2, 0), (2, 2)] {
-                    for field in FIELDS {
+                    for field in fields() {
                         let main = Carry { hits, cancel, skill, burst, field, ..cur.half[h].main.clone() };
                         if !s.wide {
                             v.push(cur.with(h, |x| x.main = main));
@@ -304,7 +308,7 @@ pub fn fit_circle(s: &Squad, cur: &mut Plan, best: &mut f64, h: usize) -> bool {
             for f in 0..first.len() {
                 for e in 0..extra.len() {
                     for hits in 1..=s.hits[carry] {
-                        for field in FIELDS {
+                        for field in fields() {
                             v.push(cur.with(h, |x| x.main = Carry { hits, first: f, extra: e, field, ..x.main.clone() }));
                         }
                     }
@@ -312,7 +316,7 @@ pub fn fit_circle(s: &Squad, cur: &mut Plan, best: &mut f64, h: usize) -> bool {
             }
             changed |= s.improve(cur, best, v);
         }
-        let v = (120..1500).step_by(20).map(|field| cur.with(h, |x| x.main.field = field)).collect();
+        let v = (if s.longest < 960 { 20 } else { 120 }..1500).step_by(20).filter(|&f| f <= s.longest).map(|field| cur.with(h, |x| x.main.field = field)).collect();
         changed |= s.improve(cur, best, v);
         for i in 0..cur.half[h].slots.len() - 1 {
             let more = cur.half[h].count(cur.half[h].slots[i].0) > 1;
