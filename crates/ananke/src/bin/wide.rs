@@ -10,6 +10,9 @@
 //! - с `-tail` — доигрыванием: остаток круга по ротации из файла и ещё `-ahead` её кругов. Поддержка, которая
 //!   окупается позже, тогда видна.
 //!
+//! - с `-repeat` — ещё и вторым доигрыванием: дальше повторяется сам новый круг. Иначе новый порядок выходов не
+//!   окупается: следующие круги играются по-старому.
+//!
 //! **Сравнение** — приближённое: узел выбрасывается, если другой в том же положении обгоняет его больше, чем стоит
 //! отставание в откатах, энергии и выносливости. Ауры и остатки баффов не сравниваются. Доказательства нет.
 //!
@@ -26,7 +29,7 @@ use std::time::Instant;
 use ananke::sim::acts::{self, Act, code};
 use ananke::sim::eval::{Code, Fight};
 use ananke::sim::measure::Measure;
-use ananke::sim::ready::unfold;
+use ananke::sim::ready::{fold, unfold};
 use ananke::sim::types::Action;
 use rayon::prelude::*;
 
@@ -58,6 +61,8 @@ struct Node {
     /// Касты каждого в этом круге и кадр последнего каста того, кто на поле (или его выхода).
     done: [u8; 4],
     mark: i32,
+    /// С какого места записи начался этот круг.
+    begin: usize,
     /// Урон к этому кадру вместе с тем, что ещё долетит, минус λ·время.
     value: f64,
     /// Чем бой доигрывается до конца.
@@ -98,6 +103,8 @@ struct Search<'a> {
     guide: Option<Guide>,
     /// Сколько кругов опорной ротации играть после текущего.
     ahead: usize,
+    /// Пробовать и такое доигрывание: дальше повторяется сам этот круг.
+    repeat: bool,
 }
 
 impl Search<'_> {
@@ -169,7 +176,7 @@ impl Search<'_> {
     }
 
     /// Доигрывание: остаток круга по опорной ротации (и вариант «уйти сейчас»), потом ещё `ahead` её кругов.
-    fn rollout(&self, v: &[Fight], look: &Look, done: &[u8; 4], mark: i32, g: &Guide) -> (f64, Option<String>) {
+    fn rollout(&self, v: &[Fight], look: &Look, done: &[u8; 4], mark: i32, g: &Guide, circle: &[u8]) -> (f64, Option<String>) {
         let (active, seen, closed, _) = look.key;
         let full = seen == (1 << self.names.len()) - 1;
         let k = closed.min(self.n - 1);
@@ -203,10 +210,11 @@ impl Search<'_> {
             }
         }
         let end = closed + 1 + self.ahead >= self.n;
-        let later = || g.whole.iter().zip(&g.texts).skip(closed + 1).take(self.ahead);
-        let one = |f: &Fight, own: Option<(&Arc<Code>, &String)>| -> Option<f64> {
+        let later: Vec<(&Arc<Code>, &String)> = g.whole.iter().zip(&g.texts).skip(closed + 1).collect();
+        type Part<'a> = (&'a Arc<Code>, &'a String);
+        let one = |f: &Fight, own: Option<Part>, later: &[Part]| -> Option<f64> {
             let mut b = f.clone();
-            for (c, _) in own.into_iter().chain(rest.iter().copied()).chain(later()) {
+            for (c, _) in own.into_iter().chain(rest.iter().copied()).chain(later.iter().copied().take(self.ahead)) {
                 if !b.extend(c.clone(), self.m.d).ok()? {
                     break;
                 }
@@ -228,14 +236,26 @@ impl Search<'_> {
             };
             Some(d - self.lam * t as f64 / 60.0)
         };
-        let play = |own| v.iter().zip(&self.weights).map(|(f, w)| Some(one(f, own)? * w)).sum::<Option<f64>>();
-        let stay = play(own).unwrap_or(f64::MIN);
-        let leave = if full && own.is_some() { play(None).unwrap_or(f64::MIN) } else { f64::MIN };
-        let own = if leave > stay { None } else { own };
-        // то же и дальше по опорной ротации — это готовая ротация
-        let all = g.texts.iter().skip(closed + 1).map(|x| x.as_str());
-        let text = own.into_iter().chain(rest.iter().copied()).map(|x| x.1.as_str()).chain(all).collect::<Vec<_>>().join("; ");
-        (stay.max(leave), Some(text))
+        let play = |own, later: &[Part]| v.iter().zip(&self.weights).map(|(f, w)| Some(one(f, own, later)? * w)).sum::<Option<f64>>();
+        let join = |own: Option<Part>, later: &[Part]| own.into_iter().chain(rest.iter().copied()).chain(later.iter().copied()).map(|x| x.1.as_str()).collect::<Vec<_>>().join("; ");
+        // вместе с остатком опорной ротации это готовая ротация
+        let mut best = (f64::MIN, None);
+        let ways = if full && own.is_some() { vec![own, None] } else { vec![own] };
+        for own in ways {
+            if let Some(x) = play(own, &later).filter(|x| *x > best.0) {
+                best = (x, Some(join(own, &later)));
+            }
+            if self.repeat && !later.is_empty() {
+                let text = format!("{}; {}", acts::text(&self.list, &self.names, circle), join(own, &[]));
+                let text = text.trim_end_matches("; ").to_string();
+                let same = code(&text);
+                let later: Vec<Part> = later.iter().map(|_| (&same, &text)).collect();
+                if let Some(x) = play(own, &later).filter(|x| *x > best.0) {
+                    best = (x, Some(join(own, &later)));
+                }
+            }
+        }
+        best
     }
 
     fn value(&self, v: &[Fight]) -> f64 {
@@ -273,14 +293,16 @@ impl Search<'_> {
         done[who] += cast as u8;
         let at = self.at(&g) as i32;
         let mark = if cast || who != active { at } else { x.mark };
+        let path = [x.path.as_slice(), &[a]].concat();
+        let begin = if look.key.2 == x.look.key.2 { x.begin } else { x.path.len() };
         let (value, plan) = match &self.guide {
-            Some(guide) => self.rollout(&g, &look, &done, mark, guide),
+            Some(guide) => self.rollout(&g, &look, &done, mark, guide, &path[begin..]),
             None => (self.value(&g), None),
         };
         if value == f64::MIN {
             return None;
         }
-        Some(Node { look, fights: g, at, path: [x.path.as_slice(), &[a]].concat(), done, mark, value, plan })
+        Some(Node { look, fights: g, at, path, done, mark, begin, value, plan })
     }
 
     /// Готовый бой: время в кадрах и урон.
@@ -333,6 +355,7 @@ fn main() {
     ananke::init_threads();
     let (mut files, mut out, mut width, mut bin, mut settle, mut secs, mut lam, mut rounds) = (vec![], None, 100usize, 12i32, 600i32, 60.0f64, 0.0f64, 6usize);
     let (mut part, mut memory, mut cap) = (0usize, 150i32, 130i32);
+    let mut repeat = false;
     let (mut tail, mut ahead, mut tops) = (false, 1usize, 4usize);
     let (mut energy, mut fixed, mut pick, mut ready, mut rolls) = (None, false, 4usize, false, 64u32);
     let mut args = std::env::args().skip(1);
@@ -348,6 +371,7 @@ fn main() {
             "-rolls" => rolls = val().parse().expect("-rolls"),
             "-ready" => ready = true,
             "-tail" => tail = true,
+            "-repeat" => repeat = true,
             "-tops" => tops = val().parse().expect("-tops"),
             "-ahead" => ahead = val().parse().expect("-ahead"),
             "-memory" => memory = val().parse().expect("-memory"),
@@ -367,11 +391,22 @@ fn main() {
     let head: String = src.lines().take_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect();
     let m = Measure::new(2400 * rounds as i32, rounds as u32).with_energy_arg(energy.as_deref(), fixed, rolls);
     let names: Vec<String> = m.fight(&src).expect("fight").sim.chars.iter().map(|c| c.key.clone()).collect();
-    let list = acts::list_of(&names, ready, |_| false, false);
+    // круги начала: строки файла, если их столько же, иначе то, что программа сыграла
+    let lines: Vec<String> = src.lines().skip_while(|l| !l.starts_with("active")).skip(1).map(|l| fold(l.trim()).trim_end_matches(';').to_string()).filter(|l| !l.is_empty()).collect();
+    let start = if lines.len() == rounds { lines } else { m.circles(&src).expect("circles") };
+    // шаг — только тому, кто шагает уже в этой ротации; по готовности — кому велено или кто уже так делает
+    let does = |n: &str, what: &str| start.iter().flat_map(|r| r.split("; ")).any(|e| e.split_once(' ').is_some_and(|(w, l)| w == n && l.split(", ").any(|a| a.split(':').next() == Some(what))));
+    let mut list = acts::list_of(&names, ready || start.iter().any(|r| r.contains("burst?")), |n| does(n, "walk"), false);
+    for (who, n) in names.iter().enumerate() {
+        let resets = m.fight(&src).expect("fight").sim.chars[who].weapon.key.starts_with("sacrificialfragments") || m.fight(&src).expect("fight").sim.chars[who].weapon.key.starts_with("sacrificialsword");
+        if resets && ready || does(n, "skill?") {
+            list.push(Act { who, what: "skill?", counts: true });
+        }
+    }
     let empty = code("");
-    let mut s = Search { m: &m, acts: acts::codes(&list, &names), list, names: names.clone(), settle: code(&format!("wait({settle})")), settle_for: settle, lam, weights: vec![1.0], n: rounds, memory, guide: None, ahead };
+    let mut s = Search { m: &m, acts: acts::codes(&list, &names), list, names: names.clone(), settle: code(&format!("wait({settle})")), settle_for: settle, lam, weights: vec![1.0], n: rounds, memory, guide: None, ahead, repeat };
     let clock = Instant::now();
-    let mut best: Option<(f64, String)> = None;
+    let mut best: Option<(f64, String, Vec<String>)> = None;
     // DPS программы: среднее по всем раскладам, и каждый отдельно
     let each_in = |m: &Measure, text: &str| -> Option<Vec<f64>> {
         let v = m.roots(&m.fight(text).ok()?);
@@ -391,22 +426,16 @@ fn main() {
     });
     let wide = if m.name().contains("раскладам") { Measure::new(2400 * rounds as i32, rounds as u32).with_energy_arg(more.as_deref(), fixed, 4 * rolls) } else { m.clone() };
     let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len() as f64;
-    let src = {
-        let c = m.circles(&src).expect("circles");
-        let active = src.lines().find(|l| l.starts_with("active")).expect("active");
-        format!("{head}{active}\n{}", c.iter().map(|r| unfold(&format!("{r};")) + "\n").collect::<String>())
-    };
+    let file = |first: &str, circles: &[String]| format!("{head}active {first};\n{}", circles.iter().map(|r| unfold(&format!("{r};")) + "\n").collect::<String>());
+    let first = src.lines().find_map(|l| l.strip_prefix("active ")).expect("active").trim_end_matches(';').to_string();
+    let src = file(&first, &start);
     let mut now = each(&src).expect("the rotation has no value");
     let base = mean(&now);
     println!("{}; начало {base:.0} DPS", m.name());
     if s.lam == 0.0 {
         s.lam = base;
     }
-    let first = src.lines().find_map(|l| l.strip_prefix("active ")).expect("active").trim_end_matches(';').to_string();
-    let mut guide: (String, Vec<String>) = (first, vec![]);
-    if tail {
-        guide.1 = m.circles(&src).expect("circles");
-    }
+    let mut guide: (String, Vec<String>) = (first, start.clone());
     for turn in 1.. {
         if tail {
             // сроки действий — в самом частом раскладе
@@ -425,7 +454,7 @@ fn main() {
             // до первого действия
             v.iter_mut().for_each(|f| assert!(f.extend(empty.clone(), i32::MAX).expect("start")));
             let at = v[0].sim.f;
-            bins.entry(at / bin).or_default().push(Node { look: s.look(&v, 0), value: 0.0, path: vec![], done: [0; 4], mark: at, at, plan: None, fights: v });
+            bins.entry(at / bin).or_default().push(Node { look: s.look(&v, 0), value: 0.0, path: vec![], done: [0; 4], mark: at, begin: 0, at, plan: None, fights: v });
         }
         // первым играет тот, кто на поле: имя нужно файлу
         let mut old = HashMap::new();
@@ -456,14 +485,15 @@ fn main() {
         let from = |body: &str| {
             // первое действие — всегда своего героя
             let first = body.split(' ').next().unwrap();
-            format!("{head}active {first};\n{};\n", body.trim().trim_end_matches(';'))
+            let c = split(&s.list, &names, body).filter(|c| c.len() == rounds)?;
+            Some((file(first, &c), c))
         };
         let score = |text: &str| -> Option<(f64, Vec<f64>)> { each(text).map(|v| (mean(&v), v)) };
         played.extend(top.map(|(_, _, p)| acts::text(&s.list, &names, &p)));
         let played: Vec<String> = played.into_iter().collect();
         // сначала на представителях, лучшие — на всех раскладах
-        let short = |body: &String| -> Option<(f64, String)> {
-            let text = from(body);
+        let short = |body: &String| -> Option<(f64, (String, Vec<String>))> {
+            let (text, circles) = from(body)?;
             let all = m.roots(&m.fight(&text).ok()?);
             let mut sum = 0.0;
             for (&i, w) in chosen.iter().zip(&s.weights) {
@@ -475,26 +505,26 @@ fn main() {
                 }
                 sum += x.value * w;
             }
-            Some((sum, text))
+            Some((sum, (text, circles)))
         };
-        let mut few: Vec<(f64, String)> = played.par_iter().filter_map(short).collect();
+        let mut few: Vec<(f64, (String, Vec<String>))> = played.par_iter().filter_map(short).collect();
         few.sort_by(|a, b| b.0.total_cmp(&a.0));
         few.dedup_by(|a, b| a.0 == b.0);
         few.truncate(if now.len() > 1 { 100 } else { 1 });
-        let mut few: Vec<(f64, Vec<f64>, String)> = few.into_iter().filter_map(|(_, x)| score(&x).map(|(d, t)| (d, t, x))).collect();
+        let mut few: Vec<(f64, Vec<f64>, (String, Vec<String>))> = few.into_iter().filter_map(|(_, x)| score(&x.0).map(|(d, t)| (d, t, x))).collect();
         few.sort_by(|a, b| b.0.total_cmp(&a.0));
         few.truncate(if now.len() > 1 { 12 } else { 1 });
         let late = |x: &str| each_in(&wide, x).map_or(f64::MIN, |v| mean(&v));
         let old = late(best.as_ref().map_or(src.as_str(), |b| &b.1));
-        let top = few.into_iter().map(|x| (late(&x.2), x)).max_by(|a, b| a.0.total_cmp(&b.0)).filter(|x| !tail || x.0 > old).map(|x| x.1);
-        let Some((dps, t, text)) = top else {
+        let top = few.into_iter().map(|x| (late(&x.2.0), x)).max_by(|a, b| a.0.total_cmp(&b.0)).filter(|x| !tail || x.0 > old).map(|x| x.1);
+        let Some((dps, t, (text, circles))) = top else {
             println!("шаг {turn}: лучше не нашлось, {plays} проб, {:.0} с", clock.elapsed().as_secs_f64());
             break;
         };
         println!("шаг {turn}: λ {:.0} → {dps:.0} DPS; {plays} проб, готовых {}, {:.0} с", s.lam, played.len(), clock.elapsed().as_secs_f64());
         let grew = best.as_ref().is_none_or(|b| dps > b.0 * (1.0 + 1e-9));
         if grew {
-            best = Some((dps, text));
+            best = Some((dps, text, circles));
             now = t;
         }
         if !grew || clock.elapsed().as_secs_f64() > secs {
@@ -502,18 +532,34 @@ fn main() {
         }
         s.lam = dps;
         if tail {
-            let text = &best.as_ref().unwrap().1;
-            guide = (text.lines().find_map(|l| l.strip_prefix("active ")).unwrap().trim_end_matches(';').to_string(), m.circles(text).expect("circles"));
+            let b = best.as_ref().unwrap();
+            guide = (b.2[0].split(' ').next().unwrap().to_string(), b.2.clone());
         }
     }
-    let (Some(o), Some((dps, text))) = (out, best) else { return };
-    // файл — кругами; в нём должно быть то же самое
-    let r = m.circles(&text).expect("circles");
-    let body: String = r.iter().map(|r| unfold(&format!("{r};")) + "\n").collect();
-    let active = text.lines().find(|l| l.starts_with("active")).unwrap();
-    let text = format!("{head}{active}\n{body}");
+    let (Some(o), Some((dps, text, _))) = (out, best) else { return };
     std::fs::write(format!("{o}.txt"), &text).expect("write");
     println!("итог {dps:.1}, в файле {:.1} DPS ({:+.2}% к началу)", mean(&each(&text).expect("value")), (dps / base - 1.0) * 100.0);
+}
+
+/// Делит программу на круги: круг кончается сменой после того, как у каждого был каст. Условный каст не в счёт.
+fn split(list: &[Act], names: &[String], body: &str) -> Option<Vec<String>> {
+    let path = acts::actions(list, names, body.trim().trim_end_matches(';'))?;
+    let (mut out, mut seen, mut from, mut active) = (vec![], 0u32, 0, usize::MAX);
+    for (i, &a) in path.iter().enumerate() {
+        let Act { who, what, counts } = list[a as usize];
+        if who != active {
+            if seen == (1 << names.len()) - 1 {
+                out.push(acts::text(list, names, &path[from..i]));
+                (seen, from) = (0, i);
+            }
+            active = who;
+            // Даника, выходя на поле, сама делает навык
+            seen |= ((names[who] == "danica") as u32) << who;
+        }
+        seen |= ((counts && !what.ends_with('?')) as u32) << who;
+    }
+    out.push(acts::text(list, names, &path[from..]));
+    Some(out)
 }
 
 /// Группы раскладов по DPS: границы — самые большие скачки. Представитель каждой и её вес.

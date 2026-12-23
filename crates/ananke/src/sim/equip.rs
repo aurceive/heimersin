@@ -7,7 +7,7 @@ use super::event::{Args, Ev, REACTION_EVENTS};
 use super::mods::{Kind, Mod, stat_fn};
 use super::react::{POLESTAR_FIELD_KEY, STELLAR_CONDUCT_SHRED_KEY, SUPERCONDUCT_SHRED_KEY};
 use super::data::{At, Data};
-use super::types::{Element, Stats, TargetRef, st, tag, zero_stats};
+use super::types::{Action, Element, Stats, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
@@ -16,10 +16,10 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "jadevista" | "favoniuswarbow" => WeaponClass::Bow,
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
-        | "wanderingevenstar" | "favoniuscodex" => WeaponClass::Catalyst,
+        | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" => WeaponClass::Catalyst,
         "deathmatch" | "favoniuslance" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" => WeaponClass::Claymore,
-        "exaiphanesblade" | "wolffang" | "favoniussword" => WeaponClass::Sword,
+        "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" => WeaponClass::Sword,
         _ => return None,
     })
 }
@@ -211,6 +211,23 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 }
                 let (src, d) = (format!("favonius-{}", sim.chars[c].key), sim.chars[c].particle_delay);
                 sim.queue_particle(&src, 3.0, Element::None, d);
+                sim.add_status(c, ICD, cd, true);
+            });
+        }
+        // урон навыка на поле с шансом сбрасывает откат навыка
+        "sacrificialfragments" | "sacrificialsword" => {
+            const ICD: &str = "sacrificial-cd";
+            let k = r as i32;
+            let (prob, cd) = (0.3 + r * 0.1, 60 * if k >= 4 { 19 - (k - 4) * 3 } else { 34 - k * 4 });
+            sim.subscribe(Ev::EnemyDamage, &format!("sac-{ck}"), (c, prob, cd), |sim, a, &(c, prob, cd)| {
+                let Args::Damage { atk, amount, .. } = a else { return };
+                if atk.info.actor != c || sim.player.active != c || atk.info.attack_tag != tag::ELEMENTAL_ART || sim.status_active(c, ICD) {
+                    return;
+                }
+                if sim.char_cooldown(c, Action::Skill) == 0 || *amount == 0.0 || !sim.roll("sacrificial", prob) {
+                    return;
+                }
+                sim.char_reset_cd(c, Action::Skill);
                 sim.add_status(c, ICD, cd, true);
             });
         }

@@ -34,9 +34,7 @@ engine = os.path.join(a.gcsim, "engine", "internal")
 found = (re.match(r"(\w+): (\[.*\])", l) for l in open(a.sources, encoding="utf8"))
 sources = {m[1]: json.loads(m[2]) for m in found if m}
 ROLL = {"hp": 253.94, "hp%": 0.0496, "atk": 16.54, "atk%": 0.0496, "def": 19.68, "def%": 0.062, "em": 19.82, "er": 0.0551, "cr": 0.0331, "cd": 0.0662}
-MAIN = {"hp%": 0.466, "atk%": 0.466, "def%": 0.583, "em": 186.5, "er": 0.518, "cr": 0.311, "cd": 0.622, "electro%": 0.466, "cryo%": 0.466, "phys%": 0.583}
-USE = ["atk", "atk%", "em", "cr", "cd"]
-OPTIONS = [["atk%", "em"], ["atk%", "em", "electro%", "cryo%"], ["cr", "cd", "atk%", "em"]]
+MAIN = {"hp%": 0.466, "atk%": 0.466, "def%": 0.583, "em": 186.5, "er": 0.518, "cr": 0.311, "cd": 0.622, "electro%": 0.466, "cryo%": 0.466, "pyro%": 0.466, "hydro%": 0.466, "anemo%": 0.466, "phys%": 0.583}
 
 
 def keys(folder):
@@ -139,8 +137,22 @@ def climb(t, ex):
         cur, t = v[k], c[k]
 
 
+def used(t):
+    """Статы, между которыми ходят роллы, и основные статы: HP — если герой им пользуется, кубок — его стихии."""
+    main, free = stats(t)
+    hp = ["hp%"] if free["hp%"] or "hp%" in main else []
+    cup = [x for x in re.findall(r"([a-z]+%)=0\.466", t) if x not in ("atk%", "hp%")]
+    ele = sorted({*cup, *([ELEMENT[a.who]] if a.who in ELEMENT else [])})
+    flat = ["hp"] if hp else []
+    return ["atk", "atk%", "em", "cr", "cd", *hp, *flat], [["atk%", "em", *hp], ["atk%", "em", *hp, *ele], ["cr", "cd", "atk%", "em", *hp]]
+
+
+ELEMENT = {"flins": "electro%", "ineffa": "electro%", "columbina": "hydro%", "sucrose": "anemo%", "varka": "anemo%", "prune": "anemo%", "nicole": "pyro%", "durin": "pyro%", "tsaritsa": "cryo%", "yae": "electro%", "danica": "cryo%", "odette": "cryo%"}
 base = re.sub(r"energy every interval=\d+,\d+", "energy every interval=480,720", open(a.rotation, encoding="utf8").read())
+USE, OPTIONS = used(base)
+SHORT = {"ttds": "thrillingtalesofdragonslayers", "sacjade": "sacrificialjade", "evenstar": "wanderingevenstar"}
 mine = re.search(rf'{a.who} add weapon="(\w+)"', base)[1]
+mine = SHORT.get(mine, mine)
 kind = next(c for c in os.listdir(os.path.join(engine, "weapons")) if os.path.isdir(os.path.join(engine, "weapons", c)) and mine in keys("weapons/" + c))
 jobs = [(f"{k} R{refine(k)}", re.sub(rf'{a.who} add weapon="\w+" refine=\d', f'{a.who} add weapon="{k}" refine={refine(k)}', base)) for k in keys("weapons/" + kind) if refine(k)]
 jobs += [(k, re.sub(rf'{a.who} add set="\w+" count=\d;', f'{a.who} add set="{k}" count=4;', base)) for k in keys("artifacts")]

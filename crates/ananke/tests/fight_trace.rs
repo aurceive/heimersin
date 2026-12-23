@@ -76,6 +76,14 @@ fn flins_squad() {
     compare("flins-moves 0.95", trace_config_rand(b, 0.95), include_str!("fight/flins-moves-rand0.95-gcsim.jsonl"));
 }
 
+/// «Церемониальные мемуары» у Сахарозы: при броске 0,05 навык сбрасывается, при 0,95 — нет.
+#[test]
+fn sacrificial_catalyst() {
+    let a = include_str!("fight/flins-sac.txt");
+    compare("sacrificial 0.05", trace_config_rand(a, 0.05), include_str!("fight/flins-sac-rand0.05-gcsim.jsonl"));
+    compare("sacrificial 0.95", trace_config_rand(a, 0.95), include_str!("fight/flins-sac-rand0.95-gcsim.jsonl"));
+}
+
 /// Без энергии: пустой старт (`start_energy=0`), врагам нечего дать, взрывы по готовности. И «Фавоний» у Прюн:
 /// при броске 0,05 он срабатывает, при 0,5 критов нет.
 #[test]
