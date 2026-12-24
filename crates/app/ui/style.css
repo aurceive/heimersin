@@ -22,13 +22,14 @@ a{color:var(--act)}
 .topbar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;max-width:1240px;margin:0 auto;padding:16px clamp(16px,3vw,44px) 0;color:var(--dim)}
 .brand{font-size:24px;font-weight:700;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
 .intro{min-height:160px;padding:22px 26px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:grid;gap:8px;align-content:start}.intro h1{font-size:26px;line-height:1.2}
-.new-team{width:100%;padding:12px;font-weight:600;border-radius:99px}
+.new-team{padding:12px;font-weight:600;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:center;text-decoration:none}.new-team:hover{border-color:var(--act)}
 button.link{min-height:0;padding:0;border:0;background:none;color:var(--act);text-decoration:underline}
 .group{font-size:17px;font-weight:600;color:var(--dim);letter-spacing:0;margin-top:8px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .tile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:start;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;line-height:1.3}.tile:hover{border-color:var(--act)}
 .tile strong{overflow-wrap:anywhere}.tile .dps{font-size:18px;font-weight:700;line-height:1.15}.tile small{align-self:end;display:grid;justify-items:end;color:var(--dim);font-size:13px;text-align:right}
 .tile ul{margin:0;padding:0;list-style:none;font-size:14.5px;line-height:1.38}.tile li{display:flex;align-items:center;gap:8px}.dot.none{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.pick{min-height:0;text-align:left}.pick strong{display:flex;align-items:center;gap:8px;font-weight:600}.pick small{grid-column:1/-1;justify-items:start;text-align:left}.pick .num{color:var(--c);font-weight:700}.pick[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}.heroes-all{gap:12px}#find{flex:1 1 220px;max-width:320px}.note .link{margin-left:10px}
 /* вариант */
 main{padding:16px clamp(16px,3vw,44px) 90px;max-width:1240px;margin:0 auto;display:grid;gap:20px;align-content:start}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;justify-content:space-between}
