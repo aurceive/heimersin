@@ -1,0 +1,3616 @@
+{
+	"characters": [
+		{
+			"key": "aino",
+			"name": "Айно",
+			"en": "Aino",
+			"element": "hydro",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "10000121-12101"
+		},
+		{
+			"key": "alyosha",
+			"name": "Алёша",
+			"en": "Alyosha",
+			"element": "electro",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "10000148-14801"
+		},
+		{
+			"key": "alhaitham",
+			"name": "Аль-Хайтам",
+			"en": "Alhaitham",
+			"element": "dendro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000078-7801"
+		},
+		{
+			"key": "albedo",
+			"name": "Альбедо",
+			"en": "Albedo",
+			"element": "geo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000038-3801"
+		},
+		{
+			"key": "arlecchino",
+			"name": "Арлекино",
+			"en": "Arlecchino",
+			"element": "pyro",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "10000096-9601"
+		},
+		{
+			"key": "kamisatoayaka",
+			"name": "Аяка",
+			"en": "Kamisato Ayaka",
+			"element": "cryo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000002-201"
+		},
+		{
+			"key": "kamisatoayato",
+			"name": "Аято",
+			"en": "Kamisato Ayato",
+			"element": "hydro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000066-6601"
+		},
+		{
+			"key": "baizhu",
+			"name": "Бай Чжу",
+			"en": "Baizhu",
+			"element": "dendro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000082-8201"
+		},
+		{
+			"key": "barbara",
+			"name": "Барбара",
+			"en": "Barbara",
+			"element": "hydro",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "10000014-1401"
+		},
+		{
+			"key": "bennett",
+			"name": "Беннет",
+			"en": "Bennett",
+			"element": "pyro",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "10000032-3201"
+		},
+		{
+			"key": "beidou",
+			"name": "Бэй Доу",
+			"en": "Beidou",
+			"element": "electro",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "10000024-2401"
+		},
+		{
+			"key": "valeriy",
+			"name": "Валерий",
+			"en": "Valeriy",
+			"element": "electro",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "10000137-13701"
+		},
+		{
+			"key": "varesa",
+			"name": "Вареса",
+			"en": "Varesa",
+			"element": "electro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000111-11101"
+		},
+		{
+			"key": "varka",
+			"name": "Варка",
+			"en": "Varka",
+			"element": "anemo",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "10000128-12801"
+		},
+		{
+			"key": "venti",
+			"name": "Венти",
+			"en": "Venti",
+			"element": "anemo",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "10000022-2201"
+		},
+		{
+			"key": "vesna",
+			"name": "Весна",
+			"en": "Vesna",
+			"element": "anemo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000143-14301"
+		},
+		{
+			"key": "vodyanitsa",
+			"name": "Водяница",
+			"en": "Vodyanitsa",
+			"element": "hydro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000140-14001"
+		},
+		{
+			"key": "ganyu",
+			"name": "Гань Юй",
+			"en": "Ganyu",
+			"element": "cryo",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "10000037-3701"
+		},
+		{
+			"key": "gorou",
+			"name": "Горо",
+			"en": "Gorou",
+			"element": "geo",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "10000055-5501"
+		},
+		{
+			"key": "dahlia",
+			"name": "Далия",
+			"en": "Dahlia",
+			"element": "hydro",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "10000115-11501"
+		},
+		{
+			"key": "jean",
+			"name": "Джинн",
+			"en": "Jean",
+			"element": "anemo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000003-301"
+		},
+		{
+			"key": "diluc",
+			"name": "Дилюк",
+			"en": "Diluc",
+			"element": "pyro",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "10000016-1601"
+		},
+		{
+			"key": "diona",
+			"name": "Диона",
+			"en": "Diona",
+			"element": "cryo",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "10000039-3901"
+		},
+		{
+			"key": "dori",
+			"name": "Дори",
+			"en": "Dori",
+			"element": "electro",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "10000068-6801"
+		},
+		{
+			"key": "durin",
+			"name": "Дурин",
+			"en": "Durin",
+			"element": "pyro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000123-12301"
+		},
+		{
+			"key": "dehya",
+			"name": "Дэхья",
+			"en": "Dehya",
+			"element": "pyro",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "10000079-7901"
+		},
+		{
+			"key": "yelan",
+			"name": "Е Лань",
+			"en": "Yelan",
+			"element": "hydro",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "10000060-6001"
+		},
+		{
+			"key": "yoimiya",
+			"name": "Ёимия",
+			"en": "Yoimiya",
+			"element": "pyro",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "10000049-4901"
+		},
+		{
+			"key": "iansan",
+			"name": "Иансан",
+			"en": "Iansan",
+			"element": "electro",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "10000110-11001"
+		},
+		{
+			"key": "illuga",
+			"name": "Иллуги",
+			"en": "Illuga",
+			"element": "geo",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "10000127-12701"
+		},
+		{
+			"key": "ineffa",
+			"name": "Инеффа",
+			"en": "Ineffa",
+			"element": "electro",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "10000116-11601"
+		},
+		{
+			"key": "aratakiitto",
+			"name": "Итто",
+			"en": "Arataki Itto",
+			"element": "geo",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "10000057-5701"
+		},
+		{
+			"key": "aetheranemo",
+			"name": "Итэр (Анемо)",
+			"en": "Aether (Anemo)",
+			"element": "anemo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000005-504"
+		},
+		{
+			"key": "aethergeo",
+			"name": "Итэр (Гео)",
+			"en": "Aether (Geo)",
+			"element": "geo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000005-506"
+		},
+		{
+			"key": "aetherhydro",
+			"name": "Итэр (Гидро)",
+			"en": "Aether (Hydro)",
+			"element": "hydro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000005-503"
+		},
+		{
+			"key": "aetherdendro",
+			"name": "Итэр (Дендро)",
+			"en": "Aether (Dendro)",
+			"element": "dendro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000005-508"
+		},
+		{
+			"key": "aethercryo",
+			"name": "Итэр (Крио)",
+			"en": "Aether (Cryo)",
+			"element": "cryo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000005-505"
+		},
+		{
+			"key": "aetherpyro",
+			"name": "Итэр (Пиро)",
+			"en": "Aether (Pyro)",
+			"element": "pyro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000005-502"
+		},
+		{
+			"key": "aetherelectro",
+			"name": "Итэр (Электро)",
+			"en": "Aether (Electro)",
+			"element": "electro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000005-507"
+		},
+		{
+			"key": "ifa",
+			"name": "Ифа",
+			"en": "Ifa",
+			"element": "anemo",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "10000113-11301"
+		},
+		{
+			"key": "gaming",
+			"name": "Ка Мин",
+			"en": "Gaming",
+			"element": "pyro",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "10000092-9201"
+		},
+		{
+			"key": "kaveh",
+			"name": "Кавех",
+			"en": "Kaveh",
+			"element": "dendro",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "10000081-8101"
+		},
+		{
+			"key": "kaedeharakazuha",
+			"name": "Кадзуха",
+			"en": "Kaedehara Kazuha",
+			"element": "anemo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000047-4701"
+		},
+		{
+			"key": "candace",
+			"name": "Кандакия",
+			"en": "Candace",
+			"element": "hydro",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "10000072-7201"
+		},
+		{
+			"key": "kinich",
+			"name": "Кинич",
+			"en": "Kinich",
+			"element": "dendro",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "10000101-10101"
+		},
+		{
+			"key": "kirara",
+			"name": "Кирара",
+			"en": "Kirara",
+			"element": "dendro",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "10000061-6101"
+		},
+		{
+			"key": "klee",
+			"name": "Кли",
+			"en": "Klee",
+			"element": "pyro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000029-2901"
+		},
+		{
+			"key": "clorinde",
+			"name": "Клоринда",
+			"en": "Clorinde",
+			"element": "electro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000098-9801"
+		},
+		{
+			"key": "sangonomiyakokomi",
+			"name": "Кокоми",
+			"en": "Sangonomiya Kokomi",
+			"element": "hydro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000054-5401"
+		},
+		{
+			"key": "collei",
+			"name": "Коллеи",
+			"en": "Collei",
+			"element": "dendro",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "10000067-6701"
+		},
+		{
+			"key": "columbina",
+			"name": "Коломбина",
+			"en": "Columbina",
+			"element": "hydro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000125-12501"
+		},
+		{
+			"key": "keqing",
+			"name": "Кэ Цин",
+			"en": "Keqing",
+			"element": "electro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000042-4201"
+		},
+		{
+			"key": "kaeya",
+			"name": "Кэйа",
+			"en": "Kaeya",
+			"element": "cryo",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "10000015-1501"
+		},
+		{
+			"key": "layla",
+			"name": "Лайла",
+			"en": "Layla",
+			"element": "cryo",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "10000074-7401"
+		},
+		{
+			"key": "lanyan",
+			"name": "Лань Янь",
+			"en": "Lan Yan",
+			"element": "anemo",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "10000108-10801"
+		},
+		{
+			"key": "lauma",
+			"name": "Лаума",
+			"en": "Lauma",
+			"element": "dendro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000119-11901"
+		},
+		{
+			"key": "lisa",
+			"name": "Лиза",
+			"en": "Lisa",
+			"element": "electro",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "10000006-601"
+		},
+		{
+			"key": "lynette",
+			"name": "Линетт",
+			"en": "Lynette",
+			"element": "anemo",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "10000083-8301"
+		},
+		{
+			"key": "lyney",
+			"name": "Лини",
+			"en": "Lyney",
+			"element": "pyro",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "10000084-8401"
+		},
+		{
+			"key": "linnea",
+			"name": "Линнея",
+			"en": "Linnea",
+			"element": "geo",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "10000130-13001"
+		},
+		{
+			"key": "lohen",
+			"name": "Лоэн",
+			"en": "Lohen",
+			"element": "cryo",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "10000129-12901"
+		},
+		{
+			"key": "lumineanemo",
+			"name": "Люмин (Анемо)",
+			"en": "Lumine (Anemo)",
+			"element": "anemo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000007-704"
+		},
+		{
+			"key": "luminegeo",
+			"name": "Люмин (Гео)",
+			"en": "Lumine (Geo)",
+			"element": "geo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000007-706"
+		},
+		{
+			"key": "luminehydro",
+			"name": "Люмин (Гидро)",
+			"en": "Lumine (Hydro)",
+			"element": "hydro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000007-703"
+		},
+		{
+			"key": "luminedendro",
+			"name": "Люмин (Дендро)",
+			"en": "Lumine (Dendro)",
+			"element": "dendro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000007-708"
+		},
+		{
+			"key": "luminecryo",
+			"name": "Люмин (Крио)",
+			"en": "Lumine (Cryo)",
+			"element": "cryo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000007-705"
+		},
+		{
+			"key": "luminepyro",
+			"name": "Люмин (Пиро)",
+			"en": "Lumine (Pyro)",
+			"element": "pyro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000007-702"
+		},
+		{
+			"key": "lumineelectro",
+			"name": "Люмин (Электро)",
+			"en": "Lumine (Electro)",
+			"element": "electro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000007-707"
+		},
+		{
+			"key": "mavuika",
+			"name": "Мавуика",
+			"en": "Mavuika",
+			"element": "pyro",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "10000106-10601"
+		},
+		{
+			"key": "yumemizukimizuki",
+			"name": "Мидзуки",
+			"en": "Yumemizuki Mizuki",
+			"element": "anemo",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000109-10901"
+		},
+		{
+			"key": "mika",
+			"name": "Мика",
+			"en": "Mika",
+			"element": "cryo",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "10000080-8001"
+		},
+		{
+			"key": "mitya",
+			"name": "Митя",
+			"en": "Mitya",
+			"element": "electro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000136-13601"
+		},
+		{
+			"key": "mona",
+			"name": "Мона",
+			"en": "Mona",
+			"element": "hydro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000041-4101"
+		},
+		{
+			"key": "mualani",
+			"name": "Муалани",
+			"en": "Mualani",
+			"element": "hydro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000102-10201"
+		},
+		{
+			"key": "navia",
+			"name": "Навия",
+			"en": "Navia",
+			"element": "geo",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "10000091-9101"
+		},
+		{
+			"key": "nahida",
+			"name": "Нахида",
+			"en": "Nahida",
+			"element": "dendro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000073-7301"
+		},
+		{
+			"key": "neuvillette",
+			"name": "Нёвиллет",
+			"en": "Neuvillette",
+			"element": "hydro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000087-8701"
+		},
+		{
+			"key": "nicole",
+			"name": "Николь",
+			"en": "Nicole",
+			"element": "pyro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000131-13101"
+		},
+		{
+			"key": "nilou",
+			"name": "Нилу",
+			"en": "Nilou",
+			"element": "hydro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000070-7001"
+		},
+		{
+			"key": "ningguang",
+			"name": "Нин Гуан",
+			"en": "Ningguang",
+			"element": "geo",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "10000027-2701"
+		},
+		{
+			"key": "noelle",
+			"name": "Ноэлль",
+			"en": "Noelle",
+			"element": "geo",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "10000034-3401"
+		},
+		{
+			"key": "odette",
+			"name": "Одетта",
+			"en": "Odette",
+			"element": "cryo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000150-15001"
+		},
+		{
+			"key": "ororon",
+			"name": "Оророн",
+			"en": "Ororon",
+			"element": "electro",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "10000105-10501"
+		},
+		{
+			"key": "prune",
+			"name": "Прюн",
+			"en": "Prune",
+			"element": "anemo",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "10000132-13201"
+		},
+		{
+			"key": "raidenshogun",
+			"name": "Райдэн",
+			"en": "Raiden Shogun",
+			"element": "electro",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "10000052-5201"
+		},
+		{
+			"key": "wriothesley",
+			"name": "Ризли",
+			"en": "Wriothesley",
+			"element": "cryo",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000086-8601"
+		},
+		{
+			"key": "rosaria",
+			"name": "Розария",
+			"en": "Rosaria",
+			"element": "cryo",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "10000045-4501"
+		},
+		{
+			"key": "razor",
+			"name": "Рэйзор",
+			"en": "Razor",
+			"element": "electro",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "10000020-2001"
+		},
+		{
+			"key": "cyno",
+			"name": "Сайно",
+			"en": "Cyno",
+			"element": "electro",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "10000071-7101"
+		},
+		{
+			"key": "sandrone",
+			"name": "Сандроне",
+			"en": "Sandrone",
+			"element": "cryo",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "10000133-13301"
+		},
+		{
+			"key": "kujousara",
+			"name": "Сара",
+			"en": "Kujou Sara",
+			"element": "electro",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "10000056-5601"
+		},
+		{
+			"key": "sucrose",
+			"name": "Сахароза",
+			"en": "Sucrose",
+			"element": "anemo",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "10000043-4301"
+		},
+		{
+			"key": "sayu",
+			"name": "Саю",
+			"en": "Sayu",
+			"element": "anemo",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "10000053-5301"
+		},
+		{
+			"key": "sethos",
+			"name": "Сетос",
+			"en": "Sethos",
+			"element": "electro",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "10000097-9701"
+		},
+		{
+			"key": "sigewinne",
+			"name": "Сиджвин",
+			"en": "Sigewinne",
+			"element": "hydro",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "10000095-9501"
+		},
+		{
+			"key": "xingqiu",
+			"name": "Син Цю",
+			"en": "Xingqiu",
+			"element": "hydro",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "10000025-2501"
+		},
+		{
+			"key": "kukishinobu",
+			"name": "Синобу",
+			"en": "Kuki Shinobu",
+			"element": "electro",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "10000065-6501"
+		},
+		{
+			"key": "xinyan",
+			"name": "Синь Янь",
+			"en": "Xinyan",
+			"element": "pyro",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "10000044-4401"
+		},
+		{
+			"key": "citlali",
+			"name": "Ситлали",
+			"en": "Citlali",
+			"element": "cryo",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000107-10701"
+		},
+		{
+			"key": "skirk",
+			"name": "Скирк",
+			"en": "Skirk",
+			"element": "cryo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000114-11401"
+		},
+		{
+			"key": "wanderer",
+			"name": "Странник",
+			"en": "Wanderer",
+			"element": "anemo",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000075-7501"
+		},
+		{
+			"key": "xiangling",
+			"name": "Сян Лин",
+			"en": "Xiangling",
+			"element": "pyro",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "10000023-2301"
+		},
+		{
+			"key": "xianyun",
+			"name": "Сянь Юнь",
+			"en": "Xianyun",
+			"element": "anemo",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000093-9301"
+		},
+		{
+			"key": "xiao",
+			"name": "Сяо",
+			"en": "Xiao",
+			"element": "anemo",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "10000026-2601"
+		},
+		{
+			"key": "tartaglia",
+			"name": "Тарталья",
+			"en": "Tartaglia",
+			"element": "hydro",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "10000033-3301"
+		},
+		{
+			"key": "tighnari",
+			"name": "Тигнари",
+			"en": "Tighnari",
+			"element": "dendro",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "10000069-6901"
+		},
+		{
+			"key": "chiori",
+			"name": "Тиори",
+			"en": "Chiori",
+			"element": "geo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000094-9401"
+		},
+		{
+			"key": "thoma",
+			"name": "Тома",
+			"en": "Thoma",
+			"element": "pyro",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "10000050-5001"
+		},
+		{
+			"key": "faruzan",
+			"name": "Фарузан",
+			"en": "Faruzan",
+			"element": "anemo",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "10000076-7601"
+		},
+		{
+			"key": "fischl",
+			"name": "Фишль",
+			"en": "Fischl",
+			"element": "electro",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "10000031-3101"
+		},
+		{
+			"key": "flins",
+			"name": "Флинс",
+			"en": "Flins",
+			"element": "electro",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "10000120-12001"
+		},
+		{
+			"key": "freminet",
+			"name": "Фремине",
+			"en": "Freminet",
+			"element": "cryo",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "10000085-8501"
+		},
+		{
+			"key": "furina",
+			"name": "Фурина",
+			"en": "Furina",
+			"element": "hydro",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000089-8901"
+		},
+		{
+			"key": "hutao",
+			"name": "Ху Тао",
+			"en": "Hu Tao",
+			"element": "pyro",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "10000046-4601"
+		},
+		{
+			"key": "shikanoinheizou",
+			"name": "Хэйдзо",
+			"en": "Shikanoin Heizou",
+			"element": "anemo",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "10000059-5901"
+		},
+		{
+			"key": "zibai",
+			"name": "Цзы Бай",
+			"en": "Zibai",
+			"element": "geo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000126-12601"
+		},
+		{
+			"key": "qiqi",
+			"name": "Ци Ци",
+			"en": "Qiqi",
+			"element": "cryo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000035-3501"
+		},
+		{
+			"key": "chasca",
+			"name": "Часка",
+			"en": "Chasca",
+			"element": "anemo",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "10000104-10401"
+		},
+		{
+			"key": "zhongli",
+			"name": "Чжун Ли",
+			"en": "Zhongli",
+			"element": "geo",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "10000030-3001"
+		},
+		{
+			"key": "chongyun",
+			"name": "Чун Юнь",
+			"en": "Chongyun",
+			"element": "cryo",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "10000036-3601"
+		},
+		{
+			"key": "charlotte",
+			"name": "Шарлотта",
+			"en": "Charlotte",
+			"element": "cryo",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "10000088-8801"
+		},
+		{
+			"key": "chevreuse",
+			"name": "Шеврёз",
+			"en": "Chevreuse",
+			"element": "pyro",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "10000090-9001"
+		},
+		{
+			"key": "xilonen",
+			"name": "Шилонен",
+			"en": "Xilonen",
+			"element": "geo",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "10000103-10301"
+		},
+		{
+			"key": "shenhe",
+			"name": "Шэнь Хэ",
+			"en": "Shenhe",
+			"element": "cryo",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "10000063-6301"
+		},
+		{
+			"key": "aloy",
+			"name": "Элой",
+			"en": "Aloy",
+			"element": "cryo",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "10000062-6201"
+		},
+		{
+			"key": "amber",
+			"name": "Эмбер",
+			"en": "Amber",
+			"element": "pyro",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "10000021-2101"
+		},
+		{
+			"key": "emilie",
+			"name": "Эмилия",
+			"en": "Emilie",
+			"element": "dendro",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "10000099-9901"
+		},
+		{
+			"key": "eula",
+			"name": "Эола",
+			"en": "Eula",
+			"element": "cryo",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "10000051-5101"
+		},
+		{
+			"key": "escoffier",
+			"name": "Эскофье",
+			"en": "Escoffier",
+			"element": "cryo",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "10000112-11201"
+		},
+		{
+			"key": "yunjin",
+			"name": "Юнь Цзинь",
+			"en": "Yun Jin",
+			"element": "geo",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "10000064-6401"
+		},
+		{
+			"key": "jahoda",
+			"name": "Ягода",
+			"en": "Jahoda",
+			"element": "anemo",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "10000124-12401"
+		},
+		{
+			"key": "yanfei",
+			"name": "Янь Фэй",
+			"en": "Yanfei",
+			"element": "pyro",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "10000048-4801"
+		},
+		{
+			"key": "yaoyao",
+			"name": "Яо Яо",
+			"en": "Yaoyao",
+			"element": "dendro",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "10000077-7701"
+		},
+		{
+			"key": "yaemiko",
+			"name": "Яэ Мико",
+			"en": "Yae Miko",
+			"element": "electro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000058-5801"
+		},
+		{
+			"key": "anastasya",
+			"name": "Anastasya",
+			"en": "Anastasya",
+			"element": "cryo",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "10000149-14901"
+		},
+		{
+			"key": "danica",
+			"name": "Danica",
+			"en": "Danica",
+			"element": "electro",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "10000147-14701"
+		}
+	],
+	"weapons": [
+		{
+			"key": "aquasimulacra",
+			"name": "Аква симулякрум",
+			"en": "Aqua Simulacra",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15508"
+		},
+		{
+			"key": "astralvulturescrimsonplumage",
+			"name": "Алое перо звёздного грифа",
+			"en": "Astral Vulture's Crimson Plumage",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15514"
+		},
+		{
+			"key": "athameartis",
+			"name": "Атаме артис",
+			"en": "Athame Artis",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11518"
+		},
+		{
+			"key": "starcallerswatch",
+			"name": "Бдение взывающего к звёздам",
+			"en": "Starcaller's Watch",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14517"
+		},
+		{
+			"key": "disasterandremorse",
+			"name": "Бедствие и раскаяние",
+			"en": "Disaster and Remorse",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13517"
+		},
+		{
+			"key": "splendoroftranquilwaters",
+			"name": "Блеск тихих вод",
+			"en": "Splendor of Tranquil Waters",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11513"
+		},
+		{
+			"key": "jadefallssplendor",
+			"name": "Великолепие лазурного свода",
+			"en": "Jadefall's Splendor",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14505"
+		},
+		{
+			"key": "verdict",
+			"name": "Вердикт",
+			"en": "Verdict",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "12512"
+		},
+		{
+			"key": "everlastingmoonglow",
+			"name": "Вечное лунное сияние",
+			"en": "Everlasting Moonglow",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14506"
+		},
+		{
+			"key": "torrentsofspring",
+			"name": "Вешнее половодье",
+			"en": "Torrents of Spring",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "12517"
+		},
+		{
+			"key": "wolfsgravestone",
+			"name": "Волчья погибель",
+			"en": "Wolf's Gravestone",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "12502"
+		},
+		{
+			"key": "tulaytullahsremembrance",
+			"name": "Воспоминания Тулайтуллы",
+			"en": "Tulaytullah's Remembrance",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14512"
+		},
+		{
+			"key": "nocturnescurtaincall",
+			"name": "Вызов ноктюрна",
+			"en": "Nocturne's Curtain Call",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14522"
+		},
+		{
+			"key": "angelosheptades",
+			"name": "Гептада ангела",
+			"en": "Angelos' Heptades",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14523"
+		},
+		{
+			"key": "thunderingpulse",
+			"name": "Громовой пульс",
+			"en": "Thundering Pulse",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15509"
+		},
+		{
+			"key": "primordialjadecutter",
+			"name": "Драгоценный омут",
+			"en": "Primordial Jade Cutter",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11505"
+		},
+		{
+			"key": "beyondthechrysalis",
+			"name": "За пределами кокона",
+			"en": "Beyond the Chrysalis",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11522"
+		},
+		{
+			"key": "starsealededict",
+			"name": "Звёздный указ",
+			"en": "Starsealed Edict",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14525"
+		},
+		{
+			"key": "cranesechoingcall",
+			"name": "Звонкий клич журавля",
+			"en": "Crane's Echoing Call",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14515"
+		},
+		{
+			"key": "nightweaverslookingglass",
+			"name": "Зеркало прядильщицы ночи",
+			"en": "Nightweaver's Looking Glass",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14520"
+		},
+		{
+			"key": "goldenfrostboundoath",
+			"name": "Золотая клятва льда",
+			"en": "Golden Frostbound Oath",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15516"
+		},
+		{
+			"key": "kagurasverity",
+			"name": "Истина кагура",
+			"en": "Kagura's Verity",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14509"
+		},
+		{
+			"key": "cashflowsupervision",
+			"name": "Казначейский надзор",
+			"en": "Cashflow Supervision",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14513"
+		},
+		{
+			"key": "exaiphanesblade",
+			"name": "Клинок озарения",
+			"en": "Exaiphanes Blade",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11521"
+		},
+		{
+			"key": "fangofthemountainking",
+			"name": "Клык Горного короля",
+			"en": "Fang of the Mountain King",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "12513"
+		},
+		{
+			"key": "keyofkhajnisut",
+			"name": "Ключ Хадж-нисут",
+			"en": "Key of Khaj-Nisut",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11511"
+		},
+		{
+			"key": "freedomsworn",
+			"name": "Клятва свободы",
+			"en": "Freedom-Sworn",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11503"
+		},
+		{
+			"key": "redhornstonethresher",
+			"name": "Краснорогий камнеруб",
+			"en": "Redhorn Stonethresher",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "12510"
+		},
+		{
+			"key": "summitshaper",
+			"name": "Кромсатель пиков",
+			"en": "Summit Shaper",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11504"
+		},
+		{
+			"key": "azurelight",
+			"name": "Лазурное сияние",
+			"en": "Azurelight",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11517"
+		},
+		{
+			"key": "surfsup",
+			"name": "Лови волну",
+			"en": "Surf's Up",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14516"
+		},
+		{
+			"key": "amosbow",
+			"name": "Лук Амос",
+			"en": "Amos' Bow",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15502"
+		},
+		{
+			"key": "beaconofthereedsea",
+			"name": "Маяк тростникового моря",
+			"en": "Beacon of the Reed Sea",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "12511"
+		},
+		{
+			"key": "aquilafavonia",
+			"name": "Меч Сокола",
+			"en": "Aquila Favonia",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11501"
+		},
+		{
+			"key": "lostprayertothesacredwinds",
+			"name": "Молитва святым ветрам",
+			"en": "Lost Prayer to the Sacred Winds",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14502"
+		},
+		{
+			"key": "whitelakefrostfeather",
+			"name": "Морозное перо белого озера",
+			"en": "Whitelake Frostfeather",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11520"
+		},
+		{
+			"key": "skywardspine",
+			"name": "Небесная ось",
+			"en": "Skyward Spine",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13502"
+		},
+		{
+			"key": "skywardpride",
+			"name": "Небесное величие",
+			"en": "Skyward Pride",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "12501"
+		},
+		{
+			"key": "skywardharp",
+			"name": "Небесное крыло",
+			"en": "Skyward Harp",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15501"
+		},
+		{
+			"key": "skywardatlas",
+			"name": "Небесный атлас",
+			"en": "Skyward Atlas",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14501"
+		},
+		{
+			"key": "skywardblade",
+			"name": "Небесный меч",
+			"en": "Skyward Blade",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11502"
+		},
+		{
+			"key": "theunforged",
+			"name": "Некованый",
+			"en": "The Unforged",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "12504"
+		},
+		{
+			"key": "primordialjadewingedspear",
+			"name": "Нефритовый коршун",
+			"en": "Primordial Jade Winged-Spear",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13505"
+		},
+		{
+			"key": "tomeoftheeternalflow",
+			"name": "Обряд вечного течения",
+			"en": "Tome of the Eternal Flow",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14514"
+		},
+		{
+			"key": "hymnofthemaelstrom",
+			"name": "Ода водоворота",
+			"en": "Hymn of the Maelstrom",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14524"
+		},
+		{
+			"key": "bloodsoakedruins",
+			"name": "Окровавленные руины",
+			"en": "Bloodsoaked Ruins",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13516"
+		},
+		{
+			"key": "absolution",
+			"name": "Отпущение грехов",
+			"en": "Absolution",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11515"
+		},
+		{
+			"key": "hunterspath",
+			"name": "Охотничья тропа",
+			"en": "Hunter's Path",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15511"
+		},
+		{
+			"key": "crimsonmoonssemblance",
+			"name": "Очертания алой луны",
+			"en": "Crimson Moon's Semblance",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13512"
+		},
+		{
+			"key": "memoryofdust",
+			"name": "Память о пыли",
+			"en": "Memory of Dust",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14504"
+		},
+		{
+			"key": "thefirstgreatmagic",
+			"name": "Первый великий фокус",
+			"en": "The First Great Magic",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15512"
+		},
+		{
+			"key": "vividnotions",
+			"name": "Переливающиеся чаяния",
+			"en": "Vivid Notions",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14519"
+		},
+		{
+			"key": "peakpatrolsong",
+			"name": "Песнь патруля пиков",
+			"en": "Peak Patrol Song",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11516"
+		},
+		{
+			"key": "songofbrokenpines",
+			"name": "Песнь разбитых сосен",
+			"en": "Song of Broken Pines",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "12503"
+		},
+		{
+			"key": "gestofthemightywolf",
+			"name": "Подвиг могучего волка",
+			"en": "Gest of the Mighty Wolf",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "12515"
+		},
+		{
+			"key": "vortexvanquisher",
+			"name": "Покоритель вихря",
+			"en": "Vortex Vanquisher",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13504"
+		},
+		{
+			"key": "polarstar",
+			"name": "Полярная звезда",
+			"en": "Polar Star",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15507"
+		},
+		{
+			"key": "staffofthescarletsands",
+			"name": "Посох алых песков",
+			"en": "Staff of the Scarlet Sands",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13511"
+		},
+		{
+			"key": "staffofhoma",
+			"name": "Посох Хомы",
+			"en": "Staff of Homa",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13501"
+		},
+		{
+			"key": "fracturedhalo",
+			"name": "Расколотый ореол",
+			"en": "Fractured Halo",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13515"
+		},
+		{
+			"key": "mistsplitterreforged",
+			"name": "Рассекающий туман",
+			"en": "Mistsplitter Reforged",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11509"
+		},
+		{
+			"key": "lightoffoliarincision",
+			"name": "Свет лиственного разреза",
+			"en": "Light of Foliar Incision",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11512"
+		},
+		{
+			"key": "lightbearingmoonshard",
+			"name": "Светоносный осколок луны",
+			"en": "Lightbearing Moonshard",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11519"
+		},
+		{
+			"key": "silvershowerheartstrings",
+			"name": "Сердечные струны дождя",
+			"en": "Silvershower Heartstrings",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15513"
+		},
+		{
+			"key": "symphonistofscents",
+			"name": "Симфонист ароматов",
+			"en": "Symphonist of Scents",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13514"
+		},
+		{
+			"key": "engulfinglightning",
+			"name": "Сияющая жатва",
+			"en": "Engulfing Lightning",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13509"
+		},
+		{
+			"key": "athousandfloatingdreams",
+			"name": "Сновидения тысячи ночей",
+			"en": "A Thousand Floating Dreams",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14511"
+		},
+		{
+			"key": "sunnymorningsleepin",
+			"name": "Сон солнечным утром",
+			"en": "Sunny Morning Sleep-In",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14518"
+		},
+		{
+			"key": "athousandblazingsuns",
+			"name": "Тысяча ослепительных солнц",
+			"en": "A Thousand Blazing Suns",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "12514"
+		},
+		{
+			"key": "urakumisugiri",
+			"name": "Ураку мисугири",
+			"en": "Uraku Misugiri",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11514"
+		},
+		{
+			"key": "calamityqueller",
+			"name": "Усмиритель бед",
+			"en": "Calamity Queller",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13507"
+		},
+		{
+			"key": "harangeppakufutsu",
+			"name": "Харан гэппаку фуцу",
+			"en": "Haran Geppaku Futsu",
+			"weapon": "sword",
+			"rarity": 5,
+			"enka": "11510"
+		},
+		{
+			"key": "thedaybreakchronicles",
+			"name": "Хроники рассвета",
+			"en": "The Daybreak Chronicles",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15515"
+		},
+		{
+			"key": "ateaspoonoftranscendence",
+			"name": "Чайная ложка трансцендентности",
+			"en": "A Teaspoon of Transcendence",
+			"weapon": "claymore",
+			"rarity": 5,
+			"enka": "12516"
+		},
+		{
+			"key": "reliquaryoftruth",
+			"name": "Шкатулка истин",
+			"en": "Reliquary of Truth",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "14521"
+		},
+		{
+			"key": "lumidouceelegy",
+			"name": "Элегия Люмидус",
+			"en": "Lumidouce Elegy",
+			"weapon": "polearm",
+			"rarity": 5,
+			"enka": "13513"
+		},
+		{
+			"key": "elegyfortheend",
+			"name": "Элегия погибели",
+			"en": "Elegy for the End",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15503"
+		},
+		{
+			"key": "silverdawn",
+			"name": "Silverdawn",
+			"en": "Silverdawn",
+			"weapon": "bow",
+			"rarity": 5,
+			"enka": "15517"
+		},
+		{
+			"key": "ultimateoverlordsmegamagicsword",
+			"name": "«Магический супермеч высшего владыки»",
+			"en": "\"Ultimate Overlord's Mega Magic Sword\"",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12426"
+		},
+		{
+			"key": "thecatch",
+			"name": "«Улов»",
+			"en": "\"The Catch\"",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13415"
+		},
+		{
+			"key": "makhairaaquamarine",
+			"name": "Аквамарин Махайры",
+			"en": "Makhaira Aquamarine",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12415"
+		},
+		{
+			"key": "akuoumaru",
+			"name": "Акуомару",
+			"en": "Akuoumaru",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12416"
+		},
+		{
+			"key": "amenomakageuchi",
+			"name": "Амэнома Кагэути",
+			"en": "Amenoma Kageuchi",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11414"
+		},
+		{
+			"key": "balladofthefjords",
+			"name": "Баллада фьордов",
+			"en": "Ballad of the Fjords",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13424"
+		},
+		{
+			"key": "calamityofeshu",
+			"name": "Бедствие Эшу",
+			"en": "Calamity of Eshu",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11432"
+		},
+		{
+			"key": "whiteblind",
+			"name": "Белая тень",
+			"en": "Whiteblind",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12407"
+		},
+		{
+			"key": "thestringless",
+			"name": "Бесструнный",
+			"en": "The Stringless",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15402"
+		},
+		{
+			"key": "luxurioussealord",
+			"name": "Благодатный владыка вод",
+			"en": "Luxurious Sea-Lord",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12412"
+		},
+		{
+			"key": "favoniuswarbow",
+			"name": "Боевой лук Фавония",
+			"en": "Favonius Warbow",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15401"
+		},
+		{
+			"key": "prospectorsdrill",
+			"name": "Бур рудоискателя",
+			"en": "Prospector's Drill",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13427"
+		},
+		{
+			"key": "mitternachtswaltz",
+			"name": "Вальс Нирваны Ночи",
+			"en": "Mitternachts Waltz",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15412"
+		},
+		{
+			"key": "thedockhandsassistant",
+			"name": "Верфь",
+			"en": "The Dockhand's Assistant",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11427"
+		},
+		{
+			"key": "wineandsong",
+			"name": "Вино и песни",
+			"en": "Wine and Song",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14410"
+		},
+		{
+			"key": "waveridingwhirl",
+			"name": "Вихрь на волнах",
+			"en": "Waveriding Whirl",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14430"
+		},
+		{
+			"key": "wolffang",
+			"name": "Волчий клык",
+			"en": "Wolf-Fang",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11424"
+		},
+		{
+			"key": "thealleyflash",
+			"name": "Вспышка во тьме",
+			"en": "The Alley Flash",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11410"
+		},
+		{
+			"key": "flameforgedinsight",
+			"name": "Выкованное пламенем озарение",
+			"en": "Flame-Forged Insight",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12432"
+		},
+		{
+			"key": "cloudforged",
+			"name": "Выкованный из облаков",
+			"en": "Cloudforged",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15426"
+		},
+		{
+			"key": "fadingtwilight",
+			"name": "Гаснущие сумерки",
+			"en": "Fading Twilight",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15411"
+		},
+		{
+			"key": "talkingstick",
+			"name": "Говорящая палица",
+			"en": "Talking Stick",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12424"
+		},
+		{
+			"key": "finaleofthedeep",
+			"name": "Грандиозный финал глубин",
+			"en": "Finale of the Deep",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11425"
+		},
+		{
+			"key": "dragonsbane",
+			"name": "Гроза драконов",
+			"en": "Dragon's Bane",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13401"
+		},
+		{
+			"key": "rangegauge",
+			"name": "Дальномер",
+			"en": "Range Gauge",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15427"
+		},
+		{
+			"key": "favoniusgreatsword",
+			"name": "Двуручный меч Фавония",
+			"en": "Favonius Greatsword",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12401"
+		},
+		{
+			"key": "sapwoodblade",
+			"name": "Деревянный клинок",
+			"en": "Sapwood Blade",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11417"
+		},
+		{
+			"key": "dialoguesofthedesertsages",
+			"name": "Диалог пустынных мудрецов",
+			"en": "Dialogues of the Desert Sages",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13426"
+		},
+		{
+			"key": "rainslasher",
+			"name": "Дождерез",
+			"en": "Rainslasher",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12405"
+		},
+		{
+			"key": "lionsroar",
+			"name": "Драконий рык",
+			"en": "Lion's Roar",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11405"
+		},
+		{
+			"key": "sacrificialjade",
+			"name": "Жертвенный нефрит",
+			"en": "Sacrificial Jade",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14424"
+		},
+		{
+			"key": "covenantoffrostandsnow",
+			"name": "Завет льда и снега",
+			"en": "Covenant of Frost and Snow",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15436"
+		},
+		{
+			"key": "snowtombedstarsilver",
+			"name": "Заснеженное звёздное серебро",
+			"en": "Snow-Tombed Starsilver",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12411"
+		},
+		{
+			"key": "wintersheavyheart",
+			"name": "Застывшее сердце зимы",
+			"en": "Winter's Heavy Heart",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14437"
+		},
+		{
+			"key": "theviridescenthunt",
+			"name": "Зелёный лук",
+			"en": "The Viridescent Hunt",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15409"
+		},
+		{
+			"key": "serenityscall",
+			"name": "Зов безмятежности",
+			"en": "Serenity's Call",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11433"
+		},
+		{
+			"key": "clashofkings",
+			"name": "Игры королей",
+			"en": "Clash of Kings",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14435"
+		},
+		{
+			"key": "endoftheline",
+			"name": "Иссушитель",
+			"en": "End of the Line",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15418"
+		},
+		{
+			"key": "dodocotales",
+			"name": "Истории Додоко",
+			"en": "Dodoco Tales",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14413"
+		},
+		{
+			"key": "emberwell",
+			"name": "Источник пламени",
+			"en": "Emberwell",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11436"
+		},
+		{
+			"key": "kagotsurubeisshin",
+			"name": "Кагоцурубэ Иссин",
+			"en": "Kagotsurube Isshin",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11416"
+		},
+		{
+			"key": "sequenceofsolitude",
+			"name": "Каденция одиночества",
+			"en": "Sequence of Solitude",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15432"
+		},
+		{
+			"key": "lithicspear",
+			"name": "Каменное копьё",
+			"en": "Lithic Spear",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13406"
+		},
+		{
+			"key": "lithicblade",
+			"name": "Каменный меч",
+			"en": "Lithic Blade",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12410"
+		},
+		{
+			"key": "katsuragikirinagamasa",
+			"name": "Кацурагикири Нагамаса",
+			"en": "Katsuragikiri Nagamasa",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12414"
+		},
+		{
+			"key": "cinnabarspindle",
+			"name": "Киноварное веретено",
+			"en": "Cinnabar Spindle",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11415"
+		},
+		{
+			"key": "bladeofatonement",
+			"name": "Клинок искупления",
+			"en": "Blade of Atonement",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12436"
+		},
+		{
+			"key": "ibispiercer",
+			"name": "Клюв ибиса",
+			"en": "Ibis Piercer",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15419"
+		},
+		{
+			"key": "favoniuscodex",
+			"name": "Кодекс Фавония",
+			"en": "Favonius Codex",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14401"
+		},
+		{
+			"key": "hakushinring",
+			"name": "Кольцо Хакусин",
+			"en": "Hakushin Ring",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14414"
+		},
+		{
+			"key": "ringofyaxche",
+			"name": "Кольцо Яшче",
+			"en": "Ring of Yaxche",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14431"
+		},
+		{
+			"key": "dragonspinespear",
+			"name": "Копьё Драконьего хребта",
+			"en": "Dragonspine Spear",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13409"
+		},
+		{
+			"key": "missivewindspear",
+			"name": "Копьё послания ветров",
+			"en": "Missive Windspear",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13419"
+		},
+		{
+			"key": "favoniuslance",
+			"name": "Копьё Фавония",
+			"en": "Favonius Lance",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13407"
+		},
+		{
+			"key": "royalgrimoire",
+			"name": "Королевский гримуар",
+			"en": "Royal Grimoire",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14404"
+		},
+		{
+			"key": "royalgreatsword",
+			"name": "Королевский двуручный меч",
+			"en": "Royal Greatsword",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12404"
+		},
+		{
+			"key": "royalbow",
+			"name": "Королевский лук",
+			"en": "Royal Bow",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15404"
+		},
+		{
+			"key": "royalspear",
+			"name": "Королевское копьё",
+			"en": "Royal Spear",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13408"
+		},
+		{
+			"key": "sturdybone",
+			"name": "Крепкая кость",
+			"en": "Sturdy Bone",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11430"
+		},
+		{
+			"key": "mountainbracingbolt",
+			"name": "Крепящий горы шип",
+			"en": "Mountain-Bracing Bolt",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13430"
+		},
+		{
+			"key": "kitaincrossspear",
+			"name": "Крест-копьё Китаин",
+			"en": "Kitain Cross Spear",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13414"
+		},
+		{
+			"key": "snarehook",
+			"name": "Крюк силка",
+			"en": "Snare Hook",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15433"
+		},
+		{
+			"key": "prospectorsshovel",
+			"name": "Лопата старателя",
+			"en": "Prospector's Shovel",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13433"
+		},
+		{
+			"key": "mouunsmoon",
+			"name": "Луна Моун",
+			"en": "Mouun's Moon",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15416"
+		},
+		{
+			"key": "xiphosmoonlight",
+			"name": "Лунное сияние ксифоса",
+			"en": "Xiphos' Moonlight",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11418"
+		},
+		{
+			"key": "etherlightspindlelute",
+			"name": "Лютня ткача света",
+			"en": "Etherlight Spindlelute",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14432"
+		},
+		{
+			"key": "masterkey",
+			"name": "Мастер-ключ",
+			"en": "Master Key",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12433"
+		},
+		{
+			"key": "songofstillness",
+			"name": "Мелодия покоя",
+			"en": "Song of Stillness",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15425"
+		},
+		{
+			"key": "royallongsword",
+			"name": "Меч аристократов",
+			"en": "Royal Longsword",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11404"
+		},
+		{
+			"key": "serpentspine",
+			"name": "Меч драконьей кости",
+			"en": "Serpent Spine",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12409"
+		},
+		{
+			"key": "swordofnarzissenkreuz",
+			"name": "Меч Нарциссенкрейца",
+			"en": "Sword of Narzissenkreuz",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11428"
+		},
+		{
+			"key": "swordofdescension",
+			"name": "Меч нисхождения",
+			"en": "Sword of Descension",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11412"
+		},
+		{
+			"key": "favoniussword",
+			"name": "Меч Фавония",
+			"en": "Favonius Sword",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11401"
+		},
+		{
+			"key": "thebell",
+			"name": "Меч-колокол",
+			"en": "The Bell",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12402"
+		},
+		{
+			"key": "theflute",
+			"name": "Меч-флейта",
+			"en": "The Flute",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11402"
+		},
+		{
+			"key": "frostbreath",
+			"name": "Морозное дыхание",
+			"en": "Frostbreath",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13435"
+		},
+		{
+			"key": "mappamare",
+			"name": "Морской атлас",
+			"en": "Mappa Mare",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14407"
+		},
+		{
+			"key": "breezebornerefrain",
+			"name": "Напевы нежного ветра",
+			"en": "Breezeborne Refrain",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15437"
+		},
+		{
+			"key": "scionoftheblazingsun",
+			"name": "Наследник слепящего солнца",
+			"en": "Scion of the Blazing Sun",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15424"
+		},
+		{
+			"key": "newbough",
+			"name": "Новая ветвь",
+			"en": "New Bough",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11437"
+		},
+		{
+			"key": "windblumeode",
+			"name": "Ода анемонии",
+			"en": "Windblume Ode",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15413"
+		},
+		{
+			"key": "oathsworneye",
+			"name": "Око клятвы",
+			"en": "Oathsworn Eye",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14415"
+		},
+		{
+			"key": "eyeofperception",
+			"name": "Око сознания",
+			"en": "Eye of Perception",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14409"
+		},
+		{
+			"key": "festeringdesire",
+			"name": "Осквернённое желание",
+			"en": "Festering Desire",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11413"
+		},
+		{
+			"key": "echoesoftheheart",
+			"name": "Отголоски сердца",
+			"en": "Echoes of the Heart",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14436"
+		},
+		{
+			"key": "alleyhunter",
+			"name": "Охотник во тьме",
+			"en": "Alley Hunter",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15410"
+		},
+		{
+			"key": "ashgravendrinkinghorn",
+			"name": "Пепельный рог",
+			"en": "Ash-Graven Drinking Horn",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14427"
+		},
+		{
+			"key": "fleuvecendreferryman",
+			"name": "Перевозчик Флёв Сандр",
+			"en": "Fleuve Cendre Ferryman",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11426"
+		},
+		{
+			"key": "portablepowersaw",
+			"name": "Переносная мотопила",
+			"en": "Portable Power Saw",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12427"
+		},
+		{
+			"key": "songofthevigil",
+			"name": "Песнь бдения",
+			"en": "Song of the Vigil",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13436"
+		},
+		{
+			"key": "balladoftheboundlessblue",
+			"name": "Песнь необъятной лазури",
+			"en": "Ballad of the Boundless Blue",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14426"
+		},
+		{
+			"key": "thewidsith",
+			"name": "Песнь странника",
+			"en": "The Widsith",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14402"
+		},
+		{
+			"key": "crescentpike",
+			"name": "Пика полумесяца",
+			"en": "Crescent Pike",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13403"
+		},
+		{
+			"key": "blazinglionfang",
+			"name": "Пламенный клык льва",
+			"en": "Blazing Lionfang",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12438"
+		},
+		{
+			"key": "frostbearer",
+			"name": "Плод вечной мерзлоты",
+			"en": "Frostbearer",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14412"
+		},
+		{
+			"key": "fruitoffulfillment",
+			"name": "Плод восполнения",
+			"en": "Fruit of Fulfillment",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14417"
+		},
+		{
+			"key": "fruitfulhook",
+			"name": "Плодотворный крюк",
+			"en": "Fruitful Hook",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12430"
+		},
+		{
+			"key": "jadevista",
+			"name": "Поникшая артемизия",
+			"en": "Jade Vista",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15435"
+		},
+		{
+			"key": "sacrificersstaff",
+			"name": "Посох жертвующей",
+			"en": "Sacrificer's Staff",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13434"
+		},
+		{
+			"key": "kingssquire",
+			"name": "Приближённый короля",
+			"en": "King's Squire",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15417"
+		},
+		{
+			"key": "moonpiercer",
+			"name": "Пронзающий луну",
+			"en": "Moonpiercer",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13417"
+		},
+		{
+			"key": "prototypearchaic",
+			"name": "Прототип: Архаичный",
+			"en": "Prototype Archaic",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12406"
+		},
+		{
+			"key": "prototypestarglitter",
+			"name": "Прототип: Звёздный блеск",
+			"en": "Prototype Starglitter",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13402"
+		},
+		{
+			"key": "prototyperancour",
+			"name": "Прототип: Злоба",
+			"en": "Prototype Rancour",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11406"
+		},
+		{
+			"key": "prototypecrescent",
+			"name": "Прототип: Полумесяц",
+			"en": "Prototype Crescent",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15406"
+		},
+		{
+			"key": "prototypeamber",
+			"name": "Прототип: Янтарь",
+			"en": "Prototype Amber",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14406"
+		},
+		{
+			"key": "chainbreaker",
+			"name": "Разбивающий цепи",
+			"en": "Chain Breaker",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15431"
+		},
+		{
+			"key": "hereticsmoltenblade",
+			"name": "Расплавленный клинок еретика",
+			"en": "Heretic's Molten Blade",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11435"
+		},
+		{
+			"key": "moonweaversdawn",
+			"name": "Рассвет прядильщицы луны",
+			"en": "Moonweaver's Dawn",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11434"
+		},
+		{
+			"key": "dawningfrost",
+			"name": "Рассветный иней",
+			"en": "Dawning Frost",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14434"
+		},
+		{
+			"key": "forestregalia",
+			"name": "Регалия леса",
+			"en": "Forest Regalia",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12417"
+		},
+		{
+			"key": "wavebreakersfin",
+			"name": "Режущий волны плавник",
+			"en": "Wavebreaker's Fin",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13416"
+		},
+		{
+			"key": "rust",
+			"name": "Ржавый лук",
+			"en": "Rust",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15405"
+		},
+		{
+			"key": "flowingpurity",
+			"name": "Сверкание чистых вод",
+			"en": "Flowing Purity",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14425"
+		},
+		{
+			"key": "silverlight",
+			"name": "Серебряный свет",
+			"en": "Silver Light",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11438"
+		},
+		{
+			"key": "wanderingevenstar",
+			"name": "Скитающаяся звезда",
+			"en": "Wandering Evenstar",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14416"
+		},
+		{
+			"key": "footprintoftherainbow",
+			"name": "След радуги",
+			"en": "Footprint of the Rainbow",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13431"
+		},
+		{
+			"key": "deathmatch",
+			"name": "Смертельный бой",
+			"en": "Deathmatch",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13405"
+		},
+		{
+			"key": "solarpearl",
+			"name": "Солнечная жемчужина",
+			"en": "Solar Pearl",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14405"
+		},
+		{
+			"key": "compoundbow",
+			"name": "Составной лук",
+			"en": "Compound Bow",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15407"
+		},
+		{
+			"key": "earthshaker",
+			"name": "Сотрясающий землю",
+			"en": "Earth Shaker",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12431"
+		},
+		{
+			"key": "rightfulreward",
+			"name": "Справедливая награда",
+			"en": "Rightful Reward",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13425"
+		},
+		{
+			"key": "ironsting",
+			"name": "Стальное жало",
+			"en": "Iron Sting",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11407"
+		},
+		{
+			"key": "rainbowserpentsrainbow",
+			"name": "Струны дождя радужного змея",
+			"en": "Rainbow Serpent's Rain Bow",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15434"
+		},
+		{
+			"key": "tamayurateinoohanashi",
+			"name": "Тамаюратэй но оханаси",
+			"en": "Tamayuratei no Ohanashi",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13432"
+		},
+		{
+			"key": "forgedbythegoldenmelody",
+			"name": "Творение золотой мелодии",
+			"en": "Forged by the Golden Melody",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12435"
+		},
+		{
+			"key": "tidalshadow",
+			"name": "Тень волны",
+			"en": "Tidal Shadow",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12425"
+		},
+		{
+			"key": "toukaboushigure",
+			"name": "Токабо сигурэ",
+			"en": "Toukabou Shigure",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11422"
+		},
+		{
+			"key": "flowerwreathedfeathers",
+			"name": "Украшенные цветами перья",
+			"en": "Flower-Wreathed Feathers",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15430"
+		},
+		{
+			"key": "fluteofezpitzal",
+			"name": "Флейта Эспицаль",
+			"en": "Flute of Ezpitzal",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11431"
+		},
+		{
+			"key": "blackmarrowlantern",
+			"name": "Фонарь чёрной сердцевины",
+			"en": "Blackmarrow Lantern",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14433"
+		},
+		{
+			"key": "hamayumi",
+			"name": "Хамаюми",
+			"en": "Hamayumi",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15414"
+		},
+		{
+			"key": "predator",
+			"name": "Хищник",
+			"en": "Predator",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15415"
+		},
+		{
+			"key": "mailedflower",
+			"name": "Цветок в латах",
+			"en": "Mailed Flower",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12418"
+		},
+		{
+			"key": "sacrificialfragments",
+			"name": "Церемониальные мемуары",
+			"en": "Sacrificial Fragments",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14403"
+		},
+		{
+			"key": "sacrificialgreatsword",
+			"name": "Церемониальный двуручный меч",
+			"en": "Sacrificial Greatsword",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12403"
+		},
+		{
+			"key": "sacrificialbow",
+			"name": "Церемониальный лук",
+			"en": "Sacrificial Bow",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15403"
+		},
+		{
+			"key": "sacrificialsword",
+			"name": "Церемониальный меч",
+			"en": "Sacrificial Sword",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11403"
+		},
+		{
+			"key": "blackcliffslasher",
+			"name": "Черногорская бритва",
+			"en": "Blackcliff Slasher",
+			"weapon": "claymore",
+			"rarity": 4,
+			"enka": "12408"
+		},
+		{
+			"key": "blackcliffpole",
+			"name": "Черногорская пика",
+			"en": "Blackcliff Pole",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "13404"
+		},
+		{
+			"key": "blackcliffagate",
+			"name": "Черногорский агат",
+			"en": "Blackcliff Agate",
+			"weapon": "catalyst",
+			"rarity": 4,
+			"enka": "14408"
+		},
+		{
+			"key": "blackcliffwarbow",
+			"name": "Черногорский боевой лук",
+			"en": "Blackcliff Warbow",
+			"weapon": "bow",
+			"rarity": 4,
+			"enka": "15408"
+		},
+		{
+			"key": "blackclifflongsword",
+			"name": "Черногорский длинный меч",
+			"en": "Blackcliff Longsword",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11408"
+		},
+		{
+			"key": "theblacksword",
+			"name": "Чёрный меч",
+			"en": "The Black Sword",
+			"weapon": "sword",
+			"rarity": 4,
+			"enka": "11409"
+		},
+		{
+			"key": "halberd",
+			"name": "Алебарда Миллелита",
+			"en": "Halberd",
+			"weapon": "polearm",
+			"rarity": 3,
+			"enka": "13302"
+		},
+		{
+			"key": "whitetassel",
+			"name": "Белая кисть",
+			"en": "White Tassel",
+			"weapon": "polearm",
+			"rarity": 3,
+			"enka": "13301"
+		},
+		{
+			"key": "skyridergreatsword",
+			"name": "Большой меч небесного всадника",
+			"en": "Skyrider Greatsword",
+			"weapon": "claymore",
+			"rarity": 3,
+			"enka": "12306"
+		},
+		{
+			"key": "debateclub",
+			"name": "Дубина переговоров",
+			"en": "Debate Club",
+			"weapon": "claymore",
+			"rarity": 3,
+			"enka": "12305"
+		},
+		{
+			"key": "recurvebow",
+			"name": "Изогнутый лук",
+			"en": "Recurve Bow",
+			"weapon": "bow",
+			"rarity": 3,
+			"enka": "15303"
+		},
+		{
+			"key": "emeraldorb",
+			"name": "Изумрудный шар",
+			"en": "Emerald Orb",
+			"weapon": "catalyst",
+			"rarity": 3,
+			"enka": "14304"
+		},
+		{
+			"key": "sharpshootersoath",
+			"name": "Клятва стрелка",
+			"en": "Sharpshooter's Oath",
+			"weapon": "bow",
+			"rarity": 3,
+			"enka": "15302"
+		},
+		{
+			"key": "ravenbow",
+			"name": "Лук ворона",
+			"en": "Raven Bow",
+			"weapon": "bow",
+			"rarity": 3,
+			"enka": "15301"
+		},
+		{
+			"key": "ferrousshadow",
+			"name": "Металлическая тень",
+			"en": "Ferrous Shadow",
+			"weapon": "claymore",
+			"rarity": 3,
+			"enka": "12301"
+		},
+		{
+			"key": "bloodtaintedgreatsword",
+			"name": "Меч драконьей крови",
+			"en": "Bloodtainted Greatsword",
+			"weapon": "claymore",
+			"rarity": 3,
+			"enka": "12302"
+		},
+		{
+			"key": "whiteirongreatsword",
+			"name": "Меч из белого железа",
+			"en": "White Iron Greatsword",
+			"weapon": "claymore",
+			"rarity": 3,
+			"enka": "12303"
+		},
+		{
+			"key": "skyridersword",
+			"name": "Меч небесного всадника",
+			"en": "Skyrider Sword",
+			"weapon": "sword",
+			"rarity": 3,
+			"enka": "11306"
+		},
+		{
+			"key": "travelershandysword",
+			"name": "Меч путешественника",
+			"en": "Traveler's Handy Sword",
+			"weapon": "sword",
+			"rarity": 3,
+			"enka": "11303"
+		},
+		{
+			"key": "twinnephrite",
+			"name": "Парный нефрит",
+			"en": "Twin Nephrite",
+			"weapon": "catalyst",
+			"rarity": 3,
+			"enka": "14305"
+		},
+		{
+			"key": "messenger",
+			"name": "Посыльный",
+			"en": "Messenger",
+			"weapon": "bow",
+			"rarity": 3,
+			"enka": "15305"
+		},
+		{
+			"key": "otherworldlystory",
+			"name": "Потусторонняя история",
+			"en": "Otherworldly Story",
+			"weapon": "catalyst",
+			"rarity": 3,
+			"enka": "14303"
+		},
+		{
+			"key": "harbingerofdawn",
+			"name": "Предвестник зари",
+			"en": "Harbinger of Dawn",
+			"weapon": "sword",
+			"rarity": 3,
+			"enka": "11302"
+		},
+		{
+			"key": "slingshot",
+			"name": "Рогатка",
+			"en": "Slingshot",
+			"weapon": "bow",
+			"rarity": 3,
+			"enka": "15304"
+		},
+		{
+			"key": "magicguide",
+			"name": "Руководство по магии",
+			"en": "Magic Guide",
+			"weapon": "catalyst",
+			"rarity": 3,
+			"enka": "14301"
+		},
+		{
+			"key": "darkironsword",
+			"name": "Тёмный железный меч",
+			"en": "Dark Iron Sword",
+			"weapon": "sword",
+			"rarity": 3,
+			"enka": "11304"
+		},
+		{
+			"key": "filletblade",
+			"name": "Филейный нож",
+			"en": "Fillet Blade",
+			"weapon": "sword",
+			"rarity": 3,
+			"enka": "11305"
+		},
+		{
+			"key": "coolsteel",
+			"name": "Холодное лезвие",
+			"en": "Cool Steel",
+			"weapon": "sword",
+			"rarity": 3,
+			"enka": "11301"
+		},
+		{
+			"key": "blacktassel",
+			"name": "Чёрная кисть",
+			"en": "Black Tassel",
+			"weapon": "polearm",
+			"rarity": 3,
+			"enka": "13303"
+		},
+		{
+			"key": "thrillingtalesofdragonslayers",
+			"name": "Эпос о драконоборцах",
+			"en": "Thrilling Tales of Dragon Slayers",
+			"weapon": "catalyst",
+			"rarity": 3,
+			"enka": "14302"
+		},
+		{
+			"key": "ironpoint",
+			"name": "Железный наконечник",
+			"en": "Iron Point",
+			"weapon": "polearm",
+			"rarity": 2,
+			"enka": "13201"
+		},
+		{
+			"key": "pocketgrimoire",
+			"name": "Карманный гримуар",
+			"en": "Pocket Grimoire",
+			"weapon": "catalyst",
+			"rarity": 2,
+			"enka": "14201"
+		},
+		{
+			"key": "seasonedhuntersbow",
+			"name": "Лук опытного охотника",
+			"en": "Seasoned Hunter's Bow",
+			"weapon": "bow",
+			"rarity": 2,
+			"enka": "15201"
+		},
+		{
+			"key": "oldmercspal",
+			"name": "Лучший друг наёмника",
+			"en": "Old Merc's Pal",
+			"weapon": "claymore",
+			"rarity": 2,
+			"enka": "12201"
+		},
+		{
+			"key": "silversword",
+			"name": "Серебряный меч",
+			"en": "Silver Sword",
+			"weapon": "sword",
+			"rarity": 2,
+			"enka": "11201"
+		},
+		{
+			"key": "wastergreatsword",
+			"name": "Двуручный меч богатыря",
+			"en": "Waster Greatsword",
+			"weapon": "claymore",
+			"rarity": 1,
+			"enka": "12101"
+		},
+		{
+			"key": "apprenticesnotes",
+			"name": "Записи ученика",
+			"en": "Apprentice's Notes",
+			"weapon": "catalyst",
+			"rarity": 1,
+			"enka": "14101"
+		},
+		{
+			"key": "beginnersprotector",
+			"name": "Копьё новичка",
+			"en": "Beginner's Protector",
+			"weapon": "polearm",
+			"rarity": 1,
+			"enka": "13101"
+		},
+		{
+			"key": "huntersbow",
+			"name": "Лук охотника",
+			"en": "Hunter's Bow",
+			"weapon": "bow",
+			"rarity": 1,
+			"enka": "15101"
+		},
+		{
+			"key": "dullblade",
+			"name": "Тупой меч",
+			"en": "Dull Blade",
+			"weapon": "sword",
+			"rarity": 1,
+			"enka": "11101"
+		}
+	],
+	"sets": [
+		{
+			"key": "gambler",
+			"name": "Азартный игрок",
+			"en": "Gambler",
+			"enka": "10008"
+		},
+		{
+			"key": "archaicpetra",
+			"name": "Архаичный камень",
+			"en": "Archaic Petra",
+			"enka": "15014"
+		},
+		{
+			"key": "scarletproof",
+			"name": "Багряное доказательство",
+			"en": "Scarlet Proof",
+			"enka": "15047"
+		},
+		{
+			"key": "berserker",
+			"name": "Берсерк",
+			"en": "Berserker",
+			"enka": "10005"
+		},
+		{
+			"key": "paleflame",
+			"name": "Бледный огонь",
+			"en": "Pale Flame",
+			"enka": "15018"
+		},
+		{
+			"key": "maidenbeloved",
+			"name": "Возлюбленная юная дева",
+			"en": "Maiden Beloved",
+			"enka": "14004"
+		},
+		{
+			"key": "martialartist",
+			"name": "Воин",
+			"en": "Martial Artist",
+			"enka": "10006"
+		},
+		{
+			"key": "defenderswill",
+			"name": "Воля защитника",
+			"en": "Defender's Will",
+			"enka": "10003"
+		},
+		{
+			"key": "deepwoodmemories",
+			"name": "Воспоминания дремучего леса",
+			"en": "Deepwood Memories",
+			"enka": "15025"
+		},
+		{
+			"key": "shimenawasreminiscence",
+			"name": "Воспоминания Симэнавы",
+			"en": "Shimenawa's Reminiscence",
+			"enka": "15019"
+		},
+		{
+			"key": "retracingbolide",
+			"name": "Встречная комета",
+			"en": "Retracing Bolide",
+			"enka": "15015"
+		},
+		{
+			"key": "crimsonwitchofflames",
+			"name": "Горящая алая ведьма",
+			"en": "Crimson Witch of Flames",
+			"enka": "15006"
+		},
+		{
+			"key": "thunderingfury",
+			"name": "Громогласный рёв ярости",
+			"en": "Thundering Fury",
+			"enka": "15005"
+		},
+		{
+			"key": "celestialgift",
+			"name": "Дар небес",
+			"en": "Celestial Gift",
+			"enka": "15045"
+		},
+		{
+			"key": "adaycarvedfromrisingwinds",
+			"name": "День восходящих ветров",
+			"en": "A Day Carved From Rising Winds",
+			"enka": "15044"
+		},
+		{
+			"key": "braveheart",
+			"name": "Душа храбреца",
+			"en": "Brave Heart",
+			"enka": "10002"
+		},
+		{
+			"key": "blizzardstrayer",
+			"name": "Заблудший в метели",
+			"en": "Blizzard Strayer",
+			"enka": "14001"
+		},
+		{
+			"key": "disenchantmentindeepshadow",
+			"name": "Застывшее в тени разочарование",
+			"en": "Disenchantment in Deep Shadow",
+			"enka": "15046"
+		},
+		{
+			"key": "goldentroupe",
+			"name": "Золотая труппа",
+			"en": "Golden Troupe",
+			"enka": "15032"
+		},
+		{
+			"key": "theexile",
+			"name": "Изгнанник",
+			"en": "The Exile",
+			"enka": "10009"
+		},
+		{
+			"key": "viridescentvenerer",
+			"name": "Изумрудная тень",
+			"en": "Viridescent Venerer",
+			"enka": "15002"
+		},
+		{
+			"key": "instructor",
+			"name": "Инструктор",
+			"en": "Instructor",
+			"enka": "10007"
+		},
+		{
+			"key": "vermillionhereafter",
+			"name": "Киноварное загробье",
+			"en": "Vermillion Hereafter",
+			"enka": "15023"
+		},
+		{
+			"key": "longnightsoath",
+			"name": "Клятва долгой ночи",
+			"en": "Long Night's Oath",
+			"enka": "15039"
+		},
+		{
+			"key": "huskofopulentdreams",
+			"name": "Кокон сладких грёз",
+			"en": "Husk of Opulent Dreams",
+			"enka": "15021"
+		},
+		{
+			"key": "gladiatorsfinale",
+			"name": "Конец гладиатора",
+			"en": "Gladiator's Finale",
+			"enka": "15001"
+		},
+		{
+			"key": "oceanhuedclam",
+			"name": "Моллюск морских красок",
+			"en": "Ocean-Hued Clam",
+			"enka": "15022"
+		},
+		{
+			"key": "unfinishedreverie",
+			"name": "Незаконченные грёзы",
+			"en": "Unfinished Reverie",
+			"enka": "15036"
+		},
+		{
+			"key": "nighttimewhispersintheechoingwoods",
+			"name": "Ночной шёпот в Лесу откликающегося эха",
+			"en": "Nighttime Whispers in the Echoing Woods",
+			"enka": "15034"
+		},
+		{
+			"key": "nightoftheskysunveiling",
+			"name": "Ночь открытия неба",
+			"en": "Night of the Sky's Unveiling",
+			"enka": "15041"
+		},
+		{
+			"key": "obsidiancodex",
+			"name": "Обсидиановый фолиант",
+			"en": "Obsidian Codex",
+			"enka": "15038"
+		},
+		{
+			"key": "echoesofanoffering",
+			"name": "Отголоски подношения",
+			"en": "Echoes of an Offering",
+			"enka": "15024"
+		},
+		{
+			"key": "marechausseehunter",
+			"name": "Охотник Сумеречного двора",
+			"en": "Marechaussee Hunter",
+			"enka": "15031"
+		},
+		{
+			"key": "songofdayspast",
+			"name": "Песнь былых времён",
+			"en": "Song of Days Past",
+			"enka": "15033"
+		},
+		{
+			"key": "gildeddreams",
+			"name": "Позолоченные сны",
+			"en": "Gilded Dreams",
+			"enka": "15026"
+		},
+		{
+			"key": "aubadeofmorningstarandmoon",
+			"name": "Рассветная песнь звезды и луны",
+			"en": "Aubade of Morningstar and Moon",
+			"enka": "15043"
+		},
+		{
+			"key": "resolutionofsojourner",
+			"name": "Решимость временщика",
+			"en": "Resolution of Sojourner",
+			"enka": "10001"
+		},
+		{
+			"key": "bloodstainedchivalry",
+			"name": "Рыцарь крови",
+			"en": "Bloodstained Chivalry",
+			"enka": "15008"
+		},
+		{
+			"key": "scrolloftheheroofcindercity",
+			"name": "Свиток героя сожжённого города",
+			"en": "Scroll of the Hero of Cinder City",
+			"enka": "15037"
+		},
+		{
+			"key": "heartofdepth",
+			"name": "Сердце глубин",
+			"en": "Heart of Depth",
+			"enka": "15016"
+		},
+		{
+			"key": "heartofthefurnace",
+			"name": "Сердце горна",
+			"en": "Heart of the Furnace",
+			"enka": "15048"
+		},
+		{
+			"key": "silkenmoonsserenade",
+			"name": "Серенада шёлковой луны",
+			"en": "Silken Moon's Serenade",
+			"enka": "15042"
+		},
+		{
+			"key": "vourukashasglow",
+			"name": "Сияние Вурукаши",
+			"en": "Vourukasha's Glow",
+			"enka": "15030"
+		},
+		{
+			"key": "nymphsdream",
+			"name": "Сон нимфы",
+			"en": "Nymph's Dream",
+			"enka": "15029"
+		},
+		{
+			"key": "tenacityofthemillelith",
+			"name": "Стойкость Миллелита",
+			"en": "Tenacity of the Millelith",
+			"enka": "15017"
+		},
+		{
+			"key": "wandererstroupe",
+			"name": "Странствующий ансамбль",
+			"en": "Wanderer's Troupe",
+			"enka": "15003"
+		},
+		{
+			"key": "lavawalker",
+			"name": "Ступающий по лаве",
+			"en": "Lavawalker",
+			"enka": "14003"
+		},
+		{
+			"key": "thundersoother",
+			"name": "Усмиряющий гром",
+			"en": "Thundersoother",
+			"enka": "14002"
+		},
+		{
+			"key": "scholar",
+			"name": "Учёный",
+			"en": "Scholar",
+			"enka": "10012"
+		},
+		{
+			"key": "finaleofthedeepgalleries",
+			"name": "Финал галерей глубин",
+			"en": "Finale of the Deep Galleries",
+			"enka": "15040"
+		},
+		{
+			"key": "fragmentofharmonicwhimsy",
+			"name": "Фрагмент гармонической фантазии",
+			"en": "Fragment of Harmonic Whimsy",
+			"enka": "15035"
+		},
+		{
+			"key": "desertpavilionchronicle",
+			"name": "Хроники Чертогов в пустыне",
+			"en": "Desert Pavilion Chronicle",
+			"enka": "15027"
+		},
+		{
+			"key": "flowerofparadiselost",
+			"name": "Цветок потерянного рая",
+			"en": "Flower of Paradise Lost",
+			"enka": "15028"
+		},
+		{
+			"key": "noblesseoblige",
+			"name": "Церемония древней знати",
+			"en": "Noblesse Oblige",
+			"enka": "15007"
+		},
+		{
+			"key": "emblemofseveredfate",
+			"name": "Эмблема рассечённой судьбы",
+			"en": "Emblem of Severed Fate",
+			"enka": "15020"
+		},
+		{
+			"key": "epochaladvent",
+			"name": "Epochal Advent",
+			"en": "Epochal Advent",
+			"enka": "15049"
+		}
+	]
+}

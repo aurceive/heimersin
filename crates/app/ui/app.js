@@ -50,8 +50,9 @@ const GIVE = {hp: 'HP', hpp: 'HP', atk: 'АТК', atkp: 'АТК', def: 'ЗАЩ',
 const FLAT = ['hp', 'atk', 'def', 'em'];
 const LAGS = [[0, 10], [0, 4], [0, 20], [0, 0]];
 const lagName = l => l[1] === 0 ? 'без задержки' : `${l[0]}–${l[1]} кадров`;
-const NAMES = {exaiphanesblade: 'Клинок озарения', noblesseoblige: 'Церемония древней знати', tenacityofthemillelith: 'Стойкость Миллелита', viridescentvenerer: 'Изумрудная тень', thrillingtalesofdragonslayers: 'Эпос о драконоборцах'};
-const title = k => NAMES[k] ? `${NAMES[k]} (${k})` : k;
+const ELEMENTS = {pyro: 'Пиро', hydro: 'Гидро', anemo: 'Анемо', electro: 'Электро', dendro: 'Дендро', cryo: 'Крио', geo: 'Гео'};
+const weapon = k => meta.weapons.find(x => x.key === k);
+const setName = k => (meta.sets.find(x => x.key === k) || {name: k}).name;
 
 let meta, heroes = {}, items = [], cur = null, tab = 'rotation', job = null, open = new Set();
 const hero = k => heroes[k] || {key: k, name: k, element: ''};
@@ -292,21 +293,17 @@ function gear() {
     (list.some(o => o[0] === now) ? list : [[now, now], ...list]).map(([v, t]) => h('option', {value: v, selected: v === now}, t))));
   const stat = l => l.map(k => [k, STAT[k]]);
   return h('div', {class: 'heroes'}, cur.model.heroes.map((x, n) => {
-    const own = hero(x.key), sum = x.free.reduce((a, b) => a + b), id = s => `h${n}-${s}`;
-    const kind = x.sets.length === 1 && x.sets[0].count >= 4 ? '4' : x.sets.length === 2 ? '2' : x.sets.length === 1 ? '1' : '0';
-    const list = meta.sets.map(k => [k, title(k)]);
-    const setKind = v => { const a = (x.sets[0] || {key: meta.sets[0]}).key, b = (x.sets[1] || {key: meta.sets.find(k => k !== a)}).key; x.sets = v === '4' ? [{key: a, count: 4}] : v === '2' ? [{key: a, count: 2}, {key: b, count: 2}] : v === '1' ? [{key: a, count: 2}] : []; };
+    const own = hero(x.key), arms = weapon(x.weapon), sum = x.free.reduce((a, b) => a + b), id = s => `h${n}-${s}`;
     // роллы, которым после смены основного стата нет места, освобождаются
     const main = k => v => { x[k] = v; x.free = x.free.map((r, i) => Math.min(r, cap(x, i))); };
     return h('section', {class: 'hero', style: color(x.key)},
-      h('h3', {}, own.name, h('span', {class: 'dim small', style: 'font-weight:400'}, ` ${own.class || ''}`)),
+      choice(id('hero'), own.name, [ELEMENTS[own.element], own.class, own.rarity && own.rarity + '★'], 'Сменить героя', () => pickHero(n)),
       h('div', {class: 'grid'},
         pick(id('cons'), 'Созвездие', 's2', [0, 1, 2, 3, 4, 5, 6].map(k => [String(k), 'С' + k]), String(x.cons), v => { x.cons = +v; }),
         h('div', {class: 'field s4', style: 'display:grid;gap:4px;font-size:14px;color:var(--dim)'}, 'Таланты: атака, Е, Q', h('div', {style: 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;color:var(--ink);font-size:16px'}, x.talents.map((t, i) => h('input', {id: id('t' + i), type: 'number', min: 1, max: 10, value: t, 'aria-label': ['Атака', 'Навык', 'Взрыв'][i], onchange: e => { x.talents[i] = Math.max(1, Math.min(10, Math.round(+e.target.value) || 1)); changed(); }})))),
-        pick(id('weapon'), 'Оружие', 's4', meta.weapons.filter(w => w.class === own.class).map(w => [w.key, title(w.key)]), x.weapon, v => { const w = meta.weapons.find(k => k.key === v); x.weapon = v; x.refine = w ? w.refine : 1; x.params = w ? copy(w.params) : {}; }),
+        h('div', {class: 'field s4'}, 'Оружие', choice(id('weapon'), arms ? arms.name : x.weapon, [arms && arms.rarity + '★'], 'Сменить оружие', () => pickWeapon(x))),
         pick(id('refine'), 'Ранг', 's2', [1, 2, 3, 4, 5].map(k => [String(k), 'R' + k]), String(x.refine), v => { x.refine = +v; }),
-        pick(id('kind'), 'Сеты', 's6', [['4', '4 предмета одного'], ['2', '2 + 2'], ['1', '2 предмета'], ['0', 'без сета']], kind, setKind),
-        x.sets.map((s, i) => pick(id('set' + i), x.sets.length > 1 ? `Сет ${i + 1}` : 'Сет', x.sets.length > 1 ? 's3' : 's6', list, s.key, v => { s.key = v; })),
+        h('div', {class: 'field s6'}, 'Сеты', choice(id('sets'), x.sets.length ? x.sets.map(t => `${setName(t.key)}, ${t.count} шт.`).join(' + ') : 'без сета', [], 'Сменить сеты', () => pickSets(x))),
         pick(id('sands'), 'Пески', 's2', stat(meta.sands), x.sands, main('sands')),
         pick(id('goblet'), 'Кубок', 's2', stat(meta.goblet), x.goblet, main('goblet')),
         pick(id('circlet'), 'Корона', 's2', stat(meta.circlet), x.circlet, main('circlet'))),
@@ -316,6 +313,30 @@ function gear() {
         h('span', {class: 'num ' + (x.free[i] ? '' : 'zero')}, String(x.free[i])),
         h('button', {id: id(`${i}+`), 'aria-label': `${STAT[k]}: больше`, disabled: x.free[i] >= cap(x, i) || sum >= 20, onclick: () => { x.free[i]++; changed(); }}, '+')))));
   }));
+}
+
+/** Кнопка с выбранным: по нажатию открывает окно выбора. */
+const choice = (id, name, facts, label, go) => h('button', {id, class: 'choice', type: 'button', title: label, 'aria-label': `${name}. ${label}`, onclick: go}, h('b', {}, name), h('span', {}, facts.filter(Boolean).join(' · ')));
+
+const asHero = (x, busy) => ({key: x.key, name: x.name, en: x.en, group: x.element, color: x.key, detail: `${x.class} · ${x.rarity}★${busy ? ' · уже в отряде' : ''}`, disabled: busy});
+const byName = (a, b) => a.name.localeCompare(b.name, 'ru');
+const elements = () => Object.entries(ELEMENTS).filter(([k]) => meta.heroes.some(x => x.element === k));
+function pickHero(n) {
+  const m = cur.model, now = m.heroes[n].key, busy = m.heroes.map(x => x.key).filter(k => k !== now);
+  picker({title: 'Герой', groups: elements(), options: meta.heroes.map(x => asHero(x, busy.includes(x.key))).sort(byName), selected: [now],
+    note: 'Сборка нового героя возьмётся из рекорда проекта. Круги с прежним героем придётся поправить или найти заново.',
+    done: ([k]) => { if (k !== now) { m.heroes[n] = build(k); changed(); } }});
+}
+function pickWeapon(x) {
+  const type = hero(x.key).class;
+  picker({title: 'Оружие: ' + type.toLowerCase(), selected: [x.weapon],
+    options: meta.weapons.filter(w => w.class === type).sort((a, b) => b.rarity - a.rarity || byName(a, b)).map(w => ({key: w.key, name: w.name, en: w.en, detail: w.rarity + '★'})),
+    done: ([k]) => { if (k !== x.weapon) { const w = weapon(k); Object.assign(x, {weapon: k, refine: w.refine, params: copy(w.params)}); changed(); } }});
+}
+function pickSets(x) {
+  picker({title: 'Сеты артефактов', max: 2, note: 'Один сет — четыре предмета, два — по два.', selected: x.sets.map(t => t.key),
+    options: meta.sets.map(t => ({key: t.key, name: t.name, en: t.en})).sort(byName),
+    done: v => { if (!same(v, x.sets.map(t => t.key))) { x.sets = v.map(key => ({key, count: v.length === 1 ? 4 : 2})); changed(); } }});
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -443,6 +464,7 @@ function drawJob() {
 function dialog(...kids) {
   const d = $('dialog');
   d.replaceChildren(...kids);
+  d.onclick = e => { if (e.target === d) close(); };
   d.showModal();
   return d;
 }
@@ -487,26 +509,54 @@ function build(k) {
   const e = items.filter(x => !x.mine && !x.dry).flatMap(x => x.model.heroes).find(x => x.key === k);
   if (e) return copy(e);
   const w = meta.weapons.find(x => x.class === hero(k).class);
-  return {key: k, cons: 0, talents: [10, 10, 10], weapon: w.key, refine: w.refine, params: copy(w.params), sets: [{key: meta.sets[0], count: 4}], sands: 'atk%', goblet: 'atk%', circlet: 'cd', free: [0, 0, 0, 2, 0, 0, 0, 0, 10, 8]};
+  return {key: k, cons: 0, talents: [10, 10, 10], weapon: w.key, refine: w.refine, params: copy(w.params), sets: [{key: meta.sets[0].key, count: 4}], sands: 'atk%', goblet: 'atk%', circlet: 'cd', free: [0, 0, 0, 2, 0, 0, 0, 0, 10, 8]};
 }
 function newTeam() {
-  const got = [];
-  const go = h('button', {class: 'main', disabled: true, onclick: guard(async () => {
-    const model = {heroes: got.map(build), circles: [], dry: false};
-    const v = await call('/api/save', {name: hero(got[0]).name + ': новый отряд', model});
-    close(); await load(); tab = 'search'; form.carry = got[0]; form.scratch = true; show(v.id);
-  })}, 'Создать');
-  const hint = h('p', {class: 'dim'}, 'Выберите четырёх. Первым — главного героя на поле.');
-  dialog(h('div', {}, h('h3', {}, 'Новый отряд'), hint,
-    h('div', {class: 'pick'}, meta.heroes.map(x => h('button', {style: color(x.key), 'aria-pressed': 'false', onclick: e => {
-      const i = got.indexOf(x.key);
-      if (i >= 0) got.splice(i, 1); else if (got.length < 4) got.push(x.key); else return;
-      e.currentTarget.setAttribute('aria-pressed', String(i < 0));
-      hint.textContent = got.length ? got.map(k => hero(k).name).join(', ') : 'Выберите четырёх. Первым — главного героя на поле.';
-      go.disabled = got.length !== 4;
-    }}, x.name))),
-    h('p', {class: 'dim small'}, 'Сборка каждого возьмётся из рекорда проекта, её можно поменять. Других героев симулятор пока не умеет.'),
-    h('div', {class: 'row'}, go, h('button', {onclick: close}, 'Отмена'))));
+  picker({title: 'Новый отряд', max: 4, need: 4, action: 'Создать', groups: elements(), options: meta.heroes.map(x => asHero(x)).sort(byName), selected: [],
+    note: 'Выберите четырёх, первым — главного героя на поле. Сборка каждого возьмётся из рекорда проекта. Других героев симулятор пока не умеет.',
+    done: guard(async got => {
+      const v = await call('/api/save', {name: hero(got[0]).name + ': новый отряд', model: {heroes: got.map(build), circles: [], dry: false}});
+      await load(); tab = 'search'; form.carry = got[0]; form.scratch = true; show(v.id);
+    })});
+}
+/**
+ * Окно выбора из giplest: поиск по русскому, английскому имени и ключу gcsim, отбор по группам. `max` = 1 — нажатие выбирает и
+ * закрывает, больше — выбрать несколько и подтвердить; `need` — сколько нужно ровно.
+ */
+function picker({title, options, groups, selected, max = 1, need, note, action = 'Готово', done}) {
+  let group = '', got = [...selected];
+  const finish = v => { close(); done(v); };
+  const search = h('input', {type: 'search', placeholder: 'Поиск', 'aria-label': 'Поиск', oninput: () => fill()});
+  const chips = groups && h('div', {class: 'chips', role: 'group', 'aria-label': 'Отбор'}, [['', 'Все'], ...groups].map(([k, t]) => h('button', {type: 'button', 'aria-pressed': String(!k), onclick: e => {
+    group = k;
+    for (const b of chips.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
+    fill();
+  }}, t)));
+  const list = h('ul', {class: 'options'}), state = h('span', {class: 'dim small', 'aria-live': 'polite'});
+  const ready = h('button', {class: 'main', type: 'button', onclick: () => finish(got)}, action);
+  const name = k => (options.find(o => o.key === k) || {name: k}).name;
+  const mark = () => {
+    for (const b of list.querySelectorAll('button')) b.setAttribute('aria-pressed', String(got.includes(b.dataset.key)));
+    state.textContent = got.length ? `${got.map(name).join(', ')}: ${got.length} из ${max}` : `Выбрано 0 из ${max}`;
+    ready.disabled = need !== undefined && got.length !== need;
+  };
+  const choose = k => {
+    if (max === 1) return finish([k]);
+    if (got.includes(k)) got = got.filter(x => x !== k); else if (got.length < max) got.push(k); else { state.textContent = `Уже выбрано ${max}: сначала снимите лишнее.`; return; }
+    mark();
+  };
+  const fill = () => {
+    const q = search.value.trim().toLowerCase();
+    const some = options.filter(o => (!group || o.group === group) && (!q || [o.name, o.en, o.key].some(t => t.toLowerCase().includes(q))));
+    list.replaceChildren(...some.map(o => h('li', {}, h('button', {type: 'button', 'data-key': o.key, disabled: o.disabled, onclick: () => choose(o.key)}, o.color && h('i', {class: 'dot', style: color(o.color)}), h('span', {}, o.name), o.detail && h('small', {}, o.detail)))),
+      ...some.length ? [] : [h('li', {class: 'dim'}, 'Ничего не нашлось.')]);
+    mark();
+  };
+  fill();
+  dialog(h('div', {class: 'picker'}, h('div', {class: 'top'}, h('h3', {}, title), h('button', {type: 'button', class: 'quiet', 'aria-label': 'Закрыть', onclick: close}, '×')),
+    search, chips, note && h('p', {class: 'dim small'}, note), list,
+    max > 1 && h('div', {class: 'row'}, ready, h('button', {type: 'button', onclick: () => { got = []; mark(); }}, 'Очистить'), state)));
+  search.focus();
 }
 
 $('new').onclick = newTeam;
