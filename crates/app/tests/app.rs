@@ -1,0 +1,167 @@
+//! Приложение целиком: конфиг не меняется от перевода туда и обратно, а настоящий сервер отвечает как надо.
+
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+
+use ananke::search::measure::Measure;
+use heimersin_app::model::Model;
+use serde_json::{Value, json};
+
+fn project() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn records() -> Vec<(String, String)> {
+    let dirs = std::fs::read_dir(project().join("rotations")).unwrap().flatten().map(|d| d.path());
+    let files = dirs.flat_map(|d| ["best.txt", "no-energy.txt"].map(|f| d.join(f))).filter(|p| p.exists());
+    files.map(|p| (p.display().to_string(), std::fs::read_to_string(&p).unwrap())).collect()
+}
+
+/// Рекорд, разобранный и собранный заново, — тот же бой в каждом раскладе.
+#[test]
+fn records_survive_the_round_trip() {
+    let all = records();
+    assert_eq!(all.len(), 9);
+    for (p, src) in all {
+        let m = Model::parse(&src).unwrap_or_else(|e| panic!("{p}: {e}"));
+        let text = m.text().unwrap();
+        assert_eq!(Model::parse(&text).unwrap(), m, "{p}");
+        assert!(m.has_rotation(), "{p}");
+        assert_eq!(m.dry, p.contains("no-energy"), "{p}");
+        let c = Measure::new(14400, 6).check(6);
+        let play = |s: &str| c.stats(&c.fight(s).unwrap()).each;
+        assert_eq!(play(&src), play(&text), "{p}");
+    }
+}
+
+/// Программа с циклом превращается в шесть кругов, а ошибки объясняются.
+#[test]
+fn loops_become_circles_and_mistakes_are_told() {
+    let (_, src) = records().into_iter().find(|r| r.0.contains("user") && r.0.ends_with("best.txt")).unwrap();
+    let m = Model::parse(&src).unwrap();
+    let head = m.head().unwrap();
+    let looped = format!("{head}active yae;\nfor let i = 0; i < 6; i = i + 1 {{\n  yae skill:3; odette skill:2; danica skill, burst; tsaritsa skill[hold=1], attack:3, burst, attack:5;\n}}\n");
+    let x = Model::parse(&looped).unwrap();
+    assert_eq!(x.circles.len(), 6);
+    assert!(x.circles[0].starts_with("yaemiko skill, skill, skill; odette skill, skill; danica skill, burst; anastasya"), "{}", x.circles[0]);
+    let wrong = |f: &dyn Fn(&mut Model)| {
+        let mut y = m.clone();
+        f(&mut y);
+        y.text().unwrap_err()
+    };
+    assert!(wrong(&|y| y.heroes[0].free[0] += 1).contains("21"));
+    assert!(wrong(&|y| drop(y.circles.pop())).contains("6"));
+    assert!(wrong(&|y| y.heroes[1].key = y.heroes[0].key.clone()).contains("дважды"));
+    assert!(wrong(&|y| y.heroes[1].weapon = "x\" refine=1;\nwhile 1 {}".into()).contains("недопустимое"));
+    assert!(Model::parse("yae char lvl=90/90 cons=0 talent=1,1,1;").is_err());
+}
+
+struct Server {
+    p: Child,
+    port: u16,
+    root: PathBuf,
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.p.kill();
+        let _ = self.p.wait();
+        let _ = std::fs::remove_dir_all(&self.root);
+    }
+}
+
+impl Server {
+    /// Настоящая программа со своей папкой: рекорды проекта — копией, своё — во временной.
+    fn new() -> Server {
+        let port = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        let root = std::env::temp_dir().join(format!("heimersin-test-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("rotations/user")).unwrap();
+        std::fs::copy(project().join("rotations/user/best.txt"), root.join("rotations/user/best.txt")).unwrap();
+        let p = Command::new(env!("CARGO_BIN_EXE_heimersin")).args(["-quiet", "-port", &port.to_string()]).env("HEIMERSIN_ROOT", &root).stdout(Stdio::null()).spawn().unwrap();
+        let s = Server { p, port, root };
+        for _ in 0..200 {
+            if TcpStream::connect(("127.0.0.1", port)).is_ok() {
+                return s;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+        panic!("сервер не поднялся");
+    }
+
+    fn raw(&self, text: &str) -> (u16, String) {
+        let mut s = TcpStream::connect(("127.0.0.1", self.port)).unwrap();
+        s.write_all(text.as_bytes()).unwrap();
+        let mut t = String::new();
+        s.read_to_string(&mut t).unwrap();
+        let (h, b) = t.split_once("\r\n\r\n").unwrap();
+        (h.split(' ').nth(1).unwrap().parse().unwrap(), b.to_string())
+    }
+
+    fn get(&self, path: &str) -> (u16, String) {
+        self.raw(&format!("GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n\r\n", self.port))
+    }
+
+    fn post(&self, path: &str, v: &Value) -> Result<Value, String> {
+        let b = v.to_string();
+        let (c, t) = self.raw(&format!("POST {path} HTTP/1.1\r\nHost: localhost:{}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{b}", self.port, b.len()));
+        let v: Value = serde_json::from_str(&t).unwrap();
+        if c == 200 { Ok(v) } else { Err(v["error"].as_str().unwrap().into()) }
+    }
+}
+
+#[test]
+fn the_server_serves_only_its_page() {
+    let s = Server::new();
+    assert_eq!(s.get("/").0, 200);
+    assert!(s.get("/app.js").1.len() > 1000);
+    assert_eq!(s.get("/../Cargo.toml").0, 404);
+    // чужой адрес и чужая страница
+    assert_eq!(s.raw("GET / HTTP/1.1\r\nHost: evil.example\r\n\r\n").0, 403);
+    let bad = |h: &str| s.raw(&format!("POST /api/remove HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n{h}\r\nContent-Length: 2\r\n\r\n{{}}", s.port)).0;
+    assert_eq!(bad("Content-Type: text/plain"), 403);
+    assert_eq!(bad("Content-Type: application/json\r\nOrigin: http://evil.example"), 403);
+
+    let v: Value = serde_json::from_str(&s.get("/api/variants").1).unwrap();
+    assert_eq!(v["bad"], json!([]));
+    let e = &v["items"][0];
+    assert_eq!(e["id"], "record:user/best");
+    let model = e["model"].clone();
+
+    // оценка совпадает с числом в файле рекорда: те же проверочные расклады
+    let r = s.post("/api/eval", &json!({"items": [model], "lag": [0, 10], "rolls": 300, "detail": true})).unwrap();
+    let mean = r[0]["mean"].as_f64().unwrap();
+    assert!((mean - e["rating"]["mean"].as_f64().unwrap()).abs() < 1.0, "{mean}");
+    let d = &r[0]["detail"];
+    let sum: f64 = d["heroes"].as_object().unwrap().values().map(|x| x.as_f64().unwrap()).sum();
+    assert!((sum - 1.0).abs() < 1e-9);
+    assert_eq!(d["closed"].as_array().unwrap().len(), 5);
+
+    // бесконечный цикл и ошибка не роняют сервер
+    let mut wrong = model.clone();
+    wrong["circles"][2] = json!("danica fly");
+    let r = s.post("/api/eval", &json!({"items": [wrong], "lag": [0, 10], "rolls": 5, "detail": false}));
+    assert!(r.is_err() || r.unwrap()[0]["error"].is_string());
+
+    // круг с условием gcsl считается как есть
+    let mut own = model.clone();
+    own["circles"][5] = json!(format!("{}; if 1 > 0 {{ anastasya attack; }}", model["circles"][5].as_str().unwrap()));
+    let r = s.post("/api/eval", &json!({"items": [own], "lag": [0, 10], "rolls": 5, "detail": false})).unwrap();
+    assert!(r[0]["mean"].as_f64().unwrap() > 100_000.0, "{r}");
+
+    // свой вариант: записать, переписать, убрать; рекорд не трогается
+    let id = s.post("/api/save", &json!({"name": "проба\n# имя: хитрость", "model": model})).unwrap()["id"].as_str().unwrap().to_string();
+    let again = s.post("/api/save", &json!({"id": id, "name": "новое имя", "model": model, "rating": {"mean": 1.5, "se": 0.5, "lag": [0, 10]}})).unwrap();
+    assert_eq!(again["id"], id.as_str());
+    let (_, t) = s.get(&format!("/api/variant?id={id}"));
+    let got: Value = serde_json::from_str(&t).unwrap();
+    assert_eq!((&got["name"], &got["rating"]["mean"], &got["model"]), (&json!("новое имя"), &json!(1.5), &model));
+    assert!(s.post("/api/save", &json!({"id": "record:user/best", "name": "x", "model": model})).is_err());
+    assert!(s.post("/api/remove", &json!({"id": "record:user/best"})).is_err());
+    assert!(s.post("/api/remove", &json!({"id": "mine:../rotations/user/best"})).is_err());
+    s.post("/api/remove", &json!({"id": id})).unwrap();
+    assert_eq!(s.get(&format!("/api/variant?id={id}")).0, 400);
+    assert_eq!(std::fs::read_dir(s.root.join("saved/trash")).unwrap().count(), 1);
+    assert!(s.post("/api/job/start", &json!({"model": model, "name": "x", "minutes": 0, "gear": false, "scratch": false, "lag": [0, 10]})).is_err());
+}

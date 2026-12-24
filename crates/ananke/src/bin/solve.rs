@@ -205,12 +205,22 @@ fn main() {
         pool.sort_by(|a, b| b.dps.total_cmp(&a.dps));
         println!("[{:5.1} с] {name}, 200 раскладов: {}", now(), show(&mut pool.iter().map(|x| (x.tag.as_str(), x.dps))));
     };
+    // лучшее на сейчас — сразу в файл: остановленный на полпути поиск не пропадает даром
+    let keep = |r: &Rot| {
+        if let Some(o) = &out {
+            let (now, next) = (format!("{o}.txt"), format!("{o}.part"));
+            let _ = std::fs::write(&next, team.file(&p.write(r))).and_then(|()| std::fs::rename(&next, &now));
+        }
+    };
     all(&mut pool, "условия проекта");
+    keep(&pool[0].rot);
     stage("полный спуск", &mut pool, 4, 0.35, &|r, i, late| on(i, rolls[0]).descend(r, true, 0, late, &quiet));
     all(&mut pool, "полный спуск");
+    keep(&pool[0].rot);
     let from: Vec<Rot> = pool.iter().map(|x| x.rot.clone()).collect();
     stage("встряски", &mut pool, 3, 0.55, &|r, i, late| on(10 + i, rolls[1]).shake(r, &from, &KICKS, false, seed * 100 + i, late, &quiet));
     all(&mut pool, "встряски");
+    keep(&pool[0].rot);
     let from: Vec<Rot> = from.into_iter().chain(pool.iter().map(|x| x.rot.clone())).collect();
 
     // последнее — от лучшей: каждый раз другие расклады, принимается то, что лучше на всех 200
@@ -291,6 +301,7 @@ fn main() {
         let fresh = found.into_iter().map(|r| (score(&m, &r), r)).max_by(|a, b| mean(&a.0).total_cmp(&mean(&b.0)));
         let Some((e, r)) = fresh.filter(|x| surer(&x.0, &each)) else { continue };
         (each, best.rot) = (e, r);
+        keep(&best.rot);
         println!("[{:5.1} с] на раскладах: {:.0}", now(), mean(&each));
     }
     guard(&mut best.rot, &mut each);

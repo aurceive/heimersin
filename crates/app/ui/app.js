@@ -1,0 +1,525 @@
+'use strict';
+// Страница heimersin (docs/app.md): список вариантов, ротация, сборка, разбор урона и поиск. Считает сервер.
+
+const $ = id => document.getElementById(id);
+/** Элемент: `h('p', {class: 'dim'}, 'текст', узел)`. Текст всегда вставляется как текст. */
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v;
+    else if (k === 'checked') e.checked = v;
+    else if (k === 'style') e.style.cssText = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...kids.flat(9).filter(x => x != null && x !== false));
+  return e;
+}
+const int = x => Math.round(x).toLocaleString('ru-RU');
+const dec = (x, n = 1) => x.toFixed(n).replace('.', ',').replace('-', '−');
+const pct = (x, n = 0) => dec(x * 100, n) + ' %';
+const copy = x => JSON.parse(JSON.stringify(x));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+async function call(path, body) {
+  let r;
+  try {
+    r = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  } catch {
+    throw new Error('Сервер не отвечает. Запустите его командой heimersin и обновите страницу.');
+  }
+  const v = await r.json();
+  if (!r.ok) throw new Error(v.error || 'Ошибка сервера');
+  return v;
+}
+let tipTimer;
+function say(text) {
+  $('tip').textContent = text;
+  $('tip').hidden = false;
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => { $('tip').hidden = true; }, 4500);
+}
+const guard = f => async (...a) => { try { return await f(...a); } catch (e) { say(e.message); } };
+
+// ---------------------------------------------------------------------------------------------
+// Слова
+
+const STAT = {hp: 'HP', 'hp%': 'HP %', atk: 'АТК', 'atk%': 'АТК %', def: 'ЗАЩ', 'def%': 'ЗАЩ %', em: 'МС', er: 'ВЭ', cr: 'КШ', cd: 'КУ', heal: 'Лечение', 'pyro%': 'Пиро', 'hydro%': 'Гидро', 'cryo%': 'Крио', 'electro%': 'Электро', 'anemo%': 'Анемо', 'geo%': 'Гео', 'dendro%': 'Дендро', 'phys%': 'Физ. урон'};
+const GIVE = {hp: 'HP', hpp: 'HP', atk: 'АТК', atkp: 'АТК', def: 'ЗАЩ', defp: 'ЗАЩ', em: 'МС', er: 'ВЭ', cr: 'КШ', cd: 'КУ', dmgp: 'урона', rb: 'бонус реакций', pyrop: 'пиро', hydrop: 'гидро', cryop: 'крио', electrop: 'электро', anemop: 'анемо', geop: 'гео', dendrop: 'дендро', phyp: 'физ.'};
+const FLAT = ['hp', 'atk', 'def', 'em'];
+const LAGS = [[0, 10], [0, 4], [0, 20], [0, 0]];
+const lagName = l => l[1] === 0 ? 'без задержки' : `${l[0]}–${l[1]} кадров`;
+const NAMES = {exaiphanesblade: 'Клинок озарения', noblesseoblige: 'Церемония древней знати', tenacityofthemillelith: 'Стойкость Миллелита', viridescentvenerer: 'Изумрудная тень', thrillingtalesofdragonslayers: 'Эпос о драконоборцах'};
+const title = k => NAMES[k] ? `${NAMES[k]} (${k})` : k;
+
+let meta, heroes = {}, items = [], cur = null, tab = 'rotation', job = null, open = new Set();
+const hero = k => heroes[k] || {key: k, name: k, element: ''};
+const color = k => `--c:var(--${hero(k).element || 'dim'})`;
+const team = m => m.heroes.map(x => hero(x.key).name).join(', ');
+
+/** Подпись действия; второе значение — вид. */
+function act(a, m) {
+  const [what, n] = a.split(':');
+  const soft = what.endsWith('?'), w = what.replace('?', '');
+  const p = Object.fromEntries([...w.matchAll(/(\w+)=(\d+)/g)].map(x => [x[1], +x[2]]));
+  const base = w.split('[')[0];
+  switch (base) {
+    case 'attack': { const k = +(n || 1); return [k <= 5 ? 'н' + k : k + ' атак', '']; }
+    case 'skill': {
+      const t = p.unseal ? `Е: печать (${m.heroes[p.unseal - 1] ? hero(m.heroes[p.unseal - 1].key).name : p.unseal})` : p.hold ? 'Е удерж.' : p.recast ? 'Е повтор' : 'Е';
+      return [soft ? t + ', если готов' : t, soft ? 'if' : 'cast'];
+    }
+    case 'burst': return soft ? ['Q, если готов', 'if'] : ['Q', 'cast'];
+    case 'charge': return [p.frames ? `луч ${dec(p.frames / 60, 0)} с` : 'заряж.', ''];
+    case 'dash': return ['рывок', ''];
+    case 'jump': return ['прыжок', ''];
+    case 'walk': return ['шаг', ''];
+    case 'aim': return ['прицел', ''];
+    case 'swap': return ['смена', ''];
+    default: return [a, 'odd'];
+  }
+}
+/** Круг по выходам: [{who, acts}]; незнакомое — с пометкой. */
+function exits(c) {
+  const out = [];
+  for (const e of c.split(';').map(s => s.trim()).filter(Boolean)) {
+    const w = e.match(/^wait\((\d+)\)$/);
+    if (w) { out.push({who: null, acts: [`пауза ${w[1]}`], plain: true}); continue; }
+    const i = e.indexOf(' ');
+    const who = i < 0 ? e : e.slice(0, i);
+    const key = meta.alias[who] || who;
+    const acts = i < 0 ? [] : e.slice(i + 1).split(',').map(s => s.trim()).filter(Boolean);
+    const last = out.at(-1);
+    if (last && last.who === key) last.acts.push(...acts); else out.push({who: key, acts});
+  }
+  // атаки подряд продолжают одну серию: н4 и ещё одна — это н5
+  const hits = a => (a.match(/^attack(?::(\d+))?$/) || []).length ? +(a.split(':')[1] || 1) : 0;
+  for (const e of out) e.acts = e.acts.reduce((v, a) => (v.length && hits(a) && hits(v.at(-1)) ? [...v.slice(0, -1), `attack:${hits(a) + hits(v.at(-1))}`] : [...v, a]), []);
+  return out;
+}
+/** Что мешает считать; пусто — можно. */
+function trouble(m) {
+  const c = m.circles.map(x => x.trim());
+  if (!c.some(Boolean)) return 'Ротации ещё нет. Запустите поиск или впишите шесть кругов.';
+  const k = c.findIndex(x => !x);
+  if (c.length !== 6 || k >= 0) return `Круг ${k + 1} пуст: в бою ровно шесть кругов.`;
+  const own = m.heroes.map(x => x.key);
+  for (const [i, x] of c.entries())
+    for (const e of exits(x)) if (e.who && !own.includes(e.who)) return `Круг ${i + 1}: «${e.who}» не из этого отряда.`;
+  for (const x of m.heroes) { const n = x.free.reduce((a, b) => a + b); if (n !== 20) return `${hero(x.key).name}: свободных роллов ${n}, должно быть 20.`; }
+  return '';
+}
+
+// ---------------------------------------------------------------------------------------------
+// Список
+
+async function load() {
+  const v = await call('/api/variants');
+  items = v.items;
+  drawList();
+  if (v.bad.length) say('Не прочитались: ' + v.bad.join('; '));
+}
+function drawList() {
+  const one = (e, name) => h('button', {'aria-current': String(!!cur && cur.id === e.id), onclick: () => show(e.id)},
+    h('b', {}, name, draft(e.id) ? ' •' : ''), h('i', {}, e.rating ? int(e.rating.mean) : '—'),
+    h('span', {}, e.mine ? team(e.model) + (e.dry ? ', без энергии' : '') : e.dry ? 'без энергии' : team(e.model)));
+  const mine = items.filter(e => e.mine), best = items.filter(e => !e.mine);
+  $('list').replaceChildren(
+    ...mine.length ? [h('h2', {}, 'Мои варианты'), ...mine.map(e => one(e, e.name))] : [],
+    h('h2', {}, 'Рекорды проекта'), ...best.map(e => one(e, hero(carryOf(e)).name)));
+}
+/** Герой, по которому назван рекорд: первый в сборке отряда. */
+const carryOf = e => ({user: 'anastasya', varka: 'varka', flins: 'flins', sandrone: 'sandrone', mitya: 'mitya', mizuki: 'yumemizukimizuki'})[e.id.split(/[:/]/)[1]] || e.heroes[0];
+
+// ---------------------------------------------------------------------------------------------
+// Открытый вариант. Правки живут в браузере, пока их не сохранят или не отменят
+
+const draft = id => { try { return JSON.parse(localStorage.getItem('draft:' + id)); } catch { return null; } };
+function setDraft(id, m) { try { m ? localStorage.setItem('draft:' + id, JSON.stringify(m)) : localStorage.removeItem('draft:' + id); } catch { /* не сохранится до перезагрузки */ } }
+
+function show(id) {
+  const e = items.find(x => x.id === id) || items[0];
+  if (!e) { $('main').replaceChildren(h('h2', {}, 'Вариантов нет'), h('p', {}, 'Соберите новый отряд или откройте конфиг gcsim.')); return; }
+  const lag = cur ? cur.lag : [0, 10];
+  cur = {...e, base: e.model, model: draft(e.id) || copy(e.model), lag, result: null, error: '', busy: false, turn: 0, name: e.mine ? e.name : `${hero(carryOf(e)).name}: ${e.dry ? 'рекорд без энергии' : 'рекорд'}`};
+  open.clear();
+  if (location.hash.slice(1) !== encodeURIComponent(e.id)) history.replaceState(null, '', '#' + encodeURIComponent(e.id));
+  drawList();
+  draw();
+  count();
+}
+let timer;
+/** Модель изменилась: запомнить, перерисовать нужное и пересчитать, когда правки утихнут. */
+function changed(redraw = true) {
+  setDraft(cur.id, same(cur.model, cur.base) ? null : cur.model);
+  drawList();
+  if (redraw) draw(); else drawHead();
+  clearTimeout(timer);
+  timer = setTimeout(count, 700);
+}
+async function count() {
+  const c = cur, turn = ++c.turn;
+  c.error = trouble(c.model);
+  if (c.error) { c.result = null; c.busy = false; return cur === c && draw(); }
+  c.busy = true;
+  drawHead();
+  const edited = !same(c.model, c.base) && !trouble(c.base);
+  try {
+    const v = await call('/api/eval', {items: [c.model], lag: c.lag, rolls: 300, detail: true});
+    if (cur !== c || c.turn !== turn) return;
+    c.error = v[0].error ? 'Бой не сыгрался: ' + v[0].error : '';
+    c.result = v[0].error ? null : v[0];
+    c.versus = null;
+    if (c.result && edited) {
+      const b = await call('/api/eval', {items: [c.base], lag: c.lag, rolls: 300, detail: false});
+      if (cur !== c || c.turn !== turn) return;
+      if (!b[0].error) c.versus = pair(c.result.each, b[0].each);
+    }
+  } catch (e) {
+    if (cur !== c || c.turn !== turn) return;
+    c.error = e.message;
+    c.result = null;
+  }
+  c.busy = false;
+  draw();
+}
+/** Разница на одних и тех же раскладах, доля, и её ошибка. */
+function pair(a, b) {
+  const n = a.length, m = b.reduce((x, y) => x + y) / n, d = a.map((x, i) => (x - b[i]) / m), k = d.reduce((x, y) => x + y) / n;
+  return [k, Math.sqrt(d.reduce((x, y) => x + (y - k) ** 2, 0) / (n - 1) / n)];
+}
+
+const save = guard(async (asNew, name) => {
+  const r = cur.result;
+  const v = await call('/api/save', {id: asNew ? null : cur.id, name, model: cur.model, rating: r ? {mean: r.mean, se: r.se, lag: cur.lag} : null});
+  setDraft(cur.id, null);
+  await load();
+  show(v.id);
+  say('Сохранено');
+});
+
+function draw() {
+  if (!cur) return;
+  const at = document.activeElement, focus = at && at.id, sel = at && at.selectionStart;
+  $('main').replaceChildren(h('div', {id: 'head', style: 'display:grid;gap:20px'}), tabs(), ({rotation, gear, detail, search})[tab]());
+  drawHead();
+  const e = focus && $(focus);
+  if (e) { e.focus(); try { e.setSelectionRange(sel, sel); } catch { /* не поле ввода */ } }
+}
+function drawHead() {
+  if (!$('head')) return;
+  const c = cur, r = c.result, dirty = !same(c.model, c.base);
+  const top = h('div', {class: 'top'},
+    h('div', {}, h('h2', {}, c.name), h('p', {class: 'dim'}, team(c.model))),
+    h('div', {class: 'row'},
+      dirty && c.mine && h('button', {class: 'main', onclick: () => save(false, c.name)}, 'Сохранить'),
+      dirty && h('button', {onclick: () => { c.model = copy(c.base); changed(); }}, 'Вернуть как было'),
+      h('button', {onclick: saveAs}, dirty ? 'Сохранить как…' : 'Сделать копию'),
+      h('button', {onclick: showText}, 'Конфиг gcsim'),
+      c.mine && h('button', {onclick: rename}, 'Имя'),
+      c.mine && h('button', {onclick: remove}, 'Удалить')));
+  const conds = h('div', {class: 'conds'},
+    h('label', {class: 'field'}, 'Задержка перед действием', h('select', {id: 'lag', onchange: e => { c.lag = LAGS[e.target.value]; count(); }}, LAGS.map((l, i) => h('option', {value: i, selected: same(l, c.lag)}, lagName(l) + (i ? '' : ', как в проекте'))))),
+    h('label', {class: 'field'}, 'Энергия', h('select', {id: 'dry', onchange: e => { c.model.dry = e.target.value === '1'; changed(); }}, h('option', {value: 0, selected: !c.model.dry}, 'обычная'), h('option', {value: 1, selected: c.model.dry}, 'без энергии'))));
+  const fact = (a, b, k) => h('div', {}, h('dt', {}, a), h('dd', {class: 'num ' + (k || '')}, b));
+  const vs = c.versus;
+  const body = r ? [
+    h('div', {}, h('div', {class: 'big'}, int(r.mean)), h('p', {class: 'dim small'}, `DPS ± ${int(r.se)}, ${r.each.length} боёв`)),
+    h('dl', {class: 'facts', style: 'margin:0'},
+      vs && dirty && fact('К исходному варианту', `${vs[0] >= 0 ? '+' : ''}${dec(vs[0] * 100, 2)} ± ${dec(vs[1] * 100, 2)} %`, vs[0] > vs[1] ? 'good' : vs[0] < -vs[1] ? 'bad' : ''),
+      fact('Худший бой', int(r.min)), fact('Длина боя', dec(r.seconds) + ' с'), fact('Круг в среднем', dec(r.seconds / 6) + ' с'))]
+    : [h('div', {}, h('div', {class: 'big'}, c.busy ? '…' : '—'), h('p', {class: 'dim small'}, 'DPS')), h('p', {class: 'dim'}, c.busy ? 'Считаю 300 боёв…' : 'Пока считать нечего.')];
+  const notes = [c.error, r && r.skipped ? `В ${r.skipped} боях из ${r.each.length} есть действие, которое сыграть нельзя: оно пропущено, а gcsim на нём остановится.` : '', r && r.whole < r.each.length ? `В ${r.each.length - r.whole} боях не набралось шести кругов: скорее всего, не хватило энергии.` : ''].filter(Boolean);
+  $('head').replaceChildren(top, h('div', {class: 'score' + (c.busy && r ? ' old' : ''), 'aria-busy': String(c.busy)}, body, conds), ...notes.map(t => h('p', {class: 'note' + (t.startsWith('Ротации ещё нет') ? ' calm' : '')}, t)));
+}
+function tabs() {
+  const t = {rotation: 'Ротация', gear: 'Сборка', detail: 'Разбор урона', search: 'Поиск'};
+  return h('div', {class: 'tabs', role: 'tablist'}, Object.entries(t).map(([k, v]) => h('button', {role: 'tab', id: 'tab-' + k, 'aria-selected': String(tab === k), onclick: () => { tab = k; draw(); }}, v)));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Ротация
+
+/** Кто сколько был на поле в каждом круге, по бою без случайности. */
+function field() {
+  const d = cur.result && cur.result.detail;
+  if (!d) return null;
+  const ends = [...d.closed.slice(0, 5), d.end], out = ends.map(() => []);
+  const first = exits(cur.model.circles[0])[0];
+  let at = 0, who = first && first.who;
+  const add = (a, b, w) => { for (let i = 0; i < ends.length; i++) { const x = Math.max(a, i ? ends[i - 1] : 0), y = Math.min(b, ends[i]); if (y > x) out[i].push([w, y - x]); } };
+  for (const e of d.line) if (e.swap) { add(at, e.f, who); at = e.f; who = e.swap; }
+  add(at, d.end, who);
+  return out.map((parts, i) => ({parts, len: ends[i] - (i ? ends[i - 1] : 0)}));
+}
+function chips(c, m) {
+  return exits(c).map(e => h('div', {class: 'exit', style: color(e.who)},
+    h('b', {}, e.who ? hero(e.who).name : 'ждать'),
+    h('div', {class: 'acts'}, e.acts.map(a => { const [t, k] = e.plain ? [a, ''] : act(a, m); return h('span', {class: k, title: a}, t); }))));
+}
+function rotation() {
+  const m = cur.model, f = field(), max = f ? Math.max(...f.map(x => x.len)) : 1;
+  while (m.circles.length < 6) m.circles.push('');
+  return h('div', {style: 'display:grid;gap:12px'},
+    m.circles.map((c, i) => {
+      const view = h('div', {class: 'exits'}, chips(c, m));
+      const edit = open.has(i);
+      return h('section', {class: 'circle'},
+        h('header', {}, h('h3', {}, `Круг ${i + 1}`),
+          f && h('span', {class: 'dim num'}, dec(f[i].len / 60) + ' с'),
+          i < 5 && c.trim() && h('button', {onclick: () => { for (let k = i + 1; k < 6; k++) m.circles[k] = c; changed(); }, title: 'Записать этот круг во все следующие'}, 'Повторить ниже'),
+          h('button', {'aria-expanded': String(edit), onclick: () => { edit ? open.delete(i) : open.add(i); draw(); if (!edit) $('c' + i).focus(); }}, edit ? 'Готово' : 'Править')),
+        c.trim() ? view : h('p', {class: 'dim'}, 'Круг пуст.'),
+        edit && h('textarea', {id: 'c' + i, rows: 3, spellcheck: 'false', 'aria-label': `Круг ${i + 1}, запись gcsim`, value: c, oninput: e => { m.circles[i] = e.target.value.replace(/\n/g, ' '); view.replaceChildren(...chips(m.circles[i], m)); changed(false); }}),
+        f && h('div', {class: 'time', style: `width:${f[i].len / max * 100}%`, role: 'img', 'aria-label': 'Время на поле'}, f[i].parts.map(([w, n]) => h('i', {style: `${color(w)};flex:${n} 0 0`, title: `${hero(w).name}: ${dec(n / 60)} с`}))));
+    }),
+    h('p', {class: 'dim small'}, 'Полоса под кругом — кто сколько времени на поле. Она снята с боя, где задержка всегда средняя.'),
+    h('details', {}, h('summary', {}, 'Как записывать круг'), h('div', {class: 'panel', style: 'margin-top:10px'},
+      h('p', {}, 'Запись как в gcsim: ', h('code', {}, 'yaemiko skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst'), '. Выходы — через точку с запятой, действия одного героя — через запятую.'),
+      h('p', {}, h('code', {}, 'burst?'), ' — взрыв, только если готов. ', h('code', {}, 'attack:5'), ' — серия до н5. ', h('code', {}, 'dash'), ', ', h('code', {}, 'jump'), ', ', h('code', {}, 'walk'), ', ', h('code', {}, 'charge'), ' — рывок, прыжок, шаг, заряженная. ', h('code', {}, 'wait(20)'), ' — ждать 20 кадров.'),
+      h('p', {}, 'Круг — часть боя, за которую каждый герой сделал хотя бы один каст. Если кастов не хватает, круги сольются и шести не наберётся.'),
+      h('p', {}, 'Имена: ', m.heroes.map((x, i) => [i ? ', ' : '', h('code', {}, x.key), ` — ${hero(x.key).name}`]), '.'))));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Сборка
+
+const mains = x => ['hp', 'atk', x.sands, x.goblet, x.circlet];
+const cap = (x, i) => 2 * mains(x).filter(k => k !== meta.subs[i]).length;
+function gear() {
+  const pick = (id, label, cls, list, now, put) => h('label', {class: 'field ' + cls}, label, h('select', {id, onchange: e => { put(e.target.value); changed(); }},
+    (list.some(o => o[0] === now) ? list : [[now, now], ...list]).map(([v, t]) => h('option', {value: v, selected: v === now}, t))));
+  const stat = l => l.map(k => [k, STAT[k]]);
+  return h('div', {class: 'heroes'}, cur.model.heroes.map((x, n) => {
+    const own = hero(x.key), sum = x.free.reduce((a, b) => a + b), id = s => `h${n}-${s}`;
+    const kind = x.sets.length === 1 && x.sets[0].count >= 4 ? '4' : x.sets.length === 2 ? '2' : x.sets.length === 1 ? '1' : '0';
+    const list = meta.sets.map(k => [k, title(k)]);
+    const setKind = v => { const a = (x.sets[0] || {key: meta.sets[0]}).key, b = (x.sets[1] || {key: meta.sets.find(k => k !== a)}).key; x.sets = v === '4' ? [{key: a, count: 4}] : v === '2' ? [{key: a, count: 2}, {key: b, count: 2}] : v === '1' ? [{key: a, count: 2}] : []; };
+    // роллы, которым после смены основного стата нет места, освобождаются
+    const main = k => v => { x[k] = v; x.free = x.free.map((r, i) => Math.min(r, cap(x, i))); };
+    return h('section', {class: 'hero', style: color(x.key)},
+      h('h3', {}, own.name, h('span', {class: 'dim small', style: 'font-weight:400'}, ` ${own.class || ''}`)),
+      h('div', {class: 'grid'},
+        pick(id('cons'), 'Созвездие', 's2', [0, 1, 2, 3, 4, 5, 6].map(k => [String(k), 'С' + k]), String(x.cons), v => { x.cons = +v; }),
+        h('div', {class: 'field s4', style: 'display:grid;gap:4px;font-size:14px;color:var(--dim)'}, 'Таланты: атака, Е, Q', h('div', {style: 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;color:var(--ink);font-size:16px'}, x.talents.map((t, i) => h('input', {id: id('t' + i), type: 'number', min: 1, max: 10, value: t, 'aria-label': ['Атака', 'Навык', 'Взрыв'][i], onchange: e => { x.talents[i] = Math.max(1, Math.min(10, Math.round(+e.target.value) || 1)); changed(); }})))),
+        pick(id('weapon'), 'Оружие', 's4', meta.weapons.filter(w => w.class === own.class).map(w => [w.key, title(w.key)]), x.weapon, v => { const w = meta.weapons.find(k => k.key === v); x.weapon = v; x.refine = w ? w.refine : 1; x.params = w ? copy(w.params) : {}; }),
+        pick(id('refine'), 'Ранг', 's2', [1, 2, 3, 4, 5].map(k => [String(k), 'R' + k]), String(x.refine), v => { x.refine = +v; }),
+        pick(id('kind'), 'Сеты', 's6', [['4', '4 предмета одного'], ['2', '2 + 2'], ['1', '2 предмета'], ['0', 'без сета']], kind, setKind),
+        x.sets.map((s, i) => pick(id('set' + i), x.sets.length > 1 ? `Сет ${i + 1}` : 'Сет', x.sets.length > 1 ? 's3' : 's6', list, s.key, v => { s.key = v; })),
+        pick(id('sands'), 'Пески', 's2', stat(meta.sands), x.sands, main('sands')),
+        pick(id('goblet'), 'Кубок', 's2', stat(meta.goblet), x.goblet, main('goblet')),
+        pick(id('circlet'), 'Корона', 's2', stat(meta.circlet), x.circlet, main('circlet'))),
+      h('div', {}, h('p', {}, 'Свободные роллы: ', h('b', {class: sum === 20 ? '' : 'bad'}, `${sum} из 20`)), h('p', {class: 'dim small'}, 'Ещё по 2 ролла в каждой характеристике закреплены правилами KQMS.')),
+      h('div', {class: 'subs'}, meta.subs.map((k, i) => h('div', {class: 'sub'}, h('span', {class: x.free[i] ? '' : 'zero'}, STAT[k]),
+        h('button', {id: id(`${i}-`), 'aria-label': `${STAT[k]}: меньше`, disabled: !x.free[i], onclick: () => { x.free[i]--; changed(); }}, '−'),
+        h('span', {class: 'num ' + (x.free[i] ? '' : 'zero')}, String(x.free[i])),
+        h('button', {id: id(`${i}+`), 'aria-label': `${STAT[k]}: больше`, disabled: x.free[i] >= cap(x, i) || sum >= 20, onclick: () => { x.free[i]++; changed(); }}, '+')))));
+  }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Разбор
+
+let all = false;
+function detail() {
+  const r = cur.result, d = r && r.detail;
+  if (!d) return h('p', {class: 'dim'}, cur.busy ? 'Считаю…' : 'Разбор появится, когда бой посчитается.');
+  const top = Object.entries(d.heroes).sort((a, b) => b[1] - a[1]);
+  const bar = (name, k, x, of, extra) => h('div', {class: 'bar', style: color(k)}, h('span', {}, name, extra && h('span', {class: 'dim small'}, ' ' + extra)), h('i', {style: `width:${x / of * 100}%`}), h('span', {class: 'num'}, pct(x, 1)));
+  const hits = d.hits.filter(x => x.share >= .001), show = all ? hits : hits.slice(0, 12);
+  const give = g => Object.entries(g || {}).map(([k, v]) => `${GIVE[k] || k} +${FLAT.includes(k) ? int(v) : pct(v)}`).join(', ');
+  const buffs = d.buffs.filter(b => b.share > .02 && b.share < .99);
+  const own = cur.model.heroes.map(x => x.key);
+  return h('div', {style: 'display:grid;gap:16px'}, h('div', {class: 'halves'},
+    h('section', {class: 'panel'}, h('h3', {}, 'Кто наносит урон'), top.map(([k, x]) => bar(hero(k).name, k, x, top[0][1])), h('h3', {style: 'margin-top:10px'}, 'Разброс между боями'), histogram(r.each)),
+    h('section', {class: 'panel'}, h('h3', {}, 'Чем'), show.map(x => bar(x.abil, x.char, x.share, hits[0].share, `×${dec(x.count, x.count % 1 ? 1 : 0)}`)), hits.length > 12 && h('button', {onclick: () => { all = !all; draw(); }}, all ? 'Свернуть' : `Показать все ${hits.length}`))),
+    h('section', {class: 'panel'}, h('h3', {}, 'Какие прибавки накрывают урон'),
+      h('p', {class: 'dim small'}, `Доля урона, нанесённого под прибавкой: у отряда и у каждого героя. Среднее по ${d.rolls} боям. Те, что действуют всегда, не показаны.`),
+      h('div', {class: 'scroll'}, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Прибавка'), h('th', {}, 'Отряд'), own.map(k => h('th', {}, hero(k).name)))),
+        h('tbody', {}, buffs.map(b => h('tr', {}, h('td', {}, b.name || b.id, h('div', {class: 'dim small'}, give(b.give), b.name && h('span', {}, `, ${b.id}`))), h('td', {class: 'num'}, h('b', {}, pct(b.share))), own.map(k => h('td', {class: 'num' + (b.by[k] ? '' : ' dim')}, b.by[k] ? pct(b.by[k]) : '—')))))))));
+}
+function histogram(v) {
+  const N = 24, a = Math.min(...v), b = Math.max(...v), w = (b - a) / N || 1, n = Array(N).fill(0);
+  for (const x of v) n[Math.min(N - 1, Math.floor((x - a) / w))]++;
+  const m = Math.max(...n), box = h('div', {}, h('div', {style: 'display:flex;gap:2px;align-items:flex-end;height:90px', role: 'img', 'aria-label': `DPS боёв от ${int(a)} до ${int(b)}`}, n.map((k, i) => h('i', {title: `${int(a + i * w)}–${int(a + (i + 1) * w)}: боёв ${k}`, style: `flex:1;height:${k / m * 100}%;min-height:${k ? 2 : 0}px;background:var(--act);border-radius:3px 3px 0 0`}))));
+  box.append(h('div', {class: 'dim small num', style: 'display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:4px'}, h('span', {}, int(a)), h('span', {}, int(b))));
+  return box;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Поиск
+
+const form = {minutes: '5', gear: true, scratch: true, carry: null};
+/** Кто дольше всех на поле; без боя — неизвестно. */
+function longest() {
+  const f = field(), t = {};
+  if (!f) return '';
+  f.forEach(c => c.parts.forEach(([w, n]) => { t[w] = (t[w] || 0) + n; }));
+  return Object.entries(t).sort((a, b) => b[1] - a[1])[0][0];
+}
+function search() {
+  const m = cur.model, empty = !m.circles.some(c => c.trim()), carry = form.carry && (form.carry === 'any' || m.heroes.some(x => x.key === form.carry)) ? form.carry : longest() || 'any';
+  const start = guard(async () => {
+    const busy = m.heroes.find(x => x.free.reduce((a, b) => a + b) !== 20);
+    if (busy) throw new Error(`${hero(busy.key).name}: свободных роллов должно быть 20.`);
+    job = await call('/api/job/start', {model: {...m, circles: empty ? [] : m.circles}, name: empty && cur.mine ? cur.name : `${hero(carry === 'any' ? m.heroes[0].key : carry).name}: поиск${m.dry ? ' без энергии' : ''}`, into: empty && cur.mine ? cur.id : null, minutes: +form.minutes, gear: form.gear, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag: cur.lag});
+    draw();
+    watch();
+  });
+  const go = job && job.running;
+  const box = h('section', {class: 'panel'}, h('h3', {}, 'Найти ротацию лучше'),
+    h('p', {class: 'dim'}, 'Поиск берёт этот отряд, сборку и условия сверху. ' + (empty && cur.mine ? 'Найденная ротация запишется прямо сюда.' : 'Найденное записывается в «Мои варианты», этот вариант не меняется.')),
+    h('div', {class: 'grid'},
+      h('label', {class: 'field s3'}, 'Время', h('select', {id: 'minutes', onchange: e => { form.minutes = e.target.value; }}, [['1', '1 минута'], ['5', '5 минут'], ['15', '15 минут'], ['30', '30 минут'], ['60', '1 час'], ['180', '3 часа']].map(([v, t]) => h('option', {value: v, selected: v === form.minutes}, t)))),
+      h('label', {class: 'field s3'}, 'Главный герой на поле', h('select', {id: 'carry', onchange: e => { form.carry = e.target.value; }}, [['any', 'попробовать всех'], ...m.heroes.map(x => [x.key, hero(x.key).name])].map(([v, t]) => h('option', {value: v, selected: v === carry}, t))))),
+    h('label', {class: 'check'}, h('input', {id: 'gear', type: 'checkbox', checked: form.gear, onchange: e => { form.gear = e.target.checked; }}), 'Подбирать и артефакты'),
+    h('label', {class: 'check'}, h('input', {id: 'scratch', type: 'checkbox', checked: form.scratch || empty, disabled: empty, onchange: e => { form.scratch = e.target.checked; }}), 'Искать и с нуля, а не только от нынешней ротации'),
+    h('p', {class: 'dim small'}, 'Оружие и сеты поиск не меняет. С нуля хороший ответ обычно находится за 5–15 минут.'),
+    h('div', {class: 'row'}, h('button', {class: 'main', disabled: go, onclick: start}, go ? 'Поиск уже идёт' : 'Начать поиск')));
+  return h('div', {class: 'halves'}, box, h('section', {class: 'panel', id: 'progress', hidden: !job || !job.name}, progress()));
+}
+function progress() {
+  const j = job;
+  if (!j || !j.name) return [];
+  const total = j.minutes * 60, clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const gain = j.start && j.best ? j.best.mean / j.start.mean - 1 : null;
+  return [h('h3', {}, j.name), h('div', {class: 'track'}, h('i', {style: `width:${Math.min(100, j.elapsed / total * 100)}%`})),
+    h('p', {class: 'num'}, `${clock(j.elapsed)} из ${clock(total)}`, j.running ? (j.elapsed > total ? `, время вышло, заканчиваю: ${j.step}` : `, ${j.step}`) : `, ${j.end}`),
+    j.best && h('p', {}, h('b', {class: 'num', style: 'font-size:28px'}, int(j.best.mean)), ' DPS', gain != null && h('span', {class: gain > 0 ? 'good' : 'dim'}, gain > 0 ? `, +${dec(gain * 100, 2)} % к началу` : ', пока не лучше начала')),
+    j.points.length > 1 && steps(j.points, Math.max(j.elapsed, 1)),
+    h('div', {class: 'row'}, j.saved && h('button', {class: j.running ? '' : 'main', onclick: () => { tab = 'rotation'; load().then(() => show(j.saved)); }}, 'Открыть найденное'), j.running && h('button', {onclick: stop}, 'Остановить')),
+    h('details', {open: true}, h('summary', {}, 'Журнал'), h('pre', {class: 'log'}, j.log.slice(-60).join('\n')))];
+}
+const stop = guard(async () => { job = await call('/api/job/stop', {}); drawJob(); });
+/** Лучший DPS по времени: ступеньки. */
+function steps(p, end) {
+  const W = 420, H = 110, lo = Math.min(...p.map(x => x[1])), hi = Math.max(...p.map(x => x[1])), X = t => t / end * W, Y = v => H - 22 - (v - lo) / (hi - lo || 1) * (H - 44);
+  const d = p.map((x, i) => (i ? `H${X(x[0]).toFixed(1)}V` : `M${X(x[0]).toFixed(1)},`) + Y(x[1]).toFixed(1)).join('') + `H${W}`;
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('role', 'img'); s.setAttribute('aria-label', `Лучший DPS рос с ${int(lo)} до ${int(hi)}`);
+  const add = (t, a, txt) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; s.append(e); };
+  add('path', {d, fill: 'none', stroke: 'var(--act)', 'stroke-width': 2.5, 'stroke-linejoin': 'round'});
+  add('text', {x: 0, y: H - 4}, int(lo)); add('text', {x: W, y: 14, 'text-anchor': 'end'}, int(hi));
+  return s;
+}
+let watching = false, savedSeen = null;
+async function watch() {
+  if (watching) return;
+  watching = true;
+  let lost = 0;
+  while (true) {
+    try { job = await call('/api/job'); lost = 0; } catch (e) { if (++lost === 3) say(e.message); }
+    drawJob();
+    const mark = job && job.saved && job.saved + (job.best ? job.best.mean : '');
+    if (mark && mark !== savedSeen) {
+      savedSeen = mark;
+      // открытый вариант без ротации, в который пишет поиск, показывает её сразу
+      load().then(() => { if (cur && cur.id === job.saved && !draft(cur.id) && !cur.model.circles.some(c => c.trim())) show(cur.id); }).catch(() => {});
+    }
+    if (!job || !job.running) break;
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  watching = false;
+  if (tab === 'search') draw();
+}
+function drawJob() {
+  const p = $('progress'), log = p && p.querySelector('.log'), low = !log || log.scrollTop + log.clientHeight > log.scrollHeight - 30, was = log && log.scrollTop, shut = p && p.querySelector('details') && !p.querySelector('details').open;
+  if (p) {
+    p.hidden = !job || !job.name;
+    p.replaceChildren(...progress().filter(Boolean));
+    if (shut) p.querySelector('details').open = false;
+    const l = p.querySelector('.log');
+    if (l) l.scrollTop = low ? l.scrollHeight : was;
+  }
+  const b = $('job');
+  b.hidden = !job || !job.running || tab === 'search';
+  if (!b.hidden) b.replaceChildren(h('span', {}, `Идёт поиск: ${job.step}`, job.best && h('b', {class: 'num'}, `, ${int(job.best.mean)}`)), h('button', {onclick: () => { tab = 'search'; draw(); }}, 'Открыть'));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Окна
+
+function dialog(...kids) {
+  const d = $('dialog');
+  d.replaceChildren(...kids);
+  d.showModal();
+  return d;
+}
+const close = () => $('dialog').close();
+function ask(text, label, value, done) {
+  dialog(h('form', {method: 'dialog', onsubmit: e => { e.preventDefault(); const v = $('ask').value.trim(); if (v) { close(); done(v); } }}, h('h3', {}, text),
+    h('label', {class: 'field'}, label, h('input', {id: 'ask', value, maxlength: 120, autofocus: true})),
+    h('div', {class: 'row'}, h('button', {class: 'main'}, 'Сохранить'), h('button', {type: 'button', onclick: close}, 'Отмена'))));
+  $('ask').select();
+}
+const saveAs = () => ask('Сохранить в «Мои варианты»', 'Название', cur.mine ? cur.name + ', копия' : cur.name.replace(/: рекорд.*/, ': мой вариант'), name => save(true, name));
+const rename = () => ask('Переименовать', 'Название', cur.name, guard(async name => {
+  await call('/api/save', {id: cur.id, name, model: cur.base, rating: items.find(e => e.id === cur.id).rating});
+  await load();
+  cur.name = name;
+  drawHead();
+}));
+function remove() {
+  dialog(h('div', {}, h('h3', {}, `Удалить «${cur.name}»?`), h('p', {}, 'Файл переедет в папку saved\\trash, оттуда его можно вернуть.'),
+    h('div', {class: 'row'}, h('button', {class: 'main', onclick: guard(async () => { close(); await call('/api/remove', {id: cur.id}); setDraft(cur.id, null); await load(); show(items[0] && items[0].id); })}, 'Удалить'), h('button', {onclick: close}, 'Отмена'))));
+}
+const showText = guard(async () => {
+  const {text} = await call('/api/text', cur.model.circles.some(c => c.trim()) ? cur.model : {...cur.model, circles: []});
+  dialog(h('div', {}, h('h3', {}, 'Конфиг gcsim'), h('p', {class: 'dim small'}, 'Случайной задержки в нём нет: её добавляет сама оценка. В gcsim DPS поэтому выйдет другим.'),
+    h('textarea', {id: 'text', rows: 18, readonly: true, value: text}),
+    h('div', {class: 'row'}, h('button', {class: 'main', onclick: guard(async () => { try { await navigator.clipboard.writeText(text); } catch { $('text').select(); document.execCommand('copy'); } say('Скопировано'); })}, 'Скопировать'), h('button', {onclick: close}, 'Закрыть'))));
+});
+function importText() {
+  dialog(h('div', {}, h('h3', {}, 'Открыть конфиг gcsim'), h('p', {class: 'dim small'}, 'Четыре героя, артефакты по KQMS. Циклы и функции развернутся в шесть кругов.'),
+    h('textarea', {id: 'text', rows: 16, spellcheck: 'false', placeholder: 'yae char lvl=90/90 cons=0 talent=10,10,10; …'}),
+    h('p', {id: 'why', class: 'bad'}),
+    h('div', {class: 'row'}, h('button', {class: 'main', onclick: async () => {
+      try {
+        const model = await call('/api/parse', {text: $('text').value});
+        const v = await call('/api/save', {name: hero(model.heroes[0].key).name + ': из конфига', model});
+        close(); await load(); tab = 'rotation'; show(v.id);
+      } catch (e) { $('why').textContent = e.message; }
+    }}, 'Открыть'), h('button', {onclick: close}, 'Отмена'))));
+}
+/** Сборка героя для нового отряда: из рекорда, где он есть. */
+function build(k) {
+  const e = items.filter(x => !x.mine && !x.dry).flatMap(x => x.model.heroes).find(x => x.key === k);
+  if (e) return copy(e);
+  const w = meta.weapons.find(x => x.class === hero(k).class);
+  return {key: k, cons: 0, talents: [10, 10, 10], weapon: w.key, refine: w.refine, params: copy(w.params), sets: [{key: meta.sets[0], count: 4}], sands: 'atk%', goblet: 'atk%', circlet: 'cd', free: [0, 0, 0, 2, 0, 0, 0, 0, 10, 8]};
+}
+function newTeam() {
+  const got = [];
+  const go = h('button', {class: 'main', disabled: true, onclick: guard(async () => {
+    const model = {heroes: got.map(build), circles: [], dry: false};
+    const v = await call('/api/save', {name: hero(got[0]).name + ': новый отряд', model});
+    close(); await load(); tab = 'search'; form.carry = got[0]; form.scratch = true; show(v.id);
+  })}, 'Создать');
+  const hint = h('p', {class: 'dim'}, 'Выберите четырёх. Первым — главного героя на поле.');
+  dialog(h('div', {}, h('h3', {}, 'Новый отряд'), hint,
+    h('div', {class: 'pick'}, meta.heroes.map(x => h('button', {style: color(x.key), 'aria-pressed': 'false', onclick: e => {
+      const i = got.indexOf(x.key);
+      if (i >= 0) got.splice(i, 1); else if (got.length < 4) got.push(x.key); else return;
+      e.currentTarget.setAttribute('aria-pressed', String(i < 0));
+      hint.textContent = got.length ? got.map(k => hero(k).name).join(', ') : 'Выберите четырёх. Первым — главного героя на поле.';
+      go.disabled = got.length !== 4;
+    }}, x.name))),
+    h('p', {class: 'dim small'}, 'Сборка каждого возьмётся из рекорда проекта, её можно поменять. Других героев симулятор пока не умеет.'),
+    h('div', {class: 'row'}, go, h('button', {onclick: close}, 'Отмена'))));
+}
+
+$('new').onclick = newTeam;
+$('import').onclick = importText;
+addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.slice(1)); if (id && (!cur || cur.id !== id)) show(id); });
+guard(async () => {
+  try {
+    meta = await call('/api/meta');
+    heroes = Object.fromEntries(meta.heroes.map(x => [x.key, x]));
+    await load();
+    show(decodeURIComponent(location.hash.slice(1)));
+    watch();
+  } catch (e) {
+    $('main').replaceChildren(h('h2', {}, 'Не загрузилось'), h('p', {}, e.message));
+  }
+})();

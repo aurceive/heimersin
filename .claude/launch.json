@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "heimersin",
+      "runtimeExecutable": "target/quick/heimersin.exe",
+      "runtimeArgs": ["-quiet", "-dev", "-port", "4775"],
+      "port": 4775
+    }
+  ]
+}

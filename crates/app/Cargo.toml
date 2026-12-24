@@ -1,0 +1,15 @@
+[package]
+name = "heimersin"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "heimersin_app"
+
+[dependencies]
+ananke = { path = "../ananke" }
+pronoia = { path = "../pronoia" }
+rayon = "1.12.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

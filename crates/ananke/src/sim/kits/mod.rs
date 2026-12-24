@@ -28,6 +28,12 @@ use super::geom::Point;
 use super::types::{Action, AnimState, TargetRef, WeaponClass, st};
 use super::{Sim, SimResult};
 
+/// Все герои, которых умеет ананке.
+pub const HEROES: [&str; 18] = [
+    "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
+    "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan",
+];
+
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
     Some(match key {
         "danica" => &danica::Danica,

@@ -1,6 +1,6 @@
 //! Лучшие артефакты отряда при заданной ротации: подъём по ходам (docs/v1.md, «Правила KQMS»).
 //!
-//! `artsearch ротация.txt [-energy от,до,k] [-check k] [-starts n] [-er имя=k,…] [-o сборка.txt]`
+//! `artsearch ротация.txt [-energy от,до,k] [-check k] [-starts n] [-er имя=k,…] [-lag от,до] [-o сборка.txt]`
 //!
 //! Ротация — конфиг с программой, как у `score`; оружие и сеты — его. Мера — бой ровно в 6
 //! ротаций, среднее по `k` раскладам энергии противника и атак (по умолчанию 480–720 кадров, 32).
@@ -126,6 +126,7 @@ fn main() {
     ananke::init_threads();
     let (mut energy, mut check, mut out, mut starts) = ((480i64, 720i64, 32u32), 300u32, None::<String>, 0u64);
     let mut fix: Option<String> = None;
+    let mut lag: Option<String> = None;
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -137,13 +138,14 @@ fn main() {
             "-check" => check = args.next().and_then(|x| x.parse().ok()).expect("-check"),
             "-starts" => starts = args.next().and_then(|x| x.parse().ok()).expect("-starts"),
             "-er" => fix = args.next(),
+            "-lag" => lag = args.next(),
             "-o" => out = args.next(),
             _ => files.push(a),
         }
     }
     let src = std::fs::read_to_string(&files[0]).expect("read rotation");
     let (squad, mut arts) = Squad::parse(&src).expect("builds");
-    let m = Measure::new(14400, 6).energy(energy.0, energy.1, energy.2, SEARCH_SEED);
+    let m = Measure::new(14400, 6).with_lag_arg(lag.as_deref()).energy(energy.0, energy.1, energy.2, SEARCH_SEED);
     let score = |m: &Measure, a: &[Art]| m.fight(&squad.text(a)).map_or(FAILED, |f| m.score(f));
     let f = |a: &[Art]| score(&m, a);
     let names: Vec<&str> = squad.at.iter().map(|x| x.0.as_str()).collect();
