@@ -143,7 +143,7 @@ fn main() {
     }
     let src = std::fs::read_to_string(&files[0]).expect("read rotation");
     let (squad, mut arts) = Squad::parse(&src).expect("builds");
-    let m = Measure::new(9000, 6).energy(energy.0, energy.1, energy.2, SEARCH_SEED);
+    let m = Measure::new(14400, 6).energy(energy.0, energy.1, energy.2, SEARCH_SEED);
     let score = |m: &Measure, a: &[Art]| m.fight(&squad.text(a)).map_or(FAILED, |f| m.score(f));
     let f = |a: &[Art]| score(&m, a);
     let names: Vec<&str> = squad.at.iter().map(|x| x.0.as_str()).collect();

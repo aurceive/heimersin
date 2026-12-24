@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Рельеф Флинса со случайной задержкой</title>
+<meta name="claude:search" content="Интерактивные графики рельефа пространства ротаций отряда Флинса: срезы DPS по числу атак и паузам с точными нажатиями и со случайной задержкой, ВЭ, карта вершин. Поверхности можно вращать, оси среза — выбирать.">
+<style>/*CSS*/</style></head><body>
+<header>
+<h1>Флинс: плато с пологим склоном</h1>
+<p>Каждая точка — ротация отряда Флинса (Флинс, Инеффа, Коломбина, Сахароза) на шесть кругов, высота — её DPS. Условия новые: перед каждым действием случайная задержка 0–10 кадров, энергия тоже случайная. Рекорд — 142 323.</p>
+<div class="ctl"><button id="rnd" aria-pressed="true">Со случайной задержкой</button><button id="det" aria-pressed="false">Точные нажатия</button></div>
+<div class="two"><div>
+<canvas id="c6" height="430" tabindex="0" aria-label="Поверхность DPS по двум местам круга, вращается мышью или стрелками"></canvas>
+<p class="dim small">Потяните, чтобы повернуть. Оранжевая точка — лучшая клетка среза. Кнопки выше меняют и графики длины круга и пауз ниже.</p></div>
+<div><div class="ctl"><label>Ось 1 <select id="ax"></select></label><label>Ось 2 <select id="ay"></select></label></div>
+<div class="ctl"><button id="cut" aria-pressed="true">Срез</button><button id="mx" aria-pressed="false">Лучшее по остальным четырём</button></div>
+<div class="sl" id="sl"></div><div id="g6"></div>
+<p class="dim small">Число атак Флинса в двух местах круга. Тот же срез сверху, тысячи DPS; строки — ось 1. «—» — шесть кругов не сыгрались.</p></div></div>
+</header>
+<section><h2>Главное — длина круга</h2><p>Я перебрал число атак Флинса в шести местах круга, 46 656 сочетаний. Сколько атак и где они стоят, почти неважно: лучшие ротации есть при любой сумме от 9 до 13. Важно уложиться в круг около 17,3–17,9 с. Дальше склон ровный: первая лишняя секунда стоит около 3 %, следующая — ещё 5 %.</p>
+<div class="two"><div><h3>По длине круга</h3><svg id="slen" height="280"></svg></div><div><h3>По сумме атак Флинса</h3><svg id="ssum" height="280"></svg></div></div>
+<p class="dim small">Оранжевая линия — лучшая ротация, синяя — медиана.</p></section>
+<section><h2>Паузы его почти не трогают</h2><p>Две паузы: перед главным выходом Флинса и перед его взрывом. Целая секунда паузы в каждом круге стоит 2 % DPS. У user такая же пауза стоила 11 %. Обрывов нет: за один кадр теряется не больше 0,2 %.</p><p>Пауза только в третьем круге почти до секунды не стоит ничего: следующий круг всё равно ждёт отката.</p>
+<div class="ctl"><button id="wall" aria-pressed="true">Пауза во всех кругах</button><button id="wone" aria-pressed="false">В одном круге</button></div>
+<div class="two"><div><canvas id="cw" height="430" tabindex="0" aria-label="Поверхность DPS по двум паузам"></canvas></div><div><svg id="sw" height="300"></svg><p class="dim small">Пауза во всех кругах, по сумме двух пауз. Синяя линия — точные нажатия, оранжевая — случайная задержка.</p></div></div></section>
+<section><h2>ВЭ не нужно</h2><p>У user за одним роллом ВЭ был обрыв, здесь его нет. Лучше всего самое малое ВЭ у обоих. Каждый лишний ролл Флинса отнимает 0,5–0,8 %, Сахарозы — почти ничего.</p>
+<div class="two"><div><canvas id="ce" height="430" tabindex="0" aria-label="Поверхность DPS по роллам ВЭ"></canvas></div><div class="scroll"><div id="ge"></div><p class="dim small">Строки — роллы ВЭ Флинса, столбцы — Сахарозы. Тысячи DPS, 48 раскладов.</p></div></div></section>
+<section><h2>Карта вершин</h2><p>57 ротаций из прежних поисков доведены до местных вершин. Высота измерена на 100 раскладах. 15 вершин выброшены: в редком раскладе у них есть действие, которое сыграть нельзя.</p>
+<div class="two"><div><canvas id="cm" height="470" tabindex="0" aria-label="Карта вершин: положение по сходству, высота по DPS"></canvas><p class="dim small">Плоскость передаёт сходство грубо, соседству отдельных точек верить не стоит.</p></div>
+<div><h3>Начало и вершина</h3><svg id="sd" height="300"></svg><p>У user начало решало почти всё, связь была 0,81. Здесь её нет: 0,05. Хорошую вершину можно найти и от слабого начала, поэтому Флинсу полезнее много попыток, чем одна долгая.</p></div></div></section>
+<section><h2>Первый шаг дешёвый, дальние — нет</h2><p>Одна случайная правка обычно стоит 0,3 % (у user — 5 %), восемь — уже 27 %. Смеси кругов двух вершин теряют в среднем 3,4 %, выше обеих вершин — 81 из 4 092.</p>
+<div class="two"><div><h3>Случайные правки от рекорда</h3><svg id="sf" height="290"></svg><p class="dim small">Правка сразу во всех кругах. Полоса — от худшей десятой до лучшей десятой, линия — медиана.</p></div>
+<div><h3>Смесь кругов трёх далёких вершин</h3><svg id="st" height="290"></svg><p class="dim small">В углах — вершины. Внутри каждый из шести кругов взят у одной из трёх, число — лучший DPS в тысячах.</p></div></div></section>
+<section><h2>Что сделала задержка</h2><p>Доля сочетаний атак, которые не хуже лучшего больше чем на 3 %. Чем она больше, тем проще сыграть близко к лучшему.</p>
+<div class="bars"><div><span>user, точные нажатия</span><span><i style="width:3%"></i><b>0,7 %</b></span></div><div><span>user, случайная задержка</span><span><i style="width:75%"></i><b>16,6 %</b></span></div><div><span>Флинс, точные нажатия</span><span><i style="width:36%"></i><b>8,0 %</b></span></div><div><span>Флинс, случайная задержка</span><span><i style="width:30%"></i><b>6,6 %</b></span></div></div>
+<p>Узкий гребень user расплылся в широкий: теперь почти одинаково хороши от 15 до 20 атак на круг. Флинс и раньше стоял на плато, его рельеф почти не изменился.</p>
+<ul><li><b>Беда Флинса — редкие срывы.</b> В одном раскладе из сотен не хватает энергии на взрыв, и бой встаёт на минуту. На четырёх раскладах поиска этого не видно, и он завышал вершины на 2,7 %, а отдельные — на 7 %.</li><li><b>Лечится условием.</b> Поиск теперь сам ищет такие расклады среди тысячи и ставит «взрыв, если готов» только там, где он нужен.</li></ul></section>
+<section><h2>Как это посчитано</h2><p class="small">Срез по атакам — среднее 6 раскладов, паузы — 24, ВЭ — 48. Спуск к вершинам — на 4. Лучшая точка среза немного завышена: она выбрана из десятков тысяч по шести раскладам. В срезе все шесть кругов одинаковы, поэтому его лучшая ротация ниже рекорда. Числа user сняты на его прежней ротации и сборке того времени. Программа — <code>relief</code>, графики — <code>tools/study/relief.py</code>.</p></section>
+<div id="tip"></div>
+<script>{
+const J=/*DATA*/;
+/*LIB*/
+const PL=['до 1-го взрыва','после 1-го взрыва','после шага','после заряженной','перед 2-м взрывом','после 2-го взрыва'],R6=[0,1,2,3,4,5],S6={'':i16(J.six),'0':i16(J.six0)};
+let md='',at=[...J.top[0][0]],ax=1,ay=2,best=false;const hi6=1000*Math.ceil(Math.max(J.top[0][1],J.top0[0][1])/1000),lo6=1000*Math.round(hi6*.84/1000);
+const val=v=>S6[md][v.reduce((s,x)=>s*6+x,0)];
+function slice(){return R6.map(i=>R6.map(j=>{const v=[...at];v[ax]=i;v[ay]=j;if(!best)return val(v);let b=null;const o=R6.filter(k=>k!==ax&&k!==ay);for(let n=0;n<1296;n++){let m=n;for(const k of o){v[k]=m%6;m=m/6|0}const d=val(v);if(d!=null&&(b==null||d>b))b=d}return b}))}
+let z6=slice();const d6=view('c6',()=>({z:z6,lo:lo6,hi:hi6,x:R6,y:R6,xn:'атак: '+PL[ax],yn:'атак: '+PL[ay],tip:(i,j)=>`${PL[ax]}: ${i}\n${PL[ay]}: ${j}\n${nf(z6[i][j])} DPS`}),2.0,.75);
+function up(){z6=slice();$('g6').innerHTML=grid(z6,R6,R6,lo6,hi6,k0);$('sl').innerHTML=best?'':R6.filter(k=>k!==ax&&k!==ay).map(k=>`<label for="s${k}">${PL[k]}</label><input type="range" id="s${k}" min="0" max="5" value="${at[k]}"><b>${at[k]}</b>`).join('');
+ for(const e of $('sl').querySelectorAll('input'))e.oninput=()=>{at[+e.id[1]]=+e.value;e.nextElementSibling.textContent=e.value;z6=slice();$('g6').innerHTML=grid(z6,R6,R6,lo6,hi6,k0);d6()};d6()}
+for(const s of['ax','ay'])$(s).innerHTML=PL.map((t,i)=>`<option value="${i}">${t}</option>`).join('');
+const sync=()=>{$('ax').value=ax;$('ay').value=ay};sync();
+$('ax').onchange=e=>{const v=+e.target.value;if(v===ay)ay=ax;ax=v;sync();up()};$('ay').onchange=e=>{const v=+e.target.value;if(v===ax)ax=ay;ay=v;sync();up()};
+pair('cut','mx',v=>{best=!v;up()});up();
+const lo7=1e4*Math.floor(hi6*.72/1e4),yt=[];for(let v=lo7;v<=hi6+4e3;v+=1e4)yt.push(v);const top7=yt.at(-1);
+function prof2(id,a,o){const m=a.reduce((x,p)=>p[1]>x[1]?p:x),u=a.filter(p=>p[1]>=lo7),w=a.filter(p=>p[2]>=lo7);plot(id,{...o,y:[lo7,Math.max(top7,hi6)],yt,yf:k0,tip:x=>{const p=near(a,x);return`${o.t(p[0])}\nлучшая ${nf(p[1])}\nмедиана ${nf(p[2])}`},draw:(X,Y)=>path(w.map(p=>[p[0],p[2]]),X,Y,'--blue')+path(u,X,Y,'--hot')+`<circle cx="${X(m[0])}" cy="${Y(m[1])}" r="5" fill="var(--hot)" stroke="var(--bg)" stroke-width="2"/><text class="k" x="${X(m[0])}" y="${Y(m[1])-9}" text-anchor="middle">${o.m(m[0])}</text>`})}
+const c1=v=>v.toFixed(1).replace('.',',');
+function flat(){for(const i of['slen','ssum'])$(i).innerHTML='';prof2('slen',J['len'+md].filter(p=>p[0]<24.8).map(p=>[p[0]+.125,p[1],p[2]]),{x:[16.5,25],xt:[17,18,19,20,21,22,23,24],xn:'длина круга, с',t:v=>c1(v)+' с',m:v=>c1(v)+' с'});prof2('ssum',J['sum'+md],{x:[3,28],xt:[5,10,15,20,25],xn:'атак Флинса в круге',t:v=>v+' атак',m:v=>v+' атак'})}flat();
+let wk='all';const R=[...Array(61).keys()],lab=R.map(i=>i%20?'':i);let zw;const setw=()=>{const a=i16(J[`w${md}_${wk}`]);zw=R.map(i=>R.map(j=>a[i*61+j]))};setw();
+const dw=view('cw',()=>{const v=zw.flat().filter(x=>x!=null);return{z:zw,lo:Math.min(...v),hi:Math.max(...v),x:lab,y:lab,xn:'пауза перед Флинсом, кадры',yn:'перед его взрывом',tip:(i,j)=>`паузы ${i} и ${j}\n${nf(zw[i][j])} DPS`}},2.3,.7);pair('wall','wone',v=>{wk=v?'all':'one';setw();dw()});
+{const a=J.ws_all,b=J.ws0_all,v=[...a,...b],l=5e3*Math.floor(Math.min(...v)/5e3),h=5e3*Math.ceil(Math.max(...v)/5e3),t=[];for(let x=l;x<=h;x+=5e3)t.push(x);plot('sw',{x:[0,60],y:[l,h],xt:[0,20,40,60],yt:t,yf:k0,xn:'сумма пауз, кадры',tip:x=>{x=Math.max(0,Math.min(60,Math.round(x)));return`сумма ${x}\nслучайная задержка ${nf(a[x])}\nточные нажатия ${nf(b[x])}`},draw:(X,Y)=>path(b.map((v,i)=>[i,v]),X,Y,'--blue')+path(a.map((v,i)=>[i,v]),X,Y,'--hot')})}
+pair('rnd','det',v=>{md=v?'':'0';at=[...J['top'+md][0][0]];up();flat();setw();dw()});
+const er=[2,3,4,5,6,7,8,9,10,11,12],ze=er.map((_,i)=>er.map((_,j)=>J.er[1][i*11+j])),eh=Math.max(...J.er[1]),el=Math.min(...J.er[1]);$('ge').innerHTML=grid(ze,er,er,el,eh,k0);
+view('ce',()=>({z:ze,lo:el,hi:eh,x:er,y:er,xn:'ВЭ Флинса, роллы',yn:'ВЭ Сахарозы',tip:(i,j)=>`Флинс ${er[i]}, Сахароза ${er[j]}\n${nf(ze[i][j])} DPS`}),2.5,.6);
+const N={fli:'Флинс',ine:'Инеффа',col:'Коломбина',suc:'Сахароза'},mh=Math.max(...J.map.map(p=>p[2])),ml=1e4*Math.floor(mh*.85/1e4);
+view('cm',()=>({lo:ml,hi:mh,pts:J.map.map((p,i)=>[p[0],p[1],Math.max(ml,p[2]),`${nf(p[2])} DPS\n${p[3].split('-').map(x=>N[x]).join(' → ')}\nдо лучшей ${p[4]} действий`,i===0])}),.6,.5);
+{const a=J.desc,x0=5e3*Math.floor(Math.min(...a.map(p=>p[0]))/5e3),x1=5e3*Math.ceil(Math.max(...a.map(p=>p[0]))/5e3),y0=5e3*Math.floor(Math.min(...a.map(p=>p[1]))/5e3),y1=5e3*Math.ceil(mh/5e3),t=(l,h)=>{const r=[];for(let v=l;v<=h;v+=5e3)r.push(v);return r};
+plot('sd',{x:[x0,x1],y:[y0,y1],xt:[],yt:t(y0,y1),yf:k0,xn:`DPS в начале, ${k0(x0)}–${k0(x1)} тысяч`,tip:(x,y)=>{let b=[1e18];for(const p of a){const d=(p[0]-x)**2+(p[1]-y)**2;if(d<b[0])b=[d,p]}return b[0]<4e6?`начало ${nf(b[1][0])}\nвершина ${nf(b[1][1])}`:''},draw:(X,Y)=>a.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="4.5" fill="var(--blue)" stroke="var(--bg)" stroke-width="1.5"/>`).join('')})}
+{const a=J.far.all;plot('sf',{x:[0,24],y:[.3,1.02],xt:[1,4,8,12,16,24],yt:[.4,.6,.8,1],yf:v=>Math.round(v*100)+' %',xn:'случайных правок',tip:x=>{const p=near(a,x);return`${p[0]} правок\nмедиана ${Math.round(p[3]*100)} % рекорда\nлучшая десятая от ${Math.round(p[5]*100)} %`},draw:(X,Y)=>`<path fill="var(--blue)" opacity=".22" d="M${[...a.map(p=>[p[0],p[5]]),...a.map(p=>[p[0],p[1]]).reverse()].map(p=>X(p[0])+','+Y(p[1])).join('L')}Z"/>`+path([[0,1],...a.map(p=>[p[0],p[3]])],X,Y,'--blue')})}
+{const s=$('st'),c=J.tri.cells,h=Math.max(...c.map(x=>x[3]||0)),l=h*.95,dr=()=>{const W=s.clientWidth,r=Math.min(23,W/16),a=r*1.9,q=a*.87,x0=W/2,y0=34;s.setAttribute('viewBox',`0 0 ${W} 290`);s.innerHTML=c.map(c=>{const x=x0+(c[1]-c[2])*a/2,y=y0+(6-c[0])*q,t=(c[3]-l)/(h-l),p=Math.max(c[0],c[1],c[2])===6;return`<circle cx="${x}" cy="${y}" r="${r}" fill="${c[3]==null?'var(--line)':`rgb(${shade(t)})`}" ${p?'stroke="var(--hot)" stroke-width="3"':''}/><text x="${x}" y="${y+5}" text-anchor="middle" style="fill:${c[3]==null?'var(--dim)':t>.5?'#fff':'#191919'}">${k0(c[3])}</text>`}).join('')};const ro=new ResizeObserver(dr);ro.observe(s)}
+}</script></body></html>

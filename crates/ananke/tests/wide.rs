@@ -7,7 +7,7 @@ const EVEN: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fight/pair-even.t
 fn wide(args: &[&str], name: &str) -> (f64, f64) {
     let out = std::env::temp_dir().join(format!("wide-{name}-{}", std::process::id()));
     let out = out.to_str().unwrap();
-    let run = Command::new(env!("CARGO_BIN_EXE_wide")).arg(EVEN).args(["-fixed", "-o", out]).args(args).output().unwrap();
+    let run = Command::new(env!("CARGO_BIN_EXE_wide")).arg(EVEN).args(["-fixed", "-lag", "0,0", "-o", out]).args(args).output().unwrap();
     let text = String::from_utf8_lossy(&run.stdout).to_string();
     assert!(run.status.success(), "{text}{}", String::from_utf8_lossy(&run.stderr));
     let _ = std::fs::remove_file(format!("{out}.txt"));

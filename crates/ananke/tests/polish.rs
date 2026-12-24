@@ -9,7 +9,7 @@ fn pair() -> (Measure, String) {
     let src = include_str!("fight/pair-even.txt");
     let head: String = src.lines().take_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect();
     let round = "prune skill, attack:3; sucrose skill, attack:4;\n";
-    (Measure::new(14400, 6), format!("{head}active prune;\n{}", round.repeat(6)))
+    (Measure::new(14400, 6).lag(0, 0), format!("{head}active prune;\n{}", round.repeat(6)))
 }
 
 #[test]

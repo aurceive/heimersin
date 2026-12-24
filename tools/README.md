@@ -7,8 +7,8 @@
 | Папка | Что внутри |
 | --- | --- |
 | [search](search) | Поиск лучшей пары. Главный — `pair.py`: ротация и артефакты по очереди. `gear.py`, `gear_energy.py` — отбор оружия и сетов в gcsim; `dry.py` — конфиг для условий «без энергии» |
-| [study](study) | Изучение: `laws.py` и `definition.py` — проверка теории на базе KQM, `landscape.py` и `space_pool.py` — пространство ротаций, `relief.py` — рельеф и страница с графиками, `decompose.py` — урон по вкладам баффов (вход — `ledger`) |
-| [gcsim](gcsim) | Связь с gcsim: `gen_gcsim.py`, `gen_tables.py` — таблицы талантов; `tracediff.sh`, `tracerand.sh`, `trace_diff.py` — сверка следов боя |
+| [study](study) | Изучение: `laws.py` и `definition.py` — проверка теории на базе KQM, `landscape.py` и `space_pool.py` — пространство ротаций, `relief.py` — рельеф и страница с графиками (страницы отрядов — в `relief/`), `decompose.py` — урон по вкладам баффов (вход — `ledger`) |
+| [gcsim](gcsim) | Связь с gcsim: `gen_gcsim.py`, `gen_tables.py` — таблицы талантов; `tracediff.sh`, `tracerand.sh`, `trace_diff.py` — сверка следов боя; `lag.py` — ротация с явной случайной задержкой перед каждым действием, чтобы gcsim считал в условиях проекта |
 | [proof](proof) | Доказательство для пары Прюн + Сахароза: `prove.py`, цены и лучшие ротации |
 | `test.sh` | Все тесты крейта параллельно, около минуты: `sh tools/test.sh ananke` |
 

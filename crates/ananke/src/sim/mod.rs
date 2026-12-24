@@ -61,6 +61,44 @@ impl EnergyRolls {
     }
 }
 
+/// Задержка перед каждым действием: игрок нажимает не в первый же возможный кадр. Лишние кадры идут после того, как
+/// действие стало возможно. Смена героя — тоже действие.
+#[derive(Clone, Debug, Default)]
+pub struct Lag {
+    /// Сколько кадров, от и до включительно; оба нуля — без задержки.
+    pub span: (i32, i32),
+    /// Зерно расклада; без него задержка всегда средняя.
+    pub seed: Option<u64>,
+    /// Сколько таких действий герой уже сделал в этом круге. Бросок зависит от круга, героя, действия и этого номера,
+    /// поэтому правка одного места ротации не меняет задержки у других действий.
+    done: Vec<(u32, u8)>,
+}
+
+impl Lag {
+    pub fn new(span: (i32, i32), seed: Option<u64>) -> Lag {
+        Lag { span, seed, done: vec![] }
+    }
+
+    fn next(&mut self, round: u32, char: usize, action: u32) -> i32 {
+        let (a, b) = self.span;
+        let Some(seed) = self.seed.filter(|_| b > a) else { return (a + b) / 2 };
+        let key = round << 16 | (char as u32) << 8 | action;
+        let k = match self.done.iter_mut().find(|x| x.0 == key) {
+            Some(x) => {
+                x.1 = x.1.wrapping_add(1);
+                x.1
+            }
+            None => {
+                // прошлые круги больше не нужны
+                self.done.retain(|x| x.0 >> 16 == round);
+                self.done.push((key, 0));
+                0
+            }
+        };
+        a + (data::mix(data::mix(seed ^ key as u64).wrapping_add(k as u64)) % (b - a + 1) as u64) as i32
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Flags {
     pub damage_mode: bool,
@@ -106,6 +144,8 @@ pub struct Sim {
     /// Заранее разыгранная энергия противника и от атак ([`measure`]). Без неё случайный
     /// интервал и случайная энергия атак — ветвь при обходе или ошибка.
     pub energy_rolls: Option<EnergyRolls>,
+    /// Задержка перед действиями.
+    pub lag: Lag,
     /// Энергия от обычных атак: шанс и накопленный шанс по персонажу и классу оружия.
     pub hit_energy: run::HitEnergy,
     pub trace: Option<trace::Trace>,
@@ -272,6 +312,7 @@ impl Sim {
             energy: cfg.energy.clone(),
             last_energy_drop: 0,
             energy_rolls: None,
+            lag: Lag::default(),
             hit_energy: run::HitEnergy::default(),
             trace: None,
             vars: BTreeMap::new(),
@@ -588,6 +629,7 @@ impl data::Canon for Sim {
             energy,
             last_energy_drop,
             energy_rolls,
+            lag,
             hit_energy,
             trace: _,
             vars,
@@ -620,6 +662,12 @@ impl data::Canon for Sim {
         if let Some(r) = energy_rolls {
             w.word(r.used as u64);
             w.word(r.hits as u64);
+        }
+        if lag.span.1 > 0 {
+            w.word((lag.span.0 as u64) << 32 | lag.span.1 as u64);
+            for (k, n) in &lag.done {
+                w.word((*k as u64) << 8 | *n as u64);
+            }
         }
         hit_energy.canon(w);
         w.word(vars.len() as u64);

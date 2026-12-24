@@ -34,6 +34,7 @@ fn main() {
     let (mut files, mut out, mut secs, mut lam, mut rounds) = (vec![], None, 60.0f64, 0.0f64, 6usize);
     let mut o = Opts { width: 100, part: 0, bin: 12, cap: 130, tail: false, ahead: 1, ..Opts::default() };
     let (mut energy, mut fixed, mut ready, mut all, mut rolls) = (None, false, false, false, 64u32);
+    let mut lag: Option<String> = None;
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut val = || args.next().unwrap_or_else(|| panic!("{a} needs a value"));
@@ -57,6 +58,7 @@ fn main() {
             "-ready" => ready = true,
             "-all" => all = true,
             "-lambda" => lam = val().parse().expect("-lambda"),
+            "-lag" => lag = Some(val()),
             "-rot" => rounds = val().parse().expect("-rot"),
             "-s" => secs = val().parse().expect("-s"),
             _ => files.push(a),
@@ -71,7 +73,7 @@ fn main() {
         let (a, k) = e.rsplit_once(',').expect("-energy от,до,k");
         format!("{a},{}", 4 * k.trim().parse::<u32>().expect("-energy"))
     });
-    let measure = |e: Option<&str>, k: u32| Measure::new(2400 * rounds as i32, rounds as u32).with_energy_arg(e, fixed, k);
+    let measure = |e: Option<&str>, k: u32| Measure::new(2400 * rounds as i32, rounds as u32).with_lag_arg(lag.as_deref()).with_energy_arg(e, fixed, k);
     let m = measure(energy.as_deref(), rolls);
     let check = measure(more.as_deref(), 4 * rolls);
     let (team, start) = Team::new(&m, &src, rounds, ready, all);

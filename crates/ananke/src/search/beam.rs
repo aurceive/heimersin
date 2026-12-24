@@ -105,8 +105,8 @@ impl Team {
         let v = m.roots(&m.fight(&self.file(circles)).ok()?);
         let one = |f: &Fight| {
             let mut g = f.clone();
-            if m.play(&mut g).is_err() {
-                // в этом раскладе ротация невозможна
+            if m.play(&mut g).is_err() || !m.rolls.is_empty() && g.sim.dropped > 0 {
+                // в этом раскладе ротация невозможна: gcsim на таком действии останавливается
                 return (!m.rolls.is_empty()).then_some(0.0);
             }
             let x = m.value(&g);

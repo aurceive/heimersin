@@ -12,7 +12,8 @@
 //!   `начало правок DPS_до DPS_после ротация`. `-pick k` — взять случайную из лучшей пятой части `k` попыток, как
 //!   встряски у `solve`. `-stay` — не спускаться, `-deep` — полный спуск.
 //!
-//! Сборка — из первого файла, всё без случайности, правила игры.
+//! Сборка — из первого файла, правила игры. Без ключей случайности нет, задержка перед действиями — средняя. `-lag от,до` —
+//! другая задержка, `-rolls k` (у `eval` — `-energy k`) — среднее по `k` раскладам энергии и задержек.
 
 use std::io::{BufRead, Write};
 use std::time::Instant;
@@ -30,6 +31,7 @@ fn main() {
     ananke::init_threads();
     let mut files: Vec<String> = vec![];
     let (mut energy, mut top, mut n, mut far, mut seed, mut secs) = (0u32, 200usize, 200usize, (4usize, 12usize), 1u64, 1e9f64);
+    let (mut rolls, mut lag) = (0usize, None::<String>);
     let (mut one, mut stay, mut deep, mut pick) = (false, false, false, 1usize);
     let mut args = std::env::args().skip(1);
     let mode = args.next().expect("eval | edits | pairs | peaks");
@@ -37,6 +39,8 @@ fn main() {
         let mut val = || args.next().unwrap_or_else(|| panic!("{a} needs a value"));
         match a.as_str() {
             "-energy" => energy = val().parse().expect("-energy"),
+            "-rolls" => rolls = val().parse().expect("-rolls"),
+            "-lag" => lag = Some(val()),
             "-top" => top = val().parse().expect("-top"),
             "-n" => n = val().parse().expect("-n"),
             "-seed" => seed = val().parse().expect("-seed"),
@@ -55,7 +59,7 @@ fn main() {
     }
     let src: Vec<String> = files.iter().map(|f| std::fs::read_to_string(f).unwrap_or_else(|e| panic!("{f}: {e}"))).collect();
     let head: String = src[0].lines().take_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect();
-    let plain = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32);
+    let plain = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).with_lag_arg(lag.as_deref());
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
 
     if mode == "eval" {
@@ -105,7 +109,9 @@ fn main() {
             }
         }
     }
-    let mut p = Polish::new(&plain, &team, &[(0, 1.0)]);
+    let m = if rolls > 0 { plain.clone().energy(480, 720, rolls as u32, SEARCH_SEED) } else { plain.clone() };
+    let chosen: Vec<(usize, f64)> = (0..rolls.max(1)).map(|i| (i, 1.0 / rolls.max(1) as f64)).collect();
+    let mut p = Polish::new(&m, &team, &chosen);
     let starts: Vec<Rot> = src.iter().zip(&files).map(|(s, f)| p.read(&lines(s)).unwrap_or_else(|| panic!("{f}: an unknown action"))).collect();
     let text = |r: &Rot| p_text(&team, r);
 

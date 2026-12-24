@@ -21,7 +21,7 @@ fn built_rotation_replays_and_needs_no_program() {
     assert!(run.status.success(), "{text}{}", String::from_utf8_lossy(&run.stderr));
     let at = text.find("построено: ").unwrap() + "построено: ".len();
     let built: f64 = text[at..].split(',').next().unwrap().trim().parse().unwrap();
-    assert!(built > 130_000.0, "{text}");
+    assert!(built > 110_000.0, "{text}");
     let m = Measure::new(15000, 6);
     for f in ["", "-circles"] {
         let src = std::fs::read_to_string(format!("{}{f}.txt", out.display())).unwrap();

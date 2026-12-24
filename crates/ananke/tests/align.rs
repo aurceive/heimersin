@@ -23,7 +23,8 @@ fn align(args: &[&str]) -> (String, String) {
 
 #[test]
 fn fight_is_rebuilt_from_lines() {
-    let (text, _) = align(&["-steps", "1"]);
+    // точность модели — без задержки перед действиями: с ней порядок перестановок предсказан хуже (0,45)
+    let (text, _) = align(&["-steps", "1", "-lag", "0,0"]);
     let line = text.lines().find(|l| l.starts_with("шаг 1")).unwrap();
     let off: f64 = line.split("перестановок ").nth(1).unwrap().split(['(', '%']).nth(1).unwrap().parse().unwrap();
     assert!(off.abs() < 1.0, "{line}");

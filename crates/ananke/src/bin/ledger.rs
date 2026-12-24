@@ -1,21 +1,35 @@
 //! Бухгалтерия урона одного боя: у каждого удара — множители формулы урона.
 //!
-//! `ledger [-game] config.txt` — строки JSON следа и строки `hit` в stdout. `-game` — по правилам игры, как у поиска.
+//! `ledger [-game [k]] config.txt` — строки JSON следа и строки `hit` в stdout. `-game` — в мере поиска: бой в 6 кругов по
+//! правилам игры; с номером `k` — в этом проверочном раскладе энергии и задержек, без него — без случайности.
 
 use std::io::Write;
 
+use ananke::search::measure::Measure;
+
 fn main() {
     ananke::init_threads();
-    let game = std::env::args().any(|a| a == "-game");
-    let path = std::env::args().skip(1).find(|a| a != "-game").expect("usage: ledger [-game] config.txt");
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let game = args.iter().position(|a| a == "-game").map(|i| {
+        args.remove(i);
+        let k = args.get(i).and_then(|x| x.parse::<usize>().ok());
+        if k.is_some() {
+            args.remove(i);
+        }
+        k
+    });
+    let path = args.pop().expect("usage: ledger [-game [k]] config.txt");
     let src = std::fs::read_to_string(&path).expect("read config");
-    let mut f = if game {
-        let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, honor_ends_on_swap: true, honor_n5_in_turn: true, ..Default::default() };
-        ananke::sim::trace::new_fight_with(&src, true, flags)
-    } else {
-        ananke::sim::trace::new_fight(&src, true)
-    }
-    .expect("fight");
+    let mut f = match game {
+        Some(k) => {
+            let m = Measure::new(14400, 6);
+            let m = k.map_or(m.clone(), |k| m.check(k as u32 + 1));
+            let mut f = m.roots(&m.fight(&src).expect("fight")).pop().expect("a fight");
+            f.sim.attach_trace();
+            f
+        }
+        None => ananke::sim::trace::new_fight(&src, true).expect("fight"),
+    };
     f.sim.attach_ledger();
     let res = f.run();
     let out = std::io::stdout();

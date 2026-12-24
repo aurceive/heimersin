@@ -1,20 +1,22 @@
 //! Оценка ротаций из конфигов одной мерой ([`ananke::search::measure`]).
 //!
-//! `score [-rot n] [-tail | -notail] [-gcsim] [-energy от,до,k | -fixed] [-d кадров] config.txt ...`
+//! `score [-rot n] [-tail | -notail] [-gcsim] [-energy от,до,k | -fixed] [-lag от,до] [-d кадров] config.txt ...`
 //!
 //! Без `-rot` бой идёт до конца программы. Печатает число ротаций, их границы, длину боя, урон и
 //! DPS. `-notail` — без хвоста после последнего действия, как в gcsim.
 //! Первая строка — один бой без случайности. С `-rot` вторая — среднее по случайной энергии
 //! противника и атак (по умолчанию `-energy 480,720,300`), это и есть цель; расклады — проверочные,
 //! поиск их не видел. Первый конфиг в списке — основа для процентов. `-fixed` — без второй строки.
-//! `-gcsim` — правила gcsim там, где игра ведёт себя иначе (иначе — правила игры).
+//! `-lag` — задержка перед каждым действием, кадры: по умолчанию 0–10, `0,0` — без неё; в первой строке — средняя.
+//! `-gcsim` — правила gcsim без задержки, там, где игра ведёт себя иначе (иначе — правила игры).
 
 use ananke::search::measure::{Measure, Stats};
 use ananke::sim::run::Step;
+use rayon::prelude::*;
 
 fn main() {
     let (mut rot, mut d, mut tail, mut gcsim) = (0u32, 30000, true, false);
-    let (mut energy, mut fixed): (Option<String>, bool) = (None, false);
+    let (mut energy, mut fixed, mut lag): (Option<String>, bool, Option<String>) = (None, false, None);
     let mut first: Option<Stats> = None;
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
@@ -27,13 +29,14 @@ fn main() {
             "-gcsim" => gcsim = true,
             "-energy" => energy = args.next(),
             "-fixed" => fixed = true,
+            "-lag" => lag = args.next(),
             _ => files.push(a),
         }
     }
     for p in files {
         let src = std::fs::read_to_string(&p).expect("read config");
         // мера с ротациями, а предел числа ротаций ставится отдельно: 0 — вся программа
-        let mut f = Measure::new(d, 1).gcsim(gcsim).fight(&src).expect("fight");
+        let mut f = Measure::new(d, 1).gcsim(gcsim).with_lag_arg(lag.as_deref()).fight(&src).expect("fight");
         f.sim.rotations.limit = rot;
         f.sim.end.tail = tail;
         while f.to_boundary().expect("fight") == Step::Frame {
@@ -50,7 +53,7 @@ fn main() {
             f.sim.dropped,
             ends.join(" ")
         );
-        let m = Measure::new(d, rot).gcsim(gcsim).with_energy_arg(energy.as_deref(), fixed, 300);
+        let m = Measure::new(d, rot).gcsim(gcsim).with_lag_arg(lag.as_deref()).with_energy_arg(energy.as_deref(), fixed, 300);
         if !m.rolls.is_empty() {
             let c = m.check(m.rolls.len() as u32);
             let s = c.stats(&c.fight(&src).expect("fight"));
@@ -58,7 +61,16 @@ fn main() {
                 let (p, e) = s.versus(b);
                 format!(", {p:+.2} ± {e:.2}% к первой")
             });
-            println!("  случайная энергия: {:.0} ± {:.0}{vs}; худший бой {:.0}, все ротации в {} из {}", s.mean, s.se, s.min, s.whole, s.each.len());
+            // действие, которое в каком-то раскладе невозможно (gcsim на нём бой прекращает), здесь пропускается
+            let skipped = c.roots(&c.fight(&src).expect("fight")).into_par_iter().filter(|f| {
+                let mut g = f.clone();
+                c.play(&mut g).is_ok() && g.sim.dropped > 0
+            });
+            let skipped = match skipped.count() {
+                0 => String::new(),
+                n => format!("; с невозможным действием {n}"),
+            };
+            println!("  случайная энергия: {:.0} ± {:.0}{vs}; худший бой {:.0}, все ротации в {} из {}{skipped}", s.mean, s.se, s.min, s.whole, s.each.len());
             first.get_or_insert(s);
         }
     }

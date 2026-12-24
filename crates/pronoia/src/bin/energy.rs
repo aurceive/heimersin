@@ -169,7 +169,7 @@ fn main() {
     assert!(lines.len() <= 8 && !lines.iter().any(|l| l.contains('{')), "one line — one circle, no conditions");
     let (squad, arts) = Squad::parse(&head).expect("builds");
     let names: Vec<String> = squad.at.iter().map(|x| x.0.clone()).collect();
-    let m = Measure::new(9000, lines.len() as u32).energy(energy.0, energy.1, energy.2, SEARCH_SEED);
+    let m = Measure::new(2400 * lines.len() as i32, lines.len() as u32).energy(energy.0, energy.1, energy.2, SEARCH_SEED);
     let t = Task { squad, arts, names, lines, m };
     let clock = Instant::now();
     let n = t.names.len();

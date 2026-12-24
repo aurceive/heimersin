@@ -1,6 +1,6 @@
 """Сборка и ротация по очереди, с нуля (docs/search/solve.md).
 
-    python tools/search/pair.py папка сборка.txt -carry герой [-turns 3] [-s 60] [-threads 10] [-rolls 24]
+    python tools/search/pair.py папка сборка.txt -carry герой [-turns 3] [-s 60] [-threads 10] [-rolls 24] [-seed 0]
 
 Круг: ротация под нынешнюю сборку (`solve`: слепая и от нынешней лучшей), потом артефакты под ротацию (`artsearch`,
 оружие и сеты — из файла). Остаётся только то, что лучше на 300 раскладах, которых поиск не видел. Лучшая пара —
@@ -22,6 +22,7 @@ ap.add_argument("-carry", required=True)
 ap.add_argument("-turns", type=int, default=3)
 ap.add_argument("-s", type=int, default=60)
 ap.add_argument("-threads", default="10")
+ap.add_argument("-seed", type=int, default=0, help="сдвиг зёрен: другой запуск — другие находки")
 ap.add_argument("-rolls", default="24")
 a = ap.parse_args()
 here = os.path.dirname(os.path.abspath(__file__))
@@ -62,10 +63,10 @@ def take(p, what):
 build = a.build
 take(build, "как в файле")
 for k in range(1, a.turns + 1):
-    run("solve", build, "-carry", a.carry, "-s", a.s, "-seed", k, "-o", at(f"b{k}"))
+    run("solve", build, "-carry", a.carry, "-s", a.s, "-seed", a.seed + k, "-o", at(f"b{k}"))
     any_ = take(at(f"b{k}.txt"), f"круг {k}, с нуля")
     if os.path.exists(at("best.txt")):
-        run("solve", build, "-from", at("best.txt"), "-s", a.s, "-seed", k, "-o", at(f"f{k}"))
+        run("solve", build, "-from", at("best.txt"), "-s", a.s, "-seed", a.seed + k, "-o", at(f"f{k}"))
         any_ |= take(at(f"f{k}.txt"), f"круг {k}, от лучшей")
     run("artsearch", at("best.txt"), "-energy", f"480,720,{a.rolls}", "-check", 0, "-o", at(f"a{k}.txt"))
     any_ |= take(at(f"a{k}.txt"), f"круг {k}, артефакты")

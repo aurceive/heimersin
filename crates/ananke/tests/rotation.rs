@@ -106,8 +106,8 @@ fn honor_ends_when_anastasya_leaves_the_field() {
 /// Расклады энергии: оценка — среднее по раскладам, розыгрыш повторяется, расклады различаются.
 #[test]
 fn energy_layouts_average_and_repeat() {
-    let src = include_str!("fight/user.txt");
-    let m = Measure::new(9000, 6).energy(480, 720, 4, 1);
+    let src = include_str!("../../../rotations/user/history/no-lag.txt");
+    let m = Measure::new(14400, 6).energy(480, 720, 4, 1);
     let f = m.fight(src).unwrap();
     assert_eq!((f.sim.energy.start, f.sim.energy.end), (480, 720));
     let each: Vec<f64> = m.roots(&f).into_iter().map(|g| m.outcome(g).unwrap().value).collect();
@@ -115,7 +115,7 @@ fn energy_layouts_average_and_repeat() {
     let mean = each.iter().sum::<f64>() / 4.0;
     assert_eq!(m.score(f.clone()), mean);
     assert_eq!(m.stats(&f).each, each);
-    assert_eq!(Measure::new(9000, 6).energy(480, 720, 4, 1).score(f.clone()), mean);
+    assert_eq!(Measure::new(14400, 6).energy(480, 720, 4, 1).score(f.clone()), mean);
     let firsts: Vec<u16> = m.rolls.iter().map(|r| r.1[0]).collect();
     assert!(firsts.iter().any(|&x| x != firsts[0]), "расклады одинаковы: {firsts:?}");
     assert!(m.rolls.iter().all(|r| r.1.iter().all(|&x| x < 240)));
@@ -160,17 +160,58 @@ fn random_energy_agrees_with_gcsim() {
         let d: f64 = s.mean - dps;
         assert!(d.abs() < 3.0 * (s.se * s.se + se * se).sqrt() + 0.002 * dps, "{} ± {}, gcsim {dps} ± {se}", s.mean, s.se);
     }
-    // лучшая сейчас — по правилам игры; эталон — gcsim с правкой fight/honor-n5.patch, 1200 боёв
-    let g = Measure::new(9000, 6).check(600);
-    let best = g.stats(&g.fight(include_str!("../../../rotations/user/best.txt")).unwrap());
+    // лучшая до задержек — по правилам игры; эталон — gcsim с правкой fight/honor-n5.patch, 1200 боёв
+    let g = Measure::new(9000, 6).lag(0, 0).check(600);
+    let best = g.stats(&g.fight(include_str!("../../../rotations/user/history/no-lag.txt")).unwrap());
     assert!((best.mean - 292_556.0).abs() < 3.0 * (best.se * best.se + 185.0f64.powi(2)).sqrt() + 0.002 * 292_556.0, "{} ± {}", best.mean, best.se);
     // другие отряды и лучшая пара: 300 боёв gcsim
-    let varka = run(include_str!("../../../rotations/varka/best.txt"));
-    let flins = run(include_str!("../../../rotations/flins/best.txt"));
+    let varka = run(include_str!("../../../rotations/varka/history/no-lag.txt"));
+    let flins = run(include_str!("../../../rotations/flins/history/no-lag.txt"));
     for (s, dps, se) in [(&varka, 145_342.0, 81.0), (&flins, 153_906.0, 93.0)] {
         assert!((s.mean - dps).abs() < 3.0 * (s.se * s.se + se * se).sqrt() + 0.002 * dps, "{} ± {}, gcsim {dps} ± {se}", s.mean, s.se);
     }
     assert!(robust.mean < cfg.mean && cfg.mean < fixed.mean && fixed.mean < er.mean && er.mean < rounds.mean && rounds.mean < pair.mean);
+}
+
+/// Задержка перед действиями — то же, что `delay` перед каждым действием программы, и у смены тоже.
+#[test]
+fn lag_is_a_delay_before_every_action() {
+    let head = include_str!("fight/user.txt").split("active ").next().unwrap();
+    let acts = ["yaemiko skill", "yaemiko skill", "odette swap", "odette skill", "danica swap", "danica burst", "anastasya swap", "anastasya skill[hold=1]", "anastasya attack", "anastasya attack", "anastasya dash", "anastasya attack"];
+    let text = |before: &str| format!("{head}active yaemiko;\n{}", acts.iter().map(|a| format!("{before}{a};\n")).collect::<String>());
+    let play = |src: &str, lag: i32| {
+        let m = Measure::new(3000, 1).lag(lag, lag);
+        let mut f = m.fight(src).unwrap();
+        m.play(&mut f).unwrap();
+        assert_eq!(f.sim.dropped, 0);
+        f.sim.result()
+    };
+    assert_eq!(play(&text(""), 7), play(&text("delay(7);\n"), 0));
+    assert_ne!(play(&text(""), 7), play(&text(""), 0));
+}
+
+/// Случайные задержки: в пределах, повторяются, зависят от расклада и не сдвигаются от правки в другом месте.
+#[test]
+fn random_lag_stays_with_its_action() {
+    let head = include_str!("fight/user.txt").split("active ").next().unwrap();
+    let m = Measure::new(3000, 1).energy(480, 720, 40, 3);
+    // кадры, на которых герой делает действие `what`
+    let frames = |body: &str, k: usize, who: &str, what: &str| -> Vec<i64> {
+        let mut f = m.roots(&m.fight(&format!("{head}active yaemiko;\n{body}")).unwrap()).swap_remove(k);
+        f.sim.attach_trace();
+        m.play(&mut f).unwrap();
+        let v = f.sim.trace.take().unwrap().lines.iter().map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap()).collect::<Vec<_>>();
+        v.iter().filter(|v| v["ev"] == "action" && v["char"] == who && v["action"] == what).map(|v| v["f"].as_i64().unwrap()).collect()
+    };
+    let body = "yaemiko skill, skill; odette skill, skill; danica burst; anastasya skill[hold=1], attack:3;";
+    let first: Vec<i64> = (0..40).map(|k| frames(body, k, "yaemiko", "skill")[0]).collect();
+    let (a, b) = (first.iter().min().unwrap(), first.iter().max().unwrap());
+    assert!(b - a <= 10 && b - a >= 8, "{first:?}");
+    assert_eq!(first[5], frames(body, 5, "yaemiko", "skill")[0]);
+    // лишняя атака Яэ не меняет промежуток между навыками Одетты
+    let more = body.replacen("skill, skill;", "skill, skill, attack;", 1);
+    let gap = |body: &str| (0..10).map(|k| frames(body, k, "odette", "skill")).map(|v| v[1] - v[0]).collect::<Vec<_>>();
+    assert_eq!(gap(body), gap(&more));
 }
 
 /// Узел дерева ротаций: бой, сыгранный кусками с копиями между ними, — тот же, что бой целой

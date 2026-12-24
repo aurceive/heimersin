@@ -1,6 +1,6 @@
 //! Ротация как линии: баффы, удары и касты на одной шкале времени (docs/theory/lines.md).
 //!
-//! `align ротация.txt [-o out] [-top n | -real] [-steps n] [-energy k] [-check k] [-lines] [-why]`
+//! `align ротация.txt [-o out] [-top n | -real] [-steps n] [-energy k] [-check k] [-lag от,до] [-lines] [-why]`
 //!
 //! Один бой записывается с причинами: от какого действия пошёл каждый удар и каждый бафф. Действие —
 //! то, что можно двигать; удары и баффы едут за ним. Перестановка оценивается без нового боя: у каждого удара
@@ -788,6 +788,7 @@ fn main() {
     let (mut real_best, mut why) = (false, false);
     let mut rolls = 0u32;
     let mut args = std::env::args().skip(1);
+    let mut lag: Option<String> = None;
     while let Some(a) = args.next() {
         let mut val = || args.next().unwrap_or_else(|| panic!("{a} needs a value"));
         match a.as_str() {
@@ -795,6 +796,7 @@ fn main() {
             "-top" => top = val().parse().expect("-top"),
             "-steps" => steps = val().parse().expect("-steps"),
             "-check" => check = val().parse().expect("-check"),
+            "-lag" => lag = Some(val()),
             "-lines" => show = true,
             "-why" => why = true,
             "-energy" => rolls = val().parse().expect("-energy"),
@@ -804,7 +806,7 @@ fn main() {
     }
     let src = std::fs::read_to_string(&files[0]).expect("read rotation");
     let head: String = src.lines().take_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect();
-    let m = Measure::new(15000, 6);
+    let m = Measure::new(15000, 6).with_lag_arg(lag.as_deref());
     let program = |f: &Fight, c: &Circles| format!("{head}active {};\n{}", f.names[f.opens], f.text(c));
     let mut now = src.clone();
     let start = m.check(check).stats(&m.check(check).fight(&src).expect("fight"));

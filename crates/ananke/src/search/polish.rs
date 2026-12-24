@@ -57,7 +57,12 @@ struct Pace {
     lam: f64,
     at: Vec<Vec<f64>>,
     room: f64,
+    /// DPS исходной в каждом раскладе.
+    dps: Vec<f64>,
 }
+
+/// Во сколько раз больше отставания прощается на одном раскладе из нескольких: он шумит, решает среднее.
+const NOISE: f64 = 3.0;
 
 impl<'a> Polish<'a> {
     /// `chosen` — расклады меры с весами; у меры без случайности один.
@@ -103,6 +108,8 @@ impl<'a> Polish<'a> {
     /// Доиграть бой действиями `rest`; DPS или `None`, если что-то невозможно или кругов меньше.
     fn finish<'b>(&self, v: &[Fight], rest: impl Iterator<Item = &'b u8> + Clone, pace: Option<&Pace>) -> Option<f64> {
         let mut sum = 0.0;
+        // отставание от исходной на уже сыгранных раскладах, с весами
+        let (mut behind, mut played) = (0.0, 0.0);
         for (i, (f, w)) in v.iter().zip(&self.weights).enumerate() {
             let mut g = f.clone();
             let mut closed = f.sim.rotations.closed.len();
@@ -131,6 +138,14 @@ impl<'a> Polish<'a> {
                 return None;
             }
             sum += x.value * w;
+            if let Some(p) = pace.filter(|_| v.len() > 1) {
+                played += w;
+                behind += (p.dps[i] - x.value) * w;
+                // чем больше раскладов позади, тем строже; на последнем решает уже само среднее
+                if i + 1 < v.len() && behind > played * p.dps[i] * self.drop * (1.0 + (NOISE - 1.0) / (i + 1) as f64) {
+                    return None;
+                }
+            }
         }
         Some(sum)
     }
@@ -190,8 +205,15 @@ impl<'a> Polish<'a> {
                 }
             }
         }
-        let room = self.drop * v[0].sim.combat.total_damage;
-        (out, Pace { lam, at, room })
+        let many = v.len() > 1;
+        let room = self.drop * v[0].sim.combat.total_damage * if many { NOISE } else { 1.0 };
+        let each = |mut f: Fight| {
+            let _ = f.extend(self.empty.clone(), self.m.d);
+            let _ = self.m.play(&mut f);
+            self.m.value(&f).value
+        };
+        let dps = if many { v.into_iter().map(each).collect() } else { vec![dps] };
+        (out, Pace { lam, at, room, dps })
     }
 
     /// Все правки круга `c`.

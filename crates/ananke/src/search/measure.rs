@@ -13,6 +13,9 @@
 //! заранее разыгранным раскладам. Расклады одни для всех кандидатов, поэтому сравнение не шумит от
 //! розыгрыша. Искать и проверять надо на разных раскладах: [`SEARCH_SEED`] и [`CHECK_SEED`].
 //!
+//! **Задержка.** Перед каждым действием игрок медлит: в раскладах случайно, [`LAG`] кадров, без них — ровно среднее.
+//! Поэтому ротация, которой нужен точный кадр, в среднем проигрывает.
+//!
 //! **Срывы.** Если в раскладе не хватило энергии и `n` ротаций не набралось, бой входит в среднее
 //! своим DPS: это часть матожидания. Оценки нет, только если `n` ротаций не набирается больше чем в
 //! половине раскладов (тогда это не ротация на `n`) или бой кончился ошибкой.
@@ -20,12 +23,16 @@
 use crate::sim::eval::Fight;
 use crate::sim::pieces::{Cycle, Pieces, Plan};
 use crate::sim::run::Step;
-use crate::sim::{EnergyRolls, Flags, SimResult};
+use crate::sim::{EnergyRolls, Flags, Lag, SimResult};
 use rayon::prelude::*;
 use std::sync::Arc;
 
 /// Сколько кадров действие ждёт готовности, прежде чем его пропустят (правило т1); только без раскладов.
 pub const WAIT_CAP: i32 = 600;
+
+/// Задержка перед каждым действием, кадры, от и до включительно: условие проекта (docs/v1.md, «Цель»). Среднее — 5, как
+/// у `frame_defaults=human` в gcsim; в логах из игры между атаками лишних 3–8 кадров.
+pub const LAG: (i32, i32) = (0, 10);
 
 /// Розыгрыш раскладов для поиска.
 pub const SEARCH_SEED: u64 = 1;
@@ -49,6 +56,8 @@ pub struct Measure {
     /// Запас: на какую долю меньше энергии дают частицы. Только для поиска без раскладов: найденное с запасом реже
     /// срывается, когда энергия случайна.
     pub cut: f64,
+    /// Задержка перед действием: в раскладах случайная, без них — средняя.
+    pub lag: (i32, i32),
 }
 
 /// Оценка одного доигранного боя.
@@ -90,13 +99,27 @@ fn mean_se(v: &[f64]) -> (f64, f64) {
 
 impl Measure {
     pub fn new(d: i32, rot: u32) -> Measure {
-        Measure { d, rot, gcsim: false, span: (0, 0), rolls: vec![], cut: 0.0 }
+        Measure { d, rot, gcsim: false, span: (0, 0), rolls: vec![], cut: 0.0, lag: LAG }
     }
 
-    /// Правила gcsim (сверка).
+    /// Правила gcsim (сверка): и без задержки перед действиями.
     pub fn gcsim(mut self, on: bool) -> Measure {
         self.gcsim = on;
+        if on { self.lag(0, 0) } else { self }
+    }
+
+    /// Другая задержка перед действиями.
+    pub fn lag(mut self, from: i32, to: i32) -> Measure {
+        assert!(0 <= from && from <= to, "задержка от {from} до {to}");
+        self.lag = (from, to);
         self
+    }
+
+    /// То же из ключа `-lag от,до`.
+    pub fn with_lag_arg(self, arg: Option<&str>) -> Measure {
+        let Some(a) = arg else { return self };
+        let (x, y) = a.split_once(',').and_then(|(x, y)| Some((x.trim().parse().ok()?, y.trim().parse().ok()?))).expect("-lag от,до");
+        self.lag(x, y)
     }
 
     /// `k` раскладов случайной энергии: противника — в интервале `from..to` кадров, атак — по
@@ -143,6 +166,7 @@ impl Measure {
             .map(|(seed, offs)| {
                 let mut g = f.clone();
                 g.sim.energy_rolls = Some(EnergyRolls { offs: offs.clone(), used: 0, seed: *seed, hits: 0 });
+                g.sim.lag = Lag::new(self.lag, Some(crate::sim::data::mix(seed ^ 0x006C_6167)));
                 g
             })
             .collect()
@@ -174,6 +198,7 @@ impl Measure {
         f.sim.duration = self.d as f64 / 60.0;
         f.sim.flags.skip_invalid = true;
         f.sim.flags.energy_cut = self.cut;
+        f.sim.lag = Lag::new(self.lag, None);
         // бой в n ротаций кончается вместе с программой
         f.sim.flags.damage_mode = self.rot > 0;
         f.sim.rotations.limit = self.rot;
@@ -314,9 +339,13 @@ impl Measure {
     /// Какой бой, для вывода.
     pub fn name(&self) -> String {
         let what = if self.rot > 0 { format!("бой в {} ротаций, DPS", self.rot) } else { format!("бой {} кадров, урон", self.d) };
-        match self.rolls.len() {
+        let energy = match self.rolls.len() {
             0 => format!("{what}, без случайности"),
             k => format!("{what}, среднее по {k} раскладам энергии {}–{}", self.span.0, self.span.1),
+        };
+        match self.lag {
+            (_, 0) => energy,
+            (a, b) => format!("{energy}, задержка перед действием {a}–{b}"),
         }
     }
 }

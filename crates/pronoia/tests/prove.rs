@@ -74,7 +74,7 @@ fn one_circle_equals_brute_force() {
     const LIMIT: i32 = 80;
     let src = std::fs::read_to_string(BEST).unwrap();
     let head: String = src.lines().take_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect();
-    let m = Measure::new(2000, 1);
+    let m = Measure::new(2000, 1).lag(0, 0);
     let names = ["prune", "sucrose"];
     let play = |first: usize, text: &str, tail: bool| {
         let mut f = m.fight(&format!("{head}active {};\n{text}\n", names[first])).unwrap();
