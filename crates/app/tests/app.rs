@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
 use ananke::search::measure::Measure;
+use heimersin_app::meta;
 use heimersin_app::model::Model;
 use serde_json::{Value, json};
 
@@ -56,6 +57,59 @@ fn loops_become_circles_and_mistakes_are_told() {
     assert!(wrong(&|y| y.heroes[1].key = y.heroes[0].key.clone()).contains("дважды"));
     assert!(wrong(&|y| y.heroes[1].weapon = "x\" refine=1;\nwhile 1 {}".into()).contains("недопустимое"));
     assert!(Model::parse("yae char lvl=90/90 cons=0 talent=1,1,1;").is_err());
+}
+
+/// Отряд любого размера от одного до четырёх — обычный вариант: он играется и переводится туда и обратно.
+#[test]
+fn smaller_squads_are_played_too() {
+    let (_, src) = records().into_iter().find(|r| r.0.contains("flins") && r.0.ends_with("best.txt")).unwrap();
+    let mut m = Model::parse(&src).unwrap();
+    assert!(m.fits());
+    let c = Measure::new(14400, 6).check(4);
+    for n in [3, 2, 1] {
+        let gone = m.heroes.pop().unwrap().key;
+        assert!(!m.fits(), "в ротации остался {gone}");
+        let own = |e: &str| e.trim().split(' ').next() != Some(gone.as_str());
+        m.circles = m.circles.iter().map(|c| c.split(';').filter(|e| own(e)).map(str::trim).collect::<Vec<_>>().join("; ").replace("burst?", "burst").replace("burst", "burst?")).collect();
+        if n == 1 {
+            let k = &m.heroes[0].key;
+            m.circles = vec![format!("{k} skill, attack:5, skill, attack:5, burst?, attack:5"); 6];
+        }
+        assert!(m.fits());
+        let text = m.text().unwrap();
+        assert_eq!(Model::parse(&text).unwrap(), m, "{n}");
+        let s = c.stats(&c.fight(&text).unwrap());
+        // одному на шесть взрывов энергии такой ротацией не набрать; счёт его кругов проверяет ананке
+        assert!(s.mean > 1000.0 && (s.whole > 0 || n == 1), "{n}: {s:?}");
+    }
+    m.heroes.clear();
+    assert!(m.text().unwrap_err().contains("от одного до четырёх"));
+}
+
+/// Страница предупреждает ровно о тех парах стихий, на которых бой обрывается. Научится ананке реакции — тест напомнит
+/// убрать её из списка.
+#[test]
+fn the_page_knows_which_elements_clash() {
+    let mut own: std::collections::BTreeMap<&str, heimersin_app::model::Hero> = Default::default();
+    for h in records().iter().flat_map(|r| Model::parse(&r.1).unwrap().heroes) {
+        // взрыв и навык каждого вешают свою стихию
+        if let Some(e) = [("nicole", "pyro"), ("odette", "cryo"), ("yaemiko", "electro"), ("columbina", "hydro"), ("sucrose", "anemo")].iter().find(|x| x.0 == h.key) {
+            own.insert(e.1, h);
+        }
+    }
+    assert_eq!(own.len(), 5);
+    let all: Vec<_> = own.iter().collect();
+    for (i, (a, x)) in all.iter().enumerate() {
+        for (b, y) in &all[i + 1..] {
+            let (x, y) = ((*x).clone(), (*y).clone());
+            let one = |k: &str| format!("{k} skill, burst?, attack:5");
+            let m = Model { circles: vec![format!("{}; {}", one(&x.key), one(&y.key)); 6], heroes: vec![x, y], dry: false };
+            let c = Measure::new(14400, 6);
+            let played = std::panic::catch_unwind(|| c.play(&mut c.fight(&m.text().unwrap()).unwrap()).is_ok()).unwrap_or(false);
+            let known = meta::CLASHES.iter().any(|c| [(c.0, c.1), (c.1, c.0)].contains(&(**a, **b)));
+            assert_eq!(played, !known, "{a} и {b}");
+        }
+    }
 }
 
 struct Server {
@@ -149,6 +203,21 @@ fn the_server_serves_only_its_page() {
     own["circles"][5] = json!(format!("{}; if 1 > 0 {{ anastasya attack; }}", model["circles"][5].as_str().unwrap()));
     let r = s.post("/api/eval", &json!({"items": [own], "lag": [0, 10], "rolls": 5, "detail": false})).unwrap();
     assert!(r[0]["mean"].as_f64().unwrap() > 100_000.0, "{r}");
+
+    // недоделанное сохраняется как есть: чужой герой в круге, пустой круг, лишний ролл, условие, никого в отряде
+    let keep = |f: &dyn Fn(&mut Value)| {
+        let mut m = model.clone();
+        f(&mut m);
+        let id = s.post("/api/save", &json!({"name": "черновик", "model": m})).unwrap()["id"].as_str().unwrap().to_string();
+        let got: Value = serde_json::from_str(&s.get(&format!("/api/variant?id={id}")).1).unwrap();
+        assert_eq!((&got["model"], &got["name"]), (&m, &json!("черновик")));
+        std::fs::remove_file(s.root.join("saved").join(format!("{}.txt", &id[5..]))).unwrap();
+    };
+    keep(&|m| drop(m["heroes"].as_array_mut().unwrap().remove(1)));
+    keep(&|m| m["circles"][3] = json!(""));
+    keep(&|m| m["heroes"][0]["free"][0] = json!(9));
+    keep(&|m| m["circles"][0] = json!("while 1 { danica attack; }"));
+    keep(&|m| m["heroes"] = json!([]));
 
     // свой вариант: записать, переписать, убрать; рекорд не трогается
     let id = s.post("/api/save", &json!({"name": "проба\n# имя: хитрость", "model": model})).unwrap()["id"].as_str().unwrap().to_string();

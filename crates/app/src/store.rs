@@ -1,5 +1,6 @@
 //! Где лежат варианты. Рекорды — в `rotations`, только для чтения. Свои — в `saved`: обычные конфиги gcsim, в первых
-//! строках имя и последняя оценка.
+//! строках имя и последняя оценка. Недоделанный вариант (пустой отряд, часть кругов, лишние роллы) конфигом не записать:
+//! у него в файле ещё строка `# черновик:` со всем, что было на странице.
 
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
@@ -7,7 +8,9 @@ use std::time::UNIX_EPOCH;
 use serde::{Deserialize, Serialize};
 
 use crate::meta::hero_name;
-use crate::model::Model;
+use crate::model::{Model, SLOTS};
+
+const DRAFT: &str = "# черновик:";
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Rating {
@@ -65,9 +68,12 @@ impl Store {
     pub fn get(&self, id: &str) -> Result<Entry, String> {
         let p = self.path(id)?;
         let text = std::fs::read_to_string(&p).map_err(|_| format!("нет варианта «{id}»"))?;
-        let model = Model::parse(&text)?;
         let mine = id.starts_with("mine:");
         let line = |k: &str| text.lines().take(4).find_map(|l| l.strip_prefix(k)).map(|s| s.trim().to_string());
+        let model = match line(DRAFT).filter(|_| mine) {
+            Some(s) => serde_json::from_str(&s).map_err(|e| format!("черновик не читается: {e}"))?,
+            None => Model::parse(&text)?,
+        };
         let names = |m: &Model| m.heroes.iter().map(|h| hero_name(&h.key)).collect::<Vec<_>>().join(", ");
         let name = if mine { line("# имя:").unwrap_or_else(|| names(&model)) } else if model.dry { "Рекорд без энергии".into() } else { "Рекорд".into() };
         let rating = if mine { line("# оценка:").and_then(|s| serde_json::from_str(&s).ok()) } else { header(&text) };
@@ -101,7 +107,15 @@ impl Store {
 
     /// Записать свой вариант; без `id` — новый. Рекорды не меняются.
     pub fn save(&self, id: Option<&str>, name: &str, model: &Model, rating: Option<Rating>) -> Result<String, String> {
-        let text = model.text()?;
+        if model.heroes.len() > SLOTS {
+            return Err("в отряде не больше четырёх героев".into());
+        }
+        // круги с условиями конфиг хранит развёрнутыми, поэтому и они — черновиком, как написаны
+        let plain = model.text().ok().filter(|t| !model.circles.iter().any(|c| c.contains(['{', '}'])) && Model::parse(t).is_ok_and(|m| m == *model));
+        let text = match plain {
+            Some(t) => t,
+            None => format!("{DRAFT} {}\n{}", serde_json::to_string(model).map_err(|e| e.to_string())?, model.head().unwrap_or_default()),
+        };
         std::fs::create_dir_all(self.mine()).map_err(|e| e.to_string())?;
         let id = match id {
             Some(i) if i.starts_with("mine:") => i.to_string(),

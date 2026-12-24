@@ -11,6 +11,7 @@ use pronoia::kqms::{CIRCLET, GOBLET, SANDS};
 use serde::{Deserialize, Serialize};
 
 pub const ROUNDS: usize = 6;
+pub const SLOTS: usize = 4;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Piece {
@@ -65,8 +66,8 @@ fn word(s: &str) -> Result<&str, String> {
 impl Model {
     /// Сборка и условия — всё, что до `active`.
     pub fn head(&self) -> Result<String, String> {
-        if self.heroes.len() != 4 {
-            return Err("в отряде должно быть четыре героя".into());
+        if self.heroes.is_empty() || self.heroes.len() > SLOTS {
+            return Err(format!("в отряде должно быть от одного до четырёх героев, а в нём {}", self.heroes.len()));
         }
         let mut out = String::new();
         for (i, h) in self.heroes.iter().enumerate() {
@@ -115,10 +116,20 @@ impl Model {
         self.circles.len() == ROUNDS && self.circles.iter().all(|c| !c.trim().is_empty())
     }
 
+    /// Ротация для этого отряда: в ней только свои герои, и каждый хоть раз выходит. После замены или добавления героя
+    /// прежняя ротация такой быть перестаёт.
+    pub fn fits(&self) -> bool {
+        // круг с условиями и циклами разберёт сам бой
+        let who = |e: &str| (!e.contains(['{', '}', '('])).then(|| alias(e.split_whitespace().next().unwrap_or("")));
+        let all: Vec<Option<String>> = self.circles.iter().flat_map(|c| c.split(';')).filter(|e| !e.trim().is_empty()).map(who).collect();
+        let odd = self.circles.iter().any(|c| c.contains('{'));
+        self.has_rotation() && (odd || all.iter().flatten().all(|k| self.heroes.iter().any(|h| h.key == *k)) && self.heroes.iter().all(|h| all.iter().flatten().any(|k| *k == h.key)))
+    }
+
     pub fn parse(src: &str) -> Result<Model, String> {
         let (cfg, _) = gcsl::parse(src).map_err(|e| format!("строка {}: {}", e.line, e.msg))?;
-        if cfg.characters.len() != 4 {
-            return Err(format!("в конфиге героев {}, а нужно четыре", cfg.characters.len()));
+        if cfg.characters.is_empty() {
+            return Err("в конфиге нет героев".into());
         }
         let (squad, arts) = Squad::parse(src).map_err(|e| format!("артефакты записаны не по KQMS: {e}"))?;
         let heroes = cfg.characters.iter().map(|c| hero(c, &squad, &arts)).collect::<Result<Vec<_>, String>>()?;

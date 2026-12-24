@@ -98,7 +98,7 @@ impl Jobs {
     }
 
     pub fn start(&self, mut o: Order) -> Result<(), String> {
-        o.model.text()?;
+        o.model.head()?;
         if !(0.1..=600.0).contains(&o.minutes) {
             return Err("время поиска — от нескольких секунд до 10 часов".into());
         }
@@ -108,8 +108,11 @@ impl Jobs {
         if o.carry.as_ref().is_some_and(|c| !o.model.heroes.iter().any(|h| h.key == *c)) {
             return Err("главный герой не из этого отряда".into());
         }
+        if !o.model.fits() {
+            o.model.circles.clear();
+        }
         o.scratch |= !o.model.has_rotation();
-        if o.model.has_rotation() || o.into.as_ref().is_some_and(|i| self.store.get(i).is_ok_and(|e| e.model.has_rotation())) {
+        if o.model.has_rotation() || o.into.as_ref().is_some_and(|i| self.store.get(i).is_ok_and(|e| e.model.fits())) {
             o.into = None;
         }
         self.with(|s| {
@@ -259,7 +262,7 @@ impl Worker {
         let at = |n: &str| self.dir.join(n).to_string_lossy().into_owned();
         let (start, now, out) = (at("start.txt"), at("best.txt"), at("out"));
         let write = |p: &str, m: &Model| std::fs::write(p, m.text()?).map_err(|e| e.to_string());
-        let o = self.order.clone();
+        let mut o = self.order.clone();
         write(&start, &o.model)?;
         if o.model.has_rotation() {
             self.step("оцениваю нынешнюю ротацию");
@@ -295,7 +298,8 @@ impl Worker {
                 let mut a = vec![now.clone(), "-from".into(), now.clone()];
                 a.extend(common(self));
                 let _ = std::fs::remove_file(&file);
-                self.run_tool("solve", &a)?;
+                // от ротации, которая не играется, не оттолкнуться
+                o.scratch |= !self.run_tool("solve", &a)?;
                 self.found(&file, &format!("проход {k}, от лучшей"))?;
             } else if k >= 3 {
                 return Err("за три попытки ни одна ротация не сыгралась: проверьте отряд и сборку".into());

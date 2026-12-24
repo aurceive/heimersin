@@ -1407,8 +1407,7 @@ impl Fight {
                         self.vm.resume(&mut self.sim)?
                     };
                     // бой в заданное число ротаций кончается вместо смены, открывшей бы следующую
-                    let active = self.sim.player.active;
-                    let next = next.filter(|a| a.action != Action::Swap || a.char == active || !self.sim.last_rotation_done());
+                    let next = next.filter(|a| !self.sim.beyond_limit(a));
                     self.sim.input(next)?;
                 }
                 Step::Frame => return Ok(Step::Frame),
@@ -1447,7 +1446,7 @@ impl Fight {
             match self.sim.run_phases()? {
                 Step::Await => {
                     let Some(a) = self.vm.resume(&mut self.sim)? else { return Ok(true) };
-                    if a.action == Action::Swap && a.char != self.sim.player.active && self.sim.last_rotation_done() {
+                    if self.sim.beyond_limit(&a) {
                         return Ok(false);
                     }
                     self.sim.input(Some(a))?;

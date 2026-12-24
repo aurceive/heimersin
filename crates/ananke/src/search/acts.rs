@@ -36,9 +36,9 @@ pub fn stays(what: &str) -> bool {
 pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
     let mut v = vec![("attack:1", false), ("dash", false), ("jump", false), ("skill", true), ("burst", true)];
     match key {
-        // чужая печать — номером владельца
+        // чужая печать — номером владельца; свой номер убирает [`list_of`]
         "anastasya" => {
-            v.extend([("skill[hold=1]", true), ("skill[unseal=2]", true), ("skill[unseal=3]", true), ("skill[unseal=4]", true)]);
+            v.extend([("skill[hold=1]", true), ("skill[unseal=1]", true), ("skill[unseal=2]", true), ("skill[unseal=3]", true), ("skill[unseal=4]", true)]);
         }
         "danica" => v = vec![("skill", true), ("burst", true), ("attack:1", false)],
         // луч: длина в кадрах, удар раз в секунду; без длины — пока не кончится расшифровка
@@ -95,10 +95,14 @@ pub fn actions(list: &[Act], names: &[String], text: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// Навык Анастасии, который снимает печать с героя на этом месте отряда.
+pub const UNSEAL: [&str; 4] = ["skill[unseal=1]", "skill[unseal=2]", "skill[unseal=3]", "skill[unseal=4]"];
+
 /// Список действий отряда; `more` — добавить к нему (`burst?`, `walk`), если герою нужно.
 pub fn list_of(names: &[String], ready: bool, walks: impl Fn(&str) -> bool, waits: bool) -> Vec<Act> {
     let of = |n: &str| {
         let mut v = moves(n);
+        v.retain(|a| UNSEAL.iter().position(|u| *u == a.0).is_none_or(|k| k < names.len() && names[k] != n));
         if ready {
             v.push(("burst?", true));
         }

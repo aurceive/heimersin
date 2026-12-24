@@ -320,7 +320,7 @@ impl Search<'_> {
                 }
                 b.sim.result()
             } else {
-                if b.sim.rotations.closed.len() + ((b.sim.rotations.seen == (1 << self.names.len()) - 1) as usize) < closed + 1 + self.ahead {
+                if b.sim.rotations.closed.len() + (b.sim.all_cast() as usize) < closed + 1 + self.ahead {
                     return None;
                 }
                 (b.sim.f, b.sim.combat.total_damage)

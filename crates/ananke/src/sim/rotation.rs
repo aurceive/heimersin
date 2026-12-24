@@ -4,12 +4,17 @@
 //! время героя на поле от смены до смены. **Одна ротация** — кратчайший ряд целых выходов подряд,
 //! за который каждый герой отряда сделал хотя бы один каст; следующая начинается со следующего
 //! выхода.
+//!
+//! **Один герой в отряде** не меняется, и выход у него один на весь бой. Его ротация — от каста до каста: кратчайший
+//! ряд действий, где были и навык, и взрыв; следующая начинается со следующего каста.
 
 use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
 
 use super::Sim;
 use super::data::{Canon, Words};
+use super::run::ActionEval;
+use super::types::Action;
 
 #[derive(Clone, Default)]
 pub struct Rotations {
@@ -17,7 +22,7 @@ pub struct Rotations {
     pub limit: u32,
     /// Кадры, на которых ротации закрылись (смена после закрывающего выхода).
     pub closed: Vec<i32>,
-    /// Герои, у которых в текущей ротации уже был каст.
+    /// Герои, у которых в текущей ротации уже был каст; у одиночки — его касты: 1 — навык, 2 — взрыв.
     pub seen: u32,
 }
 
@@ -33,15 +38,24 @@ impl Canon for Rotations {
 }
 
 impl Sim {
-    fn all_cast(&self) -> bool {
-        self.rotations.seen == (1u32 << self.chars.len()) - 1
+    /// В текущей ротации уже есть всё, что нужно.
+    pub fn all_cast(&self) -> bool {
+        self.rotations.seen == (1u32 << self.chars.len().max(2)) - 1
     }
-    /// Герой сделал каст.
-    pub(super) fn count_cast(&mut self, c: usize) {
-        self.rotations.seen |= 1 << c;
+    /// Герой сделал каст: навык или взрыв.
+    pub(super) fn count_cast(&mut self, c: usize, burst: bool) {
+        if self.chars.len() == 1 {
+            self.close();
+            self.rotations.seen |= 1 << burst as u32;
+        } else {
+            self.rotations.seen |= 1 << c;
+        }
     }
     /// Выход кончился сменой.
     pub(super) fn count_exit(&mut self) {
+        self.close();
+    }
+    fn close(&mut self) {
         if self.all_cast() {
             self.rotations.closed.push(self.f);
             self.rotations.seen = 0;
@@ -51,9 +65,10 @@ impl Sim {
     pub fn rotation_count(&self) -> u32 {
         self.rotations.closed.len() as u32 + self.all_cast() as u32
     }
-    /// Смена закончила бы последнюю ротацию боя: дальше действий нет.
-    pub(super) fn last_rotation_done(&self) -> bool {
-        self.rotations.limit > 0 && self.rotation_count() >= self.rotations.limit
+    /// Действие открыло бы ротацию сверх предела: вместо него бой кончается.
+    pub(super) fn beyond_limit(&self, a: &ActionEval) -> bool {
+        let opens = if self.chars.len() == 1 { matches!(a.action, Action::Skill | Action::Burst) } else { a.action == Action::Swap && a.char != self.player.active };
+        opens && self.rotations.limit > 0 && self.rotation_count() >= self.rotations.limit
     }
 }
 

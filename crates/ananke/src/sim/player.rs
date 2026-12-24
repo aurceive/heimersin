@@ -224,7 +224,7 @@ impl Sim {
         }
         let active = self.player.active;
         if matches!(t, Action::Skill | Action::Burst) {
-            self.count_cast(active);
+            self.count_cast(active, t == Action::Burst);
         }
         self.emit(Ev::ActionExec, &mut Args::Action { char: active, action: t, params: p });
         Ok(())

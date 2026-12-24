@@ -261,3 +261,27 @@ fn a_weapon_of_another_class_is_refused() {
         assert!(e.contains("another class"), "{e}");
     }
 }
+
+/// Неполный отряд: у двоих круг — выходы обоих, у одного — навык и взрыв, а бой кончается вместо каста, который
+/// открыл бы лишний круг.
+#[test]
+fn squads_of_one_and_two_have_circles() {
+    let src = include_str!("../../../rotations/mizuki/best.txt");
+    let own = |who: &[&str]| -> String { src.lines().take_while(|l| !l.starts_with("active")).filter(|l| l.starts_with(['o', 't', 'e']) && !l.starts_with("odette") || who.iter().any(|w| l.starts_with(w))).map(|l| format!("{l}\n")).collect() };
+    let m = Measure::new(14400, 3).lag(0, 0);
+    let play = |cfg: String| {
+        let mut f = m.fight(&cfg).unwrap();
+        m.play(&mut f).unwrap();
+        f
+    };
+    let f = play(format!("{}active odette;\nwhile 1 {{ odette skill, burst, attack:3; faruzan skill, attack; }}\n", own(&["odette", "faruzan"])));
+    assert_eq!((f.sim.chars.len(), f.sim.rotation_count(), f.sim.rotations.closed.len()), (2, 3, 2));
+    assert!(m.value(&f).whole);
+    let solo = own(&["odette"]);
+    let f = play(format!("{solo}active odette;\nwhile 1 {{ odette skill, attack:3, burst, attack:3; }}\n"));
+    assert_eq!((f.sim.chars.len(), f.sim.rotation_count(), f.sim.rotations.closed.len()), (1, 3, 2));
+    assert!(m.value(&f).whole);
+    // одних навыков мало
+    let f = play(format!("{solo}active odette;\nwhile 1 {{ odette skill, attack:3; }}\n"));
+    assert_eq!(f.sim.rotation_count(), 0);
+}

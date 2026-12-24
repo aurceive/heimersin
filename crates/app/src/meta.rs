@@ -68,6 +68,9 @@ fn refine(key: &str) -> i64 {
     if five.contains(&key) || key.starts_with("favonius") || key.starts_with("sacrificialf") || key == "sacrificialsword" { 5 } else { 1 }
 }
 
+/// Реакции, которых ананке не умеет: бой с такой парой стихий обрывается.
+pub const CLASHES: [(&str, &str, &str); 4] = [("pyro", "cryo", "таяние"), ("pyro", "hydro", "пар"), ("pyro", "electro", "перегрузка"), ("cryo", "hydro", "заморозка")];
+
 pub fn meta() -> Value {
     let c = &*CATALOG;
     let en = |m: &'static HashMap<String, Item>, k: &'static str| m.get(k).map_or(k, |x| x.en.as_str());
@@ -84,6 +87,7 @@ pub fn meta() -> Value {
         "sets": equip::SETS.iter().map(|k| json!({"key": k, "name": name(&c.sets, k), "en": en(&c.sets, k)})).collect::<Vec<_>>(),
         // другие имена героев, под которыми их знает gcsim
         "alias": TABLES.chars.iter().filter(|x| kits::HEROES.contains(&x.1.as_str())).collect::<std::collections::BTreeMap<_, _>>(),
+        "clashes": CLASHES,
         "sands": SANDS, "goblet": GOBLET, "circlet": CIRCLET,
         "subs": SUBS.iter().map(|s| s.0).collect::<Vec<_>>(),
     })

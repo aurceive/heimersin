@@ -93,15 +93,21 @@ pub struct Squad {
 }
 
 /// Навыки с параметрами — из описания умений: вид первого навыка и то, что жмут после взрыва.
-pub fn special(key: &str) -> (Vec<&'static str>, Vec<Vec<&'static str>>) {
-    match key {
+pub fn special(names: &[String], c: usize) -> (Vec<&'static str>, Vec<Vec<&'static str>>) {
+    match names[c].as_str() {
         "anastasya" => {
-            let u = ["skill[unseal=2]", "skill[unseal=3]", "skill[unseal=4]"];
+            // печати — на остальных героях отряда, сколько бы их ни было
+            let u: Vec<&str> = (0..names.len()).filter(|&k| k != c).map(|k| acts::UNSEAL[k]).collect();
             let mut v = vec![vec![]];
-            for a in 0..3 {
-                for b in (0..3).filter(|&b| b != a) {
+            if u.len() == 1 {
+                v.push(u.clone());
+            }
+            for a in 0..u.len() {
+                for b in (0..u.len()).filter(|&b| b != a) {
                     v.push(vec![u[a], u[b]]);
-                    v.push(vec![u[a], u[b], u[3 - a - b]]);
+                    if u.len() == 3 {
+                        v.push(vec![u[a], u[b], u[3 - a - b]]);
+                    }
                 }
             }
             (vec!["skill", "skill[hold=1]"], v)
@@ -128,7 +134,7 @@ impl Squad {
 
     pub fn main(&self, c: usize, p: &Carry) -> String {
         let n = &self.names[c];
-        let (first, extra) = special(n);
+        let (first, extra) = special(&self.names, c);
         let casts = |at: usize| {
             let one = |k: usize, w: &str| if k >= at { self.cast(c, w, false) } else { String::new() };
             // у навыка с видами повтор — другой навык: он идёт отдельно
@@ -267,7 +273,7 @@ pub fn orders<T: Clone>(v: &[T]) -> Vec<Vec<T>> {
 /// Улучшает круг `h`, пока улучшается; `true` — что-то изменилось.
 pub fn fit_circle(s: &Squad, cur: &mut Plan, best: &mut f64, h: usize) -> bool {
     let carry = cur.carry;
-    let (first, extra) = special(&s.names[carry]);
+    let (first, extra) = special(&s.names, carry);
     let mut any = false;
     for _ in 0..s.laps {
         let mut changed = false;
