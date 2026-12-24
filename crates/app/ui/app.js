@@ -113,22 +113,48 @@ function trouble(m) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Список
+// Главная: как в giplest — вводный блок, новый отряд и плитки. Адрес варианта — после решётки, без него — главная
 
 async function load() {
   const v = await call('/api/variants');
   items = v.items;
-  drawList();
+  if (!cur && !location.hash.slice(1)) home();
   if (v.bad.length) say('Не прочитались: ' + v.bad.join('; '));
 }
-function drawList() {
-  const one = (e, name) => h('button', {'aria-current': String(!!cur && cur.id === e.id), onclick: () => show(e.id)},
-    h('b', {}, name, draft(e.id) ? ' •' : ''), h('i', {}, e.rating ? int(e.rating.mean) : '—'),
-    h('span', {}, e.mine ? team(e.model) + (e.dry ? ', без энергии' : '') : e.dry ? 'без энергии' : team(e.model)));
+/** Перейти к варианту, без номера — на главную. */
+function go(id = '') {
+  const to = encodeURIComponent(id);
+  if (location.hash.slice(1) === to) route(); else location.hash = to;
+}
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (id) show(id); else home();
+}
+const when = new Intl.DateTimeFormat('ru-RU', {dateStyle: 'medium', timeStyle: 'short'});
+function home() {
+  cur = null;
+  tab = 'rotation';
+  clearTimeout(timer);
+  document.title = 'heimersin';
+  $('crumb').textContent = '';
   const mine = items.filter(e => e.mine), best = items.filter(e => !e.mine);
-  $('list').replaceChildren(
-    ...mine.length ? [h('h2', {}, 'Мои варианты'), ...mine.map(e => one(e, e.name))] : [],
-    h('h2', {}, 'Рекорды проекта'), ...best.map(e => one(e, hero(carryOf(e)).name)));
+  $('main').replaceChildren(
+    h('section', {class: 'intro'}, h('h1', {}, 'Отряды и ротации'),
+      h('p', {}, 'Соберите отряд, а heimersin найдёт ему ротацию и артефакты и посчитает урон.'),
+      h('p', {}, h('button', {class: 'link', onclick: importText}, 'Открыть конфиг gcsim'), ' — если ротация уже есть.')),
+    h('button', {class: 'new-team', onclick: newTeam}, '+ Новый отряд'),
+    h('h2', {class: 'group'}, 'Мои отряды'),
+    mine.length ? h('div', {class: 'tiles'}, mine.map(e => tile(e, e.name))) : h('p', {class: 'dim'}, 'Своих отрядов пока нет. Можно собрать новый или открыть рекорд и сохранить его как свой.'),
+    h('h2', {class: 'group'}, 'Рекорды проекта'),
+    h('div', {class: 'tiles'}, best.map(e => tile(e, hero(carryOf(e)).name))),
+    h('p', {class: 'dim small'}, 'Свои отряды лежат файлами в папке saved.'));
+  drawJob();
+}
+function tile(e, name) {
+  return h('a', {class: 'tile', href: '#' + encodeURIComponent(e.id)},
+    h('strong', {}, name), h('div', {class: 'dps num'}, e.rating ? [int(e.rating.mean), h('small', {}, ' DPS')] : h('small', {}, 'ещё не посчитан')),
+    h('ul', {}, e.heroes.map(k => h('li', {}, h('i', {class: 'dot', style: color(k)}), hero(k).name))),
+    h('small', {}, [e.dry && 'без энергии', draft(e.id) && 'есть несохранённые правки', e.mine && 'изменён ' + when.format(e.time * 1000)].filter(Boolean).join(', ')));
 }
 /** Герой, по которому назван рекорд: первый в сборке отряда. */
 const carryOf = e => ({user: 'anastasya', varka: 'varka', flins: 'flins', sandrone: 'sandrone', mitya: 'mitya', mizuki: 'yumemizukimizuki'})[e.id.split(/[:/]/)[1]] || e.heroes[0];
@@ -139,27 +165,29 @@ const carryOf = e => ({user: 'anastasya', varka: 'varka', flins: 'flins', sandro
 const draft = id => { try { return JSON.parse(localStorage.getItem('draft:' + id)); } catch { return null; } };
 function setDraft(id, m) { try { m ? localStorage.setItem('draft:' + id, JSON.stringify(m)) : localStorage.removeItem('draft:' + id); } catch { /* не сохранится до перезагрузки */ } }
 
+let lag = [0, 10];
 function show(id) {
-  const e = items.find(x => x.id === id) || items[0];
-  if (!e) { $('main').replaceChildren(h('h2', {}, 'Вариантов нет'), h('p', {}, 'Соберите новый отряд или откройте конфиг gcsim.')); return; }
-  const lag = cur ? cur.lag : [0, 10];
+  const e = items.find(x => x.id === id);
+  if (!e) { cur = null; $('crumb').textContent = ''; $('main').replaceChildren(h('p', {}, 'Такого отряда нет.'), h('p', {}, h('a', {href: '#'}, 'На главную'))); drawJob(); return; }
   cur = {...e, base: e.model, model: draft(e.id) || copy(e.model), lag, result: null, error: '', busy: false, turn: 0, name: e.mine ? e.name : `${hero(carryOf(e)).name}: ${e.dry ? 'рекорд без энергии' : 'рекорд'}`};
   open.clear();
-  if (location.hash.slice(1) !== encodeURIComponent(e.id)) history.replaceState(null, '', '#' + encodeURIComponent(e.id));
-  drawList();
+  $('crumb').textContent = e.mine ? 'Мой отряд' : 'Рекорд проекта';
+  document.title = cur.name;
+  scrollTo(0, 0);
   draw();
+  drawJob();
   count();
 }
 let timer;
 /** Модель изменилась: запомнить, перерисовать нужное и пересчитать, когда правки утихнут. */
 function changed(redraw = true) {
   setDraft(cur.id, same(cur.model, cur.base) ? null : cur.model);
-  drawList();
   if (redraw) draw(); else drawHead();
   clearTimeout(timer);
   timer = setTimeout(count, 700);
 }
 async function count() {
+  if (!cur) return;
   const c = cur, turn = ++c.turn;
   c.error = trouble(c.model);
   if (c.error) { c.result = null; c.busy = false; return cur === c && draw(); }
@@ -196,7 +224,7 @@ const save = guard(async (asNew, name) => {
   const v = await call('/api/save', {id: asNew ? null : cur.id, name, model: cur.model, rating: r ? {mean: r.mean, se: r.se, lag: cur.lag} : null});
   setDraft(cur.id, null);
   await load();
-  show(v.id);
+  go(v.id);
   say('Сохранено');
 });
 
@@ -221,7 +249,7 @@ function drawHead() {
       c.mine && h('button', {onclick: rename}, 'Имя'),
       c.mine && h('button', {onclick: remove}, 'Удалить')));
   const conds = h('div', {class: 'conds'},
-    h('label', {class: 'field'}, 'Задержка перед действием', h('select', {id: 'lag', onchange: e => { c.lag = LAGS[e.target.value]; count(); }}, LAGS.map((l, i) => h('option', {value: i, selected: same(l, c.lag)}, lagName(l) + (i ? '' : ', как в проекте'))))),
+    h('label', {class: 'field'}, 'Задержка перед действием', h('select', {id: 'lag', onchange: e => { lag = c.lag = LAGS[e.target.value]; count(); }}, LAGS.map((l, i) => h('option', {value: i, selected: same(l, c.lag)}, lagName(l) + (i ? '' : ', как в проекте'))))),
     h('label', {class: 'field'}, 'Энергия', h('select', {id: 'dry', onchange: e => { c.model.dry = e.target.value === '1'; changed(); }}, h('option', {value: 0, selected: !c.model.dry}, 'обычная'), h('option', {value: 1, selected: c.model.dry}, 'без энергии'))));
   const fact = (a, b, k) => h('div', {}, h('dt', {}, a), h('dd', {class: 'num ' + (k || '')}, b));
   const vs = c.versus;
@@ -385,12 +413,13 @@ function search() {
     const busy = m.heroes.find(x => x.free.reduce((a, b) => a + b) !== 20);
     if (busy) throw new Error(`${hero(busy.key).name}: свободных роллов должно быть 20.`);
     job = await call('/api/job/start', {model: {...m, circles: empty ? [] : m.circles}, name: empty && cur.mine ? cur.name : `${hero(carry === 'any' ? m.heroes[0].key : carry).name}: поиск${m.dry ? ' без энергии' : ''}`, into: empty && cur.mine ? cur.id : null, minutes: +form.minutes, gear: form.gear, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag: cur.lag});
+    sessionStorage.setItem('search', cur.id);
     draw();
     watch();
   });
   const go = job && job.running;
   const box = h('section', {class: 'panel'}, h('h3', {}, 'Найти ротацию лучше'),
-    h('p', {class: 'dim'}, 'Поиск берёт этот отряд, сборку и условия сверху. ' + (empty && cur.mine ? 'Найденная ротация запишется прямо сюда.' : 'Найденное записывается в «Мои варианты», этот вариант не меняется.')),
+    h('p', {class: 'dim'}, 'Поиск берёт этот отряд, сборку и условия сверху. ' + (empty && cur.mine ? 'Найденная ротация запишется прямо сюда.' : 'Найденное записывается в «Мои отряды», этот вариант не меняется.')),
     h('div', {class: 'grid'},
       h('label', {class: 'field s3'}, 'Время', h('select', {id: 'minutes', onchange: e => { form.minutes = e.target.value; }}, [['1', '1 минута'], ['5', '5 минут'], ['15', '15 минут'], ['30', '30 минут'], ['60', '1 час'], ['180', '3 часа']].map(([v, t]) => h('option', {value: v, selected: v === form.minutes}, t)))),
       h('label', {class: 'field s3'}, 'Главный герой на поле', h('select', {id: 'carry', onchange: e => { form.carry = e.target.value; }}, [['any', 'попробовать всех'], ...m.heroes.map(x => [x.key, hero(x.key).name])].map(([v, t]) => h('option', {value: v, selected: v === carry}, t))))),
@@ -409,7 +438,7 @@ function progress() {
     h('p', {class: 'num'}, `${clock(j.elapsed)} из ${clock(total)}`, j.running ? (j.elapsed > total ? `, время вышло, заканчиваю: ${j.step}` : `, ${j.step}`) : `, ${j.end}`),
     j.best && h('p', {}, h('b', {class: 'num', style: 'font-size:28px'}, int(j.best.mean)), ' DPS', gain != null && h('span', {class: gain > 0 ? 'good' : 'dim'}, gain > 0 ? `, +${dec(gain * 100, 2)} % к началу` : ', пока не лучше начала')),
     j.points.length > 1 && steps(j.points, Math.max(j.elapsed, 1)),
-    h('div', {class: 'row'}, j.saved && h('button', {class: j.running ? '' : 'main', onclick: () => { tab = 'rotation'; load().then(() => show(j.saved)); }}, 'Открыть найденное'), j.running && h('button', {onclick: stop}, 'Остановить')),
+    h('div', {class: 'row'}, j.saved && h('button', {class: j.running ? '' : 'main', onclick: () => { tab = 'rotation'; load().then(() => go(j.saved)); }}, 'Открыть найденное'), j.running && h('button', {onclick: stop}, 'Остановить')),
     h('details', {open: true}, h('summary', {}, 'Журнал'), h('pre', {class: 'log'}, j.log.slice(-60).join('\n')))];
 }
 const stop = guard(async () => { job = await call('/api/job/stop', {}); drawJob(); });
@@ -454,8 +483,8 @@ function drawJob() {
     if (l) l.scrollTop = low ? l.scrollHeight : was;
   }
   const b = $('job');
-  b.hidden = !job || !job.running || tab === 'search';
-  if (!b.hidden) b.replaceChildren(h('span', {}, `Идёт поиск: ${job.step}`, job.best && h('b', {class: 'num'}, `, ${int(job.best.mean)}`)), h('button', {onclick: () => { tab = 'search'; draw(); }}, 'Открыть'));
+  b.hidden = !job || !job.running || !!cur && tab === 'search';
+  if (!b.hidden) b.replaceChildren(h('span', {}, `Идёт поиск: ${job.step}`, job.best && h('b', {class: 'num'}, `, ${int(job.best.mean)}`)), h('button', {onclick: () => { const id = cur ? cur.id : job.saved || sessionStorage.getItem('search') || items[0].id; tab = 'search'; go(id); }}, 'Открыть'));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -475,16 +504,16 @@ function ask(text, label, value, done) {
     h('div', {class: 'row'}, h('button', {class: 'main'}, 'Сохранить'), h('button', {type: 'button', onclick: close}, 'Отмена'))));
   $('ask').select();
 }
-const saveAs = () => ask('Сохранить в «Мои варианты»', 'Название', cur.mine ? cur.name + ', копия' : cur.name.replace(/: рекорд.*/, ': мой вариант'), name => save(true, name));
+const saveAs = () => ask('Сохранить в «Мои отряды»', 'Название', cur.mine ? cur.name + ', копия' : cur.name.replace(/: рекорд.*/, ': мой вариант'), name => save(true, name));
 const rename = () => ask('Переименовать', 'Название', cur.name, guard(async name => {
   await call('/api/save', {id: cur.id, name, model: cur.base, rating: items.find(e => e.id === cur.id).rating});
   await load();
-  cur.name = name;
+  cur.name = document.title = name;
   drawHead();
 }));
 function remove() {
   dialog(h('div', {}, h('h3', {}, `Удалить «${cur.name}»?`), h('p', {}, 'Файл переедет в папку saved\\trash, оттуда его можно вернуть.'),
-    h('div', {class: 'row'}, h('button', {class: 'main', onclick: guard(async () => { close(); await call('/api/remove', {id: cur.id}); setDraft(cur.id, null); await load(); show(items[0] && items[0].id); })}, 'Удалить'), h('button', {onclick: close}, 'Отмена'))));
+    h('div', {class: 'row'}, h('button', {class: 'main', onclick: guard(async () => { close(); await call('/api/remove', {id: cur.id}); setDraft(cur.id, null); await load(); go(); })}, 'Удалить'), h('button', {onclick: close}, 'Отмена'))));
 }
 const showText = guard(async () => {
   const {text} = await call('/api/text', cur.model.circles.some(c => c.trim()) ? cur.model : {...cur.model, circles: []});
@@ -500,7 +529,7 @@ function importText() {
       try {
         const model = await call('/api/parse', {text: $('text').value});
         const v = await call('/api/save', {name: hero(model.heroes[0].key).name + ': из конфига', model});
-        close(); await load(); tab = 'rotation'; show(v.id);
+        close(); await load(); tab = 'rotation'; go(v.id);
       } catch (e) { $('why').textContent = e.message; }
     }}, 'Открыть'), h('button', {onclick: close}, 'Отмена'))));
 }
@@ -516,7 +545,7 @@ function newTeam() {
     note: 'Выберите четырёх, первым — главного героя на поле. Сборка каждого возьмётся из рекорда проекта. Других героев симулятор пока не умеет.',
     done: guard(async got => {
       const v = await call('/api/save', {name: hero(got[0]).name + ': новый отряд', model: {heroes: got.map(build), circles: [], dry: false}});
-      await load(); tab = 'search'; form.carry = got[0]; form.scratch = true; show(v.id);
+      await load(); tab = 'search'; form.carry = got[0]; form.scratch = true; go(v.id);
     })});
 }
 /**
@@ -559,15 +588,13 @@ function picker({title, options, groups, selected, max = 1, need, note, action =
   search.focus();
 }
 
-$('new').onclick = newTeam;
-$('import').onclick = importText;
-addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.slice(1)); if (id && (!cur || cur.id !== id)) show(id); });
+addEventListener('hashchange', route);
 guard(async () => {
   try {
     meta = await call('/api/meta');
     heroes = Object.fromEntries(meta.heroes.map(x => [x.key, x]));
     await load();
-    show(decodeURIComponent(location.hash.slice(1)));
+    route();
     watch();
   } catch (e) {
     $('main').replaceChildren(h('h2', {}, 'Не загрузилось'), h('p', {}, e.message));
