@@ -31,6 +31,7 @@
 | [rotation.md](theory/rotation.md) | **Что такое одна ротация и как их считать** |
 | [rotation-theory.md](theory/rotation-theory.md) | **Как строится ротация: законы и проверки** |
 | [rotation-space.md](theory/rotation-space.md) | Пространство ротаций: как устроено и как искать поддеревьями |
+| [relief.md](theory/relief.md) | Рельеф: графики срезов, карта вершин, обрывы и что из них следует для поиска |
 | [lines.md](theory/lines.md) | Ротация как линии баффов и урона |
 
 ## Доказательство — `proof`

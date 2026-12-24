@@ -1,14 +1,21 @@
 //! Бухгалтерия урона одного боя: у каждого удара — множители формулы урона.
 //!
-//! `ledger config.txt` — строки JSON следа и строки `hit` в stdout.
+//! `ledger [-game] config.txt` — строки JSON следа и строки `hit` в stdout. `-game` — по правилам игры, как у поиска.
 
 use std::io::Write;
 
 fn main() {
     ananke::init_threads();
-    let path = std::env::args().nth(1).expect("usage: ledger config.txt");
+    let game = std::env::args().any(|a| a == "-game");
+    let path = std::env::args().skip(1).find(|a| a != "-game").expect("usage: ledger [-game] config.txt");
     let src = std::fs::read_to_string(&path).expect("read config");
-    let mut f = ananke::sim::trace::new_fight(&src, true).expect("fight");
+    let mut f = if game {
+        let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, honor_ends_on_swap: true, honor_n5_in_turn: true, ..Default::default() };
+        ananke::sim::trace::new_fight_with(&src, true, flags)
+    } else {
+        ananke::sim::trace::new_fight(&src, true)
+    }
+    .expect("fight");
     f.sim.attach_ledger();
     let res = f.run();
     let out = std::io::stdout();

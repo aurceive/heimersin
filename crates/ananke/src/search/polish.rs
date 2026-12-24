@@ -195,7 +195,7 @@ impl<'a> Polish<'a> {
     }
 
     /// Все правки круга `c`.
-    fn edits(&self, c: &[u8]) -> Vec<Edit> {
+    pub fn edits(&self, c: &[u8]) -> Vec<Edit> {
         let n = c.len() as u8;
         let mut v = vec![];
         for p in 0..=n {
@@ -264,7 +264,8 @@ impl<'a> Polish<'a> {
         (!v.is_empty()).then_some(v)
     }
 
-    fn with(r: &Rot, set: u32, like: usize, e: Edit) -> Option<Rot> {
+    /// Ротация с правкой `e` круга `like` во всех кругах набора `set`, где на этом месте то же; `None` — нигде.
+    pub fn with(r: &Rot, set: u32, like: usize, e: Edit) -> Option<Rot> {
         let mut out = r.clone();
         let mut any = false;
         for (i, c) in r.iter().enumerate() {
@@ -279,7 +280,7 @@ impl<'a> Polish<'a> {
     }
 
     /// Оценки вариантов: каждый играется с первого отличия от `r`.
-    fn play<T: Send + Sync>(&self, r: &Rot, dps: f64, v: Vec<(Rot, T)>) -> Vec<(f64, Rot, T)> {
+    pub fn play<T: Send + Sync>(&self, r: &Rot, dps: f64, v: Vec<(Rot, T)>) -> Vec<(f64, Rot, T)> {
         let (marks, pace) = self.marks(r, dps);
         let old: Vec<u8> = r.iter().flatten().copied().collect();
         let one = |(x, t): (Rot, T)| -> Option<(f64, Rot, T)> {
