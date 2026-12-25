@@ -90,6 +90,8 @@ pub struct Squad {
     pub vortex: bool,
     /// Наибольшее время поля носителя, кадры.
     pub longest: i32,
+    /// Без раскладов: сначала все варианты играют полбоя, до конца — только лучшая десятая часть.
+    pub brief: bool,
 }
 
 /// Навыки с параметрами — из описания умений: вид первого навыка и то, что жмут после взрыва.
@@ -167,13 +169,17 @@ impl Squad {
 
     /// То же на первых `k` раскладах.
     pub fn play_on(&self, p: &Plan, k: usize) -> Option<(f64, f64)> {
-        let f = self.m.fight(&self.program(p)).ok()?;
-        let mut v = self.m.roots(&f);
+        self.play_with(&self.m, p, k)
+    }
+
+    fn play_with(&self, m: &Measure, p: &Plan, k: usize) -> Option<(f64, f64)> {
+        let f = m.fight(&self.program(p)).ok()?;
+        let mut v = m.roots(&f);
         v.truncate(k);
         let n = v.len() as f64;
         v.into_iter().try_fold((0.0, 0.0), |(d, t), mut g| {
-            self.m.play(&mut g).ok()?;
-            let o = self.m.value(&g);
+            m.play(&mut g).ok()?;
+            let o = m.value(&g);
             (o.whole && g.sim.dropped == 0).then(|| (d + o.value / n, t + g.sim.result().0 as f64 / 360.0 / n))
         })
     }
@@ -186,6 +192,14 @@ impl Squad {
             let mut r: Vec<(f64, Plan)> = v.into_par_iter().filter_map(|p| Some((self.play_on(&p, (self.rolls as usize / 4).max(2))?.0, p))).collect();
             r.sort_by(|a, b| b.0.total_cmp(&a.0));
             let n = FEW.max(r.len() / 20);
+            v = r.into_iter().take(n).map(|x| x.1).collect();
+        }
+        if self.brief && v.len() > 2 * FEW {
+            // сначала — половина боя: круги одинаковые, и плохие видны сразу
+            let m = Measure { rot: self.m.rot / 2, ..self.m.clone() };
+            let mut r: Vec<(f64, Plan)> = v.into_par_iter().filter_map(|p| Some((self.play_with(&m, &p, 1)?.0, p))).collect();
+            r.sort_by(|a, b| b.0.total_cmp(&a.0));
+            let n = FEW.max(r.len() / 10);
             v = r.into_iter().take(n).map(|x| x.1).collect();
         }
         let r = v.into_par_iter().filter_map(|p| Some((self.play(&p)?.0, p))).max_by(|a, b| a.0.total_cmp(&b.0));

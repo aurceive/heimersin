@@ -1,10 +1,14 @@
 [package]
-name = "probe"
+name = "web"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+
 [lib]
 crate-type = ["cdylib", "rlib"]
+
 [dependencies]
 ananke = { path = "../ananke" }
-rayon = "1.12.0"
+pronoia = { path = "../pronoia" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -1,5 +1,5 @@
-# Кандидат в рекорды mitya, найден 2026-12-25 с нуля за минуту: `solve` с подтверждением удач (docs/architecture-options.md). Сборка — рекордная.
-# score -rot 6 — 117 561 ± 114 DPS, рекорд — 116 470 ± 139. В gcsim не проверен.
+# Кандидат в рекорды mitya, найден 2026-12-25 новым `solve` (docs/search/solve.md). Сборка — рекордная.
+# score -rot 6 — 117 957 ± 104 DPS, рекорд — 116 470 ± 139. В gcsim не проверен.
 mitya char lvl=90/90 cons=0 talent=10,10,10;
 mitya add weapon="dawningfrost" refine=1 lvl=90/90;
 mitya add set="deepshadow" count=4;
@@ -31,7 +31,7 @@ energy every interval=600,601 amount=1;
 active valeriy;
 valeriy burst; odette burst, skill; valeriy skill, attack:1; sucrose attack:1, dash, burst; mitya skill[hold=1], charge, burst, charge;
 odette skill, skill; mitya attack:1, charge; valeriy burst, skill, charge; sucrose attack:1, skill, dash; mitya attack:1, charge, skill[hold=1], charge, attack:1;
-odette skill, skill; mitya attack:1, charge; valeriy burst, skill, charge; sucrose skill; mitya attack:1, charge, skill[hold=1], attack:1, charge;
-odette skill, skill; mitya attack:1, charge; valeriy skill, walk; if .valeriy.burst.ready { valeriy burst; } valeriy charge; sucrose attack:1, skill, dash; mitya attack:1, charge, skill[hold=1], attack:1, charge; sucrose skill, dash;
+odette skill, skill; mitya attack:1, charge; valeriy burst, skill, charge; sucrose attack:1, skill, dash; mitya attack:1, charge, skill[hold=1], attack:1, charge;
+odette skill, skill; mitya attack:1, charge; valeriy skill, walk, walk; if .valeriy.burst.ready { valeriy burst; } valeriy charge; sucrose attack:1, skill, dash; mitya attack:1, charge, skill[hold=1], attack:1, charge; sucrose skill, dash;
 odette skill, skill; mitya attack:1, charge; valeriy burst, skill; if .valeriy.burst.ready { valeriy burst; } valeriy charge; sucrose skill, dash, burst; mitya attack:1, charge, skill[hold=1], attack:1, charge;
 odette skill, skill; mitya attack:1, charge; if .valeriy.burst.ready { valeriy burst; } valeriy skill; if .valeriy.burst.ready { valeriy burst; } if .valeriy.burst.ready { valeriy burst; } if .valeriy.burst.ready { valeriy burst; } if .valeriy.burst.ready { valeriy burst; } valeriy charge; sucrose attack:1, skill, dash; mitya attack:1, charge, attack:1, skill[hold=1], charge, dash;

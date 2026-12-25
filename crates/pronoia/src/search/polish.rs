@@ -50,6 +50,21 @@ pub struct Polish<'a> {
     pub drop: f64,
     /// Полный спуск после встряски — если до лучшей осталось меньше этого (доля её DPS).
     pub deep: f64,
+    /// Сколько правок проверяется, прежде чем взять удачные. Большая пачка занимает все потоки, маленькая быстрее идёт
+    /// вперёд на одном.
+    pub pack: usize,
+    /// Другие расклады, на которых удача должна подтвердиться ([`Polish::judge`]).
+    judge: Option<Box<Polish<'a>>>,
+}
+
+/// Что известно о ротации, от которой идут встряски: повторно не считается, пока она та же.
+#[derive(Default)]
+pub struct Around {
+    /// Правки и сколько каждая теряет.
+    near: Vec<(f64, Mark)>,
+    /// DPS вершин, где полный спуск уже кончился.
+    peaks: Vec<f64>,
+    round: usize,
 }
 
 /// Исходная ротация на границах кругов, по раскладам: урон минус λ·время. λ — её DPS.
@@ -59,6 +74,13 @@ struct Pace {
     room: f64,
     /// DPS исходной в каждом раскладе.
     dps: Vec<f64>,
+}
+
+/// Среднее `new` больше среднего `old` на тех же раскладах, и разница больше своей ошибки.
+pub fn surer(new: &[f64], old: &[f64]) -> bool {
+    let d: Vec<f64> = new.iter().zip(old).map(|(a, b)| a - b).collect();
+    let (n, a) = (d.len() as f64, beam::mean(&d));
+    a > 1e-6 && a > (d.iter().map(|x| (x - a).powi(2)).sum::<f64>() / (n * n)).sqrt()
 }
 
 /// Во сколько раз больше отставания прощается на одном раскладе из нескольких: он шумит, решает среднее.
@@ -77,7 +99,59 @@ impl<'a> Polish<'a> {
             };
             chosen.iter().map(one).collect()
         };
-        Polish { m, team, acts: acts::codes(&team.list, &team.names), roots: team.names.iter().map(start).collect(), empty: empty.clone(), weights: chosen.iter().map(|x| x.1).collect(), drop: 0.02, deep: 0.997 }
+        Polish { m, team, acts: acts::codes(&team.list, &team.names), roots: team.names.iter().map(start).collect(), empty: empty.clone(), weights: chosen.iter().map(|x| x.1).collect(), drop: 0.02, deep: 0.997, pack: 1500, judge: None }
+    }
+
+    /// Принимать удачу, только если она подтвердилась на раскладах `chosen`: поиск берёт лучшее из тысяч правок по
+    /// нескольким боям, и без проверки проходит то, чему просто повезло (docs/architecture-options.md).
+    pub fn judge(mut self, chosen: &[(usize, f64)]) -> Polish<'a> {
+        self.judge = Some(Box::new(Polish::new(self.m, self.team, chosen)));
+        self
+    }
+
+    /// DPS в раскладах `from..to`; невозможное действие обнуляет расклад.
+    fn each(&self, r: &Rot, from: usize, to: usize) -> Option<Vec<f64>> {
+        let first = self.who(*r[0].first()?);
+        let one = |f: &Fight| -> Option<f64> {
+            let mut g = f.clone();
+            for a in r.iter().flatten() {
+                if !g.extend(self.acts[*a as usize].clone(), self.m.d).ok()? {
+                    break;
+                }
+            }
+            g.extend(self.empty.clone(), self.m.d).ok()?;
+            self.m.play(&mut g).ok()?;
+            (g.sim.dropped == 0).then(|| self.m.value(&g).value)
+        };
+        Some(self.roots[first][from..to].par_iter().map(|f| one(f).unwrap_or(0.0)).collect())
+    }
+
+    /// Первый из лучших вариантов `v` (они по убыванию), который лучше `cur` и на раскладах судьи: выигрыш больше своей
+    /// ошибки. `old` — оценки `cur` у судьи, они запоминаются.
+    fn confirm<T>(&self, cur: &Rot, old: &mut Option<Vec<f64>>, v: &[(f64, Rot, T)], best: f64) -> Option<usize> {
+        const TRIES: usize = 6;
+        let good = v.iter().take_while(|x| x.0 > best * (1.0 + 1e-9)).count();
+        let Some(j) = &self.judge else { return (good > 0).then_some(0) };
+        let n = j.weights.len();
+        'next: for (i, x) in v.iter().enumerate().take(good.min(TRIES)) {
+            if old.is_none() {
+                *old = j.each(cur, 0, n);
+            }
+            let was = old.as_ref()?;
+            let mut new = vec![];
+            // большинство мнимых удач видно по первым боям
+            for to in [n / 4, n / 2, n] {
+                new.extend(j.each(&x.1, new.len(), to)?);
+                if beam::mean(&new) <= beam::mean(&was[..to]) {
+                    continue 'next;
+                }
+            }
+            if surer(&new, was) {
+                *old = Some(new);
+                return Some(i);
+            }
+        }
+        None
     }
 
     pub fn read(&self, circles: &[String]) -> Option<Rot> {
@@ -368,44 +442,50 @@ impl<'a> Polish<'a> {
     /// отдельных кругов, потом пары: к каждой из `pairs` лучших правок ещё одна.
     /// `deep` — и правки отдельных кругов, иначе только общие.
     pub fn descend(&self, start: &Rot, deep: bool, pairs: usize, late: &dyn Fn() -> bool, log: &dyn Fn(&str, f64)) -> Option<(f64, Rot)> {
-        const PACK: usize = 1500;
+        self.resume(start, &mut false, 0, deep, pairs, late, log).map(|x| (x.0, x.1))
+    }
+
+    /// То же с остановками: `wide` — дошёл ли спуск до правок отдельных кругов, `seed` — порядок правок. Третье в
+    /// ответе — кончились ли правки (иначе вышло время).
+    #[allow(clippy::too_many_arguments)]
+    pub fn resume(&self, start: &Rot, wide: &mut bool, seed: u64, deep: bool, pairs: usize, late: &dyn Fn() -> bool, log: &dyn Fn(&str, f64)) -> Option<(f64, Rot, bool)> {
         let mut cur = start.clone();
         let mut best = self.value(&cur)?;
-        let (mut wide, mut turn) = (false, 0u64);
+        let (mut old, mut turn, mut done) = (None, seed << 20, false);
         'all: while !late() {
             turn += 1;
             let mut near: Vec<(f64, Rot)> = vec![];
-            let mut jobs = self.jobs(&cur, wide, turn);
+            let mut jobs = self.jobs(&cur, *wide, turn);
             while !jobs.is_empty() {
                 if late() {
                     break 'all;
                 }
-                let rest = jobs.split_off(PACK.min(jobs.len()));
+                let rest = jobs.split_off(self.pack.min(jobs.len()));
                 let mut v = self.play(&cur, best, std::mem::replace(&mut jobs, rest));
                 v.sort_by(|a, b| b.0.total_cmp(&a.0));
-                let good: Vec<Mark> = v.iter().take_while(|x| x.0 > best * (1.0 + 1e-9)).map(|x| x.2).collect();
-                if good.is_empty() {
+                let Some(k) = self.confirm(&cur, &mut old, &v, best) else {
                     near.extend(v.into_iter().take(pairs).map(|x| (x.0, x.1)));
                     continue;
-                }
-                (best, cur) = (v[0].0, v.swap_remove(0).1);
-                let mut left = good;
+                };
+                let mut left: Vec<Mark> = v.iter().take_while(|x| x.0 > best * (1.0 + 1e-9)).map(|x| x.2).collect();
+                (best, cur) = (v[k].0, v.swap_remove(k).1);
                 loop {
                     let again: Vec<(Rot, Mark)> = left.iter().filter_map(|&(set, like, e)| Some((Self::with(&cur, set, like, e)?, (set, like, e)))).collect();
                     let mut v = self.play(&cur, best, again);
                     v.sort_by(|a, b| b.0.total_cmp(&a.0));
-                    let Some((d, x, _)) = v.first().filter(|x| x.0 > best * (1.0 + 1e-9)) else { break };
-                    (best, cur) = (*d, x.clone());
-                    left = v.iter().skip(1).filter(|x| x.0 > best * 0.98).map(|x| x.2).collect();
+                    let Some(k) = self.confirm(&cur, &mut old, &v, best) else { break };
+                    (best, cur) = (v[k].0, v[k].1.clone());
+                    left = v.iter().enumerate().filter(|x| x.0 != k).map(|x| x.1).filter(|x| x.0 > best * 0.98).map(|x| x.2).collect();
                 }
-                log(if wide { "правки" } else { "правки всех" }, best);
+                log(if *wide { "правки" } else { "правки всех" }, best);
                 continue 'all;
             }
-            if !wide && deep {
-                wide = true;
+            if !*wide && deep {
+                *wide = true;
                 continue;
             }
             if !deep || pairs == 0 {
+                done = true;
                 break;
             }
             near.sort_by(|a, b| b.0.total_cmp(&a.0));
@@ -420,12 +500,15 @@ impl<'a> Polish<'a> {
                     break;
                 }
             }
-            let Some(t) = found else { break };
-            (best, cur) = t;
-            wide = false;
+            let Some(t) = found else {
+                done = !late();
+                break;
+            };
+            (best, cur, old) = (t.0, t.1, None);
+            *wide = false;
             log("пара", best);
         }
-        Some((best, cur))
+        Some((best, cur, done))
     }
 
     /// Выходы круга: герой и его действия подряд; ожидания — часть выхода, за которым стоят.
@@ -480,98 +563,102 @@ impl<'a> Polish<'a> {
 
     /// Переносы, пока помогают.
     fn mix(&self, cur: &mut Rot, best: &mut f64, from: &[Rot], late: &dyn Fn() -> bool) -> bool {
-        let mut any = false;
+        let (mut any, mut old) = (false, None);
         while !late() {
             let jobs = self.copies(cur, from).into_iter().map(|x| (x, ())).collect();
-            let Some((d, x, _)) = self.play(cur, *best, jobs).into_iter().max_by(|a, b| a.0.total_cmp(&b.0)).filter(|x| x.0 > *best * (1.0 + 1e-9)) else { break };
+            let mut v = self.play(cur, *best, jobs);
+            v.sort_by(|a, b| b.0.total_cmp(&a.0));
+            let Some(k) = self.confirm(cur, &mut old, &v, *best) else { break };
+            let (d, x, _) = v.swap_remove(k);
             (*best, *cur, any) = (d, x, true);
         }
         any
     }
 
-    /// Встряски до конца времени: несколько случайных правок сразу, короткий спуск общими правками и переносами, а
-    /// если вышло близко к лучшей — полный. Виды встрясок `kinds` — по очереди: сколько правок и насколько каждая
-    /// может портить ротацию (доля DPS, от и до).
-    /// `once` — до первой удачи.
+    /// Встряски до конца времени. Виды встрясок `kinds` — по очереди. `once` — до первой удачи.
     #[allow(clippy::too_many_arguments)]
     pub fn shake(&mut self, start: &Rot, from: &[Rot], kinds: &[Kick], once: bool, seed: u64, late: &dyn Fn() -> bool, log: &dyn Fn(&str, f64)) -> Option<(f64, Rot)> {
         let mut cur = start.clone();
         let mut best = self.value(&cur)?;
         let mut turn = seed << 32;
-        let mut roll = |n: usize| {
-            turn += 1;
-            (ananke::sim::data::mix(turn) % n.max(1) as u64) as usize
-        };
-        let drop = self.drop;
-        let most = kinds.iter().fold(0.0f64, |a, b| a.max(b.loss.1));
-        // правки и сколько каждая теряет
-        let mut near: Vec<(f64, Mark)> = vec![];
-        let mut stats = vec![(0u32, 0u32, 0u32); kinds.len()];
-        let mut peaks = vec![best];
-        let mut round = 0;
+        let mut a = Around::default();
         while !late() {
-            let k = round % kinds.len();
-            let kind = &kinds[k];
-            round += 1;
-            if near.is_empty() {
-                self.drop = drop.max(most);
-                let v = self.play(&cur, best, self.jobs(&cur, false, 1));
-                near = v.into_iter().map(|x| (1.0 - x.0 / best, x.2)).filter(|x| x.0 <= most).collect();
-                near.sort_by(|a, b| a.0.total_cmp(&b.0));
-                if near.is_empty() {
-                    break;
-                }
-            }
-            let (a, b) = (near.partition_point(|x| x.0 < kind.loss.0), near.partition_point(|x| x.0 <= kind.loss.1));
-            if a == b {
-                continue;
-            }
-            // пачка встрясок сразу: дальше идёт одна из лучших
-            self.drop = drop.max(kind.loss.1);
-            let mut kicks: Vec<(Rot, ())> = vec![];
-            for _ in 0..if kind.edits.1 == 1 { 20 } else { 200 } {
-                let mut x = cur.clone();
-                for _ in 0..kind.edits.0 + roll(kind.edits.1 - kind.edits.0 + 1) {
-                    let (set, like, e) = near[a + roll(b - a)].1;
-                    x = Self::with(&x, set, like, e).unwrap_or(x);
-                }
-                kicks.push((x, ()));
-            }
-            let mut v = self.play(&cur, best, kicks);
-            v.retain(|x| x.1 != cur);
-            v.sort_by(|a, b| b.0.total_cmp(&a.0));
-            v.truncate(40);
-            if v.is_empty() {
-                continue;
-            }
-            stats[k].0 += 1;
-            let x = v.swap_remove(roll(v.len())).1;
-            self.drop = drop;
-            let (mut d, mut x) = self.descend(&x, false, 0, late, &|_, _| ())?;
-            let mut pool = from.to_vec();
-            pool.push(cur.clone());
-            self.mix(&mut x, &mut d, &pool, late);
-            // у вершины, где полный спуск уже кончился, тот же DPS: второй раз туда не ходим
-            let seen = |d: f64, peaks: &[f64]| peaks.iter().any(|p| (p - d).abs() < best * 1e-9);
-            if d > best * self.deep && !seen(d, &peaks) {
-                stats[k].1 += 1;
-                (d, x) = self.descend(&x, true, 0, late, &|_, _| ())?;
-                peaks.push(d);
-            }
-            if d > best * (1.0 + 1e-9) {
-                stats[k].2 += 1;
-                (best, cur) = (d, x);
-                near.clear();
-                log(&format!("встряска {k}"), best);
-                if once {
-                    break;
+            match self.kick(&cur, best, &mut a, from, kinds, &mut turn, late) {
+                None if a.near.is_empty() => break,
+                None => {}
+                Some((d, x)) => {
+                    (best, cur) = (d, x);
+                    a.near.clear();
+                    log("встряска", best);
+                    if once {
+                        break;
+                    }
                 }
             }
         }
-        self.drop = drop;
-        // встрясок, из них дошло до полного спуска, удач
-        log(&format!("встрясок по видам {stats:?}"), best);
         Some((best, cur))
+    }
+
+    /// Одна встряска: несколько случайных правок сразу, короткий спуск общими правками и переносами, а если вышло близко
+    /// к лучшей — полный. `kinds` — сколько правок и насколько каждая может портить ротацию (доля DPS, от и до).
+    /// Ответ — ротация лучше `cur`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn kick(&mut self, cur: &Rot, best: f64, a: &mut Around, from: &[Rot], kinds: &[Kick], turn: &mut u64, late: &dyn Fn() -> bool) -> Option<(f64, Rot)> {
+        let mut roll = |n: usize| {
+            *turn += 1;
+            (ananke::sim::data::mix(*turn) % n.max(1) as u64) as usize
+        };
+        let drop = self.drop;
+        if a.peaks.is_empty() {
+            a.peaks.push(best);
+        }
+        if a.near.is_empty() {
+            let most = kinds.iter().fold(0.0f64, |a, b| a.max(b.loss.1));
+            self.drop = drop.max(most);
+            let v = self.play(cur, best, self.jobs(cur, false, 1));
+            self.drop = drop;
+            a.near = v.into_iter().map(|x| (1.0 - x.0 / best, x.2)).filter(|x| x.0 <= most).collect();
+            a.near.sort_by(|a, b| a.0.total_cmp(&b.0));
+        }
+        let kind = &kinds[a.round % kinds.len()];
+        a.round += 1;
+        let (lo, hi) = (a.near.partition_point(|x| x.0 < kind.loss.0), a.near.partition_point(|x| x.0 <= kind.loss.1));
+        if lo == hi {
+            return None;
+        }
+        // пачка встрясок сразу: дальше идёт одна из лучших
+        let many = if kind.edits.1 == 1 { 20 } else { 200 * self.pack.min(1500) / 1500 }.max(20);
+        let mut kicks: Vec<(Rot, ())> = vec![];
+        for _ in 0..many {
+            let mut x = cur.clone();
+            for _ in 0..kind.edits.0 + roll(kind.edits.1 - kind.edits.0 + 1) {
+                let (set, like, e) = a.near[lo + roll(hi - lo)].1;
+                x = Self::with(&x, set, like, e).unwrap_or(x);
+            }
+            kicks.push((x, ()));
+        }
+        self.drop = drop.max(kind.loss.1);
+        let mut v = self.play(cur, best, kicks);
+        self.drop = drop;
+        v.retain(|x| x.1 != *cur);
+        v.sort_by(|a, b| b.0.total_cmp(&a.0));
+        if kind.edits.1 > 1 {
+            v.truncate((many / 5).max(1));
+        }
+        if v.is_empty() {
+            return None;
+        }
+        let x = v.swap_remove(roll(v.len())).1;
+        let (mut d, mut x) = self.descend(&x, false, 0, late, &|_, _| ())?;
+        let mut pool = from.to_vec();
+        pool.push(cur.clone());
+        self.mix(&mut x, &mut d, &pool, late);
+        // у вершины, где полный спуск уже кончился, тот же DPS: второй раз туда не ходим
+        if d > best * self.deep && !a.peaks.iter().any(|p| (p - d).abs() < best * 1e-9) {
+            (d, x) = self.descend(&x, true, 0, late, &|_, _| ())?;
+            a.peaks.push(d);
+        }
+        self.confirm(cur, &mut None, &[(d, x.clone(), ())], best).map(|_| (d, x))
     }
 
     /// Полный спуск, а когда правки кончились — проход пучка вокруг ротации, и снова правки. Пучки по очереди

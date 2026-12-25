@@ -22,6 +22,7 @@ ananke считает бои шести отрядов (user, Варка, Фли
 | [tools](tools/README.md) | Скрипты и список всех программ |
 | [crates/ananke](crates/ananke) | Симулятор: `src/sim` — бой, `src/gcsl` — язык конфигов, `src/bin` — программы, `tests/fight` — эталоны gcsim |
 | [crates/pronoia](crates/pronoia) | Поиск: `src/search` — ротации, рядом артефакты, энергия, доказательство |
+| [crates/web](crates/web) | Поиск в браузере: модуль WebAssembly и пробная страница |
 | [crates/app](crates/app) | Приложение: сервер и страница. Свои варианты — в `saved` |
 
 Начать лучше с [обзора](docs/overview.md), а найти ротацию своему отряду — с [docs/search/solve.md](docs/search/solve.md).
