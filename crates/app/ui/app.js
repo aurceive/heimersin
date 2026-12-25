@@ -1,5 +1,5 @@
 'use strict';
-// Страница heimersin (docs/app.md): список вариантов, ротация, сборка, разбор урона и поиск. Считает сервер.
+// Страница heimersin (docs/app.md): главная и отряд с вкладками. Считает сервер.
 
 const $ = id => document.getElementById(id);
 /** Элемент: `h('p', {class: 'dim'}, 'текст', узел)`. Текст всегда вставляется как текст. */
@@ -18,7 +18,7 @@ function h(tag, attrs, ...kids) {
 }
 const int = x => Math.round(x).toLocaleString('ru-RU');
 const dec = (x, n = 1) => x.toFixed(n).replace('.', ',').replace('-', '−');
-const pct = (x, n = 0) => dec(x * 100, n) + ' %';
+const pct = (x, n = 0) => dec(x * 100, n) + '\u00a0%';
 const copy = x => JSON.parse(JSON.stringify(x));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -55,7 +55,7 @@ const ELEMENTS = {pyro: 'Пиро', hydro: 'Гидро', anemo: 'Анемо', el
 const weapon = k => meta.weapons.find(x => x.key === k);
 const setName = k => (meta.sets.find(x => x.key === k) || {name: k}).name;
 
-let meta, heroes = {}, items = [], cur = null, tab = 'rotation', job = null, open = new Set();
+let meta, heroes = {}, items = [], cur = null, tab = 'team', job = null, open = new Set();
 const hero = k => heroes[k] || {key: k, name: k, element: ''};
 const color = k => `--c:var(--${hero(k).element || 'dim'})`;
 const team = m => m.heroes.map(x => hero(x.key).name).join(', ');
@@ -138,19 +138,24 @@ async function load() {
   if (!cur && !location.hash.slice(1)) home();
   if (v.bad.length) say('Не прочитались: ' + v.bad.join('; '));
 }
-/** Перейти к варианту, без номера — на главную. */
-function go(id = '') {
-  const to = encodeURIComponent(id);
+/** Разделы отряда. У каждого свой адрес: номер отряда и через черту раздел, без него — «Состав». */
+const TABS = {team: 'Состав', gear: 'Характеристики', rotation: 'Ротация', results: 'Результаты', search: 'Поиск'};
+const address = (id, t) => encodeURIComponent(id) + (id && t && t !== 'team' ? '/' + t : '');
+/** Перейти к отряду и разделу, без номера — на главную. */
+function go(id = '', t = 'team') {
+  const to = address(id, t);
   if (location.hash.slice(1) === to) route(); else location.hash = to;
 }
+const turn = t => go(cur.id, t);
 function route() {
-  const id = decodeURIComponent(location.hash.slice(1));
-  if (id === 'new') fresh(); else if (id) show(id); else home();
+  const [a, t] = location.hash.slice(1).split('/'), id = decodeURIComponent(a);
+  tab = t in TABS ? t : 'team';
+  if (id && cur && cur.id === id) { draw(); drawJob(); }
+  else if (id === 'new') fresh(); else if (id) show(id); else home();
 }
 const day = new Intl.DateTimeFormat('ru-RU', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
 function home() {
   cur = null;
-  tab = 'rotation';
   clearTimeout(timer);
   document.title = 'heimersin';
   $('crumb').textContent = '';
@@ -188,7 +193,7 @@ function show(id) {
   if (!e) { cur = null; $('crumb').textContent = ''; $('main').replaceChildren(h('p', {}, 'Такого отряда нет.'), h('p', {}, h('a', {href: '#'}, 'На главную'))); drawJob(); return; }
   cur = {...e, base: e.model, model: draft(e.id) || copy(e.model), lag, result: null, error: '', busy: false, turn: 0, name: e.mine ? e.name : `${hero(carryOf(e)).name}: ${e.dry ? 'рекорд без энергии' : 'рекорд'}`};
   open.clear();
-  if (!cur.model.heroes.length) tab = 'team';
+  Object.assign(look, {circle: 0, exit: -1});
   $('crumb').textContent = e.mine ? 'Мой отряд' : 'Рекорд проекта';
   document.title = cur.name;
   scrollTo(0, 0);
@@ -200,7 +205,6 @@ function show(id) {
 function fresh() {
   const m = {heroes: [], circles: [], dry: false};
   cur = {id: 'new', mine: true, base: m, model: copy(m), lag, result: null, error: '', busy: false, turn: 0, name: 'Новый отряд'};
-  tab = 'team';
   open.clear();
   Object.assign(find, {text: '', group: ''});
   $('crumb').textContent = 'Мой отряд';
@@ -222,7 +226,7 @@ async function keep(c) {
     c.base = m;
     setDraft(was, null);
     setDraft(id, same(c.model, m) ? null : c.model);
-    if (was === 'new' && cur === c) { history.replaceState(null, '', '#' + encodeURIComponent(id)); document.title = c.name; }
+    if (was === 'new' && cur === c) { history.replaceState(null, '', '#' + address(id, tab)); document.title = c.name; }
     await load();
   } catch (e) { say(e.message); c.saving = false; return; }
   c.saving = false;
@@ -276,14 +280,15 @@ const save = guard(async (asNew, name) => {
   const v = await store(asNew ? null : cur.id, name, cur.model, cur.result);
   setDraft(cur.id, null);
   await load();
-  go(v.id);
+  cur = null;
+  go(v.id, tab);
   say('Сохранено');
 });
 
 function draw() {
   if (!cur) return;
   const at = document.activeElement, focus = at && at.id, sel = at && at.selectionStart;
-  $('main').replaceChildren(h('div', {id: 'head', style: 'display:grid;gap:20px'}), tabs(), ({team: squad, rotation, gear, detail, search})[tab]());
+  $('main').replaceChildren(h('div', {id: 'head'}), ({team: squad, gear, rotation, results, search})[tab]());
   drawHead();
   const e = focus && $(focus);
   if (e) { e.focus(); try { e.setSelectionRange(sel, sel); } catch { /* не поле ввода */ } }
@@ -292,7 +297,7 @@ function drawHead() {
   if (!$('head')) return;
   const c = cur, r = c.result, born = c.id !== 'new', dirty = !same(c.model, c.base) && !auto(c);
   const top = h('div', {class: 'top'},
-    h('h2', {}, c.name),
+    h('h2', {}, c.name, h('span', {class: 'dim'}, dirty ? 'есть несохранённые правки' : c.mine && born && auto(c) ? 'сохраняется сам' : '')),
     h('div', {class: 'row'},
       dirty && c.mine && h('button', {class: 'main', onclick: () => save(false, c.name)}, 'Сохранить'),
       dirty && h('button', {onclick: () => { c.model = copy(c.base); changed(); }}, 'Вернуть как было'),
@@ -300,32 +305,21 @@ function drawHead() {
       born && h('button', {onclick: showText}, 'Конфиг gcsim'),
       born && c.mine && h('button', {onclick: rename}, 'Имя'),
       born && c.mine && h('button', {onclick: remove}, 'Удалить')));
-  const conds = h('div', {class: 'conds'},
-    h('label', {class: 'field'}, 'Задержка перед действием', h('select', {id: 'lag', onchange: e => { lag = c.lag = LAGS[e.target.value]; count(); }}, LAGS.map((l, i) => h('option', {value: i, selected: same(l, c.lag)}, lagName(l) + (i ? '' : ', как в проекте'))))),
-    h('label', {class: 'field'}, 'Энергия', h('select', {id: 'dry', onchange: e => { c.model.dry = e.target.value === '1'; changed(); }}, h('option', {value: 0, selected: !c.model.dry}, 'обычная'), h('option', {value: 1, selected: c.model.dry}, 'без энергии'))));
-  const fact = (a, b, k) => h('div', {}, h('dt', {}, a), h('dd', {class: 'num ' + (k || '')}, b));
-  const vs = c.versus;
-  const body = r ? [
-    h('div', {}, h('div', {class: 'big'}, int(r.mean)), h('p', {class: 'dim small'}, `DPS ± ${int(r.se)}, ${r.each.length} боёв`)),
-    h('dl', {class: 'facts', style: 'margin:0'},
-      vs && dirty && fact('К исходному варианту', `${vs[0] >= 0 ? '+' : ''}${dec(vs[0] * 100, 2)} ± ${dec(vs[1] * 100, 2)} %`, vs[0] > vs[1] ? 'good' : vs[0] < -vs[1] ? 'bad' : ''),
-      fact('Худший бой', int(r.min)), fact('Длина боя', dec(r.seconds) + ' с'), fact('Круг в среднем', dec(r.seconds / 6) + ' с'))]
-    : [h('div', {}, h('div', {class: 'big'}, c.busy ? '…' : '—'), h('p', {class: 'dim small'}, 'DPS')), h('p', {class: 'dim'}, c.busy ? 'Считаю 300 боёв…' : 'Пока считать нечего.')];
-  const moved = c.model.circles.some(x => x.trim()) && !same(c.model.heroes.map(x => x.key).sort(), c.base.heroes.map(x => x.key).sort());
-  const notes = [c.error, moved && !clash(c.model.heroes.map(x => x.key)) && 'Состав изменился, а ротация осталась от прежнего. Лучшую для нового найдёт «Поиск».', r && r.skipped ? `В ${r.skipped} боях из ${r.each.length} есть действие, которое сыграть нельзя: оно пропущено, а gcsim на нём остановится.` : '', r && r.whole < r.each.length ? `В ${r.each.length - r.whole} боях не набралось шести кругов: скорее всего, не хватило энергии.` : ''].filter(Boolean);
-  $('head').replaceChildren(top, roster(), tab !== 'team' || c.model.circles.some(x => x.trim()) ? h('div', {class: 'score' + (c.busy && r ? ' old' : ''), 'aria-busy': String(c.busy)}, body, conds) : '', ...notes.map(t => h('p', {class: 'note' + (/^(Ротации ещё нет|Состав изменился|Выберите)/.test(t) ? ' calm' : '')}, t, /поиск|«Поиск»/.test(t) && tab !== 'search' && h('button', {class: 'link', onclick: () => { tab = 'search'; draw(); }}, 'К поиску'))));
+  const vs = c.versus, better = vs && dirty && (vs[0] > vs[1] ? 'good' : vs[0] < -vs[1] ? 'bad' : 'dim');
+  const moved = has(c.model) && !same(c.model.heroes.map(x => x.key).sort(), c.base.heroes.map(x => x.key).sort());
+  const calm = /^(Ротации ещё нет|Состав изменился|Выберите)/;
+  // на «Составе» и так видно, кого выбрать и как искать
+  const notes = [c.error, moved && !clash(c.model.heroes.map(x => x.key)) && 'Состав изменился, а ротация осталась от прежнего. Лучшую для нового найдёт «Поиск».', r && r.skipped ? `В ${r.skipped} боях из ${r.each.length} есть действие, которое сыграть нельзя: оно пропущено, а gcsim на нём остановится.` : '', r && r.whole < r.each.length ? `В ${r.each.length - r.whole} боях не набралось шести кругов: скорее всего, не хватило энергии.` : ''].filter(t => t && !(tab === 'team' && /^(Ротации ещё нет|Выберите)/.test(t)));
+  $('head').replaceChildren(top,
+    h('nav', {class: 'tabs', 'aria-label': 'Разделы отряда'}, Object.entries(TABS).map(([k, v]) => h('a', {id: 'tab-' + k, href: '#' + address(c.id, k), 'aria-current': tab === k && 'page'}, v)),
+      h('div', {class: 'dps' + (c.busy && r ? ' old' : ''), 'aria-busy': String(c.busy)}, better && h('span', {class: 'num ' + better, title: 'К сохранённому, на тех же боях'}, `${vs[0] >= 0 ? '+' : ''}${dec(vs[0] * 100, 2)} %`), h('b', {class: 'num'}, r ? int(r.mean) : c.busy ? '…' : '—'), h('span', {class: 'dim small'}, r ? `DPS ± ${int(r.se)}` : 'DPS'))),
+    ...notes.map(t => h('p', {class: 'note' + (calm.test(t) ? ' calm' : '')}, t, /поиск|«Поиск»/.test(t) && tab !== 'search' && h('button', {class: 'link', onclick: () => turn('search')}, 'К поиску'))));
 }
-/** Отряд строкой: герой открывает окно замены, пустое место — добавления. */
-function roster() {
-  const m = cur.model;
-  return h('div', {class: 'roster', role: 'group', 'aria-label': 'Отряд'},
-    m.heroes.map((x, n) => h('button', {id: 'r' + n, class: 'place', style: color(x.key), title: 'Сменить или убрать', onclick: () => pickHero(n)}, h('i', {class: 'dot'}), h('b', {}, hero(x.key).name), h('span', {}, 'С' + x.cons))),
-    Array.from({length: SLOTS - m.heroes.length}, (_, k) => h('button', {id: 'r' + (m.heroes.length + k), class: 'place empty', onclick: () => { tab = 'team'; draw(); $('find').focus(); }}, '+ Герой')));
-}
-function tabs() {
-  const t = {team: 'Состав', rotation: 'Ротация', gear: 'Сборка', detail: 'Разбор урона', search: 'Поиск'};
-  return h('div', {class: 'tabs', role: 'tablist'}, Object.entries(t).map(([k, v]) => h('button', {role: 'tab', id: 'tab-' + k, 'aria-selected': String(tab === k), onclick: () => { tab = k; draw(); }}, v)));
-}
+const has = m => m.circles.some(x => x.trim());
+/** Условия боя: по ним и считается, и ищется. */
+const conds = () => h('div', {class: 'conds'},
+  h('label', {class: 'field'}, 'Задержка перед действием', h('select', {id: 'lag', onchange: e => { lag = cur.lag = LAGS[e.target.value]; count(); }}, LAGS.map((l, i) => h('option', {value: i, selected: same(l, cur.lag)}, lagName(l) + (i ? '' : ', как в проекте'))))),
+  h('label', {class: 'field'}, 'Энергия', h('select', {id: 'dry', onchange: e => { cur.model.dry = e.target.value === '1'; changed(); }}, h('option', {value: 0, selected: !cur.model.dry}, 'обычная'), h('option', {value: 1, selected: cur.model.dry}, 'без энергии'))));
 
 // ---------------------------------------------------------------------------------------------
 // Ротация
@@ -372,7 +366,7 @@ function rotation() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Сборка
+// Состав и характеристики
 
 const mains = x => ['hp', 'atk', x.sands, x.goblet, x.circlet];
 const cap = (x, i) => 2 * mains(x).filter(k => k !== meta.subs[i]).length;
@@ -386,10 +380,7 @@ function gear() {
     // роллы, которым после смены основного стата нет места, освобождаются
     const main = k => v => { x[k] = v; x.free = x.free.map((r, i) => Math.min(r, cap(x, i))); };
     return h('section', {class: 'hero', style: color(x.key)},
-      h('div', {class: 'who'}, choice(id('hero'), own.name, [ELEMENTS[own.element], own.class, own.rarity && own.rarity + '★'], 'Сменить героя', () => pickHero(n)),
-        all.length > 1 && [h('button', {id: id('up'), 'aria-label': `${own.name}: на место раньше`, title: 'На место раньше', disabled: !n, onclick: () => move(n, n - 1)}, '↑'),
-          h('button', {id: id('down'), 'aria-label': `${own.name}: на место позже`, title: 'На место позже', disabled: n === all.length - 1, onclick: () => move(n, n + 1)}, '↓')],
-        h('button', {id: id('drop'), 'aria-label': `Убрать: ${own.name}`, title: 'Убрать из отряда', onclick: () => regroup(all.filter((_, i) => i !== n), {[x.key]: null})}, '×')),
+      h('h3', {}, h('i', {class: 'dot'}), own.name, h('span', {class: 'dim small'}, [ELEMENTS[own.element], own.class].join(' · '))),
       h('div', {class: 'grid'},
         pick(id('cons'), 'Созвездие', 's2', [0, 1, 2, 3, 4, 5, 6].map(k => [String(k), 'С' + k]), String(x.cons), v => { x.cons = +v; }),
         h('div', {class: 'field s4', style: 'display:grid;gap:4px;font-size:14px;color:var(--dim)'}, 'Таланты: атака, Е, Q', h('div', {style: 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;color:var(--ink);font-size:16px'}, x.talents.map((t, i) => h('input', {id: id('t' + i), type: 'number', min: 1, max: 10, value: t, 'aria-label': ['Атака', 'Навык', 'Взрыв'][i], onchange: e => { x.talents[i] = Math.max(1, Math.min(10, Math.round(+e.target.value) || 1)); changed(); }})))),
@@ -405,7 +396,7 @@ function gear() {
         h('button', {id: id(`${i}-`), 'aria-label': `${STAT[k]}: меньше`, disabled: !x.free[i], onclick: () => { x.free[i]--; changed(); }}, '−'),
         h('span', {class: 'num ' + (x.free[i] ? '' : 'zero')}, String(x.free[i])),
         h('button', {id: id(`${i}+`), 'aria-label': `${STAT[k]}: больше`, disabled: x.free[i] >= cap(x, i) || sum >= 20, onclick: () => { x.free[i]++; changed(); }}, '+')))));
-  }), all.length < SLOTS && h('button', {id: 'add', class: 'hero more', onclick: () => { tab = 'team'; draw(); $('find').focus(); }}, '+ Добавить героя'));
+  }), !all.length && h('p', {class: 'dim'}, 'Сначала выберите героев в «Составе».'));
 }
 
 /** Кнопка с выбранным: по нажатию открывает окно выбора. */
@@ -414,10 +405,22 @@ const choice = (id, name, facts, label, go) => h('button', {id, class: 'choice',
 const asHero = (x, busy) => ({key: x.key, name: x.name, en: x.en, group: x.element, color: x.key, detail: `${x.class} · ${x.rarity}★${busy ? ' · уже в отряде' : ''}`, disabled: busy});
 const byName = (a, b) => a.name.localeCompare(b.name, 'ru');
 const elements = () => Object.entries(ELEMENTS).filter(([k]) => meta.heroes.some(x => x.element === k));
+/** Место отряда: герой с оружием и сетом или пусто. */
+function slot(x, n) {
+  if (!x) return h('div', {class: 'slot void'}, h('b', {}, `Место ${n + 1}`), h('span', {class: 'dim small'}, 'пусто'));
+  const all = cur.model.heroes, name = hero(x.key).name, id = t => `s${n}-${t}`, arms = weapon(x.weapon);
+  const icon = (t, sign, label, off, go) => h('button', {id: id(t), class: 'icon', title: label, 'aria-label': `${name}: ${label.toLowerCase()}`, disabled: off, onclick: go}, sign);
+  return h('section', {class: 'slot', style: color(x.key)},
+    h('header', {}, h('button', {id: id('hero'), class: 'name', title: 'Заменить: новый герой займёт его выходы', onclick: () => pickHero(n)}, h('i', {class: 'dot'}), h('b', {}, name), h('span', {class: 'dim'}, 'С' + x.cons)),
+      icon('drop', '×', 'Убрать', false, () => regroup(all.filter((_, i) => i !== n), {[x.key]: null}))),
+    h('button', {id: id('weapon'), class: 'line', title: 'Сменить оружие', onclick: () => pickWeapon(x)}, arms ? arms.name : x.weapon, h('span', {class: 'dim'}, ' R' + x.refine)),
+    h('button', {id: id('sets'), class: 'line', title: 'Сменить сеты', onclick: () => pickSets(x)}, x.sets.length ? x.sets.map(t => setName(t.key) + (t.count < 4 ? ` (${t.count})` : '')).join(' + ') : 'без сета'),
+    h('footer', {}, h('span', {class: 'dim small'}, x.key === (longest() || all[0].key) ? 'главный на поле' : ''), icon('up', '←', 'На место раньше', !n, () => move(n, n - 1)), icon('down', '→', 'На место позже', n === all.length - 1, () => move(n, n + 1))));
+}
 /** Состав плитками: нажатие добавляет героя, второе — убирает. */
 const find = {text: '', group: ''};
 function squad() {
-  const all = cur.model.heroes, keys = all.map(x => x.key), box = h('div', {class: 'tiles heroes-all'});
+  const all = cur.model.heroes, keys = all.map(x => x.key), box = h('div', {class: 'heroes-all'});
   const put = k => { if (keys.includes(k)) regroup(all.filter(x => x.key !== k), {[k]: null}); else if (keys.length < SLOTS) regroup([...all, build(k)], {}, k); else say('В отряде уже четверо: сначала уберите кого-нибудь.'); };
   const fill = () => {
     const q = find.text.trim().toLowerCase();
@@ -425,7 +428,7 @@ function squad() {
     box.replaceChildren(...some.map(x => {
       const n = keys.indexOf(x.key), odd = n < 0 && !clash(keys) && clash([...keys, x.key]);
       return h('button', {id: 'p-' + x.key, 'data-key': x.key, class: 'tile pick', style: color(x.key), 'aria-pressed': String(n >= 0), title: odd || null, onclick: () => put(x.key)},
-        h('strong', {}, h('i', {class: 'dot'}), x.name), n >= 0 && h('span', {class: 'num'}, String(n + 1)), h('small', {}, odd ? 'не посчитается: нет реакции' : `${ELEMENTS[x.element]} · ${x.class} · ${x.rarity}★`));
+        h('strong', {}, h('i', {class: 'dot'}), x.name), n >= 0 && h('span', {class: 'num'}, String(n + 1)), h('small', {}, odd ? 'нет реакции' : `${ELEMENTS[x.element]} · ${x.class.replace(' меч', '')}`));
     }), ...some.length ? [] : [h('p', {class: 'dim'}, 'Никого не нашлось.')]);
   };
   const groups = h('div', {class: 'chips', role: 'group', 'aria-label': 'Стихия'}, [['', 'Все'], ...elements()].map(([k, t]) => h('button', {'aria-pressed': String(k === find.group), onclick: e => {
@@ -434,8 +437,9 @@ function squad() {
     fill();
   }}, t)));
   fill();
-  return h('div', {style: 'display:grid;gap:14px'}, h('div', {class: 'row'}, h('input', {id: 'find', type: 'search', placeholder: 'Поиск героя', 'aria-label': 'Поиск героя', value: find.text, oninput: e => { find.text = e.target.value; fill(); }}), groups), box,
-    h('p', {class: 'dim small'}, 'Первый в отряде считается главным героем поля. Сборка каждого возьмётся из рекорда проекта, поменять её можно в «Сборке».'));
+  return h('div', {class: 'stack'}, h('div', {class: 'tiles'}, Array.from({length: SLOTS}, (_, i) => slot(all[i], i))),
+    h('div', {class: 'row'}, h('input', {id: 'find', type: 'search', placeholder: 'Поиск героя', 'aria-label': 'Поиск героя', value: find.text, oninput: e => { find.text = e.target.value; fill(); }}), groups, all.length > 0 && h('button', {class: 'main end', onclick: () => turn('search')}, has(cur.model) ? 'Найти лучше' : 'Найти ротацию')), box,
+    h('p', {class: 'dim small'}, 'Нажатие добавляет героя, второе убирает. Сборка каждого возьмётся из рекорда проекта, поменять её можно здесь и в «Характеристиках».'));
 }
 /** Место `n` отряда: сменить или убрать героя. */
 function pickHero(n) {
@@ -488,25 +492,71 @@ function pickSets(x) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Разбор
+// Результаты: лента круга, под ней бонусы
 
-let all = false;
-function detail() {
+let all = false, every = false;
+const look = {circle: 0, exit: -1};
+/** Цвет героя на ленте: у героев одной стихии — разной густоты. */
+function shade(k) {
+  const own = cur.model.heroes.map(x => x.key), e = hero(k).element, n = own.filter(x => hero(x).element === e).indexOf(k);
+  return `--c:${n > 0 ? `color-mix(in oklab,var(--${e}) ${[0, 45, 70, 22][n]}%,var(--tint))` : `var(--${e || 'dim'})`}`;
+}
+const give = g => Object.entries(g || {}).map(([k, v]) => `${GIVE[k] || k} +${FLAT.includes(k) ? int(v) : pct(v)}`).join(', ');
+const sec = f => dec(f / 60);
+function results() {
   const r = cur.result, d = r && r.detail;
-  if (!d) return h('p', {class: 'dim'}, cur.busy ? 'Считаю…' : 'Разбор появится, когда бой посчитается.');
-  const top = Object.entries(d.heroes).sort((a, b) => b[1] - a[1]);
-  const bar = (name, k, x, of, extra) => h('div', {class: 'bar', style: color(k)}, h('span', {}, name, extra && h('span', {class: 'dim small'}, ' ' + extra)), h('i', {style: `width:${x / of * 100}%`}), h('span', {class: 'num'}, pct(x, 1)));
-  const hits = d.hits.filter(x => x.share >= .001), show = all ? hits : hits.slice(0, 12);
-  const give = g => Object.entries(g || {}).map(([k, v]) => `${GIVE[k] || k} +${FLAT.includes(k) ? int(v) : pct(v)}`).join(', ');
+  if (!d) return h('div', {class: 'stack'}, conds(), h('p', {class: 'dim'}, cur.busy ? 'Считаю 300 боёв…' : 'Результаты появятся, когда бой посчитается.'));
+  const hits = d.hits.filter(x => x.share >= .001), some = all ? hits : hits.slice(0, 12), own = cur.model.heroes;
+  const bar = x => h('div', {class: 'bar', style: shade(x.char)}, h('span', {}, x.abil, h('span', {class: 'dim small'}, ` ×${dec(x.count, x.count % 1 ? 1 : 0)}`)), h('i', {style: `width:${x.share / hits[0].share * 100}%`}), h('span', {class: 'num'}, pct(x.share, 1)));
+  const fact = (a, b) => h('div', {}, h('dt', {}, a), h('dd', {class: 'num'}, b));
   const buffs = d.buffs.filter(b => b.share > .02 && b.share < .99);
-  const own = cur.model.heroes.map(x => x.key);
-  return h('div', {style: 'display:grid;gap:16px'}, h('div', {class: 'halves'},
-    h('section', {class: 'panel'}, h('h3', {}, 'Кто наносит урон'), top.map(([k, x]) => bar(hero(k).name, k, x, top[0][1])), h('h3', {style: 'margin-top:10px'}, 'Разброс между боями'), histogram(r.each)),
-    h('section', {class: 'panel'}, h('h3', {}, 'Чем'), show.map(x => bar(x.abil, x.char, x.share, hits[0].share, `×${dec(x.count, x.count % 1 ? 1 : 0)}`)), hits.length > 12 && h('button', {onclick: () => { all = !all; draw(); }}, all ? 'Свернуть' : `Показать все ${hits.length}`))),
-    h('section', {class: 'panel'}, h('h3', {}, 'Какие прибавки накрывают урон'),
-      h('p', {class: 'dim small'}, `Доля урона, нанесённого под прибавкой: у отряда и у каждого героя. Среднее по ${d.rolls} боям. Те, что действуют всегда, не показаны.`),
-      h('div', {class: 'scroll'}, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Прибавка'), h('th', {}, 'Отряд'), own.map(k => h('th', {}, hero(k).name)))),
-        h('tbody', {}, buffs.map(b => h('tr', {}, h('td', {}, b.name || b.id, h('div', {class: 'dim small'}, give(b.give), b.name && h('span', {}, `, ${b.id}`))), h('td', {class: 'num'}, h('b', {}, pct(b.share))), own.map(k => h('td', {class: 'num' + (b.by[k] ? '' : ' dim')}, b.by[k] ? pct(b.by[k]) : '—')))))))));
+  return h('div', {class: 'stack'},
+    h('div', {class: 'tiles sum'}, own.map(x => h('a', {class: 'tile', style: shade(x.key), href: '#' + address(cur.id, 'gear')}, h('strong', {}, h('i', {class: 'dot'}), hero(x.key).name), h('b', {class: 'num'}, pct(d.heroes[x.key] || 0, 1)), h('small', {}, (weapon(x.weapon) || {name: x.weapon}).name)))),
+    h('div', {class: 'facing'}, h('dl', {class: 'facts'}, fact('Худший бой', int(r.min)), fact('Длина боя', dec(r.seconds) + ' с'), fact('Круг в среднем', dec(r.seconds / 6) + ' с')), conds()),
+    d.ribbon ? ribbon(d) : h('p', {class: 'note'}, 'Ленту круга старый сервер не отдаёт: перезапустите heimersin.'),
+    h('div', {class: 'halves'},
+      h('section', {class: 'panel'}, h('h3', {}, 'Чем наносится урон'), some.map(bar), hits.length > 12 && h('button', {onclick: () => { all = !all; draw(); }}, all ? 'Свернуть' : `Показать все ${hits.length}`)),
+      h('section', {class: 'panel'}, h('h3', {}, 'Разброс между боями'), histogram(r.each))),
+    h('details', {class: 'panel'}, h('summary', {}, 'Бонусы по героям, весь бой'),
+      h('p', {class: 'dim small'}, `Доля урона, нанесённого под бонусом: у отряда и у каждого героя. Среднее по ${d.rolls} боям. Те, что действуют всегда, не показаны.`),
+      h('div', {class: 'scroll'}, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Бонус'), h('th', {}, 'Отряд'), own.map(x => h('th', {}, hero(x.key).name)))),
+        h('tbody', {}, buffs.map(b => h('tr', {}, h('td', {}, b.name || b.id, h('div', {class: 'dim small'}, give(b.give), b.name && h('span', {}, `, ${b.id}`))), h('td', {class: 'num'}, h('b', {}, pct(b.share))), own.map(({key: k}) => h('td', {class: 'num' + (b.by[k] ? '' : ' dim')}, b.by[k] ? pct(b.by[k]) : '—')))))))));
+}
+/** Один круг по времени: кто на поле, нажатия, урон и сроки бонусов — на общей шкале. */
+function ribbon(d) {
+  const f = field(), i = look.circle = Math.min(look.circle, f.length - 1), from = i ? d.closed[i - 1] : 0, len = f[i].len, to = from + len;
+  const at = x => (Math.max(from, Math.min(to, x)) - from) / len * 100, R = d.ribbon, own = cur.model.heroes.map(x => x.key);
+  const inside = R.hits.filter(x => x[0] >= from && (x[0] < to || i === f.length - 1)), total = inside.reduce((a, x) => a + x[3], 0) || 1;
+  let t = from;
+  const parts = f[i].parts.map(([who, n]) => ({who, a: t, b: t += n}));
+  if (look.exit >= parts.length) look.exit = -1;
+  const row = (name, node, end = '') => [h('span', {class: 'rowname'}, name), node, h('span', {class: 'num rowend'}, end)];
+  const N = 62, bins = Array.from({length: N}, () => ({}));
+  for (const [x, c, , v] of inside) { const b = bins[Math.min(N - 1, Math.floor((x - from) / len * N))], k = R.chars[c]; b[k] = (b[k] || 0) + v; }
+  const top = Math.max(...bins.map(b => Object.values(b).reduce((x, y) => x + y, 0)), 1);
+  const bars = bins.map((b, n) => h('div', {title: [`${sec(n * len / N)}–${sec((n + 1) * len / N)} с`, ...own.filter(k => b[k]).map(k => `${hero(k).name}: ${int(b[k])}`)].join('\n')}, own.filter(k => b[k]).map(k => h('i', {style: `${shade(k)};height:${b[k] / top * 100}%`}))));
+  const keys = d.line.filter(e => e.action && e.f >= from && e.f < to);
+  const letter = {skill: 'Е', burst: 'Q', dash: 'р', jump: 'п', charge: 'з'};
+  const acts = p => { const out = []; for (const e of keys.filter(e => e.f >= p.a && e.f < p.b && !e.auto)) { const w = e.action + (e.params && Object.keys(e.params).length ? `[${Object.entries(e.params).map(([k, v]) => `${k}=${v}`).join(',')}]` : ''), last = out.at(-1); if (w === 'attack' && last && last[0] === w) last[1]++; else out.push([w, 1]); } return out.map(([w, n]) => w === 'attack' ? `attack:${n}` : w); };
+  const buffs = R.buffs.map(b => ({...b, share: b.by[i]})).filter(b => b.share > .02 && !(b.spans.length === 1 && b.share > .99)).sort((a, b) => b.share - a.share), few = every ? buffs : buffs.slice(0, 10);
+  const step = len > 2400 ? 600 : 300, pick = look.exit >= 0 && parts[look.exit];
+  const lines = b => h('div', {class: 'span'}, b.spans.filter(([x, y]) => y >= from && x <= to).map(([x, y]) => h('i', {style: `left:${at(x)}%;width:${Math.max(.8, at(y) - at(x))}%`, title: `${sec(Math.max(x, from) - from)}–${sec(Math.min(y, to) - from)} с`})));
+  return h('div', {class: 'stack'},
+    h('div', {class: 'rounds', role: 'group', 'aria-label': 'Круги'}, f.map((x, n) => h('button', {id: 'round' + n, 'aria-pressed': String(n === i), onclick: () => { Object.assign(look, {circle: n, exit: -1}); draw(); }},
+      h('span', {}, h('b', {}, `Круг ${n + 1}`), h('span', {class: 'dim small num'}, sec(x.len) + ' с')), h('span', {class: 'strip'}, x.parts.map(([w, k]) => h('i', {style: `${shade(w)};flex:${k} 1 0`})))))),
+    h('section', {class: 'panel'}, h('div', {class: 'ribbon'},
+      row('', h('div', {class: 'scale'}, Array.from({length: Math.ceil(len / step)}, (_, n) => h('span', {class: 'num', style: `left:${n * step / len * 100}%`}, `${n * step / 60} с`)))),
+      row(h('b', {}, 'На поле'), h('div', {class: 'lane'}, parts.map((p, n) => h('button', {id: 'exit' + n, 'aria-pressed': String(n === look.exit), style: `${shade(p.who)};flex:${p.b - p.a} 1 0`, title: `${hero(p.who).name}: ${sec(p.b - p.a)} с`, onclick: () => { look.exit = n === look.exit ? -1 : n; draw(); }}, hero(p.who).name)))),
+      row('Нажатия', h('div', {class: 'keys'}, keys.map(e => h('i', {class: e.action === 'attack' ? 'hit' : '', style: `${shade(e.char)};left:${at(e.f)}%`, title: `${sec(e.f - from)} с, ${hero(e.char).name}: ${act(e.action + (e.params ? `[${Object.entries(e.params).map(([k, v]) => `${k}=${v}`).join(',')}]` : ''), cur.model)[0]}${e.auto ? ', сам при выходе' : ''}`, 'data-key': letter[e.action] || ''})))),
+      row('Урон по времени', h('div', {class: 'damage', role: 'img', 'aria-label': 'Урон круга по времени, по героям'}, bars)),
+      buffs.length > 0 && [h('b', {class: 'rowname gap'}, 'Бонусы'), h('span', {class: 'dim small gap'}, 'Когда действуют на того, кто бьёт. Справа — доля урона круга, которую бонус усилил.'), h('span')],
+      few.map(b => row(h('span', {title: b.id}, b.name || b.id, h('span', {class: 'dim'}, ' ' + give(b.give))), lines(b), pct(b.share)))),
+      buffs.length > 10 && h('button', {onclick: () => { every = !every; draw(); }}, every ? 'Свернуть' : `Показать все бонусы: ${buffs.length}`),
+      h('p', {class: 'dim small'}, 'Это один бой, где задержка перед каждым действием средняя. DPS наверху — среднее 300 боёв. Нажмите на выход героя, чтобы разобрать его.')),
+    pick && h('section', {class: 'panel', style: shade(pick.who)}, h('div', {class: 'top'}, h('h3', {}, h('i', {class: 'dot'}), `Круг ${i + 1}, выход: ${hero(pick.who).name}`), h('button', {onclick: () => { open.add(i); go(cur.id, 'rotation'); setTimeout(() => { const e = $('c' + i); if (e) { e.scrollIntoView({block: 'center'}); e.focus(); } }, 50); }}, 'Править в «Ротации»')),
+      h('div', {class: 'acts wide-acts'}, acts(pick).map(a => { const [x, k] = act(a, cur.model); return h('span', {class: k}, x); })),
+      h('p', {}, `${sec(pick.b - pick.a)} с на поле. За это время отряд нанёс `, h('b', {class: 'num'}, pct(inside.filter(x => x[0] >= pick.a && x[0] < pick.b).reduce((a, x) => a + x[3], 0) / total)), ' урона круга: ',
+        own.map(k => [k, inside.filter(x => x[0] >= pick.a && x[0] < pick.b && R.chars[x[1]] === k).reduce((a, x) => a + x[3], 0) / total]).filter(x => x[1] >= .005).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${hero(k).name} ${pct(v)}`).join(', ') || 'ничего', '.')));
 }
 function histogram(v) {
   const N = 24, a = Math.min(...v), b = Math.max(...v), w = (b - a) / N || 1, n = Array(N).fill(0);
@@ -545,7 +595,7 @@ function search() {
   });
   const go = job && job.running;
   const box = h('section', {class: 'panel'}, h('h3', {}, 'Найти ротацию лучше'),
-    h('p', {class: 'dim'}, 'Поиск берёт этот отряд, сборку и условия сверху. ' + (into ? 'Найденная ротация запишется прямо сюда.' : 'Найденное записывается в «Мои отряды», этот вариант не меняется.')),
+    h('p', {class: 'dim'}, 'Поиск берёт этот отряд, сборку и условия. ' + (into ? 'Найденная ротация запишется прямо сюда.' : 'Найденное записывается в «Мои отряды», этот вариант не меняется.')),
     h('div', {class: 'grid'},
       h('label', {class: 'field s3'}, 'Время', h('select', {id: 'minutes', onchange: e => { form.minutes = e.target.value; }}, [['1', '1 минута'], ['5', '5 минут'], ['15', '15 минут'], ['30', '30 минут'], ['60', '1 час'], ['180', '3 часа']].map(([v, t]) => h('option', {value: v, selected: v === form.minutes}, t)))),
       h('label', {class: 'field s3'}, 'Главный герой на поле', h('select', {id: 'carry', onchange: e => { form.carry = e.target.value; }}, [['any', 'попробовать всех'], ...m.heroes.map(x => [x.key, hero(x.key).name])].map(([v, t]) => h('option', {value: v, selected: v === carry}, t))))),
@@ -553,7 +603,7 @@ function search() {
     h('label', {class: 'check'}, h('input', {id: 'scratch', type: 'checkbox', checked: form.scratch || empty, disabled: empty, onchange: e => { form.scratch = e.target.checked; }}), 'Искать и с нуля, а не только от нынешней ротации'),
     h('p', {class: 'dim small'}, 'Оружие и сеты поиск не меняет. С нуля хороший ответ обычно находится за 5–15 минут.'),
     h('div', {class: 'row'}, h('button', {class: 'main', disabled: go, onclick: start}, go ? 'Поиск уже идёт' : 'Начать поиск')));
-  return h('div', {class: 'halves'}, box, h('section', {class: 'panel', id: 'progress', hidden: !job || !job.name}, progress()));
+  return h('div', {class: 'stack'}, conds(), h('div', {class: 'halves'}, box, h('section', {class: 'panel', id: 'progress', hidden: !job || !job.name}, progress())));
 }
 function progress() {
   const j = job;
@@ -564,7 +614,7 @@ function progress() {
     h('p', {class: 'num'}, `${clock(j.elapsed)} из ${clock(total)}`, j.running ? (j.elapsed > total ? `, время вышло, заканчиваю: ${j.step}` : `, ${j.step}`) : `, ${j.end}`),
     j.best && h('p', {}, h('b', {class: 'num', style: 'font-size:28px'}, int(j.best.mean)), ' DPS', gain != null && h('span', {class: gain > 0 ? 'good' : 'dim'}, gain > 0 ? `, +${dec(gain * 100, 2)} % к началу` : ', пока не лучше начала')),
     j.points.length > 1 && steps(j.points, Math.max(j.elapsed, 1)),
-    h('div', {class: 'row'}, j.saved && h('button', {class: j.running ? '' : 'main', onclick: () => { tab = 'rotation'; load().then(() => go(j.saved)); }}, 'Открыть найденное'), j.running && h('button', {onclick: stop}, 'Остановить')),
+    h('div', {class: 'row'}, j.saved && h('button', {class: j.running ? '' : 'main', onclick: () => { load().then(() => { cur = null; go(j.saved, 'results'); }); }}, 'Открыть найденное'), j.running && h('button', {onclick: stop}, 'Остановить')),
     h('details', {open: true}, h('summary', {}, 'Журнал'), h('pre', {class: 'log'}, j.log.slice(-60).join('\n')))];
 }
 const stop = guard(async () => { job = await call('/api/job/stop', {}); drawJob(); });
@@ -597,7 +647,7 @@ async function watch() {
     await new Promise(r => setTimeout(r, 1000));
   }
   watching = false;
-  if (tab === 'search') draw();
+  if (cur && tab === 'search') draw();
 }
 function drawJob() {
   const p = $('progress'), log = p && p.querySelector('.log'), low = !log || log.scrollTop + log.clientHeight > log.scrollHeight - 30, was = log && log.scrollTop, shut = p && p.querySelector('details') && !p.querySelector('details').open;
@@ -610,7 +660,7 @@ function drawJob() {
   }
   const b = $('job');
   b.hidden = !job || !job.running || !!cur && tab === 'search';
-  if (!b.hidden) b.replaceChildren(h('span', {}, `Идёт поиск: ${job.step}`, job.best && h('b', {class: 'num'}, `, ${int(job.best.mean)}`)), h('button', {onclick: () => { const id = cur ? cur.id : job.saved || sessionStorage.getItem('search') || items[0].id; tab = 'search'; go(id); }}, 'Открыть'));
+  if (!b.hidden) b.replaceChildren(h('span', {}, `Идёт поиск: ${job.step}`, job.best && h('b', {class: 'num'}, `, ${int(job.best.mean)}`)), h('button', {onclick: () => { go(cur ? cur.id : job.saved || sessionStorage.getItem('search') || items[0].id, 'search'); }}, 'Открыть'));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -639,7 +689,7 @@ const rename = () => ask('Переименовать', 'Название', cur.n
 }));
 function remove() {
   dialog(h('div', {}, h('h3', {}, `Удалить «${cur.name}»?`), h('p', {}, 'Файл переедет в папку saved\\trash, оттуда его можно вернуть.'),
-    h('div', {class: 'row'}, h('button', {class: 'main', onclick: guard(async () => { close(); await call('/api/remove', {id: cur.id}); setDraft(cur.id, null); await load(); go(); })}, 'Удалить'), h('button', {onclick: close}, 'Отмена'))));
+    h('div', {class: 'row'}, h('button', {class: 'main', onclick: guard(async () => { close(); await call('/api/remove', {id: cur.id}); setDraft(cur.id, null); cur = null; await load(); go(); })}, 'Удалить'), h('button', {onclick: close}, 'Отмена'))));
 }
 const showText = guard(async () => {
   const {text} = await call('/api/text', cur.model.circles.every(c => c.trim()) ? cur.model : {...cur.model, circles: []});
@@ -655,7 +705,7 @@ function importText() {
       try {
         const model = await call('/api/parse', {text: $('text').value});
         const v = await call('/api/save', {name: hero(model.heroes[0].key).name + ': из конфига', model});
-        close(); await load(); tab = 'rotation'; go(v.id);
+        close(); await load(); go(v.id, 'results');
       } catch (e) { $('why').textContent = e.message; }
     }}, 'Открыть'), h('button', {onclick: close}, 'Отмена'))));
 }

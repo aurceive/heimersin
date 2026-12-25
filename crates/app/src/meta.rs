@@ -62,6 +62,57 @@ pub fn hero_name(key: &str) -> &str {
     }
 }
 
+/// Откуда прибавка: чей герой, оружие или сет. Ключи ананке начинаются с источника; здесь — начало ключа и ключ gcsim.
+pub fn source(id: &str) -> Option<String> {
+    const FROM: [(&str, &str); 52] = [
+        ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
+        ("ineffa", "ineffa"), ("travelercryo", "luminecryo"), ("traveler-story", "luminecryo"), ("mitya", "mitya"), ("mizuki", "yumemizukimizuki"),
+        ("nicole", "nicole"), ("grace-of-kenosis", "nicole"), ("guidance-of-theosis", "nicole"), ("odette", "odette"), ("prune", "prune"),
+        ("sandrone", "sandrone"), ("sucrose", "sucrose"), ("valeriy", "valeriy"), ("varka", "varka"), ("yaemiko", "yaemiko"), ("yae", "yaemiko"),
+        ("jade-vista", "jadevista"), ("echoes-of-the-heart", "echoesoftheheart"), ("winters-heavy", "wintersheavyheart"), ("oathsworn", "oathsworneye"),
+        ("ttds", "thrillingtalesofdragonslayers"), ("sacrificial-jade", "sacrificialjade"), ("wanderingevenstar", "wanderingevenstar"),
+        ("dawning-frost", "dawningfrost"), ("widsith", "thewidsith"), ("deathmatch", "deathmatch"), ("blade-of-atonement", "bladeofatonement"),
+        ("spine", "serpentspine"), ("mailed", "mailedflower"), ("exaiphanes", "exaiphanesblade"), ("wolf", "wolffang"), ("new-bough", "newbough"),
+        ("disenchantment", "disenchantmentindeepshadow"), ("a-day-carved", "adaycarvedfromrisingwinds"), ("blessing-of-pastoral", "adaycarvedfromrisingwinds"),
+        ("resolve-of-pastoral", "adaycarvedfromrisingwinds"), ("nob-", "noblesseoblige"), ("vv-", "viridescentvenerer"), ("celestial", "celestialgift"),
+        ("skys-unveiling", "nightoftheskysunveiling"), ("gleaming-moon-intent", "nightoftheskysunveiling"), ("aubade", "aubadeofmorningstarandmoon"),
+        ("gleaming-moon-devotion", "silkenmoonsserenade"), ("silken-moon", "silkenmoonsserenade"), ("tom-", "tenacityofthemillelith"), ("furnace", "heartofthefurnace"),
+    ];
+    let c = &*CATALOG;
+    if let Some(e) = id.strip_suffix("-res") {
+        return Some(format!("Резонанс {}", match e { "cryo" => "Крио", "pyro" => "Пиро", "electro" => "Электро", "hydro" => "Гидро", "anemo" => "Анемо", _ => return None }));
+    }
+    if id.starts_with("polestar-field") {
+        return Some("Поле Полярной звезды".into());
+    }
+    if id.starts_with("ascendant-gleam") {
+        return Some("Знак луны".into());
+    }
+    let key = FROM.iter().find(|x| id.starts_with(x.0))?.1;
+    if let Some(x) = c.weapons.get(key) {
+        return Some(x.name.clone());
+    }
+    if let Some(x) = c.sets.get(key) {
+        return Some(format!("{} ({})", x.name, if id.ends_with("2pc") { 2 } else { 4 }));
+    }
+    let what = id.split('-').find_map(|w| match w {
+        "a1" => Some("а1"),
+        "a4" => Some("а4"),
+        "c1" => Some("С1"),
+        "c2" => Some("С2"),
+        "c4" => Some("С4"),
+        "c6" => Some("С6"),
+        "burst" | "q" | "dream" => Some("взрыв"),
+        "skill" | "kenosis" => Some("навык"),
+        "theosis" => Some("а1"),
+        _ => None,
+    });
+    Some(match what {
+        Some(w) => format!("{}, {w}", hero_name(key)),
+        None => hero_name(key).into(),
+    })
+}
+
 /// Пробуждение по базовой линии (docs/v1.md, «Оружие»); что не ясно — R1.
 fn refine(key: &str) -> i64 {
     let five = ["exaiphanesblade", "echoesoftheheart", "bladeofatonement", "oathsworneye", "thrillingtalesofdragonslayers", "thewidsith", "mailedflower"];

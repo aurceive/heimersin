@@ -12,6 +12,7 @@ use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::meta::source;
 use crate::model::{Model, ROUNDS};
 
 /// На скольких раскладах снимается разбор урона.
@@ -130,42 +131,72 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
     let share = |x: f64| x / total;
     let mut hits: Vec<Value> = hits.into_iter().map(|((c, a), (d, k))| json!({"char": c, "abil": a, "share": share(d), "count": k / n})).collect();
     hits.sort_by(|a, b| b["share"].as_f64().unwrap_or(0.0).total_cmp(&a["share"].as_f64().unwrap_or(0.0)));
-    let name = names();
     let mut buffs: Vec<Value> = buffs
         .into_iter()
         .map(|(k, (d, by, give))| {
             let by: BTreeMap<String, f64> = by.into_iter().map(|(c, x)| (c.clone(), x / own[&c])).collect();
-            json!({"name": name.get(k.as_str()), "id": k, "share": share(d), "by": by, "give": give})
+            json!({"name": source(&k), "id": k, "share": share(d), "by": by, "give": give})
         })
         .collect();
     buffs.sort_by(|a, b| b["share"].as_f64().unwrap_or(0.0).total_cmp(&a["share"].as_f64().unwrap_or(0.0)));
     let (len, dmg) = f.sim.result();
     Ok(json!({
         "heroes": own.iter().map(|(k, v)| (k.clone(), share(*v))).collect::<BTreeMap<_, _>>(),
-        "hits": hits, "buffs": buffs, "rolls": n,
+        "hits": hits, "buffs": buffs, "rolls": n, "ribbon": ribbon(&log, &f.sim.rotations.closed, len),
         "line": line, "closed": f.sim.rotations.closed, "end": len, "calm": dmg * 60.0 / len.max(1) as f64,
     }))
 }
 
-/// Русские названия эффектов: из библиотеки ананке, остальные ключи страница показывает как есть.
-fn names() -> BTreeMap<&'static str, &'static str> {
-    const FILES: [&str; 7] = [
-        include_str!("../../ananke/data/effects/anastasya.toml"),
-        include_str!("../../ananke/data/effects/common.toml"),
-        include_str!("../../ananke/data/effects/danica.toml"),
-        include_str!("../../ananke/data/effects/odette.toml"),
-        include_str!("../../ananke/data/effects/sets.toml"),
-        include_str!("../../ananke/data/effects/weapons.toml"),
-        include_str!("../../ananke/data/effects/yaemiko.toml"),
-    ];
-    let mut out = BTreeMap::new();
-    for part in FILES.iter().flat_map(|f| f.split("[[effect]]").skip(1)) {
-        let get = |k: &str| part.lines().find_map(|l| l.strip_prefix(k)?.trim().strip_prefix('=')?.trim().strip_prefix('"')?.split('"').next());
-        if let (Some(id), Some(name)) = (get("id"), get("name")) {
-            out.insert(id, name);
-        }
+/// Лента боя: каждый удар со временем и сроки каждой прибавки. Срок виден по ударам: от первого удара под прибавкой до
+/// последнего, пока между ними никто из тех, кому она достаётся, не ударил без неё.
+fn ribbon(log: &[Value], closed: &[i32], end: i32) -> Value {
+    /// Перерыв короче этого, кадров, — не перерыв: так бьют удары, которым прибавка не нужна.
+    const GAP: i64 = 45;
+    /// А столько без единого удара — перерыв: действовала ли прибавка, пока её героя нет на поле, не видно.
+    const LONG: i64 = 240;
+    let hits: Vec<(i64, &Value)> = log.iter().filter(|v| v["ev"] == "hit").map(|v| (v["f"].as_i64().unwrap_or(0), v)).filter(|x| x.0 <= end as i64).collect();
+    let circle = |f: i64| closed.iter().filter(|&&c| c as i64 <= f).count().min(ROUNDS - 1);
+    let dmg = |h: &Value| h["dmg"].as_f64().unwrap_or(0.0);
+    let mut total = [0.0; ROUNDS];
+    let (mut chars, mut abils): (Vec<&str>, Vec<&str>) = (vec![], vec![]);
+    let mut keys: BTreeMap<&str, &Value> = BTreeMap::new();
+    let mut list = vec![];
+    fn place<'a>(v: &mut Vec<&'a str>, k: &'a str) -> usize {
+        v.iter().position(|x| *x == k).unwrap_or_else(|| {
+            v.push(k);
+            v.len() - 1
+        })
     }
-    out
+    for (f, h) in &hits {
+        total[circle(*f)] += dmg(h);
+        list.push(json!([f, place(&mut chars, h["char"].as_str().unwrap_or("?")), place(&mut abils, h["abil"].as_str().unwrap_or("?")), dmg(h).round()]));
+        keys.extend(h["parts"].as_object().into_iter().flatten().map(|(k, v)| (k.as_str(), v)));
+    }
+    let own = |h: &Value, k: &str| h["parts"].get(k).is_some();
+    let listed = |h: &Value, k: &str| h["mods"].as_array().is_some_and(|m| m.iter().any(|x| x == k));
+    let mut buffs = vec![];
+    for (k, give) in keys {
+        // бонус реакций виден только на ударах реакций, а действует и между ними: его срок — по списку модификаторов
+        let quiet = give.as_object().is_some_and(|g| g.keys().all(|x| x == "rb")) && hits.iter().any(|x| listed(x.1, k));
+        let on = |h: &Value| if quiet { listed(h, k) } else { own(h, k) };
+        let who: Vec<&str> = hits.iter().filter(|x| on(x.1)).filter_map(|x| x.1["char"].as_str()).collect();
+        let (mut spans, mut open): (Vec<(i64, i64)>, bool) = (vec![], false);
+        for (f, h) in hits.iter().filter(|x| who.iter().any(|w| x.1["char"] == *w)) {
+            match (on(h), spans.last_mut()) {
+                (true, Some(s)) if f - s.1 < if open { LONG } else { GAP } => (s.1, open) = (*f, true),
+                (true, _) => {
+                    spans.push((*f, *f));
+                    open = true;
+                }
+                (false, _) => open = false,
+            }
+        }
+        let mut part = [0.0; ROUNDS];
+        hits.iter().filter(|x| own(x.1, k)).for_each(|(f, h)| part[circle(*f)] += dmg(h));
+        let by: Vec<f64> = part.iter().zip(&total).map(|(a, b)| if *b > 0.0 { a / b } else { 0.0 }).collect();
+        buffs.push(json!({"id": k, "name": source(k), "give": give, "spans": spans, "by": by}));
+    }
+    json!({"chars": chars, "abils": abils, "hits": list, "buffs": buffs})
 }
 
 /// Дочерний процесс: задача — со стандартного ввода, ответ — в вывод.

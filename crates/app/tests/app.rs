@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
 use ananke::search::measure::Measure;
+use heimersin_app::eval;
 use heimersin_app::meta;
 use heimersin_app::model::Model;
 use serde_json::{Value, json};
@@ -57,6 +58,19 @@ fn loops_become_circles_and_mistakes_are_told() {
     assert!(wrong(&|y| y.heroes[1].key = y.heroes[0].key.clone()).contains("дважды"));
     assert!(wrong(&|y| y.heroes[1].weapon = "x\" refine=1;\nwhile 1 {}".into()).contains("недопустимое"));
     assert!(Model::parse("yae char lvl=90/90 cons=0 talent=1,1,1;").is_err());
+}
+
+/// У каждой прибавки в рекордах назван источник, по-русски.
+#[test]
+fn every_bonus_has_a_source() {
+    let task = |m: Model| eval::Task { items: vec![m], lag: (0, 10), rolls: 2, detail: true };
+    for (p, src) in records() {
+        let m = Model::parse(&src).unwrap();
+        let d = eval::score(&m, &task(m.clone())).unwrap().detail.unwrap();
+        for b in d["ribbon"]["buffs"].as_array().unwrap() {
+            assert!(b["name"].as_str().is_some_and(|n| n.chars().any(|c| c >= 'А') || n.starts_with("Epochal")), "{p}: {b}");
+        }
+    }
 }
 
 /// Отряд любого размера от одного до четырёх — обычный вариант: он играется и переводится туда и обратно.
@@ -191,6 +205,18 @@ fn the_server_serves_only_its_page() {
     let sum: f64 = d["heroes"].as_object().unwrap().values().map(|x| x.as_f64().unwrap()).sum();
     assert!((sum - 1.0).abs() < 1e-9);
     assert_eq!(d["closed"].as_array().unwrap().len(), 5);
+    // лента: урон ударов — это урон боя без случайности, сроки прибавок идут по порядку, доли — от нуля до единицы
+    let ribbon = &d["ribbon"];
+    let sum: f64 = ribbon["hits"].as_array().unwrap().iter().map(|h| h[3].as_f64().unwrap()).sum();
+    let calm = sum * 60.0 / d["end"].as_f64().unwrap();
+    assert!((calm / d["calm"].as_f64().unwrap() - 1.0).abs() < 1e-3, "{calm} {}", d["calm"]);
+    let buffs = ribbon["buffs"].as_array().unwrap();
+    assert!(buffs.iter().any(|b| b["id"] == "danica-burst-buff" && b["spans"].as_array().unwrap().len() > 1));
+    for b in buffs {
+        let t: Vec<i64> = b["spans"].as_array().unwrap().iter().flat_map(|s| [s[0].as_i64().unwrap(), s[1].as_i64().unwrap()]).collect();
+        assert!(!t.is_empty() && t.is_sorted(), "{b}");
+        assert!(b["by"].as_array().unwrap().iter().all(|x| (0.0..=1.0 + 1e-9).contains(&x.as_f64().unwrap())), "{b}");
+    }
 
     // бесконечный цикл и ошибка не роняют сервер
     let mut wrong = model.clone();
