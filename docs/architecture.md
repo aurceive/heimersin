@@ -1,6 +1,6 @@
 # Устройство
 
-Что в проекте как устроено и почему. Постановка — [v1.md](v1.md), состояние — [overview.md](overview.md). Исходный полный текст с подробностями — [archive/architecture.md](archive/architecture.md).
+Что в проекте как устроено и почему. Постановка — [v1.md](v1.md), состояние — [overview.md](overview.md). Какое устройство подходит задаче и что менять — [architecture-options.md](architecture-options.md). Исходный полный текст с подробностями — [archive/architecture.md](archive/architecture.md).
 
 ## Две части
 

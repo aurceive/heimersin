@@ -6,6 +6,7 @@
 | --- | --- |
 | `best.txt` | Лучшая найденная пара «ротация + сборка» в обычных условиях |
 | `no-energy.txt` | То же без энергии: пусто на старте, враги её не дают ([no-energy.md](../docs/search/no-energy.md)) |
+| `candidate.txt` | Нашлась лучше рекорда, но в gcsim ещё не проверена. В приложении её не видно |
 | `base.txt` | Начальная сборка, от которой шёл поиск. У user, Варки и Флинса она в `crates/ananke/tests/fight` |
 
 Отряды: [user](user) (Анастасия, Яэ, Даника, Одетта), [varka](varka), [flins](flins), [sandrone](sandrone), [mitya](mitya), [mizuki](mizuki). Доказанная пара Прюн + Сахароза лежит рядом со своими ценами: [tools/proof](../tools/proof).

@@ -1,0 +1,559 @@
+diff --git a/crates/ananke/src/bin/solve.rs b/crates/ananke/src/bin/solve.rs
+index 24af5d9..05bce11 100644
+--- a/crates/ananke/src/bin/solve.rs
++++ b/crates/ananke/src/bin/solve.rs
+@@ -38,6 +38,12 @@ struct Seed {
+     tag: String,
+ }
+ 
++fn ledger() {
++    use ananke::search::polish::{CAND, DONE, FRAMES, ROLLS};
++    let g = |x: &std::sync::atomic::AtomicU64| x.load(Ordering::Relaxed);
++    println!("  # кандидатов {} доиграно {} боёв {} кадров {}", g(&CAND), g(&DONE), g(&ROLLS), g(&FRAMES));
++}
++
+ fn main() {
+     ananke::init_threads();
+     let (mut files, mut out, mut secs, mut carry, mut laps, mut seed) = (vec![], None, 60.0f64, None, 1usize, 1u64);
+@@ -170,6 +176,7 @@ fn main() {
+         });
+         pool.sort_by(|a, b| b.dps.total_cmp(&a.dps));
+         pool.dedup_by(|a, b| a.rot == b.rot);
++        ledger();
+         println!("[{:5.1} с] {name}: {}", now(), show(&mut pool.iter().map(|x| (x.tag.as_str(), x.dps))));
+     };
+     stage("правки всех кругов", &mut pool, 99, 0.08, &|r, _, late| p.descend(r, false, 0, late, &quiet));
+@@ -196,6 +203,9 @@ fn main() {
+     let on = |turn: u64, k: usize| {
+         let mut q = Polish::new(&m, &team, &some(turn, k));
+         q.drop = drop;
++        if let Ok(n) = std::env::var("JUDGE") {
++            q.judge = Some(Box::new(Polish::new(&m, &team, &some(turn + 5000, n.parse().unwrap()))));
++        }
+         q
+     };
+     let all = |pool: &mut Vec<Seed>, name: &str| {
+@@ -328,6 +338,7 @@ fn main() {
+         println!("[{:5.1} с] без {gone} лишних действий: {:.0}", now(), mean(&each));
+     }
+     let sure = score(&m.check(300), &best.rot);
++    ledger();
+     println!("[{:5.1} с] итог {}: без случайности {:.0}, другие 300 раскладов {:.0}", now(), best.tag, p.value(&best.rot).unwrap_or(0.0), mean(&sure));
+     if let Some(o) = out {
+         std::fs::write(format!("{o}.txt"), team.file(&p.write(&p.trim(&best.rot)))).expect("write");
+diff --git a/crates/ananke/src/search/measure.rs b/crates/ananke/src/search/measure.rs
+index 8e112bc..e5a08e7 100644
+--- a/crates/ananke/src/search/measure.rs
++++ b/crates/ananke/src/search/measure.rs
+@@ -129,8 +129,11 @@ impl Measure {
+         let span = (to - from).max(1) as u64;
+         self.rolls = (0..k as u64)
+             .map(|s| {
++                let anti = seed == SEARCH_SEED && std::env::var("ANTI").is_ok();
++                let odd = anti && s % 2 == 1;
++                let s = if anti { s / 2 } else { s };
+                 let base = crate::sim::data::mix(seed.wrapping_add(s.wrapping_mul(0x9E37_79B9_7F4A_7C15)));
+-                (crate::sim::data::mix(!base), Arc::new((0..64u64).map(|i| (crate::sim::data::mix(base ^ i) % span) as u16).collect()))
++                (crate::sim::data::mix(!base) & !1 | odd as u64, Arc::new((0..64u64).map(|i| crate::sim::data::mix(base ^ i) % span).map(|x| if odd { span - 1 - x } else { x } as u16).collect()))
+             })
+             .collect();
+         self
+@@ -165,8 +168,11 @@ impl Measure {
+             .iter()
+             .map(|(seed, offs)| {
+                 let mut g = f.clone();
+-                g.sim.energy_rolls = Some(EnergyRolls { offs: offs.clone(), used: 0, seed: *seed, hits: 0 });
++                let anti = std::env::var("ANTI").is_ok() && seed & 1 == 1;
++                let seed = &(seed & !1);
++                g.sim.energy_rolls = Some(EnergyRolls { offs: offs.clone(), used: 0, seed: *seed, hits: 0, anti });
+                 g.sim.lag = Lag::new(self.lag, Some(crate::sim::data::mix(seed ^ 0x006C_6167)));
++                g.sim.lag.anti = anti;
+                 g
+             })
+             .collect()
+diff --git a/crates/ananke/src/search/polish.rs b/crates/ananke/src/search/polish.rs
+index 594b917..73ba4fa 100644
+--- a/crates/ananke/src/search/polish.rs
++++ b/crates/ananke/src/search/polish.rs
+@@ -50,6 +50,8 @@ pub struct Polish<'a> {
+     pub drop: f64,
+     /// Полный спуск после встряски — если до лучшей осталось меньше этого (доля её DPS).
+     pub deep: f64,
++    /// Другие расклады: удача принимается, только если подтвердилась на них.
++    pub judge: Option<Box<Polish<'a>>>,
+ }
+ 
+ /// Исходная ротация на границах кругов, по раскладам: урон минус λ·время. λ — её DPS.
+@@ -61,6 +63,11 @@ struct Pace {
+     dps: Vec<f64>,
+ }
+ 
++pub static CAND: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++pub static DONE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++pub static ROLLS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++pub static FRAMES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++
+ /// Во сколько раз больше отставания прощается на одном раскладе из нескольких: он шумит, решает среднее.
+ const NOISE: f64 = 3.0;
+ 
+@@ -68,6 +75,7 @@ impl<'a> Polish<'a> {
+     /// `chosen` — расклады меры с весами; у меры без случайности один.
+     pub fn new(m: &'a Measure, team: &'a Team, chosen: &[(usize, f64)]) -> Polish<'a> {
+         let empty = code("");
++        let det: Option<f64> = if m.rolls.is_empty() || chosen.len() < 2 { None } else { std::env::var("DETW").ok().map(|x| x.parse().unwrap()) };
+         let start = |n: &String| -> Vec<Fight> {
+             let all = m.roots(&m.fight(&format!("{}active {n};\n", team.head)).expect("fight"));
+             let one = |&(i, _): &(usize, f64)| {
+@@ -75,9 +83,16 @@ impl<'a> Polish<'a> {
+                 f.extend(empty.clone(), i32::MAX).expect("start");
+                 f
+             };
+-            chosen.iter().map(one).collect()
++            let mut v: Vec<Fight> = chosen.iter().map(one).collect();
++            if det.is_some() {
++                let plain = Measure { rolls: vec![], ..m.clone() };
++                let mut f = plain.fight(&format!("{}active {n};\n", team.head)).expect("fight");
++                f.extend(empty.clone(), i32::MAX).expect("start");
++                v.insert(0, f);
++            }
++            v
+         };
+-        Polish { m, team, acts: acts::codes(&team.list, &team.names), roots: team.names.iter().map(start).collect(), empty: empty.clone(), weights: chosen.iter().map(|x| x.1).collect(), drop: 0.02, deep: 0.997 }
++        Polish { m, team, acts: acts::codes(&team.list, &team.names), roots: team.names.iter().map(start).collect(), empty: empty.clone(), weights: det.into_iter().chain(chosen.iter().map(|x| x.1 * (1.0 - det.unwrap_or(0.0)))).collect(), drop: 0.02, deep: 0.997, judge: None }
+     }
+ 
+     pub fn read(&self, circles: &[String]) -> Option<Rot> {
+@@ -107,10 +122,18 @@ impl<'a> Polish<'a> {
+ 
+     /// Доиграть бой действиями `rest`; DPS или `None`, если что-то невозможно или кругов меньше.
+     fn finish<'b>(&self, v: &[Fight], rest: impl Iterator<Item = &'b u8> + Clone, pace: Option<&Pace>) -> Option<f64> {
++        let r = self.finish0(v, rest, pace);
++        use std::sync::atomic::Ordering::Relaxed;
++        CAND.fetch_add(1, Relaxed);
++        if r.is_some() { DONE.fetch_add(1, Relaxed); }
++        r
++    }
++    fn finish0<'b>(&self, v: &[Fight], rest: impl Iterator<Item = &'b u8> + Clone, pace: Option<&Pace>) -> Option<f64> {
+         let mut sum = 0.0;
+         // отставание от исходной на уже сыгранных раскладах, с весами
+         let (mut behind, mut played) = (0.0, 0.0);
+         for (i, (f, w)) in v.iter().zip(&self.weights).enumerate() {
++            ROLLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+             let mut g = f.clone();
+             let mut closed = f.sim.rotations.closed.len();
+             for &a in rest.clone() {
+@@ -150,6 +173,39 @@ impl<'a> Polish<'a> {
+         Some(sum)
+     }
+ 
++    fn each(&self, r: &Rot) -> Option<Vec<f64>> {
++        let first = self.who(*r[0].first()?);
++        let one = |f: &Fight| -> f64 {
++            let mut g = f.clone();
++            for a in r.iter().flatten() {
++                match g.extend(self.acts[*a as usize].clone(), self.m.d) {
++                    Ok(true) => {}
++                    Ok(false) => break,
++                    Err(_) => return 0.0,
++                }
++            }
++            if g.extend(self.empty.clone(), self.m.d).is_err() || self.m.play(&mut g).is_err() || g.sim.dropped > 0 { return 0.0; }
++            self.m.value(&g).value
++        };
++        Some(self.roots[first].par_iter().map(one).collect())
++    }
++    /// Номер первого по порядку лучшего из шести, чей выигрыш на других раскладах больше своей ошибки.
++    fn confirm<T: Sync>(&self, cur: &Rot, v: &[(f64, Rot, T)], best: f64) -> Option<usize> {
++        let top: Vec<usize> = (0..v.len().min(6)).filter(|&i| v[i].0 > best * (1.0 + 1e-9)).collect();
++        let Some(j) = &self.judge else { return top.first().copied() };
++        if top.is_empty() { return None; }
++        let old = j.each(cur)?;
++        let gain = |i: usize| -> Option<(f64, usize)> {
++            let new = j.each(&v[i].1)?;
++            let d: Vec<f64> = new.iter().zip(&old).map(|(a, b)| a - b).collect();
++            let n = d.len() as f64;
++            let a = d.iter().sum::<f64>() / n;
++            let se = (d.iter().map(|x| (x - a).powi(2)).sum::<f64>() / (n * n)).sqrt();
++            (a > se && a > 0.0).then_some((a, i))
++        };
++        top.par_iter().filter_map(|&i| gain(i)).max_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
++    }
++
+     pub fn value(&self, r: &Rot) -> Option<f64> {
+         let first = self.who(*r[0].first()?);
+         self.legal(r).then(|| self.finish(&self.roots[first], r.iter().flatten(), None))?
+@@ -384,18 +440,18 @@ impl<'a> Polish<'a> {
+                 let mut v = self.play(&cur, best, std::mem::replace(&mut jobs, rest));
+                 v.sort_by(|a, b| b.0.total_cmp(&a.0));
+                 let good: Vec<Mark> = v.iter().take_while(|x| x.0 > best * (1.0 + 1e-9)).map(|x| x.2).collect();
+-                if good.is_empty() {
++                let Some(k) = self.confirm(&cur, &v, best) else {
+                     near.extend(v.into_iter().take(pairs).map(|x| (x.0, x.1)));
+                     continue;
+-                }
+-                (best, cur) = (v[0].0, v.swap_remove(0).1);
++                };
++                (best, cur) = (v[k].0, v.swap_remove(k).1);
+                 let mut left = good;
+                 loop {
+                     let again: Vec<(Rot, Mark)> = left.iter().filter_map(|&(set, like, e)| Some((Self::with(&cur, set, like, e)?, (set, like, e)))).collect();
+                     let mut v = self.play(&cur, best, again);
+                     v.sort_by(|a, b| b.0.total_cmp(&a.0));
+-                    let Some((d, x, _)) = v.first().filter(|x| x.0 > best * (1.0 + 1e-9)) else { break };
+-                    (best, cur) = (*d, x.clone());
++                    let Some(k) = self.confirm(&cur, &v, best) else { break };
++                    (best, cur) = (v[k].0, v[k].1.clone());
+                     left = v.iter().skip(1).filter(|x| x.0 > best * 0.98).map(|x| x.2).collect();
+                 }
+                 log(if wide { "правки" } else { "правки всех" }, best);
+@@ -483,8 +539,10 @@ impl<'a> Polish<'a> {
+         let mut any = false;
+         while !late() {
+             let jobs = self.copies(cur, from).into_iter().map(|x| (x, ())).collect();
+-            let Some((d, x, _)) = self.play(cur, *best, jobs).into_iter().max_by(|a, b| a.0.total_cmp(&b.0)).filter(|x| x.0 > *best * (1.0 + 1e-9)) else { break };
+-            (*best, *cur, any) = (d, x, true);
++            let mut v = self.play(cur, *best, jobs);
++            v.sort_by(|a, b| b.0.total_cmp(&a.0));
++            let Some(k) = self.confirm(cur, &v, *best) else { break };
++            (*best, *cur, any) = (v[k].0, v[k].1.clone(), true);
+         }
+         any
+     }
+@@ -558,7 +616,7 @@ impl<'a> Polish<'a> {
+                 (d, x) = self.descend(&x, true, 0, late, &|_, _| ())?;
+                 peaks.push(d);
+             }
+-            if d > best * (1.0 + 1e-9) {
++            if d > best * (1.0 + 1e-9) && self.confirm(&cur, &[(d, x.clone(), ())], best).is_some() {
+                 stats[k].2 += 1;
+                 (best, cur) = (d, x);
+                 near.clear();
+diff --git a/crates/ananke/src/sim/eval.rs b/crates/ananke/src/sim/eval.rs
+index c5c83db..51ca90f 100644
+--- a/crates/ananke/src/sim/eval.rs
++++ b/crates/ananke/src/sim/eval.rs
+@@ -1425,6 +1425,14 @@ impl Fight {
+     }
+ 
+     pub fn frame(&mut self) -> SimResult<()> {
++        thread_local!(static T: std::cell::Cell<u64> = const { std::cell::Cell::new(0) });
++        T.with(|t| {
++            t.set(t.get() + 1);
++            if t.get() == 1024 {
++                t.set(0);
++                crate::search::polish::FRAMES.fetch_add(1024, std::sync::atomic::Ordering::Relaxed);
++            }
++        });
+         self.sim.frame()
+     }
+ 
+diff --git a/crates/ananke/src/sim/mod.rs b/crates/ananke/src/sim/mod.rs
+index 2625f6d..3eeb6b3 100644
+--- a/crates/ananke/src/sim/mod.rs
++++ b/crates/ananke/src/sim/mod.rs
+@@ -48,8 +48,8 @@ pub struct EnergyRolls {
+     pub offs: std::sync::Arc<Vec<u16>>,
+     pub used: u32,
+     pub seed: u64,
+-    /// Сколько бросков на энергию от атак уже сделано.
+     pub hits: u32,
++    pub anti: bool,
+ }
+ 
+ impl EnergyRolls {
+@@ -57,7 +57,8 @@ impl EnergyRolls {
+     pub fn chance(&mut self, p: f64) -> bool {
+         self.hits += 1;
+         let x = data::mix(self.seed.wrapping_add((self.hits as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)));
+-        ((x >> 11) as f64 / (1u64 << 53) as f64) < p
++        let u = (x >> 11) as f64 / (1u64 << 53) as f64;
++        (if self.anti { 1.0 - u } else { u }) < p
+     }
+ }
+ 
+@@ -69,6 +70,7 @@ pub struct Lag {
+     pub span: (i32, i32),
+     /// Зерно расклада; без него задержка всегда средняя.
+     pub seed: Option<u64>,
++    pub anti: bool,
+     /// Сколько таких действий герой уже сделал в этом круге. Бросок зависит от круга, героя, действия и этого номера,
+     /// поэтому правка одного места ротации не меняет задержки у других действий.
+     done: Vec<(u32, u8)>,
+@@ -76,7 +78,7 @@ pub struct Lag {
+ 
+ impl Lag {
+     pub fn new(span: (i32, i32), seed: Option<u64>) -> Lag {
+-        Lag { span, seed, done: vec![] }
++        Lag { span, seed, anti: false, done: vec![] }
+     }
+ 
+     fn next(&mut self, round: u32, char: usize, action: u32) -> i32 {
+@@ -95,7 +97,8 @@ impl Lag {
+                 0
+             }
+         };
+-        a + (data::mix(data::mix(seed ^ key as u64).wrapping_add(k as u64)) % (b - a + 1) as u64) as i32
++        let v = (data::mix(data::mix(seed ^ key as u64).wrapping_add(k as u64)) % (b - a + 1) as u64) as i32;
++        if self.anti { b - v } else { a + v }
+     }
+ }
+ 
+@@ -153,6 +156,7 @@ pub struct Sim {
+     /// события (в виде с точностью до сдвига — относительно текущего).
+     pub vars: BTreeMap<&'static str, f64>,
+     /// Выбор исходов случайности при обходе ветвей; без него бросок — ошибка.
++    pub prof: [u64; 12],
+     pub oracle: Option<Oracle>,
+     /// Энергия как распределение (только при обходе ветвей, [`energy`]).
+     pub edist: Option<Box<energy::EnergyDist>>,
+@@ -317,6 +321,7 @@ impl Sim {
+             trace: None,
+             vars: BTreeMap::new(),
+             oracle: None,
++            prof: [0; 12],
+             edist: None,
+             hits: Vec::new(),
+             char_damage: Vec::new(),
+@@ -634,6 +639,7 @@ impl data::Canon for Sim {
+             trace: _,
+             vars,
+             oracle: _,
++            prof: _,
+             edist: _,
+             hits,
+             char_damage: _,
+diff --git a/crates/ananke/src/sim/rotation.rs b/crates/ananke/src/sim/rotation.rs
+index 929747c..c166d0e 100644
+--- a/crates/ananke/src/sim/rotation.rs
++++ b/crates/ananke/src/sim/rotation.rs
+@@ -109,6 +109,7 @@ impl Canon for Cause {
+ impl Sim {
+     /// Выполняет `f` как следствие действия `cause`.
+     pub(super) fn caused<R>(&mut self, cause: u32, f: impl FnOnce(&mut Sim) -> R) -> R {
++        self.prof[5] += 1;
+         let old = std::mem::replace(&mut self.end.cause, cause);
+         let r = f(self);
+         self.end.cause = old;
+@@ -116,6 +117,10 @@ impl Sim {
+     }
+     /// Герой `c` нанёс урон атакой `abil`.
+     pub(super) fn count_hit(&mut self, c: usize, abil: &str) {
++        let mut h = std::collections::hash_map::DefaultHasher::new();
++        (self.prof[8], self.f, c, abil).hash(&mut h);
++        self.prof[8] = h.finish();
++        self.prof[9] += 1;
+         if !self.end.tail || self.end.cause == 0 {
+             return;
+         }
+diff --git a/crates/ananke/src/sim/run.rs b/crates/ananke/src/sim/run.rs
+index dc92765..3bc8669 100644
+--- a/crates/ananke/src/sim/run.rs
++++ b/crates/ananke/src/sim/run.rs
+@@ -62,6 +62,11 @@ pub enum Step {
+     End,
+ }
+ 
++#[inline]
++pub fn tsc() -> u64 {
++    unsafe { core::arch::x86_64::_rdtsc() }
++}
++
+ type F = SimResult<Flow>;
+ 
+ const MAX_CHARS: usize = 4;
+@@ -144,8 +149,12 @@ impl Sim {
+     /// Следующий кадр; `true` — бой окончен.
+     fn next_frame(&mut self) -> SimResult<bool> {
+         self.f += 1;
++        let c0 = self.prof[5];
++        let t0 = tsc();
+         self.combat_tick();
++        let t1 = tsc();
+         self.player_tick();
++        let t2 = tsc();
+         let drops = self.dist_drops();
+         // при частицах противника в точках — сколько задач кадра уже выполнено, по кадру задачи
+         let mut done: Vec<(i32, usize)> = Vec::new();
+@@ -166,6 +175,7 @@ impl Sim {
+             }
+             self.caused(cause, |sim| t.call(sim));
+         }
++        let t3 = tsc();
+         if drops {
+             self.dist_energy_drop();
+         } else {
+@@ -179,7 +189,18 @@ impl Sim {
+             self.dist_normalize();
+         }
+         self.count_frame();
+-        Ok(self.stop_check())
++        let r = self.stop_check();
++        let t4 = tsc();
++        self.prof[0] += t1 - t0;
++        self.prof[1] += t2 - t1;
++        self.prof[2] += t3 - t2;
++        self.prof[3] += t4 - t3;
++        self.prof[4] += 1;
++        if self.prof[5] == c0 {
++            self.prof[6] += 1;
++            self.prof[7] += t4 - t0;
++        }
++        Ok(r)
+     }
+ 
+     fn handle_energy(&mut self) {
+diff --git a/crates/pronoia/src/bin/arch.rs b/crates/pronoia/src/bin/arch.rs
+new file mode 100644
+index 0000000..be919db
+--- /dev/null
++++ b/crates/pronoia/src/bin/arch.rs
+@@ -0,0 +1,149 @@
++use std::time::Instant;
++use ananke::search::beam::{Team, mean};
++use ananke::search::measure::{CHECK_SEED, FAILED, Measure, SEARCH_SEED};
++use ananke::search::polish::{Edit, Polish, Rot};
++use ananke::sim::data::mix;
++use ananke::sim::run::{Step, tsc};
++use pronoia::build::Squad;
++use rayon::prelude::*;
++
++fn plain() -> Measure { Measure::new(14400, 6) }
++
++fn each(p: &[Polish], r: &Rot) -> Vec<f64> { p.iter().map(|q| q.value(r).unwrap_or(f64::NAN)).collect() }
++
++fn main() {
++    ananke::init_threads();
++    let a: Vec<String> = std::env::args().skip(1).collect();
++    match a[0].as_str() {
++        "profile" => for f in &a[1..] { profile(f) },
++        "timeline" => for f in &a[1..] { timeline(f) },
++        "fid" => fid(&a[1], &a[2], a[3].parse().unwrap(), a[4].parse().unwrap(), a[5].parse().unwrap()),
++        _ => panic!(),
++    }
++}
++
++fn profile(file: &str) {
++    let src = std::fs::read_to_string(file).unwrap();
++    let m = plain().energy(480, 720, 20, SEARCH_SEED);
++    let roots = m.roots(&m.fight(&src).unwrap());
++    let (mut all, mut ms, mut p, mut clone) = (0u64, 0.0, [0u64; 12], 0.0);
++    for f in &roots {
++        let mut g = f.clone();
++        let t = Instant::now();
++        let c = tsc();
++        while g.to_boundary().unwrap() == Step::Frame { g.frame().unwrap(); }
++        all += tsc() - c;
++        ms += t.elapsed().as_secs_f64() * 1e3;
++        for k in 0..12 { if k != 8 { p[k] += g.sim.prof[k]; } }
++    }
++    // копия посреди боя
++    let mut g = roots[0].clone();
++    while g.sim.f < 3600 { g.to_boundary().unwrap(); g.frame().unwrap(); }
++    let t = Instant::now();
++    for _ in 0..2000 { std::hint::black_box(g.clone()); }
++    clone += t.elapsed().as_secs_f64() / 2000.0 * 1e6;
++    let n = roots.len() as f64;
++    let pc = |x: u64| 100.0 * x as f64 / all as f64;
++    println!("{file}: бой {:.2} мс, {:.0} кадров, {:.0} нс/кадр, ударов {:.0}; враг+гаджеты {:.0}%, игрок {:.0}%, задачи {:.0}%, энергия+Tick+конец {:.0}%, ход+программа {:.0}%; пустых кадров {:.0}% (их время {:.0}%), копия {:.1} мкс, задач {:.0}, объектов: задач {} подписок {}",
++        ms / n, p[4] as f64 / n, ms * 1e6 / p[4] as f64, p[9] as f64 / n, pc(p[0]), pc(p[1]), pc(p[2]), pc(p[3]), pc(all - p[0] - p[1] - p[2] - p[3]), 100.0 * p[6] as f64 / p[4] as f64, pc(p[7]), clone, p[5] as f64 / n, g.sim.tasks.len(), g.sim.chars.iter().map(|c| c.mods.len()).sum::<usize>());
++}
++
++/// Тот же ли порядок ударов при других статах.
++fn timeline(file: &str) {
++    let src = std::fs::read_to_string(file).unwrap();
++    let (squad, arts) = Squad::parse(&src).expect("builds");
++    let m = plain().energy(480, 720, 100, SEARCH_SEED);
++    let run = |x: &[pronoia::build::Art]| -> Vec<(u64, f64)> {
++        m.roots(&m.fight(&squad.text(x)).unwrap()).into_par_iter().map(|mut g| { let _ = m.play(&mut g); (g.sim.prof[8], m.value(&g).value) }).collect()
++    };
++    let base = run(&arts);
++    let er = pronoia::kqms::sub("er").unwrap();
++    println!("{file}");
++    for k in 0..arts.len() {
++        let (mut other, mut n, mut worst) = (0.0, 0, 1.0f64);
++        for i in 0..10 { for j in 0..10 {
++            if i == j || i == er || j == er || arts[k].free[i] == 0 || arts[k].free[j] >= arts[k].cap(j) { continue; }
++            let mut x = arts.clone(); x[k].free[i] -= 1; x[k].free[j] += 1;
++            let v = run(&x);
++            let same = v.iter().zip(&base).filter(|(a, b)| a.0 == b.0).count() as f64 / v.len() as f64;
++            other += same; n += 1; worst = worst.min(same);
++        } }
++        print!("  {}: без ВЭ — тот же ход в {:.1}% (худший {:.0}%)", squad.at[k].0, 100.0 * other / n as f64, 100.0 * worst);
++        for d in [-1i32, 1] {
++            let i = (0..10).find(|&i| i != er && if d > 0 { arts[k].free[i] > 0 } else { arts[k].free[i] < arts[k].cap(i) }).unwrap();
++            let mut x = arts.clone();
++            let e = x[k].free[er] as i32 + d;
++            if e < 0 || e > x[k].cap(er) as i32 { continue; }
++            x[k].free[er] = e as u8; x[k].free[i] = (x[k].free[i] as i32 - d) as u8;
++            let v = run(&x);
++            print!("; ВЭ {d:+}: {:.0}%", 100.0 * v.iter().zip(&base).filter(|(a, b)| a.0 == b.0).count() as f64 / v.len() as f64);
++        }
++        println!();
++    }
++}
++
++/// Насколько дешёвая оценка узнаёт хорошие правки; складываются ли правки.
++fn fid(file: &str, out: &str, kicks: usize, n: usize, truth: usize) {
++    let src = std::fs::read_to_string(file).unwrap();
++    let pl = plain();
++    let (team, start) = Team::new(&pl, &src, 6, true, true);
++    let ms = pl.clone().energy(480, 720, 16, SEARCH_SEED);
++    let mt = pl.clone().energy(480, 720, truth as u32, CHECK_SEED);
++    let det = Polish::new(&pl, &team, &[(0, 1.0)]);
++    let low: Vec<Polish> = (0..16).map(|i| Polish::new(&ms, &team, &[(i, 1.0)])).collect();
++    let high: Vec<Polish> = (0..truth).map(|i| Polish::new(&mt, &team, &[(i, 1.0)])).collect();
++    let mut cur = det.read(&start).expect("read");
++    let rec = mean(&each(&low, &cur));
++    let mut s = 7u64;
++    let mut roll = |k: usize| { s += 1; (mix(s) % k as u64) as usize };
++    let pick = |r: &Rot, set: u32, like: usize, roll: &mut dyn FnMut(usize) -> usize| -> Option<(Edit, Rot)> {
++        let e = det.edits(&r[like]);
++        let e = e[roll(e.len())];
++        Some((e, Polish::with(r, set, like, e)?))
++    };
++    let mut left = kicks;
++    while left > 0 {
++        let Some((_, x)) = pick(&cur, 63, 3, &mut roll) else { continue };
++        let v = mean(&each(&low, &x));
++        if v.is_finite() && v > rec * 0.85 && x != cur { cur = x; left -= 1; }
++    }
++    let t0 = Instant::now();
++    let base_t = each(&high, &cur);
++    let base_l = each(&low, &cur);
++    let base_d = det.value(&cur).unwrap_or(f64::NAN);
++    println!("{file}: рекорд {rec:.0}, начало {:.0} (без случайности {base_d:.0})", mean(&base_t));
++    let mut jobs = vec![];
++    let mut seen = std::collections::HashSet::new();
++    while jobs.len() < n {
++        let (set, like) = if roll(2) == 0 { (63, 3) } else { let c = roll(6); (1 << c, c) };
++        if let Some((e, x)) = pick(&cur, set, like, &mut roll) { if x != cur && seen.insert(x.clone()) { jobs.push((set, like, e, x)); } }
++    }
++    let rows: Vec<String> = jobs.par_iter().filter_map(|(set, _, _, x)| {
++        let d = det.value(x).map_or(f64::NAN, |v| v / base_d - 1.0);
++        let l = each(&low, x);
++        if l.iter().any(|v| v.is_nan()) { return None; }
++        let h = each(&high, x);
++        if h.iter().any(|v| v.is_nan()) { return None; }
++        let b = mean(&base_t);
++        let diff: Vec<f64> = h.iter().zip(&base_t).map(|(a, c)| (a - c) / b).collect();
++        let md = mean(&diff);
++        let sd = (diff.iter().map(|v| (v - md).powi(2)).sum::<f64>() / (diff.len() - 1) as f64).sqrt();
++        let bl = |k: usize| mean(&l[..k]) / mean(&base_l[..k]) - 1.0;
++        Some(format!("{},{md},{sd},{d},{},{},{}", (*set == 63) as u8, bl(1), bl(4), bl(16)))
++    }).collect();
++    std::fs::write(out, format!("all,truth,sd,det,r1,r4,r16\n{}\n", rows.join("\n"))).unwrap();
++    println!("  годных {} из {n}, {:.0} с", rows.len(), t0.elapsed().as_secs_f64());
++    // сложение пар
++    let good: Vec<_> = jobs.iter().filter(|j| j.0 == 63).collect();
++    let some = &high[..truth.min(40)];
++    let b = mean(&base_t[..some.len()]);
++    let one = |x: &Rot| { let v = mean(&each(some, x)); (v / b - 1.0) * 100.0 };
++    let single: Vec<f64> = good.par_iter().map(|j| one(&j.3)).collect();
++    let ok: Vec<usize> = (0..good.len()).filter(|&i| single[i] > -5.0).collect();
++    let mut pairs = vec![];
++    for _ in 0..600 { let (i, j) = (ok[roll(ok.len())], ok[roll(ok.len())]); if i != j { if let Some(x) = Polish::with(&good[i].3, 63, good[j].1, good[j].2) { if x != good[i].3 { pairs.push((i, j, x)); } } } }
++    let v: Vec<String> = pairs.par_iter().filter_map(|(i, j, x)| { let d = one(x); d.is_finite().then(|| format!("{},{},{d}", single[*i], single[*j])) }).collect();
++    std::fs::write(format!("{out}.pairs"), format!("a,b,ab\n{}\n", v.join("\n"))).unwrap();
++    println!("  пар {}, {:.0} с", v.len(), t0.elapsed().as_secs_f64());
++    let _ = FAILED;
++}
