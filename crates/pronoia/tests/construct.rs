@@ -3,11 +3,11 @@
 
 use std::process::Command;
 
-use ananke::search::measure::Measure;
+use pronoia::search::measure::Measure;
 
 #[test]
 fn built_rotation_replays_and_needs_no_program() {
-    let src = include_str!("fight/varka.txt");
+    let src = include_str!("../../ananke/tests/fight/varka.txt");
     let head: String = src.lines().take_while(|l| !l.starts_with("active") && !l.starts_with("fn ")).map(|l| format!("{l}\n")).collect();
     let tmp = std::env::temp_dir();
     let (start, out) = (tmp.join("ananke-construct-start.txt"), tmp.join("ananke-construct-out"));

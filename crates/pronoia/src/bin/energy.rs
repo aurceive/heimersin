@@ -20,8 +20,8 @@
 
 use std::time::Instant;
 
-use ananke::search::measure::{FAILED, Measure, SEARCH_SEED};
-use ananke::search::ready::{fold, unfold};
+use pronoia::search::measure::{FAILED, Measure, SEARCH_SEED};
+use pronoia::search::ready::{fold, unfold};
 use pronoia::build::{Art, Squad};
 use rayon::prelude::*;
 

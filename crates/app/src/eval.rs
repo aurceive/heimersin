@@ -6,7 +6,7 @@ use std::io::{Read, Write};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use ananke::search::measure::Measure;
+use pronoia::search::measure::Measure;
 use ananke::sim::eval::Fight;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};

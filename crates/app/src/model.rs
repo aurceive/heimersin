@@ -3,9 +3,9 @@
 use std::collections::BTreeMap;
 
 use ananke::gcsl::{self, config};
-use ananke::search::beam;
-use ananke::search::measure::Measure;
-use ananke::search::ready::unfold;
+use pronoia::search::beam;
+use pronoia::search::measure::Measure;
+use pronoia::search::ready::unfold;
 use pronoia::build::{Art, Squad};
 use pronoia::kqms::{CIRCLET, GOBLET, SANDS};
 use serde::{Deserialize, Serialize};

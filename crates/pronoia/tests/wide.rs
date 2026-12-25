@@ -2,7 +2,7 @@
 
 use std::process::Command;
 
-const EVEN: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fight/pair-even.txt");
+const EVEN: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../ananke/tests/fight/pair-even.txt");
 
 fn wide(args: &[&str], name: &str) -> (f64, f64) {
     let out = std::env::temp_dir().join(format!("wide-{name}-{}", std::process::id()));

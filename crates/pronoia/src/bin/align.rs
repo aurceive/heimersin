@@ -18,7 +18,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use ananke::search::measure::{Measure, SEARCH_SEED};
+use pronoia::search::measure::{Measure, SEARCH_SEED};
 use ananke::sim::mods::Kind;
 use ananke::sim::run::Step;
 use ananke::sim::types::Action;

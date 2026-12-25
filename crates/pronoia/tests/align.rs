@@ -3,7 +3,7 @@
 
 use std::process::Command;
 
-const START: &str = include_str!("fight/flins-one-exit.txt");
+const START: &str = include_str!("../../ananke/tests/fight/flins-one-exit.txt");
 
 fn align(args: &[&str]) -> (String, String) {
     let dir = std::env::temp_dir();

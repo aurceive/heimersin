@@ -18,10 +18,10 @@
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
-use ananke::search::acts::{Act, code};
-use ananke::search::beam::{Team, lines, mean};
-use ananke::search::measure::{Measure, SEARCH_SEED};
-use ananke::search::polish::{Edit, Polish, Rot};
+use pronoia::search::acts::{Act, code};
+use pronoia::search::beam::{Team, lines, mean};
+use pronoia::search::measure::{Measure, SEARCH_SEED};
+use pronoia::search::polish::{Edit, Polish, Rot};
 use ananke::sim::data::mix;
 use rayon::prelude::*;
 
@@ -238,7 +238,7 @@ fn tail(s: &str) -> String {
 }
 
 fn team_text(team: &Team, c: &[u8]) -> String {
-    ananke::search::acts::text(&team.list, &team.names, c)
+    pronoia::search::acts::text(&team.list, &team.names, c)
 }
 
 fn p_text(team: &Team, r: &Rot) -> String {

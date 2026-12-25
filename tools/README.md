@@ -24,4 +24,4 @@
 | **Оценка** | `score` — DPS; `exact` — точное матожидание; `cover`, `ledger`, `effects` — баффы и вклады; `space` — пространство ротаций; `relief` — замеры рельефа |
 | **Проверка** | `trace`, `gcsimcheck` — сверка с gcsim; `bench` — скорость; `prove` — доказательство |
 
-`artsearch`, `energy` и `prove` — из крейта pronoia, остальные — из ananke.
+`exact`, `effects`, `trace`, `gcsimcheck` и `bench` — из крейта ananke, остальные — из pronoia.

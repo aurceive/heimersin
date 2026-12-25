@@ -11,7 +11,7 @@ fn number_after(text: &str, mark: &str) -> f64 {
 #[test]
 fn polished_rotation_replays_as_config() {
     let dir = env!("CARGO_MANIFEST_DIR");
-    let cfg = format!("{dir}/tests/fight/user.txt");
+    let cfg = format!("{dir}/../ananke/tests/fight/user.txt");
     let pieces = format!("{dir}/../../rotations/user/pieces/hand.txt");
     let names: Vec<String> = std::fs::read_to_string(&pieces)
         .unwrap()
@@ -43,9 +43,9 @@ fn polished_rotation_replays_as_config() {
 /// (`Measure`, как у `score -rot 2`) даёт тот же DPS; `seqsearch -tail` от неё не хуже.
 #[test]
 fn two_rotations_replay_and_search() {
-    use ananke::search::measure::Measure;
+    use pronoia::search::measure::Measure;
     let dir = env!("CARGO_MANIFEST_DIR");
-    let cfg = format!("{dir}/tests/fight/user.txt");
+    let cfg = format!("{dir}/../ananke/tests/fight/user.txt");
     let pieces = format!("{dir}/../../rotations/user/pieces/hand.txt");
     let replay = std::env::temp_dir().join("ananke-seqpolish-rot.txt");
     let start = "danica-skill-far yae-3 odette-2 danica-burst honor-432 yae-2 odette-2 danica-burst honor-432";
@@ -76,9 +76,9 @@ fn two_rotations_replay_and_search() {
 /// даёт ту же оценку, а итог проверяется на других.
 #[test]
 fn polish_with_random_energy_replays_and_checks() {
-    use ananke::search::measure::Measure;
+    use pronoia::search::measure::Measure;
     let dir = env!("CARGO_MANIFEST_DIR");
-    let cfg = format!("{dir}/tests/fight/user.txt");
+    let cfg = format!("{dir}/../ananke/tests/fight/user.txt");
     let pieces = format!("{dir}/../../rotations/user/pieces/hand.txt");
     let replay = std::env::temp_dir().join("ananke-seqpolish-energy.txt");
     let start = "danica-skill-far yae-3 odette-2 danica-burst honor-432 yae-2 odette-2 danica-burst honor-432";

@@ -5,9 +5,9 @@
 
 use std::time::Instant;
 
-use ananke::search::beam::Team;
-use ananke::search::measure::Measure;
-use ananke::search::polish::{Kick, Polish};
+use pronoia::search::beam::Team;
+use pronoia::search::measure::Measure;
+use pronoia::search::polish::{Kick, Polish};
 
 fn main() {
     ananke::init_threads();

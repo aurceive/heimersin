@@ -3,7 +3,7 @@
 
 use std::process::Command;
 
-use ananke::search::measure::Measure;
+use pronoia::search::measure::Measure;
 use rayon::prelude::*;
 
 const BEST: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tools/proof/c0/best.txt");

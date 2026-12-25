@@ -33,7 +33,7 @@ use std::time::Instant;
 
 use ananke::gcsl;
 use ananke::sim::eval::{Code, Fight, compile};
-use ananke::search::measure::Measure;
+use pronoia::search::measure::Measure;
 use rayon::prelude::*;
 
 type Point = [f64; 2];

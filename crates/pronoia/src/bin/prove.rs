@@ -20,7 +20,7 @@
 use std::collections::HashMap;
 use std::time::Instant;
 
-use ananke::search::measure::Measure;
+use pronoia::search::measure::Measure;
 use rayon::prelude::*;
 
 /// Урон хранится целыми: единица — 1/SCALE, округление вверх. λ — целая на кадр.

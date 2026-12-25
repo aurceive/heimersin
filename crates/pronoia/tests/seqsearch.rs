@@ -7,7 +7,7 @@ use std::process::Command;
 #[test]
 fn found_rotation_replays_as_config() {
     let dir = env!("CARGO_MANIFEST_DIR");
-    let cfg = format!("{dir}/tests/fight/user.txt");
+    let cfg = format!("{dir}/../ananke/tests/fight/user.txt");
     let pieces = format!("{dir}/../../rotations/user/pieces/hand.txt");
     let out = Command::new(env!("CARGO_BIN_EXE_seqsearch")).args([&cfg, &pieces, "-d", "1200", "-B", "5"]).output().unwrap();
     let text = String::from_utf8_lossy(&out.stdout).to_string();

@@ -84,7 +84,7 @@ fn main() {
     ananke::init_threads();
     let mut eval_file: Option<String> = None;
     let mut o = Opts { depth: 16, beam: 4, keep: 8, tail: 1260, ctx: 3, field: 1200, pos: None };
-    let (mut lib_dir, mut out) = (concat!(env!("CARGO_MANIFEST_DIR"), "/data/effects").to_string(), None);
+    let (mut lib_dir, mut out) = (concat!(env!("CARGO_MANIFEST_DIR"), "/../ananke/data/effects").to_string(), None);
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {

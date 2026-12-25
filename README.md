@@ -20,8 +20,8 @@ ananke считает бои шести отрядов (user, Варка, Фли
 | [rotations](rotations/README.md) | Лучшие найденные ротации и сборки, по папке на отряд |
 | [docs](docs/README.md) | Документы: проект, `search` — поиск, `theory` — теория, `proof` — доказательство |
 | [tools](tools/README.md) | Скрипты и список всех программ |
-| [crates/ananke](crates/ananke) | Симулятор: `src/sim` — бой, `src/search` — поиск ротаций поверх боя, `src/gcsl` — язык конфигов, `src/bin` — программы, `tests/fight` — эталоны gcsim |
-| [crates/pronoia](crates/pronoia) | Артефакты, энергия, доказательство |
+| [crates/ananke](crates/ananke) | Симулятор: `src/sim` — бой, `src/gcsl` — язык конфигов, `src/bin` — программы, `tests/fight` — эталоны gcsim |
+| [crates/pronoia](crates/pronoia) | Поиск: `src/search` — ротации, рядом артефакты, энергия, доказательство |
 | [crates/app](crates/app) | Приложение: сервер и страница. Свои варианты — в `saved` |
 
 Начать лучше с [обзора](docs/overview.md), а найти ротацию своему отряду — с [docs/search/solve.md](docs/search/solve.md).
@@ -34,7 +34,7 @@ ananke считает бои шести отрядов (user, Варка, Фли
 cargo test
 ```
 
-Быстрее, около минуты, — `sh tools/test.sh ananke`: сборка без LTO, тесты параллельно.
+Быстрее, около минуты, — `sh tools/test.sh ananke` и `sh tools/test.sh pronoia`: сборка без LTO, тесты параллельно.
 
 Программы занимают не больше 10 потоков (`RAYON_NUM_THREADS`, по умолчанию на два меньше, чем у машины) и не больше 5,5 ГБ кучи. Когда куча доходит до предела, программа останавливается с сообщением `memory limit reached`. Предел меняет переменная `ANANKE_MEM_GB`, в гигабайтах.
 

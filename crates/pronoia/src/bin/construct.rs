@@ -23,8 +23,8 @@
 
 use std::time::Instant;
 
-use ananke::search::measure::{Measure, SEARCH_SEED};
-use ananke::search::plan::*;
+use pronoia::search::measure::{Measure, SEARCH_SEED};
+use pronoia::search::plan::*;
 use rayon::prelude::*;
 
 fn main() {

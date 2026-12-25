@@ -14,11 +14,11 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
-use ananke::search::acts;
-use ananke::search::beam::{self, Team, mean};
-use ananke::search::measure::{Measure, SEARCH_SEED};
-use ananke::search::plan::{self, Carry, Circle, Exit, Plan, Squad};
-use ananke::search::polish::{Kick, Polish, Rot};
+use pronoia::search::acts;
+use pronoia::search::beam::{self, Team, mean};
+use pronoia::search::measure::{Measure, SEARCH_SEED};
+use pronoia::search::plan::{self, Carry, Circle, Exit, Plan, Squad};
+use pronoia::search::polish::{Kick, Polish, Rot};
 use ananke::sim::data::mix;
 use rayon::prelude::*;
 

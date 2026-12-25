@@ -1,12 +1,12 @@
 //! Спуск правками кругов (`search/polish.rs`): результат — настоящая ротация с тем же DPS, что и при игре заново.
 
-use ananke::search::beam::Team;
-use ananke::search::measure::Measure;
-use ananke::search::polish::{Kick, Polish};
+use pronoia::search::beam::Team;
+use pronoia::search::measure::Measure;
+use pronoia::search::polish::{Kick, Polish};
 
 /// Пара Прюн + Сахароза из доказательства, шесть одинаковых кругов.
 fn pair() -> (Measure, String) {
-    let src = include_str!("fight/pair-even.txt");
+    let src = include_str!("../../ananke/tests/fight/pair-even.txt");
     let head: String = src.lines().take_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect();
     let round = "prune skill, attack:3; sucrose skill, attack:4;\n";
     (Measure::new(14400, 6).lag(0, 0), format!("{head}active prune;\n{}", round.repeat(6)))

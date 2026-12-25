@@ -3,7 +3,7 @@
 
 use std::process::Command;
 
-use ananke::search::measure::Measure;
+use pronoia::search::measure::Measure;
 
 fn number_after(text: &str, mark: &str) -> f64 {
     let at = text.find(mark).unwrap_or_else(|| panic!("no {mark}: {text}")) + mark.len();
@@ -12,7 +12,7 @@ fn number_after(text: &str, mark: &str) -> f64 {
 
 #[test]
 fn found_circles_replay_as_config() {
-    let head = include_str!("fight/user.txt").split("active danica;").next().unwrap().to_string();
+    let head = include_str!("../../ananke/tests/fight/user.txt").split("active danica;").next().unwrap().to_string();
     let tmp = std::env::temp_dir();
     let (start, out) = (tmp.join("ananke-rounds-start.txt"), tmp.join("ananke-rounds-out"));
     let circle = |d: &str| format!("yae skill:3; odette skill:2; {d}; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5, dash, attack:5, dash, attack:3;\n");
@@ -37,7 +37,7 @@ fn found_circles_replay_as_config() {
 /// Даника, выходя на поле, сама делает навык. Он есть в следе, но в программу попасть не должен.
 #[test]
 fn automatic_skill_is_not_a_program_action() {
-    let head = include_str!("fight/user.txt").split("active danica;").next().unwrap().to_string();
+    let head = include_str!("../../ananke/tests/fight/user.txt").split("active danica;").next().unwrap().to_string();
     let hits = "attack, attack, attack, attack, attack";
     let circle = format!("odette skill, skill; danica skill, burst; yaemiko skill, skill, skill; anastasya skill[hold=1], {hits}, burst, {hits}, skill[unseal=4], {hits}, skill[unseal=3], {hits}");
     let m = Measure::new(4800, 3);
@@ -49,7 +49,7 @@ fn automatic_skill_is_not_a_program_action() {
 /// (`-more`) — тоже начала.
 #[test]
 fn ready_bursts_and_other_circles() {
-    let head = include_str!("fight/user.txt").split("active danica;").next().unwrap().to_string();
+    let head = include_str!("../../ananke/tests/fight/user.txt").split("active danica;").next().unwrap().to_string();
     let tmp = std::env::temp_dir();
     let [start, other, out] = ["start", "other", "out"].map(|n| tmp.join(format!("ananke-rounds-ready-{n}.txt")));
     let circle = |d: &str, end: &str| format!("yae skill:3; odette skill:2; {d} anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5{end};\n");

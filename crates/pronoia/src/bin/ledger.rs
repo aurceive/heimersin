@@ -5,7 +5,7 @@
 
 use std::io::Write;
 
-use ananke::search::measure::Measure;
+use pronoia::search::measure::Measure;
 
 fn main() {
     ananke::init_threads();

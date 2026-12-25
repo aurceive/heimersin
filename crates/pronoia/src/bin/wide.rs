@@ -26,8 +26,8 @@
 
 use std::time::Instant;
 
-use ananke::search::beam::{self, Opts, Team, mean};
-use ananke::search::measure::Measure;
+use pronoia::search::beam::{self, Opts, Team, mean};
+use pronoia::search::measure::Measure;
 
 fn main() {
     ananke::init_threads();

@@ -5,7 +5,7 @@ use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
-use ananke::search::measure::Measure;
+use pronoia::search::measure::Measure;
 use heimersin_app::eval;
 use heimersin_app::meta;
 use heimersin_app::model::Model;

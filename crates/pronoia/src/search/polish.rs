@@ -12,7 +12,7 @@ use rayon::prelude::*;
 
 use super::acts::{self, Act, WAIT, code};
 use super::beam::{self, Opts, Team};
-use crate::sim::eval::{Code, Fight};
+use ananke::sim::eval::{Code, Fight};
 use super::measure::Measure;
 
 /// Ротация: действия каждого круга номерами из списка отряда.
@@ -354,7 +354,7 @@ impl<'a> Polish<'a> {
                 }
                 if let Some(x) = Self::with(cur, set, like, e) {
                     if seen.insert(x.clone()) {
-                        v.push((crate::sim::data::mix(seed ^ (v.len() as u64) << 20), (x, (set, like, e))));
+                        v.push((ananke::sim::data::mix(seed ^ (v.len() as u64) << 20), (x, (set, like, e))));
                     }
                 }
             }
@@ -500,7 +500,7 @@ impl<'a> Polish<'a> {
         let mut turn = seed << 32;
         let mut roll = |n: usize| {
             turn += 1;
-            (crate::sim::data::mix(turn) % n.max(1) as u64) as usize
+            (ananke::sim::data::mix(turn) % n.max(1) as u64) as usize
         };
         let drop = self.drop;
         let most = kinds.iter().fold(0.0f64, |a, b| a.max(b.loss.1));

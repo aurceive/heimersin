@@ -3,13 +3,13 @@
 use ananke::sim::Flags;
 use ananke::sim::data::{Canon, Words};
 use ananke::sim::eval::Fight;
-use ananke::search::measure::{FAILED, Measure, Outcome};
+use pronoia::search::measure::{FAILED, Measure, Outcome};
 use ananke::sim::run::Step;
 use ananke::sim::trace::new_fight_with;
 
 fn fight(limit: u32) -> Fight {
     let flags = Flags { mean_crit: true, expected_hit_energy: true, ..Default::default() };
-    let mut f = new_fight_with(include_str!("fight/user.txt"), false, flags).unwrap();
+    let mut f = new_fight_with(include_str!("../../ananke/tests/fight/user.txt"), false, flags).unwrap();
     f.sim.rotations.limit = limit;
     f
 }
@@ -82,7 +82,7 @@ fn tail_ends_the_fight_as_t1_does() {
 /// Реестр А17: ушла с поля в чести — вернулась без неё; в правилах gcsim честь остаётся.
 #[test]
 fn honor_ends_when_anastasya_leaves_the_field() {
-    let src = include_str!("fight/user.txt");
+    let src = include_str!("../../ananke/tests/fight/user.txt");
     let head = src.split("active ").next().unwrap();
     let cfg = format!(
         "{head}active anastasya;\nanastasya skill[hold=1], attack:3;\nyaemiko skill;\nanastasya attack:2;\nyaemiko skill;\n"
@@ -149,7 +149,7 @@ fn random_energy_agrees_with_gcsim() {
     // прежние ротации user отменяют н5 Анастасии раньше, чем можно в игре (А23), и сверяются по правилам gcsim
     let c = Measure::new(9000, 6).gcsim(true).check(600);
     let run = |src: &str| c.stats(&c.fight(src).unwrap());
-    let cfg = run(include_str!("fight/user.txt"));
+    let cfg = run(include_str!("../../ananke/tests/fight/user.txt"));
     let fixed = run(include_str!("../../../rotations/user/history/fixed.txt"));
     let robust = run(include_str!("../../../rotations/user/history/robust.txt"));
     // 600 боёв gcsim (зёрна с 9000)
@@ -176,7 +176,7 @@ fn random_energy_agrees_with_gcsim() {
 /// Задержка перед действиями — то же, что `delay` перед каждым действием программы, и у смены тоже.
 #[test]
 fn lag_is_a_delay_before_every_action() {
-    let head = include_str!("fight/user.txt").split("active ").next().unwrap();
+    let head = include_str!("../../ananke/tests/fight/user.txt").split("active ").next().unwrap();
     let acts = ["yaemiko skill", "yaemiko skill", "odette swap", "odette skill", "danica swap", "danica burst", "anastasya swap", "anastasya skill[hold=1]", "anastasya attack", "anastasya attack", "anastasya dash", "anastasya attack"];
     let text = |before: &str| format!("{head}active yaemiko;\n{}", acts.iter().map(|a| format!("{before}{a};\n")).collect::<String>());
     let play = |src: &str, lag: i32| {
@@ -193,7 +193,7 @@ fn lag_is_a_delay_before_every_action() {
 /// Случайные задержки: в пределах, повторяются, зависят от расклада и не сдвигаются от правки в другом месте.
 #[test]
 fn random_lag_stays_with_its_action() {
-    let head = include_str!("fight/user.txt").split("active ").next().unwrap();
+    let head = include_str!("../../ananke/tests/fight/user.txt").split("active ").next().unwrap();
     let m = Measure::new(3000, 1).energy(480, 720, 40, 3);
     // кадры, на которых герой делает действие `what`
     let frames = |body: &str, k: usize, who: &str, what: &str| -> Vec<i64> {
@@ -222,7 +222,7 @@ fn a_fight_in_parts_equals_the_whole_program() {
         "yae skill:3; odette skill:2; danica skill, burst; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:3;",
         "yae skill:3; odette skill:2; danica burst; anastasya skill[hold=1], attack:3, burst, attack:5, dash, attack:5;",
     ];
-    let src = include_str!("fight/user.txt");
+    let src = include_str!("../../ananke/tests/fight/user.txt");
     let head = format!("{}active danica;\n", src.split("active danica;").next().unwrap());
     let m = Measure::new(6000, 2).energy(480, 720, 2, 7);
     let end = |mut f: Fight| {
@@ -252,7 +252,7 @@ fn a_fight_in_parts_equals_the_whole_program() {
 /// Чужое оружие: gcsim такой бой играет, а в игре его нет — мера поиска от него отказывается.
 #[test]
 fn a_weapon_of_another_class_is_refused() {
-    let src = include_str!("fight/user.txt");
+    let src = include_str!("../../ananke/tests/fight/user.txt");
     let m = Measure::new(6000, 1);
     assert!(m.fight(src).is_ok());
     for (own, other) in [("jadevista\" refine=1", "echoesoftheheart\" refine=5"), ("bladeofatonement", "exaiphanesblade")] {

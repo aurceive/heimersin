@@ -15,7 +15,7 @@
 
 use std::time::Instant;
 
-use ananke::search::measure::{FAILED, Measure, SEARCH_SEED};
+use pronoia::search::measure::{FAILED, Measure, SEARCH_SEED};
 use pronoia::build::{Art, Squad};
 use pronoia::kqms::{CIRCLET, FREE, GOBLET, SANDS, sub};
 use rayon::prelude::*;

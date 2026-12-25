@@ -1,4 +1,4 @@
-//! Оценка ротаций из конфигов одной мерой ([`ananke::search::measure`]).
+//! Оценка ротаций из конфигов одной мерой ([`pronoia::search::measure`]).
 //!
 //! `score [-rot n] [-tail | -notail] [-gcsim] [-energy от,до,k | -fixed] [-lag от,до] [-d кадров] config.txt ...`
 //!
@@ -10,7 +10,7 @@
 //! `-lag` — задержка перед каждым действием, кадры: по умолчанию 0–10, `0,0` — без неё; в первой строке — средняя.
 //! `-gcsim` — правила gcsim без задержки, там, где игра ведёт себя иначе (иначе — правила игры).
 
-use ananke::search::measure::{Measure, Stats};
+use pronoia::search::measure::{Measure, Stats};
 use ananke::sim::run::Step;
 use rayon::prelude::*;
 

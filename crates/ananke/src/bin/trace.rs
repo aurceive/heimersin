@@ -1,6 +1,6 @@
 //! След одного боя по конфигу, в том же виде, что у `gcsimref trace -meancrit -expectedenergy`.
 //!
-//! `trace [-game] config.txt` — `-game` — по правилам игры, как у поиска (search/measure.rs). Строки JSON в stdout; ошибка боя — в stderr, след до неё всё равно печатается.
+//! `trace [-game] config.txt` — `-game` — по правилам игры, как у поиска (pronoia, search/measure.rs). Строки JSON в stdout; ошибка боя — в stderr, след до неё всё равно печатается.
 
 use std::io::Write;
 

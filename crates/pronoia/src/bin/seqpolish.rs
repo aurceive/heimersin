@@ -27,7 +27,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use ananke::sim::eval::Fight;
-use ananke::search::measure::{FAILED, Measure, places};
+use pronoia::search::measure::{FAILED, Measure, places};
 use ananke::sim::pieces::{Cycle, Pieces, Plan};
 use rayon::prelude::*;
 

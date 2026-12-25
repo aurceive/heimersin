@@ -6,10 +6,10 @@ use std::sync::Arc;
 use rayon::prelude::*;
 
 use super::acts::{self, Act, WAIT, code};
-use crate::sim::eval::{Code, Fight};
+use ananke::sim::eval::{Code, Fight};
 use super::measure::Measure;
 use super::ready::{fold, unfold};
-use crate::sim::types::Action;
+use ananke::sim::types::Action;
 
 /// Настройки прохода; смысл — в описании программы `wide`.
 #[derive(Clone, Debug)]
@@ -88,7 +88,7 @@ impl Team {
             }
         }
         // звёздный вихрь подбрасывает прыгнувшего, и бой обрывается: прыжок там — лотерея
-        let vortex = sim.custom.contains_key(crate::sim::react::STELLAR_SWIRL_ENABLE_KEY) && sim.chars.iter().any(|c| c.element == crate::sim::types::Element::Anemo);
+        let vortex = sim.custom.contains_key(ananke::sim::react::STELLAR_SWIRL_ENABLE_KEY) && sim.chars.iter().any(|c| c.element == ananke::sim::types::Element::Anemo);
         list.retain(|a| a.what != "jump" || !vortex || does(&names[a.who], "jump"));
         (Team { head, names, list, rounds }, start)
     }
