@@ -10,6 +10,7 @@
 | [overview.md](overview.md) | **Обзор и критический разбор** |
 | [v1.md](v1.md) | Что делает первая версия: вход, переменные, результат, цель |
 | [architecture.md](architecture.md) | Устройство: модель боя, случайность, план формулы, этапы |
+| [browser.md](browser.md) | Расчёт в браузере без сервера: проба, скорость, что осталось сделать |
 | [architecture-options.md](architecture-options.md) | **Какое устройство подходит задаче**: варианты ананке и пронойи, замеры, порядок работ |
 | [squads.md](squads.md) | Шесть отрядов: перенос, сборки, результаты |
 | [registry.md](registry.md), [characters](characters/README.md) | Расхождения с gcsim и игрой |
