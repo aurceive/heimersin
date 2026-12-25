@@ -14,7 +14,7 @@ fn main() {
     let (lines, res) = match roll {
         Some(x) => ananke::sim::trace::trace_config_rand(&src, x),
         None if game => {
-            let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, honor_ends_on_swap: true, honor_n5_in_turn: true, ..Default::default() };
+            let flags = ananke::sim::Flags { mean_crit: true, expected_hit_energy: true, honor_ends_on_swap: true, anastasya_live: true, ..Default::default() };
             ananke::sim::trace::trace_config_with(&src, flags)
         }
         None => ananke::sim::trace::trace_config(&src),

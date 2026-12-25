@@ -40,12 +40,13 @@ fn honor_blessing_rotation() {
     check("honor", include_str!("fight/honor.txt"), include_str!("fight/honor-gcsim.jsonl"));
 }
 
-/// Правило игры (реестр А23): удары н5 в чести идут по очереди, отмена — после третьего. Эталон — gcsim с правкой
-/// fight/honor-n5.patch; в бою н5 отменяют рывком, взрывом, сменой и снятием печати.
+/// Кадры живой игры (реестр А23, А24): серия в чести, оба взрыва, долгий навык, корона, «Рок», «Триумф», рывок. Эталон —
+/// gcsim с правкой fight/anastasya-live.patch.
 #[test]
-fn honor_n5_hits_in_turn() {
-    let flags = Flags { mean_crit: true, expected_hit_energy: true, honor_n5_in_turn: true, ..Flags::default() };
-    compare("honor-n5", trace_config_with(include_str!("fight/honor.txt"), flags), include_str!("fight/honor-n5-gcsim.jsonl"));
+fn anastasya_live_frames() {
+    let flags = Flags { mean_crit: true, expected_hit_energy: true, anastasya_live: true, ..Flags::default() };
+    compare("honor-live", trace_config_with(include_str!("fight/honor.txt"), flags.clone()), include_str!("fight/honor-live-gcsim.jsonl"));
+    compare("love-live", trace_config_with(include_str!("fight/love.txt"), flags), include_str!("fight/love-live-gcsim.jsonl"));
 }
 
 /// Причуды языка: return внутри цикла, switch с fallthrough и continue, замыкания, рекурсия,

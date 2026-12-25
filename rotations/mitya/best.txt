@@ -1,5 +1,5 @@
-# Лучшая сейчас пара «ротация + сборка» Мити: случайные энергия и задержка 0–10 кадров перед каждым действием (docs/search/lag.md). Строка — круг.
-# score -rot 6 — 116 470 ± 139 DPS (прежний рекорд, history/no-lag.txt, — 94 750); gcsim с той же задержкой — 116 114 ± 272 (250 боёв).
+# Лучшая сейчас пара «ротация + сборка» mitya: случайные энергия и задержка 0–10 кадров перед каждым действием (docs/search/lag.md). Строка — круг.
+# score -rot 6 — 117 957 ± 104 DPS; gcsim с той же задержкой — 118 023 ± 173 (500 боёв). Прежний рекорд — history/2026-12-25.txt.
 mitya char lvl=90/90 cons=0 talent=10,10,10;
 mitya add weapon="dawningfrost" refine=1 lvl=90/90;
 mitya add set="deepshadow" count=4;
@@ -28,10 +28,10 @@ options swap_delay=12 iteration=200;
 target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
 energy every interval=600,601 amount=1;
 
-active odette;
-odette burst, skill; valeriy burst, skill, charge; sucrose attack:1, burst; mitya attack:1, skill[hold=1], charge, burst, charge;
-odette skill, skill; if .valeriy.burst.ready { valeriy burst; } valeriy charge; sucrose skill, dash, attack:1; mitya attack:1, charge, skill[hold=1], charge, attack:1;
-sucrose skill, attack:1; mitya attack:1, charge; odette skill, skill; valeriy skill, burst, charge; sucrose skill; mitya attack:1, charge, skill[hold=1], charge, burst, charge;
-odette skill, skill; valeriy skill, burst, charge; sucrose skill, dash; mitya attack:1, charge, skill[hold=1], charge;
-odette burst; sucrose skill; mitya attack:1, charge; odette skill, skill; valeriy skill, charge, burst; sucrose skill, dash, burst; mitya attack:1, charge, skill[hold=1], charge, burst, charge;
-odette skill, skill; valeriy skill; if .valeriy.burst.ready { valeriy burst; } valeriy charge; sucrose skill; mitya charge, skill[hold=1], charge, dash;
+active valeriy;
+valeriy burst; odette burst, skill; valeriy skill, attack:1; sucrose attack:1, dash, burst; mitya skill[hold=1], charge, burst, charge;
+odette skill, skill; mitya attack:1, charge; valeriy burst, skill, charge; sucrose attack:1, skill, dash; mitya attack:1, charge, skill[hold=1], charge, attack:1;
+odette skill, skill; mitya attack:1, charge; valeriy burst, skill, charge; sucrose attack:1, skill, dash; mitya attack:1, charge, skill[hold=1], attack:1, charge;
+odette skill, skill; mitya attack:1, charge; valeriy skill, walk, walk; if .valeriy.burst.ready { valeriy burst; } valeriy charge; sucrose attack:1, skill, dash; mitya attack:1, charge, skill[hold=1], attack:1, charge; sucrose skill, dash;
+odette skill, skill; mitya attack:1, charge; valeriy burst, skill; if .valeriy.burst.ready { valeriy burst; } valeriy charge; sucrose skill, dash, burst; mitya attack:1, charge, skill[hold=1], attack:1, charge;
+odette skill, skill; mitya attack:1, charge; if .valeriy.burst.ready { valeriy burst; } valeriy skill; if .valeriy.burst.ready { valeriy burst; } if .valeriy.burst.ready { valeriy burst; } if .valeriy.burst.ready { valeriy burst; } if .valeriy.burst.ready { valeriy burst; } valeriy charge; sucrose attack:1, skill, dash; mitya attack:1, charge, attack:1, skill[hold=1], charge, dash;

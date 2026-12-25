@@ -115,9 +115,8 @@ pub struct Flags {
     pub skip_invalid: bool,
     /// Анастасия теряет благословение чести, уходя с поля: так в игре, в gcsim — нет (реестр А17).
     pub honor_ends_on_swap: bool,
-    /// Три удара н5 Анастасии в чести идут по очереди, и отменить его без потерь можно только после третьего: так в
-    /// игре, в gcsim все три — на 32-м кадре (реестр А23).
-    pub honor_n5_in_turn: bool,
+    /// Кадры Анастасии по замерам живой игры, а не по gcsim (реестр А23, А24).
+    pub anastasya_live: bool,
     /// Любой бросок — это число (0..1): так сверяется след с gcsim, где источник случайности заменён
     /// постоянным. Только для тестов.
     pub fixed_rand: Option<f64>,
@@ -605,7 +604,7 @@ crate::canon_struct!(Flags {
     energy_cut,
     skip_invalid,
     honor_ends_on_swap,
-    honor_n5_in_turn,
+    anastasya_live,
     fixed_rand,
 });
 crate::canon_struct!(crate::gcsl::config::Energy { active, once, start, end, amount });

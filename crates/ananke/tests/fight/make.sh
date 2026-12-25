@@ -1,12 +1,12 @@
 #!/bin/sh
 # Эталонные следы боёв: gcsimref из giplest (путь — первый аргумент), тот же режим, что у ananke.
-# sh make.sh /d/Projects/giplest.worktrees/aarum-worktree-20261218/.build/gcsimref.exe [gcsimrand.exe] [gcsimn5.exe]
+# sh make.sh /d/Projects/giplest.worktrees/aarum-worktree-20261218/.build/gcsimref.exe [gcsimrand.exe] [gcsimlive.exe]
 #
 # У отряда Флинса и у «Фавония» есть случайные события. Для них нужен второй аргумент — gcsimref, собранный с
 # постоянным источником случайности: к копии .build/engine приложить fixed-rand.patch и собрать
 # engine/cmd/gcsimref. Любой бросок тогда равен GCSIM_RAND; так же бросает trace_config_rand.
 #
-# Третий аргумент — gcsimref с правилом игры для н5 Анастасии: к копии .build/engine приложить honor-n5.patch.
+# Третий аргумент — gcsimref с кадрами Анастасии из живой игры: к копии .build/engine приложить anastasya-live.patch.
 set -e
 cd "$(dirname "$0")"
 for c in *.txt; do
@@ -21,5 +21,5 @@ if [ -n "$2" ]; then
   done
 fi
 if [ -n "$3" ]; then
-  "$3" trace -meancrit -expectedenergy honor.txt > honor-n5-gcsim.jsonl
+  for c in honor love; do "$3" trace -meancrit -expectedenergy "$c.txt" > "$c-live-gcsim.jsonl"; done
 fi

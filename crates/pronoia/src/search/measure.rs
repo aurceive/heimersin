@@ -188,7 +188,7 @@ impl Measure {
     /// Бой конфига под эту меру: правила игры, средний крит, невозможное пропускается; энергия атак
     /// с раскладами случайная, без них ожидаемая.
     pub fn fight(&self, src: &str) -> SimResult<Fight> {
-        let flags = Flags { mean_crit: true, expected_hit_energy: self.rolls.is_empty(), honor_ends_on_swap: !self.gcsim, honor_n5_in_turn: !self.gcsim, ..Default::default() };
+        let flags = Flags { mean_crit: true, expected_hit_energy: self.rolls.is_empty(), honor_ends_on_swap: !self.gcsim, anastasya_live: !self.gcsim, ..Default::default() };
         let mut f = ananke::sim::trace::new_fight_with(src, false, flags)?;
         for c in &f.sim.chars {
             if ananke::sim::equip::weapon_class(&c.weapon.key) != Some(c.weapon.class) {

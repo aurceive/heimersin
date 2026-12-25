@@ -1,26 +1,26 @@
-# Отряд Флинса без энергии: пусто на старте, враги её не дают; задержка 0–10 кадров перед каждым действием (docs/search/lag.md). Строка — круг.
-# score -rot 6 — 125 203 ± 103 DPS (прежний рекорд, history/no-lag-no-energy.txt, — 120 727); gcsim — 125 271 ± 120 (250 боёв).
+# Лучшая сейчас пара «ротация + сборка» flins: без энергии: пусто на старте, враги её не дают; случайные энергия и задержка 0–10 кадров перед каждым действием (docs/search/lag.md). Таланты 10/10/10. Строка — круг.
+# score -rot 6 — 131 979 ± 109 DPS; gcsim с той же задержкой — 132 011 ± 95 (500 боёв). Прежний рекорд — history/2026-12-25-no-energy.txt.
 options swap_delay=12 iteration=1000;
 
-flins char lvl=90/90 cons=0 talent=9,9,9 +params=[start_energy=0];
+flins char lvl=90/90 cons=0 talent=10,10,10 +params=[start_energy=0];
 flins add weapon="deathmatch" refine=1 lvl=90/90;
 flins add set="nightoftheskysunveiling" count=4;
 flins add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cd=0.622;
 flins add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*6 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*4 cr=0.0331*8 cd=0.0662*10;
 
-ineffa char lvl=90/90 cons=0 talent=9,9,9 +params=[start_energy=0];
+ineffa char lvl=90/90 cons=0 talent=10,10,10 +params=[start_energy=0];
 ineffa add weapon="deathmatch" refine=1 lvl=90/90;
 ineffa add set="aubadeofmorningstarandmoon" count=4;
 ineffa add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cd=0.622;
 ineffa add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*4 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*2 cr=0.0331*12 cd=0.0662*10;
 
-columbina char lvl=90/90 cons=0 talent=9,9,9 +params=[start_energy=0];
+columbina char lvl=90/90 cons=0 talent=10,10,10 +params=[start_energy=0];
 columbina add weapon="sacjade" refine=1 lvl=90/90;
 columbina add set="silkenmoonsserenade" count=4;
 columbina add stats hp=4780 atk=311 hp%=0.466 hp%=0.466 cd=0.622;
 columbina add stats hp=253.94*2 hp%=0.0496*6 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*5 cr=0.0331*7 cd=0.0662*10;
 
-sucrose char lvl=90/90 cons=6 talent=9,9,9 +params=[start_energy=0];         
+sucrose char lvl=90/90 cons=6 talent=10,10,10 +params=[start_energy=0];         
 sucrose add weapon="evenstar" refine=1 lvl=90/90;
 sucrose add set="vv" count=4;
 sucrose add stats hp=4780 atk=311 em=186.5 em=186.5 em=186.5;
@@ -29,9 +29,9 @@ sucrose add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*4 def=19.68*2
 target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=999999999; # standard ST target
 
 active columbina;
-columbina skill; ineffa attack:1, skill, walk; sucrose skill; flins skill, attack:2, walk, attack:2, jump, attack:5, skill, burst, attack:3; sucrose skill, attack:1; flins attack:2;
-columbina skill; ineffa skill, dash; sucrose skill, jump, charge; flins attack:1, skill, attack:1, jump, skill, attack:3, dash, attack:1, dash, walk, walk, burst, attack:4, skill, walk, walk;
-flins jump, walk; sucrose attack:1, walk, attack:1; columbina skill, burst; ineffa attack:1, dash, skill, burst; sucrose skill, attack:1; flins skill, skill, walk, walk; if .flins.burst.ready { flins burst; } flins walk, attack:6, skill, attack:1; if .flins.burst.ready { flins burst; } flins dash, attack:2;
-sucrose attack:2; flins attack:1; columbina attack:1, skill; ineffa skill; sucrose skill, charge; flins skill, skill, attack:2, burst, attack:4, dash, dash, attack:1, skill, dash, attack:2; if .flins.burst.ready { flins burst; } sucrose skill;
-sucrose attack:1, walk, attack:1; columbina burst, skill; ineffa attack:1, skill, dash, burst; sucrose skill, burst; flins skill, skill; if .flins.burst.ready { flins burst; } flins attack:2, charge, dash, attack:4, skill; if .flins.burst.ready { flins burst; } flins attack:1;
-sucrose attack:2; columbina skill; flins dash, walk, attack:1; ineffa attack:1, skill, walk; sucrose skill, jump, charge; flins skill; flins skill, attack:1, charge, dash, attack:3, charge, dash; if .flins.burst.ready { flins burst; } flins skill; if .flins.burst.ready { flins burst; } flins attack:1;
+columbina skill; ineffa attack:1, skill; sucrose skill; flins skill, skill, attack:1, charge, attack:2, charge, attack:2, skill, attack:4; sucrose skill, attack:1; flins attack:2;
+columbina attack:1; sucrose attack:1, dash, attack:1; columbina skill; ineffa attack:1, skill; sucrose attack:1, charge, skill, dash; flins skill, skill, attack:1, dash, attack:2; if .flins.burst.ready { flins burst; } flins attack:1, charge, dash, attack:3, skill, attack:1; if .flins.burst.ready { flins burst; } flins attack:1; columbina burst;
+sucrose attack:1; if .sucrose.burst.ready { sucrose burst; } sucrose attack:1; columbina attack:1, skill; ineffa skill, burst; sucrose skill, attack:1; flins skill, skill; if .flins.burst.ready { flins burst; } flins attack:1, charge, attack:6, skill, attack:1; if .flins.burst.ready { flins burst; } flins attack:2;
+sucrose attack:1, charge; columbina attack:1, skill; ineffa attack:1, skill; sucrose attack:1, charge, skill, dash; flins skill, attack:1, skill, dash, attack:3; if .flins.burst.ready { flins burst; } flins attack:1, charge, dash, attack:3, skill; if .flins.burst.ready { flins burst; } flins attack:1; columbina burst;
+sucrose attack:1, skill, dash; columbina attack:1, skill; ineffa skill, burst; sucrose burst, attack:1; flins skill, skill; if .flins.burst.ready { flins burst; } flins attack:2, charge, attack:4, dash, attack:1, dash, attack:2, skill; if .flins.burst.ready { flins burst; } flins attack:1;
+sucrose attack:1; if .sucrose.burst.ready { sucrose burst; } sucrose attack:1; columbina attack:1, skill; sucrose skill, attack:1, charge; ineffa attack:1, skill; flins skill, attack:1, skill, attack:2, jump, burst; if .flins.burst.ready { flins burst; } flins attack:1;

@@ -16,7 +16,7 @@
 | [architecture-options.md](architecture-options.md) | **Какое устройство подходит задаче**: варианты ананке и пронойи, замеры, порядок работ |
 | [squads.md](squads.md) | Шесть отрядов: перенос, сборки, результаты |
 | [registry.md](registry.md), [characters](characters/README.md) | Расхождения с gcsim и игрой |
-| [backlog.md](backlog.md) | Очередь задач |
+| [backlog.md](backlog.md) | **Задачи по этапам** и вопросы, которые ждут решения |
 | [questions.md](questions.md) | Открытые вопросы и предложения по ним |
 
 ## Поиск — `search`

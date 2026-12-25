@@ -38,34 +38,80 @@ const SSW_KEY: &str = "stellar-swirl";
 const SKILL_TAP_KEY: &str = "anastasya-skill-tap";
 const SKILL_HOLD_KEY: &str = "anastasya-skill-hold";
 const SKILL_TAP_HITMARK: i32 = 17;
-const SKILL_HOLD_HITMARK: i32 = 10;
-const SKILL_FIRST_TICK: i32 = 139 - SKILL_TAP_HITMARK;
 const PARTICLE_ICD_KEY: &str = "anastasya-particle-icd";
 const A1_KEY: &str = "anastasya-a1";
 const A1_SEALED_KEY: &str = "anastasya-a1-sealed";
-const BURST_HITMARK: i32 = 105;
 const BURST_LOVE_KEY: &str = "anastasya-burst-love";
 const BURST_TRIUMPH_KEY: &str = "anastasya-burst-triumph";
 const BURST_HONOR_SEAL: i32 = 100;
-const BURST_HONOR_HITMARK: i32 = 116;
 const BURST_HONOR_KEY: &str = "anastasya-burst-honor";
-const DOOM_HITMARKS: [&[i32]; 3] = [&[5, 10, 15, 25, 30, 35], &[19], &[74]];
-const DOOM_FRAMES: [i32; 3] = [34, 45, 100];
-const SKILL_DASH_LENGTH: i32 = 14;
 const NORMAL_HIT_NUM: i64 = 5;
 
 const ATTACK_HITMARKS: [&[i32]; 5] = [&[17], &[25], &[11, 26], &[15, 24, 35], &[17]];
-const HONOR_HITMARKS: [&[i32]; 5] = [&[8], &[6, 6 + 14], &[14], &[12, 12 + 8, 12 + 8 + 10], &[32, 32, 32]];
-/// Удары н5 в игре, по логам пользователя (docs/characters/anastasya.md): отмена до третьего срезает оставшиеся.
-const HONOR_N5_IN_TURN: &[i32] = &[32, 39, 50];
 const HONOR_HALT: [f64; 5] = [0.02, 0.03, 0.03, 0.03, 0.03];
 
 fn attack_frames() -> [Frames; 5] {
     [normal_cancel(17, 35), normal_cancel(25, 26), normal_cancel(26, 39), normal_cancel(35, 44), normal_cancel(17, 52)]
 }
 
-fn honor_frames(n5: i32) -> [Frames; 5] {
-    [normal_cancel(8, 14), normal_cancel(20, 28), normal_cancel(14, 26), normal_cancel(30, 40), normal_cancel(n5, 72)]
+/// Кадры, которые в gcsim и в живой игре разные.
+struct Timing {
+    /// Серия в чести: удары, длина до следующей атаки, кадр отмены, через сколько кадров снимаются очки печатей.
+    honor: [&'static [i32]; 5],
+    honor_next: [i32; 5],
+    honor_cancel: [i32; 5],
+    honor_points: Option<[i32; 5]>,
+    dash: i32,
+    hold: i32,
+    /// Корона: первый удар после удара навыка, период, задержка звёздного удара и удара взрыва.
+    crown: [i32; 4],
+    /// Взрывы любви и чести: удар, длина; у чести ещё и смена.
+    love: [i32; 2],
+    evernight: [i32; 3],
+    doom: [&'static [i32]; 3],
+    doom_len: [i32; 3],
+    /// «Триумф»: удар, длина.
+    triumph: [i32; 2],
+}
+
+static GCSIM: Timing = Timing {
+    honor: [&[8], &[6, 6 + 14], &[14], &[12, 12 + 8, 12 + 8 + 10], &[32, 32, 32]],
+    honor_next: [14, 28, 26, 40, 72],
+    honor_cancel: [8, 20, 14, 30, 32],
+    honor_points: None,
+    dash: 14,
+    hold: 10,
+    crown: [139 - SKILL_TAP_HITMARK, 118, 4, 4],
+    love: [105, 109],
+    evernight: [116, 108, 106],
+    doom: [&[5, 10, 15, 25, 30, 35], &[19], &[74]],
+    doom_len: [34, 45, 100],
+    triumph: [28, 26],
+};
+
+/// Живая игра 7.3: замеры по записям 60 кадров в секунду и логам ударов из журнала stellar-optimizer, н5 сошёлся с логом
+/// пользователя (docs/characters/anastasya.md, реестр А23 и А24). Отмена н5 до третьего удара срезает оставшиеся.
+static LIVE: Timing = Timing {
+    honor: [&[8], &[6, 20], &[15], &[12, 25, 30], &[33, 42, 51]],
+    honor_next: [14, 28, 34, 40, 72],
+    honor_cancel: [8, 20, 15, 30, 51],
+    honor_points: Some([3, 3, 4, 3, 44]),
+    dash: 16,
+    hold: 45,
+    crown: [161 - SKILL_TAP_HITMARK, 120, 6, 18],
+    love: [98, 110],
+    evernight: [109, 113, 111],
+    doom: [&[0, 11, 16, 23, 29, 34], &[24], &[77]],
+    doom_len: [40, 45, 100],
+    triumph: [0, 15],
+};
+
+fn timing(sim: &Sim) -> &'static Timing {
+    if sim.flags.anastasya_live { &LIVE } else { &GCSIM }
+}
+
+fn honor_frames(t: &Timing) -> [Frames; 5] {
+    std::array::from_fn(|n| normal_cancel(t.honor_cancel[n], t.honor_next[n]))
 }
 
 pub fn new(sim: &mut Sim, c: usize, _p: &BTreeMap<String, i64>) -> SimResult<()> {
@@ -198,9 +244,10 @@ fn skill_ticker(sim: &mut Sim, c: usize, src: i32) {
     let ap = sim.combat.circle_on_target(sim.primary(), None, 6.0);
     sim.queue_attack(ai.clone(), ap.clone(), 0, 0, vec![]);
     to_stellar(sim, c, &mut ai, t::SKILL_CROWN_SSC[lvl], t::SKILL_CROWN_S_SW[lvl]);
-    sim.queue_attack(ai, ap.clone(), 4, 4, vec![]);
+    let [_, period, stellar, _] = timing(sim).crown;
+    sim.queue_attack(ai, ap.clone(), stellar, stellar, vec![]);
     burst_love_on_skill_tick(sim, c, ap);
-    sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| skill_ticker(sim, c, src), 118);
+    sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| skill_ticker(sim, c, src), period);
 }
 
 fn burst_love_on_skill_tick(sim: &mut Sim, c: usize, ap: AttackPattern) {
@@ -218,7 +265,8 @@ fn burst_love_on_skill_tick(sim: &mut Sim, c: usize, ap: AttackPattern) {
         ..Default::default()
     };
     to_stellar_with_default(sim, c, &mut ai, t::BURST_LOVE_CROWN_SSC[lvl], t::BURST_LOVE_CROWN_S_SW[lvl]);
-    sim.queue_attack(ai, ap, 4, 4, vec![]);
+    let late = timing(sim).crown[3];
+    sim.queue_attack(ai, ap, late, late, vec![]);
 }
 
 fn unseal_ticker(sim: &mut Sim, c: usize, src: i32) {
@@ -255,6 +303,7 @@ fn unseal_points(sim: &mut Sim, c: usize, amt: f64) {
 }
 
 fn burst_love(sim: &mut Sim, c: usize) -> ActionInfo {
+    let [hitmark, len] = timing(sim).love;
     sim.queue_char_task(c, c, |sim, &c| {
             let lvl = sim.chars[c].talent_burst() as usize;
             let ai = AttackInfo {
@@ -278,17 +327,18 @@ fn burst_love(sim: &mut Sim, c: usize) -> ActionInfo {
             }
             st_of(sim, c).love_to_seal = true;
         },
-        BURST_HITMARK,
+        hitmark,
     );
     let f = sim.f;
     st_of(sim, c).burst_src = f;
     sim.consume_energy(c, 7);
     sim.set_cd(c, Action::Burst, 18 * 60);
-    let fr = abil(109);
+    let fr = abil(len);
     abil_info(fr, fr[Action::Skill as usize], AnimState::Burst)
 }
 
 fn burst_honor(sim: &mut Sim, c: usize) -> ActionInfo {
+    let [hitmark, len, swap] = timing(sim).evernight;
     sim.queue_char_task(c, c, |sim, &c| {
             sim.add_status(c, BURST_HONOR_KEY, 14 * 60, true);
             sim.extend_status(c, SKILL_HOLD_KEY, 14 * 60);
@@ -320,13 +370,13 @@ fn burst_honor(sim: &mut Sim, c: usize) -> ActionInfo {
             let ap = sim.box_on_player(Some(pt(0.0, -5.0)), 14.0, 12.0);
             sim.queue_attack(ai, ap, 0, 0, vec![]);
         },
-        BURST_HONOR_HITMARK,
+        hitmark,
     );
     let f = sim.f;
     st_of(sim, c).burst_src = f;
     sim.consume_energy(c, 7);
     sim.set_cd(c, Action::Burst, 18 * 60);
-    let fr = super::set(abil(108), Action::Swap, 106);
+    let fr = super::set(abil(len), Action::Swap, swap);
     abil_info(fr, fr[Action::Skill as usize], AnimState::Burst)
 }
 
@@ -343,9 +393,10 @@ fn skill_triumph(sim: &mut Sim, c: usize) -> ActionInfo {
     };
     to_stellar_with_default(sim, c, &mut ai, t::BURST_LOVE_TRIUMPH_SSC[lvl], t::BURST_LOVE_TRIUMPH_S_SW[lvl]);
     let ap = sim.combat.circle_on_target(sim.primary(), None, 5.0);
-    sim.queue_attack(ai, ap, 28, 28, vec![]);
+    let [hitmark, len] = timing(sim).triumph;
+    sim.queue_attack(ai, ap, hitmark, hitmark, vec![]);
     sim.delete_mod(c, BURST_TRIUMPH_KEY);
-    let fr = abil(26);
+    let fr = abil(len);
     abil_info(fr, fr[Action::Dash as usize], AnimState::Skill)
 }
 
@@ -374,7 +425,7 @@ fn skill_doom(sim: &mut Sim, c: usize, unseal: i64) -> KResult<ActionInfo> {
     let lvl = sim.chars[c].talent_burst() as usize;
     let b = 1.0 + c2_mult_bonus(sim, c);
     let ap = sim.circle_on_player(None, 7.0);
-    let hm = DOOM_HITMARKS[counter];
+    let hm = timing(sim).doom[counter];
     if counter == 0 {
         let ai = AttackInfo {
             actor: c,
@@ -402,7 +453,7 @@ fn skill_doom(sim: &mut Sim, c: usize, unseal: i64) -> KResult<ActionInfo> {
     if sim.chars[c].cons >= 6 {
         st_of(sim, c).c6_honor_ready = false;
     }
-    let fr = abil(DOOM_FRAMES[counter]);
+    let fr = abil(timing(sim).doom_len[counter]);
     Ok(abil_info(fr, fr[Action::Dash as usize], AnimState::Skill))
 }
 
@@ -425,7 +476,8 @@ fn skill_tap(sim: &mut Sim, c: usize) -> ActionInfo {
             };
             let ap = sim.circle_on_player(None, 6.0);
             sim.queue_attack(ai, ap, 0, 0, vec![particle_cb(c)]);
-            sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| skill_ticker(sim, c, src), SKILL_FIRST_TICK);
+            let first = timing(sim).crown[0];
+            sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| skill_ticker(sim, c, src), first);
         },
         SKILL_TAP_HITMARK,
     );
@@ -469,7 +521,7 @@ fn skill_hold(sim: &mut Sim, c: usize) -> ActionInfo {
             let ap = sim.circle_on_player(None, 6.0);
             sim.queue_attack(ai, ap, 0, 0, vec![particle_cb(c)]);
         },
-        SKILL_HOLD_HITMARK,
+        timing(sim).hold,
     );
     let fr = abil(55);
     abil_info(fr, fr[Action::Dash as usize], AnimState::Skill)
@@ -496,8 +548,8 @@ fn attack_honor(sim: &mut Sim, c: usize) -> ActionInfo {
     if n == 4 {
         ai.is_deployable = true;
     }
-    let n5 = if sim.flags.honor_n5_in_turn { HONOR_N5_IN_TURN } else { HONOR_HITMARKS[4] };
-    let hm = if n == 4 { n5 } else { HONOR_HITMARKS[n] };
+    let time = timing(sim);
+    let hm = time.honor[n];
     for (i, &d) in hm.iter().enumerate() {
         if i == hm.len() - 1 {
             to_stellar(sim, c, &mut ai, t::SKILL_ATTACK_SSC[n][lvl] * b, t::SKILL_ATTACK_S_SW[n][lvl] * b);
@@ -510,8 +562,11 @@ fn attack_honor(sim: &mut Sim, c: usize) -> ActionInfo {
         1 | 2 => 20.0,
         _ => 30.0,
     };
-    unseal_points(sim, c, pts);
-    let fr = honor_frames(n5[n5.len() - 1]);
+    match time.honor_points {
+        Some(at) => sim.queue_char_task(c, (c, pts), |sim, &(c, pts)| unseal_points(sim, c, pts), at[n]),
+        None => unseal_points(sim, c, pts),
+    }
+    let fr = honor_frames(time);
     let info = attack_info(sim, c, &fr, fr[n][Action::Invalid as usize], hm[hm.len() - 1]);
     sim.chars[c].advance_normal_index();
     info
@@ -716,18 +771,19 @@ impl Kit for Anastasya {
             return Ok(sim.default_dash(c, p));
         }
         sim.apply_dash_cd();
+        let len = timing(sim).dash;
         let p = p.clone();
         sim.add_task((c, p), |sim, (c, p)| {
                 let req = sim.abil_stam_cost(*c, Action::Dash, p);
                 sim.use_stam(req, Action::Dash);
             },
-            SKILL_DASH_LENGTH,
+            len,
         );
         let jump = sim.dash_to_jump_length(c);
         Ok(ActionInfo::new(
             jump,
-            |_, a, &jump| if a == Action::Jump { jump } else { SKILL_DASH_LENGTH },
-            SKILL_DASH_LENGTH,
+            |sim, a, &jump| if a == Action::Jump { jump } else { timing(sim).dash },
+            len,
             jump,
             AnimState::Dash,
         ))

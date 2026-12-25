@@ -160,10 +160,10 @@ fn random_energy_agrees_with_gcsim() {
         let d: f64 = s.mean - dps;
         assert!(d.abs() < 3.0 * (s.se * s.se + se * se).sqrt() + 0.002 * dps, "{} ± {}, gcsim {dps} ± {se}", s.mean, s.se);
     }
-    // лучшая до задержек — по правилам игры; эталон — gcsim с правкой fight/honor-n5.patch, 1200 боёв
+    // лучшая до задержек — по правилам игры; эталон — gcsim с правкой fight/anastasya-live.patch, 1200 боёв
     let g = Measure::new(9000, 6).lag(0, 0).check(600);
     let best = g.stats(&g.fight(include_str!("../../../rotations/user/history/no-lag.txt")).unwrap());
-    assert!((best.mean - 292_556.0).abs() < 3.0 * (best.se * best.se + 185.0f64.powi(2)).sqrt() + 0.002 * 292_556.0, "{} ± {}", best.mean, best.se);
+    assert!((best.mean - 272_760.0).abs() < 3.0 * (best.se * best.se + 130.0f64.powi(2)).sqrt() + 0.002 * 272_760.0, "{} ± {}", best.mean, best.se);
     // другие отряды и лучшая пара: 300 боёв gcsim
     let varka = run(include_str!("../../../rotations/varka/history/no-lag.txt"));
     let flins = run(include_str!("../../../rotations/flins/history/no-lag.txt"));

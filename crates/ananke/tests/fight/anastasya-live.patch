@@ -1,0 +1,140 @@
+diff --git a/internal/characters/anastasya/attack.go b/internal/characters/anastasya/attack.go
+index bca5c29..a13fd58 100644
+--- a/internal/characters/anastasya/attack.go
++++ b/internal/characters/anastasya/attack.go
+@@ -16,7 +16,7 @@ var (
+ 	attackHitmarks = [][]int{{17}, {25}, {11, 26}, {15, 24, 35}, {17}}
+ 
+ 	attackHonorFrames      [][]int
+-	attackHonorHitmarks    = [][]int{{8}, {6, 6 + 14}, {14}, {12, 12 + 8, 12 + 8 + 10}, {32, 32, 32}}
++	attackHonorHitmarks    = [][]int{{8}, {6, 6 + 14}, {15}, {12, 25, 30}, {33, 42, 51}}
+ 	attackHonorHitHaltTime = []float64{0.02, 0.03, 0.03, 0.03, 0.03}
+ )
+ 
+@@ -35,9 +35,9 @@ func init() {
+ 
+ 	attackHonorFrames[0] = frames.InitNormalCancelSlice(attackHonorHitmarks[0][0], 14)
+ 	attackHonorFrames[1] = frames.InitNormalCancelSlice(attackHonorHitmarks[1][1], 28)
+-	attackHonorFrames[2] = frames.InitNormalCancelSlice(attackHonorHitmarks[2][0], 26)
++	attackHonorFrames[2] = frames.InitNormalCancelSlice(attackHonorHitmarks[2][0], 34)
+ 	attackHonorFrames[3] = frames.InitNormalCancelSlice(attackHonorHitmarks[3][2], 40)
+-	attackHonorFrames[4] = frames.InitNormalCancelSlice(attackHonorHitmarks[4][0], 72)
++	attackHonorFrames[4] = frames.InitNormalCancelSlice(attackHonorHitmarks[4][2], 72)
+ }
+ 
+ func (c *char) Attack(p map[string]int) (action.Info, error) {
+@@ -127,7 +127,7 @@ func (c *char) attackHonor(_ map[string]int) (action.Info, error) {
+ 		)
+ 	}
+ 
+-	c.burstHonorOnAttack(counter)
++	c.QueueCharTask(func() { c.burstHonorOnAttack(counter) }, []int{3, 3, 4, 3, 44}[counter])
+ 
+ 	defer c.AdvanceNormalIndex()
+ 
+diff --git a/internal/characters/anastasya/burst.go b/internal/characters/anastasya/burst.go
+index 2a3bec3..f84d599 100644
+--- a/internal/characters/anastasya/burst.go
++++ b/internal/characters/anastasya/burst.go
+@@ -18,30 +18,30 @@ import (
+ 
+ var (
+ 	burstFrames  []int
+-	burstHitmark = 105
++	burstHitmark = 98
+ 	burstLoveKey = "anastasya-burst-love"
+ 
+ 	burstTriumphKey = "anastasya-burst-triumph"
+ 
+ 	burstHonorFrames  []int
+ 	burstHonorSeal    = 100
+-	burstHonorHitmark = 116
++	burstHonorHitmark = 109
+ 	burstHonorKey     = "anastasya-burst-honor"
+ 
+ 	skillTriumphFrames []int
+ 
+ 	skillDoomFrames   [3][]int
+-	skillDoomHitmarks = [3][]int{{5, 10, 15, 25, 30, 35}, {19}, {74}}
++	skillDoomHitmarks = [3][]int{{0, 11, 16, 23, 29, 34}, {24}, {77}}
+ )
+ 
+ func init() {
+-	burstFrames = frames.InitAbilSlice(109)
+-	burstHonorFrames = frames.InitAbilSlice(108)
+-	burstHonorFrames[action.ActionSwap] = 106
++	burstFrames = frames.InitAbilSlice(110)
++	burstHonorFrames = frames.InitAbilSlice(113)
++	burstHonorFrames[action.ActionSwap] = 111
+ 
+-	skillTriumphFrames = frames.InitAbilSlice(26)
++	skillTriumphFrames = frames.InitAbilSlice(15)
+ 
+-	skillDoomFrames[0] = frames.InitAbilSlice(34)
++	skillDoomFrames[0] = frames.InitAbilSlice(40)
+ 	skillDoomFrames[1] = frames.InitAbilSlice(45)
+ 	skillDoomFrames[2] = frames.InitAbilSlice(100)
+ }
+@@ -114,7 +114,7 @@ func (c *char) burstLoveOnSkillTick(ap info.AttackPattern) {
+ 		Mult:             burstLoveCrownSSC[c.TalentLvlBurst()],
+ 	}
+ 	c.toStellarWithDefault(&ai, burstLoveCrownSSC[c.TalentLvlBurst()], burstLoveCrownSSw[c.TalentLvlBurst()])
+-	c.Core.QueueAttack(ai, ap, 4, 4)
++	c.Core.QueueAttack(ai, ap, 18, 18)
+ }
+ 
+ func (c *char) burstInit() {
+@@ -248,8 +248,8 @@ func (c *char) skillTriumph() (action.Info, error) {
+ 	c.Core.QueueAttack(
+ 		ai,
+ 		combat.NewCircleHitOnTarget(c.Core.Combat.PrimaryTarget(), nil, 5),
+-		28,
+-		28,
++		0,
++		0,
+ 	)
+ 	c.DeleteStatus(burstTriumphKey)
+ 	return action.Info{
+diff --git a/internal/characters/anastasya/dash.go b/internal/characters/anastasya/dash.go
+index 75a9f5f..eb9ae69 100644
+--- a/internal/characters/anastasya/dash.go
++++ b/internal/characters/anastasya/dash.go
+@@ -4,7 +4,7 @@ import (
+ 	"github.com/genshinsim/gcsim/pkg/core/action"
+ )
+ 
+-const skillDashLength = 14
++const skillDashLength = 16
+ 
+ func (c *char) Dash(p map[string]int) (action.Info, error) {
+ 	if !c.StatusIsActive(skillHoldKey) {
+diff --git a/internal/characters/anastasya/skill.go b/internal/characters/anastasya/skill.go
+index 5b51ca6..d067f77 100644
+--- a/internal/characters/anastasya/skill.go
++++ b/internal/characters/anastasya/skill.go
+@@ -18,8 +18,8 @@ const (
+ 	skillTapKey         = "anastasya-skill-tap"
+ 	skillHoldKey        = "anastasya-skill-hold"
+ 	skillTapHitmark     = 17
+-	skillHoldHitmark    = 10
+-	skillFirstTickDelay = 139 - skillTapHitmark
++	skillHoldHitmark    = 45
++	skillFirstTickDelay = 161 - skillTapHitmark
+ 	skillParticleICDKey = "anastasya-particle-icd"
+ )
+ 
+@@ -112,12 +112,12 @@ func (c *char) skillTicker(src int) {
+ 	c.Core.QueueAttack(ai, ap, 0, 0)
+ 
+ 	c.toStellar(&ai, skillCrownSSC[c.TalentLvlSkill()], skillCrownSSw[c.TalentLvlSkill()])
+-	c.Core.QueueAttack(ai, ap, 4, 4)
++	c.Core.QueueAttack(ai, ap, 6, 6)
+ 
+ 	c.burstLoveOnSkillTick(ap)
+ 	c.QueueCharTask(func() {
+ 		c.skillTicker(src)
+-	}, 118)
++	}, 120)
+ }
+ 
+ func (c *char) skillHold(_ map[string]int) (action.Info, error) {
