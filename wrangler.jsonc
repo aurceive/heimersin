@@ -5,5 +5,7 @@
   "compatibility_date": "2026-12-26",
   "workers_dev": true,
   "build": { "command": "sh tools/site.sh" },
-  "assets": { "directory": "target/site" }
+  "assets": { "directory": "target/site" },
+  // `wrangler preview`, which builds branches, fails without this block even when there is nothing to set
+  "previews": {}
 }
