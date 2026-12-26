@@ -4,7 +4,9 @@
 // It runs in this browser on workers. Loaded before base.js and uses its pieces when called.
 
 const SLOTS5 = Object.keys(SLOT);
-const picking = {sets: 'any', others: false, who: null}; // the last choices
+// the last choices; `out` are the artifacts turned down, by what they are: their numbers change with the inventory
+const picking = {sets: 'any', others: false, who: null, level: 0, out: new Set()};
+const turnedDown = () => new Set(mine.artifacts.map((x, i) => i).filter(i => picking.out.has(pieceKey(mine.artifacts[i]))));
 let gather = null; // the pick in progress: {stop}
 
 /** What sets a character could wear: [[{key, count}], …]. Two pieces are needed in different slots. */
@@ -19,11 +21,12 @@ function setChoices(items) {
 /** Sums are added up in any order, so neither the order of the stats nor the last digit matters. */
 const sameSums = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].every(k => Math.abs((a[k] || 0) - (b[k] || 0)) < 1e-3);
 /** Pick for the characters `who` of the packed model `m`. `say(done, all, text)` tells the progress. The answer: the new model and
-    the chosen artifacts, numbers in `mine.artifacts` by character. `out` holds the numbers that must not be used. */
-async function pickAll({m, lag, who, any, others, out, shares}, run, say) {
+    the chosen artifacts, numbers in `mine.artifacts` by character. `out` holds the numbers that must not be used,
+    `level` is the lowest level that will do. */
+async function pickAll({m, lag, who, any, others, out, level = 0, shares}, run, say) {
   pool ||= makePool();
   const all = mine.artifacts, stats = all.map(x => sumOf([x])), team = new Set(m.heroes.map(x => wearer(inSquad(x.key))));
-  const home = i => wearer(all[i].location), usable = all.map((x, i) => i).filter(i => SLOTS5.includes(all[i].slotKey) && !out?.has(i) && (others || !all[i].location || team.has(home(i))));
+  const home = i => wearer(all[i].location), usable = all.map((x, i) => i).filter(i => SLOTS5.includes(all[i].slotKey) && !out?.has(i) && all[i].level >= level && (others || !all[i].location || team.has(home(i))));
   const worn = k => { const f = Array(5).fill(null); usable.forEach(i => { if (home(i) === wearer(inSquad(k)) && all[i].location) f[SLOTS5.indexOf(all[i].slotKey)] = i; }); return f; };
   // whoever is not being fitted but wears real artifacts keeps them
   const kept = new Set(m.heroes.filter(x => x.own && !who.includes(x.key)).flatMap(x => worn(x.key)).filter(i => i !== null));
@@ -96,14 +99,14 @@ async function pickAll({m, lag, who, any, others, out, shares}, run, say) {
 /** The window: what to fit, the progress and the answer. `use(heroes)` puts the found builds into the team. */
 function pickDialog({m, lag, detail, use}) {
   const keys = m.heroes.map(x => x.key), chosen = new Set(picking.who?.filter(k => keys.includes(k)).length ? picking.who.filter(k => keys.includes(k)) : keys.filter(k => mineHero(k)).length ? keys.filter(k => mineHero(k)) : keys);
-  const out = new Set(); // artifacts the user has turned down
   const box = h('div', {class: 'stack'}), check = (id, label, on, put) => h('label', {class: 'check'}, h('input', {id, type: 'checkbox', checked: on, onchange: e => put(e.target.checked)}), label);
-  const top = dialogHead(T('Pick my artifacts'));
+  const top = dialogHead(T('Pick my artifacts')), stock = l => mine.artifacts.filter(x => x.level >= l && !picking.out.has(pieceKey(x))).length;
+  const again = () => { dialog(top, box); $('dialog').classList.add('wide-dialog'); ask(); };
   const ask = () => box.replaceChildren(...[
     h('p', {class: 'dim'}, T('Finds the best artifacts from your inventory for this rotation. Weapons, levels and the rotation itself stay the same.')),
     h('div', {class: 'stack'}, h('b', {}, T('For whom')), h('div', {class: 'who'}, keys.map(k => h('button', {id: 'pi-' + k, type: 'button', class: 'pick-who', 'aria-pressed': String(chosen.has(k)), onclick: e => { if (!chosen.delete(k)) chosen.add(k); e.currentTarget.setAttribute('aria-pressed', String(chosen.has(k))); }}, face(k, 'round'), h('span', {class: 'cut'}, hero(k).name), icon('check'))))),
-    h('div', {class: 'fields two'}, picker(T('Artifact sets'), [['any', T('try all sets')], ['same', T('keep the sets of the team')]], picking.sets, v => { picking.sets = v; })),
-    out.size > 0 && h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Turned down: {0}', many(out.size, 'artifact', 'artifacts'))), h('button', {type: 'button', class: 'quiet', onclick: () => { out.clear(); ask(); }}, T('Allow them again'))),
+    h('div', {class: 'fields two'}, picker(T('Artifact sets'), [['any', T('try all sets')], ['same', T('keep the sets of the team')]], picking.sets, v => { picking.sets = v; }), picker(T('Artifact level'), [[0, T('any')], [16, T('+16 and up')], [20, '+20']].map(([l, t]) => [l, `${t} · ${int(stock(l))}`]), picking.level, v => { picking.level = +v; })),
+    h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Never take: {0}', many(turnedDown().size, 'artifact', 'artifacts'))), h('button', {id: 'pi-out', type: 'button', class: 'quiet', onclick: () => turnDown(again)}, T('Choose')), turnedDown().size > 0 && h('button', {type: 'button', class: 'quiet', onclick: () => { picking.out.clear(); ask(); }}, T('Allow them again'))),
     check('pi-others', T('Also take artifacts worn by characters outside the team'), picking.others, on => { picking.others = on; }),
     h('div', {class: 'row'}, h('button', {id: 'pi-start', type: 'button', class: 'main', onclick: guard(start)}, icon('flower'), T('Pick')))].filter(Boolean));
   const start = async () => {
@@ -113,7 +116,7 @@ function pickDialog({m, lag, detail, use}) {
     d.addEventListener('close', () => { run.stop = true; }, {once: true});
     box.replaceChildren(h('div', {class: 'progress'}, bar), h('div', {class: 'row spread'}, line, num), h('div', {class: 'row'}, h('button', {type: 'button', onclick: () => { run.stop = true; ask(); }}, T('Stop'))));
     try {
-      const got = await pickAll({m, lag, who: picking.who, any: picking.sets === 'any', others: picking.others, out, shares: detail?.heroes}, run, (a, b, k) => { bar.style.width = `${b ? a / b * 100 : 0}%`; num.textContent = T('{0} of {1}', a, b); if (k) line.textContent = hero(k).name; });
+      const got = await pickAll({m, lag, who: picking.who, any: picking.sets === 'any', others: picking.others, out: turnedDown(), level: picking.level, shares: detail?.heroes}, run, (a, b, k) => { bar.style.width = `${b ? a / b * 100 : 0}%`; num.textContent = T('{0} of {1}', a, b); if (k) line.textContent = hero(k).name; });
       if (!got || run.stop) return;
       line.textContent = T('Checking in 300 fights…');
       const [was, now] = await engineAsk({eval: {items: [m, got.model], lag, rolls: 300, detail: false}}, 120);
@@ -130,7 +133,7 @@ function pickDialog({m, lag, detail, use}) {
       const x = mine.artifacts[i], old = mineNow(k, x.slotKey), y = mine.artifacts[old], rest = wornBy('artifacts', inSquad(k)).filter(z => z.slotKey !== x.slotKey), a = heroStats(inSquad(k), y ? [...rest, y] : rest), b = heroStats(inSquad(k), [...rest, x]);
       return pieceCard(i, {cls: old === i ? 'same' : '', more: old === i ? h('div', {class: 'gear-bar still dim'}, icon('check'), T('already worn'))
         : [a && changes(a, b, 4), h('div', {class: 'instead'}, y ? [h('span', {class: 'dim'}, T('instead of')), suitFace(low(y.setKey)), h('span', {class: 'cut'}, '+' + y.level, ' ', statIcon(GOOD_STAT[y.mainStatKey]), critOf(y) > 0 && h('span', {class: 'dim'}, ' CV ' + point(critOf(y).toFixed(1))))] : h('span', {class: 'dim'}, T('The slot was empty')),
-          h('button', {type: 'button', class: 'quiet', title: T('Pick again without this artifact'), onclick: guard(() => { out.add(i); return start(); })}, T('Not this one'))),
+          h('button', {type: 'button', class: 'quiet', title: T('Pick again without this artifact'), onclick: guard(() => { picking.out.add(pieceKey(x)); return start(); })}, T('Not this one'))),
         h('div', {class: 'gear-bar still'}, h('span', {class: 'who-wears'}, x.location ? [face(whose(x), 'round'), h('span', {}, T('take from {0}', hero(whose(x)).name))] : [h('span', {class: 'badge-icon'}, icon('bag')), h('span', {class: 'dim'}, T('Inventory'))]))]});
     };
     const person = k => {
@@ -152,6 +155,21 @@ function pickDialog({m, lag, detail, use}) {
   ask();
   dialog(top, box);
   $('dialog').classList.add('wide-dialog');
+}
+
+/** The window with every artifact: a press turns it down for the pick or allows it again. */
+function turnDown(back) {
+  const v = {set: '', slot: new Set(), only: picking.out.size > 0}, box = h('div', {class: 'cards'}), key = i => pieceKey(mine.artifacts[i]), all = mine.artifacts.map((x, i) => i);
+  const card = i => { const c = pieceCard(i, {cls: picking.out.has(key(i)) ? 'refused' : '', open: {name: T('Never take it: {0}', suitName(mine.artifacts[i].setKey)), on: () => { const k = key(i); if (!picking.out.delete(k)) picking.out.add(k); c.classList.toggle('refused', picking.out.has(k)); c.querySelector('.cover').setAttribute('aria-pressed', String(picking.out.has(k))); }}}); c.querySelector('.cover').setAttribute('aria-pressed', String(picking.out.has(key(i)))); return c; };
+  const fill = () => {
+    const list = all.filter(i => { const x = mine.artifacts[i]; return (!v.set || low(x.setKey) === v.set) && (!v.slot.size || v.slot.has(x.slotKey)) && (!v.only || picking.out.has(key(i))); }).sort((a, b) => critOf(mine.artifacts[b]) - critOf(mine.artifacts[a]));
+    if (list.length) grow(box, list, card); else box.replaceChildren(nothing(() => turnDown(back)));
+  };
+  const only = h('button', {type: 'button', class: 'press', 'aria-pressed': String(v.only), onclick: () => { v.only = !v.only; only.setAttribute('aria-pressed', String(v.only)); fill(); }}, T('Only the turned down'));
+  fill();
+  dialog(dialogHead(T('Artifacts never to take')), h('div', {class: 'stack'}, empty(T('Press an artifact to keep it out of the pick; press again to allow it.')), h('div', {class: 'list-bar'}, suitPicker(v, mine.artifacts, fill), toggles(Object.entries(SLOT).map(([s, n]) => [s, icon(s), T(n)]), v.slot, fill, T('Slot')), only)), box);
+  $('dialog').classList.add('wide-dialog', 'tall');
+  $('dialog').back = back;
 }
 
 /** Mark artifacts as worn. As in the game, whoever loses one gets the one it is swapped for. */

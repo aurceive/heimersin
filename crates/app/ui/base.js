@@ -358,7 +358,7 @@ async function route() {
   drawFrame();
   let v;
   try {
-    v = page === 'squad' ? await pageSquad(path[1], path[2] || '') : page === 'heroes' ? pageHeroes() : page === 'weapons' ? pageArms() : page === 'artifacts' ? pageArtifacts() : page === 'own' ? pageOwn(path[1], path[2]) : page === 'edit' ? pageEdit(path[1]) : page === 'search' ? pageSearch() : pageSquads();
+    v = page === 'squad' ? await pageSquad(path[1], path[2] || '') : page === 'heroes' ? pageHeroes() : page === 'weapons' ? pageArms() : page === 'artifacts' ? pageArtifacts() : page === 'own' ? pageOwn(path[1], path[2]) : page === 'edit' ? pageEdit(path[1]) : page === 'take' ? await pageTake(path[1] || '') : page === 'search' ? pageSearch() : pageSquads();
   } catch (e) {
     v = [h('h1', {}, T('Something went wrong')), h('p', {}, e.message)];
   }

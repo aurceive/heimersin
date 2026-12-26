@@ -1,0 +1,91 @@
+'use strict';
+// Teams as text: a link, a file or a gcsim config, both ways, after Stellar Optimizer (docs/interface.md). A link carries the
+// team in the part of the address after #, which browsers do not send to any server. What comes in is somebody else's, so only
+// known fields with sane values are taken from it. Loaded before base.js and uses its pieces when called.
+
+const TEAM_FILE = 'heimersin-team', LINK = '#take/';
+const inflated = 200_000; // characters; a real team takes two or three thousand
+
+async function pump(data, stream) {
+  const out = [], reader = new Blob([data]).stream().pipeThrough(stream).getReader();
+  for (let n = 0;;) {
+    const {done, value} = await reader.read();
+    if (done) return new Uint8Array(await new Blob(out).arrayBuffer());
+    if ((n += value.length) > inflated) { reader.cancel(); throw new Error(); }
+    out.push(value);
+  }
+}
+const parcel = x => ({format: TEAM_FILE, version: 1, name: x.name, lag: x.rating?.lag, model: x.model});
+async function linkOf(x) {
+  const v = await pump(JSON.stringify(parcel(x)), new CompressionStream('deflate-raw'));
+  return location.href.split('#')[0] + LINK + btoa(String.fromCharCode(...v)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+async function unlink(code) {
+  try {
+    const v = Uint8Array.from(atob(code.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0));
+    return new TextDecoder().decode(await pump(v, new DecompressionStream('deflate-raw')));
+  } catch { throw new Error(T('The link is damaged: copy it again in full.')); }
+}
+
+/** A model out of anything: unknown characters are an error, unknown details are dropped. */
+function cleanModel(m) {
+  const whole = (x, a, b, d) => Number.isInteger(x) && x >= a && x <= b ? x : d, one = (x, list, d) => list.includes(x) ? x : d;
+  const level = x => Array.isArray(x) && Number.isInteger(x[0]) && Number.isInteger(x[1]) && x[0] >= 1 && x[0] <= x[1] && x[1] <= 100 ? [x[0], x[1]] : [90, 90];
+  if (!Array.isArray(m?.heroes) || !m.heroes.length || m.heroes.length > SLOTS || !Array.isArray(m.circles)) throw new Error(T('There is no team in it.'));
+  const heroes = m.heroes.map(x => {
+    if (!pick[x?.key]) throw new Error(T('This version does not know the character {0}.', String(x?.key).slice(0, 40)));
+    const cls = pick[x.key].class, arm = pick[x.weapon]?.class === cls && meta.weapons.some(w => w.key === x.weapon) ? x.weapon : meta.weapons.find(w => w.class === cls).key;
+    const free = Array.isArray(x.free) && x.free.length === meta.subs.length ? x.free.map(n => whole(n, 0, 10, 0)) : Array(meta.subs.length).fill(0);
+    const y = {key: x.key, cons: whole(x.cons, 0, 6, 0), talents: [0, 1, 2].map(i => whole(x.talents?.[i], 1, 15, 10)), weapon: arm, refine: whole(x.refine, 1, 5, 1),
+      params: Object.fromEntries(Object.entries(arm === x.weapon && x.params || {}).filter(([k, n]) => /^\w{1,40}$/.test(k) && Number.isInteger(n))),
+      sets: (Array.isArray(x.sets) ? x.sets : []).filter(p => meta.sets.some(s => s.key === p?.key)).slice(0, 2).map(p => ({key: p.key, count: whole(p.count, 1, 5, 2)})),
+      sands: one(x.sands, meta.sands, 'atk%'), goblet: one(x.goblet, meta.goblet, 'atk%'), circlet: one(x.circlet, meta.circlet, 'cr'), free};
+    setLevel(y, 'level', level(x.level));
+    setLevel(y, 'arm', level(x.arm));
+    if (x.own && typeof x.own === 'object') y.own = Object.fromEntries(Object.entries(x.own).filter(([k, n]) => GOOD_OF[k] && Number.isFinite(n) && Math.abs(n) < 1e5));
+    return y;
+  });
+  if (new Set(heroes.map(x => x.key)).size < heroes.length) throw new Error(T('A character is in this team twice.'));
+  return {heroes, circles: m.circles.slice(0, 6).map(c => String(c).slice(0, 5000)), dry: m.dry === true};
+}
+/** A link, the text of a file or a gcsim config: {name, lag, model}. */
+async function readTeam(text) {
+  text = text.trim();
+  const code = text.match(/#take\/([\w-]+)/)?.[1];
+  if (code) text = await unlink(code);
+  if (!text || text.endsWith(LINK)) throw new Error(T('There is no team in it.'));
+  if (!text.startsWith('{')) return {name: '', lag: null, model: cleanModel(await call('/api/parse', {text}))};
+  let v;
+  try { v = JSON.parse(text); } catch { throw new Error(T('This is not a JSON file.')); }
+  if (v?.format !== TEAM_FILE) throw new Error(T('This is not a team of this site.'));
+  return {name: String(v.name ?? '').slice(0, 120), lag: LAGS.find(l => l + '' === v.lag + '') || null, model: cleanModel(v.model)};
+}
+
+/** The ways to hand a team over. `x` is a variant from My teams. */
+const shareItems = x => [
+  {icon: 'link', text: T('Copy a link to the team'), on: guard(async () => { await navigator.clipboard.writeText(await linkOf(x)); say(T('The link is copied. The whole team is inside it.')); })},
+  {icon: 'upload', text: T('Save as a file'), on: () => saveFile(JSON.stringify(parcel(x), null, 1), x.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') + '.team.json')},
+  ...finished(x) ? [{icon: 'copy', text: T('Copy the gcsim config'), on: guard(() => copyText(x.model))}] : []];
+
+/** The window that takes a team in any of the three forms. `on` gets it. */
+function takeDialog(title, note, on) {
+  const area = h('textarea', {rows: 9, spellcheck: 'false', 'aria-label': T('Link, team file or gcsim config'), placeholder: T('Link, team file or gcsim config')}), take = guard(async text => { const v = await readTeam(text); shut(); await on(v); });
+  const file = h('input', {type: 'file', accept: '.json,.txt,application/json,text/plain', 'aria-label': T('Team file'), onchange: guard(async () => { if (file.files[0]) await take(await file.files[0].text()); })});
+  area.addEventListener('dragover', e => e.preventDefault());
+  area.addEventListener('drop', guard(async e => { const f = e.dataTransfer.files[0]; if (f) { e.preventDefault(); await take(await f.text()); } }));
+  dialog(dialogHead(title), empty(note), area, h('div', {class: 'row spread'}, h('button', {type: 'button', class: 'main', onclick: () => take(area.value)}, icon('download'), T('Import')), file));
+  area.focus();
+}
+const keepTeam = async (v, name) => {
+  const {id} = await call('/api/save', {id: null, name, model: v.model, rating: null});
+  await loadOwn();
+  go(deskLink(id));
+};
+const importTeam = () => takeDialog(T('Import a team'), T('Paste a link to a team, the text of a team file or a gcsim config, or choose a file.'), v => keepTeam(v, v.name || hero(v.model.heroes[0].key).name));
+
+/** A team from a link is shown first and kept only when asked, so that opening the link twice makes no copies. */
+async function pageTake(code) {
+  const v = await readTeam(LINK + code), name = v.name || team(v.model.heroes.map(x => x.key)), keys = v.model.heroes.map(x => x.key);
+  return [pageHead(name, null, act('plus', T('Copy to My teams'), guard(() => keepTeam(v, name)), 'main')), h('p', {class: 'dim'}, T('Somebody has shared this team with you. Its damage appears once it is in My teams.')), members(v.model.heroes), h('div', {class: 'row'}, resonanceLine(keys, true)),
+    ...v.model.circles.some(Boolean) ? [h('section', {class: 'card'}, h('h2', {}, T('Rotation')), v.model.circles.filter((c, i, a) => i < 2 || c !== a[i - 1]).map(c => h('p', {class: 'mono'}, c)))] : []];
+}
