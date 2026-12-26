@@ -191,7 +191,7 @@ impl Server {
 fn the_server_serves_only_its_page() {
     let s = Server::new();
     assert_eq!(s.get("/").0, 200);
-    assert!(s.get("/app.js").1.len() > 1000);
+    assert!(s.get("/search.js").1.len() > 1000);
     assert_eq!(s.get("/../Cargo.toml").0, 404);
     // a foreign host and a foreign page
     assert_eq!(s.raw("GET / HTTP/1.1\r\nHost: evil.example\r\n\r\n").0, 403);
@@ -276,7 +276,7 @@ fn the_base_is_served_and_can_be_taken() {
     std::fs::create_dir_all(s.root.join("base")).unwrap();
     std::fs::copy(project().join("base/base.json"), s.root.join("base/base.json")).unwrap();
     let get = |p: &str| serde_json::from_str::<Value>(&s.get(p).1).unwrap();
-    assert!(s.get("/").1.contains("/base.js") && s.get("/old").1.contains("/app.js"));
+    assert!(s.get("/").1.contains("/base.js") && s.get("/old").1.contains("/base.js"));
     let all = get("/api/squads");
     assert_eq!(all.as_array().unwrap().len(), 7);
     // the Traveler in a team has no twin named
