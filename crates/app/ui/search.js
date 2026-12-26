@@ -70,7 +70,7 @@ function drawSearch() {
       j.running && j.trying && h('span', {class: 'dim small num'}, T('Best of this pass so far: about {0}', int(j.trying))),
       j.best && h('div', {class: 'row'}, h('b', {class: 'dps'}, int(j.best.mean)), h('span', {class: 'dim num'}, `± ${int(j.best.se)} DPS`), gain != null && h('span', {class: 'num ' + (gain > 0 ? 'good' : 'dim')}, gain > 0 ? T('+{0} over the start', pct(gain)) : T('not better than the start yet'))),
       j.points.length > 1 && climb(j.points, Math.max(j.elapsed, 1)),
-      h('div', {class: 'row'}, found && h('a', {id: 'se-open', class: 'btn' + (j.running ? '' : ' main'), href: `#own/${squadId(found.heroes)}/${encodeURIComponent(found.id)}`}, T('Open the result')),
+      h('div', {class: 'row'}, found && h('a', {id: 'se-open', class: 'btn' + (j.running ? '' : ' main'), href: deskLink(found.id, 'rotation')}, T('Open the result')),
         found && !j.running && h('button', {id: 'se-again', onclick: () => searchOwn(found)}, T('Search further')), j.running && h('button', {id: 'se-stop', onclick: stopSearch}, T('Stop'))),
       j.running && empty(T('Every improvement is saved to My teams at once. You can open other pages here, but keep this tab open.'))),
     h('section', {class: 'card'}, h('h2', {}, T('Attempts')), j.log.length ? h('table', {class: 'tries'}, h('tbody', {}, j.log.slice(-60).reverse().map(note))) : empty(T('No results yet.'))));
@@ -157,12 +157,15 @@ async function consider(m, what, order) {
   return true;
 }
 async function saveFound(order) {
-  const {id} = await call('/api/save', {id: job.saved || order.into, name: order.name, model: job.model, rating: job.best});
+  await keepNow();
+  // whoever has written a rotation there meanwhile keeps it: the found one becomes a team of its own
+  const into = job.saved || order.into, now = own.find(x => x.id === into), theirs = into && (!now || now.model.circles.length > 0 && !(job.wrote && sameModel(now.model, job.wrote)));
+  const {id} = await call('/api/save', {id: theirs ? null : into, name: order.name, model: job.model, rating: job.best});
   job.saved = id;
+  job.wrote = job.model;
   await loadOwn();
-  // an open editor of the same team takes the found rotation, unless it has changes of its own
-  const {path} = at();
-  if (path[0] === 'edit' && ed?.id === id && !dirty() || path[0] === 'own' && (!path[1] || path[1] === squadId(job.heroes)) && !$('dialog')?.open) route();
+  // the open page of the team takes the found rotation
+  if (at().path[0] === 'edit' && ed?.id === id || at().path[0] === 'own' && !$('dialog')?.open) route();
 }
 async function passes(order) {
   const text = async m => (await call('/api/text', m)).text, over = () => job.stop || elapsed() >= order.minutes * 60;

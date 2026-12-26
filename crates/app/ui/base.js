@@ -78,7 +78,7 @@ function peak(s) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Addresses: #squads, #squad/<team>/<tab>?r=<rotation>&e=<energy>&l=<level>, #heroes, #own, #own/<team>/<variant>
+// Addresses: #squads, #squad/<team>/<tab>?r=<rotation>&e=<energy>&l=<level>, #heroes, #own, #edit/<variant>/<tab>
 
 const at = () => { const [p, q] = decodeURIComponent(location.hash.slice(1)).split('?'); return {path: p.split('/'), q: new URLSearchParams(q || '')}; };
 function link(path, q = {}) {
@@ -145,7 +145,7 @@ async function pageSquad(id, tab) {
       choose('r', T('Rotation'), v.rows.map(x => [x.r.id, T('No. {0}, {1}', x.n, dps(x.c))]), v.cur.r.id),
       choose('e', T('Energy'), [['', T('normal')], ['none', T('ignored')]], v.energy === 'none' ? 'none' : ''),
       v.levels.length > 1 && choose('l', T('Constellations'), v.levels.map(l => [l, levelName(l)]), v.level)),
-    now === '' && saved.length > 0 && h('div', {class: 'shared'}, h('span', {}, T('You have this team: '), h('b', {}, saved.map(x => x.name).join(', '))), h('a', {class: 'btn', href: '#own/' + id}, T('Open mine'))),
+    now === '' && saved.length > 0 && h('div', {class: 'shared'}, h('span', {}, T('You have this team: '), h('b', {}, saved.map(x => x.name).join(', '))), h('a', {class: 'btn', href: deskLink(saved[0].id)}, T('Open mine'))),
     ...(now === '' ? tabTeam(s, v) : now === 'calc' ? tabCalc(s, d, v) : tabHero(s, v, now)),
   ];
 }
@@ -247,7 +247,7 @@ const model = x => ({heroes: x.c.heroes, circles: x.r.circles, dry: x.c.energy =
 async function take(x) {
   const {id} = await call('/api/save', {id: null, name: T('{0}, Base No. {1}', hero(x.r.order[0]).name, x.n), model: model(x), rating: {mean: x.c.mean, se: x.c.se, lag: [0, 10]}});
   await loadOwn();
-  go(`#own/${squadId(x.c.heroes.map(y => y.key))}/${encodeURIComponent(id)}`);
+  go(deskLink(id));
   say(site ? T('The team is now in My teams. It is saved in this browser only.') : T('The team is now in My teams. That copy is yours: change its rotation and builds however you like.'));
 }
 const copyConfig = x => copyText(model(x));
@@ -364,7 +364,7 @@ async function route() {
   }
   if (t !== turn) return;
   $('main').replaceChildren(...v.flat().filter(Boolean));
-  if (page === 'edit') drawEditor();
+  drawEditor();
   document.title = ($('main').querySelector('h1')?.textContent || 'heimersin') + ' — heimersin';
 }
 // progress: in full on its own tab, as a line in the menu elsewhere

@@ -54,9 +54,9 @@ function suitOf(x, slot) {
   return n < 0 ? null : v[n];
 }
 /** A member with everything they wear and what it adds up to. `more` goes to the right of the name. */
-function memberCard(x, {href, more} = {}) {
+function memberCard(x, {href, more, pieces} = {}) {
   const k = inSquad(x.key), v = buildStats(x), main = {flower: 'hp', plume: 'atk', sands: x.sands, goblet: x.goblet, circlet: x.circlet}, free = meta.subs.map((s, i) => [s, x.free?.[i] || 0]).filter(y => y[1]);
-  const slot = s => { const set = suitOf(x, s), m = GOOD_OF[main[s]]; return h('span', {class: 'pic piece ' + (set ? 'r5' : 'any'), title: [T(SLOT[s]), set ? setName(set) : T('any set'), !x.own && stat(main[s])].filter(Boolean).join(', ')}, set && picture('sets', `${set}_${s}`) || icon(s), !x.own && m && h('span', {class: 'chip-main'}, statIcon(main[s]), figure(m, mainValue({mainStatKey: m, rarity: 5, level: 20})))); };
+  const slot = s => { const real = pieces?.find(y => y.slotKey === s); if (real) return h('span', {class: 'pic piece r' + real.rarity, title: [T(SLOT[s]), suitName(real.setKey), stat(GOOD_STAT[real.mainStatKey])].join(', ')}, setPicture(real), h('span', {class: 'chip-level ' + tone(1 + real.level / 4)}, '+' + real.level), h('span', {class: 'chip-main'}, statIcon(GOOD_STAT[real.mainStatKey]), figure(real.mainStatKey, mainValue(real)))); const set = suitOf(x, s), m = GOOD_OF[main[s]]; return h('span', {class: 'pic piece ' + (set ? 'r5' : 'any'), title: [T(SLOT[s]), set ? setName(set) : T('any set'), !x.own && stat(main[s])].filter(Boolean).join(', ')}, set && picture('sets', `${set}_${s}`) || icon(s), !x.own && m && h('span', {class: 'chip-main'}, statIcon(main[s]), figure(m, mainValue({mainStatKey: m, rarity: 5, level: 20})))); };
   return h('section', {class: 'member', style: tint(x.key)},
     h('div', {class: 'member-top'}, picture('cards', twinKey(x.key)), picture('heroes', twinKey(x.key)), h('div', {}, h('h3', {}, icon(hero(k).element), href ? h('a', {href}, hero(k).name + twin(x.key), icon('next')) : hero(k).name + twin(x.key)), h('div', {class: 'tags'}, levelTag((x.level || [90])[0]), consBadge(x.cons), talentTag(x.talents))), more && h('div', {class: 'row member-more'}, more)),
     h('div', {class: 'wears'}, x.weapon ? h('div', {class: 'gear-card'}, armFace({key: x.weapon, level: x.arm?.[0] ?? 90, ascension: x.arm ? CAPS.indexOf(x.arm[1]) : 6, refinement: x.refine})) : h('div', {class: 'gear-none'}, icon(hero(k).weapon), T('not selected')), h('div', {class: 'five'}, Object.keys(SLOT).map(slot))),
@@ -128,8 +128,6 @@ function pageSquads() {
 // My teams. Variants with the same characters form a stack: one card in the list, a switcher inside.
 
 async function loadOwn() { own = (await call('/api/variants')).items.filter(x => x.mine); }
-const edit = x => '#edit/' + encodeURIComponent(x.id);
-const ownLink = x => `#own/${squadId(x.heroes)}/${encodeURIComponent(x.id)}`;
 function stacks() {
   const m = new Map();
   for (const x of own) { const k = squadId(x.heroes); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
@@ -139,19 +137,19 @@ function stacks() {
 async function copyOwn(x) {
   const {id} = await call('/api/save', {id: null, name: x.name + T(', copy'), model: x.model, rating: x.rating});
   await loadOwn();
-  go(ownLink({...x, id}));
+  go(deskLink(id));
   say(T('The copy is saved.'));
 }
 /** Deletes at once: the message offers to put it back. */
 async function drop(x) {
-  const draft = localStorage.getItem(draftKey(x.id));
+  if (ed?.id === x.id) ed = null;
+  await writing;
   await call('/api/remove', {id: x.id});
   localStorage.removeItem(draftKey(x.id));
   await loadOwn();
   if (at().path.length > 1) go('#own'); else await route();
   say(T('Deleted: {0}', x.name), T('Undo'), guard(async () => {
-    const {id} = await call('/api/save', {id: null, name: x.name, model: x.model, rating: x.rating});
-    if (draft) localStorage.setItem(draftKey(id), draft);
+    await call('/api/save', {id: null, name: x.name, model: x.model, rating: x.rating});
     await loadOwn();
     await route();
   }));
@@ -161,6 +159,7 @@ function renameOwn(x) {
     const name = input.value.trim();
     if (!name) return;
     shut();
+    if (ed?.id === x.id) ed = null;
     await call('/api/save', {id: x.id, name, model: x.model, rating: x.rating});
     await loadOwn();
     await route();
@@ -180,24 +179,18 @@ function pageOwn(id, variant) {
     const by = {time: (a, b) => newest(a) - newest(b), dps: (a, b) => mean(a) - mean(b), name: (a, b) => -a.v[0].name.localeCompare(b.v[0].name, lang)};
     const fill = () => {
       const list = all.filter(s => teamFits(v, s.v[0].heroes, s.v.map(x => x.name).join(' '))).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](a, b) || newest(b) - newest(a));
-      box.replaceChildren(list.length ? teamList(list.map(({id, v: [x, ...rest]}) => teamCard({cls: rest.length ? 'pile' : '', href: id ? '#own/' + id : edit(x), name: x.name, title: x.name, heroes: x.model.heroes, dps: x.rating?.mean ?? null, foot: [rest.length > 0 && many(rest.length + 1, 'variant', 'variants'), draftOf(x.id) && h('span', {class: 'warn'}, ' ', T('unsaved changes'))],
-        acts: [h('a', {class: 'btn tool', href: edit(x), 'aria-label': T('Edit'), title: T('Edit')}, icon('pencil')), tool('dots', T('Actions'), e => ownMenu(x, e.currentTarget), {'aria-haspopup': 'true'})]}))) : nothing(() => { Object.assign(v, listState(v.sort, v.up)); route(); }));
+      box.replaceChildren(list.length ? teamList(list.map(({id, v: [x, ...rest]}) => teamCard({cls: rest.length ? 'pile' : '', href: deskLink(x.id), name: x.name, title: x.name, heroes: x.model.heroes, dps: x.rating?.mean ?? null, foot: [rest.length > 0 && many(rest.length + 1, 'variant', 'variants')],
+        acts: [tool('dots', T('Actions'), e => ownMenu(x, e.currentTarget), {'aria-haspopup': 'true'})]}))) : nothing(() => { Object.assign(v, listState(v.sort, v.up)); route(); }));
       bar.count(list.length, all.length);
     };
     const bar = teamBar(v, all.map(s => s.v[0].heroes), [['time', T('Last changed')], ['dps', 'DPS'], ['name', T('Name')]], fill);
     fill();
     return [pageHead(T('My teams'), own.length, create), bar.row, box];
   }
-  const x = s.v.find(y => y.id === decodeURIComponent(variant || '')) || s.v[0], shared = squads.find(y => y.id === id), full = finished(x);
-  return [
-    h('div', {class: 'page-head'}, h('div', {class: 'row named'}, h('a', {class: 'btn tool', href: '#own', 'aria-label': T('Back to My teams'), title: T('Back to My teams')}, icon('back')), h('h1', {}, x.name), tool('pencil', T('Rename'), () => renameOwn(x))),
-      h('div', {class: 'row icons'}, !unfit(x.model) && act('search', T('Find a better rotation'), () => searchOwn(x)), full && act('download', T('Copy config'), guard(() => copyText(x.model))), act('copy', T('Duplicate'), guard(() => copyOwn(x))), act('bin', T('Delete'), guard(() => drop(x)), 'risky'), h('a', {class: 'btn main', href: edit(x)}, icon('pencil'), draftOf(x.id) ? T('Edit, unsaved changes') : T('Edit')))),
-    s.v.length > 1 && h('nav', {class: 'tabs', 'aria-label': T('Team variants')}, s.v.map(y => h('a', {href: ownLink(y), 'aria-current': y === x && 'page'}, h('span', {}, y.name), y.rating && h('span', {class: 'num'}, int(y.rating.mean))))),
-    shared && h('div', {class: 'shared'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#squad/' + id}, T('Open in the Base'))),
-    h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation'), h('span', {class: 'dim'}, x.dry && T(' energy ignored'), x.rating && x.rating.lag + '' !== '0,10' && ' ' + (x.rating.lag[1] ? T('delay {0}–{1} frames', ...x.rating.lag) : T('no input delay')))), x.rating && h('span', {}, h('b', {class: 'dps'}, int(x.rating.mean)), h('span', {class: 'dim num'}, ` ± ${int(x.rating.se)} DPS`))),
-      full ? score(x.model, x.rating?.mean ?? null, null, x.rating?.lag) : empty(T('This team is not finished. Open Edit and add what is missing.'))),
-    h('div', {class: 'row'}, h('h2', {}, T('Members')), resonanceLine(x.heroes, true)), members(x.model.heroes, wearsOwn),
-  ];
+  // an address of before: the team's page is a workbench now
+  const x = s.v.find(y => y.id === variant) || s.v[0];
+  history.replaceState(null, '', deskLink(x.id));
+  return pageEdit(x.id);
 }
 /** On a member's card: a way to their window, if the character is owned. */
 const wearsOwn = x => ({more: mineHero(x.key) && act('user', T('In my inventory'), () => ownHero(inSquad(x.key)))});
