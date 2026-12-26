@@ -1,5 +1,5 @@
 # Лучшая сейчас пара «ротация + сборка»: Анастасия, Одетта, Митя, Алёша с6; случайные энергия и задержка 0–10 кадров перед каждым действием (docs/search/lag.md). Строка — круг.
-# score -rot 6 — 205 250 ± 189 DPS; gcsim с той же задержкой — 205 641 ± 122 (500 боёв).
+# score -rot 6 — 205 227 ± 189 DPS; gcsim с той же задержкой — 205 641 ± 122 (500 боёв).
 tsaritsa char lvl=90/90 cons=0 talent=10,10,10;
 tsaritsa add weapon="jadevista" refine=1 lvl=90/90;
 tsaritsa add set="deepshadow" count=4;

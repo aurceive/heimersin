@@ -403,7 +403,7 @@ fn dropped_bounds(d: f64, f: f64, rate: f64, t_max: f64) -> (Bounds, Bounds, Bou
 
 /// Обход с настройками.
 pub fn explore_with(mut start: Fight, o: &Opts) -> SimResult<Outcome> {
-    if start.sim.end.tail {
+    if start.sim.end.tail != super::rotation::Tail::None {
         return Err("exploring branches with a tail is not supported".into());
     }
     let dist = o.energy_dist && !start.sim.flags.expected_hit_energy && start.sim.enable_energy_dist();

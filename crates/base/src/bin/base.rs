@@ -4,6 +4,7 @@
 //!   без ростеров);
 //! - `base merge` — перенести досчитанное на странице (`base/added.json`) в общую базу, повторив каждый расчёт;
 //! - `base tidy` — убрать из ротаций последний выход, который бой не играет: круг закрывает сама смена;
+//! - `base recount` — пересчитать теми же сборками расчёты прежних версий ананке;
 //! - `base check` — повторить все расчёты и сверить до бита;
 //! - `base rules конфиг.txt …` — подходит ли конфиг под условия теоретических отрядов.
 
@@ -30,6 +31,7 @@ fn main() {
         Some("fill") => fill(&args[1..]),
         Some("check") => check(),
         Some("tidy") => tidy(),
+        Some("recount") => recount(),
         Some("merge") => merge(),
         Some("rules") => args[1..].iter().for_each(|p| match rules::check(&std::fs::read_to_string(p).expect("read")) {
             Ok(m) => println!("{p}: подходит; созвездия не как на базовой линии: {:?}", rules::level(&m)),
@@ -75,6 +77,24 @@ fn tidy() {
             });
         }
     }
+    b.write(path).expect("write");
+}
+
+fn recount() {
+    let path = Path::new(FILE);
+    let mut b = Base::read(path).expect("base");
+    let old: Vec<_> = b.calcs.extract_if(.., |c| c.version != ananke::VERSION).collect();
+    let t = Instant::now();
+    let new: Vec<_> = old.par_iter().map(|c| {
+        let r = b.rotations.iter().find(|r| r.id == c.rotation).expect("rotation");
+        count(r, &r.with(&c.heroes, c.energy), &c.by).unwrap_or_else(|e| panic!("{}: {e}", c.id))
+    }).collect();
+    let up = old.iter().zip(&new).map(|(a, b)| if a.mean > 0.0 { b.mean / a.mean - 1.0 } else { 0.0 });
+    let (lo, hi) = up.fold((0.0f64, 0.0f64), |s, x| (s.0.min(x), s.1.max(x)));
+    println!("пересчитано {}, изменение от {:+.2} до {:+.2} %, {:.0} с", new.len(), lo * 100.0, hi * 100.0, t.elapsed().as_secs_f64());
+    new.into_iter().for_each(|c| {
+        b.add_calc(c);
+    });
     b.write(path).expect("write");
 }
 

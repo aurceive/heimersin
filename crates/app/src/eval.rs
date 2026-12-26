@@ -57,21 +57,20 @@ pub fn score(m: &Model, t: &Task) -> Result<Score, String> {
     let f = c.fight(&src)?;
     let one = |g: Fight| {
         let mut g = g;
-        c.play(&mut g).map(|_| (c.value(&g), g.sim.dropped > 0, g.sim.result().0 as f64 / 60.0))
+        c.play(&mut g).map(|_| (c.value(&g), g.sim.dropped > 0, std::mem::take(&mut g.sim.end.after)))
     };
     let v: Vec<_> = c.roots(&f).into_par_iter().map(one).collect::<Result<_, String>>()?;
-    let n = v.len() as f64;
-    let each: Vec<f64> = v.iter().map(|x| x.0.value).collect();
-    let mean = each.iter().sum::<f64>() / n;
-    let se = (each.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1.0).max(1.0) / n).sqrt();
+    let skipped = v.iter().filter(|x| x.1).count();
+    let last: f64 = v.iter().map(|x| x.2.first().map_or(0, |a| a.0) as f64).sum::<f64>() / v.len() as f64;
+    let s = c.stats_of(v.into_iter().map(|x| Some((x.0, x.2))).collect());
     Ok(Score {
-        mean,
-        se,
-        min: each.iter().copied().fold(f64::INFINITY, f64::min),
-        whole: v.iter().filter(|x| x.0.whole).count(),
-        skipped: v.iter().filter(|x| x.1).count(),
-        seconds: v.iter().map(|x| x.2).sum::<f64>() / n,
-        each,
+        mean: s.mean,
+        se: s.se,
+        min: s.min,
+        whole: s.whole,
+        skipped,
+        seconds: (last + s.delay as f64) / 60.0,
+        each: s.each,
         detail: if t.detail { Some(detail(&plain, &c, &src)?) } else { None },
     })
 }

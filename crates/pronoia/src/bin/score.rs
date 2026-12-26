@@ -1,9 +1,10 @@
 //! Оценка ротаций из конфигов одной мерой ([`pronoia::search::measure`]).
 //!
-//! `score [-rot n] [-tail | -notail] [-gcsim] [-energy от,до,k | -fixed] [-lag от,до] [-d кадров] config.txt ...`
+//! `score [-rot n] [-hits | -notail] [-gcsim] [-energy от,до,k | -fixed] [-lag от,до] [-d кадров] config.txt ...`
 //!
 //! Без `-rot` бой идёт до конца программы. Печатает число ротаций, их границы, длину боя, урон и
-//! DPS. `-notail` — без хвоста после последнего действия, как в gcsim.
+//! DPS. Бой кончается самой выгодной задержкой после последнего действия, не дольше 10 с; она печатается в конце.
+//! `-hits` — прежним правилом, `-notail` — самим действием, как в gcsim.
 //! Первая строка — один бой без случайности. С `-rot` вторая — среднее по случайной энергии
 //! противника и атак (по умолчанию `-energy 480,720,300`), это и есть цель; расклады — проверочные,
 //! поиск их не видел. Первый конфиг в списке — основа для процентов. `-fixed` — без второй строки.
@@ -11,11 +12,12 @@
 //! `-gcsim` — правила gcsim без задержки, там, где игра ведёт себя иначе (иначе — правила игры).
 
 use pronoia::search::measure::{Measure, Stats};
+use ananke::sim::rotation::Tail;
 use ananke::sim::run::Step;
 use rayon::prelude::*;
 
 fn main() {
-    let (mut rot, mut d, mut tail, mut gcsim) = (0u32, 30000, true, false);
+    let (mut rot, mut d, mut tail, mut gcsim) = (0u32, 30000, Tail::Best, false);
     let (mut energy, mut fixed, mut lag): (Option<String>, bool, Option<String>) = (None, false, None);
     let mut first: Option<Stats> = None;
     let mut files = Vec::new();
@@ -24,8 +26,8 @@ fn main() {
         match a.as_str() {
             "-rot" => rot = args.next().and_then(|x| x.parse().ok()).expect("-rot"),
             "-d" => d = args.next().and_then(|x| x.parse().ok()).expect("-d"),
-            "-tail" => tail = true,
-            "-notail" => tail = false,
+            "-hits" => tail = Tail::Hits,
+            "-notail" => tail = Tail::None,
             "-gcsim" => gcsim = true,
             "-energy" => energy = args.next(),
             "-fixed" => fixed = true,
@@ -70,7 +72,7 @@ fn main() {
                 0 => String::new(),
                 n => format!("; с невозможным действием {n}"),
             };
-            println!("  случайная энергия: {:.0} ± {:.0}{vs}; худший бой {:.0}, все ротации в {} из {}{skipped}", s.mean, s.se, s.min, s.whole, s.each.len());
+            println!("  случайная энергия: {:.0} ± {:.0}{vs}; худший бой {:.0}, все ротации в {} из {}{skipped}{}", s.mean, s.se, s.min, s.whole, s.each.len(), if s.delay > 0 { format!("; задержка в конце {} кадров", s.delay) } else { String::new() });
             first.get_or_insert(s);
         }
     }

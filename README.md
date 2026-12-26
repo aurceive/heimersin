@@ -11,7 +11,7 @@
 
 ## Состояние
 
-ananke считает бои шести отрядов (user, Варка, Флинс, Сандроне, Митя, Мидзуки) как gcsim, побайтно, а для user — и точное матожидание. Ротацию с нуля за минуту находит `solve`, подъём по артефактам — `artsearch` из pronoia; вместе их ведёт `tools/search/pair.py`. Оружие и сеты отбирает в gcsim `tools/search/gear.py`. Критический разбор — [docs/overview.md](docs/overview.md).
+ananke считает бои семи отрядов (user, Варка, Флинс, Сандроне, Митя, Мидзуки, Ася) как gcsim, побайтно, а для user — и точное матожидание. Ротацию с нуля за минуту находит `solve`, подъём по артефактам — `artsearch` из pronoia; вместе их ведёт `tools/search/pair.py`. Оружие и сеты отбирает в gcsim `tools/search/gear.py`. Критический разбор — [docs/overview.md](docs/overview.md).
 
 ## Где что лежит
 

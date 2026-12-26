@@ -31,7 +31,7 @@ fn check(squad: &str, builds: u64, same_er: bool) -> (usize, usize) {
             let fights = m.roots(&m.fight(&text).expect("fight"));
             by.iter().zip(fights).filter(|(x, _)| x.is_some()).map(|(x, mut f)| {
                 m.play(&mut f).expect("fight");
-                let ((d, l), (len, dmg)) = (x.unwrap(), f.sim.result());
+                let ((d, l), (len, dmg)) = (x.unwrap(), f.sim.result_num());
                 assert_eq!((d.to_bits(), l), (dmg.to_bits(), len), "{squad}, сборка {i}: {d} и {dmg}");
             }).count()
         })

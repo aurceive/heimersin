@@ -39,7 +39,7 @@ impl Journal {
     /// играется: ход боя в нём тот же. Записи `known` — тех же меры, ротации и снаряжения.
     pub fn reusing(m: &Measure, src: &str, known: &[Arc<Journal>]) -> SimResult<Journal> {
         let base = build(src)?;
-        let t = Taped { d: m.d, rot: m.rot, gcsim: m.gcsim, span: m.span, rolls: m.rolls.clone(), cut: m.cut, lag: m.lag, tail: m.tail };
+        let t = Taped { d: m.d, rot: m.rot, gcsim: m.gcsim, span: m.span, rolls: m.rolls.clone(), cut: m.cut, lag: m.lag, tail: tail(m.tail) };
         let n = t.rolls.len().max(1);
         // лента своя у каждого потока, поэтому поток берёт пачку раскладов и готовит бой сам
         let mut buf = Vec::new();
@@ -76,6 +76,16 @@ pub fn stat_name(src: &str, i: u32) -> String {
     let (c, s) = (i as usize / journal::STATS, i as usize % journal::STATS);
     let who = engine::gcsl::parse(src).ok().and_then(|(cfg, _)| cfg.characters.get(c).map(|c| c.key.clone()));
     format!("{} {}", who.unwrap_or_default(), engine::stats::FullStat(s as u8).name())
+}
+
+/// Правило конца боя для второй сборки того же движка.
+fn tail(t: ananke::sim::rotation::Tail) -> engine::sim::rotation::Tail {
+    use ananke::sim::rotation::Tail as A;
+    match t {
+        A::None => engine::sim::rotation::Tail::None,
+        A::Hits => engine::sim::rotation::Tail::Hits,
+        A::Best => engine::sim::rotation::Tail::Best,
+    }
 }
 
 fn record(t: &Taped, src: &str, which: &[usize]) -> SimResult<Vec<(Formula, bool)>> {

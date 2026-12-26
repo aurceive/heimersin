@@ -20,6 +20,7 @@
 use std::collections::HashMap;
 use std::time::Instant;
 
+use ananke::sim::rotation::Tail;
 use pronoia::search::measure::Measure;
 use rayon::prelude::*;
 
@@ -2075,7 +2076,7 @@ fn main() {
     }
     let src = std::fs::read_to_string(&files[0]).expect("read config");
     let head: String = src.lines().take_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect();
-    let (d, mut kit) = damage(&Measure::new(30000, 0).lag(0, 0), &head);
+    let (d, mut kit) = damage(&Measure::new(30000, 0).lag(0, 0).ending(Tail::Hits), &head);
     kit.loose = loose.map(|x| x && kit.hex);
     kit.easy = easy;
     kit.air = air && kit.hex;
@@ -2089,7 +2090,7 @@ fn main() {
         return;
     }
     let net = Net::new(&kit);
-    let measure = Measure::new(30000, rot as u32).lag(0, 0);
+    let measure = Measure::new(30000, rot as u32).lag(0, 0).ending(Tail::Hits);
     let mut best: Option<Found> = None;
     let mut lam = (lam / 60.0 * SCALE).ceil() as i64;
     let ready = keep.as_ref().and_then(|p| Steps::load(p, horizon));
@@ -2678,7 +2679,7 @@ fn sold(m: &Model, plan: &[(usize, A)], at: &[i32], states: &[S]) -> (usize, usi
 /// 3. допущения о продаже баффов ([`sold`]).
 fn check(head: &str, d: &Dmg, kit: Kit, rot: u8, n: u64) {
     const HORIZON: usize = 3000;
-    let m = &Measure::new(200000, rot as u32).lag(0, 0);
+    let m = &Measure::new(200000, rot as u32).lag(0, 0).ending(Tail::Hits);
     let model = Model::new(d, kit, (65.0 * SCALE) as i64, rot, 1);
     let net = Net::new(&kit);
     let mut seed = 0u64;

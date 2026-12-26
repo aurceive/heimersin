@@ -4,7 +4,7 @@
 # Из сборки берётся всё до `active`; итог — папка/best.txt, ход — папка/log.txt.
 cd "$(dirname "$0")/../.." || exit 1
 in=$1; out=$2; s=${3:-60}; n=${4:-3}
-b=target/release
+b=${BIN:-target/release}
 mkdir -p "$out"
 : > "$out/log.txt"
 $b/solve "$in" -s "$s" -o "$out/r1" >> "$out/log.txt" 2>&1 || exit 1

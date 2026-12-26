@@ -25,6 +25,8 @@ use super::engine;
 use engine::sim::eval::Fight;
 use engine::sim::pieces::{Cycle, Pieces, Plan};
 use engine::sim::run::Step;
+use engine::num::Real;
+use engine::sim::rotation::Tail;
 use engine::sim::{EnergyRolls, Flags, Lag, SimResult};
 use rayon::prelude::*;
 use std::sync::Arc;
@@ -61,7 +63,7 @@ pub struct Measure {
     /// Задержка перед действием: в раскладах случайная, без них — средняя.
     pub lag: (i32, i32),
     /// Досчитывать удары последних действий, упавшие после конца программы. gcsim их отбрасывает.
-    pub tail: bool,
+    pub tail: Tail,
 }
 
 /// Оценка одного доигранного боя.
@@ -83,6 +85,8 @@ pub struct Stats {
     pub each: Vec<f64>,
     /// В скольких раскладах набрались все ротации.
     pub whole: usize,
+    /// Задержка после последнего действия, кадры: одна на все расклады.
+    pub delay: i32,
 }
 
 impl Stats {
@@ -94,6 +98,22 @@ impl Stats {
     }
 }
 
+/// DPS боя, который кончился через `k` кадров после последнего действия.
+fn dps_after(a: &[(i32, f64)], k: i32) -> Option<f64> {
+    let end = a.first()?.0 + k;
+    let i = a.partition_point(|x| x.0 <= end);
+    Some(a[i - 1].1 * 60.0 / end.max(1) as f64)
+}
+
+/// Задержка с лучшим средним DPS. Лучшая всегда приходится на удар в каком-то из боёв или на ноль.
+fn best_delay(ends: &[&[(i32, f64)]]) -> i32 {
+    let mut some: Vec<i32> = ends.iter().flat_map(|a| a.iter().map(|x| x.0 - a[0].0)).collect();
+    some.sort_unstable();
+    some.dedup();
+    let sum = |k: i32| ends.iter().filter_map(|a| dps_after(a, k)).sum::<f64>();
+    some.into_iter().map(|k| (sum(k), k)).fold((f64::NEG_INFINITY, 0), |b, x| if x.0 > b.0 { x } else { b }).1
+}
+
 fn mean_se(v: &[f64]) -> (f64, f64) {
     let n = v.len() as f64;
     let m = v.iter().sum::<f64>() / n;
@@ -103,13 +123,19 @@ fn mean_se(v: &[f64]) -> (f64, f64) {
 
 impl Measure {
     pub fn new(d: i32, rot: u32) -> Measure {
-        Measure { d, rot, gcsim: false, span: (0, 0), rolls: vec![], cut: 0.0, lag: LAG, tail: true }
+        Measure { d, rot, gcsim: false, span: (0, 0), rolls: vec![], cut: 0.0, lag: LAG, tail: Tail::Best }
     }
 
     /// Правила gcsim (сверка): и без задержки перед действиями.
     pub fn gcsim(mut self, on: bool) -> Measure {
         self.gcsim = on;
         if on { self.lag(0, 0) } else { self }
+    }
+
+    /// Другой конец боя.
+    pub fn ending(mut self, tail: Tail) -> Measure {
+        self.tail = tail;
+        self
     }
 
     /// Другая задержка перед действиями.
@@ -269,7 +295,8 @@ impl Measure {
 
     /// Оценка доигранного боя.
     pub fn value(&self, f: &Fight) -> Outcome {
-        let (len, dmg) = f.sim.result();
+        let (len, dmg) = f.sim.result_num();
+        let dmg = dmg.val();
         match self.rot {
             0 => Outcome { value: dmg, whole: true },
             n => Outcome { value: dmg * 60.0 / len.max(1) as f64, whole: f.sim.run.ended && f.sim.rotation_count() == n },
@@ -289,11 +316,28 @@ impl Measure {
 
     /// Оценка по раскладам с погрешностью, расклады — параллельно.
     pub fn stats(&self, f: &Fight) -> Stats {
-        let v: Vec<Option<Outcome>> = self.roots(f).into_par_iter().map(|g| self.outcome(g)).collect();
-        let each: Vec<f64> = v.iter().map(|x| x.map_or(FAILED, |o| o.value)).collect();
+        self.stats_of(self.roots(f).into_par_iter().map(|mut g| self.play(&mut g).ok().map(|_| (self.value(&g), std::mem::take(&mut g.sim.end.after)))).collect())
+    }
+
+    /// То же по доигранным боям: оценка каждого и его [`engine::sim::rotation::End::after`]. Задержка в конце — одна на
+    /// все расклады, лучшая в среднем: игрок не знает заранее, как лягут удары.
+    pub fn stats_of(&self, v: Vec<Option<(Outcome, Vec<(i32, f64)>)>>) -> Stats {
+        let mut each: Vec<f64> = v.iter().map(|x| x.as_ref().map_or(FAILED, |o| o.0.value)).collect();
+        let whole = v.iter().flatten().filter(|o| o.0.whole).count();
+        let ends: Vec<&[(i32, f64)]> = v.iter().flatten().map(|x| x.1.as_slice()).collect();
+        let mut delay = 0;
+        if self.rot > 0 && self.tail == Tail::Best && ends.len() == v.len() {
+            delay = best_delay(&ends);
+            for (e, a) in each.iter_mut().zip(&ends) {
+                // бой, который до конца не дошёл, задержки не имеет
+                if let Some(d) = dps_after(a, delay) {
+                    *e = d;
+                }
+            }
+        }
         let (mean, se) = mean_se(&each);
         let min = each.iter().copied().fold(f64::INFINITY, f64::min);
-        Stats { mean, se, min, each, whole: v.iter().flatten().filter(|o| o.whole).count() }
+        Stats { mean, se, min, each, whole, delay }
     }
 
     /// Последовательность кусочков. На `d` кадрах она дополняется заполнителем, а в n ротациях

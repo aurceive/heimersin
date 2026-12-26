@@ -58,7 +58,7 @@ fn main() {
             let by = j.each(&build(&text).expect("build"));
             let real = m.roots(&m.fight(&text).expect("fight")).into_iter().map(|mut f| {
                 m.play(&mut f).expect("fight");
-                f.sim.result()
+                f.sim.result_num()
             });
             let mut n = [0; 4];
             for ((x, (len, dmg)), base) in by.iter().zip(real).zip(&j.parts) {

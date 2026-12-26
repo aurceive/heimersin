@@ -4,6 +4,7 @@ use ananke::sim::Flags;
 use ananke::sim::data::{Canon, Words};
 use ananke::sim::eval::Fight;
 use pronoia::search::measure::{FAILED, Measure, Outcome};
+use ananke::sim::rotation::Tail;
 use ananke::sim::run::Step;
 use ananke::sim::trace::new_fight_with;
 
@@ -71,7 +72,7 @@ fn tail_ends_the_fight_as_t1_does() {
         let m = Measure::new(9000, 1).gcsim(true);
         let mut f = m.fight(&format!("{head}active danica;\n{}", one.repeat(reps))).unwrap();
         f.sim.rotations.limit = 0;
-        f.sim.end.tail = tail;
+        f.sim.end.tail = if tail { Tail::Hits } else { Tail::None };
         m.play(&mut f).unwrap();
         let (len, dmg) = f.sim.result();
         let got = dmg * 60.0 / len as f64;
@@ -152,11 +153,11 @@ fn random_energy_agrees_with_gcsim() {
     let cfg = run(include_str!("../../ananke/tests/fight/user.txt"));
     let fixed = run(include_str!("../../../rotations/user/history/fixed.txt"));
     let robust = run(include_str!("../../../rotations/user/history/robust.txt"));
-    // 600 боёв gcsim (зёрна с 9000)
+    // 600 боёв gcsim (зёрна с 9000); у `pair` — 2000
     let er = run(include_str!("../../../rotations/user/history/er.txt"));
     let rounds = run(include_str!("../../../rotations/user/history/rounds.txt"));
     let pair = run(include_str!("../../../rotations/user/history/early-n5.txt"));
-    for (s, dps, se) in [(&cfg, 281_100.0, 142.0), (&fixed, 285_291.0, 247.0), (&robust, 278_826.0, 787.0), (&er, 291_366.0, 174.0), (&rounds, 293_665.0, 197.0), (&pair, 300_575.0, 88.0)] {
+    for (s, dps, se) in [(&cfg, 281_100.0, 142.0), (&fixed, 285_291.0, 247.0), (&robust, 278_826.0, 787.0), (&er, 291_366.0, 174.0), (&rounds, 293_665.0, 197.0), (&pair, 299_658.0, 93.0)] {
         let d: f64 = s.mean - dps;
         assert!(d.abs() < 3.0 * (s.se * s.se + se * se).sqrt() + 0.002 * dps, "{} ± {}, gcsim {dps} ± {se}", s.mean, s.se);
     }
@@ -284,4 +285,23 @@ fn squads_of_one_and_two_have_circles() {
     // одних навыков мало
     let f = play(format!("{solo}active odette;\nwhile 1 {{ odette skill, attack:3; }}\n"));
     assert_eq!(f.sim.rotation_count(), 0);
+}
+
+/// Конец боя — самая выгодная задержка: у Мидзуки она не ноль, и `wait` на столько же кадров в конце программы даёт то
+/// же число до бита, а любой другой — не больше.
+#[test]
+fn the_best_delay_is_a_plain_wait() {
+    let src = include_str!("../../../rotations/mizuki/best.txt");
+    let m = Measure::new(15000, 6).energy(480, 720, 24, 5);
+    let s = m.stats(&m.fight(src).unwrap());
+    assert!(s.delay > 0 && s.delay < 600, "{}", s.delay);
+    let plain = m.clone().ending(Tail::None);
+    let wait = |k: i32| plain.stats(&plain.fight(&if k > 0 { format!("{src}\nwait({k});\n") } else { src.to_string() }).unwrap());
+    assert_eq!(wait(s.delay).each, s.each);
+    for k in [0, 1, s.delay - 1, s.delay + 1, 60, 120, 240, 600] {
+        assert!(wait(k).mean <= s.mean, "{k} кадров выгоднее, чем {}", s.delay);
+    }
+    // для каждого боя отдельно выгодный конец — не хуже общего
+    let each = m.roots(&m.fight(src).unwrap()).into_iter().map(|g| m.outcome(g).unwrap().value);
+    assert!(each.zip(&s.each).all(|(a, b)| a >= b - 1e-9));
 }

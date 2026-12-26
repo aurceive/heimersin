@@ -1,5 +1,5 @@
 # Лучшая сейчас пара «ротация + сборка»: Митя, Одетта, Валерий с6, Сахароза; случайные энергия и задержка 0–10 кадров перед каждым действием (docs/search/lag.md). Строка — круг.
-# score -rot 6 — 151 015 ± 162 DPS; gcsim с той же задержкой — 151 132 ± 146 (500 боёв).
+# score -rot 6 — 150 997 ± 162 DPS; gcsim с той же задержкой — 151 132 ± 146 (500 боёв).
 mitya char lvl=90/90 cons=0 talent=10,10,10;
 mitya add weapon="dawningfrost" refine=1 lvl=90/90;
 mitya add set="deepshadow" count=4;

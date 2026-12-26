@@ -1,5 +1,5 @@
 # Лучшая сейчас пара «ротация + сборка» user: случайные энергия и задержка 0–10 кадров перед каждым действием (docs/search/lag.md). Кадры Анастасии — по живой игре. Строка — круг.
-# score -rot 6 — 250 499 ± 189 DPS; gcsim с той же задержкой — 251 105 ± 246 (500 боёв). Прежний рекорд — history/2026-12-25.txt.
+# score -rot 6 — 250 472 ± 189 DPS; gcsim с той же задержкой — 251 105 ± 246 (500 боёв). Прежний рекорд — history/2026-12-25.txt.
 	# Build assumptions
 tsaritsa char lvl=90/90 cons=0 talent=10,10,10;
 tsaritsa add weapon="jadevista" refine=1 lvl=90/90;

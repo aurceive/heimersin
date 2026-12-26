@@ -25,7 +25,7 @@ fn records() -> Vec<(String, String)> {
 #[test]
 fn records_survive_the_round_trip() {
     let all = records();
-    assert_eq!(all.len(), 11);
+    assert_eq!(all.len(), 13);
     for (p, src) in all {
         let m = Model::parse(&src).unwrap_or_else(|e| panic!("{p}: {e}"));
         let text = m.text().unwrap();
@@ -293,4 +293,36 @@ fn the_base_is_served_and_can_be_taken() {
     let meta = get("/api/meta");
     assert!(meta["everyone"].as_array().unwrap().len() > 100);
     assert!(meta["everyone"].as_array().unwrap().iter().any(|x| x["key"] == "yaemiko" && x["cons"] == 1));
+}
+
+/// Расчёт со страницы: верный попадает в базу один раз, подправленный и чужой версии — нет.
+#[test]
+fn a_calc_from_the_page_is_checked() {
+    let s = Server::new();
+    std::fs::create_dir_all(s.root.join("base")).unwrap();
+    std::fs::copy(project().join("base/base.json"), s.root.join("base/base.json")).unwrap();
+    let b = base::data::Base::read(&project().join("base/base.json")).unwrap();
+    let r = b.rotations.iter().find(|r| r.squad == "durin-nicole-prune-varka").unwrap();
+    let known: Vec<_> = b.calcs.iter().filter(|c| c.rotation == r.id).collect();
+    let job = base::plan::next(&known, base::rules::Energy::Usual, &Default::default(), 1).remove(0);
+    let good = json!(base::count::count(r, &r.with(&job.heroes, job.energy), "вы").unwrap());
+    let file = s.root.join("base/added.json");
+    let with = |k: &str, v: Value| {
+        let mut x = good.clone();
+        x[k] = v;
+        s.post("/api/calc", &x)
+    };
+    assert!(with("mean", json!(999_999.0)).is_err());
+    assert!(with("rotation", json!("0000000000000000")).is_err());
+    assert!(with("version", json!(ananke::VERSION - 1)).is_err());
+    assert!(with("rolls", json!(10)).is_err());
+    let mut x = good.clone();
+    x["heroes"][0]["free"][6] = json!(12);
+    assert!(s.post("/api/calc", &x).is_err(), "сборка не та, что в номере");
+    assert!(!file.exists());
+    assert_eq!(s.post("/api/calc", &good).unwrap()["new"], true);
+    assert_eq!(s.post("/api/calc", &good).unwrap()["new"], false);
+    assert_eq!(base::data::Base::read(&file).unwrap().calcs.len(), 1);
+    let all = s.get("/api/squad?id=durin-nicole-prune-varka").1;
+    assert!(all.contains(good["id"].as_str().unwrap()), "и сразу видна на странице");
 }
