@@ -25,4 +25,6 @@ Clearing the browser's site data deletes the visitor's teams and calculations. C
 
 `wrangler.jsonc` holds all settings and runs `tools/site.sh` before a deploy. With the repository connected in Cloudflare (Workers & Pages → Create application → GitHub), every push to `main` rebuilds and publishes the site, so a recalculated Base gets there by itself. The Worker's name in Cloudflare must be `heimersin`, as in `wrangler.jsonc`. No tokens are kept in the repository.
 
+Other branches are built too: Cloudflare puts a preview link in the pull request. If pushes stop starting builds, check that the Cloudflare Workers and Pages app on GitHub still has access to the repository.
+
 View the site locally with `npx wrangler dev`; it needs Node and a POSIX shell (Git Bash on Windows).
