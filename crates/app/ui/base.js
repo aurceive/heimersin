@@ -212,10 +212,10 @@ async function pageSquad(id, tab) {
 
 const fights = new Map();
 /** A traced fight: who pressed what and dealt how much damage. The server runs it once per variant. */
-function fight(m) {
-  const key = JSON.stringify(m);
+function fight(m, lag = [0, 10]) {
+  const key = JSON.stringify([m, lag]);
   if (!fights.has(key)) {
-    const p = call('/api/eval', {items: [m], lag: [0, 10], rolls: 24, detail: true}).then(([x]) => { if (x.error) throw new Error(x.error); return x.detail; });
+    const p = call('/api/eval', {items: [m], lag, rolls: 24, detail: true}).then(([x]) => { if (x.error) throw new Error(x.error); return x.detail; });
     p.catch(() => fights.delete(key));
     fights.set(key, p);
   }
@@ -246,22 +246,27 @@ function sameRounds(circles) {
   return out;
 }
 let round = 1;
-/** The variant's rotation: a round on the timeline and damage shares. `href(key)` is where a share leads. */
-function score(m, mean, href) {
-  const box = h('div', {class: 'stack', 'aria-busy': 'true'}, h('div', {class: 'wait'}, T('Calculating the round…'))), keys = m.heroes.map(x => x.key), sec = f => point((f / 60).toFixed(1));
-  const draw = d => {
+/** The variant's rotation: a round on the timeline and damage shares. */
+function score(m, mean, href, lag) {
+  const box = h('div', {class: 'stack', 'aria-busy': 'true'}, h('div', {class: 'wait'}, T('Calculating the round…')));
+  fight(m, lag).then(d => box.replaceWith(timeline(m, d, mean, href))).catch(e => { box.removeAttribute('aria-busy'); box.replaceChildren(empty(T('The round was not calculated: {0}', e.message))); });
+  return box;
+}
+/** The same for a fight already played. `href(key)` is where a share leads. */
+function timeline(m, d, mean, href) {
+  const box = h('div', {class: 'stack'}), keys = m.heroes.map(x => x.key), sec = f => point((f / 60).toFixed(1));
+  const draw = () => {
     const list = rounds(d), same = sameRounds(m.circles).filter(g => g.from < list.length), g = same.find(g => round >= g.from && round <= g.to) || same.at(-1), c = list[g.from], pc = f => f / c.len * 100;
     const order = keys.map(k => ({k, a: c.acts.find(x => x.who === k)?.a ?? 1e9})).sort((x, y) => x.a - y.a).map(x => x.k);
     const line = k => h('div', {class: 'lane', style: `${tint(k, keys)};--s:${pc(300)}%`}, h('span', {class: 'name'}, face(k, 'round'), h('b', {}, hero(k).name)),
       h('div', {class: 'track'}, c.acts.filter(x => x.who === k).map(x => h('span', {class: x.light && 'light', style: `left:${pc(x.a)}%;width:${pc(x.b - x.a)}%`, title: `${x.name}${x.n > 1 ? ' ×' + x.n : ''}, ${sec(x.a)}–${sec(x.b)} ${T('s')}`}, pc(x.b - x.a) > 1.7 && x.t + (x.n > 1 ? x.n : '')))));
-    box.removeAttribute('aria-busy');
     box.replaceChildren(
-      h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Round')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Round')}, same.map(x => h('button', {'aria-pressed': String(x === g), onclick: () => { round = x.from; draw(d); box.querySelector('.seg [aria-pressed=true]').focus(); }}, x.from === x.to ? x.from + 1 : `${x.from + 1}–${x.to + 1}`)))), h('span', {class: 'dim num'}, `${sec(c.len)} ${T('s')}`)),
+      h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Round')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Round')}, same.map(x => h('button', {'aria-pressed': String(x === g), onclick: () => { round = x.from; draw(); box.querySelector('.seg [aria-pressed=true]').focus(); }}, x.from === x.to ? x.from + 1 : `${x.from + 1}–${x.to + 1}`)))), h('span', {class: 'dim num'}, `${sec(c.len)} ${T('s')}`)),
       h('div', {class: 'lanes', tabindex: '0', role: 'group', 'aria-label': T('Round timeline')}, h('div', {class: 'lane axis'}, h('span', {class: 'name'}), h('div', {class: 'track'}, Array.from({length: Math.ceil(c.len / 300)}, (_, i) => pc(i * 300) < 94 && h('em', {style: `left:${pc(i * 300)}%`}, `${i * 5} ${T('s')}`)))), order.map(line)),
       h('p', {class: 'dim small'}, T('E is a skill, E↓ a held skill, Q a burst, N5 five normal attacks, C a charged attack, D a dash. Times assume an average input delay.')),
       h('div', {class: 'shares'}, m.heroes.map(x => { const v = d.heroes[x.key] || 0; return h(href ? 'a' : 'div', {class: 'share', href: href && href(x.key), style: tint(x.key, keys)}, face(x.key, 'round'), h('span', {}, h('b', {}, hero(x.key).name), h('span', {class: 'dim small'}, T('C{0}, {1}', x.cons, weapon(x.weapon).name))), h('span', {class: 'num right'}, mean != null && h('b', {}, int(mean * v)), h('span', {class: 'dim small'}, pct(v))), h('u', {}, h('i', {style: `width:${v * 100}%`}))); })));
   };
-  fight(m).then(draw).catch(e => { box.removeAttribute('aria-busy'); box.replaceChildren(empty(T('The round was not calculated: {0}', e.message))); });
+  draw();
   return box;
 }
 const gearCards = heroes => h('div', {class: 'gears'}, heroes.map(x => h('section', {class: 'card gear', style: tint(x.key, heroes.map(y => y.key))}, h('div', {class: 'cap'}, face(x.key), h('h3', {}, hero(x.key).name + twin(x.key), h('span', {class: 'dim small'}, T('C{0}, talents {1}', x.cons, x.talents.join('/'))))),
@@ -303,6 +308,7 @@ async function take(x) {
 async function drop(x) {
   if (!confirm(T('Delete “{0}”?', x.name))) return;
   await call('/api/remove', {id: x.id});
+  localStorage.removeItem(draftKey(x.id));
   await loadOwn();
   if (at().path.length > 1) go('#own'); else await route();
 }
@@ -380,7 +386,7 @@ function tabCalc(s, d, v) {
 // My teams. Variants with the same characters form a stack: one tile in the list, a switcher inside.
 
 async function loadOwn() { own = (await call('/api/variants')).items.filter(x => x.mine); }
-const edit = x => '/old#' + encodeURIComponent(x.id);
+const edit = x => '#edit/' + encodeURIComponent(x.id);
 function stacks() {
   const m = new Map();
   for (const x of own) { const k = squadId(x.heroes); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
@@ -389,18 +395,18 @@ function stacks() {
 function pageOwn(id, variant) {
   const all = stacks(), s = all.find(x => x.id === id);
   if (id === undefined || !s) return [
-    h('div', {class: 'row spread'}, h('h1', {}, T('My teams')), !site && h('a', {class: 'btn main', href: '/old#new'}, T('Build a team'))),
+    h('div', {class: 'row spread'}, h('h1', {}, T('My teams')), h('a', {class: 'btn main', href: '#edit/new'}, T('Build a team'))),
     all.length ? h('div', {class: 'teams'}, all.map(({id, v}) => h('a', {class: 'card team' + (v.length > 1 ? ' pile' : ''), href: id ? '#own/' + id : edit(v[0])}, h('h2', {}, v[0].name), four(v[0].model.heroes),
       h('span', {class: 'row spread'}, v[0].rating ? h('span', {}, h('b', {class: 'dps'}, int(v[0].rating.mean)), h('span', {class: 'dim'}, ' DPS')) : h('span', {class: 'dim'}, T('not calculated yet')), v.length > 1 && h('span', {class: 'dim'}, many(v.length, 'variant', 'variants'))))))
-      : h('section', {class: 'card none'}, h('h2', {}, T('No teams of your own yet')), empty(site ? T('Copy a team from the Base to keep it here. It is saved in this browser only.') : T('Copy a team from the Base and change it however you like, or build one from scratch. Characters and weapons you do not own in the game are fine too.')), h('div', {class: 'row'}, h('a', {class: 'btn main', href: '#squads'}, T('Open the Base')), !site && h('a', {class: 'btn', href: '/old#new'}, T('Build from scratch')))),
+      : h('section', {class: 'card none'}, h('h2', {}, T('No teams of your own yet')), empty(T('Copy a team from the Base and change it however you like, or build one from scratch. Characters and weapons you do not own in the game are fine too.'), site && ' ' + T('Teams are saved in this browser only.')), h('div', {class: 'row'}, h('a', {class: 'btn main', href: '#squads'}, T('Open the Base')), h('a', {class: 'btn', href: '#edit/new'}, T('Build from scratch')))),
   ];
   const x = s.v.find(y => y.id === decodeURIComponent(variant || '')) || s.v[0], shared = squads.find(y => y.id === id), full = x.model.circles.length > 0 && x.model.heroes.every(y => y.weapon);
   return [
-    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: '#own', 'aria-label': T('Back to My teams')}, '←'), h('h1', {}, x.name)), site ? h('button', {onclick: guard(() => drop(x))}, T('Delete')) : h('a', {class: 'btn main', href: edit(x)}, T('Edit'))),
+    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: '#own', 'aria-label': T('Back to My teams')}, '←'), h('h1', {}, x.name)), h('div', {class: 'row'}, h('button', {onclick: guard(() => drop(x))}, T('Delete')), h('a', {class: 'btn main', href: edit(x)}, draftOf(x.id) ? T('Edit, unsaved changes') : T('Edit')))),
     s.v.length > 1 && h('nav', {class: 'tabs', 'aria-label': T('Team variants')}, s.v.map(y => h('a', {href: `#own/${id}/${encodeURIComponent(y.id)}`, 'aria-current': y === x && 'page'}, h('span', {}, y.name), y.rating && h('span', {class: 'num'}, int(y.rating.mean))))),
     shared && h('div', {class: 'shared'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#squad/' + id}, T('Open in the Base'))),
-    h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation'), x.dry && h('span', {class: 'dim'}, T(' energy ignored'))), x.rating && h('span', {}, h('b', {class: 'dps'}, int(x.rating.mean)), h('span', {class: 'dim num'}, ` ± ${int(x.rating.se)} DPS`))),
-      full ? score(x.model, x.rating?.mean ?? null) : empty(T('This team is not finished. Open Edit and add what is missing.'))),
+    h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation'), h('span', {class: 'dim'}, x.dry && T(' energy ignored'), x.rating && x.rating.lag + '' !== '0,10' && ' ' + (x.rating.lag[1] ? T('delay {0}–{1} frames', ...x.rating.lag) : T('no input delay')))), x.rating && h('span', {}, h('b', {class: 'dps'}, int(x.rating.mean)), h('span', {class: 'dim num'}, ` ± ${int(x.rating.se)} DPS`))),
+      full ? score(x.model, x.rating?.mean ?? null, null, x.rating?.lag) : empty(T('This team is not finished. Open Edit and add what is missing.'))),
     h('h2', {}, T('Builds')), gearCards(x.model.heroes),
   ];
 }
@@ -413,32 +419,40 @@ function speak(l) {
   route();
 }
 let turn = 0;
-async function route() {
-  const {path} = at(), t = ++turn, page = path[0] || 'squads';
+/** Everything around the page: menu, language, theme. */
+function drawFrame() {
+  const page = at().path[0] || 'squads';
   const light = localStorage.getItem('theme') === 'light';
   document.documentElement.classList.toggle('light', light);
   document.documentElement.lang = lang;
   $('foot').textContent = T(FOOT);
   $('nav').setAttribute('aria-label', T('Sections'));
-  $('nav').replaceChildren(...[['squads', T('Base')], ['heroes', T('Characters')], ['own', T('My teams')]].map(([k, n]) => h('a', {class: k === 'squads' && 'common', href: '#' + k, 'aria-current': (page === k || k === 'squads' && page === 'squad') && 'page'}, n)),
+  $('nav').replaceChildren(...[['squads', T('Base')], ['heroes', T('Characters')], ['own', T('My teams')]].map(([k, n]) => h('a', {class: k === 'squads' && 'common', href: '#' + k, 'aria-current': (page === k || k === 'squads' && page === 'squad' || k === 'own' && page === 'edit') && 'page'}, n)),
     ...counting.on ? [h('span', {class: 'busy small'}, T('Calculating: {0} of {1}', counting.done, counting.all))] : [],
-    ...site ? [] : [h('a', {class: 'end', href: '/old'}, T('Editor and search'))], h('button', {class: site && 'end', onclick: () => { localStorage.setItem('theme', light ? 'dark' : 'light'); route(); }}, light ? T('Dark theme') : T('Light theme')),
+    ...site ? [] : [h('a', {class: 'end', href: '/old'}, T('Search'))], h('button', {class: site && 'end', onclick: () => { localStorage.setItem('theme', light ? 'dark' : 'light'); route(); }}, light ? T('Dark theme') : T('Light theme')),
     h('button', {lang: lang === 'ru' ? 'en' : 'ru', onclick: () => speak(lang === 'ru' ? 'en' : 'ru')}, lang === 'ru' ? 'English' : 'Русский'));
+}
+async function route() {
+  const {path} = at(), t = ++turn, page = path[0] || 'squads';
+  drawFrame();
   let v;
   try {
-    v = page === 'squad' ? await pageSquad(path[1], path[2] || '') : page === 'heroes' ? pageHeroes() : page === 'own' ? pageOwn(path[1], path[2]) : pageSquads();
+    v = page === 'squad' ? await pageSquad(path[1], path[2] || '') : page === 'heroes' ? pageHeroes() : page === 'own' ? pageOwn(path[1], path[2]) : page === 'edit' ? pageEdit(path[1]) : pageSquads();
   } catch (e) {
     v = [h('h1', {}, T('Something went wrong')), h('p', {}, e.message)];
   }
   if (t !== turn) return;
   $('main').replaceChildren(...v.flat().filter(Boolean));
+  if (page === 'edit') drawEditor();
   document.title = ($('main').querySelector('h1')?.textContent || 'heimersin') + ' — heimersin';
 }
 // progress: in full on its own tab, as a line in the menu elsewhere
 let drawn = 0;
 onCount = end => {
-  if (end) squads && call('/api/squads').then(v => { squads = v; route(); }).catch(() => {});
-  else if (performance.now() - drawn > 400 || !counting.on) { drawn = performance.now(); route(); }
+  // only the calculations tab shows the progress; elsewhere a redraw would interrupt typing
+  const show = () => at().path[2] === 'calc' ? route() : drawFrame();
+  if (end) squads && call('/api/squads').then(v => { squads = v; show(); }).catch(() => {});
+  else if (performance.now() - drawn > 400 || !counting.on) { drawn = performance.now(); show(); }
 };
 addEventListener('beforeunload', e => { if (counting.on) e.preventDefault(); });
 addEventListener('hashchange', e => {

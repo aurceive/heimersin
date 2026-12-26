@@ -203,6 +203,7 @@ impl App {
             "/" => page("index.html", HTML, include_str!("../ui/index.html")),
             "/base.js" => page("base.js", "text/javascript; charset=utf-8", include_str!("../ui/base.js")),
             "/i18n.js" => page("i18n.js", "text/javascript; charset=utf-8", include_str!("../ui/i18n.js")),
+            "/edit.js" => page("edit.js", "text/javascript; charset=utf-8", include_str!("../ui/edit.js")),
             "/count.js" => page("count.js", "text/javascript; charset=utf-8", include_str!("../ui/count.js")),
             // the calculation module and its worker are shared with the prototype in crates/web
             "/engine.js" => page("../../web/page/engine.js", "text/javascript; charset=utf-8", include_str!("../../web/page/engine.js")),

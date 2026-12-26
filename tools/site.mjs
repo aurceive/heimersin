@@ -10,7 +10,7 @@ const engine = createRequire(import.meta.url)(at('crates/web/page/engine.js'));
 
 rmSync(out(), {recursive: true, force: true});
 mkdirSync(out('data/squad'), {recursive: true});
-for (const f of ['base.js', 'base.css', 'count.js', 'i18n.js', 'site.js', 'icon.svg', 'img']) cpSync(at('crates/app/ui', f), out(f), {recursive: true});
+for (const f of ['base.js', 'base.css', 'count.js', 'edit.js', 'i18n.js', 'site.js', 'icon.svg', 'img']) cpSync(at('crates/app/ui', f), out(f), {recursive: true});
 for (const f of ['engine.js', 'worker.js']) cpSync(at('crates/web/page', f), out(f));
 writeFileSync(out('engine.wasm'), wasm);
 

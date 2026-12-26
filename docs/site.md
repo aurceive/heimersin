@@ -9,8 +9,8 @@ The Base for viewing, with calculations in the visitor's browser. It is static f
 | Base, characters, team pages | Same pages as in the app, data prepared at build time from `base/base.json` |
 | Round timeline, copying a config | Calculated by the WebAssembly module in the browser; numbers match the app to the last bit |
 | "Calculate more" | Runs in the browser; results stay in that browser |
-| My teams | Copy from the Base, view, delete; stored in that browser |
-| Editor and search (`/old`) | Not on the site |
+| My teams | Copy from the Base, build, edit, delete; stored in that browser |
+| Rotation search (`/old`) | Not on the site |
 
 Clearing the browser's site data deletes the visitor's teams and calculations. Calculations by another engine version are not shown.
 
