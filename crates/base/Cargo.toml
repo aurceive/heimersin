@@ -1,0 +1,12 @@
+[package]
+name = "base"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+ananke = { path = "../ananke" }
+pronoia = { path = "../pronoia" }
+rayon = "1.12.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }

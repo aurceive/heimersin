@@ -23,6 +23,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "base"
+version = "0.0.0"
+dependencies = [
+ "ananke",
+ "pronoia",
+ "rayon",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "crossbeam-deque"
 version = "0.8.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -70,6 +81,7 @@ name = "heimersin"
 version = "0.0.0"
 dependencies = [
  "ananke",
+ "base",
  "pronoia",
  "rayon",
  "serde",

@@ -148,7 +148,7 @@ impl Server {
     /// Настоящая программа со своей папкой: рекорды проекта — копией, своё — во временной.
     fn new() -> Server {
         let port = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
-        let root = std::env::temp_dir().join(format!("heimersin-test-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("heimersin-test-{}-{port}", std::process::id()));
         std::fs::create_dir_all(root.join("rotations/user")).unwrap();
         std::fs::copy(project().join("rotations/user/best.txt"), root.join("rotations/user/best.txt")).unwrap();
         let p = Command::new(env!("CARGO_BIN_EXE_heimersin")).args(["-quiet", "-port", &port.to_string()]).env("HEIMERSIN_ROOT", &root).stdout(Stdio::null()).spawn().unwrap();
@@ -263,4 +263,34 @@ fn the_server_serves_only_its_page() {
     assert_eq!(s.get(&format!("/api/variant?id={id}")).0, 400);
     assert_eq!(std::fs::read_dir(s.root.join("saved/trash")).unwrap().count(), 1);
     assert!(s.post("/api/job/start", &json!({"model": model, "name": "x", "minutes": 0, "gear": false, "scratch": false, "lag": [0, 10]})).is_err());
+}
+
+/// База: список отрядов, отряд целиком, и её расчёт «взятый себе» — обычный вариант редактора с тем же числом.
+#[test]
+fn the_base_is_served_and_can_be_taken() {
+    let s = Server::new();
+    std::fs::create_dir_all(s.root.join("base")).unwrap();
+    std::fs::copy(project().join("base/base.json"), s.root.join("base/base.json")).unwrap();
+    let get = |p: &str| serde_json::from_str::<Value>(&s.get(p).1).unwrap();
+    assert!(s.get("/").1.contains("/base.js") && s.get("/old").1.contains("/app.js"));
+    let all = get("/api/squads");
+    assert_eq!(all.as_array().unwrap().len(), 6);
+    // путешественник в составе — без близнеца
+    assert!(all.as_array().unwrap().iter().any(|x| x["heroes"].as_array().unwrap().contains(&json!("travelercryo"))));
+    let best = |x: &Value| x["best"].as_array().unwrap().iter().find(|b| b["energy"] == "usual").unwrap()["mean"].as_f64().unwrap();
+    let id = all[0]["id"].as_str().unwrap();
+    let q = get(&format!("/api/squad?id={id}"));
+    let calcs = q["calcs"].as_array().unwrap();
+    let c = calcs.iter().find(|c| c["energy"] == "usual" && c["mean"].as_f64().unwrap() == best(&all[0])).unwrap();
+    let r = q["rotations"].as_array().unwrap().iter().find(|r| r["id"] == c["rotation"]).unwrap();
+    let model = json!({"heroes": c["heroes"], "circles": r["circles"], "dry": false});
+    let mine = s.post("/api/save", &json!({"id": null, "name": "из базы", "model": model, "rating": {"mean": c["mean"], "se": c["se"], "lag": [0, 10]}})).unwrap();
+    assert_eq!(get(&format!("/api/variant?id={}", mine["id"].as_str().unwrap()))["model"], model);
+    let v = s.post("/api/eval", &json!({"items": [model], "lag": [0, 10], "rolls": 300, "detail": false})).unwrap();
+    assert_eq!(v[0]["mean"], c["mean"]);
+    assert_eq!(s.get("/api/squad?id=nobody").0, 400);
+    // справочник знает всех героев игры, а не только тех, что умеет ананке
+    let meta = get("/api/meta");
+    assert!(meta["everyone"].as_array().unwrap().len() > 100);
+    assert!(meta["everyone"].as_array().unwrap().iter().any(|x| x["key"] == "yaemiko" && x["cons"] == 1));
 }

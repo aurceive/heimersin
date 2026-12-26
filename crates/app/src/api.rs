@@ -19,6 +19,8 @@ pub struct App {
     pub jobs: Jobs,
     /// Уже посчитанное: вариант и условия → ответ.
     seen: Mutex<HashMap<String, Value>>,
+    /// База ротаций и когда прочитан её файл: после `base fill` она перечитывается сама.
+    base: Mutex<(Option<std::time::SystemTime>, Arc<base::data::Base>)>,
     /// Правка страницы: читать её файлы с диска, а не из программы.
     pub dev: bool,
 }
@@ -38,7 +40,17 @@ fn from<T: for<'a> Deserialize<'a>>(body: &str) -> Result<T, String> {
 impl App {
     pub fn new(store: Store, dev: bool) -> App {
         let store = Arc::new(store);
-        App { jobs: Jobs::new(store.clone()), store, seen: Mutex::default(), dev }
+        App { jobs: Jobs::new(store.clone()), store, seen: Mutex::default(), base: Mutex::default(), dev }
+    }
+
+    fn base(&self) -> Result<Arc<base::data::Base>, String> {
+        let p = self.store.root.join("base/base.json");
+        let time = p.metadata().and_then(|m| m.modified()).ok();
+        let mut b = self.base.lock().unwrap_or_else(|e| e.into_inner());
+        if b.0.is_none() || b.0 != time {
+            *b = (time, Arc::new(base::data::Base::read(&p)?));
+        }
+        Ok(b.1.clone())
     }
 
     fn eval(&self, t: Task) -> Result<Value, String> {
@@ -74,6 +86,11 @@ impl App {
         match (q.method.as_str(), path) {
             ("GET", "/api/ping") => Ok(json!({"app": "heimersin"})),
             ("GET", "/api/meta") => Ok(meta::meta()),
+            ("GET", "/api/squads") => Ok(json!(self.base()?.summary())),
+            ("GET", "/api/squad") => {
+                let b = self.base()?.squad(arg.strip_prefix("id=").unwrap_or(""));
+                if b.rotations.is_empty() { Err("такого отряда в базе нет".into()) } else { Ok(json!(b)) }
+            }
             ("GET", "/api/variants") => {
                 let (v, bad) = self.store.list();
                 Ok(json!({"items": v, "bad": bad}))
@@ -116,6 +133,10 @@ impl App {
         };
         match q.path.split('?').next().unwrap_or("") {
             "/" => page("index.html", HTML, include_str!("../ui/index.html")),
+            "/base.js" => page("base.js", "text/javascript; charset=utf-8", include_str!("../ui/base.js")),
+            "/base.css" => page("base.css", "text/css; charset=utf-8", include_str!("../ui/base.css")),
+            // прежняя страница: редактор, поиск и лента, пока им нет места на новой
+            "/old" => page("old.html", HTML, include_str!("../ui/old.html")),
             "/app.js" => page("app.js", "text/javascript; charset=utf-8", include_str!("../ui/app.js")),
             "/style.css" => page("style.css", "text/css; charset=utf-8", include_str!("../ui/style.css")),
             "/icon.svg" => page("icon.svg", "image/svg+xml", include_str!("../ui/icon.svg")),

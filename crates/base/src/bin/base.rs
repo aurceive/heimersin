@@ -1,0 +1,114 @@
+//! Наполнение и проверка базы:
+//!
+//! - `base fill [-own] [отряд …]` — собрать `base/base.json` из `rotations`: ротации, их расчёты и ростеры (`-own` —
+//!   без ростеров);
+//! - `base check` — повторить все расчёты и сверить до бита;
+//! - `base rules конфиг.txt …` — подходит ли конфиг под условия теоретических отрядов.
+
+use std::path::{Path, PathBuf};
+use std::time::Instant;
+
+use base::count::{calc, count, measure, repeat};
+use base::data::{Base, Rotation};
+use base::model::Model;
+use base::rules;
+use pronoia::search::measure::{Measure, SEARCH_SEED};
+use pronoia::search::roster::{changes, roster};
+use rayon::prelude::*;
+
+const FILE: &str = "base/base.json";
+/// Ротации, найденные поиском.
+const AUTHOR: &str = "Пронойя";
+const SQUADS: [&str; 6] = ["user", "varka", "flins", "sandrone", "mitya", "mizuki"];
+
+fn main() {
+    ananke::init_threads();
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        Some("fill") => fill(&args[1..]),
+        Some("check") => check(),
+        Some("rules") => args[1..].iter().for_each(|p| match rules::check(&std::fs::read_to_string(p).expect("read")) {
+            Ok(m) => println!("{p}: подходит; созвездия не как на базовой линии: {:?}", rules::level(&m)),
+            Err(e) => println!("{p}: не подходит\n  {}", e.join("\n  ")),
+        }),
+        _ => println!("base fill [отряд …] | base check | base rules конфиг.txt …"),
+    }
+}
+
+fn check() {
+    let b = Base::read(Path::new(FILE)).expect("base");
+    let t = Instant::now();
+    let bad: Vec<String> = b
+        .calcs
+        .iter()
+        .filter_map(|c| {
+            let r = b.rotations.iter().find(|r| r.id == c.rotation).expect("rotation of a calc");
+            match repeat(r, c) {
+                Ok(true) => None,
+                Ok(false) => Some(format!("{}: другое число", c.id)),
+                Err(e) => Some(format!("{}: {e}", c.id)),
+            }
+        })
+        .collect();
+    println!("расчётов {}, не повторились {}, {:.0} с", b.calcs.len(), bad.len(), t.elapsed().as_secs_f64());
+    bad.iter().take(10).for_each(|b| println!("  {b}"));
+    if !bad.is_empty() {
+        std::process::exit(1);
+    }
+}
+
+/// Конфиги отряда: нынешние рекорды, потом прежние.
+fn files(squad: &str) -> Vec<PathBuf> {
+    let d = Path::new("rotations").join(squad);
+    let mut old: Vec<PathBuf> = std::fs::read_dir(d.join("history")).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| {
+        // ранние рекорды user сняты с невозможными отменами, их не берём
+        p.file_stem().and_then(|s| s.to_str()).is_some_and(|s| s.starts_with("2026-12-") || s.starts_with("no-lag"))
+    }).collect();
+    old.sort_by(|a, b| b.cmp(a));
+    ["best.txt", "no-energy.txt"].iter().map(|f| d.join(f)).chain(old).filter(|p| p.exists()).collect()
+}
+
+fn fill(args: &[String]) {
+    let own_only = args.iter().any(|a| a == "-own");
+    let only: Vec<&String> = args.iter().filter(|a| *a != "-own").collect();
+    let path = Path::new(FILE);
+    let mut b = if path.exists() { Base::read(path).expect("base") } else { Base::default() };
+    let fit = Measure::new(measure().d, 6).energy(480, 720, 32, SEARCH_SEED);
+    for squad in SQUADS.iter().filter(|s| only.is_empty() || only.iter().any(|o| o.as_str() == **s)) {
+        let t = Instant::now();
+        for (k, p) in files(squad).iter().enumerate() {
+            let mut m = Model::parse(&std::fs::read_to_string(p).expect("read")).expect("config");
+            // прежние рекорды Варки и Флинса — с талантами 9
+            m.heroes.iter_mut().for_each(|h| h.talents = [10; 3]);
+            let bad = rules::problems(&m);
+            assert!(bad.is_empty(), "{}: {bad:?}", p.display());
+            let r = Rotation::new(&m, AUTHOR, "2026-12-26");
+            b.add_rotation(r.clone());
+            // своя сборка в обоих условиях; у Яэ — ещё и без созвездия
+            let mut own = vec![m.clone(), Model { dry: !m.dry, ..m.clone() }];
+            if m.heroes.iter().any(|h| h.key == "yaemiko") {
+                let mut x = m.clone();
+                x.heroes.iter_mut().filter(|h| h.key == "yaemiko").for_each(|h| h.cons = 0);
+                own.push(x);
+            }
+            let made: Vec<_> = own.par_iter().map(|m| count(&r, m, AUTHOR)).collect();
+            made.into_iter().for_each(|c| match c {
+                Ok(c) => drop(b.add_calc(c)),
+                Err(e) => println!("  {}: {e}", p.display()),
+            });
+            // ростер: у нынешних рекордов — оружие и сеты, у прежних — оружие
+            let text = m.text().expect("text");
+            let rows = if own_only { vec![] } else { roster(&text, changes(&text, true, k < 2), &fit, &measure()).expect("roster") };
+            for row in rows {
+                let x = Model::parse(&row.text).expect("row");
+                if let Some(s) = row.check.filter(|s| 2 * s.whole >= s.each.len()) {
+                    assert!(rules::problems(&x).is_empty(), "{:?}", rules::problems(&x));
+                    b.add_calc(calc(&r, &x, &s, AUTHOR));
+                }
+            }
+            println!("{}: расчётов в базе {}, {:.0} с", p.display(), b.calcs.len(), t.elapsed().as_secs_f64());
+            b.write(path).expect("write");
+        }
+    }
+    println!("отрядов {}, ротаций {}, расчётов {}", b.squads().len(), b.rotations.len(), b.calcs.len());
+}

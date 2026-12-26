@@ -1,0 +1,103 @@
+//! База, которая лежит в проекте, и правила, по которым в неё попадают.
+
+use std::path::Path;
+
+use base::count::repeat;
+use base::data::{Base, Rotation, squad_id};
+use base::model::Model;
+use base::rules::{baseline, check, level, problems};
+
+fn root() -> &'static Path {
+    Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
+}
+
+fn read() -> Base {
+    Base::read(&root().join("base/base.json")).expect("base/base.json")
+}
+
+fn config(p: &str) -> String {
+    std::fs::read_to_string(root().join("rotations").join(p)).expect("config")
+}
+
+/// Всё, что лежит в базе, проходит её же правила, номера верны, у каждого расчёта есть ротация.
+#[test]
+fn the_base_keeps_its_own_rules() {
+    let b = read();
+    assert_eq!(b.squads().len(), 6);
+    for r in &b.rotations {
+        assert_eq!(r.squad, squad_id(&r.order));
+        assert!(b.calcs.iter().any(|c| c.rotation == r.id), "{}: ни одного расчёта", r.id);
+    }
+    for c in &b.calcs {
+        let r = b.rotations.iter().find(|r| r.id == c.rotation).expect("rotation");
+        let m = r.with(&c.heroes, c.energy);
+        assert_eq!(problems(&m), Vec::<String>::new(), "{}", c.id);
+        assert_eq!(Rotation::new(&m, "", "").id, r.id);
+        assert_eq!(base::data::Calc::id(&r.id, &m, &c.engine, c.version), c.id);
+        assert_eq!(level(&m), c.level);
+        assert_eq!(c.mean.to_bits(), u64::from_str_radix(&c.exact, 16).unwrap(), "{}: число прочиталось не до бита", c.id);
+    }
+    let ids: std::collections::BTreeSet<_> = b.calcs.iter().map(|c| &c.id).collect();
+    assert_eq!(ids.len(), b.calcs.len());
+}
+
+/// Расчёт повторяется до бита. Если тест упал, правила боя изменились: поднимите `ananke::VERSION` и пересчитайте базу
+/// (`base fill`), иначе старые числа будут выдавать за нынешние.
+#[test]
+fn numbers_repeat() {
+    let b = read();
+    for s in b.squads() {
+        // по расчёту на отряд: лучший и последний
+        let of: Vec<_> = b.calcs.iter().filter(|c| b.rotations.iter().any(|r| r.id == c.rotation && r.squad == s)).collect();
+        let best = of.iter().max_by(|a, b| a.mean.total_cmp(&b.mean)).unwrap();
+        for c in [best, of.last().unwrap()] {
+            let r = b.rotations.iter().find(|r| r.id == c.rotation).unwrap();
+            assert_eq!(repeat(r, c), Ok(true), "{s}: {}", c.id);
+        }
+    }
+}
+
+#[test]
+fn conditions_are_strict() {
+    let good = config("user/best.txt");
+    assert_eq!(level(&check(&good).unwrap()).len(), 0);
+    for s in ["varka", "flins", "sandrone", "mizuki"] {
+        assert!(check(&config(&format!("{s}/best.txt"))).is_ok(), "{s}");
+    }
+    // у Валерия созвездие ниже базовой линии: это другой уровень, а не нарушение
+    assert_eq!(level(&check(&config("mitya/best.txt")).unwrap()).into_iter().collect::<Vec<_>>(), [("valeriy".to_string(), 0)]);
+    for (from, to, why) in [
+        ("talent=10,10,10", "talent=9,10,10", "таланты"),
+        ("lvl=90/90 cons=0", "lvl=80/90 cons=0", "уровень"),
+        ("weapon=\"jadevista\" refine=1", "weapon=\"jadevista\" refine=5", "R5"),
+        ("weapon=\"jadevista\" refine=1", "weapon=\"aquasimulacra\" refine=1", "недоступно"),
+        ("resist=0.1", "resist=0.0", "враг"),
+        ("swap_delay=12", "swap_delay=8", "правила боя"),
+        ("amount=1;", "amount=5;", "энергия"),
+        ("cd=0.0662*10", "cd=0.0662*11", "KQMS"),
+    ] {
+        let t = good.replacen(from, to, 1);
+        assert_ne!(t, good, "{from}");
+        let e = check(&t).unwrap_err().join("; ");
+        assert!(e.contains(why), "{to}: {e}");
+    }
+}
+
+#[test]
+fn baseline_is_as_decided() {
+    for (k, c) in [("sucrose", 6), ("valeriy", 6), ("yumemizukimizuki", 2), ("jean", 2), ("yaemiko", 1), ("wriothesley", 1), ("anastasya", 0), ("varka", 0), ("luminecryo", 6), ("aethergeo", 6), ("travelercryo", 6)] {
+        assert_eq!(baseline(k), c, "{k}");
+    }
+}
+
+/// Одна ротация из двух файлов второй раз не добавляется, автор — первый.
+#[test]
+fn the_first_author_stays() {
+    let mut b = Base::default();
+    let m = Model::parse(&config("sandrone/best.txt")).unwrap();
+    assert!(b.add_rotation(Rotation::new(&m, "первый", "2026-12-26")));
+    // тот же текст с другим оружием
+    let old = Model::parse(&config("sandrone/history/2026-12-26.txt")).unwrap();
+    assert!(!b.add_rotation(Rotation::new(&old, "второй", "2026-12-27")));
+    assert_eq!((b.rotations.len(), b.rotations[0].author.as_str()), (1, "первый"));
+}

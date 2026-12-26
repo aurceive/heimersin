@@ -1,0 +1,143 @@
+//! Условия теоретических отрядов (docs/product.md, docs/v1.md): одни для всех и проверяются программой.
+
+use std::collections::BTreeMap;
+
+use ananke::gcsl;
+use pronoia::gear;
+use serde::{Deserialize, Serialize};
+
+use crate::catalog::{CATALOG, hero_name, in_squad};
+use crate::model::{Model, ROUNDS};
+
+/// Стандартные пятизвёздочные: базовая линия с2.
+const STANDARD: [&str; 8] = ["jean", "diluc", "mona", "keqing", "qiqi", "tighnari", "dehya", "yumemizukimizuki"];
+/// Ивент «Долгий путь совершенства»: с1. Состав — из stellar-optimizer, с игрой не сверен (backlog, В7).
+const EVENT: [&str; 26] = [
+    "klee", "albedo", "nilou", "baizhu", "hutao", "yaemiko", "xiao", "kamisatoayaka", "shenhe", "ganyu", "wanderer", "cyno", "aratakiitto",
+    "sangonomiyakokomi", "kamisatoayato", "yoimiya", "tartaglia", "eula", "lyney", "wriothesley", "navia", "xianyun", "chiori", "sigewinne",
+    "clorinde", "emilie",
+];
+
+/// Созвездие героя на базовой линии.
+pub fn baseline(key: &str) -> i64 {
+    let four = CATALOG.heroes.get(key).is_some_and(|h| h.rarity == 4);
+    if four || in_squad(key) != key || key.starts_with("traveler") {
+        6
+    } else if STANDARD.contains(&key) {
+        2
+    } else {
+        EVENT.contains(&key) as i64
+    }
+}
+
+/// Уровень отряда: у кого созвездие не как на базовой линии. Пусто — базовая линия.
+pub type Level = BTreeMap<String, i64>;
+
+pub fn level(m: &Model) -> Level {
+    m.heroes.iter().filter(|h| h.cons != baseline(&h.key)).map(|h| (in_squad(&h.key), h.cons)).collect()
+}
+
+/// Энергия: обычная (полная на старте, частица врага раз в 480–720 кадров) или без неё.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Energy {
+    Usual,
+    None,
+}
+
+impl Energy {
+    pub fn of(m: &Model) -> Energy {
+        if m.dry { Energy::None } else { Energy::Usual }
+    }
+}
+
+/// Что в отряде не по условиям; пусто — всё соблюдено. Созвездия не проверяются: другие — это другой [`Level`].
+pub fn problems(m: &Model) -> Vec<String> {
+    let mut out = vec![];
+    if m.heroes.is_empty() || m.heroes.len() > 4 {
+        out.push(format!("в отряде {} героев, а должно быть от одного до четырёх", m.heroes.len()));
+    }
+    for h in &m.heroes {
+        let who = hero_name(&h.key);
+        if h.talents != [10; 3] {
+            out.push(format!("{who}: таланты {}/{}/{}, а должны быть 10/10/10", h.talents[0], h.talents[1], h.talents[2]));
+        }
+        if !(0..=6).contains(&h.cons) {
+            out.push(format!("{who}: созвездия с{} не бывает", h.cons));
+        }
+        let name = CATALOG.weapons.get(&h.weapon).map_or(h.weapon.as_str(), |w| w.name.as_str());
+        match gear::WEAPONS.iter().find(|w| w.0 == h.weapon) {
+            Some(w) => {
+                if h.refine != w.1 {
+                    out.push(format!("{who}: «{name}» R{}, а доступно R{}", h.refine, w.1));
+                }
+                let n = m.heroes.iter().filter(|x| x.weapon == h.weapon).count();
+                if w.2 && n > 1 && m.heroes.iter().find(|x| x.weapon == h.weapon).is_some_and(|x| x.key == h.key) {
+                    out.push(format!("«{name}» одно на отряд, а надето у {n} героев"));
+                }
+            }
+            None if CATALOG.weapons.get(&h.weapon).is_some_and(|w| w.rarity == 5) => out.push(format!("{who}: пятизвёздочное «{name}» недоступно")),
+            None => out.push(format!("{who}: для «{name}» ещё не записано, доступно ли оно")),
+        }
+        // стаки «Меча драконьей кости» набраны, остальное оружие — без особых условий
+        let usual = if h.weapon == "serpentspine" { h.params.get("stacks") == Some(&5) && h.params.len() == 1 } else { h.params.is_empty() };
+        if !usual {
+            out.push(format!("{who}: у «{name}» особые условия {:?}", h.params));
+        }
+        let mut sets: Vec<i64> = h.sets.iter().map(|s| s.count).collect();
+        sets.sort();
+        if !matches!(sets[..], [4] | [2, 2] | [2] | []) {
+            out.push(format!("{who}: сеты {sets:?}, а бывает 4 предмета, 2 + 2, 2 или ничего"));
+        }
+        let n: u32 = h.free.iter().map(|&x| x as u32).sum();
+        if n != 20 {
+            out.push(format!("{who}: свободных роллов {n}, а должно быть 20"));
+        }
+    }
+    if m.circles.len() != ROUNDS || m.circles.iter().any(|c| c.trim().is_empty()) {
+        out.push(format!("в ротации должно быть ровно {ROUNDS} кругов"));
+    }
+    out
+}
+
+/// То же для конфига gcsim: ещё уровни, враг, энергия и правила боя.
+pub fn check(src: &str) -> Result<Model, Vec<String>> {
+    let m = Model::parse(src).map_err(|e| vec![e])?;
+    let mut out = problems(&m);
+    let (cfg, _) = gcsl::parse(src).map_err(|e| vec![e.to_string()])?;
+    for c in &cfg.characters {
+        let who = hero_name(&c.key);
+        if (c.level, c.max_level) != (90, 90) {
+            out.push(format!("{who}: уровень {}, а должен быть 90", c.level));
+        }
+        if (c.weapon.level, c.weapon.max_level) != (90, 90) {
+            out.push(format!("{who}: уровень оружия {}, а должен быть 90", c.weapon.level));
+        }
+        if c.params.iter().any(|(k, v)| (k.as_str(), *v) != ("start_energy", 0)) || !c.set_params.values().all(|p| p.is_empty()) {
+            out.push(format!("{who}: особые параметры в конфиге"));
+        }
+    }
+    let mut plain = m.clone();
+    // нужен только общий заголовок, поэтому круги — какие есть
+    plain.circles = vec![format!("{} skill", m.heroes[0].key); ROUNDS];
+    if let Ok((std, _)) = plain.text().and_then(|t| gcsl::parse(&t).map_err(|e| e.to_string())) {
+        // HP врага на урон не влияет, лишь бы он не умер: в стандарте KQM миллиард, у нас сто
+        let mine = |c: &gcsl::config::Config| {
+            let t: Vec<_> = c.targets.iter().map(|t| gcsl::config::Target { hp: if t.hp >= 999_999_999.0 { 0.0 } else { t.hp }, ..t.clone() }).collect();
+            (t, c.player_pos, c.hurt.clone())
+        };
+        if mine(&cfg) != mine(&std) {
+            out.push("враг или его место не стандартные".into());
+        }
+        let rules = |c: &gcsl::config::Config| (c.settings.hitlag, c.settings.defhalt, c.settings.ignore_burst_energy, c.settings.delays.clone());
+        if rules(&cfg) != rules(&std) {
+            out.push("правила боя не стандартные: задержка смены 12 кадров, хитлаг включён".into());
+        }
+        // 480–720 и 600 — одно и то же условие: сроки всё равно разыгрываются в расчёте
+        let same = cfg.energy.active && std.energy.active && !cfg.energy.once && cfg.energy.amount == std.energy.amount && matches!((cfg.energy.start, cfg.energy.end), (480, 720) | (600, 601));
+        if cfg.energy != std.energy && !same {
+            out.push("энергия от врага не стандартная: частица раз в 600 кадров или совсем без энергии".into());
+        }
+    }
+    if out.is_empty() { Ok(m) } else { Err(out) }
+}

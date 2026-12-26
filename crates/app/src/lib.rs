@@ -5,5 +5,6 @@ pub mod eval;
 pub mod http;
 pub mod jobs;
 pub mod meta;
-pub mod model;
 pub mod store;
+
+pub use base::model;

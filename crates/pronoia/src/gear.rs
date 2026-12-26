@@ -44,6 +44,11 @@ pub const SETS: [&str; 11] = [
     "heartofthefurnace",
 ];
 
+/// Пробуждение по базовой линии; `None` — оружия нет в списке.
+pub fn refine(key: &str) -> Option<i64> {
+    WEAPONS.iter().find(|w| w.0 == key).map(|w| w.1)
+}
+
 /// Герои конфига по порядку, как они в нём названы.
 pub fn heroes(src: &str) -> Vec<String> {
     src.lines().filter_map(|l| l.trim().split_once(" char ").filter(|(n, _)| !n.contains([' ', '#', '/'])).map(|(n, _)| n.to_string())).collect()

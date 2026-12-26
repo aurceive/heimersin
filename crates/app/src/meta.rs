@@ -1,46 +1,16 @@
 //! Справочник для страницы: кого и что умеет ананке. Русские названия, стихии и редкость — из каталога giplest
-//! (`data/catalog.json`), прежней версии проекта; его там делает `scripts/gen-catalog.mjs`.
+//! (`crates/base/data/catalog.json`), прежней версии проекта; его там делает `scripts/gen-catalog.mjs`.
 
 use std::collections::HashMap;
-use std::sync::LazyLock;
 
 use ananke::gcsl::names::TABLES;
 use ananke::sim::types::WeaponClass;
 use ananke::sim::{equip, kits};
+pub use base::catalog::hero_name;
+use base::catalog::{CATALOG, Item};
+use pronoia::gear;
 use pronoia::kqms::{CIRCLET, GOBLET, SANDS, SUBS};
-use serde::Deserialize;
 use serde_json::{Value, json};
-
-#[derive(Deserialize)]
-struct Item {
-    key: String,
-    name: String,
-    /// Английское название: по нему тоже ищут.
-    en: String,
-    #[serde(default)]
-    element: String,
-    #[serde(default)]
-    rarity: u8,
-}
-
-#[derive(Deserialize)]
-struct Raw {
-    characters: Vec<Item>,
-    weapons: Vec<Item>,
-    sets: Vec<Item>,
-}
-
-struct Catalog {
-    heroes: HashMap<String, Item>,
-    weapons: HashMap<String, Item>,
-    sets: HashMap<String, Item>,
-}
-
-static CATALOG: LazyLock<Catalog> = LazyLock::new(|| {
-    let raw: Raw = serde_json::from_str(include_str!("../data/catalog.json")).expect("the catalog");
-    let by_key = |v: Vec<Item>| v.into_iter().map(|x| (x.key.clone(), x)).collect();
-    Catalog { heroes: by_key(raw.characters), weapons: by_key(raw.weapons), sets: by_key(raw.sets) }
-});
 
 fn class(c: Option<WeaponClass>) -> &'static str {
     match c {
@@ -53,18 +23,9 @@ fn class(c: Option<WeaponClass>) -> &'static str {
     }
 }
 
-pub fn hero_name(key: &str) -> &str {
-    match key {
-        // в каталоге у них только английские имена
-        "anastasya" => "Анастасия",
-        "danica" => "Даника",
-        k => CATALOG.heroes.get(k).map_or(k, |x| x.name.as_str()),
-    }
-}
-
 /// Откуда прибавка: чей герой, оружие или сет. Ключи ананке начинаются с источника; здесь — начало ключа и ключ gcsim.
 pub fn source(id: &str) -> Option<String> {
-    const FROM: [(&str, &str); 52] = [
+    const FROM: [(&str, &str); 55] = [
         ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
         ("ineffa", "ineffa"), ("travelercryo", "luminecryo"), ("traveler-story", "luminecryo"), ("mitya", "mitya"), ("mizuki", "yumemizukimizuki"),
         ("nicole", "nicole"), ("grace-of-kenosis", "nicole"), ("guidance-of-theosis", "nicole"), ("odette", "odette"), ("prune", "prune"),
@@ -72,7 +33,7 @@ pub fn source(id: &str) -> Option<String> {
         ("jade-vista", "jadevista"), ("echoes-of-the-heart", "echoesoftheheart"), ("winters-heavy", "wintersheavyheart"), ("oathsworn", "oathsworneye"),
         ("ttds", "thrillingtalesofdragonslayers"), ("sacrificial-jade", "sacrificialjade"), ("wanderingevenstar", "wanderingevenstar"),
         ("dawning-frost", "dawningfrost"), ("widsith", "thewidsith"), ("deathmatch", "deathmatch"), ("blade-of-atonement", "bladeofatonement"),
-        ("spine", "serpentspine"), ("mailed", "mailedflower"), ("exaiphanes", "exaiphanesblade"), ("wolf", "wolffang"), ("new-bough", "newbough"),
+        ("prospectors-shovel", "prospectorsshovel"), ("epochal", "epochaladvent"), ("winters-", "wintersheavyheart"), ("spine", "serpentspine"), ("mailed", "mailedflower"), ("exaiphanes", "exaiphanesblade"), ("wolf", "wolffang"), ("new-bough", "newbough"),
         ("disenchantment", "disenchantmentindeepshadow"), ("a-day-carved", "adaycarvedfromrisingwinds"), ("blessing-of-pastoral", "adaycarvedfromrisingwinds"),
         ("resolve-of-pastoral", "adaycarvedfromrisingwinds"), ("nob-", "noblesseoblige"), ("vv-", "viridescentvenerer"), ("celestial", "celestialgift"),
         ("skys-unveiling", "nightoftheskysunveiling"), ("gleaming-moon-intent", "nightoftheskysunveiling"), ("aubade", "aubadeofmorningstarandmoon"),
@@ -113,12 +74,6 @@ pub fn source(id: &str) -> Option<String> {
     })
 }
 
-/// Пробуждение по базовой линии (docs/v1.md, «Оружие»); что не ясно — R1.
-fn refine(key: &str) -> i64 {
-    let five = ["exaiphanesblade", "echoesoftheheart", "bladeofatonement", "oathsworneye", "thrillingtalesofdragonslayers", "thewidsith", "mailedflower"];
-    if five.contains(&key) || key.starts_with("favonius") || key.starts_with("sacrificialf") || key == "sacrificialsword" { 5 } else { 1 }
-}
-
 /// Реакции, которых ананке не умеет: бой с такой парой стихий обрывается.
 pub const CLASHES: [(&str, &str, &str); 4] = [("pyro", "cryo", "таяние"), ("pyro", "hydro", "пар"), ("pyro", "electro", "перегрузка"), ("cryo", "hydro", "заморозка")];
 
@@ -130,7 +85,7 @@ pub fn meta() -> Value {
     let hero = |k: &&'static str| json!({"key": k, "name": hero_name(k), "en": en(&c.heroes, k), "element": c.heroes.get(*k).map_or("", |x| x.element.as_str()), "class": class(kits::weapon_class(k)), "rarity": rarity(&c.heroes, k)});
     let weapon = |k: &&'static str| {
         let params = if *k == "serpentspine" { json!({"stacks": 5}) } else { json!({}) };
-        json!({"key": k, "name": name(&c.weapons, k), "en": en(&c.weapons, k), "class": class(equip::weapon_class(k)), "rarity": rarity(&c.weapons, k), "refine": refine(k), "params": params})
+        json!({"key": k, "name": name(&c.weapons, k), "en": en(&c.weapons, k), "class": class(equip::weapon_class(k)), "rarity": rarity(&c.weapons, k), "refine": gear::refine(k).unwrap_or(1), "params": params})
     };
     json!({
         "heroes": kits::HEROES.iter().map(hero).collect::<Vec<_>>(),
@@ -138,10 +93,41 @@ pub fn meta() -> Value {
         "sets": equip::SETS.iter().map(|k| json!({"key": k, "name": name(&c.sets, k), "en": en(&c.sets, k)})).collect::<Vec<_>>(),
         // другие имена героев, под которыми их знает gcsim
         "alias": TABLES.chars.iter().filter(|x| kits::HEROES.contains(&x.1.as_str())).collect::<std::collections::BTreeMap<_, _>>(),
+        // все герои игры: по ним ищут, даже если отрядов с ними ещё нет
+        "everyone": everyone(),
+        // сколько доступного оружия каждого класса ананке ещё не знает (пятизвёздочное в теории недоступно)
+        "unknown": unknown(),
         "clashes": CLASHES,
         "sands": SANDS, "goblet": GOBLET, "circlet": CIRCLET,
         "subs": SUBS.iter().map(|s| s.0).collect::<Vec<_>>(),
     })
+}
+
+fn everyone() -> Vec<Value> {
+    let mut v: Vec<(String, String, &str, i64)> = vec![];
+    for (k, x) in &CATALOG.heroes {
+        let q = base::catalog::in_squad(k);
+        if !v.iter().any(|y| y.0 == q) {
+            v.push((q.clone(), base::catalog::squad_name(&q), &x.element, base::rules::baseline(k)));
+        }
+    }
+    v.sort_by(|a, b| a.1.cmp(&b.1));
+    v.into_iter().map(|(k, n, e, c)| json!({"key": k, "name": n, "element": e, "cons": c})).collect()
+}
+
+fn unknown() -> HashMap<&'static str, usize> {
+    let mut out = HashMap::new();
+    for w in CATALOG.weapons.values().filter(|w| (3..5).contains(&w.rarity) && gear::refine(&w.key).is_none()) {
+        let c = match w.weapon.as_str() {
+            "sword" => WeaponClass::Sword,
+            "claymore" => WeaponClass::Claymore,
+            "polearm" => WeaponClass::Spear,
+            "bow" => WeaponClass::Bow,
+            _ => WeaponClass::Catalyst,
+        };
+        *out.entry(class(Some(c))).or_default() += 1;
+    }
+    out
 }
 
 #[cfg(test)]
@@ -151,7 +137,7 @@ mod tests {
     /// Всё, что умеет ананке, есть в каталоге, а стихии и типы оружия в нём те же, что в бою.
     #[test]
     fn the_catalog_knows_everything_ananke_does() {
-        let raw: Value = serde_json::from_str(include_str!("../data/catalog.json")).unwrap();
+        let raw: Value = serde_json::from_str(base::catalog::SOURCE).unwrap();
         let of = |group: &str, k: &str| raw[group].as_array().unwrap().iter().find(|x| x["key"] == k).unwrap_or_else(|| panic!("{k} нет в каталоге")).clone();
         let kind = |c: Option<WeaponClass>| match c.unwrap() {
             WeaponClass::Sword => "sword",
