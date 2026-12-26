@@ -26,8 +26,8 @@ async function teams() {
     const s = list.find(s => s.id === c.squad);
     if (!s) continue;
     const same = s.best.find(b => b.energy === c.energy && levelKey(b.level) === levelKey(c.level));
-    if (!same) s.best.push({energy: c.energy, level: c.level, mean: c.mean});
-    else same.mean = Math.max(same.mean, c.mean);
+    if (!same) s.best.push({energy: c.energy, level: c.level, mean: c.mean, gear: c.heroes});
+    else if (c.mean > same.mean) Object.assign(same, {mean: c.mean, gear: c.heroes});
     s.best.sort((a, b) => b.mean - a.mean);
   }
   return list.sort((a, b) => (b.best[0]?.mean || 0) - (a.best[0]?.mean || 0));

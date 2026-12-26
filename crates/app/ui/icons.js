@@ -47,6 +47,12 @@ const SHAPES = {
   heart: '<path d="M12 20.500 4.2 12.8a5 5 0 0 1 7-7.100l.8.8.8-.8a5 5 0 0 1 7 7.100L12 20.500Z"/>',
   heartless: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20 4.7 12.7a4.6 4.6 0 0 1 6.5-6.500l.8.8.8-.8a4.6 4.6 0 0 1 6.5 6.500L12 20Z"/>',
   twins: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 9h11v11H9V9Zm-3 6H4V4h11v2"/>',
+  next: '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m10 7 5 5-5 5"/>',
+  copy: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 9h11v11H9V9ZM6 15H4V4h11v2"/>',
+  pencil: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m4 20 .8-4.200L16.500 4.100l3.400 3.400L8.200 19.200 4 20Zm10.500-13.900 3.400 3.400"/>',
+  dots: '<path d="M12 7.500a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600Zm0 6.300a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600Zm0 6.300a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600Z"/>',
+  cards: '<path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/>',
+  rows: '<path d="M4 5h16v3.500H4V5Zm0 5.300h16v3.500H4v-3.500Zm0 5.200h16V19H4v-3.500Z"/>',
   user: '<path d="M12 12a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.600ZM3.8 20c0-3.8 3.5-6 8.2-6s8.2 2.2 8.2 6v.600H3.800V20Z"/>',
 };
 const SVG = 'http://www.w3.org/2000/svg';

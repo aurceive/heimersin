@@ -63,6 +63,8 @@ pub struct Best {
     pub energy: Energy,
     pub level: Level,
     pub mean: f64,
+    /// The gear it was reached with, for the card in the list.
+    pub gear: Vec<Hero>,
 }
 
 /// Отряд в списке.
@@ -254,8 +256,8 @@ impl Base {
                 for c in b.calcs.iter().filter(|c| c.plays()) {
                     match best.iter_mut().find(|x| (x.energy, &x.level) == (c.energy, &c.level)) {
                         Some(x) if x.mean >= c.mean => {}
-                        Some(x) => x.mean = c.mean,
-                        None => best.push(Best { energy: c.energy, level: c.level.clone(), mean: c.mean }),
+                        Some(x) => (x.mean, x.gear) = (c.mean, c.heroes.clone()),
+                        None => best.push(Best { energy: c.energy, level: c.level.clone(), mean: c.mean, gear: c.heroes.clone() }),
                     }
                 }
                 best.sort_by(|a, b| b.mean.total_cmp(&a.mean));
