@@ -1,6 +1,5 @@
 'use strict';
 // The rotation base and the user's own teams (docs/pages.md). Shared data is the Base section, own data is My teams.
-// The previous page with the editor and the search is /old.
 
 const $ = id => document.getElementById(id);
 /** An element: `h('p', {class: 'dim'}, 'text', node)`. Text is always inserted as text. */
@@ -19,7 +18,7 @@ const int = x => Math.round(x).toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US')
 const point = s => lang === 'ru' ? s.replace('.', ',') : s;
 const pct = x => point((x * 100).toFixed(1)).replace('-', '−') + (lang === 'ru' ? '\u00a0%' : '%');
 
-/** The site without a server (docs/site.md): `site.js` answers instead, and there is no previous page. */
+/** The site without a server (docs/site.md): `site.js` answers instead, and there is no search. */
 const site = typeof answer === 'function';
 async function call(path, body) {
   if (site) try { return await answer(path, body); } catch (e) { throw new Error(T(e.message)); }
@@ -197,7 +196,7 @@ async function pageSquad(id, tab) {
   const choose = (name, label, list, value) => h('label', {}, label, h('select', {onchange: e => go(here({[name]: e.target.value}))}, list.map(([k, n]) => h('option', {value: k, selected: k === value}, n))));
   return [
     h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: link('squads', {r: null, l: null, e: null}), 'aria-label': T('Back to the Base')}, '←'), h('h1', {}, team(s.heroes)), h('span', {class: 'chip'}, T('Base'))),
-      v.cur.c && h('button', {class: 'main', onclick: guard(() => take(v.cur))}, T('Copy to My teams'))),
+      v.cur.c && h('div', {class: 'row'}, !site && h('button', {onclick: () => searchDialog({model: model(v.cur), name: T('{0}, Base No. {1}', hero(v.cur.r.order[0]).name, v.cur.n)})}, T('Find a better rotation')), h('button', {class: 'main', onclick: guard(() => take(v.cur))}, T('Copy to My teams')))),
     h('nav', {class: 'tabs', 'aria-label': T('Team tabs')}, tabs.map(([k, n, who]) => h('a', {class: who && 'who', href: link(`squad/${id}${k && '/' + k}`), 'aria-current': k === now && 'page', 'aria-label': n}, who && face(who, 'round'), h('span', {}, n)))),
     h('div', {class: 'row strip'},
       choose('r', T('Rotation'), v.rows.map(x => [x.r.id, T('No. {0}, {1}', x.n, dps(x.c))]), v.cur.r.id),
@@ -318,8 +317,9 @@ async function drop(x) {
   await loadOwn();
   if (at().path.length > 1) go('#own'); else await route();
 }
-async function copyConfig(x) {
-  const {text} = await call('/api/text', model(x));
+const copyConfig = x => copyText(model(x));
+async function copyText(m) {
+  const {text} = await call('/api/text', m);
   await navigator.clipboard.writeText(text);
   say(T('Config copied.'));
 }
@@ -408,7 +408,7 @@ function pageOwn(id, variant) {
   ];
   const x = s.v.find(y => y.id === decodeURIComponent(variant || '')) || s.v[0], shared = squads.find(y => y.id === id), full = x.model.circles.length > 0 && x.model.heroes.every(y => y.weapon);
   return [
-    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: '#own', 'aria-label': T('Back to My teams')}, '←'), h('h1', {}, x.name)), h('div', {class: 'row'}, h('button', {onclick: guard(() => drop(x))}, T('Delete')), h('a', {class: 'btn main', href: edit(x)}, draftOf(x.id) ? T('Edit, unsaved changes') : T('Edit')))),
+    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: '#own', 'aria-label': T('Back to My teams')}, '←'), h('h1', {}, x.name)), h('div', {class: 'row'}, h('button', {onclick: guard(() => drop(x))}, T('Delete')), full && h('button', {onclick: guard(() => copyText(x.model))}, T('Copy config')), !site && !unfit(x.model) && h('button', {onclick: () => searchOwn(x)}, T('Find a better rotation')), h('a', {class: 'btn main', href: edit(x)}, draftOf(x.id) ? T('Edit, unsaved changes') : T('Edit')))),
     s.v.length > 1 && h('nav', {class: 'tabs', 'aria-label': T('Team variants')}, s.v.map(y => h('a', {href: `#own/${id}/${encodeURIComponent(y.id)}`, 'aria-current': y === x && 'page'}, h('span', {}, y.name), y.rating && h('span', {class: 'num'}, int(y.rating.mean))))),
     shared && h('div', {class: 'shared'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#squad/' + id}, T('Open in the Base'))),
     h('div', {class: 'split'}, h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation'), h('span', {class: 'dim'}, x.dry && T(' energy ignored'), x.rating && x.rating.lag + '' !== '0,10' && ' ' + (x.rating.lag[1] ? T('delay {0}–{1} frames', ...x.rating.lag) : T('no input delay')))), x.rating && h('span', {}, h('b', {class: 'dps'}, int(x.rating.mean)), h('span', {class: 'dim num'}, ` ± ${int(x.rating.se)} DPS`))),
@@ -434,8 +434,9 @@ function drawFrame() {
   $('foot').textContent = T(FOOT);
   $('nav').setAttribute('aria-label', T('Sections'));
   $('nav').replaceChildren(...[['squads', T('Base')], ['heroes', T('Characters')], ['own', T('My teams')]].map(([k, n]) => h('a', {class: k === 'squads' && 'common', href: '#' + k, 'aria-current': (page === k || k === 'squads' && page === 'squad' || k === 'own' && page === 'edit') && 'page'}, n)),
+    ...site ? [] : [h('a', {href: '#search', id: 'searching', 'aria-current': page === 'search' && 'page'}, searchTitle())],
     ...counting.on ? [h('span', {class: 'busy small'}, T('Calculating: {0} of {1}', counting.done, counting.all))] : [],
-    ...site ? [] : [h('a', {class: 'end', href: '/old'}, T('Search'))], h('button', {class: site && 'end', onclick: () => { localStorage.setItem('theme', light ? 'dark' : 'light'); route(); }}, light ? T('Dark theme') : T('Light theme')),
+    h('button', {class: 'end', onclick: () => { localStorage.setItem('theme', light ? 'dark' : 'light'); route(); }}, light ? T('Dark theme') : T('Light theme')),
     h('button', {lang: lang === 'ru' ? 'en' : 'ru', onclick: () => speak(lang === 'ru' ? 'en' : 'ru')}, lang === 'ru' ? 'English' : 'Русский'));
 }
 async function route() {
@@ -443,7 +444,7 @@ async function route() {
   drawFrame();
   let v;
   try {
-    v = page === 'squad' ? await pageSquad(path[1], path[2] || '') : page === 'heroes' ? pageHeroes() : page === 'own' ? pageOwn(path[1], path[2]) : page === 'edit' ? pageEdit(path[1]) : pageSquads();
+    v = page === 'squad' ? await pageSquad(path[1], path[2] || '') : page === 'heroes' ? pageHeroes() : page === 'own' ? pageOwn(path[1], path[2]) : page === 'edit' ? pageEdit(path[1]) : page === 'search' && !site ? pageSearch() : pageSquads();
   } catch (e) {
     v = [h('h1', {}, T('Something went wrong')), h('p', {}, e.message)];
   }
@@ -473,7 +474,9 @@ addEventListener('hashchange', e => {
     for (const x of meta.everyone) everyone[x.key] = x;
     for (const x of [...meta.heroes, ...meta.weapons, ...meta.sets]) pick[x.key] = x;
     nameAll();
+    oldDrafts();
     await route();
+    if (!site) watchSearch();
   } catch (e) {
     $('main').replaceChildren(h('h1', {}, T('Something went wrong')), h('p', {}, e.message));
   }

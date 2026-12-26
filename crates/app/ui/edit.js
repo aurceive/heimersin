@@ -124,14 +124,20 @@ function clash(keys) {
   const of = e => keys.find(k => hero(k).element === e), c = meta.clashes.find(([a, b]) => of(a) && of(b));
   return c && T('The simulator does not support {0} yet, so {1} and {2} cannot be calculated together.', T(REACTION[c[0] + c[1]]), hero(of(c[0])).name, hero(of(c[1])).name);
 }
-/** What prevents a calculation: {text, fixes: [[label, change]]}, or nothing. */
-function trouble(m) {
-  const keys = m.heroes.map(x => x.key), at = k => m.circles.findIndex(c => plain(c) && turns(c).some(e => e.who === k));
+/** What is wrong with the team itself, whatever the rotation: {text, fixes}, or nothing. */
+function unfit(m) {
+  const keys = m.heroes.map(x => x.key);
   if (!keys.length) return {text: T('Choose one to four characters.'), fixes: []};
   const no = clash(keys);
   if (no) return {text: no, fixes: []};
   const over = m.heroes.find(x => x.free.reduce((a, b) => a + b) !== ROLLS);
   if (over) return {text: T('{0}: {1} free rolls instead of 20.', hero(over.key).name, over.free.reduce((a, b) => a + b)), fixes: []};
+}
+/** What prevents a calculation: {text, fixes: [[label, change]]}, or nothing. */
+function trouble(m) {
+  const bad = unfit(m);
+  if (bad) return bad;
+  const keys = m.heroes.map(x => x.key), at = k => m.circles.findIndex(c => plain(c) && turns(c).some(e => e.who === k));
   const start = c => write(keys.map(k => ({who: k, acts: ['skill', 'burst?']})));
   if (!m.circles.some(c => c.trim())) {
     const s = squads.find(x => x.id === squadId(keys));
@@ -201,6 +207,20 @@ async function saveTeam(copy) {
   await loadOwn();
   say(T('Saved.'));
   go(e.model.heroes.length ? `#own/${squadId(e.model.heroes.map(x => x.key))}/${encodeURIComponent(id)}` : '#own');
+}
+
+/** Search from the team as it is now. Without a playable rotation it is saved first, and the found one goes right into it. */
+function searchEdited() {
+  const e = ed, name = e.name.trim() || hero(e.model.heroes[0].key).name, empty = !!trouble(e.model), here = empty && (e.id === 'new' || !!trouble(e.base));
+  searchDialog({model: pack(e.model), name, lag: e.lag, here, into: async () => {
+    if (e.id !== 'new' && !(e.id === ed?.id && dirty())) return e.id;
+    clearTimeout(waiting);
+    const {id} = await call('/api/save', {id: e.id === 'new' ? null : e.id, name, model: pack(e.model), rating: null});
+    localStorage.removeItem(draftKey(e.id));
+    ed = null;
+    await loadOwn();
+    return id;
+  }});
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -378,10 +398,10 @@ function drawStatus() {
     h('div', {class: 'row strip'},
       h('label', {}, T('Energy'), h('select', {id: 'ed-dry', onchange: x => change(m => { m.dry = x.target.value === '1'; })}, [T('normal'), T('ignored')].map((t, i) => h('option', {value: i, selected: +e.model.dry === i}, t)))),
       h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; e.result = null; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none'))))),
-      e.id !== 'new' && h('button', {id: 'ed-copy', onclick: guard(() => saveTeam(true))}, T('Save as a copy')), h('button', {id: 'ed-import', onclick: importConfig}, T('Paste a config')),
+      e.id !== 'new' && h('button', {id: 'ed-copy', onclick: guard(() => saveTeam(true))}, T('Save as a copy')), !site && !no && h('button', {id: 'ed-search', onclick: searchEdited}, T('Find a better rotation')), h('button', {id: 'ed-import', onclick: importConfig}, T('Paste a config')),
       d && h('button', {id: 'ed-reset', onclick: () => { e.name = e.was; e.lag = e.wasLag; $('ed-name').value = e.name; change(m => { for (const k in m) delete m[k]; Object.assign(m, clone(e.base)); }); touched(true); }}, T('Discard changes')),
       d && h('span', {class: 'dim small'}, T('Unsaved, kept in this browser'))),
-    no && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), !site && !d && e.id !== 'new' && !e.model.circles.some(c => c.trim()) && h('a', {class: 'btn', href: `/old#${encodeURIComponent(e.id)}/search`}, T('Search for a rotation')))),
+    no && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), !site && !unfit(e.model) && h('button', {id: 'ed-search', onclick: searchEdited}, T('Search for a rotation')))),
     !no && e.error && h('div', {class: 'note'}, e.error), ...notes.map(t => h('div', {class: 'note'}, t))].filter(Boolean));
   if (was?.startsWith('ed-') && document.activeElement?.id !== was) $(was)?.focus();
 }
