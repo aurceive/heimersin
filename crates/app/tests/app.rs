@@ -295,6 +295,22 @@ fn the_base_is_served_and_can_be_taken() {
     assert!(meta["everyone"].as_array().unwrap().iter().any(|x| x["key"] == "yaemiko" && x["cons"] == 1));
 }
 
+/// Картинки раздаются из `ui/img`, а выйти из этой папки адресом нельзя.
+#[test]
+fn pictures_are_served_only_from_their_folder() {
+    let s = Server::new();
+    let dir = s.root.join("crates/app/ui/img/heroes");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("odette.webp"), "картинка").unwrap();
+    std::fs::write(s.root.join("crates/app/ui/secret.webp"), "чужое").unwrap();
+    let meta: Value = serde_json::from_str(&s.get("/api/meta").1).unwrap();
+    assert_eq!(meta["img"], json!({"heroes": ["odette"], "weapons": []}));
+    assert_eq!(s.get("/img/heroes/odette.webp"), (200, "картинка".into()));
+    for p in ["/img/heroes/nobody.webp", "/img/../secret.webp", "/img/heroes/../../secret.webp", "/img/heroes/%2e%2e.webp", "/img/heroes"] {
+        assert_eq!(s.get(p).0, 404, "{p}");
+    }
+}
+
 /// Расчёт со страницы: верный попадает в базу один раз, подправленный и чужой версии — нет.
 #[test]
 fn a_calc_from_the_page_is_checked() {
