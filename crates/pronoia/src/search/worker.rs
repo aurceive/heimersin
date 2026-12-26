@@ -13,7 +13,7 @@ use super::beam::{self, Team, mean};
 use super::measure::{LAG, Measure, SEARCH_SEED};
 use super::plan::{self, Carry, Circle, Exit, Plan, Squad};
 use super::ready::unfold;
-use super::polish::{Around, Kick, Polish, Rot};
+use super::polish::{self, Around, Kick, Polish, Rot};
 use ananke::sim::data::mix;
 use ananke::sim::eval::Fight;
 use rayon::prelude::*;
@@ -81,7 +81,7 @@ pub enum Job {
     Ready(usize),
     /// Первый подъём: правки всех кругов, без случайности. От порядка правок `seed` вершина зависит сильно.
     First { rot: Rot, seed: u64 },
-    /// Полный спуск; `wide` — уже дошёл до правок отдельных кругов.
+    /// Полный спуск; `wide` — уже дошёл до правок первого круга.
     Climb { rot: Rot, wide: bool, seed: u64 },
     /// Встряски до первой удачи; `from` — ротации, из которых берутся куски.
     Kick { rot: Rot, from: Vec<Rot>, seed: u64 },
@@ -89,14 +89,14 @@ pub enum Job {
     Score { rots: Vec<Rot>, fights: Fights, from: usize, to: usize },
     /// Оценить на раскладах с этими номерами.
     Pick { rot: Rot, fights: Fights, rolls: Vec<usize> },
-    /// Убрать действия с этими местами (круг и место), пока потеря меньше доли `spare`.
+    /// Убрать действия с этими местами (круг и место; круг 1 — это все со второго), пока потеря меньше доли `spare`.
     Trim { rot: Rot, places: Vec<(usize, usize)>, spare: f64 },
 }
 
 /// Ответ на задание.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum Done {
-    /// Ротация и её DPS на раскладах поиска; `whole` — спуск кончился сам, `wide` — дошёл до отдельных кругов; `field` — поле
+    /// Ротация и её DPS на раскладах поиска; `whole` — спуск кончился сам, `wide` — дошёл до первого круга; `field` — поле
     /// главного героя, кадры (у построенной; её DPS — без случайности).
     Found { rot: Rot, dps: f64, whole: bool, wide: bool, field: i32 },
     /// Ничего лучше.
@@ -110,8 +110,6 @@ pub struct Worker {
     plain: Measure,
     search: Measure,
     squad: Squad,
-    /// Без «взрыва, если готов» и с ним. Первый список — начало второго, поэтому номера действий общие.
-    simple: Team,
     pub team: Team,
     /// Встряски одной и той же ротации продолжаются с того же места.
     last: Option<(Rot, u64, f64, Around)>,
@@ -131,18 +129,20 @@ impl Worker {
         let ready: Vec<String> = task.ready.iter().map(|t| beam::lines(t).join("; ")).filter(|l| !l.is_empty()).collect();
         let line = if ready.is_empty() { format!("{first} attack:1") } else { ready.join("; ") };
         let src = format!("{head}active {first};\n{}", (unfold(&format!("{line};")) + "\n").repeat(ROUNDS));
-        let (mut simple, _) = Team::new(&plain, &src, ROUNDS, false, true);
+        let (mut team, _) = Team::new(&plain, &src, ROUNDS, false, true);
         for who in (0..names.len()).filter(|&c| task.walk && !acts::walks(&names[c])) {
-            simple.list.push(Act { who, what: "walk", counts: false });
+            team.list.push(Act { who, what: "walk", counts: false });
         }
-        let mut team = simple.clone();
+        // круги одинаковы, поэтому всё, что бывает не в каждом, — по готовности
         for who in 0..names.len() {
-            if !team.list.iter().any(|a| a.who == who && a.what == "burst?") {
-                team.list.push(Act { who, what: "burst?", counts: true });
+            for what in ["burst?", "skill?"] {
+                if !team.list.iter().any(|a| a.who == who && a.what == what) {
+                    team.list.push(Act { who, what, counts: true });
+                }
             }
         }
         let search = plain.clone().energy(480, 720, ROLLS as u32, SEARCH_SEED);
-        Ok(Worker { task: task.clone(), plain, search, squad, simple, team, last: None })
+        Ok(Worker { task: task.clone(), plain, search, squad, team, last: None })
     }
 
     /// Все начала: каждый порядок поддержек, касты по готовности и с ожиданием.
@@ -165,19 +165,6 @@ impl Worker {
     /// Ротация файлом gcsim.
     pub fn file(&self, r: &Rot) -> String {
         self.team.file(&self.circles(r))
-    }
-
-    /// То же без действий, до которых бой не дошёл ни в одном раскладе.
-    pub fn end(&self, r: &Rot) -> String {
-        const ON: usize = 60;
-        let some: Vec<(usize, f64)> = (0..ON).map(|i| (i, 1.0 / ON as f64)).collect();
-        let (long, short) = (self.file(r), self.file(&Polish::new(&self.search, &self.team, &some).trim(r)));
-        let of = |t: &str| self.search.fight(t).ok().map(|f| self.search.stats(&f));
-        // на остальных раскладах запас мог и понадобиться
-        match (of(&long), of(&short)) {
-            (Some(a), Some(b)) if b.whole < a.whole || b.mean < a.mean * (1.0 - 1e-6) => long,
-            _ => short,
-        }
     }
 
     fn circles(&self, r: &Rot) -> Vec<String> {
@@ -245,7 +232,7 @@ impl Worker {
 
     /// Спуск без случайности.
     fn calm(&self) -> Polish<'_> {
-        let mut p = Polish::new(&self.plain, &self.simple, &[(0, 1.0)]);
+        let mut p = Polish::new(&self.plain, &self.team, &[(0, 1.0)]);
         (p.drop, p.pack) = (DROP, PACK);
         p
     }
@@ -264,19 +251,22 @@ impl Worker {
             Job::Build(s) => {
                 let (c, (dps, field)) = self.build(s)?;
                 let p = self.calm();
-                let rot = p.read(&c)?;
-                p.value(&rot).map(|_| Done::Found { rot, dps, whole: false, wide: false, field })
+                // построитель играл круг с проверками готовности, и по раскладу действий круги могли выйти разными
+                let (now, rot) = p.level(&p.read(&c)?)?;
+                Some(Done::Found { rot, dps: dps.min(now), whole: false, wide: false, field })
             }
             Job::Ready(i) => {
                 let t = self.task.ready.get(*i)?;
                 let l = beam::lines(t);
+                let p = self.calm();
                 // круги с условиями — как записаны, остальное — то, что программа сыграла
-                if let Some(rot) = (l.len() == ROUNDS).then(|| Polish::new(&self.plain, &self.team, &[(0, 1.0)]).read(&l)).flatten() {
+                if let Some(rot) = (l.len() == ROUNDS).then(|| p.read(&l)).flatten() {
+                    let rot = if polish::even(&rot) { rot } else { p.level(&rot)?.1 };
                     return Some(self.found(rot, false, false));
                 }
                 let src = format!("{}{}", self.squad.head, t.lines().skip_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect::<String>());
                 let c = self.plain.circles(&src).ok().filter(|c| c.len() == ROUNDS)?;
-                Some(self.found(self.calm().read(&c)?, false, false))
+                Some(self.found(p.level(&p.read(&c)?)?.1, false, false))
             }
             Job::First { rot, seed } => {
                 let (_, rot, _) = self.calm().resume(rot, &mut false, *seed, false, 0, late, &|_, _| ())?;
@@ -331,8 +321,7 @@ impl Worker {
                     if cur[c].len() < 2 {
                         continue;
                     }
-                    let mut x = cur.clone();
-                    x[c].remove(at);
+                    let x = without(&cur, c, at);
                     if mean(&self.values(&few, &x)) >= goal {
                         gone.insert((c, k));
                         cur = x;
@@ -342,6 +331,16 @@ impl Worker {
             }
         }
     }
+}
+
+/// Ротация без действия на месте `k` круга `c`: первого или, если `c` не ноль, всех остальных.
+pub fn without(r: &Rot, c: usize, k: usize) -> Rot {
+    let mut x = r.clone();
+    let which = if c == 0 { 0..1 } else { 1..r.len() };
+    x[which].iter_mut().for_each(|l| {
+        l.remove(k);
+    });
+    x
 }
 
 #[cfg(test)]
@@ -377,10 +376,12 @@ mod tests {
         let Done::Found { rot, dps, .. } = w.run(&Job::Build(s), &|| false) else { panic!("не построилась") };
         assert!(dps > 3000.0);
         let Done::Found { rot, dps, .. } = w.run(&Job::First { rot, seed: 1 }, &|| false) else { panic!("не поднялась") };
-        let places = (0..ROUNDS).flat_map(|c| (0..rot[c].len()).map(move |k| (c, k))).collect();
+        assert!(polish::even(&rot));
+        let places = (0..2).flat_map(|c| (0..rot[c].len()).map(move |k| (c, k))).collect();
         let Done::Found { rot: less, dps: after, .. } = w.run(&Job::Trim { rot: rot.clone(), places, spare: 0.01 }, &|| false) else { panic!("чистка") };
+        assert!(polish::even(&less));
         assert!(after > dps * 0.98 && less.iter().map(Vec::len).sum::<usize>() <= rot.iter().map(Vec::len).sum());
-        let f = w.search.fight(&w.end(&less)).expect("a fight");
+        let f = w.search.fight(&w.file(&less)).expect("a fight");
         assert_eq!(w.search.stats(&f).whole, ROLLS);
     }
 }

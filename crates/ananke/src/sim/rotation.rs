@@ -75,8 +75,6 @@ impl Sim {
 
 /// Сколько кадров самое большее бой ждёт урона после последнего действия по правилу т1.
 pub const TAIL_CAP: i32 = 120;
-/// Самая долгая задержка после последнего действия, кадры.
-pub const DELAY_CAP: i32 = 600;
 
 /// Чем кончается бой в n ротаций (docs/theory/rotation.md, «Конец боя»).
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
@@ -89,9 +87,10 @@ pub enum Tail {
     /// всего, что из него выросло: его задач, их задач и урона. Момент конца — последний первый удар вида после
     /// последнего действия.
     Hits,
-    /// Самая выгодная задержка: тот момент не позже [`DELAY_CAP`] кадров после последнего действия, на котором DPS
-    /// больше всего. Здесь — выгодная для этого боя, для нескольких раскладов одну на всех выбирает мера.
-    Best,
+    /// Последняя ротация длится столько же, сколько в среднем ротации от второй до предпоследней. Урон после этого
+    /// момента не в счёт, а если действия кончились раньше, бой ждёт. Нужен предел ([`Rotations::limit`]) от трёх ротаций;
+    /// с меньшим бой кончается последним действием.
+    Even,
 }
 
 /// Конец боя. В канонический вид ничего отсюда не входит, поэтому обход ветвей с хвостом не сочетается.
@@ -107,12 +106,8 @@ pub struct End {
     fresh: bool,
     /// Кадр последнего действия.
     last: Option<i32>,
-    /// Конец боя, как он известен сейчас: кадр и урон к нему. Для [`Tail::Best`] — кадр без задержки и урон, который
-    /// дал бы на нём лучший DPS: так это максимум, а не сравнение, и формула журнала от выбора не зависит.
+    /// Конец боя, как он известен сейчас: кадр и урон к нему.
     at: (i32, Num),
-    /// Для [`Tail::Best`]: урон без задержки, на кадре сразу после последнего действия, как в gcsim, и после каждого
-    /// кадра с уроном за ним.
-    pub after: Vec<(i32, f64)>,
 }
 
 /// Номер действия-причины. В вид не входит: на ход боя он не влияет.
@@ -142,24 +137,22 @@ impl Sim {
     }
     pub(super) fn start_tail(&mut self) {
         self.end.last = Some(self.f);
-        self.end.at = (self.f, self.combat.total_damage);
+        if self.end.tail != Tail::Even {
+            self.end.at = (self.f, self.combat.total_damage);
+        }
+    }
+    /// Кадр, на котором бой кончается по правилу [`Tail::Even`]; `None` — последняя ротация ещё не началась.
+    fn even_end(&self) -> Option<i32> {
+        let n = self.rotations.limit as usize;
+        let last = *self.rotations.closed.get(n.checked_sub(2).filter(|&k| k > 0)?)?;
+        let k = n as i32 - 2;
+        Some(last + (last - self.rotations.closed[0] + k / 2) / k)
     }
     /// Кадр кончился: если в нём был ожидаемый удар, конец боя — не раньше него.
     pub(super) fn count_frame(&mut self) {
-        if self.end.tail == Tail::Best {
-            let (now, all) = (self.f, self.combat.total_damage);
-            match self.end.after.last() {
-                _ if self.end.last.is_none() => {}
-                None => {
-                    self.end.after.push((now, all.val()));
-                    self.end.at = (now, all);
-                }
-                Some(x) if all.val() > x.1 => {
-                    self.end.after.push((now, all.val()));
-                    let (f, d) = self.end.at;
-                    self.end.at.1 = d.max(all * (f as f64 / now as f64));
-                }
-                _ => {}
+        if self.end.tail == Tail::Even {
+            if self.even_end().is_some_and(|end| self.f <= end) {
+                self.end.at = (self.f, self.combat.total_damage);
             }
             return;
         }
@@ -171,25 +164,20 @@ impl Sim {
         let cap = match self.end.tail {
             Tail::None => return true,
             Tail::Hits => TAIL_CAP,
-            Tail::Best => DELAY_CAP,
+            Tail::Even => return self.even_end().is_none_or(|end| self.f >= end),
         };
         self.end.last.is_none_or(|l| self.f >= l + cap)
     }
     /// Длина боя и урон: с хвостом — к моменту конца по его правилу.
     pub fn result(&self) -> (i32, f64) {
-        let better = |a: (i32, f64), b: &(i32, f64)| if b.1 * a.0 as f64 > a.1 * b.0 as f64 { *b } else { a };
-        match (self.end.tail, self.end.after.split_first()) {
-            (Tail::Best, Some((first, rest))) => rest.iter().fold(*first, better),
-            _ => {
-                let (f, d) = self.result_num();
-                (f, d.val())
-            }
-        }
+        let (f, d) = self.result_num();
+        (f, d.val())
     }
-    /// Кадр и урон, из которых считается DPS, числом журнала. С [`Tail::Best`] это не сам конец боя, а урон, приведённый
-    /// к кадру без задержки ([`End`]).
+    /// Кадр и урон, из которых считается DPS, числом журнала.
     pub fn result_num(&self) -> (i32, Num) {
         match self.end.last {
+            // бой, который не доиграл программу или до последней ротации не дошёл, идёт целиком
+            Some(_) if self.end.tail == Tail::Even => if self.run.ended && self.even_end().is_some() { self.end.at } else { (self.f, self.combat.total_damage) },
             Some(_) if self.end.tail != Tail::None => self.end.at,
             _ => (self.f, self.combat.total_damage),
         }

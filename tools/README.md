@@ -13,7 +13,7 @@
 | `web.sh` | Поиск в браузере: собрать модуль и страницу в `target/web` ([docs/browser.md](../docs/browser.md)) |
 | `test.py` | Все тесты параллельно, около полутора минут; часть крейтов — `python tools/test.py ananke` |
 
-Остальное в `search` — прежние способы, `solve` их обогнал, но они ещё нужны: `joint.py` (порядок «ротация → энергия → статы»), `wide.py`, `both.py`, `jump.py`, `lean.py`, `orders.py` (пучок и спуски), `mix.py` и `pool_space.py` (пересборка из кругов).
+Остальное в `search` — прежние способы, `solve` их обогнал, но они ещё нужны: `joint.py` (порядок «ротация → энергия → статы»), `wide.py`, `both.py`, `jump.py`, `lean.py`, `orders.py` (пучок и спуски), `mix.py` и `pool_space.py` (пересборка из кругов). Они и программы `wide`, `rounds`, `construct`, `align`, `seqpolish`, `seqsearch` не держат круги одинаковыми, как теперь требуется ([rotation.md](../docs/theory/rotation.md)). Их находку выравнивает `solve сборка.txt -from находка.txt` или `polish`.
 
 ## Программы
 

@@ -2,7 +2,7 @@
 
 use pronoia::search::beam::Team;
 use pronoia::search::measure::Measure;
-use pronoia::search::polish::{Kick, Polish};
+use pronoia::search::polish::{Kick, Polish, even};
 
 /// Пара Прюн + Сахароза из доказательства, шесть одинаковых кругов.
 fn pair() -> (Measure, String) {
@@ -35,9 +35,7 @@ fn descent_and_kicks_give_a_real_rotation() {
     let (k, y) = p.shake(&x, &[], &[Kick { edits: (2, 4), loss: (0.0, 0.03) }], false, 1, &late, &|_, _| ()).expect("a value");
     assert!(k >= d);
     assert_eq!(p.value(&y), Some(k));
-    // конец без лишних действий — та же ротация
-    let t = p.trim(&y);
-    assert!((p.value(&t).expect("a value") - k).abs() < 1e-6 * k);
+    assert!(even(&x) && even(&y), "правки не нарушают одинаковость кругов");
 }
 
 /// Перенос кусков: круг и выходы героя берутся целиком, число кругов не меняется.
@@ -53,5 +51,7 @@ fn copies_keep_the_shape() {
     assert!(v.contains(&vec![b[2].clone(); 6]), "целый круг во все круги");
     assert!(v.iter().all(|x| x.len() == 6 && x.iter().all(|c| !c.is_empty()) && *x != a));
     let mixed = p.read(&["prune skill, attack:3; sucrose attack:2, skill".to_string()]).expect("known actions").remove(0);
-    assert!(v.iter().any(|x| x[4] == mixed && x[3] == a[3]), "выход одного героя в один круг");
+    assert!(v.iter().any(|x| x[0] == mixed && x[1] == a[1]), "выход одного героя в первый круг");
+    assert!(v.iter().any(|x| x[0] == a[0] && x[1..].iter().all(|c| *c == mixed)), "и во все остальные");
+    assert!(v.iter().all(|x| even(x)));
 }

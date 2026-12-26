@@ -1,9 +1,9 @@
 //! Спуск по правкам круга, применённым сразу ко многим кругам (docs/search/solve.md).
 //!
-//! Правка одного круга часто не окупается: сэкономленное время уходит на ожидание отката в следующем. Та же
-//! правка во всех кругах окупается. Поэтому здесь ротация — шесть записей кругов, а правка (вставить, убрать,
-//! заменить, перенести отрезок) задана местом в круге и применяется ко всем кругам набора, где на этом месте то
-//! же действие. Каждая правка — целый бой; начало боя до первой правки общее и не переигрывается.
+//! Круги ротации одинаковы, отличаться может только первый (docs/theory/rotation.md). Ротация здесь — шесть записей
+//! кругов, а правка (вставить, убрать, заменить, перенести отрезок) задана местом в круге и применяется ко всем кругам,
+//! ко всем кроме первого или только к первому. Каждая правка — целый бой; начало боя до первой правки общее и не
+//! переигрывается.
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -15,8 +15,13 @@ use super::beam::{self, Opts, Team};
 use ananke::sim::eval::{Code, Fight};
 use super::measure::Measure;
 
-/// Ротация: действия каждого круга номерами из списка отряда.
+/// Ротация: действия каждого круга номерами из списка отряда. Со второго круга все одинаковы.
 pub type Rot = Vec<Vec<u8>>;
+
+/// Со второго круга все одинаковы.
+pub fn even<T: PartialEq>(circles: &[T]) -> bool {
+    circles.iter().skip(2).all(|c| *c == circles[1])
+}
 
 /// Правка на месте круга.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -81,6 +86,11 @@ pub fn surer(new: &[f64], old: &[f64]) -> bool {
     let d: Vec<f64> = new.iter().zip(old).map(|(a, b)| a - b).collect();
     let (n, a) = (d.len() as f64, beam::mean(&d));
     a > 1e-6 && a > (d.iter().map(|x| (x - a).powi(2)).sum::<f64>() / (n * n)).sqrt()
+}
+
+/// Место первого действия последнего круга.
+fn start(r: &Rot) -> usize {
+    r[..r.len() - 1].iter().map(Vec::len).sum()
 }
 
 /// Во сколько раз больше отставания прощается на одном раскладе из нескольких: он шумит, решает среднее.
@@ -179,20 +189,24 @@ impl<'a> Polish<'a> {
         })
     }
 
-    /// Доиграть бой действиями `rest`; DPS или `None`, если что-то невозможно или кругов меньше.
-    fn finish<'b>(&self, v: &[Fight], rest: impl Iterator<Item = &'b u8> + Clone, pace: Option<&Pace>) -> Option<f64> {
+    /// Доиграть бой действиями `rest`; DPS или `None`, если что-то невозможно, кругов меньше или бой кончился раньше, чем
+    /// началось действие `last` — первое в последнем круге: значит, в одной записи кругов больше одного.
+    fn finish<'b>(&self, v: &[Fight], rest: impl Iterator<Item = &'b u8> + Clone, last: usize, pace: Option<&Pace>) -> Option<f64> {
         let mut sum = 0.0;
         // отставание от исходной на уже сыгранных раскладах, с весами
         let (mut behind, mut played) = (0.0, 0.0);
         for (i, (f, w)) in v.iter().zip(&self.weights).enumerate() {
             let mut g = f.clone();
             let mut closed = f.sim.rotations.closed.len();
-            for &a in rest.clone() {
+            for (k, &a) in rest.clone().enumerate() {
                 let ended = !g.extend(self.acts[a as usize].clone(), self.m.d).ok()?;
                 if g.sim.dropped > 0 {
                     return None;
                 }
                 if ended {
+                    if k < last {
+                        return None;
+                    }
                     break;
                 }
                 if g.sim.rotations.closed.len() > closed {
@@ -226,46 +240,29 @@ impl<'a> Polish<'a> {
 
     pub fn value(&self, r: &Rot) -> Option<f64> {
         let first = self.who(*r[0].first()?);
-        self.legal(r).then(|| self.finish(&self.roots[first], r.iter().flatten(), None))?
+        self.legal(r).then(|| self.finish(&self.roots[first], r.iter().flatten(), start(r), None))?
     }
 
-    /// Та же ротация без действий, до которых бой не дошёл. Последнее действие бой только завершает: смена закрывает
-    /// круг, само оно не играется. Если бой и без него тот же, его нет в записи: gcsim сыграл бы его, и сверка разошлась
-    /// бы. Иначе вместо него — обычная атака другого героя: поиск мог взять и невозможное, и то, чего ждать долго.
-    pub fn trim(&self, r: &Rot) -> Rot {
-        let old = self.value(r).unwrap_or(0.0);
-        let cut = self.cut(r);
-        let mut x = cut.clone();
-        if x.last_mut().is_some_and(|c| c.len() > 1 && c.pop().is_some()) && self.value(&x).is_some_and(|d| d >= old - 1e-6) {
-            return x;
-        }
-        let flat: Vec<u8> = cut.iter().flatten().copied().collect();
-        // у Даники атака во время навыка невозможна
-        let hits = (0..self.team.list.len() as u8).filter(|&a| self.team.list[a as usize].what == "attack:1" && self.team.names[self.who(a)] != "danica");
-        for a in hits.filter(|&a| flat.len() < 2 || self.who(a) != self.who(flat[flat.len() - 2])) {
-            let mut x = cut.clone();
-            *x.last_mut().and_then(|c| c.last_mut()).expect("an action") = a;
-            if self.value(&x).is_some_and(|d| d >= old - 1e-6) {
-                return x;
-            }
-        }
-        cut
-    }
-
-    fn cut(&self, r: &Rot) -> Rot {
-        let mut v = self.roots[self.who(r[0][0])].clone();
-        let mut out = r.clone();
-        for (i, c) in r.iter().enumerate() {
-            for (k, &a) in c.iter().enumerate() {
-                let ended = v.iter_mut().map(|f| !f.extend(self.acts[a as usize].clone(), self.m.d).unwrap_or(false)).fold(true, |s, e| s & e);
-                if ended {
-                    out[i].truncate(k + 1);
-                    out.truncate(i + 1);
-                    return out;
+    /// Ротация с одинаковыми кругами из любой: повторяется тот её круг, с которым DPS больше всего, первым идёт её же
+    /// первый круг или этот. Если так ни один не играется — то же со взрывами по готовности. С DPS; `None` — не вышло.
+    pub fn level(&self, r: &Rot) -> Option<(f64, Rot)> {
+        let soft = |c: &Vec<u8>| -> Vec<u8> {
+            let burst = |a: u8| (0..self.team.list.len() as u8).find(|&b| self.who(b) == self.who(a) && self.team.list[a as usize].what == "burst" && self.team.list[b as usize].what == "burst?");
+            c.iter().map(|&a| burst(a).unwrap_or(a)).collect()
+        };
+        let best = |r: &Rot| {
+            let mut v: Vec<Rot> = vec![];
+            for c in r {
+                for first in [&r[0], c] {
+                    let x: Rot = std::iter::once(first).chain(std::iter::repeat_n(c, r.len() - 1)).cloned().collect();
+                    if !v.contains(&x) {
+                        v.push(x);
+                    }
                 }
             }
-        }
-        out
+            v.into_par_iter().filter_map(|x| Some((self.value(&x)?, x))).max_by(|a, b| a.0.total_cmp(&b.0))
+        };
+        best(r).or_else(|| best(&r.iter().map(soft).collect()))
     }
 
     /// Бои перед каждым действием ротации и её ход по кругам.
@@ -389,35 +386,22 @@ impl<'a> Polish<'a> {
             }
             let new: Vec<u8> = x.iter().flatten().copied().collect();
             let same = old.iter().zip(&new).take_while(|(a, b)| a == b).count().min(old.len() - 1);
-            let d = if same == 0 { self.finish(&self.roots[self.who(new[0])], new.iter(), Some(&pace)) } else { self.finish(&marks[same], new[same..].iter(), Some(&pace)) };
+            let from = if same == 0 { &self.roots[self.who(new[0])] } else { &marks[same] };
+            let d = self.finish(from, new[same..].iter(), start(&x).saturating_sub(same), Some(&pace));
             Some((d?, x, t))
         };
         v.into_par_iter().with_max_len(4).filter_map(one).collect()
     }
 
-    /// Наборы кругов для правки: все, все кроме первого, через один, хвосты и каждый отдельно.
+    /// Наборы кругов для правки: все, все кроме первого и, если `wide`, только первый.
     fn sets(&self, wide: bool) -> Vec<(u32, usize)> {
         let n = self.team.rounds;
         let all = (1u32 << n) - 1;
         let mut v = vec![(all, n / 2), (all & !1, n / 2)];
         if wide {
-            v.extend([(all & 0b101010, 1), (all & 0b010100, 2)]);
-            v.extend((2..n - 1).map(|k| (all & !((1 << k) - 1), k)));
-            v.extend((0..n).map(|k| (1 << k, k)));
+            v.push((1, 0));
         }
         v
-    }
-
-    /// Правка, которая почти никогда не помогает (меньше 0,1 удачи на тысячу проб — подсчёт на шести отрядах,
-    /// docs/search/solve.md): чужое действие в одном или нескольких кругах. `n` — во скольких кругах правка.
-    fn hopeless(&self, c: &[u8], e: Edit, n: u32) -> bool {
-        let who = |p: usize| c.get(p).map(|&a| self.who(a));
-        n as usize + 1 < self.team.rounds
-            && match e {
-                Edit::Insert(p, a) => who(p as usize) != Some(self.who(a)) && (p == 0 || who(p as usize - 1) != Some(self.who(a))),
-                Edit::Replace(p, a) => who(p as usize) != Some(self.who(a)),
-                _ => false,
-            }
     }
 
     /// Правки набора `sets` к ротации `cur`, в случайном порядке, без повторов. Порядок именно случайный: если
@@ -427,9 +411,6 @@ impl<'a> Polish<'a> {
         let mut v: Vec<(u64, (Rot, Mark))> = vec![];
         for (set, like) in self.sets(wide) {
             for e in self.edits(&cur[like]) {
-                if self.hopeless(&cur[like], e, set.count_ones()) {
-                    continue;
-                }
                 if let Some(x) = Self::with(cur, set, like, e) {
                     if seen.insert(x.clone()) {
                         v.push((ananke::sim::data::mix(seed ^ (v.len() as u64) << 20), (x, (set, like, e))));
@@ -443,13 +424,13 @@ impl<'a> Polish<'a> {
 
     /// Спуск, пока есть лучшая правка и не вышло время. Правки берутся пачками в случайном порядке: из пачки
     /// применяются все, что помогают, одна за другой. Сначала правки всех кругов сразу, когда их больше нет — и
-    /// отдельных кругов, потом пары: к каждой из `pairs` лучших правок ещё одна.
-    /// `deep` — и правки отдельных кругов, иначе только общие.
+    /// первого круга, потом пары: к каждой из `pairs` лучших правок ещё одна.
+    /// `deep` — и правки первого круга, иначе только общие.
     pub fn descend(&self, start: &Rot, deep: bool, pairs: usize, late: &dyn Fn() -> bool, log: &dyn Fn(&str, f64)) -> Option<(f64, Rot)> {
         self.resume(start, &mut false, 0, deep, pairs, late, log).map(|x| (x.0, x.1))
     }
 
-    /// То же с остановками: `wide` — дошёл ли спуск до правок отдельных кругов, `seed` — порядок правок. Третье в
+    /// То же с остановками: `wide` — дошёл ли спуск до правок первого круга, `seed` — порядок правок. Третье в
     /// ответе — кончились ли правки (иначе вышло время).
     #[allow(clippy::too_many_arguments)]
     pub fn resume(&self, start: &Rot, wide: &mut bool, seed: u64, deep: bool, pairs: usize, late: &dyn Fn() -> bool, log: &dyn Fn(&str, f64)) -> Option<(f64, Rot, bool)> {
@@ -529,13 +510,13 @@ impl<'a> Polish<'a> {
     }
 
     /// Перенос готовых кусков: круг целиком или выходы одного героя — из любого круга любой из ротаций
-    /// `from` в один круг, во все или во все, кроме первого.
+    /// `from` в первый круг, во все или во все, кроме первого.
     pub fn copies(&self, cur: &Rot, from: &[Rot]) -> Vec<Rot> {
         let n = cur.len();
         let mut sources: Vec<&Vec<u8>> = from.iter().chain([cur]).flatten().collect();
         sources.sort();
         sources.dedup();
-        let sets: Vec<Vec<usize>> = (0..n).map(|i| vec![i]).chain([(0..n).collect(), (1..n).collect()]).collect();
+        let sets: [Vec<usize>; 3] = [vec![0], (0..n).collect(), (1..n).collect()];
         let mut seen: HashSet<Rot> = HashSet::from([cur.clone()]);
         let mut out = vec![];
         for s in sources {
@@ -678,7 +659,7 @@ impl<'a> Polish<'a> {
             k += 1;
             idle += 1;
             let found = beam::pass(self.m, self.m, self.team, &self.write(&x), d, o, 1).0.into_iter().next();
-            if let Some((b, r)) = found.and_then(|b| Some((b.dps, self.read(&b.circles)?))) {
+            if let Some((b, r)) = found.and_then(|b| self.level(&self.read(&b.circles)?)).filter(|b| b.0 > d) {
                 log("пучок", b);
                 idle = 0;
                 (d, x) = self.descend(&r, true, 0, late, log)?;

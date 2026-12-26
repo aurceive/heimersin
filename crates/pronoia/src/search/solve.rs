@@ -61,5 +61,5 @@ pub fn solve(task: &Task, secs: f64, seed: u64, threads: usize, loud: bool, say:
     ends.into_iter().collect::<Result<(), String>>()?;
     let c = chief.into_inner().expect("chief");
     let (rot, _) = c.best.as_ref().ok_or("ни одна ротация не сыгралась")?;
-    Ok(Answer { file: first.end(rot), sure: c.sure })
+    Ok(Answer { file: first.file(rot), sure: c.sure })
 }

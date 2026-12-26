@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use base::count::repeat;
+use base::count::{count, repeat};
 use base::data::{Base, Rotation, squad_id};
 use base::model::Model;
 use base::rules::{baseline, check, level, problems};
@@ -83,6 +83,25 @@ fn conditions_are_strict() {
     }
 }
 
+/// Отличаться может только первый круг, и в одной записи он один.
+#[test]
+fn circles_are_the_same() {
+    let good = Model::parse(&config("user/best.txt")).unwrap();
+    let with = |f: &dyn Fn(&mut Vec<String>)| {
+        let mut m = good.clone();
+        f(&mut m.circles);
+        m
+    };
+    let odd = with(&|c| c[0] = c[1].clone() + "; odette attack");
+    assert_eq!(problems(&odd), Vec::<String>::new());
+    let e = problems(&with(&|c| c[3] = c[1].clone() + "; odette attack")).join("; ");
+    assert!(e.contains("одинаковыми"), "{e}");
+    let twice = with(&|c| c.iter_mut().for_each(|x| *x = format!("{x}; {x}")));
+    assert_eq!(problems(&twice), Vec::<String>::new());
+    let e = count(&Rotation::new(&twice, "", ""), &twice, "").unwrap_err();
+    assert!(e.contains("больше одного круга"), "{e}");
+}
+
 #[test]
 fn baseline_is_as_decided() {
     for (k, c) in [("sucrose", 6), ("valeriy", 6), ("yumemizukimizuki", 2), ("jean", 2), ("yaemiko", 1), ("wriothesley", 1), ("anastasya", 0), ("varka", 0), ("luminecryo", 6), ("aethergeo", 6), ("travelercryo", 6)] {
@@ -97,7 +116,8 @@ fn the_first_author_stays() {
     let m = Model::parse(&config("sandrone/best.txt")).unwrap();
     assert!(b.add_rotation(Rotation::new(&m, "первый", "2026-12-26")));
     // тот же текст с другим оружием
-    let old = Model::parse(&config("sandrone/history/2026-12-26.txt")).unwrap();
+    let mut old = m.clone();
+    old.heroes[0].weapon = "другое".into();
     assert!(!b.add_rotation(Rotation::new(&old, "второй", "2026-12-27")));
     assert_eq!((b.rotations.len(), b.rotations[0].author.as_str()), (1, "первый"));
 }

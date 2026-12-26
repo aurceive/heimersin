@@ -31,7 +31,6 @@ pub fn calc(r: &Rotation, m: &Model, s: &Stats, by: &str) -> Calc {
         se: s.se,
         min: s.min,
         whole: s.whole as u32,
-        delay: s.delay,
         exact: format!("{:016x}", s.mean.to_bits()),
         by: by.into(),
     }
@@ -40,9 +39,13 @@ pub fn calc(r: &Rotation, m: &Model, s: &Stats, by: &str) -> Calc {
 /// Сыграть и записать; `Err` — боя не вышло: ананке не знает героя, созвездия или реакции.
 pub fn count(r: &Rotation, m: &Model, by: &str) -> Result<Calc, String> {
     let k = measure();
-    let s = k.stats(&k.fight(&m.text()?)?);
+    let text = m.text()?;
+    if k.crowded(&text)? {
+        return Err("в одной строке ротации больше одного круга: каждый герой делает каст дважды".into());
+    }
+    let s = k.stats(&k.fight(&text)?);
     // не ротация на шесть кругов, если их нет хотя бы в половине раскладов: это тоже ответ, «не играется»
-    let s = if s.mean.is_finite() && 2 * s.whole >= s.each.len() { s } else { Stats { mean: 0.0, se: 0.0, min: 0.0, delay: 0, ..s } };
+    let s = if s.mean.is_finite() && 2 * s.whole >= s.each.len() { s } else { Stats { mean: 0.0, se: 0.0, min: 0.0, ..s } };
     Ok(calc(r, m, &s, by))
 }
 
