@@ -1,5 +1,5 @@
-//! Справочник для страницы: кого и что умеет ананке. Русские названия, стихии и редкость — из каталога giplest
-//! (`crates/base/data/catalog.json`), прежней версии проекта; его там делает `scripts/gen-catalog.mjs`.
+//! Reference data for the page: what ananke supports. Names, elements and rarity come from the catalog of giplest
+//! (`crates/base/data/catalog.json`), the project's previous version, where `scripts/gen-catalog.mjs` makes it.
 
 use std::collections::HashMap;
 
@@ -23,7 +23,7 @@ fn class(c: Option<WeaponClass>) -> &'static str {
     }
 }
 
-/// Откуда прибавка: чей герой, оружие или сет. Ключи ананке начинаются с источника; здесь — начало ключа и ключ gcsim.
+/// Where a bonus comes from: character, weapon or set. Ananke's keys start with the source; here are the key's start and the gcsim key.
 pub fn source(id: &str) -> Option<String> {
     const FROM: [(&str, &str); 57] = [
         ("alyosha", "alyosha"), ("alyohsa", "alyosha"), ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
@@ -74,7 +74,7 @@ pub fn source(id: &str) -> Option<String> {
     })
 }
 
-/// Реакции, которых ананке не умеет: бой с такой парой стихий обрывается.
+/// Reactions ananke does not support: a fight with such a pair of elements breaks off.
 pub const CLASHES: [(&str, &str, &str); 4] = [("pyro", "cryo", "таяние"), ("pyro", "hydro", "пар"), ("pyro", "electro", "перегрузка"), ("cryo", "hydro", "заморозка")];
 
 pub fn meta() -> Value {
@@ -91,11 +91,11 @@ pub fn meta() -> Value {
         "heroes": kits::HEROES.iter().map(hero).collect::<Vec<_>>(),
         "weapons": equip::WEAPONS.iter().map(weapon).collect::<Vec<_>>(),
         "sets": equip::SETS.iter().map(|k| json!({"key": k, "name": name(&c.sets, k), "en": en(&c.sets, k)})).collect::<Vec<_>>(),
-        // другие имена героев, под которыми их знает gcsim
+        // other character names known to gcsim
         "alias": TABLES.chars.iter().filter(|x| kits::HEROES.contains(&x.1.as_str())).collect::<std::collections::BTreeMap<_, _>>(),
-        // все герои игры: по ним ищут, даже если отрядов с ними ещё нет
+        // every character in the game: searchable even without teams yet
         "everyone": everyone(),
-        // сколько доступного оружия каждого класса ананке ещё не знает (пятизвёздочное в теории недоступно)
+        // how many allowed weapons of each class ananke does not support yet (five-star ones are not allowed in theory)
         "unknown": unknown(),
         "clashes": CLASHES,
         "sands": SANDS, "goblet": GOBLET, "circlet": CIRCLET,
@@ -112,7 +112,12 @@ fn everyone() -> Vec<Value> {
         }
     }
     v.sort_by(|a, b| a.1.cmp(&b.1));
-    v.into_iter().map(|(k, n, e, c)| json!({"key": k, "name": n, "element": e, "cons": c})).collect()
+    // the Traveler's twins share a team slot, see `squad_name`
+    let en = |k: &str| match k.strip_prefix("traveler") {
+        Some(e) => CATALOG.heroes.get(&format!("lumine{e}")).map(|x| x.en.replace("Lumine", "Traveler")),
+        None => CATALOG.heroes.get(k).map(|x| x.en.clone()),
+    };
+    v.into_iter().map(|(k, n, e, c)| json!({"key": k, "name": n, "en": en(&k), "element": e, "cons": c})).collect()
 }
 
 fn unknown() -> HashMap<&'static str, usize> {
@@ -134,11 +139,11 @@ fn unknown() -> HashMap<&'static str, usize> {
 mod tests {
     use super::*;
 
-    /// Всё, что умеет ананке, есть в каталоге, а стихии и типы оружия в нём те же, что в бою.
+    /// Everything ananke supports is in the catalog, with the same elements and weapon types as in a fight.
     #[test]
     fn the_catalog_knows_everything_ananke_does() {
         let raw: Value = serde_json::from_str(base::catalog::SOURCE).unwrap();
-        let of = |group: &str, k: &str| raw[group].as_array().unwrap().iter().find(|x| x["key"] == k).unwrap_or_else(|| panic!("{k} нет в каталоге")).clone();
+        let of = |group: &str, k: &str| raw[group].as_array().unwrap().iter().find(|x| x["key"] == k).unwrap_or_else(|| panic!("{k} is not in the catalog")).clone();
         let kind = |c: Option<WeaponClass>| match c.unwrap() {
             WeaponClass::Sword => "sword",
             WeaponClass::Claymore => "claymore",
@@ -149,7 +154,7 @@ mod tests {
         for k in kits::HEROES {
             let x = of("characters", k);
             assert_eq!((x["element"].as_str().unwrap(), x["weapon"].as_str().unwrap()), (TABLES.char_elements[k].name(), kind(kits::weapon_class(k))), "{k}");
-            assert!(hero_name(k).chars().next().unwrap() >= 'А', "{k}: нет русского имени");
+            assert!(hero_name(k).chars().next().unwrap() >= 'А', "{k}: no Russian name");
         }
         for k in equip::WEAPONS {
             assert_eq!(of("weapons", k)["weapon"], kind(equip::weapon_class(k)), "{k}");
