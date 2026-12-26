@@ -9,7 +9,10 @@ use std::cell::RefCell;
 use base::data::{Base, Calc, Rotation};
 use base::rules::{Energy, Level};
 use heimersin_app::{eval, meta, model::Model};
+use pronoia::build::Squad;
 use pronoia::search::chief::{Chief, Order};
+use pronoia::search::fit::{Scorer, climb};
+use pronoia::search::measure::{Measure, SEARCH_SEED};
 use pronoia::search::worker::{Done, Task, Worker};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -37,6 +40,8 @@ pub enum Ask {
     Text(Model),
     /// The variant in a gcsim config (`/api/parse`).
     Parse(String),
+    /// Refit the artifact stats of a team to its rotation, as `artsearch` does.
+    Refit { model: Model, lag: (i32, i32) },
     /// Everything the site without a server gives out ready-made: the reference, the team list and every team
     /// (`tools/site.mjs`).
     Site(Base),
@@ -47,6 +52,14 @@ pub struct State {
     worker: Option<Worker>,
     chief: Option<Chief>,
     ready: usize,
+}
+
+/// The best stats the climb finds for this rotation; energy from enemies and attacks is random, as in the search.
+fn refit(m: &Model, lag: (i32, i32)) -> Result<Model, String> {
+    let fights = Measure::new(14400, 6).lag(lag.0, lag.1).energy(480, 720, 24, SEARCH_SEED);
+    let (squad, mut arts) = Squad::parse(&m.text()?)?;
+    climb(&Scorer::new(&fights, &squad, &arts)?, &mut arts, &vec![None; m.heroes.len()], &mut |_, _, _| {});
+    Model::parse(&squad.text(&arts))
 }
 
 impl State {
@@ -81,6 +94,7 @@ impl State {
             Ask::Eval(t) => json!(t.items.iter().map(|m| eval::score(m, &t).map_or_else(|e| json!({"error": e}), |s| json!(s))).collect::<Vec<_>>()),
             Ask::Text(m) => json!({"text": m.text()?}),
             Ask::Parse(t) => json!(Model::parse(&t)?),
+            Ask::Refit { model, lag } => json!(refit(&model, lag)?),
             Ask::Site(b) => {
                 let mut about = meta::meta();
                 (about["engine"], about["version"]) = (json!(base::count::ENGINE), json!(ananke::VERSION));
@@ -175,6 +189,18 @@ mod tests {
         let text = ask(json!({"text": model}))["text"].clone();
         assert!(text.as_str().unwrap().contains("active "));
         assert_eq!(ask(json!({"parse": text})), model);
+
+        // other stats for the same rotation; weapons, sets and rounds stay
+        let mut worse = model.clone();
+        worse["heroes"][0]["free"] = json!([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        let i = pronoia::kqms::sub("er").unwrap() as usize;
+        for (k, n) in [(i, 10), (pronoia::kqms::sub("def").unwrap() as usize, 10)] {
+            worse["heroes"][0]["free"][k] = json!(n);
+        }
+        let fit = ask(json!({"refit": {"model": worse, "lag": [0, 10]}}));
+        assert_eq!((&fit["circles"], &fit["heroes"][0]["weapon"], &fit["heroes"][0]["sets"]), (&model["circles"], &model["heroes"][0]["weapon"], &model["heroes"][0]["sets"]));
+        let both = ask(json!({"eval": {"items": [worse, fit], "lag": [0, 10], "rolls": 100, "detail": false}}));
+        assert!(both[1]["mean"].as_f64() > both[0]["mean"].as_f64(), "{both}");
     }
 
     /// Один поток, все сообщения строками, как в браузере: распорядитель и работник вместе находят ротацию.
