@@ -1,4 +1,4 @@
-// Модуль ананке и пронойи: вопрос и ответ — обычные объекты. Годится и потоку браузера, и Node.
+// The ananke and pronoia module: question and answer are plain objects. Works in a browser worker and in Node.
 async function engine(bytes, now) {
   const { instance } = await WebAssembly.instantiate(bytes, { env: { now } });
   const x = instance.exports, text = () => new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.out(), x.out_len()).slice());

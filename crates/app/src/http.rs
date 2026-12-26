@@ -1,5 +1,5 @@
-//! Простой HTTP/1.1 на одну машину: запрос, ответ, соединение закрывается. Слушает только 127.0.0.1 и отвечает только
-//! своей странице, чтобы чужой сайт в том же браузере не мог им пользоваться.
+//! Minimal HTTP/1.1 for one machine: request, response, connection closed. Listens on 127.0.0.1 only and answers only
+//! its own page, so that another site in the same browser cannot use it.
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -26,7 +26,7 @@ impl Response {
     }
 }
 
-/// Прочитать запрос; `Err` — чем ответить на негодный.
+/// Read a request; `Err` is the response to a bad one.
 fn read(s: &TcpStream, port: u16) -> Result<Request, Response> {
     let no = |code: u16, why: &str| Response::new(code, "text/plain; charset=utf-8", why);
     let mut r = BufReader::new(s.take(MAX_BODY as u64 + (64 << 10)));
@@ -54,13 +54,13 @@ fn read(s: &TcpStream, port: u16) -> Result<Request, Response> {
     }
     let own = [format!("127.0.0.1:{port}"), format!("localhost:{port}")];
     if !own.contains(&host) {
-        return Err(no(403, "чужой адрес"));
+        return Err(no(403, "foreign host"));
     }
     if method == "POST" && (!kind.starts_with("application/json") || origin.is_some_and(|o| !own.iter().any(|h| o == format!("http://{h}")))) {
-        return Err(no(403, "чужая страница"));
+        return Err(no(403, "foreign page"));
     }
     if len > MAX_BODY {
-        return Err(no(413, "слишком большой запрос"));
+        return Err(no(413, "the request is too large"));
     }
     let mut body = vec![0; len];
     r.read_exact(&mut body).map_err(|_| no(400, "bad body"))?;
@@ -89,7 +89,7 @@ fn write(mut s: &TcpStream, r: &Response) -> std::io::Result<()> {
     s.flush()
 }
 
-/// Отвечать, пока процесс жив: на каждое соединение — свой поток.
+/// Serve while the process lives, one thread per connection.
 pub fn serve(l: TcpListener, answer: impl Fn(Request) -> Response + Send + Sync + 'static) {
     let answer = Arc::new(answer);
     let port = l.local_addr().map_or(0, |a| a.port());
