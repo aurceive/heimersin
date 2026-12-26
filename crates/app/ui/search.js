@@ -15,7 +15,7 @@ const searchTitle = () => job?.running ? T('Search: {0}', job.best ? int(job.bes
 function searchDialog({model: m, name, lag = [0, 10], here, into}) {
   const bad = unfit(m);
   if (bad) { say(bad.text); return; }
-  const empty = !!trouble(unpack(m)), tag = T(', search');
+  const empty = !!trouble(unpack(m)), tag = T(', search'), all = m.heroes.every(x => x.own), some = m.heroes.some(x => x.own);
   const pickOne = (id, label, list, now, on) => h('label', {}, h('span', {}, label), h('select', {id, onchange: e => on(e.target.value)}, list.map(([v, t]) => h('option', {value: v, selected: v === now}, t))));
   const check = (id, label, on, off, put) => h('label', {class: 'check'}, h('input', {id, type: 'checkbox', checked: on, disabled: off, onchange: e => put(e.target.checked)}), label);
   let carry = 'any', touched = false;
@@ -31,13 +31,13 @@ function searchDialog({model: m, name, lag = [0, 10], here, into}) {
     if (job?.running) throw new Error(T('A search is already running: {0}.', job.name));
     const id = here ? await into() : null;
     shut();
-    startSearch({model: {...m, circles: empty ? [] : m.circles}, name: here || name.endsWith(tag) ? name : name + tag, into: id, minutes: +form.minutes, gear: form.gear, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag});
+    startSearch({model: {...m, circles: empty ? [] : m.circles}, name: here || name.endsWith(tag) ? name : name + tag, into: id, minutes: +form.minutes, gear: form.gear && !all, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag});
     go('#search');
   });
   dialog(h('div', {class: 'row spread'}, h('h2', {}, empty ? T('Search for a rotation') : T('Find a better rotation')), h('button', {type: 'button', onclick: shut}, T('Close'))),
     h('p', {class: 'dim'}, T('The search takes this team with its gear and conditions. Weapons and sets stay the same.'), ' ', here ? T('The found rotation is written right into this team.') : T('The result becomes a new variant in My teams, this one does not change.')),
     h('div', {class: 'fields two'}, pickOne('se-minutes', T('Time'), [1, 5, 15, 30, 60, 180].map(n => [String(n), n < 60 ? many(n, 'minute', 'minutes') : many(n / 60, 'hour', 'hours')]), form.minutes, v => { form.minutes = v; }), who),
-    check('se-gear', T('Fit artifact stats too'), form.gear, false, v => { form.gear = v; }),
+    check('se-gear', T('Fit artifact stats too') + (some ? ' ' + T('(real artifacts stay as they are)') : ''), form.gear && !all, all, v => { form.gear = v; }),
     check('se-scratch', T('Search from scratch as well, not only from the current rotation'), form.scratch || empty, empty, v => { form.scratch = v; }),
     h('p', {class: 'dim small'}, T('From scratch, a good answer usually takes 5–15 minutes.')),
     job?.running ? h('div', {class: 'note'}, h('span', {}, T('A search is already running: {0}.', job.name)), h('a', {class: 'btn', href: '#search'}, T('Open'))) : h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: start}, T('Start the search'))));
@@ -171,7 +171,10 @@ async function passes(order) {
     const secs = Math.round(Math.max(SLICE[0], Math.min(SLICE[1], order.minutes * 60 - elapsed())));
     const file = await solve({src, carry: order.carry, ready, lag: order.lag, secs, seed});
     if (!file) { if (!job.stop) job.log.push({at: elapsed(), what, mean: null, better: false, error: ['no rotation could be played']}); return false; }
-    if (await consider(await call('/api/parse', {text: file}), what, order)) await saveFound(order);
+    const m = await call('/api/parse', {text: file}), had = (job.model || order.model).heroes;
+    // a config holds only the real stats, not the standard ones kept beside them
+    m.heroes = m.heroes.map(x => { const y = had.find(y => y.key === x.key); return y?.own ? y : x; });
+    if (await consider(m, what, order)) await saveFound(order);
     return true;
   };
   let {scratch} = order, start = await text({...order.model, circles: []});

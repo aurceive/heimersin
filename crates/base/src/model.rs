@@ -35,6 +35,23 @@ pub struct Hero {
     pub circlet: String,
     /// Свободные роллы по порядку [`pronoia::kqms::SUBS`].
     pub free: [u8; 10],
+    /// Level and its cap, which depends on the ascension; of the character and of the weapon.
+    #[serde(default = "top", skip_serializing_if = "is_top")]
+    pub level: [i64; 2],
+    #[serde(default = "top", skip_serializing_if = "is_top")]
+    pub arm: [i64; 2],
+    /// Sums of the stats of real artifacts, by gcsl names. They replace the standard ones: the main stats and the rolls
+    /// above are only kept for a return to them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub own: Option<BTreeMap<String, f64>>,
+}
+
+pub const TOP: [i64; 2] = [90, 90];
+fn top() -> [i64; 2] {
+    TOP
+}
+fn is_top(x: &[i64; 2]) -> bool {
+    *x == TOP
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -58,6 +75,19 @@ impl Hero {
     }
 }
 
+/// The line with the sums of real artifacts.
+fn own_line(name: &str, own: &BTreeMap<String, f64>) -> Result<String, String> {
+    let mut out = format!("{name} add stats");
+    for (k, v) in own {
+        if gcsl::names::Stat::from_name(k).is_none() || !v.is_finite() {
+            return Err(format!("{name}: bad stat {k}={v}"));
+        }
+        out += &format!(" {k}={v}");
+    }
+    // the line must be there even without artifacts
+    Ok(out + if own.is_empty() { " hp=0;" } else { ";" })
+}
+
 /// Имя из конфига или со страницы: только буквы и цифры, чтобы в конфиг не попало ничего лишнего.
 fn word(s: &str) -> Result<&str, String> {
     if !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') { Ok(s) } else { Err(format!("недопустимое имя «{s}»")) }
@@ -77,15 +107,20 @@ impl Model {
             }
             let [a, b, c] = h.talents;
             let dry = if self.dry { " +params=[start_energy=0]" } else { "" };
-            out += &format!("{n} char lvl=90/90 cons={} talent={a},{b},{c}{dry};\n", h.cons);
+            out += &format!("{n} char lvl={}/{} cons={} talent={a},{b},{c}{dry};\n", h.level[0], h.level[1], h.cons);
             let p: Vec<String> = h.params.iter().map(|(k, v)| Ok(format!("{}={v}", word(k)?))).collect::<Result<_, String>>()?;
             let p = if p.is_empty() { String::new() } else { format!(" +params=[{}]", p.join(",")) };
-            out += &format!("{n} add weapon=\"{}\" refine={} lvl=90/90{p};\n", word(&h.weapon)?, h.refine);
+            out += &format!("{n} add weapon=\"{}\" refine={} lvl={}/{}{p};\n", word(&h.weapon)?, h.refine, h.arm[0], h.arm[1]);
             for s in &h.sets {
                 out += &format!("{n} add set=\"{}\" count={};\n", word(&s.key)?, s.count);
             }
-            let (m, s) = h.art()?.lines(n);
-            out += &format!("{m}\n{s}\n\n");
+            match &h.own {
+                Some(own) => out += &format!("{}\n\n", own_line(n, own)?),
+                None => {
+                    let (m, s) = h.art()?.lines(n);
+                    out += &format!("{m}\n{s}\n\n");
+                }
+            }
         }
         out += "options swap_delay=12 iteration=1000;\ntarget lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;\n";
         if !self.dry {
@@ -131,7 +166,7 @@ impl Model {
         if cfg.characters.is_empty() {
             return Err("в конфиге нет героев".into());
         }
-        let (squad, arts) = Squad::parse(src).map_err(|e| format!("артефакты записаны не по KQMS: {e}"))?;
+        let (squad, arts) = Squad::mixed(src);
         let heroes = cfg.characters.iter().map(|c| hero(c, &squad, &arts)).collect::<Result<Vec<_>, String>>()?;
         let dry = cfg.characters.iter().all(|c| c.params.get("start_energy") == Some(&0)) && !cfg.energy.active;
         let mut circles = beam::lines(src);
@@ -159,7 +194,12 @@ fn canonical(c: &str) -> String {
 }
 
 fn hero(c: &config::Character, squad: &Squad, arts: &[Art]) -> Result<Hero, String> {
+    if c.random_substats.is_some() || !c.react_bonus.is_empty() {
+        return Err(format!("{}: random substats and reaction bonuses are not supported", c.key));
+    }
+    // stats written in any other way are taken as they are
     let i = squad.at.iter().position(|a| alias(&a.0) == c.key).ok_or_else(|| format!("{}: нет строк add stats", c.key))?;
+    let own = squad.fixed[i].is_some().then(|| gcsl::names::STATS.iter().zip(c.stats).filter(|x| x.1 != 0.0).map(|(k, v)| (k.to_string(), v)).collect());
     let m = arts[i].mains();
     Ok(Hero {
         key: c.key.clone(),
@@ -173,5 +213,8 @@ fn hero(c: &config::Character, squad: &Squad, arts: &[Art]) -> Result<Hero, Stri
         goblet: m[3].into(),
         circlet: m[4].into(),
         free: arts[i].free,
+        level: [c.level, c.max_level],
+        arm: [c.weapon.level, c.weapon.max_level],
+        own,
     })
 }

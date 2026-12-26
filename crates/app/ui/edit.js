@@ -130,7 +130,7 @@ function unfit(m) {
   if (!keys.length) return {text: T('Choose one to four characters.'), fixes: []};
   const no = clash(keys);
   if (no) return {text: no, fixes: []};
-  const over = m.heroes.find(x => x.free.reduce((a, b) => a + b) !== ROLLS);
+  const over = m.heroes.find(x => !x.own && x.free.reduce((a, b) => a + b) !== ROLLS);
   if (over) return {text: T('{0}: {1} free rolls instead of 20.', hero(over.key).name, over.free.reduce((a, b) => a + b)), fixes: []};
 }
 /** What prevents a calculation: {text, fixes: [[label, change]]}, or nothing. */
@@ -153,9 +153,11 @@ function trouble(m) {
   if (idle) return {text: T('{0} has no turns in the rotation.', hero(idle).name), fixes: [[T('Add a turn to every round'), m => { m.circles = m.circles.map(c => `${idle} skill, burst?; ${c}`); }]]};
 }
 /** A fight's error in plain words, if it is a known one. */
+/** [character, the highest constellation the simulator supports], if that is what the error is about. */
+const limitOf = e => { const c = e.match(/(\w+) c(\d)\+? is not implemented/); return c && [real(c[1]), c[2] - 1]; };
 function explain(e) {
-  const c = e.match(/(\w+) c(\d)\+? is not implemented/);
-  return c ? T('{0}: the simulator does not support constellation {1} yet.', hero(real(c[1])).name, c[2]) : T('The fight failed: {0}', T(e.replace(/^parse: ln\d+: /, '')));
+  const c = limitOf(e);
+  return c ? T('{0}: the simulator does not support constellation {1} yet.', hero(c[0]).name, c[1] + 1) : T('The fight failed: {0}', T(e.replace(/^parse: ln\d+: /, '')));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -171,11 +173,12 @@ function play() {
   if (trouble(e.model)) { e.result = null; return drawStatus(); }
   const run = async () => {
     try {
-      const one = async (m, lag, detail) => { const [x] = await call('/api/eval', {items: [pack(m)], lag, rolls: 300, detail}); if (x.error) throw new Error(explain(x.error)); return x; };
+      const one = async (m, lag, detail) => { const [x] = await call('/api/eval', {items: [pack(m)], lag, rolls: 300, detail}); if (x.error) throw Object.assign(new Error(explain(x.error)), {limit: limitOf(x.error)}); return x; };
       const x = await one(e.model, e.lag, true);
       if (!ok()) return;
       const m = pack(e.model);
       e.error = '';
+      e.limit = null;
       e.result = {...x, model: m, vs: null};
       if (!trouble(e.base) && !sameModel(e.model, e.base)) {
         const key = e.lag + '';
@@ -185,6 +188,7 @@ function play() {
     } catch (err) {
       if (!ok()) return;
       e.error = err.message;
+      e.limit = err.limit;
       e.result = null;
     }
     if (!ok()) return;
@@ -294,7 +298,7 @@ function chooseHero(n) {
 const edit1 = (k, f, tag, redraw) => change(m => { const x = m.heroes.find(x => x.key === k); f(x); x.free = x.free.map((r, i) => Math.min(r, room(x, i))); }, tag, redraw);
 function chooseWeapon(x) {
   choose({title: T('Weapon'), chosen: [x.weapon], list: meta.weapons.filter(w => w.class === pick[x.key].class).sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name, lang)).map(w => ({key: w.key, name: w.name, words: words(w), node: arm(w.key), note: w.rarity + '★'})),
-    done: ([k]) => { if (k !== x.weapon) edit1(x.key, x => Object.assign(x, {weapon: k, refine: pick[k].refine, params: clone(pick[k].params)})); }});
+    done: ([k]) => { if (k !== x.weapon) edit1(x.key, x => Object.assign(x, {weapon: k, refine: pick[k].refine, params: clone(pick[k].params), arm: undefined})); }});
 }
 function chooseSets(x) {
   choose({title: T('Artifact sets'), note: T('One set is four pieces, two sets are two pieces each.'), most: 2, chosen: x.sets.map(p => p.key), list: [...meta.sets].sort((a, b) => a.name.localeCompare(b.name, lang)).map(s => ({key: s.key, name: s.name, words: words(s)})),
@@ -314,23 +318,29 @@ let apart = false; // six separate fields even if rounds 2–6 are equal
 let openStats = new Set();
 
 function heroCard(x, n) {
-  const keys = ed.model.heroes.map(y => y.key), id = s => `ed-${x.key}-${s}`, sum = x.free.reduce((a, b) => a + b);
+  const keys = ed.model.heroes.map(y => y.key), id = s => `ed-${x.key}-${s}`, worn = wornBy('artifacts', x.key), sum = x.free.reduce((a, b) => a + b);
   const sel = (s, label, list, now, put) => h('label', {}, h('span', {}, label), h('select', {id: id(s), onchange: e => edit1(x.key, y => put(y, e.target.value))}, list.map(([v, t]) => h('option', {value: v, selected: String(v) === String(now)}, t))));
   const upTo = (a, b, f = String) => Array.from({length: b - a + 1}, (_, i) => [a + i, f(a + i)]), main = (s, label) => sel(s, label, meta[s].map(k => [k, stat(k)]), x[s], (y, v) => { y[s] = v; });
   const more = h('details', {open: openStats.has(x.key), ontoggle: e => { if (e.target.open) openStats.add(x.key); else openStats.delete(x.key); }}, h('summary', {}, T('Free rolls'), h('span', {class: sum === ROLLS ? 'dim' : 'warn'}, ' ' + T('{0} of {1}', sum, ROLLS))),
     h('div', {class: 'subs'}, meta.subs.map((k, i) => h('div', {class: x.free[i] ? '' : 'dim'}, h('span', {}, stat(k)),
       h('button', {id: id('less' + i), 'aria-label': T('{0}: fewer', stat(k)), disabled: !x.free[i], onclick: () => edit1(x.key, y => { y.free[i]--; }, id('rolls'))}, '−'), h('b', {class: 'num'}, x.free[i]),
       h('button', {id: id('more' + i), 'aria-label': T('{0}: more', stat(k)), disabled: x.free[i] >= room(x, i) || sum >= ROLLS, onclick: () => edit1(x.key, y => { y.free[i]++; }, id('rolls'))}, '+')))));
+  const level = (part, label, tops) => { const now = (x[part] || [90, 90]).join('/'), list = [...tops, '90/90', ...CAPS.slice(0, -1).flatMap((c, i) => [`${c}/${CAPS[i + 1]}`, `${c}/${c}`]).reverse()]; return sel(part, label, [...list.includes(now) ? [] : [now], ...list].map(v => [v, v]), now, (y, v) => setLevel(y, part, v.split('/').map(Number))); };
+  const kind = (n, on, f) => h('button', {id: id(on ? 'real' : 'standard'), 'aria-pressed': String(on === !!x.own), onclick: () => { if (on !== !!x.own) edit1(x.key, f); }}, n);
+  const unknown = names => names.length && say(T('The simulator does not know this set yet, its bonus is not counted: {0}.', names.join(', ')));
+  const stats = h('details', {open: openStats.has(x.key), ontoggle: e => { if (e.target.open) openStats.add(x.key); else openStats.delete(x.key); }}, h('summary', {}, T('Stats from artifacts')), kv(ownStats(x.own || {})));
   return h('section', {class: 'card gear', style: tint(x.key, keys)}, h('div', {class: 'cap'}, face(x.key), h('h3', {}, hero(x.key).name + twin(x.key))),
     h('div', {class: 'fields'},
-      (mineHero(x.key) || wornBy('weapons', x.key).length > 0) && h('button', {id: id('mine'), title: T('Constellation, talents, weapon, sets and main stats from the game. Substats stay standard.'), onclick: () => { let left; change(m => { left = wearMine(m.heroes.find(y => y.key === x.key)); }); if (left.length) say(T('Not supported by the simulator yet, left as it was: {0}.', left.join(', '))); }}, T('Use my build')),
+      (mineHero(x.key) || worn.length > 0 || wornBy('weapons', x.key).length > 0) && h('button', {id: id('mine'), title: T('Level, constellation, talents, weapon and artifacts from the game, with their real stats.'), onclick: () => { let left; change(m => { left = wearMine(m.heroes.find(y => y.key === x.key)); }); if (left.weapon.length) say(T('The simulator does not know {0} yet, so the weapon is left as it was.', left.weapon[0]) + (left.sets.length ? ' ' + T('Sets without a bonus: {0}.', left.sets.join(', ')) : '')); else unknown(left.sets); }}, T('Use my build')),
       h('div', {class: 'row pair'}, h('button', {id: id('swap'), onclick: () => chooseHero(n)}, T('Replace')), h('button', {id: id('drop'), 'aria-label': T('Remove {0}', hero(x.key).name), onclick: () => change(m => { m.heroes.splice(n, 1); })}, T('Remove'))),
-      h('button', {id: id('weapon'), class: 'wide', onclick: () => chooseWeapon(x)}, arm(x.weapon), h('span', {}, weapon(x.weapon).name)),
-      h('button', {id: id('sets'), class: 'wide', onclick: () => chooseSets(x)}, h('span', {}, setsName(x))),
-      h('div', {class: 'trio'}, sel('cons', T('Constellation'), upTo(0, 6, k => T('C{0}', k)), x.cons, (y, v) => { y.cons = +v; }), sel('refine', T('Refinement'), upTo(1, 5, k => 'R' + k), x.refine, (y, v) => { y.refine = +v; }),
-        x.sets.length === 1 && sel('count', T('Set pieces'), [[4, '4'], [2, '2']], x.sets[0].count, (y, v) => { y.sets[0].count = +v; })),
+      h('div', {class: 'trio duo'}, level('level', T('Level'), ['100/100', '95/95']), sel('cons', T('Constellation'), upTo(0, 6, k => T('C{0}', k)), x.cons, (y, v) => { y.cons = +v; })),
       h('div', {class: 'trio'}, [T('Attack'), T('Skill'), T('Burst')].map((t, i) => sel('t' + i, t, upTo(1, 10), x.talents[i], (y, v) => { y.talents[i] = +v; }))),
-      h('div', {class: 'trio mains'}, main('sands', T('Sands')), main('goblet', T('Goblet')), main('circlet', T('Circlet'))), more));
+      h('button', {id: id('weapon'), class: 'wide', onclick: () => chooseWeapon(x)}, arm(x.weapon), h('span', {}, weapon(x.weapon).name)),
+      h('div', {class: 'trio duo'}, level('arm', T('Weapon level'), []), sel('refine', T('Refinement'), upTo(1, 5, k => 'R' + k), x.refine, (y, v) => { y.refine = +v; })),
+      h('button', {id: id('sets'), class: 'wide', onclick: () => chooseSets(x)}, h('span', {}, setsName(x))),
+      x.sets.length === 1 && h('div', {class: 'trio'}, sel('count', T('Set pieces'), [[4, '4'], [2, '2']], x.sets[0].count, (y, v) => { y.sets[0].count = +v; })),
+      (x.own || worn.length > 0) && h('div', {class: 'seg', role: 'group', 'aria-label': T('Artifacts')}, kind(T('Standard'), false, y => { delete y.own; }), kind(T('Mine'), true, y => { if (worn.length) unknown(wearArtifacts(y, worn)); })),
+      ...x.own ? [stats] : [h('div', {class: 'trio mains'}, main('sands', T('Sands')), main('goblet', T('Goblet')), main('circlet', T('Circlet'))), more]));
 }
 
 /** One text field for rounds `from`–`to`, with the turns shown above it and buttons that add to it. */
@@ -403,7 +413,7 @@ function drawStatus() {
       d && h('button', {id: 'ed-reset', onclick: () => { e.name = e.was; e.lag = e.wasLag; $('ed-name').value = e.name; change(m => { for (const k in m) delete m[k]; Object.assign(m, clone(e.base)); }); touched(true); }}, T('Discard changes')),
       d && h('span', {class: 'dim small'}, T('Unsaved, kept in this browser'))),
     no && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), !unfit(e.model) && h('button', {id: 'ed-search', onclick: searchEdited}, T('Search for a rotation')))),
-    !no && e.error && h('div', {class: 'note'}, e.error), ...notes.map(t => h('div', {class: 'note'}, t))].filter(Boolean));
+    !no && e.error && h('div', {class: 'note'}, h('span', {}, e.error), e.limit && e.model.heroes.some(x => x.key === e.limit[0] && x.cons > e.limit[1]) && h('button', {id: 'ed-fix0', onclick: () => edit1(e.limit[0], x => { x.cons = e.limit[1]; })}, T('Calculate with C{0}', e.limit[1]))), ...notes.map(t => h('div', {class: 'note'}, t))].filter(Boolean));
   if (was?.startsWith('ed-') && document.activeElement?.id !== was) $(was)?.focus();
 }
 /** The timeline of the last calculated version. */

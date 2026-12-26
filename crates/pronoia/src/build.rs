@@ -234,34 +234,49 @@ pub struct Squad {
     pub lines: Vec<String>,
     /// У каждого героя: имя в конфиге и номера строк основных статов и сабстатов.
     pub at: Vec<(String, usize, usize)>,
+    /// Characters whose stats are not a KQMS build, with the reason: their lines stay as written, and their [`Art`] is a
+    /// mere placeholder.
+    pub fixed: Vec<Option<String>>,
 }
 
 impl Squad {
+    /// Every character must have a KQMS build.
     pub fn parse(src: &str) -> Result<(Squad, Vec<Art>), String> {
-        let lines: Vec<String> = src.lines().map(String::from).collect();
-        let mut at: Vec<(String, usize, usize)> = Vec::new();
-        let mut arts = Vec::new();
-        let mut i = 0;
-        while i < lines.len() {
-            let l = lines[i].trim();
-            if let Some((name, _)) = l.split_once(" add stats ").filter(|_| !l.starts_with(['#', '/'])) {
-                let j = i + 1;
-                if j >= lines.len() || !lines[j].trim().starts_with(&format!("{name} add stats ")) {
-                    return Err(format!("{name}: no substat line after line {}", i + 1));
-                }
-                arts.push(Art::parse(l, lines[j].trim())?);
-                at.push((name.to_string(), i, j));
-                i += 2;
-                continue;
-            }
-            i += 1;
+        let (squad, arts) = Squad::mixed(src);
+        match squad.fixed.iter().flatten().next() {
+            Some(e) => Err(e.clone()),
+            None => Ok((squad, arts)),
         }
-        Ok((Squad { lines, at }, arts))
+    }
+
+    /// Characters may also have any other stats, such as those of real artifacts.
+    pub fn mixed(src: &str) -> (Squad, Vec<Art>) {
+        let lines: Vec<String> = src.lines().map(String::from).collect();
+        let mut of: Vec<(String, Vec<usize>)> = Vec::new();
+        for (i, l) in lines.iter().map(|l| l.trim()).enumerate() {
+            if let Some((name, _)) = l.split_once(" add stats ").filter(|_| !l.starts_with(['#', '/'])) {
+                match of.iter_mut().find(|x| x.0 == name) {
+                    Some(x) => x.1.push(i),
+                    None => of.push((name.to_string(), vec![i])),
+                }
+            }
+        }
+        let (mut at, mut arts, mut fixed) = (vec![], vec![], vec![]);
+        for (name, v) in of {
+            let art = match v[..] {
+                [i, j] => Art::parse(lines[i].trim(), lines[j].trim()),
+                _ => Err(format!("{name}: {} lines of stats instead of two", v.len())),
+            };
+            at.push((name, v[0], v[v.len() - 1]));
+            fixed.push(art.as_ref().err().cloned());
+            arts.push(art.unwrap_or(Art { sands: 0, goblet: 0, circlet: 0, free: [FREE / 10; 10] }));
+        }
+        (Squad { lines, at, fixed }, arts)
     }
 
     pub fn text(&self, arts: &[Art]) -> String {
         let mut l = self.lines.clone();
-        for ((name, a, b), art) in self.at.iter().zip(arts) {
+        for (((name, a, b), art), _) in self.at.iter().zip(arts).zip(&self.fixed).filter(|x| x.1.is_none()) {
             let (m, s) = art.lines(name);
             l[*a] = m;
             l[*b] = s;

@@ -286,7 +286,7 @@ mod tests {
     use super::*;
 
     fn rotation(names: [&str; 2], circles: &[&str]) -> Rotation {
-        let hero = |k: &str| Hero { key: k.into(), cons: 0, talents: [10; 3], weapon: "x".into(), refine: 1, params: BTreeMap::new(), sets: vec![], sands: "atk%".into(), goblet: "atk%".into(), circlet: "cr".into(), free: [2; 10] };
+        let hero = |k: &str| Hero { key: k.into(), cons: 0, talents: [10; 3], weapon: "x".into(), refine: 1, params: BTreeMap::new(), sets: vec![], sands: "atk%".into(), goblet: "atk%".into(), circlet: "cr".into(), free: [2; 10], level: crate::model::TOP, arm: crate::model::TOP, own: None };
         Rotation::new(&Model { heroes: names.map(hero).to_vec(), circles: circles.iter().map(|c| c.to_string()).collect(), dry: false }, "я", "2026-12-26")
     }
 
