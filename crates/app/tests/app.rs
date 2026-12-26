@@ -1,4 +1,4 @@
-//! Приложение целиком: конфиг не меняется от перевода туда и обратно, а настоящий сервер отвечает как надо.
+//! The whole app: a config survives the round trip, and the real server answers as it should.
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -21,7 +21,7 @@ fn records() -> Vec<(String, String)> {
     files.map(|p| (p.display().to_string(), std::fs::read_to_string(&p).unwrap())).collect()
 }
 
-/// Рекорд, разобранный и собранный заново, — тот же бой в каждом раскладе.
+/// A record parsed and rebuilt is the same fight on every roll.
 #[test]
 fn records_survive_the_round_trip() {
     let all = records();
@@ -38,10 +38,10 @@ fn records_survive_the_round_trip() {
     }
 }
 
-/// Программа с циклом превращается в шесть кругов, а ошибки объясняются.
+/// A program with a loop becomes six rounds, and mistakes are explained.
 #[test]
 fn loops_become_circles_and_mistakes_are_told() {
-    let (_, src) = records().into_iter().find(|r| r.0.contains("user") && r.0.ends_with("best.txt")).unwrap();
+    let (_, src) = records().into_iter().find(|r| Path::new(&r.0).ends_with("user/best.txt")).unwrap();
     let m = Model::parse(&src).unwrap();
     let head = m.head().unwrap();
     let looped = format!("{head}active yae;\nfor let i = 0; i < 6; i = i + 1 {{\n  yae skill:3; odette skill:2; danica skill, burst; tsaritsa skill[hold=1], attack:3, burst, attack:5;\n}}\n");
@@ -60,7 +60,7 @@ fn loops_become_circles_and_mistakes_are_told() {
     assert!(Model::parse("yae char lvl=90/90 cons=0 talent=1,1,1;").is_err());
 }
 
-/// У каждой прибавки в рекордах назван источник, по-русски.
+/// Every bonus in the records has a named source, in Russian.
 #[test]
 fn every_bonus_has_a_source() {
     let task = |m: Model| eval::Task { items: vec![m], lag: (0, 10), rolls: 2, detail: true };
@@ -73,16 +73,16 @@ fn every_bonus_has_a_source() {
     }
 }
 
-/// Отряд любого размера от одного до четырёх — обычный вариант: он играется и переводится туда и обратно.
+/// A team of one to four is an ordinary variant: it plays and survives the round trip.
 #[test]
 fn smaller_squads_are_played_too() {
-    let (_, src) = records().into_iter().find(|r| r.0.contains("flins") && r.0.ends_with("best.txt")).unwrap();
+    let (_, src) = records().into_iter().find(|r| Path::new(&r.0).ends_with("flins/best.txt")).unwrap();
     let mut m = Model::parse(&src).unwrap();
     assert!(m.fits());
     let c = Measure::new(14400, 6).check(4);
     for n in [3, 2, 1] {
         let gone = m.heroes.pop().unwrap().key;
-        assert!(!m.fits(), "в ротации остался {gone}");
+        assert!(!m.fits(), "{gone} is still in the rotation");
         let own = |e: &str| e.trim().split(' ').next() != Some(gone.as_str());
         m.circles = m.circles.iter().map(|c| c.split(';').filter(|e| own(e)).map(str::trim).collect::<Vec<_>>().join("; ").replace("burst?", "burst").replace("burst", "burst?")).collect();
         if n == 1 {
@@ -91,26 +91,26 @@ fn smaller_squads_are_played_too() {
         }
         assert!(m.fits());
         let text = m.text().unwrap();
-        // два выхода, между которыми никого не осталось, читаются как один: дальше — то, что прочитано
+        // two turns with nobody left in between are read as one: go on with what was read
         let again = Model::parse(&text).unwrap();
         assert_eq!((&again.heroes, again.circles.len()), (&m.heroes, 6), "{n}");
         assert_eq!(Model::parse(&again.text().unwrap()).unwrap(), again, "{n}");
         m = again;
         let s = c.stats(&c.fight(&text).unwrap());
-        // одному на шесть взрывов энергии такой ротацией не набрать; счёт его кругов проверяет ананке
+        // one character cannot charge six bursts with this rotation; ananke's own tests cover its round count
         assert!(s.mean > 1000.0 && (s.whole > 0 || n == 1), "{n}: {s:?}");
     }
     m.heroes.clear();
     assert!(m.text().unwrap_err().contains("от одного до четырёх"));
 }
 
-/// Страница предупреждает ровно о тех парах стихий, на которых бой обрывается. Научится ананке реакции — тест напомнит
-/// убрать её из списка.
+/// The page warns about exactly the element pairs that break a fight. When ananke learns a reaction, this test is a
+/// reminder to remove it from the list.
 #[test]
 fn the_page_knows_which_elements_clash() {
     let mut own: std::collections::BTreeMap<&str, heimersin_app::model::Hero> = Default::default();
     for h in records().iter().flat_map(|r| Model::parse(&r.1).unwrap().heroes) {
-        // взрыв и навык каждого вешают свою стихию
+        // everyone's burst and skill apply their own element
         if let Some(e) = [("nicole", "pyro"), ("odette", "cryo"), ("yaemiko", "electro"), ("columbina", "hydro"), ("sucrose", "anemo")].iter().find(|x| x.0 == h.key) {
             own.insert(e.1, h);
         }
@@ -125,7 +125,7 @@ fn the_page_knows_which_elements_clash() {
             let c = Measure::new(14400, 6);
             let played = std::panic::catch_unwind(|| c.play(&mut c.fight(&m.text().unwrap()).unwrap()).is_ok()).unwrap_or(false);
             let known = meta::CLASHES.iter().any(|c| [(c.0, c.1), (c.1, c.0)].contains(&(**a, **b)));
-            assert_eq!(played, !known, "{a} и {b}");
+            assert_eq!(played, !known, "{a} and {b}");
         }
     }
 }
@@ -145,7 +145,7 @@ impl Drop for Server {
 }
 
 impl Server {
-    /// Настоящая программа со своей папкой: рекорды проекта — копией, своё — во временной.
+    /// The real program in its own temporary folder, with a copy of a project record.
     fn new() -> Server {
         let port = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
         let root = std::env::temp_dir().join(format!("heimersin-test-{}-{port}", std::process::id()));
@@ -159,7 +159,7 @@ impl Server {
             }
             std::thread::sleep(std::time::Duration::from_millis(25));
         }
-        panic!("сервер не поднялся");
+        panic!("the server did not start");
     }
 
     fn raw(&self, text: &str) -> (u16, String) {
@@ -189,7 +189,7 @@ fn the_server_serves_only_its_page() {
     assert_eq!(s.get("/").0, 200);
     assert!(s.get("/app.js").1.len() > 1000);
     assert_eq!(s.get("/../Cargo.toml").0, 404);
-    // чужой адрес и чужая страница
+    // a foreign host and a foreign page
     assert_eq!(s.raw("GET / HTTP/1.1\r\nHost: evil.example\r\n\r\n").0, 403);
     let bad = |h: &str| s.raw(&format!("POST /api/remove HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n{h}\r\nContent-Length: 2\r\n\r\n{{}}", s.port)).0;
     assert_eq!(bad("Content-Type: text/plain"), 403);
@@ -201,7 +201,7 @@ fn the_server_serves_only_its_page() {
     assert_eq!(e["id"], "record:user/best");
     let model = e["model"].clone();
 
-    // оценка совпадает с числом в файле рекорда: те же проверочные расклады
+    // the rating matches the number in the record file: the same check rolls
     let r = s.post("/api/eval", &json!({"items": [model], "lag": [0, 10], "rolls": 300, "detail": true})).unwrap();
     let mean = r[0]["mean"].as_f64().unwrap();
     assert!((mean - e["rating"]["mean"].as_f64().unwrap()).abs() < 1.0, "{mean}");
@@ -209,7 +209,7 @@ fn the_server_serves_only_its_page() {
     let sum: f64 = d["heroes"].as_object().unwrap().values().map(|x| x.as_f64().unwrap()).sum();
     assert!((sum - 1.0).abs() < 1e-9);
     assert_eq!(d["closed"].as_array().unwrap().len(), 5);
-    // лента: урон ударов — это урон боя без случайности, сроки прибавок идут по порядку, доли — от нуля до единицы
+    // the ribbon: hit damage adds up to the fight without randomness, bonus spans are in order, shares are from 0 to 1
     let ribbon = &d["ribbon"];
     let sum: f64 = ribbon["hits"].as_array().unwrap().iter().map(|h| h[3].as_f64().unwrap()).sum();
     let calm = sum * 60.0 / d["end"].as_f64().unwrap();
@@ -222,19 +222,19 @@ fn the_server_serves_only_its_page() {
         assert!(b["by"].as_array().unwrap().iter().all(|x| (0.0..=1.0 + 1e-9).contains(&x.as_f64().unwrap())), "{b}");
     }
 
-    // бесконечный цикл и ошибка не роняют сервер
+    // an infinite loop or a mistake does not bring the server down
     let mut wrong = model.clone();
     wrong["circles"][2] = json!("danica fly");
     let r = s.post("/api/eval", &json!({"items": [wrong], "lag": [0, 10], "rolls": 5, "detail": false}));
     assert!(r.is_err() || r.unwrap()[0]["error"].is_string());
 
-    // круг с условием gcsl считается как есть
+    // a round with a gcsl condition is calculated as it is
     let mut own = model.clone();
     own["circles"][5] = json!(format!("{}; if 1 > 0 {{ anastasya attack; }}", model["circles"][5].as_str().unwrap()));
     let r = s.post("/api/eval", &json!({"items": [own], "lag": [0, 10], "rolls": 5, "detail": false})).unwrap();
     assert!(r[0]["mean"].as_f64().unwrap() > 100_000.0, "{r}");
 
-    // недоделанное сохраняется как есть: чужой герой в круге, пустой круг, лишний ролл, условие, никого в отряде
+    // unfinished variants are saved as they are: a stranger in a round, an empty round, an extra roll, a condition, no team
     let keep = |f: &dyn Fn(&mut Value)| {
         let mut m = model.clone();
         f(&mut m);
@@ -249,7 +249,7 @@ fn the_server_serves_only_its_page() {
     keep(&|m| m["circles"][0] = json!("while 1 { danica attack; }"));
     keep(&|m| m["heroes"] = json!([]));
 
-    // свой вариант: записать, переписать, убрать; рекорд не трогается
+    // the user's variant: save, overwrite, remove; the record is untouched
     let id = s.post("/api/save", &json!({"name": "проба\n# имя: хитрость", "model": model})).unwrap()["id"].as_str().unwrap().to_string();
     let again = s.post("/api/save", &json!({"id": id, "name": "новое имя", "model": model, "rating": {"mean": 1.5, "se": 0.5, "lag": [0, 10]}})).unwrap();
     assert_eq!(again["id"], id.as_str());
@@ -265,7 +265,7 @@ fn the_server_serves_only_its_page() {
     assert!(s.post("/api/job/start", &json!({"model": model, "name": "x", "minutes": 0, "gear": false, "scratch": false, "lag": [0, 10]})).is_err());
 }
 
-/// База: список отрядов, отряд целиком, и её расчёт «взятый себе» — обычный вариант редактора с тем же числом.
+/// The base: the team list, a whole team, and a copied calculation, which is an ordinary variant with the same number.
 #[test]
 fn the_base_is_served_and_can_be_taken() {
     let s = Server::new();
@@ -275,7 +275,7 @@ fn the_base_is_served_and_can_be_taken() {
     assert!(s.get("/").1.contains("/base.js") && s.get("/old").1.contains("/app.js"));
     let all = get("/api/squads");
     assert_eq!(all.as_array().unwrap().len(), 7);
-    // путешественник в составе — без близнеца
+    // the Traveler in a team has no twin named
     assert!(all.as_array().unwrap().iter().any(|x| x["heroes"].as_array().unwrap().contains(&json!("travelercryo"))));
     let best = |x: &Value| x["best"].as_array().unwrap().iter().find(|b| b["energy"] == "usual").unwrap()["mean"].as_f64().unwrap();
     let id = all[0]["id"].as_str().unwrap();
@@ -284,34 +284,37 @@ fn the_base_is_served_and_can_be_taken() {
     let c = calcs.iter().find(|c| c["energy"] == "usual" && c["mean"].as_f64().unwrap() == best(&all[0])).unwrap();
     let r = q["rotations"].as_array().unwrap().iter().find(|r| r["id"] == c["rotation"]).unwrap();
     let model = json!({"heroes": c["heroes"], "circles": r["circles"], "dry": false});
-    let mine = s.post("/api/save", &json!({"id": null, "name": "из базы", "model": model, "rating": {"mean": c["mean"], "se": c["se"], "lag": [0, 10]}})).unwrap();
+    let mine = s.post("/api/save", &json!({"id": null, "name": "from the base", "model": model, "rating": {"mean": c["mean"], "se": c["se"], "lag": [0, 10]}})).unwrap();
     assert_eq!(get(&format!("/api/variant?id={}", mine["id"].as_str().unwrap()))["model"], model);
     let v = s.post("/api/eval", &json!({"items": [model], "lag": [0, 10], "rolls": 300, "detail": false})).unwrap();
     assert_eq!(v[0]["mean"], c["mean"]);
     assert_eq!(s.get("/api/squad?id=nobody").0, 400);
-    // справочник знает всех героев игры, а не только тех, что умеет ананке
+    // the reference knows every character in the game, not only those ananke supports
     let meta = get("/api/meta");
     assert!(meta["everyone"].as_array().unwrap().len() > 100);
     assert!(meta["everyone"].as_array().unwrap().iter().any(|x| x["key"] == "yaemiko" && x["cons"] == 1));
+    // every character has an English name, the interface's first language
+    assert!(meta["everyone"].as_array().unwrap().iter().all(|x| x["en"].as_str().is_some_and(|n| !n.is_empty() && n.is_ascii())));
+    assert!(meta["everyone"].as_array().unwrap().iter().any(|x| x["en"] == "Traveler (Cryo)"));
 }
 
-/// Картинки раздаются из `ui/img`, а выйти из этой папки адресом нельзя.
+/// Pictures are served from `ui/img`, and no address can leave that folder.
 #[test]
 fn pictures_are_served_only_from_their_folder() {
     let s = Server::new();
     let dir = s.root.join("crates/app/ui/img/heroes");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("odette.webp"), "картинка").unwrap();
-    std::fs::write(s.root.join("crates/app/ui/secret.webp"), "чужое").unwrap();
+    std::fs::write(dir.join("odette.webp"), "picture").unwrap();
+    std::fs::write(s.root.join("crates/app/ui/secret.webp"), "foreign").unwrap();
     let meta: Value = serde_json::from_str(&s.get("/api/meta").1).unwrap();
     assert_eq!(meta["img"], json!({"heroes": ["odette"], "weapons": []}));
-    assert_eq!(s.get("/img/heroes/odette.webp"), (200, "картинка".into()));
+    assert_eq!(s.get("/img/heroes/odette.webp"), (200, "picture".into()));
     for p in ["/img/heroes/nobody.webp", "/img/../secret.webp", "/img/heroes/../../secret.webp", "/img/heroes/%2e%2e.webp", "/img/heroes"] {
         assert_eq!(s.get(p).0, 404, "{p}");
     }
 }
 
-/// Расчёт со страницы: верный попадает в базу один раз, подправленный и чужой версии — нет.
+/// A calculation from the page: a correct one enters the base once; a tampered one or another version's does not.
 #[test]
 fn a_calc_from_the_page_is_checked() {
     let s = Server::new();
@@ -334,11 +337,11 @@ fn a_calc_from_the_page_is_checked() {
     assert!(with("rolls", json!(10)).is_err());
     let mut x = good.clone();
     x["heroes"][0]["free"][6] = json!(12);
-    assert!(s.post("/api/calc", &x).is_err(), "сборка не та, что в номере");
+    assert!(s.post("/api/calc", &x).is_err(), "the build does not match the id");
     assert!(!file.exists());
     assert_eq!(s.post("/api/calc", &good).unwrap()["new"], true);
     assert_eq!(s.post("/api/calc", &good).unwrap()["new"], false);
     assert_eq!(base::data::Base::read(&file).unwrap().calcs.len(), 1);
     let all = s.get("/api/squad?id=durin-nicole-prune-varka").1;
-    assert!(all.contains(good["id"].as_str().unwrap()), "и сразу видна на странице");
+    assert!(all.contains(good["id"].as_str().unwrap()), "and is on the page at once");
 }

@@ -1,4 +1,4 @@
-// Поток поиска: свой экземпляр модуля. Сообщения — { id, bytes, begun } для начала, { id, ask } — вопрос.
+// A worker with its own module instance. Messages: { id, bytes, begun } to start, { id, ask } to ask.
 importScripts('engine.js');
 let ask, begun = 0;
 onmessage = async ({ data: m }) => {

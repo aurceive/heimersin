@@ -1,5 +1,5 @@
-//! Поиск в фоне: ротация (`solve`) и артефакты (`artsearch`) по очереди, как в `tools/search/pair.py`. Остаётся только то, что
-//! лучше на проверочных раскладах, и каждое улучшение сразу записывается: остановка ничего не теряет.
+//! Background search: rotation (`solve`) and artifacts (`artsearch`) in turn, as in `tools/search/pair.py`. Only what is
+//! better on the check rolls is kept, and every improvement is saved at once: stopping loses nothing.
 
 use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
@@ -14,7 +14,7 @@ use crate::eval::{self, Task};
 use crate::model::Model;
 use crate::store::{Rating, Store};
 
-/// Потоков поиску; ещё два остаются оценке со страницы.
+/// Threads for the search; two more are left for evaluation from the page.
 const THREADS: usize = 8;
 const LOG: usize = 300;
 
@@ -23,14 +23,14 @@ pub struct Order {
     pub model: Model,
     pub name: String,
     pub minutes: f64,
-    /// Подбирать и артефакты.
+    /// Fit artifacts too.
     pub gear: bool,
-    /// Искать и с нуля; без этого — только от нынешней ротации.
+    /// Also search from scratch; otherwise only from the current rotation.
     pub scratch: bool,
-    /// Главный герой поля; пусто — попробовать всех.
+    /// The main on-field character; empty means try everyone.
     pub carry: Option<String>,
     pub lag: (i32, i32),
-    /// Свой вариант без ротации, в который писать найденное; пусто — в новый.
+    /// The user's variant without a rotation to write the result to; empty means a new one.
     #[serde(default)]
     pub into: Option<String>,
 }
@@ -41,16 +41,16 @@ pub struct State {
     pub name: String,
     pub step: String,
     pub minutes: f64,
-    /// Прошло с начала, с.
+    /// Time since the start, s.
     pub elapsed: f64,
     pub start: Option<Rating>,
     pub best: Option<Rating>,
-    /// Когда и какой DPS стал лучшим.
+    /// When each best DPS was reached, and its value.
     pub points: Vec<(f64, f64)>,
     pub log: Vec<String>,
-    /// Куда записано лучшее.
+    /// Where the best one was saved.
     pub saved: Option<String>,
-    /// Чем кончилось.
+    /// How it ended.
     pub end: Option<String>,
 }
 
@@ -170,7 +170,7 @@ impl Worker {
         self.jobs.with(|s| s.stop) || self.elapsed() >= self.order.minutes * 60.0
     }
 
-    /// Программа рядом с сервером; её вывод — в журнал. `false` — остановлена или кончилась ошибкой.
+    /// A program next to the server; its output goes to the log. `false`: stopped or failed.
     fn run_tool(&self, name: &str, args: &[String]) -> Result<bool, String> {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?.with_file_name(format!("{name}{}", std::env::consts::EXE_SUFFIX));
         let mut p = Command::new(&exe)
@@ -188,7 +188,7 @@ impl Worker {
             let _ = err.read_to_string(&mut s);
             s
         });
-        // остановка могла прийти, пока программа запускалась
+        // a stop may have come while the program was starting
         let stopped = self.jobs.with(|s| {
             if s.stop {
                 let _ = p.kill();
@@ -210,7 +210,7 @@ impl Worker {
         Ok(done)
     }
 
-    /// Оценить; если лучше — оставить и записать.
+    /// Evaluate; keep and record it if better.
     fn take(&mut self, m: Model, what: &str) -> Result<bool, String> {
         let t = Task { items: vec![m.clone()], lag: self.order.lag, rolls: 300, detail: false };
         let v = eval::run(&t, THREADS, Duration::from_secs(120))?;
@@ -273,7 +273,7 @@ impl Worker {
         let lag = format!("{},{}", o.lag.0, o.lag.1);
         let file = PathBuf::from(format!("{out}.txt"));
         for k in 1.. {
-            // отрезок короче, если времени мало: иначе одна попытка съест всё
+            // shorter slices when time is short, or one attempt would use it all
             let secs = |w: &Worker| (o.minutes * 60.0 - w.elapsed()).clamp(15.0, 50.0).round();
             let common = |w: &Worker| ["-s".into(), secs(w).to_string(), "-seed".into(), (k * 7).to_string(), "-lag".into(), lag.clone(), "-o".into(), out.clone()];
             if self.over() {
@@ -285,7 +285,7 @@ impl Worker {
                 a.extend(o.carry.iter().flat_map(|c| ["-carry".to_string(), c.clone()]));
                 a.extend(common(self));
                 let _ = std::fs::remove_file(&file);
-                // и после остановки: solve записывает лучшее по ходу
+                // even after a stop: solve saves its best along the way
                 self.run_tool("solve", &a)?;
                 self.found(&file, &format!("проход {k}, с нуля"))?;
             }
@@ -298,7 +298,7 @@ impl Worker {
                 let mut a = vec![now.clone(), "-from".into(), now.clone()];
                 a.extend(common(self));
                 let _ = std::fs::remove_file(&file);
-                // от ротации, которая не играется, не оттолкнуться
+                // an unplayable rotation is no starting point
                 o.scratch |= !self.run_tool("solve", &a)?;
                 self.found(&file, &format!("проход {k}, от лучшей"))?;
             } else if k >= 3 {
@@ -309,7 +309,7 @@ impl Worker {
             }
             if let (true, Some((m, _))) = (o.gear, &self.best) {
                 write(&now, m)?;
-                // новая ротация строится под новую сборку
+                // the next rotation is built for the new gear
                 self.step(&format!("проход {k}: артефакты"));
                 let _ = std::fs::remove_file(&file);
                 let a = [now.as_str(), "-energy", "480,720,24", "-check", "0", "-lag", &lag, "-o", &format!("{out}.txt")].map(String::from);

@@ -1,4 +1,4 @@
-//! Приложение heimersin: местный сервер и страница в браузере поверх ананке и пронои (docs/app.md).
+//! The heimersin app: a local server and a browser page on top of ananke and pronoia (docs/app.md).
 
 pub mod api;
 pub mod eval;
