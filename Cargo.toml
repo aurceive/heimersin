@@ -11,7 +11,7 @@ publish = false
 lto = "thin"
 codegen-units = 1
 
-# для тестов: та же скорость боя без долгой сборки (tools/test.sh)
+# для тестов: та же скорость боя без долгой сборки (tools/test.py)
 [profile.quick]
 inherits = "release"
 lto = false

@@ -11,7 +11,7 @@
 | [gcsim](gcsim) | Связь с gcsim: `gen_gcsim.py`, `gen_tables.py` — таблицы талантов; `tracediff.sh`, `tracerand.sh`, `trace_diff.py` — сверка следов боя; `lag.py` — ротация с явной случайной задержкой перед каждым действием, чтобы gcsim считал в условиях проекта |
 | [proof](proof) | Доказательство для пары Прюн + Сахароза: `prove.py`, цены и лучшие ротации |
 | `web.sh` | Поиск в браузере: собрать модуль и страницу в `target/web` ([docs/browser.md](../docs/browser.md)) |
-| `test.sh` | Все тесты крейта параллельно, около минуты: `sh tools/test.sh ananke` |
+| `test.py` | Все тесты параллельно, около полутора минут; часть крейтов — `python tools/test.py ananke` |
 
 Остальное в `search` — прежние способы, `solve` их обогнал, но они ещё нужны: `joint.py` (порядок «ротация → энергия → статы»), `wide.py`, `both.py`, `jump.py`, `lean.py`, `orders.py` (пучок и спуски), `mix.py` и `pool_space.py` (пересборка из кругов).
 
