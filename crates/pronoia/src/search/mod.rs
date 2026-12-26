@@ -7,6 +7,7 @@
 //! - [`polish`] — спуск правками всех кругов сразу и встряски;
 //! - [`journal`] — урон ротации формулой от статов: сборки считаются без новых боёв;
 //! - [`fit`] — артефакты под ротацию по этим формулам;
+//! - [`pick`] — artifacts out of a real inventory;
 //! - [`roster`] — чем заменить оружие и сеты: каждая замена со своими статами;
 //! - [`worker`], [`chief`] — поиск с нуля: задания для одного потока и распорядитель, который их раздаёт.
 
@@ -19,6 +20,7 @@ pub mod chief;
 pub mod fit;
 pub mod journal;
 pub mod measure;
+pub mod pick;
 pub mod plan;
 pub mod polish;
 pub mod ready;
