@@ -83,7 +83,7 @@ fn conditions_are_strict() {
     }
 }
 
-/// Отличаться может только первый круг, и в одной записи он один.
+/// Only the first circle may differ, and one line holds exactly one circle.
 #[test]
 fn circles_are_the_same() {
     let good = Model::parse(&config("user/best.txt")).unwrap();

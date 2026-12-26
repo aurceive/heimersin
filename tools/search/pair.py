@@ -61,7 +61,7 @@ def take(p, what):
 
 
 def program(p):
-    """Строки-круги после `active`."""
+    """Circle lines after `active`."""
     l = open(p, encoding="utf8").read().splitlines()
     k = next((i for i, x in enumerate(l) if x.startswith("active")), len(l))
     return [x.strip() for x in l[k + 1 :] if x.strip()]
@@ -72,7 +72,7 @@ lines = program(build)
 if len(lines) == 6 and len(set(lines[1:])) == 1:
     take(build, "как в файле")
 elif lines:
-    # круги разные: сравнивать не с чем, но начать от такой ротации можно
+    # the circles differ: nothing to compare with, but the search can still start from it
     run("solve", build, "-from", build, "-s", a.s, "-seed", a.seed + 1, "-o", at("e1"))
     take(at("e1.txt"), "ротация из файла с одинаковыми кругами")
 for k in range(1, a.turns + 1):

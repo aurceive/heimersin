@@ -123,7 +123,7 @@ fn fill(args: &[String]) {
             let mut m = Model::parse(&std::fs::read_to_string(p).expect("read")).expect("config");
             // прежние рекорды Варки и Флинса — с талантами 9
             m.heroes.iter_mut().for_each(|h| h.talents = [10; 3]);
-            // до 26 декабря круги бывали разными
+            // before 26 December the circles could differ
             if !even(&m.circles) {
                 println!("{}: круги разные, пропущен", p.display());
                 continue;

@@ -133,7 +133,7 @@ impl Worker {
         for who in (0..names.len()).filter(|&c| task.walk && !acts::walks(&names[c])) {
             team.list.push(Act { who, what: "walk", counts: false });
         }
-        // круги одинаковы, поэтому всё, что бывает не в каждом, — по готовности
+        // circles are the same, so whatever does not happen in each of them is cast when ready
         for who in 0..names.len() {
             for what in ["burst?", "skill?"] {
                 if !team.list.iter().any(|a| a.who == who && a.what == what) {
@@ -251,7 +251,7 @@ impl Worker {
             Job::Build(s) => {
                 let (c, (dps, field)) = self.build(s)?;
                 let p = self.calm();
-                // построитель играл круг с проверками готовности, и по раскладу действий круги могли выйти разными
+                // the builder plays a circle with readiness checks, so the circles it played may differ
                 let (now, rot) = p.level(&p.read(&c)?)?;
                 Some(Done::Found { rot, dps: dps.min(now), whole: false, wide: false, field })
             }
@@ -333,7 +333,7 @@ impl Worker {
     }
 }
 
-/// Ротация без действия на месте `k` круга `c`: первого или, если `c` не ноль, всех остальных.
+/// The rotation without action `k` of circle `c`: the first one or, if `c` is not zero, all the others.
 pub fn without(r: &Rot, c: usize, k: usize) -> Rot {
     let mut x = r.clone();
     let which = if c == 0 { 0..1 } else { 1..r.len() };

@@ -45,7 +45,7 @@ fn main() {
     p.drop = drop;
     p.deep = deep;
     let r = p.read(&start).expect("unknown action");
-    // круги ротации одинаковы, кроме первого
+    // all circles but the first are the same
     let r = if even(&r) { r } else { p.level(&r).expect("no circle can be repeated").1 };
     let t = Instant::now();
     println!("начало {:.0}", p.value(&r).expect("the rotation has no value"));

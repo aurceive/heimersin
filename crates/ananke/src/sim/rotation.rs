@@ -87,9 +87,9 @@ pub enum Tail {
     /// всего, что из него выросло: его задач, их задач и урона. Момент конца — последний первый удар вида после
     /// последнего действия.
     Hits,
-    /// Последняя ротация длится столько же, сколько в среднем ротации от второй до предпоследней. Урон после этого
-    /// момента не в счёт, а если действия кончились раньше, бой ждёт. Нужен предел ([`Rotations::limit`]) от трёх ротаций;
-    /// с меньшим бой кончается последним действием.
+    /// The last rotation lasts as long as the second to the second-to-last do on average. Damage after that moment does
+    /// not count; if the actions end earlier, the fight waits. Needs a limit ([`Rotations::limit`]) of at least three
+    /// rotations; with a smaller one the fight ends with the last action.
     Even,
 }
 
@@ -141,7 +141,7 @@ impl Sim {
             self.end.at = (self.f, self.combat.total_damage);
         }
     }
-    /// Кадр, на котором бой кончается по правилу [`Tail::Even`]; `None` — последняя ротация ещё не началась.
+    /// The frame where the fight ends under [`Tail::Even`]; `None` if the last rotation has not started yet.
     fn even_end(&self) -> Option<i32> {
         let n = self.rotations.limit as usize;
         let last = *self.rotations.closed.get(n.checked_sub(2).filter(|&k| k > 0)?)?;
@@ -176,7 +176,7 @@ impl Sim {
     /// Кадр и урон, из которых считается DPS, числом журнала.
     pub fn result_num(&self) -> (i32, Num) {
         match self.end.last {
-            // бой, который не доиграл программу или до последней ротации не дошёл, идёт целиком
+            // a fight that did not finish its program or never reached the last rotation counts as a whole
             Some(_) if self.end.tail == Tail::Even => if self.run.ended && self.even_end().is_some() { self.end.at } else { (self.f, self.combat.total_damage) },
             Some(_) if self.end.tail != Tail::None => self.end.at,
             _ => (self.f, self.combat.total_damage),

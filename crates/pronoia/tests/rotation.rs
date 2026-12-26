@@ -287,14 +287,14 @@ fn squads_of_one_and_two_have_circles() {
     assert_eq!(f.sim.rotation_count(), 0);
 }
 
-/// Последний круг длится столько, сколько в среднем круги со второго по пятый: урон после этого не в счёт, а если действия
-/// кончились раньше, бой ждёт.
+/// The last circle lasts as long as circles two to five do on average: damage after that does not count, and if the actions
+/// end earlier, the fight waits.
 #[test]
 fn the_last_circle_is_as_long_as_the_average() {
     let src = include_str!("../../../rotations/mizuki/best.txt");
     let m = Measure::new(15000, 6).energy(480, 720, 24, 5);
     let plain = m.clone().ending(Tail::None);
-    // действия шестого круга короче среднего круга и длиннее
+    // the actions of the sixth circle are shorter than the average circle, then longer
     for more in ["", "wait(900);\n"] {
         let src = format!("{src}\n{more}");
         let long = plain.fight(&format!("{src}wait(2000);\n")).unwrap();
@@ -313,7 +313,7 @@ fn the_last_circle_is_as_long_as_the_average() {
     }
 }
 
-/// Две ротации в одной записи круга — не шесть кругов: предел оборвал бы программу на третьей записи.
+/// Two rotations in one line are not six circles: the limit would cut the program at the third line.
 #[test]
 fn one_line_is_one_circle() {
     let src = include_str!("../../ananke/tests/fight/pair-even.txt");

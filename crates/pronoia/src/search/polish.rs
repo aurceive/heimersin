@@ -15,10 +15,10 @@ use super::beam::{self, Opts, Team};
 use ananke::sim::eval::{Code, Fight};
 use super::measure::Measure;
 
-/// Ротация: действия каждого круга номерами из списка отряда. Со второго круга все одинаковы.
+/// A rotation: the actions of each circle as indices into the team's list. All circles from the second on are the same.
 pub type Rot = Vec<Vec<u8>>;
 
-/// Со второго круга все одинаковы.
+/// All circles from the second on are the same.
 pub fn even<T: PartialEq>(circles: &[T]) -> bool {
     circles.iter().skip(2).all(|c| *c == circles[1])
 }
@@ -88,7 +88,7 @@ pub fn surer(new: &[f64], old: &[f64]) -> bool {
     a > 1e-6 && a > (d.iter().map(|x| (x - a).powi(2)).sum::<f64>() / (n * n)).sqrt()
 }
 
-/// Место первого действия последнего круга.
+/// Where the last circle starts.
 fn start(r: &Rot) -> usize {
     r[..r.len() - 1].iter().map(Vec::len).sum()
 }
@@ -243,8 +243,8 @@ impl<'a> Polish<'a> {
         self.legal(r).then(|| self.finish(&self.roots[first], r.iter().flatten(), start(r), None))?
     }
 
-    /// Ротация с одинаковыми кругами из любой: повторяется тот её круг, с которым DPS больше всего, первым идёт её же
-    /// первый круг или этот. Если так ни один не играется — то же со взрывами по готовности. С DPS; `None` — не вышло.
+    /// Makes the circles of any rotation the same: repeats the one that gives the most DPS, after the original first circle
+    /// or after itself. If none is playable, tries again with bursts only when ready. With DPS; `None` if nothing works.
     pub fn level(&self, r: &Rot) -> Option<(f64, Rot)> {
         let soft = |c: &Vec<u8>| -> Vec<u8> {
             let burst = |a: u8| (0..self.team.list.len() as u8).find(|&b| self.who(b) == self.who(a) && self.team.list[a as usize].what == "burst" && self.team.list[b as usize].what == "burst?");

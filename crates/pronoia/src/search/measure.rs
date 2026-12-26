@@ -62,7 +62,7 @@ pub struct Measure {
     pub cut: f64,
     /// Задержка перед действием: в раскладах случайная, без них — средняя.
     pub lag: (i32, i32),
-    /// Чем кончается бой в `rot` ротаций.
+    /// How a fight of `rot` rotations ends.
     pub tail: Tail,
 }
 
@@ -310,8 +310,8 @@ impl Measure {
         Stats { mean, se, min, each, whole }
     }
 
-    /// Программа из `rot` строк-кругов, а кругов в ней больше: за одну строку все сделали каст дважды. Предел `rot` оборвал
-    /// бы такую программу на полпути.
+    /// The program has `rot` lines but more circles: everyone casts twice within one line. The `rot` limit would cut such a
+    /// program halfway.
     pub fn crowded(&self, src: &str) -> SimResult<bool> {
         let m = Measure { rolls: vec![], ..self.clone() };
         let mut f = m.fight(src)?;
