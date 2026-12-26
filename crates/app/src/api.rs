@@ -198,6 +198,7 @@ impl App {
             "/stats.js" => page("stats.js", "text/javascript; charset=utf-8", include_str!("../ui/stats.js")),
             "/lists.js" => page("lists.js", "text/javascript; charset=utf-8", include_str!("../ui/lists.js")),
             "/gear.js" => page("gear.js", "text/javascript; charset=utf-8", include_str!("../ui/gear.js")),
+            "/team.js" => page("team.js", "text/javascript; charset=utf-8", include_str!("../ui/team.js")),
             "/pick.js" => page("pick.js", "text/javascript; charset=utf-8", include_str!("../ui/pick.js")),
             "/search.js" => page("search.js", "text/javascript; charset=utf-8", include_str!("../ui/search.js")),
             "/count.js" => page("count.js", "text/javascript; charset=utf-8", include_str!("../ui/count.js")),
