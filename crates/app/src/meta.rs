@@ -25,6 +25,15 @@ fn class(c: Option<WeaponClass>) -> &'static str {
 
 /// Where a bonus comes from: character, weapon or set. Ananke's keys start with the source; here are the key's start and the gcsim key.
 pub fn source(id: &str) -> Option<String> {
+    named(id, false)
+}
+
+/// The same in English.
+pub fn source_en(id: &str) -> Option<String> {
+    named(id, true)
+}
+
+fn named(id: &str, en: bool) -> Option<String> {
     const FROM: [(&str, &str); 57] = [
         ("alyosha", "alyosha"), ("alyohsa", "alyosha"), ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
         ("ineffa", "ineffa"), ("travelercryo", "luminecryo"), ("traveler-story", "luminecryo"), ("mitya", "mitya"), ("mizuki", "yumemizukimizuki"),
@@ -41,36 +50,40 @@ pub fn source(id: &str) -> Option<String> {
     ];
     let c = &*CATALOG;
     if let Some(e) = id.strip_suffix("-res") {
+        if en {
+            return Some(format!("{}{} Resonance", e[..1].to_uppercase(), &e[1..]));
+        }
         return Some(format!("Резонанс {}", match e { "cryo" => "Крио", "pyro" => "Пиро", "electro" => "Электро", "hydro" => "Гидро", "anemo" => "Анемо", _ => return None }));
     }
     if id.starts_with("polestar-field") {
-        return Some("Поле Полярной звезды".into());
+        return Some(if en { "Polestar Field" } else { "Поле Полярной звезды" }.into());
     }
     if id.starts_with("ascendant-gleam") {
-        return Some("Знак луны".into());
+        return Some(if en { "Ascendant Gleam" } else { "Знак луны" }.into());
     }
     let key = FROM.iter().find(|x| id.starts_with(x.0))?.1;
     if let Some(x) = c.weapons.get(key) {
-        return Some(x.name.clone());
+        return Some(if en { &x.en } else { &x.name }.clone());
     }
     if let Some(x) = c.sets.get(key) {
-        return Some(format!("{} ({})", x.name, if id.ends_with("2pc") { 2 } else { 4 }));
+        return Some(format!("{} ({})", if en { &x.en } else { &x.name }, if id.ends_with("2pc") { 2 } else { 4 }));
     }
     let what = id.split('-').find_map(|w| match w {
-        "a1" => Some("а1"),
-        "a4" => Some("а4"),
-        "c1" => Some("С1"),
-        "c2" => Some("С2"),
-        "c4" => Some("С4"),
-        "c6" => Some("С6"),
-        "burst" | "q" | "dream" => Some("взрыв"),
-        "skill" | "kenosis" => Some("навык"),
-        "theosis" => Some("а1"),
+        "a1" => Some(["а1", "A1"]),
+        "a4" => Some(["а4", "A4"]),
+        "c1" => Some(["С1", "C1"]),
+        "c2" => Some(["С2", "C2"]),
+        "c4" => Some(["С4", "C4"]),
+        "c6" => Some(["С6", "C6"]),
+        "burst" | "q" | "dream" => Some(["взрыв", "burst"]),
+        "skill" | "kenosis" => Some(["навык", "skill"]),
+        "theosis" => Some(["а1", "A1"]),
         _ => None,
     });
+    let who = if en { c.heroes.get(key).map_or(key, |x| x.en.as_str()) } else { hero_name(key) };
     Some(match what {
-        Some(w) => format!("{}, {w}", hero_name(key)),
-        None => hero_name(key).into(),
+        Some(w) => format!("{who}, {}", w[en as usize]),
+        None => who.into(),
     })
 }
 

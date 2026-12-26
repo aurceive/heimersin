@@ -35,6 +35,8 @@ pub enum Ask {
     Eval(eval::Task),
     /// A variant as a gcsim config (`/api/text`).
     Text(Model),
+    /// The variant in a gcsim config (`/api/parse`).
+    Parse(String),
     /// Everything the site without a server gives out ready-made: the reference, the team list and every team
     /// (`tools/site.mjs`).
     Site(Base),
@@ -78,6 +80,7 @@ impl State {
             Ask::Count { rotation, heroes, energy, by } => json!(base::count::count(&rotation, &rotation.with(&heroes, energy), &by)?),
             Ask::Eval(t) => json!(t.items.iter().map(|m| eval::score(m, &t).map_or_else(|e| json!({"error": e}), |s| json!(s))).collect::<Vec<_>>()),
             Ask::Text(m) => json!({"text": m.text()?}),
+            Ask::Parse(t) => json!(Model::parse(&t)?),
             Ask::Site(b) => {
                 let mut about = meta::meta();
                 (about["engine"], about["version"]) = (json!(base::count::ENGINE), json!(ananke::VERSION));
@@ -169,7 +172,9 @@ mod tests {
         let got = ask(json!({"eval": {"items": [model], "lag": [0, 10], "rolls": 300, "detail": true}}));
         assert_eq!(got[0]["mean"], c["mean"]);
         assert!(got[0]["detail"]["line"].as_array().is_some_and(|l| !l.is_empty()));
-        assert!(ask(json!({"text": model}))["text"].as_str().unwrap().contains("active "));
+        let text = ask(json!({"text": model}))["text"].clone();
+        assert!(text.as_str().unwrap().contains("active "));
+        assert_eq!(ask(json!({"parse": text})), model);
     }
 
     /// Один поток, все сообщения строками, как в браузере: распорядитель и работник вместе находят ротацию.

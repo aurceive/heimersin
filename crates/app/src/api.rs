@@ -200,9 +200,13 @@ impl App {
             Response::new(200, kind, disk.unwrap_or_else(|| own.as_bytes().to_vec()))
         };
         match q.path.split('?').next().unwrap_or("") {
-            "/" => page("index.html", HTML, include_str!("../ui/index.html")),
+            // the previous page was at /old
+            "/" | "/old" => page("index.html", HTML, include_str!("../ui/index.html")),
             "/base.js" => page("base.js", "text/javascript; charset=utf-8", include_str!("../ui/base.js")),
             "/i18n.js" => page("i18n.js", "text/javascript; charset=utf-8", include_str!("../ui/i18n.js")),
+            "/edit.js" => page("edit.js", "text/javascript; charset=utf-8", include_str!("../ui/edit.js")),
+            "/fight.js" => page("fight.js", "text/javascript; charset=utf-8", include_str!("../ui/fight.js")),
+            "/search.js" => page("search.js", "text/javascript; charset=utf-8", include_str!("../ui/search.js")),
             "/count.js" => page("count.js", "text/javascript; charset=utf-8", include_str!("../ui/count.js")),
             // the calculation module and its worker are shared with the prototype in crates/web
             "/engine.js" => page("../../web/page/engine.js", "text/javascript; charset=utf-8", include_str!("../../web/page/engine.js")),
@@ -212,10 +216,6 @@ impl App {
                 None => Response::new(404, "text/plain; charset=utf-8", "The calculation module is not built: run heimersin update"),
             },
             "/base.css" => page("base.css", "text/css; charset=utf-8", include_str!("../ui/base.css")),
-            // the previous page: the editor, search and fight log until they move to the new one
-            "/old" => page("old.html", HTML, include_str!("../ui/old.html")),
-            "/app.js" => page("app.js", "text/javascript; charset=utf-8", include_str!("../ui/app.js")),
-            "/style.css" => page("style.css", "text/css; charset=utf-8", include_str!("../ui/style.css")),
             "/icon.svg" => page("icon.svg", "image/svg+xml", include_str!("../ui/icon.svg")),
             p if p.starts_with("/img/") => match self.picture(&p[5..]) {
                 Some(b) => Response::new(200, "image/webp", b),

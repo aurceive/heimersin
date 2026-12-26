@@ -60,7 +60,7 @@ fn loops_become_circles_and_mistakes_are_told() {
     assert!(Model::parse("yae char lvl=90/90 cons=0 talent=1,1,1;").is_err());
 }
 
-/// Every bonus in the records has a named source, in Russian.
+/// Every bonus in the records has a source named in both languages, and one value range wherever it is shown.
 #[test]
 fn every_bonus_has_a_source() {
     let task = |m: Model| eval::Task { items: vec![m], lag: (0, 10), rolls: 2, detail: true };
@@ -68,6 +68,10 @@ fn every_bonus_has_a_source() {
         let m = Model::parse(&src).unwrap();
         let d = eval::score(&m, &task(m.clone())).unwrap().detail.unwrap();
         for b in d["ribbon"]["buffs"].as_array().unwrap() {
+            assert!(b["en"].as_str().is_some_and(|n| n.is_ascii()), "{p}: {b}");
+            for x in d["buffs"].as_array().unwrap().iter().filter(|x| x["id"] == b["id"]) {
+                assert_eq!((&x["range"], &x["give"]), (&b["range"], &b["give"]), "{p}");
+            }
             assert!(b["name"].as_str().is_some_and(|n| n.chars().any(|c| c >= 'А') || n.starts_with("Epochal")), "{p}: {b}");
         }
     }
@@ -187,7 +191,7 @@ impl Server {
 fn the_server_serves_only_its_page() {
     let s = Server::new();
     assert_eq!(s.get("/").0, 200);
-    assert!(s.get("/app.js").1.len() > 1000);
+    assert!(s.get("/search.js").1.len() > 1000);
     assert_eq!(s.get("/../Cargo.toml").0, 404);
     // a foreign host and a foreign page
     assert_eq!(s.raw("GET / HTTP/1.1\r\nHost: evil.example\r\n\r\n").0, 403);
@@ -272,7 +276,7 @@ fn the_base_is_served_and_can_be_taken() {
     std::fs::create_dir_all(s.root.join("base")).unwrap();
     std::fs::copy(project().join("base/base.json"), s.root.join("base/base.json")).unwrap();
     let get = |p: &str| serde_json::from_str::<Value>(&s.get(p).1).unwrap();
-    assert!(s.get("/").1.contains("/base.js") && s.get("/old").1.contains("/app.js"));
+    assert!(s.get("/").1.contains("/base.js") && s.get("/old").1.contains("/base.js"));
     let all = get("/api/squads");
     assert_eq!(all.as_array().unwrap().len(), 7);
     // the Traveler in a team has no twin named

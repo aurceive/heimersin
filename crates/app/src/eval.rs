@@ -12,7 +12,7 @@ use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::meta::source;
+use crate::meta::{source, source_en};
 use crate::model::{Model, ROUNDS};
 
 /// На скольких раскладах снимается разбор урона.
@@ -84,13 +84,29 @@ fn traced(m: &Measure, mut f: Fight) -> Result<(Vec<Value>, Fight), String> {
     Ok((lines.iter().filter_map(|l| serde_json::from_str(l).ok()).collect(), f))
 }
 
+/// What each bonus gave: the least and the most of every stat. Many bonuses grow during a fight, so one value would lie.
+type Ranges = BTreeMap<String, BTreeMap<String, (f64, f64)>>;
+
+fn widen(r: &mut Ranges, id: &str, give: &Value) {
+    let own = r.entry(id.to_string()).or_default();
+    for (stat, v) in give.as_object().into_iter().flatten().filter_map(|(k, v)| Some((k, v.as_f64()?))) {
+        let x = own.entry(stat.clone()).or_insert((v, v));
+        *x = (x.0.min(v), x.1.max(v));
+    }
+}
+
+fn most(r: &BTreeMap<String, (f64, f64)>) -> BTreeMap<&String, f64> {
+    r.iter().map(|(k, v)| (k, v.1)).collect()
+}
+
 /// Кто чем бьёт, какие прибавки накрывают урон и лента боя.
 fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
     let some: Vec<Fight> = c.roots(&c.fight(src)?).into_iter().take(DETAIL).collect();
     let logs: Vec<Vec<Value>> = some.into_par_iter().map(|f| traced(c, f).map(|x| x.0)).collect::<Result<_, String>>()?;
     let (mut total, n) = (0.0, logs.len() as f64);
+    let mut ranges = Ranges::default();
     let mut hits: BTreeMap<(String, String), (f64, f64)> = BTreeMap::new();
-    let mut buffs: BTreeMap<String, (f64, BTreeMap<String, f64>, Value)> = BTreeMap::new();
+    let mut buffs: BTreeMap<String, (f64, BTreeMap<String, f64>)> = BTreeMap::new();
     let mut own: BTreeMap<String, f64> = BTreeMap::new();
     for h in logs.iter().flatten().filter(|v| v["ev"] == "hit") {
         let (who, dmg) = (h["char"].as_str().unwrap_or("?").to_string(), h["dmg"].as_f64().unwrap_or(0.0));
@@ -100,9 +116,10 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
         x.0 += dmg;
         x.1 += 1.0;
         for (k, v) in h["parts"].as_object().into_iter().flatten() {
-            let b = buffs.entry(k.clone()).or_insert_with(|| (0.0, BTreeMap::new(), v.clone()));
+            let b = buffs.entry(k.clone()).or_insert_with(|| (0.0, BTreeMap::new()));
             b.0 += dmg;
             *b.1.entry(who.clone()).or_default() += dmg;
+            widen(&mut ranges, k, v);
         }
     }
     if total <= 0.0 {
@@ -110,6 +127,9 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
     }
     // лента — бой без случайности, задержка перед действием средняя
     let (log, f) = traced(plain, plain.fight(src)?)?;
+    for (k, v) in log.iter().filter(|v| v["ev"] == "hit").filter_map(|h| h["parts"].as_object()).flatten() {
+        widen(&mut ranges, k, v);
+    }
     // пока смены не было, на поле тот, с кого бой начался: его первое нажатие и есть первое событие
     let mut on = String::new();
     let mut line = vec![];
@@ -132,23 +152,23 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
     hits.sort_by(|a, b| b["share"].as_f64().unwrap_or(0.0).total_cmp(&a["share"].as_f64().unwrap_or(0.0)));
     let mut buffs: Vec<Value> = buffs
         .into_iter()
-        .map(|(k, (d, by, give))| {
+        .map(|(k, (d, by))| {
             let by: BTreeMap<String, f64> = by.into_iter().map(|(c, x)| (c.clone(), x / own[&c])).collect();
-            json!({"name": source(&k), "id": k, "share": share(d), "by": by, "give": give})
+            json!({"name": source(&k), "en": source_en(&k), "id": k, "share": share(d), "by": by, "give": most(&ranges[&k]), "range": ranges[&k]})
         })
         .collect();
     buffs.sort_by(|a, b| b["share"].as_f64().unwrap_or(0.0).total_cmp(&a["share"].as_f64().unwrap_or(0.0)));
     let (len, dmg) = f.sim.result();
     Ok(json!({
         "heroes": own.iter().map(|(k, v)| (k.clone(), share(*v))).collect::<BTreeMap<_, _>>(),
-        "hits": hits, "buffs": buffs, "rolls": n, "ribbon": ribbon(&log, &f.sim.rotations.closed, len),
+        "hits": hits, "buffs": buffs, "rolls": n, "ribbon": ribbon(&log, &f.sim.rotations.closed, len, &ranges),
         "line": line, "closed": f.sim.rotations.closed, "end": len, "calm": dmg * 60.0 / len.max(1) as f64,
     }))
 }
 
 /// Лента боя: каждый удар со временем и сроки каждой прибавки. Срок виден по ударам: от первого удара под прибавкой до
 /// последнего, пока между ними никто из тех, кому она достаётся, не ударил без неё.
-fn ribbon(log: &[Value], closed: &[i32], end: i32) -> Value {
+fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges) -> Value {
     /// Перерыв короче этого, кадров, — не перерыв: так бьют удары, которым прибавка не нужна.
     const GAP: i64 = 45;
     /// А столько без единого удара — перерыв: действовала ли прибавка, пока её героя нет на поле, не видно.
@@ -193,7 +213,7 @@ fn ribbon(log: &[Value], closed: &[i32], end: i32) -> Value {
         let mut part = [0.0; ROUNDS];
         hits.iter().filter(|x| own(x.1, k)).for_each(|(f, h)| part[circle(*f)] += dmg(h));
         let by: Vec<f64> = part.iter().zip(&total).map(|(a, b)| if *b > 0.0 { a / b } else { 0.0 }).collect();
-        buffs.push(json!({"id": k, "name": source(k), "give": give, "spans": spans, "by": by}));
+        buffs.push(json!({"id": k, "name": source(k), "en": source_en(k), "give": most(&ranges[k]), "range": ranges[k], "spans": spans, "by": by}));
     }
     json!({"chars": chars, "abils": abils, "hits": list, "buffs": buffs})
 }
