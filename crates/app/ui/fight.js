@@ -37,6 +37,8 @@ function roundRows(m, d, i, from, len) {
 const toggle = (set, k) => { if (set.has(k)) set.delete(k); else set.add(k); };
 
 /** Everything about the whole fight; `each` gives the DPS of every fight and is asked for only when needed. */
+/** One source of damage as a bar; the longest is `top`. */
+const hitBar = (top, keys) => x => h('div', {class: 'hit', style: tint(x.char, keys)}, face(x.char, 'round'), h('span', {}, x.abil, h('span', {class: 'dim small'}, ` ×${point(x.count.toFixed(x.count % 1 ? 1 : 0))}`)), h('b', {class: 'num'}, pct(x.share)), h('u', {}, h('i', {style: `width:${x.share / top * 100}%`})));
 function fightSections(m, d, each) {
   const keys = m.heroes.map(x => x.key), hits = d.hits.filter(x => x.share >= .001);
   const section = (key, name, fill) => {
@@ -45,7 +47,7 @@ function fightSections(m, d, each) {
     if (opened.has(key)) draw();
     return e;
   };
-  const bar = x => h('div', {class: 'hit', style: tint(x.char, keys)}, face(x.char, 'round'), h('span', {}, x.abil, h('span', {class: 'dim small'}, ` ×${point(x.count.toFixed(x.count % 1 ? 1 : 0))}`)), h('b', {class: 'num'}, pct(x.share)), h('u', {}, h('i', {style: `width:${x.share / hits[0].share * 100}%`})));
+  const bar = hitBar(hits[0]?.share, keys);
   return h('div', {class: 'stack sections'},
     section('hits', T('What deals the damage'), draw => [h('div', {class: 'hits'}, (whole.has('hits') ? hits : hits.slice(0, 12)).map(bar)), hits.length > 12 && h('div', {}, h('button', {onclick: () => { toggle(whole, 'hits'); draw(); }}, whole.has('hits') ? T('Show fewer') : T('Show all: {0}', hits.length))), h('p', {class: 'dim small'}, T('Hit names come from gcsim. The number after a name is how many hits a fight has on average.'))]),
     section('spread', T('How much fights differ'), () => {

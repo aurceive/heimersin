@@ -195,23 +195,23 @@ function score(m, mean, href, lag) {
   return box;
 }
 /** The same for a fight already played. `href(key)` is where a share leads. */
-function timeline(m, d, mean, href, each) {
+function timeline(m, d, mean, href, each, brief = false) {
   const box = h('div', {class: 'stack'}), keys = m.heroes.map(x => x.key), sec = f => point((f / 60).toFixed(1));
   let more; // sections about the whole fight do not change with the round
   const draw = () => {
     const list = rounds(d), same = sameRounds(m.circles).filter(g => g.from < list.length), g = same.find(g => round >= g.from && round <= g.to) || same.at(-1), c = list[g.from], pc = f => f / c.len * 100;
     const order = keys.map(k => ({k, a: c.acts.find(x => x.who === k)?.a ?? 1e9})).sort((x, y) => x.a - y.a).map(x => x.k);
-    const start = list.slice(0, g.from).reduce((a, x) => a + x.len, 0), extra = deep && d.ribbon && roundRows(m, d, g.from, start, c.len);
+    const start = list.slice(0, g.from).reduce((a, x) => a + x.len, 0), extra = !brief && deep && d.ribbon && roundRows(m, d, g.from, start, c.len);
     const line = k => h('div', {class: 'lane', style: `${tint(k, keys)};--s:${pc(300)}%`}, h('span', {class: 'name'}, face(k, 'round'), h('b', {}, hero(k).name)),
       h('div', {class: 'track'}, c.acts.filter(x => x.who === k).map(x => h('span', {class: x.light && 'light', style: `left:${pc(x.a)}%;width:${pc(x.b - x.a)}%`, title: `${x.name}${x.n > 1 ? ' ×' + x.n : ''}, ${sec(x.a)}–${sec(x.b)} ${T('s')}`}, pc(x.b - x.a) > 1.7 && x.t + (x.n > 1 ? x.n : '')))));
     box.replaceChildren(...[
       h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Round')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Round')}, same.map(x => h('button', {'aria-pressed': String(x === g), onclick: () => { round = x.from; draw(); box.querySelector('.seg [aria-pressed=true]').focus(); }}, x.from === x.to ? x.from + 1 : `${x.from + 1}–${x.to + 1}`)))), h('span', {class: 'dim num'}, `${sec(c.len)} ${T('s')}`)),
       h('div', {class: 'lanes', tabindex: '0', role: 'group', 'aria-label': T('Round timeline')}, h('div', {class: 'lane axis'}, h('span', {class: 'name'}), h('div', {class: 'track'}, Array.from({length: Math.ceil(c.len / 300)}, (_, i) => pc(i * 300) < 94 && h('em', {style: `left:${pc(i * 300)}%`}, `${i * 5} ${T('s')}`)))), order.map(line), extra && h('div', {class: 'extra', style: `--s:${pc(300)}%`}, extra.rows)),
-      extra && extra.after,
+      ...brief ? [] : [extra && extra.after,
       h('p', {class: 'dim small'}, T('E is a skill, E↓ a held skill, Q a burst, N5 five normal attacks, C a charged attack, D a dash. Times assume an average input delay.')),
       h('div', {}, h('button', {class: 'deep', 'aria-expanded': String(deep), onclick: () => { deep = !deep; draw(); box.querySelector('.deep').focus(); }}, deep ? T('Hide damage and bonuses') : T('Show damage and bonuses of the round'))),
       h('div', {class: 'shares'}, m.heroes.map(x => { const v = d.heroes[x.key] || 0; return h(href ? 'a' : 'div', {class: 'share', href: href && href(x.key), style: tint(x.key, keys)}, face(x.key, 'round'), h('span', {}, h('b', {}, hero(x.key).name), h('span', {class: 'dim small'}, T('C{0}, {1}', x.cons, weapon(x.weapon).name))), h('span', {class: 'num right'}, mean != null && h('b', {}, int(mean * v)), h('span', {class: 'dim small'}, pct(v))), h('u', {}, h('i', {style: `width:${v * 100}%`}))); })),
-      more ||= fightSections(m, d, each)].flat().filter(Boolean));
+      more ||= fightSections(m, d, each)]].flat().filter(Boolean));
     for (const b of box.querySelectorAll('[data-keep]')) b.addEventListener('click', draw);
   };
   draw();
