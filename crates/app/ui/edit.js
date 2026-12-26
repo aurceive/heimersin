@@ -246,10 +246,12 @@ function dialog(...kids) {
     d.addEventListener('click', e => { if (outside && beyond(e)) d.close(); });
     addEventListener('hashchange', () => d.close());
   }
+  d.className = '';
   d.replaceChildren(...kids.flat(9).filter(Boolean));
   d.showModal();
 }
 const shut = () => $('dialog').close();
+const dialogHead = title => h('div', {class: 'dialog-head'}, h('h2', {}, title), tool('close', T('Close'), shut));
 /** Choose from a list: {key, name, words, node, note, off}. One is taken at a press, several with a button. */
 function choose({title, note, list, chosen = [], most = 1, elements, done}) {
   let got = [...chosen], el = '';
@@ -265,9 +267,9 @@ function choose({title, note, list, chosen = [], most = 1, elements, done}) {
     }, 'data-key': x.key}, x.node, h('span', {}, h('b', {}, x.name), x.note && h('span', {class: 'dim small'}, x.note)))), ...some.length ? [] : [empty(T('Nothing found.'))]);
   };
   const input = h('input', {type: 'search', placeholder: T('Search'), 'aria-label': T('Search'), oninput: fill});
-  const els = elements ? Object.entries(ELEMENT).filter(([k]) => list.some(x => x.element === k)).map(([k, n]) => h('button', {type: 'button', class: 'elem', style: `--c:var(--${k})`, 'aria-pressed': 'false', onclick: e => { el = el === k ? '' : k; for (const b of els) b.setAttribute('aria-pressed', String(b === e.currentTarget && !!el)); fill(); }}, T(n))) : [];
+  const els = elements ? Object.entries(ELEMENT).filter(([k]) => list.some(x => x.element === k)).map(([k, n]) => h('button', {type: 'button', title: T(n), 'aria-label': T(n), 'aria-pressed': 'false', onclick: e => { el = el === k ? '' : k; for (const b of els) b.setAttribute('aria-pressed', String(b === e.currentTarget && !!el)); fill(); }}, icon(k))) : [];
   fill();
-  dialog(h('div', {class: 'row spread'}, h('h2', {}, title), h('button', {type: 'button', onclick: shut}, T('Close'))), note && empty(note), h('div', {class: 'row'}, input, els), box,
+  dialog(dialogHead(title), note && empty(note), h('div', {class: 'list-bar'}, h('label', {class: 'find'}, icon('search'), input), els.length > 0 && h('div', {class: 'toggles', role: 'group', 'aria-label': T('Element')}, els)), box,
     most > 1 && h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: () => { shut(); done(got); }}, T('Done')), h('button', {type: 'button', onclick: () => { got = []; fill(); }}, T('Clear'))));
   input.focus();
 }

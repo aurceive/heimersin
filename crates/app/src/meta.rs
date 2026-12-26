@@ -120,11 +120,11 @@ pub fn meta() -> Value {
 }
 
 fn everyone() -> Vec<Value> {
-    let mut v: Vec<(String, String, &str, i64)> = vec![];
+    let mut v: Vec<(String, String, &base::catalog::Item, i64)> = vec![];
     for (k, x) in &CATALOG.heroes {
         let q = base::catalog::in_squad(k);
         if !v.iter().any(|y| y.0 == q) {
-            v.push((q.clone(), base::catalog::squad_name(&q), &x.element, base::rules::baseline(k)));
+            v.push((q.clone(), base::catalog::squad_name(&q), x, base::rules::baseline(k)));
         }
     }
     v.sort_by(|a, b| a.1.cmp(&b.1));
@@ -133,7 +133,7 @@ fn everyone() -> Vec<Value> {
         Some(e) => CATALOG.heroes.get(&format!("lumine{e}")).map(|x| x.en.replace("Lumine", "Traveler")),
         None => CATALOG.heroes.get(k).map(|x| x.en.clone()),
     };
-    v.into_iter().map(|(k, n, e, c)| json!({"key": k, "name": n, "en": en(&k), "element": e, "cons": c})).collect()
+    v.into_iter().map(|(k, n, x, c)| json!({"key": k, "name": n, "en": en(&k), "element": x.element, "weapon": x.weapon, "rarity": x.rarity, "cons": c})).collect()
 }
 
 fn unknown() -> HashMap<&'static str, usize> {

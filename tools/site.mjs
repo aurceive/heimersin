@@ -10,7 +10,7 @@ const engine = createRequire(import.meta.url)(at('crates/web/page/engine.js'));
 
 rmSync(out(), {recursive: true, force: true});
 mkdirSync(out('data/squad'), {recursive: true});
-for (const f of ['base.js', 'base.css', 'count.js', 'edit.js', 'fight.js', 'search.js', 'pick.js', 'mine.js', 'i18n.js', 'site.js', 'icon.svg', 'img']) cpSync(at('crates/app/ui', f), out(f), {recursive: true});
+for (const f of ['base.js', 'base.css', 'count.js', 'edit.js', 'fight.js', 'search.js', 'pick.js', 'mine.js', 'lists.js', 'icons.js', 'arms.js', 'i18n.js', 'site.js', 'icon.svg', 'img']) cpSync(at('crates/app/ui', f), out(f), {recursive: true});
 for (const f of ['engine.js', 'worker.js']) cpSync(at('crates/web/page', f), out(f));
 writeFileSync(out('engine.wasm'), wasm);
 
@@ -22,7 +22,7 @@ writeFileSync(out('index.html'), page.replace(mark, '<script src="/site.js"></sc
 const ask = await engine(wasm, () => 0), json = (f, v) => writeFileSync(out('data', f), JSON.stringify(v));
 const {meta, squads, squad} = ask({site: JSON.parse(readFileSync(at('base/base.json'), 'utf8'))});
 const pictures = group => readdirSync(out('img', group)).filter(f => f.endsWith('.webp')).map(f => f.slice(0, -5)).sort();
-json('meta.json', {...meta, img: {heroes: pictures('heroes'), weapons: pictures('weapons')}});
+json('meta.json', {...meta, img: {heroes: pictures('heroes'), cards: pictures('cards'), weapons: pictures('weapons'), sets: pictures('sets')}});
 json('squads.json', squads);
 for (const [id, v] of Object.entries(squad)) json(`squad/${id}.json`, v);
 

@@ -98,7 +98,7 @@ impl App {
         order.iter().find_map(|p| std::fs::read(p).ok())
     }
 
-    /// Which pictures exist: game portraits and weapons are files in `ui/img`; without them the page shows letters.
+    /// Which pictures exist: game portraits, weapons and artifacts are files in `ui/img`; without them the page shows letters.
     fn pictures(&self, group: &str) -> Vec<String> {
         let dir = self.store.root.join("crates/app/ui/img").join(group);
         let mut v: Vec<String> = std::fs::read_dir(dir).into_iter().flatten().flatten().filter_map(|f| f.file_name().to_str()?.strip_suffix(".webp").map(String::from)).collect();
@@ -106,10 +106,10 @@ impl App {
         v
     }
 
-    /// A picture at `group/key.webp`; only letters and digits are allowed, so the path cannot leave the folder.
+    /// A picture at `group/key.webp`; only letters, digits and `_` are allowed, so the path cannot leave the folder.
     fn picture(&self, path: &str) -> Option<Vec<u8>> {
         let (group, key) = path.strip_suffix(".webp")?.split_once('/')?;
-        let plain = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric());
+        let plain = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
         (plain(group) && plain(key)).then(|| std::fs::read(self.store.root.join("crates/app/ui/img").join(group).join(format!("{key}.webp"))).ok())?
     }
 
@@ -146,7 +146,7 @@ impl App {
             ("GET", "/api/ping") => Ok(json!({"app": "heimersin"})),
             ("GET", "/api/meta") => {
                 let mut m = meta::meta();
-                m["img"] = json!({"heroes": self.pictures("heroes"), "weapons": self.pictures("weapons")});
+                m["img"] = json!({"heroes": self.pictures("heroes"), "cards": self.pictures("cards"), "weapons": self.pictures("weapons"), "sets": self.pictures("sets")});
                 Ok(m)
             }
             ("GET", "/api/squads") => Ok(json!(self.base()?.summary())),
@@ -194,6 +194,9 @@ impl App {
             "/edit.js" => page("edit.js", "text/javascript; charset=utf-8", include_str!("../ui/edit.js")),
             "/fight.js" => page("fight.js", "text/javascript; charset=utf-8", include_str!("../ui/fight.js")),
             "/mine.js" => page("mine.js", "text/javascript; charset=utf-8", include_str!("../ui/mine.js")),
+            "/icons.js" => page("icons.js", "text/javascript; charset=utf-8", include_str!("../ui/icons.js")),
+            "/arms.js" => page("arms.js", "text/javascript; charset=utf-8", include_str!("../ui/arms.js")),
+            "/lists.js" => page("lists.js", "text/javascript; charset=utf-8", include_str!("../ui/lists.js")),
             "/pick.js" => page("pick.js", "text/javascript; charset=utf-8", include_str!("../ui/pick.js")),
             "/search.js" => page("search.js", "text/javascript; charset=utf-8", include_str!("../ui/search.js")),
             "/count.js" => page("count.js", "text/javascript; charset=utf-8", include_str!("../ui/count.js")),
