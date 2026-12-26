@@ -24,6 +24,7 @@
 //! Включается только обходом ([`super::explore`]): там поля `Char::energy`, `hit_energy` и
 //! `last_energy_drop` не меняются.
 
+use crate::num::Real;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -191,7 +192,7 @@ impl Sim {
             wait: None,
         };
         for (i, c) in self.chars.iter().enumerate() {
-            pt.e[i] = c.energy;
+            pt.e[i] = c.energy.val();
             pt.ch[i] = self.hit_energy.current[i][c.weapon.class as usize];
         }
         pt.icd = self.hit_energy.icd;
@@ -265,7 +266,7 @@ impl Sim {
         let n = self.chars.len();
         let active = self.player.active;
         let unit = super::combat::Particle { source: "drop".into(), num: 1.0, ele: super::types::Element::None };
-        let per: Vec<f64> = (0..n).map(|c| self.particle_energy(c, &unit, c == active, n)).collect();
+        let per: Vec<f64> = (0..n).map(|c| self.particle_energy(c, &unit, c == active, n).val()).collect();
         let max: Vec<f64> = self.chars.iter().map(|c| c.energy_max).collect();
         let arrive = |p: &mut Point, at: i32, num: f64| {
             for c in 0..n {
@@ -414,7 +415,7 @@ impl Sim {
     /// Энергия персонажа как число (поле `.energy` в gcsl).
     pub fn energy_value(&mut self, c: usize) -> f64 {
         if self.edist.is_none() {
-            return self.chars[c].energy;
+            return self.chars[c].energy.pin();
         }
         f64::from_bits(self.dist_split(|p| p.e[c].to_bits()))
     }

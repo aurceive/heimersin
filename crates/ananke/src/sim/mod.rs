@@ -40,6 +40,7 @@ use self::run::RunState;
 use self::task::Queue;
 use self::types::{Element, Stats, st};
 use crate::gcsl::config::Config;
+use crate::num::{Num, Real, lit, num};
 
 /// Один расклад случайной энергии: сдвиг каждого выпадения энергии противника от начала
 /// интервала и поток бросков для энергии от обычных атак.
@@ -54,10 +55,10 @@ pub struct EnergyRolls {
 
 impl EnergyRolls {
     /// Следующий бросок на энергию от атаки: событие с вероятностью `p`.
-    pub fn chance(&mut self, p: f64) -> bool {
+    pub fn chance(&mut self, p: impl Into<Num>) -> bool {
         self.hits += 1;
         let x = data::mix(self.seed.wrapping_add((self.hits as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)));
-        ((x >> 11) as f64 / (1u64 << 53) as f64) < p
+        ((x >> 11) as f64 / (1u64 << 53) as f64) < p.into()
     }
 }
 
@@ -158,7 +159,9 @@ pub struct Sim {
     /// Удары, которые сейчас обрабатываются (вложенные — сверху); на границе кадра пусто.
     pub hits: Vec<combat::Hit>,
     /// Урон по героям (как `total_damage`, вне канонического вида): кто сколько нанёс.
-    pub char_damage: Vec<f64>,
+    pub char_damage: Vec<Num>,
+    /// «Восходящее сияние»: прибавка к лунным реакциям.
+    pub gleam: Num,
     /// Сколько действий пропущено как невозможные (`skip_invalid`, долгое ожидание; вне вида).
     pub dropped: u32,
     /// Сколько кадров действия ждали готовности (вне вида).
@@ -236,7 +239,8 @@ impl Sim {
     }
     /// Случайное событие умения с вероятностью `p`. С раскладами энергии — розыгрыш из расклада, при
     /// обходе — ветвь, а в детерминированном бою оно случается, когда накопится шанс (`key` — чей).
-    pub fn roll(&mut self, key: &'static str, p: f64) -> bool {
+    pub fn roll(&mut self, key: &'static str, p: impl Into<Num>) -> bool {
+        let p: Num = p.into();
         if let Some(x) = self.flags.fixed_rand {
             return x < p;
         }
@@ -244,10 +248,10 @@ impl Sim {
             return r.chance(p);
         }
         if self.oracle.is_some() {
-            return self.chance(p);
+            return self.chance(p.pin());
         }
         let s = self.vars.entry(key).or_insert(0.5);
-        *s += p;
+        *s += p.pin();
         let hit = *s >= 1.0;
         if hit {
             *s -= 1.0;
@@ -319,6 +323,7 @@ impl Sim {
             edist: None,
             hits: Vec::new(),
             char_damage: Vec::new(),
+            gleam: lit(0.0),
             rotations: Default::default(),
             end: Default::default(),
             dropped: 0,
@@ -380,8 +385,8 @@ impl Sim {
                 return Err("random substats are not supported (ananke takes the build as given)".into());
             }
             let base = crate::stats::base(c)?;
-            let mut stats: Stats = base.stats;
-            stats[st::NONE] = 0.0;
+            let mut stats: Stats = std::array::from_fn(|s| crate::num::input(i, s, base.stats[s]));
+            stats[st::NONE] = lit(0.0);
             let kit = kits::kit(&c.key).ok_or_else(|| format!("character {} is not implemented yet", c.key))?;
             let class = kits::weapon_class(&c.key).unwrap();
             let weapon = WeaponProfile {
@@ -417,9 +422,9 @@ impl Sim {
             kits::new_char(self, i, &c.params)?;
             // энергия с начала боя — полная, если не задана
             let ch = &mut self.chars[i];
-            ch.energy = ch.energy_max;
+            ch.energy = lit(ch.energy_max);
             if let Some(&e) = c.params.get("start_energy") {
-                ch.energy = (e as f64).min(ch.energy_max);
+                ch.energy = lit((e as f64).min(ch.energy_max));
             }
             if c.params.contains_key("start_hp") || c.params.contains_key("start_hp%") {
                 return Err("start_hp is not supported yet".into());
@@ -479,7 +484,7 @@ impl Sim {
                             }
                             if sim.aura_contains(t, Element::Cryo) || sim.aura_contains(t, Element::Frozen) {
                                 let mut s = types::zero_stats();
-                                s[st::CR] = 0.15;
+                                s[st::CR] = num(0.15);
                                 return Some(s);
                             }
                             None
@@ -523,7 +528,7 @@ impl Sim {
                 Element::Pyro => {
                     for c in 0..n {
                         let mut m = types::zero_stats();
-                        m[st::ATKP] = 0.25;
+                        m[st::ATKP] = num(0.25);
                         self.add_mod(c, mods::Mod::stat_const("pyro-res", -1, None, m));
                     }
                 }
@@ -559,7 +564,7 @@ impl Sim {
                 Element::Geo => sim.char_total_def(c, true) * 0.01 / 100.0,
                 _ => return,
             };
-            sim.vars.insert("ascendant-gleam-buff", v.min(0.36));
+            sim.gleam = v.min(0.36);
             sim.add_task((c, data::At(src)), |sim, &(c, src)| update(sim, c, src.0), 60);
         }
         for (e, k) in [(Ev::Skill, "ascendant-gleam-on-skill"), (Ev::Burst, "ascendant-gleam-on-burst")] {
@@ -572,7 +577,7 @@ impl Sim {
                 }
                 for i in 0..sim.chars.len() {
                     let m = mods::Mod::react(KEY, 20 * 60, (), |sim, ai, _| {
-                        if types::tag::is_lunar(ai.attack_tag) { sim.vars.get("ascendant-gleam-buff").copied().unwrap_or(0.0) } else { 0.0 }
+                        if types::tag::is_lunar(ai.attack_tag) { num(sim.gleam) } else { num(0.0) }
                     });
                     sim.add_mod(i, m);
                 }
@@ -636,6 +641,7 @@ impl data::Canon for Sim {
             edist: _,
             hits,
             char_damage: _,
+            gleam,
             dropped: _,
             waited: _,
             rotations,
@@ -669,6 +675,7 @@ impl data::Canon for Sim {
             }
         }
         hit_energy.canon(w);
+        gleam.canon(w);
         w.word(vars.len() as u64);
         for (k, v) in vars {
             k.canon(w);

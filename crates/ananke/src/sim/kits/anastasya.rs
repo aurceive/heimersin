@@ -2,6 +2,7 @@
 //! печати на отряде от взрыва, снятие печатей навыком `unseal`, «Триумф», a1 с бонусом
 //! крит. урона за печати.
 
+use crate::num::num;
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil, abil_info, attack_info, normal_cancel, pt};
@@ -157,12 +158,12 @@ fn to_stellar_with_default(sim: &Sim, c: usize, ai: &mut AttackInfo, ssc: f64, s
         Radiance::Conduct | Radiance::None => {
             ai.abil += STELLAR_TEXT;
             ai.attack_tag = tag::DIRECT_STELLAR_CONDUCT;
-            ai.mult = ssc;
+            ai.mult = num(ssc);
         }
         Radiance::Swirl => {
             ai.abil += SWIRL_TEXT;
             ai.attack_tag = tag::DIRECT_STELLAR_SWIRL;
-            ai.mult = ssw;
+            ai.mult = num(ssw);
         }
     }
 }
@@ -175,11 +176,11 @@ fn to_stellar(sim: &Sim, c: usize, ai: &mut AttackInfo, ssc: f64, ssw: f64) {
     if r == Radiance::Conduct {
         ai.abil += STELLAR_TEXT;
         ai.attack_tag = tag::DIRECT_STELLAR_CONDUCT;
-        ai.mult = ssc;
+        ai.mult = num(ssc);
     } else {
         ai.abil += SWIRL_TEXT;
         ai.attack_tag = tag::DIRECT_STELLAR_SWIRL;
-        ai.mult = ssw;
+        ai.mult = num(ssw);
     }
     ai.icd_group = icd::GROUP_DEFAULT;
     ai.icd_tag = icd::TAG_NONE;
@@ -238,7 +239,7 @@ fn skill_ticker(sim: &mut Sim, c: usize, src: i32) {
         strike_type: StrikeType::Default,
         element: Element::Cryo,
         durability: 25.0,
-        mult: t::SKILL_CROWN[lvl],
+        mult: num(t::SKILL_CROWN[lvl]),
         ..Default::default()
     };
     let ap = sim.combat.circle_on_target(sim.primary(), None, 6.0);
@@ -261,7 +262,7 @@ fn burst_love_on_skill_tick(sim: &mut Sim, c: usize, ap: AttackPattern) {
         attack_tag: tag::DIRECT_STELLAR_CONDUCT,
         ignore_def_percent: 1.0,
         element: Element::Cryo,
-        mult: t::BURST_LOVE_CROWN_SSC[lvl],
+        mult: num(t::BURST_LOVE_CROWN_SSC[lvl]),
         ..Default::default()
     };
     to_stellar_with_default(sim, c, &mut ai, t::BURST_LOVE_CROWN_SSC[lvl], t::BURST_LOVE_CROWN_S_SW[lvl]);
@@ -315,7 +316,7 @@ fn burst_love(sim: &mut Sim, c: usize) -> ActionInfo {
                 strike_type: StrikeType::Default,
                 element: Element::Cryo,
                 durability: 25.0,
-                mult: t::BURST_LOVE[lvl],
+                mult: num(t::BURST_LOVE[lvl]),
                 ..Default::default()
             };
             let ap = sim.box_on_player(Some(pt(0.0, -5.0)), 14.0, 12.0);
@@ -388,7 +389,7 @@ fn skill_triumph(sim: &mut Sim, c: usize) -> ActionInfo {
         attack_tag: tag::DIRECT_STELLAR_CONDUCT,
         ignore_def_percent: 1.0,
         element: Element::Cryo,
-        mult: t::BURST_LOVE_TRIUMPH_SSC[lvl],
+        mult: num(t::BURST_LOVE_TRIUMPH_SSC[lvl]),
         ..Default::default()
     };
     to_stellar_with_default(sim, c, &mut ai, t::BURST_LOVE_TRIUMPH_SSC[lvl], t::BURST_LOVE_TRIUMPH_S_SW[lvl]);
@@ -434,7 +435,7 @@ fn skill_doom(sim: &mut Sim, c: usize, unseal: i64) -> KResult<ActionInfo> {
             durability: 25.0,
             ignore_def_percent: 1.0,
             element: Element::Cryo,
-            mult: t::BURST_HONOR_SKILL1[lvl] * b,
+            mult: num(t::BURST_HONOR_SKILL1[lvl] * b),
             ..Default::default()
         };
         for &d in hm.iter().take(5) {
@@ -471,7 +472,7 @@ fn skill_tap(sim: &mut Sim, c: usize) -> ActionInfo {
                 strike_type: StrikeType::Default,
                 element: Element::Cryo,
                 durability: 25.0,
-                mult: t::SKILL_TAP[lvl],
+                mult: num(t::SKILL_TAP[lvl]),
                 ..Default::default()
             };
             let ap = sim.circle_on_player(None, 6.0);
@@ -515,7 +516,7 @@ fn skill_hold(sim: &mut Sim, c: usize) -> ActionInfo {
                 strike_type: StrikeType::Default,
                 element: Element::Cryo,
                 durability: 25.0,
-                mult: t::SKILL_HOLD[lvl],
+                mult: num(t::SKILL_HOLD[lvl]),
                 ..Default::default()
             };
             let ap = sim.circle_on_player(None, 6.0);
@@ -539,7 +540,7 @@ fn attack_honor(sim: &mut Sim, c: usize) -> ActionInfo {
         icd_group: icd::GROUP_ANASTASYA_HONOR_NA,
         strike_type: StrikeType::Pierce,
         element: Element::Cryo,
-        mult: t::SKILL_ATTACK[n][lvl] * b,
+        mult: num(t::SKILL_ATTACK[n][lvl] * b),
         hitlag_factor: 0.01,
         hitlag_halt_frames: HONOR_HALT[n] * 60.0,
         durability: 25.0,
@@ -580,9 +581,9 @@ impl Kit for Anastasya {
                 i,
                 Mod::react(&format!("{BURST_LOVE_KEY}-buff"), -1, c, |sim, ai, &c| {
                     if !tag::is_stellar(ai.attack_tag) || !sim.status_active(c, BURST_LOVE_KEY) {
-                        return 0.0;
+                        return num(0.0);
                     }
-                    t::BURST_LOVE_STELLAR[sim.chars[c].talent_burst() as usize]
+                    num(t::BURST_LOVE_STELLAR[sim.chars[c].talent_burst() as usize])
                 }),
             );
         }
@@ -639,7 +640,7 @@ impl Kit for Anastasya {
                         .count();
                     let unsealed = sim.chars.len() - sealed;
                     let mut m = zero_stats();
-                    m[st::CD] = 0.12 + 0.12 * sealed as f64 / unsealed as f64;
+                    m[st::CD] = num(0.12 + 0.12 * sealed as f64 / unsealed as f64);
                     Some(m)
                 });
                 sim.add_mod(i, Mod::new(&format!("{A1_KEY}-buff"), -1, Kind::Stat { stat: None, extra: false, amount }));
@@ -689,7 +690,7 @@ impl Kit for Anastasya {
             icd_group: icd::GROUP_DEFAULT,
             strike_type: StrikeType::Pierce,
             element: Element::Physical,
-            mult: t::ATTACK[n][lvl],
+            mult: num(t::ATTACK[n][lvl]),
             durability: 25.0,
             ..Default::default()
         };
@@ -724,7 +725,7 @@ impl Kit for Anastasya {
             strike_type: StrikeType::Pierce,
             element: Element::Cryo,
             durability: 25.0,
-            mult: t::FULL_AIM[lvl],
+            mult: num(t::FULL_AIM[lvl]),
             hit_weak_point: weakspot == 1,
             hitlag_halt_frames: 7.2,
             hitlag_factor: 0.01,
@@ -735,7 +736,7 @@ impl Kit for Anastasya {
         if hold < 1 {
             ai.abil = "Aimed Shot".into();
             ai.element = Element::Physical;
-            ai.mult = t::AIM[lvl];
+            ai.mult = num(t::AIM[lvl]);
         }
         let hm = [14, 86][hold as usize];
         let ap = sim.combat.box_hit(PLAYER, sim.primary(), Some(pt(0.0, -0.5)), 0.1, 1.0);

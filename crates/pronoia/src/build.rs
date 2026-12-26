@@ -108,6 +108,25 @@ impl Art {
         b
     }
 
+    /// Случайная сборка по KQMS: основные статы и свободные роллы наугад.
+    pub fn random(seed: u64) -> Art {
+        let mut x = seed;
+        let mut next = |n: usize| {
+            x = ananke::sim::data::mix(x.wrapping_add(0x9E37_79B9_7F4A_7C15));
+            (x % n as u64) as usize
+        };
+        let mut a = Art { sands: next(SANDS.len()) as u8, goblet: next(GOBLET.len()) as u8, circlet: next(CIRCLET.len()) as u8, free: [0; 10] };
+        let mut left = FREE;
+        while left > 0 {
+            let i = next(10);
+            if a.free[i] < a.cap(i) {
+                a.free[i] += 1;
+                left -= 1;
+            }
+        }
+        a
+    }
+
     /// Короткая запись: основные статы и свободные роллы.
     pub fn show(&self) -> String {
         let m = self.mains();

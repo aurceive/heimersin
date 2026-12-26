@@ -1,6 +1,7 @@
 //! Фарузан (анемо, лук): взрыв даёт отряду анемо-урон и снижает сопротивление анемо; полный выстрел после навыка
 //! и шестое созвездие ставят вихрь.
 
+use crate::num::num;
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil, abil_info, attack_info, normal_cancel, pt, set, table};
@@ -78,7 +79,7 @@ fn hit(c: usize, abil: &str, attack_tag: u8, mult: f64) -> AttackInfo {
         strike_type: StrikeType::Default,
         element: Element::Anemo,
         durability: 25.0,
-        mult,
+        mult: num(mult),
         ..Default::default()
     }
 }
@@ -127,13 +128,13 @@ fn collapse(sim: &mut Sim, c: usize, pos: Point) {
 fn buff_all(sim: &mut Sim, c: usize) {
     let lvl = sim.chars[c].talent_burst() as usize;
     let mut m = zero_stats();
-    m[st::ANEMOP] = t::BURST_BUFF[lvl];
+    m[st::ANEMOP] = num(t::BURST_BUFF[lvl]);
     for i in 0..sim.chars.len() {
         sim.add_mod(i, Mod::stat_const(BUFF_KEY, 240, Some(st::ANEMOP), m).hitlag());
         if sim.chars[c].cons >= 6 {
             let crit = Mod::attack("faruzan-c6", 240, (), |_, atk, _, _| {
                 let mut m = zero_stats();
-                m[st::CD] = 0.4;
+                m[st::CD] = num(0.4);
                 (atk.info.element == Element::Anemo).then_some(m)
             });
             sim.add_mod(i, crit.hitlag());
@@ -210,7 +211,7 @@ impl Kit for Faruzan {
         if hold < 1 {
             ai.abil = "Aimed Shot".into();
             ai.element = Element::Physical;
-            ai.mult = t::AIM[lvl];
+            ai.mult = num(t::AIM[lvl]);
         }
         let (mut hm, mut n) = (AIM_HITMARKS[hold as usize], [26, 96][hold as usize]);
         let mut cbs = vec![];

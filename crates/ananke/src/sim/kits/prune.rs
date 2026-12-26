@@ -1,6 +1,7 @@
 //! Прюн (анемо, катализатор): навык с повтором рассеянной стихией, колокол взрыва с ударами молота,
 //! баффы отряду. Созвездия — все шесть.
 
+use crate::num::{Num, num};
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info, normal_cancel, pt, set, table};
@@ -20,7 +21,7 @@ pub struct Prune;
 struct State {
     skill_ele: Element,
     burst_src: i32,
-    a4_buff: f64,
+    a4_buff: Num,
     c2_buff: f64,
     c6_src: i64,
 }
@@ -87,7 +88,7 @@ fn info(c: usize, abil: &str, attack_tag: u8, element: Element, mult: f64) -> At
         strike_type: StrikeType::Default,
         element,
         durability: 25.0,
-        mult,
+        mult: num(mult),
         ..Default::default()
     }
 }
@@ -200,7 +201,7 @@ fn c6_tick(sim: &mut Sim, c: usize, src: i64) {
 
 fn atk_flat() -> crate::sim::types::Stats {
     let mut m = zero_stats();
-    m[st::ATK] = 350.0;
+    m[st::ATK] = num(350.0);
     m
 }
 
@@ -254,10 +255,10 @@ impl Kit for Prune {
                         return;
                     }
                     let mut m = zero_stats();
-                    m[st::ATKP] = 0.60;
+                    m[st::ATKP] = num(0.60);
                     sim.add_mod(c, Mod::stat_const("prune-hex-self-buff", 300, Some(st::ATKP), m).hitlag());
                     if swirl {
-                        m[st::ATKP] = 0.30;
+                        m[st::ATKP] = num(0.30);
                         sim.add_mod(who, Mod::stat_const("prune-hex-team-buff", 300, Some(st::ATKP), m).hitlag());
                     }
                 });
@@ -365,7 +366,7 @@ impl Kit for Prune {
                     st_of(sim, c).c2_buff = 0.10;
                     let m = Mod::stat("prune-c2", dur, Some(st::ATKP), c, |sim, &c| {
                         let mut m = zero_stats();
-                        m[st::ATKP] = state(sim, c).c2_buff;
+                        m[st::ATKP] = num(state(sim, c).c2_buff);
                         Some(m)
                     });
                     sim.add_mod(c, m.hitlag());

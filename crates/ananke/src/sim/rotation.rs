@@ -8,6 +8,7 @@
 //! **Один герой в отряде** не меняется, и выход у него один на весь бой. Его ротация — от каста до каста: кратчайший
 //! ряд действий, где были и навык, и взрыв; следующая начинается со следующего каста.
 
+use crate::num::{Num, Real};
 use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
 
@@ -95,7 +96,7 @@ pub struct End {
     /// Кадр последнего действия.
     last: Option<i32>,
     /// Конец боя, как он известен сейчас: кадр и урон к нему.
-    at: (i32, f64),
+    at: (i32, Num),
 }
 
 /// Номер действия-причины. В вид не входит: на ход боя он не влияет.
@@ -138,6 +139,11 @@ impl Sim {
     }
     /// Длина боя и урон: с хвостом — к моменту конца по его правилу.
     pub fn result(&self) -> (i32, f64) {
+        let (f, d) = self.result_num();
+        (f, d.val())
+    }
+    /// То же, урон — числом журнала.
+    pub fn result_num(&self) -> (i32, Num) {
         match self.end.last {
             Some(_) if self.end.tail => self.end.at,
             _ => (self.f, self.combat.total_damage),

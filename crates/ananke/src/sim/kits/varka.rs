@@ -1,6 +1,7 @@
 //! Варка (анемо, двуручный меч): «Буря и натиск» — обычные и заряженные атаки двумя стихиями, особый
 //! навык с двумя зарядами вместо навыка, стаки от рассеивания. Созвездия не сделаны.
 
+use crate::num::{Num, num};
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, abil_info_offset, attack_info_windup, normal_cancel, pt, set, table};
@@ -20,7 +21,7 @@ struct State {
     /// Стихия, в которую переходят атаки: первая из пиро, гидро, электро, крио в отряде.
     ele: Element,
     cd_stacks: i32,
-    a1_buff: f64,
+    a1_buff: Num,
     a1_mult: f64,
     a4_stacks: i64,
 }
@@ -89,7 +90,7 @@ pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> 
     ch.burst_con = 5;
     ch.body = super::body("varka");
     ch.is_hexerei = super::hexerei(p);
-    ch.state = Box::new(State { ele: Element::Physical, cd_stacks: 0, a1_buff: 0.0, a1_mult: 1.0, a4_stacks: 0 });
+    ch.state = Box::new(State { ele: Element::Physical, cd_stacks: 0, a1_buff: num(0.0), a1_mult: 1.0, a4_stacks: 0 });
     sim.set_num_charges(c, Action::SpecialSkill, 2);
     Ok(())
 }
@@ -177,7 +178,7 @@ impl Varka {
         let ele = [state(sim, c).ele, Element::Anemo];
         for i in 0..2 {
             let mut ai = blunt(c, "Four Winds' Ascension", tag::ELEMENTAL_ART, FOUR_WINDS_POISE[i], ele[i]);
-            ai.mult = t::SKILL_ASCENSION[i][lvl] * a1_mult(sim, c);
+            ai.mult = num(t::SKILL_ASCENSION[i][lvl] * a1_mult(sim, c));
             ai.additional_tags = vec![tag::VARKA_SPECIAL];
             ai.hitlag_halt_frames = FOUR_WINDS_HALT[i] * 60.0;
             ai.hitlag_factor = 0.01;
@@ -199,7 +200,7 @@ impl Varka {
             let mut ai = blunt(c, "Azure Devour", tag::EXTRA, DEVOUR_POISE[i], if wind { Element::Anemo } else { own });
             ai.icd_tag = if wind { icd::TAG_VARKA_EXTRA_ATTACK_WIND } else { icd::TAG_VARKA_EXTRA_ATTACK_ELEM };
             ai.ignore_infusion = true;
-            ai.mult = t::SKILL_AZURE_DEVOUR[i][lvl] * a1_mult(sim, c);
+            ai.mult = num(t::SKILL_AZURE_DEVOUR[i][lvl] * a1_mult(sim, c));
             ai.hitlag_halt_frames = if wind { 0.09 * 60.0 } else { 0.0 };
             ai.hitlag_factor = 0.01;
             ai.can_be_defense_halted = wind;
@@ -225,7 +226,7 @@ impl Varka {
             let mut ai = blunt(c, &format!("Sturm und Drang Normal {n}"), tag::NORMAL, ATTACK_POISE[n][i], ele[k]);
             ai.icd_tag = tags[k];
             ai.ignore_infusion = ele[k] != Element::Physical;
-            ai.mult = t::SKILL_ATTACK[n][i][lvl] * a1_mult(sim, c);
+            ai.mult = num(t::SKILL_ATTACK[n][i][lvl] * a1_mult(sim, c));
             ai.hitlag_factor = 0.01;
             ai.hitlag_halt_frames = ATTACK_HALT[n][i] * 60.0;
             ai.can_be_defense_halted = n == 0 || i == 1;
@@ -299,7 +300,7 @@ impl Kit for Varka {
                 return None;
             }
             let mut m = zero_stats();
-            m[st::DMGP] = state(sim, c).a4_stacks as f64 * 0.075;
+            m[st::DMGP] = num(state(sim, c).a4_stacks as f64 * 0.075);
             Some(m)
         });
         sim.add_mod(c, m);
@@ -317,7 +318,7 @@ impl Kit for Varka {
         for (i, &hit) in ATTACK_HITMARKS[n].iter().enumerate() {
             let mut ai = blunt(c, &format!("Normal {n}"), tag::NORMAL, ATTACK_POISE[n][i], Element::Physical);
             ai.icd_tag = icd::TAG_NORMAL_ATTACK;
-            ai.mult = t::ATTACK[n][i][lvl];
+            ai.mult = num(t::ATTACK[n][i][lvl]);
             ai.hitlag_factor = 0.01;
             ai.hitlag_halt_frames = ATTACK_HALT[n][i] * 60.0;
             ai.can_be_defense_halted = n == 0 || i == 1;
@@ -349,7 +350,7 @@ impl Kit for Varka {
             let mut ai = blunt(c, abil, tag::EXTRA, CHARGE_POISE[i], ele);
             ai.icd_tag = icd_tag;
             ai.ignore_infusion = on && ele != Element::Physical;
-            ai.mult = mult;
+            ai.mult = num(mult);
             ai.hitlag_halt_frames = if i == 1 { 0.09 * 60.0 } else { 0.0 };
             ai.hitlag_factor = 0.01;
             ai.can_be_defense_halted = i == 1;
@@ -365,7 +366,7 @@ impl Kit for Varka {
         }
         let lvl = sim.chars[c].talent_skill() as usize;
         let mut ai = blunt(c, "Windbound Execution", tag::ELEMENTAL_ART, 100.0, Element::Anemo);
-        ai.mult = t::SKILL_INITIAL[lvl];
+        ai.mult = num(t::SKILL_INITIAL[lvl]);
         ai.hitlag_halt_frames = 0.09 * 60.0;
         ai.hitlag_factor = 0.01;
         ai.can_be_defense_halted = true;
@@ -397,7 +398,7 @@ impl Kit for Varka {
         let own = if converts(sim, c) { state(sim, c).ele } else { Element::Anemo };
         for i in 0..2 {
             let mut ai = blunt(c, "Northwind Avatar", tag::ELEMENTAL_BURST, BURST_POISE[i], [own, Element::Anemo][i]);
-            ai.mult = t::BURST[i][lvl];
+            ai.mult = num(t::BURST[i][lvl]);
             let ap = sim.combat.circle_on_target(PLAYER, Some(pt(0.0, 2.0)), 7.0);
             sim.queue_attack(ai, ap, BURST_HITMARK[i], BURST_HITMARK[i], vec![]);
         }

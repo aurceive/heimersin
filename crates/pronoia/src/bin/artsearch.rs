@@ -17,7 +17,7 @@ use std::time::Instant;
 
 use pronoia::search::measure::{FAILED, Measure, SEARCH_SEED};
 use pronoia::build::{Art, Squad};
-use pronoia::kqms::{CIRCLET, FREE, GOBLET, SANDS, sub};
+use pronoia::kqms::{CIRCLET, GOBLET, SANDS, sub};
 use rayon::prelude::*;
 
 fn moves(a: &Art) -> Vec<Art> {
@@ -69,25 +69,6 @@ fn moves(a: &Art) -> Vec<Art> {
         }
     }
     out
-}
-
-/// Случайная сборка по KQMS: основные статы и свободные роллы наугад.
-fn random(seed: u64) -> Art {
-    let mut x = seed;
-    let mut next = |n: usize| {
-        x = ananke::sim::data::mix(x.wrapping_add(0x9E37_79B9_7F4A_7C15));
-        (x % n as u64) as usize
-    };
-    let mut a = Art { sands: next(SANDS.len()) as u8, goblet: next(GOBLET.len()) as u8, circlet: next(CIRCLET.len()) as u8, free: [0; 10] };
-    let mut left = FREE;
-    while left > 0 {
-        let i = next(10);
-        if a.free[i] < a.cap(i) {
-            a.free[i] += 1;
-            left -= 1;
-        }
-    }
-    a
 }
 
 /// Подъём: лучший ход всех героев, пока улучшает.
@@ -169,7 +150,7 @@ fn main() {
     let (mut cur, mut tried) = climb(&mut arts, &er, &f, &names, &t, true);
     println!("от конфига: {cur:.1}");
     for s in 0..starts {
-        let mut x: Vec<Art> = (0..arts.len() as u64).map(|k| random(s * 16 + k + 1)).collect();
+        let mut x: Vec<Art> = (0..arts.len() as u64).map(|k| Art::random(s * 16 + k + 1)).collect();
         let x0 = f(&x);
         for (a, e) in x.iter_mut().zip(&er) {
             if let Some(e) = e {

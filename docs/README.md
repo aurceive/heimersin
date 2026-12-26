@@ -15,6 +15,7 @@
 | [architecture.md](architecture.md) | Устройство: модель боя, случайность, план формулы, этапы |
 | [browser.md](browser.md) | Поиск с нуля в браузере без сервера: скорость, устройство, что осталось |
 | [architecture-options.md](architecture-options.md) | **Какое устройство подходит задаче**: варианты ананке и пронойи, замеры, порядок работ |
+| [journal.md](journal.md) | **Журнал урона**: формула вместо боя для других статов, правила для новых героев |
 | [squads.md](squads.md) | Шесть отрядов: перенос, сборки, результаты |
 | [registry.md](registry.md), [characters](characters/README.md) | Расхождения с gcsim и игрой |
 | [backlog.md](backlog.md) | **Задачи по этапам** и вопросы, которые ждут решения |

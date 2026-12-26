@@ -1,6 +1,7 @@
 //! Мидзуки (анемо, катализатор): навык — полёт во сне, пока он идёт, бьют облака, а рассеивание отряда сильнее;
 //! взрыв раскладывает закуски. Первое и второе созвездия; дальше не перенесено.
 
+use crate::num::{Num, num};
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, abil_info_offset, attack_info, table};
@@ -22,8 +23,8 @@ struct State {
     revelation: bool,
     particles: i32,
     extensions: i32,
-    c1_em: f64,
-    c2_bonus: f64,
+    c1_em: Num,
+    c2_bonus: Num,
     cloud: Option<(AttackInfo, Snapshot)>,
     cloud_src: i32,
     c2_src: i32,
@@ -87,7 +88,7 @@ pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> 
     ch.skill_con = 3;
     ch.body = super::body("yumemizukimizuki");
     let revelation = p.get("revelation").copied().unwrap_or(1) > 0;
-    ch.state = Box::new(State { revelation, particles: 0, extensions: 0, c1_em: 0.0, c2_bonus: 0.0, cloud: None, cloud_src: 0, c2_src: 0 });
+    ch.state = Box::new(State { revelation, particles: 0, extensions: 0, c1_em: num(0.0), c2_bonus: num(0.0), cloud: None, cloud_src: 0, c2_src: 0 });
     Ok(())
 }
 
@@ -117,7 +118,7 @@ fn hit(c: usize, abil: &str, attack_tag: u8, icd_tag: u16, mult: f64) -> AttackI
         strike_type: StrikeType::Default,
         element: Element::Anemo,
         durability: 25.0,
-        mult,
+        mult: num(mult),
         hitlag_factor: 0.05,
         ..Default::default()
     }
@@ -240,13 +241,13 @@ impl Kit for Mizuki {
         for i in 0..sim.chars.len() {
             let m = Mod::react(SWIRL_BUFF_KEY, -1, c, |sim, ai, &c| {
                 if !dream(sim, c) || ai.amped || ai.catalyzed {
-                    return 0.0;
+                    return num(0.0);
                 }
                 let lvl = sim.chars[c].talent_skill() as usize;
                 let k = match ai.attack_tag {
                     tag::SWIRL_CRYO | tag::SWIRL_ELECTRO | tag::SWIRL_HYDRO | tag::SWIRL_PYRO => t::SWIRL_D_M_G[lvl],
                     tag::DIRECT_STELLAR_SWIRL | tag::REACTION_STELLAR_SWIRL => t::STELLAR_SWIRL_D_M_G[lvl],
-                    _ => return 0.0,
+                    _ => return num(0.0),
                 };
                 k * sim.char_stat(c, st::EM) * 0.01
             });
@@ -303,7 +304,7 @@ impl Kit for Mizuki {
                 sim.add_status(c, A4_ICD_KEY, 18, true);
                 if matches!(atk.info.element, Element::Electro | Element::Hydro | Element::Pyro | Element::Cryo) {
                     let mut m = zero_stats();
-                    m[st::EM] = 100.0;
+                    m[st::EM] = num(100.0);
                     sim.add_mod(c, Mod::stat_const(A4_KEY, 240, Some(st::EM), m).hitlag());
                 }
             });
@@ -332,7 +333,7 @@ impl Kit for Mizuki {
                 if glimmer(sim, c) {
                     ai.abil += " (Stellar Swirl)";
                     ai.attack_tag = DIRECT_STELLAR_SWIRL;
-                    ai.mult = 4.0;
+                    ai.mult = num(4.0);
                     ai.ignore_def_percent = 1.0;
                     ai.durability = 0.0;
                 }

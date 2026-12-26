@@ -1,6 +1,7 @@
 //! Николь (пиро, катализатор): навык со щитом и атакой отряду, взрыв с проекциями от ударов активного
 //! героя. Созвездия не сделаны.
 
+use crate::num::{Num, Real, num};
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info_windup, normal_cancel, pt, set, table};
@@ -19,7 +20,7 @@ pub struct Nicole;
 
 #[derive(Clone, Default)]
 struct State {
-    skill_buff: f64,
+    skill_buff: Num,
     projections: i32,
     a1_src: i32,
 }
@@ -71,7 +72,7 @@ fn info(c: usize, abil: &str, attack_tag: u8, element: Element, mult: f64) -> At
         strike_type: StrikeType::Default,
         element,
         durability: 25.0,
-        mult,
+        mult: num(mult),
         ..Default::default()
     }
 }
@@ -95,13 +96,13 @@ fn a1_upgrade(sim: &mut Sim, to: usize, dur: i32) {
         return;
     }
     let mut m = zero_stats();
-    m[st::ATK] = 300.0;
+    m[st::ATK] = num(300.0);
     sim.add_mod(to, Mod::stat_const(A1_KEY, dur, Some(st::ATK), m));
 }
 
 /// Прибавка к проекции: герой ведьминого круга, когда их в отряде хотя бы двое.
-fn hex_flat(sim: &Sim, c: usize, who: usize) -> f64 {
-    if sim.chars[c].is_hexerei && sim.hexerei_count() >= 2 && sim.chars[who].is_hexerei { sim.char_total_atk(c) * 3.0 } else { 0.0 }
+fn hex_flat(sim: &Sim, c: usize, who: usize) -> Num {
+    if sim.chars[c].is_hexerei && sim.hexerei_count() >= 2 && sim.chars[who].is_hexerei { sim.char_total_atk(c) * 3.0 } else { num(0.0) }
 }
 
 impl Kit for Nicole {
@@ -233,7 +234,8 @@ impl Kit for Nicole {
                     name: "Shield of Blazing Light (Shield)",
                     src: f,
                     ele: Element::Pyro,
-                    hp,
+                    // щит урона не меняет
+                    hp: hp.val(),
                     expires: f + 20 * 60,
                 });
                 let atk = total_atk(&sim.select_stat(c, true, &[st::BASE_ATK, st::ATKP, st::ATK]));

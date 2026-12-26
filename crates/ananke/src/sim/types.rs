@@ -1,10 +1,11 @@
 //! Общие перечисления боя. Числовые значения меток атак совпадают с gcsim, потому что метка
 //! пишется в след боя для сверки.
 
+use crate::num::{Num, lit};
 use crate::stats::{FULL_STATS, FullStat};
 
 /// Статы в бою: раскладка [`crate::stats::FullStats`].
-pub type Stats = [f64; FULL_STATS];
+pub type Stats = [Num; FULL_STATS];
 
 /// Индексы статов в [`Stats`].
 pub mod st {
@@ -38,16 +39,16 @@ pub mod st {
 const _: () = assert!(FullStat::BASE_DEF.0 as usize == st::BASE_DEF);
 
 pub fn zero_stats() -> Stats {
-    [0.0; FULL_STATS]
+    [lit(0.0); FULL_STATS]
 }
 
-pub fn total_atk(s: &Stats) -> f64 {
+pub fn total_atk(s: &Stats) -> Num {
     s[st::BASE_ATK] * (1.0 + s[st::ATKP]) + s[st::ATK]
 }
-pub fn max_hp(s: &Stats) -> f64 {
+pub fn max_hp(s: &Stats) -> Num {
     s[st::BASE_HP] * (1.0 + s[st::HPP]) + s[st::HP]
 }
-pub fn total_def(s: &Stats) -> f64 {
+pub fn total_def(s: &Stats) -> Num {
     s[st::BASE_DEF] * (1.0 + s[st::DEFP]) + s[st::DEF]
 }
 

@@ -20,10 +20,12 @@
 //! своим DPS: это часть матожидания. Оценки нет, только если `n` ротаций не набирается больше чем в
 //! половине раскладов (тогда это не ротация на `n`) или бой кончился ошибкой.
 
-use ananke::sim::eval::Fight;
-use ananke::sim::pieces::{Cycle, Pieces, Plan};
-use ananke::sim::run::Step;
-use ananke::sim::{EnergyRolls, Flags, Lag, SimResult};
+// движок — тот, что назван в модуле выше: этот же файл собирается и с журнальным ананке ([`crate::search::taped`])
+use super::engine;
+use engine::sim::eval::Fight;
+use engine::sim::pieces::{Cycle, Pieces, Plan};
+use engine::sim::run::Step;
+use engine::sim::{EnergyRolls, Flags, Lag, SimResult};
 use rayon::prelude::*;
 use std::sync::Arc;
 
@@ -129,8 +131,8 @@ impl Measure {
         let span = (to - from).max(1) as u64;
         self.rolls = (0..k as u64)
             .map(|s| {
-                let base = ananke::sim::data::mix(seed.wrapping_add(s.wrapping_mul(0x9E37_79B9_7F4A_7C15)));
-                (ananke::sim::data::mix(!base), Arc::new((0..64u64).map(|i| (ananke::sim::data::mix(base ^ i) % span) as u16).collect()))
+                let base = engine::sim::data::mix(seed.wrapping_add(s.wrapping_mul(0x9E37_79B9_7F4A_7C15)));
+                (engine::sim::data::mix(!base), Arc::new((0..64u64).map(|i| (engine::sim::data::mix(base ^ i) % span) as u16).collect()))
             })
             .collect();
         self
@@ -166,7 +168,7 @@ impl Measure {
             .map(|(seed, offs)| {
                 let mut g = f.clone();
                 g.sim.energy_rolls = Some(EnergyRolls { offs: offs.clone(), used: 0, seed: *seed, hits: 0 });
-                g.sim.lag = Lag::new(self.lag, Some(ananke::sim::data::mix(seed ^ 0x006C_6167)));
+                g.sim.lag = Lag::new(self.lag, Some(engine::sim::data::mix(seed ^ 0x006C_6167)));
                 g
             })
             .collect()
@@ -189,9 +191,9 @@ impl Measure {
     /// с раскладами случайная, без них ожидаемая.
     pub fn fight(&self, src: &str) -> SimResult<Fight> {
         let flags = Flags { mean_crit: true, expected_hit_energy: self.rolls.is_empty(), honor_ends_on_swap: !self.gcsim, anastasya_live: !self.gcsim, ..Default::default() };
-        let mut f = ananke::sim::trace::new_fight_with(src, false, flags)?;
+        let mut f = engine::sim::trace::new_fight_with(src, false, flags)?;
         for c in &f.sim.chars {
-            if ananke::sim::equip::weapon_class(&c.weapon.key) != Some(c.weapon.class) {
+            if engine::sim::equip::weapon_class(&c.weapon.key) != Some(c.weapon.class) {
                 return Err(format!("{}: weapon {} is of another class", c.key, c.weapon.key).into());
             }
         }

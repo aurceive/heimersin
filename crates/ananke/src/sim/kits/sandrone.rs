@@ -1,6 +1,7 @@
 //! Сандроне (крио): заряженная атака-луч, пока копится расшифровка; навык её тратит; взрыв — залп и луч.
 //! Созвездия не перенесены.
 
+use crate::num::{Num, num};
 use std::collections::BTreeMap;
 
 use super::{abil_info, attack_info, normal_cancel, pt, set, table};
@@ -125,7 +126,7 @@ fn to_stellar(sim: &Sim, c: usize, ai: &mut AttackInfo, conduct: f64, swirl: f64
     ai.abil += text;
     ai.attack_tag = tag;
     ai.durability = 0.0;
-    ai.mult = mult;
+    ai.mult = num(mult);
     ai.ignore_def_percent = 1.0;
     true
 }
@@ -151,7 +152,7 @@ fn hit(c: usize, abil: &str, attack_tag: u8, icd_tag: u16, icd_group: u16, mult:
         strike_type: StrikeType::Default,
         element: Element::Cryo,
         durability: 25.0,
-        mult,
+        mult: num(mult),
         ..Default::default()
     }
 }
@@ -298,7 +299,7 @@ fn a1_burst(sim: &Sim, c: usize) -> f64 {
     if sim.chars[c].ascension < 1 { 1.0 } else { 1.0 + state(sim, c).tactics as f64 * 0.1 }
 }
 
-fn stellar_bonus(sim: &mut Sim, c: usize) -> f64 {
+fn stellar_bonus(sim: &mut Sim, c: usize) -> Num {
     (sim.char_total_atk(c) / 100.0 * 0.0035).min(0.07)
 }
 

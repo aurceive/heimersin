@@ -1,5 +1,6 @@
 //! Оружие и сеты артефактов.
 
+use crate::num::num;
 use std::collections::BTreeMap;
 
 use super::types::WeaponClass;
@@ -46,7 +47,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
         "jadevista" => {}
         "echoesoftheheart" => {
             let mut em = zero_stats();
-            em[st::EM] = 45.0 + r * 15.0;
+            em[st::EM] = num(45.0 + r * 15.0);
             subscribe_reactions(sim, &format!("echoes-of-the-heart-on-reaction-{ck}"), (c, em), |sim, a, &(c, em)| {
                 let Args::Hit { atk, .. } = a else { return };
                 if atk.info.actor == c {
@@ -59,7 +60,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 if atk.info.actor != c {
                     return;
                 }
-                let m = Mod::react("echoes-of-the-heart-stellar", 12 * 60, bonus, |_, ai, &b| if tag::is_stellar(ai.attack_tag) { b } else { 0.0 });
+                let m = Mod::react("echoes-of-the-heart-stellar", 12 * 60, bonus, |_, ai, &b| if tag::is_stellar(ai.attack_tag) { num(b) } else { num(0.0) });
                 sim.add_mod(c, m.hitlag());
             };
             let k = format!("echoes-of-the-heart-on-stellar-{ck}");
@@ -78,7 +79,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 c,
                 Mod::stat("winters-heavy-heart", -1, Some(st::ATKP), (c, 0.036 + r * 0.012), |sim, &(c, k)| {
                     let mut m = zero_stats();
-                    m[st::ATKP] = if glimmer(sim, c) { 0.0 } else { k * count(sim, &[Element::Electro]) };
+                    m[st::ATKP] = if glimmer(sim, c) { num(0.0) } else { num(k * count(sim, &[Element::Electro])) };
                     Some(m)
                 }),
             );
@@ -87,9 +88,9 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 Mod::stat("winters-heavy-heart-em", -1, Some(st::EM), (c, r), |sim, &(c, r)| {
                     let mut m = zero_stats();
                     m[st::EM] = if glimmer(sim, c) {
-                        (15.0 + r * 5.0) * count(sim, &[Element::Cryo, Element::Electro])
+                        num((15.0 + r * 5.0) * count(sim, &[Element::Cryo, Element::Electro]))
                     } else {
-                        (18.0 + r * 6.0) * count(sim, &[Element::Cryo])
+                        num((18.0 + r * 6.0) * count(sim, &[Element::Cryo]))
                     };
                     Some(m)
                 }),
@@ -97,13 +98,13 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
             sim.add_mod(
                 c,
                 Mod::react("winters-heavy-heart-react", -1, (c, 0.045 + r * 0.015), |sim, ai, &(c, k)| {
-                    if tag::is_stellar(ai.attack_tag) && glimmer(sim, c) { k * count(sim, &[Element::Cryo, Element::Electro]) } else { 0.0 }
+                    if tag::is_stellar(ai.attack_tag) && glimmer(sim, c) { num(k * count(sim, &[Element::Cryo, Element::Electro])) } else { num(0.0) }
                 }),
             );
         }
         "bladeofatonement" => {
             let mut em = zero_stats();
-            em[st::EM] = 48.0 + r * 16.0;
+            em[st::EM] = num(48.0 + r * 16.0);
             subscribe_reactions(sim, &format!("blade-of-atonement-on-reaction-{ck}"), (c, em), |sim, a, &(c, em)| {
                 let Args::Hit { atk, .. } = a else { return };
                 if atk.info.actor == c {
@@ -111,7 +112,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 }
             });
             let mut atkp = zero_stats();
-            atkp[st::ATKP] = 0.12 + r * 0.04;
+            atkp[st::ATKP] = num(0.12 + r * 0.04);
             let on_stellar = |sim: &mut Sim, a: &mut Args<'_>, &(c, m): &(usize, Stats)| {
                 let Args::Hit { atk, .. } = a else { return };
                 if atk.info.actor == c {
@@ -134,13 +135,13 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                     }
                     sim.add_status(c, ICD, 300, true);
                     let mut m = zero_stats();
-                    m[st::ATKP] = atkp;
+                    m[st::ATKP] = num(atkp);
                     sim.add_mod(c, Mod::stat_const("exaiphanes-blade-atk", 480, Some(st::ATKP), m).hitlag());
                     sim.add_energy(c, "exaiphanes-blade", energy);
                 });
                 if r >= 2.0 {
                     let mut m = zero_stats();
-                    m[st::CD] = 7.0 * 0.06;
+                    m[st::CD] = num(7.0 * 0.06);
                     sim.add_mod(c, Mod::stat_const("exaiphanes-blade-cd", -1, Some(st::CD), m));
                 }
             }
@@ -158,18 +159,18 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
             }
             let atk = Mod::stat("new-bough-atk", -1, Some(st::ATKP), (c, r), |sim, &(c, r)| {
                 let mut m = zero_stats();
-                m[st::ATKP] = if glimmer(sim, c) { 0.045 + 0.015 * r } else { 0.03 + 0.01 * r } * stacks(sim, c);
+                m[st::ATKP] = num(if glimmer(sim, c) { 0.045 + 0.015 * r } else { 0.03 + 0.01 * r } * stacks(sim, c));
                 (m[st::ATKP] != 0.0).then_some(m)
             });
             sim.add_mod(c, atk);
             let em = Mod::stat("new-bough-em", -1, Some(st::EM), (c, r), |sim, &(c, r)| {
                 let mut m = zero_stats();
-                m[st::EM] = if glimmer(sim, c) { 0.0 } else { 15.0 + 5.0 * r } * stacks(sim, c);
+                m[st::EM] = num(if glimmer(sim, c) { 0.0 } else { 15.0 + 5.0 * r } * stacks(sim, c));
                 (m[st::EM] != 0.0).then_some(m)
             });
             sim.add_mod(c, em);
             let stellar = Mod::react("new-bough-stellar", -1, (c, r), |sim, ai, &(c, r)| {
-                if tag::is_stellar(ai.attack_tag) && glimmer(sim, c) { (0.06 + 0.02 * r) * stacks(sim, c) } else { 0.0 }
+                if tag::is_stellar(ai.attack_tag) && glimmer(sim, c) { num((0.06 + 0.02 * r) * stacks(sim, c)) } else { num(0.0) }
             });
             sim.add_mod(c, stellar);
             sim.subscribe(Ev::Skill, &format!("new-bough-skill-{ck}"), c, |sim, _, &c| {
@@ -203,7 +204,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
             let m = Mod::stat("spine", -1, None, (c, 0.05 + r * 0.01), |sim, &(c, k)| {
                 let n = sim.ext_ref::<Spine>(c).map_or(0, |s| s.stacks);
                 let mut m = zero_stats();
-                m[st::DMGP] = n as f64 * k;
+                m[st::DMGP] = num(n as f64 * k);
                 (n > 0).then_some(m)
             });
             sim.add_mod(c, m);
@@ -213,7 +214,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
         "deathmatch" => {
             // с двумя врагами рядом прибавка другая; враг в боях один
             let mut m = zero_stats();
-            m[st::ATKP] = 0.18 + 0.06 * r;
+            m[st::ATKP] = num(0.18 + 0.06 * r);
             sim.add_mod(c, Mod::stat("deathmatch", -1, None, m, |sim, m| {
                 if sim.combat.enemies.len() > 1 {
                     unimplemented!("deathmatch with several enemies");
@@ -227,8 +228,8 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
             let m = Mod::stat("sacrificial-jade", -1, None, (c, r), |sim, &(c, r)| {
                 let mut m = zero_stats();
                 if sim.ext_ref::<Jade>(c).is_some_and(|j| j.on) {
-                    m[st::HPP] = 0.24 + 0.08 * r;
-                    m[st::EM] = 30.0 + 10.0 * r;
+                    m[st::HPP] = num(0.24 + 0.08 * r);
+                    m[st::EM] = num(30.0 + 10.0 * r);
                 }
                 Some(m)
             });
@@ -244,7 +245,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
         }
         "oathsworneye" => {
             let mut m = zero_stats();
-            m[st::ER] = 0.18 + 0.06 * r;
+            m[st::ER] = num(0.18 + 0.06 * r);
             sim.subscribe(Ev::Skill, &format!("oathsworn-{ck}"), (c, m), |sim, _, &(c, m)| {
                 if sim.player.active == c {
                     sim.add_mod(c, Mod::stat_const("oathsworn", 10 * 60, None, m).hitlag());
@@ -254,7 +255,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
         "thrillingtalesofdragonslayers" => {
             const ICD: &str = "ttds-icd";
             let mut m = zero_stats();
-            m[st::ATKP] = 0.18 + r * 0.06;
+            m[st::ATKP] = num(0.18 + r * 0.06);
             sim.subscribe(Ev::CharacterSwap, &format!("ttds-swap-{ck}"), (c, m), |sim, a, &(c, m)| {
                 let Args::Swap { prev, next } = a else { return };
                 let (prev, next) = (*prev, *next);
@@ -292,7 +293,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
         "dawningfrost" => {
             let em = |x: f64| {
                 let mut m = zero_stats();
-                m[st::EM] = x;
+                m[st::EM] = num(x);
                 m
             };
             let (ca, skill) = (em(54.0 + r * 18.0), em(36.0 + r * 12.0));
@@ -319,13 +320,13 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 sim.add_status(c, ICD, 1800, true);
                 let mut m = zero_stats();
                 match sim.roll_intn(3) {
-                    0 => m[st::EM] = 180.0 + r * 60.0,
+                    0 => m[st::EM] = num(180.0 + r * 60.0),
                     1 => {
                         for s in [st::PYROP, st::HYDROP, st::CRYOP, st::ELECTROP, st::ANEMOP, st::GEOP, st::DENDROP] {
-                            m[s] = 0.36 + r * 0.12;
+                            m[s] = num(0.36 + r * 0.12);
                         }
                     }
-                    _ => m[st::ATKP] = 0.45 + r * 0.15,
+                    _ => m[st::ATKP] = num(0.45 + r * 0.15),
                 }
                 sim.add_mod(c, Mod::stat_const("widsith", 600, None, m).hitlag());
             });
@@ -333,8 +334,8 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
         // после реакции или урона навыка на поле
         "mailedflower" => {
             let mut m = zero_stats();
-            m[st::ATKP] = 0.09 + r * 0.03;
-            m[st::EM] = 36.0 + r * 12.0;
+            m[st::ATKP] = num(0.09 + r * 0.03);
+            m[st::EM] = num(36.0 + r * 12.0);
             fn buff(sim: &mut Sim, c: usize, m: Stats) {
                 if sim.player.active == c {
                     sim.add_mod(c, Mod::stat_const("mailedflower", 8 * 60, None, m).hitlag());
@@ -355,9 +356,9 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
         }
         "prospectorsshovel" => {
             let m = Mod::react("prospectors-shovel", -1, 0.09 + 0.03 * r, |sim, ai, &k| match ai.attack_tag {
-                tag::EC => 4.0 * k,
-                tag::REACTION_LUNAR_CHARGE | tag::DIRECT_LUNAR_CHARGED => k * if sim.moonsign_level() >= 2 { 2.0 } else { 1.0 },
-                _ => 0.0,
+                tag::EC => num(4.0 * k),
+                tag::REACTION_LUNAR_CHARGE | tag::DIRECT_LUNAR_CHARGED => num(k * if sim.moonsign_level() >= 2 { 2.0 } else { 1.0 }),
+                _ => num(0.0),
             });
             sim.add_mod(c, m);
         }
@@ -381,7 +382,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
         "wolffang" => {
             let m = Mod::attack("wolf-fang", -1, 0.12 + 0.04 * r, |_, atk, _, &k| {
                 let mut m = zero_stats();
-                m[st::DMGP] = k;
+                m[st::DMGP] = num(k);
                 (fang_tag(atk.info.attack_tag, false) || fang_tag(atk.info.attack_tag, true)).then_some(m)
             });
             sim.add_mod(c, m);
@@ -405,7 +406,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                             return None;
                         }
                         let mut m = zero_stats();
-                        m[st::CR] = cr * sim.ext_ref::<WolfFang>(c)?.stacks[burst as usize] as f64;
+                        m[st::CR] = num(cr * sim.ext_ref::<WolfFang>(c)?.stacks[burst as usize] as f64);
                         Some(m)
                     });
                     sim.add_mod(c, m.hitlag());
@@ -497,7 +498,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 return Ok(());
             }
             let mut m2 = zero_stats();
-            m2[st::ATKP] = 0.18;
+            m2[st::ATKP] = num(0.18);
             sim.add_mod(c, Mod::stat_const("disenchantment-2pc", -1, Some(st::ATKP), m2));
             if count < 4 {
                 return Ok(());
@@ -505,13 +506,13 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
             sim.add_mod(
                 c,
                 Mod::react("disenchantment-4pc-dmg", -1, (), |_, ai, _| match ai.attack_tag {
-                    tag::SUPERCONDUCT => 0.8,
-                    tag::DIRECT_STELLAR_CONDUCT => 0.4,
-                    _ => 0.0,
+                    tag::SUPERCONDUCT => num(0.8),
+                    tag::DIRECT_STELLAR_CONDUCT => num(0.4),
+                    _ => num(0.0),
                 }),
             );
             let mut cr = zero_stats();
-            cr[st::CR] = 0.16;
+            cr[st::CR] = num(0.16);
             sim.add_mod(
                 c,
                 Mod::attack("disenchantment-4pc-cr", -1, cr, |sim, _, t, cr| {
@@ -531,7 +532,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 return Ok(());
             }
             let mut m = zero_stats();
-            m[st::ATKP] = 0.18;
+            m[st::ATKP] = num(0.18);
             sim.add_mod(c, Mod::stat_const("epochal-2pc", -1, Some(st::ATKP), m));
             if count < 4 {
                 return Ok(());
@@ -544,7 +545,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                         return None;
                     }
                     let mut m = zero_stats();
-                    m[st::CR] = if tag::is_stellar(atk.info.attack_tag) { 0.4 } else { 0.2 };
+                    m[st::CR] = if tag::is_stellar(atk.info.attack_tag) { num(0.4) } else { num(0.2) };
                     Some(m)
                 }),
             );
@@ -589,7 +590,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 return Ok(());
             }
             let mut m = zero_stats();
-            m[st::ATKP] = 0.18;
+            m[st::ATKP] = num(0.18);
             sim.add_mod(c, Mod::stat_const("a-day-carved-from-rising-winds-2pc", -1, Some(st::ATKP), m));
             if count < 4 {
                 return Ok(());
@@ -601,11 +602,11 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                     return;
                 }
                 let mut m = zero_stats();
-                m[st::ATKP] = 0.25;
+                m[st::ATKP] = num(0.25);
                 sim.add_mod(c, Mod::stat_const("blessing-of-pastoral-winds", 6 * 60, Some(st::ATKP), m).hitlag());
                 if sim.chars[c].is_hexerei {
                     let mut m = zero_stats();
-                    m[st::CR] = 0.2;
+                    m[st::CR] = num(0.2);
                     sim.add_mod(c, Mod::stat_const("resolve-of-pastoral-winds", 6 * 60, Some(st::CR), m).hitlag());
                 }
             });
@@ -614,7 +615,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
             if count >= 2 {
                 let burst = Mod::attack("nob-2pc", -1, (), |_, atk, _, _| {
                     let mut m = zero_stats();
-                    m[st::DMGP] = 0.20;
+                    m[st::DMGP] = num(0.20);
                     (atk.info.attack_tag == tag::ELEMENTAL_BURST).then_some(m)
                 });
                 sim.add_mod(c, burst);
@@ -626,7 +627,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                         return;
                     }
                     let mut m = zero_stats();
-                    m[st::ATKP] = 0.2;
+                    m[st::ATKP] = num(0.2);
                     for i in 0..sim.chars.len() {
                         let late = (i == c && sim.chars[c].key == "luminecryo") as i32;
                         sim.queue_char_task(i, (i, m), |sim, &(i, m)| sim.add_mod(i, Mod::stat_const("nob-4pc", 720, Some(st::ATKP), m).hitlag()), late);
@@ -637,7 +638,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
         "viridescentvenerer" => {
             if count >= 2 {
                 let mut m = zero_stats();
-                m[st::ANEMOP] = 0.15;
+                m[st::ANEMOP] = num(0.15);
                 sim.add_mod(c, Mod::stat_const("vv-2pc", -1, Some(st::ANEMOP), m));
             }
             if count < 4 {
@@ -647,10 +648,10 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
             sim.add_mod(
                 c,
                 Mod::react("vv-4pc", -1, (), |_, ai, _| match ai.attack_tag {
-                    _ if ai.amped || ai.catalyzed => 0.0,
-                    SWIRL_CRYO | SWIRL_ELECTRO | SWIRL_HYDRO | SWIRL_PYRO => 0.6,
-                    DIRECT_STELLAR_SWIRL | REACTION_STELLAR_SWIRL => 0.2,
-                    _ => 0.0,
+                    _ if ai.amped || ai.catalyzed => num(0.0),
+                    SWIRL_CRYO | SWIRL_ELECTRO | SWIRL_HYDRO | SWIRL_PYRO => num(0.6),
+                    DIRECT_STELLAR_SWIRL | REACTION_STELLAR_SWIRL => num(0.2),
+                    _ => num(0.0),
                 }),
             );
             fn shred(sim: &mut Sim, e: usize, ele: Element) {
@@ -681,7 +682,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
             // четыре предмета — в init_sets: им нужен весь отряд
             if count >= 2 {
                 let mut m = zero_stats();
-                m[st::ER] = 0.2;
+                m[st::ER] = num(0.2);
                 sim.add_mod(c, Mod::stat_const("celestialgift-2pc", -1, Some(st::ER), m));
             }
         }
@@ -690,7 +691,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
         "tenacityofthemillelith" | "tom" => {
             if count >= 2 {
                 let mut m = zero_stats();
-                m[st::HPP] = 0.20;
+                m[st::HPP] = num(0.20);
                 sim.add_mod(c, Mod::stat_const("tom-2pc", -1, Some(st::HPP), m));
             }
             if count >= 4 {
@@ -708,7 +709,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                     }
                     sim.add_status(c, ICD_KEY, 30, true);
                     let mut m = zero_stats();
-                    m[st::ATKP] = 0.2;
+                    m[st::ATKP] = num(0.2);
                     for i in 0..sim.chars.len() {
                         sim.add_mod(i, Mod::stat_const("tom-4pc", 180, Some(st::ATKP), m).hitlag());
                     }
@@ -721,17 +722,17 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 return Ok(());
             }
             let mut m = zero_stats();
-            m[st::ATKP] = 0.18;
+            m[st::ATKP] = num(0.18);
             sim.add_mod(c, Mod::stat_const("furnace-2pc", -1, Some(st::ATKP), m));
             if count < 4 {
                 return Ok(());
             }
             fn add_buffs(sim: &mut Sim, c: usize) {
                 let mut m = zero_stats();
-                m[st::ATKP] = 0.12;
+                m[st::ATKP] = num(0.12);
                 sim.add_mod(c, Mod::stat_const("furnace-4pc-atk", 12 * 60, Some(st::ATKP), m).hitlag());
                 for i in 0..sim.chars.len() {
-                    let b = Mod::react("furnace-4pc-react", 12 * 60, (), |_, ai, _| if tag::is_stellar(ai.attack_tag) { 0.50 } else { 0.0 });
+                    let b = Mod::react("furnace-4pc-react", 12 * 60, (), |_, ai, _| if tag::is_stellar(ai.attack_tag) { num(0.50) } else { num(0.0) });
                     sim.add_mod(i, b.hitlag());
                 }
             }
@@ -782,8 +783,8 @@ pub fn init_weapon(sim: &mut Sim, c: usize) -> SimResult<()> {
         }
         let r = sim.chars[c].weapon.refine as f64;
         let mut m = zero_stats();
-        m[st::EM] = (48.0 + r * 16.0) * same.min(3) as f64;
-        m[st::ATKP] = (0.09 + r * 0.03) * different.min(3) as f64;
+        m[st::EM] = num((48.0 + r * 16.0) * same.min(3) as f64);
+        m[st::ATKP] = num((0.09 + r * 0.03) * different.min(3) as f64);
         sim.add_mod(c, Mod::stat_const("jade-vista", -1, None, m));
     }
     Ok(())
@@ -806,7 +807,7 @@ pub fn init_sets(sim: &mut Sim, c: usize) -> SimResult<()> {
 
 fn one_stat(k: usize, v: f64) -> Stats {
     let mut m = zero_stats();
-    m[k] = v;
+    m[k] = num(v);
     m
 }
 
@@ -814,7 +815,7 @@ fn one_stat(k: usize, v: f64) -> Stats {
 fn lunar_while(sim: &mut Sim, name: &str, key: &'static str) {
     for i in 0..sim.chars.len() {
         let m = Mod::react(name, -1, key.to_string(), |sim, ai, key| {
-            if tag::is_lunar(ai.attack_tag) && (0..sim.chars.len()).any(|i| sim.status_active(i, key)) { 0.1 } else { 0.0 }
+            if tag::is_lunar(ai.attack_tag) && (0..sim.chars.len()).any(|i| sim.status_active(i, key)) { num(0.1) } else { num(0.0) }
         });
         sim.add_mod(i, m);
     }
@@ -860,7 +861,7 @@ fn init_aubade(sim: &mut Sim, c: usize, n: i64) {
     });
     let m = Mod::react("aubade-4pc-dmg", -1, (c, buff), |sim, ai, &(c, v)| {
         let works = sim.player.active != c || sim.status_active(c, ON);
-        if works && tag::is_lunar(ai.attack_tag) { v } else { 0.0 }
+        if works && tag::is_lunar(ai.attack_tag) { num(v) } else { num(0.0) }
     });
     sim.add_mod(c, m);
 }
@@ -913,7 +914,7 @@ fn init_celestial_gift(sim: &mut Sim, c: usize) {
         sim.add_status(c, HOLDER, DUR, true);
         let stat = ele.dmg_stat().expect("element");
         let mut m = zero_stats();
-        m[stat] = v;
+        m[stat] = num(v);
         for i in 0..sim.chars.len() {
             sim.add_mod(i, Mod::stat_const(&format!("{HOLDER}-{}", ele.name()), DUR, Some(stat), m).hitlag());
         }
@@ -937,7 +938,7 @@ fn init_celestial_gift(sim: &mut Sim, c: usize) {
         for i in 0..sim.chars.len() {
             let m = Mod::stat(ACTIVE_BUFF, left, Some(stat), (stat, v), |sim, &(stat, v)| {
                 let mut m = zero_stats();
-                m[stat] = v;
+                m[stat] = num(v);
                 (0..sim.chars.len()).any(|i| sim.status_active(i, ACTIVE)).then_some(m)
             });
             sim.add_mod(i, m.hitlag());

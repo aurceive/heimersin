@@ -2,6 +2,7 @@
 //! бьёт лунным ударом; взрыв усиливает лунные реакции отряда. Сделан только лунный заряд: лунное
 //! цветение и кристаллизация — нет. Созвездия не сделаны.
 
+use crate::num::num;
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info_windup, normal_cancel, pt, set, table};
@@ -79,7 +80,7 @@ fn hydro(c: usize, abil: &str, attack_tag: u8, mult: f64) -> AttackInfo {
         strike_type: StrikeType::Default,
         element: Element::Hydro,
         durability: 25.0,
-        mult,
+        mult: num(mult),
         ..Default::default()
     }
 }
@@ -115,7 +116,7 @@ fn interference(sim: &mut Sim, c: usize) {
         s.a1_stacks = if on { (s.a1_stacks + 1).min(3) } else { 1 };
         let m = Mod::stat(A1_KEY, 10 * 60, Some(st::CR), c, |sim, &c| {
             let mut m = zero_stats();
-            m[st::CR] = 0.05 * state(sim, c).a1_stacks as f64;
+            m[st::CR] = num(0.05 * state(sim, c).a1_stacks as f64);
             Some(m)
         });
         sim.add_mod(c, m.hitlag());
@@ -161,7 +162,7 @@ fn burst_buff(sim: &mut Sim, c: usize, src: i32) {
     }
     let v = t::BURST_BUFF[sim.chars[c].talent_burst() as usize];
     for i in 0..sim.chars.len() {
-        let m = Mod::react(BURST_BUFF_KEY, 72, v, |_, ai, &v| if tag::is_lunar(ai.attack_tag) { v } else { 0.0 });
+        let m = Mod::react(BURST_BUFF_KEY, 72, v, |_, ai, &v| if tag::is_lunar(ai.attack_tag) { num(v) } else { num(0.0) });
         sim.add_mod(i, m.hitlag());
     }
 }

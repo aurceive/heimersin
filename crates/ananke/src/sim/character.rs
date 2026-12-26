@@ -16,6 +16,7 @@ use super::types::{
     total_def,
 };
 use super::Sim;
+use crate::num::{Num, Real, lit, num};
 
 /// Значение условия `.char.x` из gcsl.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -159,7 +160,7 @@ pub struct Char {
     pub is_hexerei: bool,
     pub sets: BTreeMap<String, i64>,
     pub particle_delay: i32,
-    pub energy: f64,
+    pub energy: Num,
     pub energy_max: f64,
     pub normal_hit_num: i64,
     pub normal_counter: i64,
@@ -216,7 +217,7 @@ impl Char {
             is_hexerei: false,
             sets: BTreeMap::new(),
             particle_delay: 100,
-            energy: 0.0,
+            energy: lit(0.0),
             energy_max: 0.0,
             normal_hit_num: 0,
             normal_counter: 0,
@@ -402,7 +403,7 @@ impl Sim {
             if let Kind::Stat { amount, .. } = &m.kind {
                 if let Some(a) = amount.call(self) {
                     for (s, v) in stats.iter_mut().zip(a.iter()) {
-                        *s += v;
+                        *s += *v;
                     }
                 }
             }
@@ -413,7 +414,7 @@ impl Sim {
         stats
     }
     /// Один стат с действующими модификаторами (без удаления истёкших).
-    pub fn char_stat(&self, c: usize, s: usize) -> f64 {
+    pub fn char_stat(&self, c: usize, s: usize) -> Num {
         let ch = &self.chars[c];
         let mut v = ch.base_stats[s];
         for m in ch.mods.iter() {
@@ -430,7 +431,7 @@ impl Sim {
         }
         v
     }
-    pub fn non_extra_stat(&self, c: usize, s: usize) -> f64 {
+    pub fn non_extra_stat(&self, c: usize, s: usize) -> Num {
         let ch = &self.chars[c];
         let mut v = ch.base_stats[s];
         for m in ch.mods.iter() {
@@ -472,13 +473,13 @@ impl Sim {
         }
         out
     }
-    pub fn char_max_hp(&self, c: usize) -> f64 {
+    pub fn char_max_hp(&self, c: usize) -> Num {
         max_hp(&self.select_stat(c, false, &[st::BASE_HP, st::HPP, st::HP]))
     }
-    pub fn char_total_atk(&self, c: usize) -> f64 {
+    pub fn char_total_atk(&self, c: usize) -> Num {
         total_atk(&self.select_stat(c, false, &[st::BASE_ATK, st::ATKP, st::ATK]))
     }
-    pub fn char_total_def(&self, c: usize, non_extra: bool) -> f64 {
+    pub fn char_total_def(&self, c: usize, non_extra: bool) -> Num {
         total_def(&self.select_stat(c, non_extra, &[st::BASE_DEF, st::DEFP, st::DEF]))
     }
 
@@ -514,7 +515,7 @@ impl Sim {
             if let Kind::Attack(amount) = &m.kind {
                 if let Some(v) = amount.call(self, a, t) {
                     for (s, x) in a.snapshot.stats.iter_mut().zip(v.iter()) {
-                        *s += x;
+                        *s += *x;
                     }
                 }
             }
@@ -524,9 +525,9 @@ impl Sim {
         }
     }
 
-    pub fn react_bonus(&mut self, c: usize, ai: &AttackInfo) -> f64 {
+    pub fn react_bonus(&mut self, c: usize, ai: &AttackInfo) -> Num {
         let f = self.f;
-        let mut amt = 0.0;
+        let mut amt = lit(0.0);
         let ended = |m: &Mod| matches!(m.kind, Kind::ReactBonus(_)) && !m.active(f);
         let mut any = false;
         for m in &self.chars[c].mods {
@@ -575,14 +576,8 @@ impl Sim {
             return;
         }
         let ch = &mut self.chars[c];
-        let pre = ch.energy;
-        ch.energy += e;
-        if ch.energy > ch.energy_max {
-            ch.energy = ch.energy_max;
-        }
-        if ch.energy < 0.0 {
-            ch.energy = 0.0;
-        }
+        let pre = ch.energy.val();
+        ch.energy = (ch.energy + e).min(ch.energy_max).max(0.0);
         self.note_energy(c, e, false);
         self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre, change: e, src, particle: false });
     }
@@ -597,8 +592,8 @@ impl Sim {
                 sim.emit(Ev::EnergyBurst, &mut Args::EnergyBurst { char: c, pre: f64::NAN, cost: amount });
                 return;
             }
-            let pre = sim.chars[c].energy;
-            sim.chars[c].energy = (pre - amount).max(0.0);
+            let pre = sim.chars[c].energy.val();
+            sim.chars[c].energy = (sim.chars[c].energy - amount).max(0.0);
             sim.note_energy(c, -amount, false);
             sim.emit(Ev::EnergyBurst, &mut Args::EnergyBurst { char: c, pre, cost: amount });
         }
@@ -611,22 +606,20 @@ impl Sim {
     pub fn receive_particle(&mut self, c: usize, p: &Particle, active: bool, party: usize) {
         let amt = self.particle_energy(c, p, active, party) * (1.0 - self.flags.energy_cut);
         if self.edist.is_some() {
+            let amt = amt.val();
             self.dist_add(c, amt, false);
             self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre: f64::NAN, change: amt, src: &p.source, particle: true });
             return;
         }
         let ch = &mut self.chars[c];
-        let pre = ch.energy;
-        ch.energy += amt;
-        if ch.energy > ch.energy_max {
-            ch.energy = ch.energy_max;
-        }
-        self.note_energy(c, amt, true);
-        self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre, change: amt, src: &p.source, particle: true });
+        let pre = ch.energy.val();
+        ch.energy = (ch.energy + amt).min(ch.energy_max);
+        self.note_energy(c, amt.val(), true);
+        self.emit(Ev::EnergyChange, &mut Args::Energy { char: c, pre, change: amt.val(), src: &p.source, particle: true });
     }
 
     /// Энергия персонажа от частицы: по стихии, полю и ER в этот момент.
-    pub fn particle_energy(&self, c: usize, p: &Particle, active: bool, party: usize) -> f64 {
+    pub fn particle_energy(&self, c: usize, p: &Particle, active: bool, party: usize) -> Num {
         let mut r = 1.0;
         if !active {
             r = 1.0 - 0.1 * party as f64;
@@ -640,7 +633,7 @@ impl Sim {
         };
         amt *= r;
         let er = self.char_stat(c, st::ER);
-        amt * er * p.num
+        num(amt) * er * p.num
     }
 
     // --- хитлаг и свои задачи персонажа ---

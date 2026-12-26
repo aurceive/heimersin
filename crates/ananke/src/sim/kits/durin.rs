@@ -1,6 +1,7 @@
 //! Дурин (пиро, меч): навык с выбором белой (навык ещё раз) или чёрной (обычная атака) формы, взрыв с
 //! драконом этой формы. Созвездия не сделаны; Горение — тоже (его нет в отряде Варки).
 
+use crate::num::{Num, num};
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info, normal_cancel, pt, set, table};
@@ -66,7 +67,7 @@ fn hex_bonus(sim: &Sim, c: usize) -> f64 {
     if sim.chars[c].is_hexerei && sim.hexerei_count() >= 2 { 1.75 } else { 1.0 }
 }
 
-fn pyro(c: usize, abil: &str, attack_tag: u8, icd_tag: u16, icd_group: u16, mult: f64) -> AttackInfo {
+fn pyro(c: usize, abil: &str, attack_tag: u8, icd_tag: u16, icd_group: u16, mult: impl Into<Num>) -> AttackInfo {
     AttackInfo {
         actor: c,
         abil: abil.into(),
@@ -76,7 +77,7 @@ fn pyro(c: usize, abil: &str, attack_tag: u8, icd_tag: u16, icd_group: u16, mult
         strike_type: StrikeType::Default,
         element: Element::Pyro,
         durability: 25.0,
-        mult,
+        mult: num(mult),
         ..Default::default()
     }
 }
@@ -145,12 +146,12 @@ fn recast_black(sim: &mut Sim, c: usize) -> ActionInfo {
 }
 
 /// a4: десять тиков дракона после взрыва сильнее — от атаки.
-fn a4_dmg(sim: &mut Sim, c: usize) -> f64 {
+fn a4_dmg(sim: &mut Sim, c: usize) -> Num {
     if sim.chars[c].ascension < 4 || sim.kit_state_ref::<State>(c).a4_stacks <= 0 {
-        return 1.0;
+        return num(1.0);
     }
     if !sim.status_active(c, BURST_WHITE_KEY) && !sim.status_active(c, BURST_BLACK_KEY) {
-        return 1.0;
+        return num(1.0);
     }
     st_of(sim, c).a4_stacks -= 1;
     1.0 + (sim.char_total_atk(c) / 100.0 * 0.03).min(0.75)
@@ -278,7 +279,7 @@ impl Kit for Durin {
                     if white {
                         sim.delete_mod(c, A1_BLACK_KEY);
                     } else {
-                        let m = Mod::react(A1_BLACK_KEY, BURST_DUR, c, |sim, ai, &c| if ai.amped { 0.40 * hex_bonus(sim, c) } else { 0.0 });
+                        let m = Mod::react(A1_BLACK_KEY, BURST_DUR, c, |sim, ai, &c| if ai.amped { num(0.40 * hex_bonus(sim, c)) } else { num(0.0) });
                         sim.add_mod(c, m.hitlag());
                     }
                 }

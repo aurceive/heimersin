@@ -1,6 +1,7 @@
 //! Митя (электро, катализатор): призмы копятся, пока идёт звёздная проводимость. Навык нажатием — призмы дают
 //! мастерство отряду и бьют сами; удержанием — их тратит особая заряженная атака. Созвездия не перенесены.
 
+use crate::num::{Real, num};
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil, abil_info, abil_info_offset, atk_spd_adjust, normal_cancel, pt, set, table};
@@ -125,7 +126,7 @@ fn hit(c: usize, abil: &str, attack_tag: u8, icd_tag: u16, mult: f64) -> AttackI
         strike_type: StrikeType::Default,
         element: Element::Electro,
         durability: 25.0,
-        mult,
+        mult: num(mult),
         ..Default::default()
     }
 }
@@ -137,7 +138,7 @@ fn stellar(c: usize, abil: &str, mult: f64) -> AttackInfo {
         abil: format!("{abil} (Stellar-Conduct)"),
         attack_tag: tag::DIRECT_STELLAR_CONDUCT,
         element: Element::Electro,
-        mult,
+        mult: num(mult),
         use_em: true,
         ignore_def_percent: 1.0,
         ..Default::default()
@@ -190,7 +191,7 @@ fn add_prism(sim: &mut Sim, c: usize) {
             st_of(sim, c).a4_stacks = 1;
             let m = Mod::stat(A4_KEY, 15 * 60, Some(st::CR), c, |sim, &c| {
                 let mut m = zero_stats();
-                m[st::CR] = 0.05 * state(sim, c).a4_stacks as f64;
+                m[st::CR] = num(0.05 * state(sim, c).a4_stacks as f64);
                 Some(m)
             });
             sim.add_mod(c, m.hitlag());
@@ -333,7 +334,7 @@ impl Kit for Mitya {
                         return None;
                     }
                     let mut m = zero_stats();
-                    m[st::EM] = 30.0 * state(sim, c).prisms as f64;
+                    m[st::EM] = num(30.0 * state(sim, c).prisms as f64);
                     Some(m)
                 });
                 sim.add_mod(i, Mod::new(A1_KEY, -1, Kind::Stat { stat: Some(st::EM), extra: false, amount }));
@@ -355,7 +356,7 @@ impl Kit for Mitya {
         let ai = hit(c, &format!("Normal {n}"), tag::NORMAL, icd::TAG_NORMAL_ATTACK, t::ATTACK[n][lvl]);
         let ap = sim.combat.circle_hit(PLAYER, sim.primary(), None, 1.2);
         sim.queue_attack(ai, ap, ATTACK_HITMARKS[n], ATTACK_HITMARKS[n], vec![]);
-        let (fr, spd) = (attack_frames()[n], sim.char_stat(c, st::ATKSPD));
+        let (fr, spd) = (attack_frames()[n], sim.char_stat(c, st::ATKSPD).pin());
         let end = |sim: &Sim, a: Action, (c, n, fr, spd): &(usize, usize, Frames, f64)| {
             if mode(sim, *c) == Mode::Hold { ATTACK_HITMARKS[*n] } else { atk_spd_adjust(fr[a as usize], *spd) }
         };

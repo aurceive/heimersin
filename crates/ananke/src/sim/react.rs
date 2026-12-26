@@ -3,6 +3,7 @@
 //! рассеивание — для отряда Варки; гидро и лунный заряд — для отряда Флинса.
 //! Реакции с другими аурами пока не нужны: их проверки падают, если такая аура появилась.
 
+use crate::num::{Num, num, pick_lt};
 use super::combat::{AttackEvent, AttackInfo, Gadget, GadgetTyp, Pos, Snapshot};
 use super::event::{Args, Ev};
 use super::mods::Mod;
@@ -346,11 +347,11 @@ impl Sim {
         };
         let em = self.char_stat(actor, st::EM);
         let (flat, snap) = self.calc_reaction_dmg(actor, &ai, em);
-        ai.flat_dmg = 0.6 * flat;
+        ai.flat_dmg = num(0.6 * flat);
         let own = self.combat.single_target(key);
         self.queue_attack_with_snap(ai.clone(), snap.clone(), own, 1, vec![]);
         if ele == Element::Hydro {
-            ai.flat_dmg = 0.0;
+            ai.flat_dmg = num(0.0);
         }
         ai.durability = dur;
         ai.abil += " (aoe)";
@@ -426,7 +427,7 @@ impl Sim {
             ..Default::default()
         };
         let Some((flat, snap)) = self.shared_dmg(t, &ai, &p, who, 3.0, 1.0) else { return };
-        ai.flat_dmg = flat;
+        ai.flat_dmg = num(flat);
         ai.actor = self.rx(t).lc_owner;
         let cb = consume.then(|| {
             super::combat::cb_fn(t, |sim, _, &t| {
@@ -440,10 +441,10 @@ impl Sim {
     /// Урон реакции от нескольких героев: у каждого свой вклад с критом, вклады идут по убыванию с долями
     /// [`LC_SHARE`]. `k` — множитель реакции, `mult` — множитель удара. При среднем крите — точное ожидание по
     /// всем исходам критов. `None` — вклада нет ни у кого.
-    fn shared_dmg(&mut self, t: TargetRef, ai: &AttackInfo, p: &super::combat::AttackPattern, who: [bool; MAX_CHARS], k: f64, mult: f64) -> Option<(f64, Snapshot)> {
+    fn shared_dmg(&mut self, t: TargetRef, ai: &AttackInfo, p: &super::combat::AttackPattern, who: [bool; MAX_CHARS], k: f64, mult: f64) -> Option<(Num, Snapshot)> {
         let mut ai = ai.clone();
         // урон без крита, шанс и урон крита
-        let mut parts: Vec<(f64, f64, f64)> = vec![];
+        let mut parts: Vec<(Num, Num, Num)> = vec![];
         for c in (0..self.chars.len()).filter(|&c| who[c]) {
             ai.actor = c;
             let snapshot = self.snapshot(c, &mut ai);
@@ -470,16 +471,24 @@ impl Sim {
         }
         // урон и был ли крит у главного вклада
         let total = |crits: &dyn Fn(usize) -> bool| {
-            let mut v: Vec<(f64, bool)> = parts.iter().enumerate().map(|(i, x)| if crits(i) { (x.0 * (1.0 + x.2), true) } else { (x.0, false) }).collect();
-            v.sort_by(|a, b| b.0.total_cmp(&a.0));
-            (v.iter().zip(LC_SHARE).fold(0.0, |s, (d, k)| s + d.0 * k), v[0].1 as u8 as f64)
+            let mut v: Vec<(Num, Num)> = parts.iter().enumerate().map(|(i, x)| if crits(i) { (x.0 * (1.0 + x.2), num(1.0)) } else { (x.0, num(0.0)) }).collect();
+            // по убыванию, соседними обменами: в журнале порядок вкладов — часть формулы, а не охрана
+            for end in (1..v.len()).rev() {
+                for i in 0..end {
+                    let (a, b) = (v[i], v[i + 1]);
+                    v[i] = (pick_lt(a.0, b.0, b.0, a.0), pick_lt(a.0, b.0, b.1, a.1));
+                    v[i + 1] = (pick_lt(a.0, b.0, a.0, b.0), pick_lt(a.0, b.0, a.1, b.1));
+                }
+            }
+            (v.iter().zip(LC_SHARE).fold(num(0.0), |s, (d, k)| s + d.0 * k), v[0].1)
         };
         let (flat, crit) = match self.flags.fixed_rand {
             Some(x) => total(&|i| x <= parts[i].1),
-            None if self.flags.mean_crit => (0..1u32 << parts.len()).fold((0.0, 0.0), |s, m| {
+            None if self.flags.mean_crit => (0..1u32 << parts.len()).fold((num(0.0), num(0.0)), |s, m| {
                 let on = |i: usize| m >> i & 1 == 1;
-                let w: f64 = parts.iter().enumerate().map(|(i, x)| if on(i) { x.1.clamp(0.0, 1.0) } else { 1.0 - x.1.clamp(0.0, 1.0) }).product();
-                if w > 0.0 {
+                let w: Num = parts.iter().enumerate().map(|(i, x)| if on(i) { x.1.clamp(0.0, 1.0) } else { 1.0 - x.1.clamp(0.0, 1.0) }).product();
+                // нулевой вес ничего не меняет, но при другой сборке он не нулевой
+                if cfg!(feature = "journal") || w > 0.0 {
                     let (d, c) = total(&on);
                     (s.0 + w * d, s.1 + w * c)
                 } else {
@@ -490,7 +499,7 @@ impl Sim {
         };
         // сам удар — крит, если крит был у главного вклада: урон это не меняет, но «Фавоний» срабатывает
         let mut snap = Snapshot::default();
-        snap.stats[st::CR] = crit;
+        snap.stats[st::CR] = num(crit);
         Some((flat, snap))
     }
 
@@ -556,7 +565,7 @@ impl Sim {
             let t = TargetRef::Enemy(e);
             let Some((flat, snap)) = self.shared_dmg(t, &ai, p, who, 1.0, mult) else { continue };
             let one = self.combat.single_target(self.combat.key_of(t));
-            self.queue_attack_with_snap(AttackInfo { flat_dmg: flat, ..ai.clone() }, snap, one, delay, vec![]);
+            self.queue_attack_with_snap(AttackInfo { flat_dmg: num(flat), ..ai.clone() }, snap, one, delay, vec![]);
         }
     }
 
@@ -657,7 +666,7 @@ impl Sim {
         };
         let em = self.char_stat(a.info.actor, st::EM);
         let (flat, snap) = self.calc_reaction_dmg(a.info.actor, &atk, em);
-        atk.flat_dmg = 1.5 * flat;
+        atk.flat_dmg = num(1.5 * flat);
         let p = self.combat.circle_on_target(Pos::Target(t), None, 3.0);
         self.queue_attack_with_snap(atk, snap, p, 1, vec![]);
     }
@@ -756,7 +765,7 @@ impl Sim {
                         return None;
                     }
                     let mut s = zero_stats();
-                    s[stat] = buff;
+                    s[stat] = num(buff);
                     Some(s)
                 })
                 .hitlag();
@@ -770,10 +779,10 @@ impl Sim {
 
 impl Sim {
     /// Урон трансформирующей реакции от уровня персонажа и мастерства.
-    fn calc_reaction_dmg(&mut self, c: usize, ai: &AttackInfo, em: f64) -> (f64, Snapshot) {
+    fn calc_reaction_dmg(&mut self, c: usize, ai: &AttackInfo, em: Num) -> (Num, Snapshot) {
         let lvl = self.chars[c].level;
         let mut snap = Snapshot { stats: zero_stats(), char_lvl: lvl, source_frame: 0 };
-        snap.stats[st::EM] = em;
+        snap.stats[st::EM] = num(em);
         let base = crate::sim::tables::reaction::LVL_BASE[(lvl - 1).clamp(0, 99) as usize];
         ((1.0 + (16.0 * em) / (2000.0 + em) + self.react_bonus(c, ai)) * base, snap)
     }

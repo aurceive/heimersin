@@ -1,6 +1,7 @@
 //! След боя: те же события и поля, что у `gcsimref trace`, для сверки с gcsim. Строка — объект
 //! JSON с ключами по алфавиту, числа — точные биты f64 в шестнадцатеричном виде.
 
+use crate::num::{Real, num};
 use serde_json::{Map, Value, json};
 
 use super::event::{Args, Ev, REACTION_EVENTS};
@@ -81,7 +82,7 @@ impl Sim {
             let i = &atk.info;
             let mut m = json!({
                 "target": sim.target_key(*target), "char": sim.chars[i.actor].key, "abil": i.abil,
-                "tag": i.attack_tag, "ele": ele(i.element), "dur": hex(i.durability), "dmg": hex(*amount),
+                "tag": i.attack_tag, "ele": ele(i.element), "dur": hex(i.durability), "dmg": hex(amount.val()),
                 "amp": i.amp_type, "amp_mult": hex(i.amp_mult), "cat": i.catalyzed_type,
             });
             if !sim.flags.mean_crit {
@@ -188,7 +189,7 @@ impl Sim {
             let TargetRef::Enemy(e) = *target else { return };
             let i = &atk.info;
             let s = &atk.snapshot.stats;
-            let elep = i.element.dmg_stat().map(|k| s[k]).unwrap_or(0.0);
+            let elep = i.element.dmg_stat().map(|k| s[k]).unwrap_or(num(0.0));
             let (defmod, resmod) = sim.def_res_mods(e, atk);
             let stacks = sim.chars[i.actor].tag(super::react::POLESTAR_FIELD_STACKS_KEY);
             // вклад каждого действующего модификатора: прибавки к статам и бонус реакций
@@ -260,7 +261,7 @@ impl Sim {
 
     /// Последняя строка следа: весь урон и длина боя.
     pub fn trace_end(&mut self) {
-        let m = json!({"damage": hex(self.combat.total_damage), "duration": self.f});
+        let m = json!({"damage": hex(self.combat.total_damage.val()), "duration": self.f});
         self.trace_emit("end", m.as_object().unwrap().clone());
     }
 }

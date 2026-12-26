@@ -1,6 +1,7 @@
 //! Инеффа (электро, копьё): навык со щитом и «Биргиттой», которая бьёт раз в две секунды и под облаком
 //! лунного заряда — ещё раз им; взрыв вызывает её заново. Созвездия не сделаны.
 
+use crate::num::{Real, num};
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info, normal_cancel, pt, set, table};
@@ -64,7 +65,7 @@ fn info(c: usize, abil: &str, attack_tag: u8, mult: f64) -> AttackInfo {
         strike_type: StrikeType::Default,
         element: Element::Electro,
         durability: 25.0,
-        mult,
+        mult: num(mult),
         ..Default::default()
     }
 }
@@ -193,7 +194,8 @@ impl Kit for Ineffa {
                     name: "Optical Flow Shield Barrier",
                     src: f,
                     ele: Element::Electro,
-                    hp,
+                    // щит урона не меняет
+                    hp: hp.val(),
                     expires: f + 20 * 60,
                 });
             },

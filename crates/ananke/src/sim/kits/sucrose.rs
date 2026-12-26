@@ -1,6 +1,7 @@
 //! Сахароза (анемо, катализатор): навык и взрыв с поглощением стихии, мастерство отряду. Созвездия —
 //! все шесть.
 
+use crate::num::{Num, num};
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info, normal_cancel, pt, set, table};
@@ -19,7 +20,7 @@ pub struct Sucrose;
 struct State {
     absorb: Element,
     area: Option<AttackPattern>,
-    a4_buff: f64,
+    a4_buff: Num,
     c4_count: i32,
     /// Кадр, до которого a1 этой стихии не обновляется.
     a1_icd: [i32; 5],
@@ -65,7 +66,7 @@ fn info(c: usize, abil: &str, attack_tag: u8, element: Element, mult: f64) -> At
         strike_type: StrikeType::Default,
         element,
         durability: 25.0,
-        mult,
+        mult: num(mult),
         ..Default::default()
     }
 }
@@ -120,7 +121,7 @@ fn hex_mod(key: &str, dur: i32, v: f64) -> Mod {
             return None;
         }
         let mut m = zero_stats();
-        m[st::DMGP] = v;
+        m[st::DMGP] = num(v);
         Some(m)
     })
     .hitlag()
@@ -147,7 +148,7 @@ fn absorb_check(sim: &mut Sim, c: usize, count: i32, max: i32) {
         let stat = e.dmg_stat().unwrap();
         for i in 0..sim.chars.len() {
             let mut m = zero_stats();
-            m[stat] = 0.20;
+            m[stat] = num(0.20);
             if sim.chars[i].is_hexerei {
                 m[stat] += 0.085714;
             }
@@ -179,7 +180,7 @@ impl Kit for Sucrose {
                 }
                 st_of(sim, c).a1_icd[k] = f + 1;
                 let mut m = zero_stats();
-                m[st::EM] = 50.0;
+                m[st::EM] = num(50.0);
                 for i in 0..sim.chars.len() {
                     if sim.chars[i].element == ele {
                         sim.add_mod(i, Mod::stat_const("sucrose-a1", 480, Some(st::EM), m).hitlag());

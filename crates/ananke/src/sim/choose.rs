@@ -11,6 +11,7 @@
 //! Допустимо действие активного персонажа или смена на другого, которое выполняется сразу или
 //! после ожидания анимации и отката смены, но не после ожидания перезарядки или энергии.
 
+use crate::num::Real;
 use super::eval::Fight;
 use super::player::NotReady;
 use super::run::{ActionEval, Step};
@@ -212,7 +213,7 @@ pub fn exact_optimum(mut start: Fight, every: i32, shift: bool) -> SimResult<Dp>
         let mut layer_choices = Vec::new();
         let mut gn: Vec<f64> = Vec::new();
         for ((p, g, s, ch), k) in kids.into_iter().zip(keys) {
-            let r = g.sim.combat.total_damage - frontier[p as usize].sim.combat.total_damage;
+            let r = g.sim.combat.total_damage.val() - frontier[p as usize].sim.combat.total_damage.val();
             let id = *index.entry(k).or_insert_with(|| {
                 next.push(g);
                 gn.push(f64::NEG_INFINITY);

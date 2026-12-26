@@ -8,6 +8,7 @@
 //! значений, кадры вызовов, арена окружений. Состояние программы — данные: его можно копировать
 //! посреди боя и сравнивать в каноническом виде. Недостижимые окружения убирает сборка мусора.
 
+use crate::num::Real;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
@@ -1631,8 +1632,8 @@ fn char_field(sim: &mut Sim, key: &str, f: &[String]) -> R<Value> {
     Ok(match typ {
         "cons" => Value::Int(ch.cons),
         "energymax" => Value::Float(ch.energy_max),
-        "hp" => Value::Float(ch.hp_ratio * sim.char_max_hp(c)),
-        "hpmax" => Value::Float(sim.char_max_hp(c)),
+        "hp" => Value::Float(ch.hp_ratio * sim.char_max_hp(c).pin()),
+        "hpmax" => Value::Float(sim.char_max_hp(c).pin()),
         "hpratio" => Value::Float(ch.hp_ratio),
         "normal" => Value::Int(ch.next_normal_counter()),
         "onfield" => Value::Bool(sim.player.active == c),
@@ -1647,10 +1648,10 @@ fn char_field(sim: &mut Sim, key: &str, f: &[String]) -> R<Value> {
             let Some(i) = STATS.iter().position(|&x| x == s) else {
                 return Err(format!("invalid stat key {s} in character stat condition"));
             };
-            Value::Float(sim.char_stat(c, i))
+            Value::Float(sim.char_stat(c, i).pin())
         }
         "bol" => Value::Float(ch.hp_debt),
-        "bolratio" => Value::Float(ch.hp_debt / sim.char_max_hp(c)),
+        "bolratio" => Value::Float(ch.hp_debt / sim.char_max_hp(c).pin()),
         "sets" => {
             let s = need3()?;
             let Some(set) = TABLES.sets.get(s) else {

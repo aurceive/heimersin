@@ -6,6 +6,7 @@ publish.workspace = true
 
 [dependencies]
 ananke = { path = "../ananke" }
+ananke-journal = { path = "../ananke-journal" }
 rayon = "1.12.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

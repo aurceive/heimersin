@@ -11,6 +11,7 @@
 //! урона и длины боя. Это не приближение: при среднем крите оно точно, пока от крита ничего
 //! не зависит (у отряда user так).
 
+use crate::num::{Real, num};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
@@ -361,7 +362,7 @@ fn merge(mut nodes: Vec<Node>, free: bool, full: bool, strict: bool) -> Vec<Node
                 let (a, b) = (&mut m.fight.sim.combat, &n.fight.sim.combat);
                 match (m.fight.sim.edist.as_mut(), n.fight.sim.edist.as_ref()) {
                     // урон у точек свой: разница уходит в поправку точек второй ветви
-                    (Some(da), Some(db)) => da.absorb(m.p, db, n.p, b.total_damage - a.total_damage, f),
+                    (Some(da), Some(db)) => da.absorb(m.p, db, n.p, (b.total_damage - a.total_damage).val(), f),
                     _ => a.total_damage = (a.total_damage * m.p + b.total_damage * n.p) / p,
                 }
                 for (x, y) in a.enemies.iter_mut().zip(b.enemies.iter()) {
@@ -428,7 +429,7 @@ pub fn explore_with(mut start: Fight, o: &Opts) -> SimResult<Outcome> {
                     if sim.flags.damage_mode && sim.combat.enemies.iter().any(|e| !e.base.alive) {
                         return Err("a target died: target HP under branching is not exact yet".into());
                     }
-                    let (d, f) = (sim.combat.total_damage, sim.f as f64);
+                    let (d, f) = (sim.combat.total_damage.val(), sim.f as f64);
                     for (q, off) in points(sim) {
                         let dps = (d + off) / (f / 60.0);
                         if dps > o.dps_cap * (1.0 + 1e-12) {
@@ -467,7 +468,7 @@ pub fn explore_with(mut start: Fight, o: &Opts) -> SimResult<Outcome> {
                 let keep = frontier.iter().take(o.max_branches).take_while(|n| n.p >= o.min_prob).count();
                 for n in frontier.drain(keep..) {
                     for (q, off) in points(&n.fight.sim) {
-                        let (a, b, c) = dropped_bounds(n.fight.sim.combat.total_damage + off, f as f64, rate, t_max);
+                        let (a, b, c) = dropped_bounds(n.fight.sim.combat.total_damage.val() + off, f as f64, rate, t_max);
                         for (acc, x) in drop.iter_mut().zip([a, b, c]) {
                             acc.lo += n.p * q * x.lo;
                             acc.hi += n.p * q * x.hi;
@@ -552,7 +553,7 @@ fn parts_with(a: &Fight, mk: &dyn Fn() -> Words) -> Vec<(String, Words)> {
         out.push((format!("chars[{i}].queue"), w!(&c.queue)));
         out.push((format!("chars[{i}].state"), w!(&c.state)));
         let mut rest = c.clone();
-        rest.energy = 0.0;
+        rest.energy = num(0.0);
         rest.mods.clear();
         rest.queue = Default::default();
         out.push((format!("chars[{i}].rest"), w!(&rest)));

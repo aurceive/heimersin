@@ -1,6 +1,7 @@
 //! Флинс (электро, копьё): навык включает электро-атаки и «Северную грозу», после неё взрыв — дешёвая
 //! «Громовая симфония» лунным зарядом. Созвездия не сделаны.
 
+use crate::num::num;
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info, normal_cancel, pt, set, table};
@@ -64,7 +65,7 @@ fn info(c: usize, abil: &str, attack_tag: u8, mult: f64) -> AttackInfo {
         strike_type: StrikeType::Default,
         element: Element::Electro,
         durability: 25.0,
-        mult,
+        mult: num(mult),
         ..Default::default()
     }
 }
@@ -115,7 +116,7 @@ fn symphony(sim: &mut Sim, c: usize) -> KResult<ActionInfo> {
     let ap = sim.combat.circle_on_target(PLAYER, None, 7.0);
     sim.queue_attack(ai.clone(), ap.clone(), 44, 44, vec![]);
     if sim.moonsign_level() >= 2 && sim.status_duration(LC_KEY) > 0 {
-        ai.mult = t::SYMPHONY_EXTRA[lvl];
+        ai.mult = num(t::SYMPHONY_EXTRA[lvl]);
         sim.queue_attack(ai, ap, 44, 62, vec![]);
     }
     sim.consume_energy_partial(c, 3, 30.0);
@@ -149,7 +150,7 @@ impl Kit for Flins {
         if sim.chars[c].ascension >= 1 {
             let m = Mod::react("flins-a1", -1, (), |sim, ai, _| {
                 let lunar = matches!(ai.attack_tag, tag::DIRECT_LUNAR_CHARGED | tag::REACTION_LUNAR_CHARGE);
-                if lunar && sim.moonsign_level() >= 2 { 0.2 } else { 0.0 }
+                if lunar && sim.moonsign_level() >= 2 { num(0.2) } else { num(0.0) }
             });
             sim.add_mod(c, m);
         }

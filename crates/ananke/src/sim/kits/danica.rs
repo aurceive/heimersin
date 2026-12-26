@@ -1,6 +1,7 @@
 //! Даника (электро, двуручный меч): навык с защитой и боем горничной, координированные удары,
 //! вход с навыком при смене, взрыв с прибавкой к атаке отряда в поле Полярной звезды.
 
+use crate::num::{Real, num};
 use std::collections::BTreeMap;
 
 use super::{abil, abil_info, attack_info, normal_cancel, pt, set};
@@ -94,7 +95,7 @@ fn to_stellar(sim: &Sim, c: usize, ai: &mut AttackInfo, mult: f64) {
         ai.abil += STELLAR_TEXT;
         ai.attack_tag = tag::DIRECT_STELLAR_CONDUCT;
         ai.durability = 0.0;
-        ai.mult = mult;
+        ai.mult = num(mult);
         ai.ignore_def_percent = 1.0;
     }
 }
@@ -151,14 +152,15 @@ fn entry_skill(sim: &mut Sim, c: usize) -> ActionInfo {
         name: "Danica Skill",
         src: f,
         ele: Element::Electro,
-        hp,
+        // щит урона не меняет
+        hp: hp.val(),
         expires: f + 25 * 60,
     });
     st_of(sim, c).do_entry_skill = false;
     sim.add_status(c, ENTRY_SKILL_CD_KEY, 16 * 60, false);
     if sim.chars[c].ascension >= 4 {
         let mut buff = zero_stats();
-        buff[st::ATKP] = 0.2;
+        buff[st::ATKP] = num(0.2);
         sim.add_mod(c, Mod::stat_const(A4_KEY, 25 * 60, Some(st::ATKP), buff).hitlag());
     }
     if sim.chars[c].cons >= 1 && !sim.status_active(c, C1_ICD_KEY) {
@@ -173,7 +175,7 @@ fn entry_skill(sim: &mut Sim, c: usize) -> ActionInfo {
                 attack_tag: tag::DIRECT_STELLAR_CONDUCT,
                 strike_type: StrikeType::Default,
                 element: Element::Electro,
-                mult: t::SKILL_PROTECT[lvl as usize],
+                mult: num(t::SKILL_PROTECT[lvl as usize]),
                 ignore_def_percent: 1.0,
                 ..Default::default()
             };
@@ -233,7 +235,7 @@ impl Kit for Danica {
                 strike_type: StrikeType::Default,
                 element: Element::Electro,
                 durability: 25.0,
-                mult: t::SKILL_COORD[lvl as usize],
+                mult: num(t::SKILL_COORD[lvl as usize]),
                 ..Default::default()
             };
             let ap = sim.combat.circle_on_target(Pos::Target(TargetRef::Enemy(e)), None, 2.0);
@@ -294,7 +296,7 @@ impl Kit for Danica {
             strike_type: StrikeType::Blunt,
             element: Element::Physical,
             durability: 25.0,
-            mult: t::ATTACK[n][lvl],
+            mult: num(t::ATTACK[n][lvl]),
             hitlag_factor: 0.01,
             hitlag_halt_frames: ATTACK_HALT[n] * 60.0,
             can_be_defense_halted: true,
@@ -334,7 +336,7 @@ impl Kit for Danica {
                     durability: 25.0,
                     hitlag_factor: 0.01,
                     hitlag_halt_frames: 2.4,
-                    mult: t::SKILL[lvl as usize],
+                    mult: num(t::SKILL[lvl as usize]),
                     can_be_defense_halted: true,
                     ..Default::default()
                 };
@@ -366,7 +368,7 @@ impl Kit for Danica {
                         strike_type: StrikeType::Default,
                         element: Element::Electro,
                         durability: BURST_DURA[i],
-                        mult: t::BURST[i][lvl],
+                        mult: num(t::BURST[i][lvl]),
                         hitlag_factor: 0.01,
                         hitlag_halt_frames: BURST_HIT_HALT[i] * 60.0,
                         is_deployable: true,

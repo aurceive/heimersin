@@ -191,6 +191,12 @@ macro_rules! canon_as {
 }
 canon_as!(u8, u16, u32, u64, usize, i8, i16, i32, i64, isize, bool, char);
 
+#[cfg(feature = "journal")]
+impl Canon for crate::num::Num {
+    fn canon(&self, w: &mut Words) {
+        crate::num::Real::val(*self).canon(w);
+    }
+}
 impl Canon for f64 {
     fn canon(&self, w: &mut Words) {
         w.word(self.to_bits());

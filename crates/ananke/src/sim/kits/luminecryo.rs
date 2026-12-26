@@ -1,6 +1,7 @@
 //! Путешественница (крио, меч): звезда навыка бьёт кристаллами и копит иней, взрыв его тратит; на трёх ледяных
 //! точках заряженная атака — звёздная. Атаки в падении не перенесены.
 
+use crate::num::num;
 use std::collections::BTreeMap;
 
 use super::{abil_info, attack_info, normal_cancel, pt, set, table};
@@ -87,15 +88,15 @@ pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> 
     ch.state = Box::new(State::default());
     // награды за задания: по умолчанию все
     let mut m = zero_stats();
-    m[st::BASE_ATK] = 10.0;
-    m[st::EM] = 15.0 + 60.0;
-    m[st::BASE_HP] = 50.0;
-    m[st::CR] = 0.1;
-    m[st::CD] = 0.2;
-    m[st::ER] = 0.2;
-    m[st::HPP] = 0.2;
-    m[st::ATKP] = 0.2;
-    m[st::DEFP] = 0.2;
+    m[st::BASE_ATK] = num(10.0);
+    m[st::EM] = num(15.0 + 60.0);
+    m[st::BASE_HP] = num(50.0);
+    m[st::CR] = num(0.1);
+    m[st::CD] = num(0.2);
+    m[st::ER] = num(0.2);
+    m[st::HPP] = num(0.2);
+    m[st::ATKP] = num(0.2);
+    m[st::DEFP] = num(0.2);
     sim.add_mod(c, Mod::stat_const("traveler-story-quest-buffs", -1, None, m));
     Ok(())
 }
@@ -142,7 +143,7 @@ fn hit(c: usize, abil: &str, attack_tag: u8, icd_tag: u16, element: Element, mul
         strike_type: StrikeType::Default,
         element,
         durability: 25.0,
-        mult,
+        mult: num(mult),
         ..Default::default()
     }
 }
@@ -200,7 +201,7 @@ fn crystals(sim: &mut Sim, c: usize, delays: &[i32]) {
             let on = sim.player.active;
             let m = Mod::stat(C2_KEY, 5 * 60, Some(st::EM), on, |sim, &on| {
                 let mut m = zero_stats();
-                m[st::EM] = if sim.status_active(on, C2_UP_KEY) { 120.0 } else { 60.0 };
+                m[st::EM] = if sim.status_active(on, C2_UP_KEY) { num(120.0) } else { num(60.0) };
                 Some(m)
             });
             sim.add_mod(on, m.hitlag());
@@ -369,8 +370,8 @@ impl Kit for LumineCryo {
                 let kind = radiance(sim, c);
                 to_stellar(sim, c, &mut ai);
                 match kind {
-                    Radiance::Conduct => ai.mult = t::BURST_S_S_C[lvl] + t::FLOW_GLOW_BONUS_S_S_C[lvl] * k,
-                    Radiance::Swirl => ai.mult = t::BURST_S_SW[lvl] + t::FROST_GLOW_BONUS_S_SW[lvl] * k,
+                    Radiance::Conduct => ai.mult = num(t::BURST_S_S_C[lvl] + t::FLOW_GLOW_BONUS_S_S_C[lvl] * k),
+                    Radiance::Swirl => ai.mult = num(t::BURST_S_SW[lvl] + t::FROST_GLOW_BONUS_S_SW[lvl] * k),
                     Radiance::None => {}
                 }
                 let hits = if stacks == MAX_FROSTGLOW { 5 } else { 3 };
@@ -380,7 +381,7 @@ impl Kit for LumineCryo {
                 }
                 if sim.chars[c].cons >= 6 {
                     for i in (0..sim.chars.len()).filter(|&i| i != c) {
-                        let m = Mod::react(C6_KEY, 15 * 60, 0.05 * k, |_, ai, &b| if tag::is_stellar(ai.attack_tag) { b } else { 0.0 });
+                        let m = Mod::react(C6_KEY, 15 * 60, 0.05 * k, |_, ai, &b| if tag::is_stellar(ai.attack_tag) { num(b) } else { num(0.0) });
                         sim.add_mod(i, m.hitlag());
                     }
                 }

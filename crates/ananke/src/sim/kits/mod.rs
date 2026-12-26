@@ -19,6 +19,7 @@ pub mod valeriy;
 pub mod varka;
 pub mod yaemiko;
 
+use crate::num::Real;
 use std::collections::BTreeMap;
 
 use super::action::{ActionInfo, Frames, frames_all};
@@ -134,7 +135,7 @@ pub fn atk_spd_adjust(f: i32, atkspd: f64) -> i32 {
 /// Кадры обычной атаки: по текущему удару и скорости атаки на момент начала.
 pub fn attack_info(sim: &Sim, c: usize, table: &[Frames], animation_length: i32, can_queue_after: i32) -> ActionInfo {
     let n = sim.chars[c].normal_counter as usize;
-    let spd = sim.char_stat(c, st::ATKSPD);
+    let spd = sim.char_stat(c, st::ATKSPD).pin();
     let t = table[n];
     ActionInfo::new((t, spd), |_, a, (t, spd)| atk_spd_adjust(t[a as usize], *spd), animation_length, can_queue_after, AnimState::NormalAttack)
 }
@@ -142,7 +143,7 @@ pub fn attack_info(sim: &Sim, c: usize, table: &[Frames], animation_length: i32,
 /// То же с замахом: он прибавляется уже после скорости атаки.
 pub fn attack_info_windup(sim: &Sim, c: usize, table: &[Frames], hitmark: i32, windup: i32) -> ActionInfo {
     let n = sim.chars[c].normal_counter as usize;
-    let spd = sim.char_stat(c, st::ATKSPD);
+    let spd = sim.char_stat(c, st::ATKSPD).pin();
     let t = table[n];
     ActionInfo::new(
         (t, spd, windup),

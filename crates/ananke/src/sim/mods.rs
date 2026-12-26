@@ -6,12 +6,13 @@ use super::Sim;
 use super::combat::{AttackEvent, AttackInfo};
 use super::data::{Canon, Data, Words};
 use super::types::{Action, Element, Stats, TargetRef};
+use crate::num::Num;
 
 crate::fn_kind!(StatObj, StatFn, stat_fn, fn(sim: &Sim) -> Option<Stats>);
 crate::fn_kind!(AttackObj, AttackFn, attack_fn, fn(sim: &Sim, atk: &AttackEvent, t: TargetRef) -> Option<Stats>);
 crate::fn_kind!(CooldownObj, CooldownFn, cooldown_fn, fn(sim: &Sim, a: Action) -> f64);
-crate::fn_kind!(AmountObj, AmountFn, amount_fn, fn(sim: &Sim) -> f64);
-crate::fn_kind!(ReactObj, ReactFn, react_fn, fn(sim: &Sim, ai: &AttackInfo) -> f64);
+crate::fn_kind!(AmountObj, AmountFn, amount_fn, fn(sim: &Sim) -> Num);
+crate::fn_kind!(ReactObj, ReactFn, react_fn, fn(sim: &Sim, ai: &AttackInfo) -> Num);
 
 #[derive(Clone)]
 pub enum Kind {
@@ -60,7 +61,7 @@ impl Mod {
     pub fn attack<D: Data>(key: &str, dur: i32, d: D, f: fn(&Sim, &AttackEvent, TargetRef, &D) -> Option<Stats>) -> Mod {
         Mod::new(key, dur, Kind::Attack(attack_fn(d, f)))
     }
-    pub fn react<D: Data>(key: &str, dur: i32, d: D, f: fn(&Sim, &AttackInfo, &D) -> f64) -> Mod {
+    pub fn react<D: Data>(key: &str, dur: i32, d: D, f: fn(&Sim, &AttackInfo, &D) -> Num) -> Mod {
         Mod::new(key, dur, Kind::ReactBonus(react_fn(d, f)))
     }
     pub fn hitlag(mut self) -> Mod {

@@ -6,6 +6,7 @@ use super::event::{Args, Ev};
 use super::geom::{self, Circle, Point, Rect, Shape, DEFAULT_DIR};
 use super::types::{Durability, Element, Stats, StrikeType, TargetKind, TargetRef, zero_stats};
 use super::Sim;
+use crate::num::{Num, lit};
 use crate::sim::tables::icd;
 
 /// Частица энергии.
@@ -30,14 +31,14 @@ pub struct AttackInfo {
     pub durability: Durability,
     pub no_impulse: bool,
     pub hit_weak_point: bool,
-    pub base_dmg_bonus: f64,
-    pub elevation: f64,
-    pub mult: f64,
+    pub base_dmg_bonus: Num,
+    pub elevation: Num,
+    pub mult: Num,
     pub strike_type: StrikeType,
     pub use_def: bool,
     pub use_hp: bool,
     pub use_em: bool,
-    pub flat_dmg: f64,
+    pub flat_dmg: Num,
     pub ignore_def_percent: f64,
     pub ignore_infusion: bool,
     pub amped: bool,
@@ -77,14 +78,14 @@ impl Default for Snapshot {
 pub struct AttackCb<'a> {
     pub target: TargetRef,
     pub atk: &'a AttackEvent,
-    pub damage: f64,
+    pub damage: Num,
 }
 
 /// Крит удара: известен или пока только средний (вероятность и критический урон).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Crit {
     Known(bool),
-    Mean { p: f64, cd: f64 },
+    Mean { p: Num, cd: Num },
 }
 
 impl super::data::Canon for Crit {
@@ -101,7 +102,7 @@ impl super::data::Canon for Crit {
 pub struct Hit {
     pub enemy: usize,
     pub crit: Crit,
-    pub damage: f64,
+    pub damage: Num,
 }
 
 crate::fn_kind!(
@@ -252,7 +253,7 @@ pub struct Combat {
     pub enemies: Vec<super::enemy::Enemy>,
     pub gadgets: Vec<Option<Gadget>>,
     pub default_target: i32,
-    pub total_damage: f64,
+    pub total_damage: Num,
     gccount: i32,
     keycount: i32,
 }
@@ -264,7 +265,7 @@ impl Combat {
             enemies: Vec::new(),
             gadgets: Vec::new(),
             default_target: 0,
-            total_damage: 0.0,
+            total_damage: lit(0.0),
             gccount: 0,
             keycount: 1,
         }
@@ -466,9 +467,9 @@ impl Sim {
         );
     }
 
-    pub fn apply_attack(&mut self, a: &mut AttackEvent) -> f64 {
+    pub fn apply_attack(&mut self, a: &mut AttackEvent) -> Num {
         self.emit(Ev::ApplyAttack, &mut Args::Attack(a));
-        let mut total = 0.0;
+        let mut total = lit(0.0);
         let mut landed = false;
         if !a.pattern.skips(TargetKind::Player) && self.combat.player.will_land(&a.pattern) {
             let mut cpy = a.clone();

@@ -10,6 +10,7 @@ use super::react::Reactable;
 use super::task::{Queue, TaskFn};
 use super::types::{AuraMod, Element, TargetRef, ZERO_DUR, max_hp, st, tag, total_atk, total_def};
 use super::Sim;
+use crate::num::{Num, Real, lit, num};
 use crate::sim::tables::icd;
 
 #[derive(Clone)]
@@ -131,7 +132,7 @@ impl Sim {
         e.queue.extend(ext);
     }
 
-    pub(super) fn enemy_handle_attack(&mut self, i: usize, atk: &mut AttackEvent) -> f64 {
+    pub(super) fn enemy_handle_attack(&mut self, i: usize, atk: &mut AttackEvent) -> Num {
         let t = TargetRef::Enemy(i);
         let mut grp = 1.0;
         if !atk.info.source_is_sim {
@@ -154,7 +155,7 @@ impl Sim {
                 sim.combat.total_damage += actual;
                 let who = atk.info.actor;
                 if sim.char_damage.len() <= who {
-                    sim.char_damage.resize(who + 1, 0.0);
+                    sim.char_damage.resize(who + 1, lit(0.0));
                 }
                 sim.char_damage[who] += actual;
                 sim.count_hit(who, &atk.info.abil);
@@ -171,7 +172,7 @@ impl Sim {
         dmg
     }
 
-    fn enemy_attack(&mut self, i: usize, atk: &mut AttackEvent, grp: f64) -> (f64, Crit) {
+    fn enemy_attack(&mut self, i: usize, atk: &mut AttackEvent, grp: f64) -> (Num, Crit) {
         let t = TargetRef::Enemy(i);
         if self.combat.enemies[i].aura.aura_dur(AuraMod::Frozen) > ZERO_DUR {
             atk.info.no_impulse = true;
@@ -220,6 +221,7 @@ impl Sim {
         if e.particle_threshold <= 0.0 {
             return (0.0, Element::None);
         }
+        assert!(!cfg!(feature = "journal"), "journal: energy from enemy HP depends on damage");
         let next = (e.damage_taken / e.particle_threshold) as i64;
         if next <= e.last_particle_drop {
             return (0.0, Element::None);
@@ -229,9 +231,10 @@ impl Sim {
         (e.particle_count * count as f64, e.particle_element)
     }
 
-    fn enemy_apply_damage(&mut self, i: usize, atk: &AttackEvent, damage: f64) -> f64 {
+    fn enemy_apply_damage(&mut self, i: usize, atk: &AttackEvent, damage: Num) -> Num {
         let e = &mut self.combat.enemies[i];
-        let actual = damage.min(e.hp);
+        // HP на урон не влияет: смерть целей не поддержана, энергии от HP в журнале нет
+        let actual = damage.val().min(e.hp);
         e.hp -= actual;
         e.damage_taken += actual;
         if self.flags.damage_mode && self.combat.enemies[i].hp <= 0.0 {
@@ -268,7 +271,7 @@ impl Sim {
         r
     }
 
-    pub(crate) fn base_value(atk: &AttackEvent) -> f64 {
+    pub(crate) fn base_value(atk: &AttackEvent) -> Num {
         let s = &atk.snapshot.stats;
         if atk.info.use_hp {
             max_hp(s)
@@ -303,25 +306,20 @@ impl Sim {
 
     fn clamp_cr(atk: &mut AttackEvent) {
         let s = &mut atk.snapshot.stats;
-        if s[st::CR] < 0.0 {
-            s[st::CR] = 0.0;
-        }
-        if s[st::CR] > 1.0 {
-            s[st::CR] = 1.0;
-        }
+        s[st::CR] = s[st::CR].max(0.0).min(1.0);
     }
 
     /// Крит: в режиме среднего — математическое ожидание, а исход крита откладывается. В gcsim
     /// бросок делается всегда, и от него зависят эффекты «при крите»; здесь его разыгрывает
     /// [`Sim::hit_crit`], когда исход спрашивают. Дальше урон только умножается на множители, не
     /// зависящие от крита, так что разыгранный урон восстанавливается из среднего.
-    fn crit(&mut self, atk: &AttackEvent, damage: f64) -> (f64, Crit) {
+    fn crit(&mut self, atk: &AttackEvent, damage: Num) -> (Num, Crit) {
         let s = &atk.snapshot.stats;
         if self.flags.mean_crit && !atk.info.hit_weak_point {
             let p = s[st::CR].clamp(0.0, 1.0);
             return (damage * (1.0 + p * s[st::CD]), Crit::Mean { p, cd: s[st::CD] });
         }
-        let crit = atk.info.hit_weak_point || self.crit_roll(s[st::CR]);
+        let crit = atk.info.hit_weak_point || self.crit_roll(s[st::CR].pin());
         (if crit { damage * (1.0 + s[st::CD]) } else { damage }, Crit::Known(crit))
     }
 
@@ -336,14 +334,14 @@ impl Sim {
             let Crit::Known(c) = h.crit else { unreachable!() };
             return c;
         };
-        let c = self.chance(p);
+        let c = self.chance(p.pin());
         let base = h.damage / (1.0 + p * cd);
         let real = if c { base * (1.0 + cd) } else { base };
         let delta = real - h.damage;
         self.combat.total_damage += delta;
         let e = &mut self.combat.enemies[h.enemy];
-        e.hp -= delta;
-        e.damage_taken += delta;
+        e.hp -= delta.val();
+        e.damage_taken += delta.val();
         // разыгранный исход видят и остальные читатели этого удара
         let n = self.hits.len();
         self.hits[n - 1] = Hit { crit: Crit::Known(c), damage: real, ..h };
@@ -364,17 +362,17 @@ impl Sim {
     }
 
     /// Урон удара, который сейчас обрабатывается: среднее, пока крит не разыгран.
-    pub fn hit_damage(&self) -> f64 {
+    pub fn hit_damage(&self) -> Num {
         self.hits.last().expect("hit_damage outside of damage handling").damage
     }
 
-    fn enemy_calc(&mut self, i: usize, atk: &mut AttackEvent, grp: f64) -> (f64, Crit) {
+    fn enemy_calc(&mut self, i: usize, atk: &mut AttackEvent, grp: f64) -> (Num, Crit) {
         if tag::is_direct(atk.info.attack_tag) {
             return self.enemy_calc_direct(i, atk, grp);
         }
-        let mut dmg_bonus = 0.0;
+        let mut dmg_bonus = lit(0.0);
         if !tag::is_reaction(atk.info.attack_tag) {
-            let ele_per = atk.info.element.dmg_stat().map(|s| atk.snapshot.stats[s]).unwrap_or(0.0);
+            let ele_per = atk.info.element.dmg_stat().map(|s| atk.snapshot.stats[s]).unwrap_or(num(0.0));
             dmg_bonus = ele_per + atk.snapshot.stats[st::DMGP];
         }
         let a = Self::base_value(atk);
@@ -396,7 +394,7 @@ impl Sim {
         (damage, crit)
     }
 
-    fn enemy_calc_direct(&mut self, i: usize, atk: &mut AttackEvent, grp: f64) -> (f64, Crit) {
+    fn enemy_calc_direct(&mut self, i: usize, atk: &mut AttackEvent, grp: f64) -> (Num, Crit) {
         let a = Self::base_value(atk);
         let mut damage = atk.info.mult * a * (1.0 + atk.info.base_dmg_bonus);
         let mult = match atk.info.attack_tag {

@@ -1,6 +1,7 @@
 //! Одетта (крио, меч): двойник-танцор от навыка, повторный навык с ударом звёздной проводимости,
 //! стаки a1 (бонус реакций, перетекающий к отряду), взрыв с бонусом звёздных реакций.
 
+use crate::num::{Num, num};
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil, abil_info, attack_info, normal_cancel, pt, set};
@@ -115,9 +116,9 @@ fn special(sim: &Sim, c: usize) -> bool {
     sim.status_active(c, DANCE_KEY) && sim.status_active(c, RECAST_KEY)
 }
 
-fn glimmer(sim: &Sim, c: usize) -> f64 {
+fn glimmer(sim: &Sim, c: usize) -> Num {
     if sim.chars[c].ascension < 4 {
-        return 1.0;
+        return num(1.0);
     }
     let scaling = (sim.char_total_atk(c) - 1000.0).max(0.0);
     let buff = (scaling / 100.0 * 0.015).min(0.3);
@@ -202,10 +203,10 @@ fn dance_ticker(sim: &mut Sim, c: usize, src: i32, typ: usize) {
     let mut offset = Point::default();
     if typ == PLUME {
         ai.abil = "\"Plume\" Dance Move".into();
-        ai.mult = t::PLUME[lvl];
+        ai.mult = num(t::PLUME[lvl]);
     } else {
         ai.abil = "\"Wing\" Dance Move".into();
-        ai.mult = t::WING[lvl];
+        ai.mult = num(t::WING[lvl]);
         offset = pt(0.0, 1.0);
     }
     let ap = sim.combat.circle_on_target(sim.primary(), Some(offset), 4.0);
@@ -233,7 +234,7 @@ fn dance_ticker(sim: &mut Sim, c: usize, src: i32, typ: usize) {
         strike_type: StrikeType::Default,
         element: Element::Cryo,
         ignore_def_percent: 1.0,
-        mult: mult * glimmer(sim, c),
+        mult: num(mult * glimmer(sim, c)),
         ..Default::default()
     };
     if r == Radiance::Conduct {
@@ -257,7 +258,7 @@ fn skill_recast(sim: &mut Sim, c: usize) -> ActionInfo {
         strike_type: StrikeType::Default,
         element: Element::Cryo,
         durability: 25.0,
-        mult: t::CODA_DO_T[lvl],
+        mult: num(t::CODA_DO_T[lvl]),
         ..Default::default()
     };
     let ap = sim.circle_on_player(Some(pt(0.0, 0.5)), 4.2);
@@ -274,7 +275,7 @@ fn skill_recast(sim: &mut Sim, c: usize) -> ActionInfo {
                 icd_group: icd::GROUP_DEFAULT,
                 strike_type: StrikeType::Default,
                 element: Element::Cryo,
-                mult: t::CODA_SSC[lvl] * glimmer(sim, c),
+                mult: num(t::CODA_SSC[lvl] * glimmer(sim, c)),
                 hitlag_halt_frames: 2.4,
                 hitlag_factor: 0.01,
                 ignore_def_percent: 1.0,
@@ -283,7 +284,7 @@ fn skill_recast(sim: &mut Sim, c: usize) -> ActionInfo {
             if radiance(sim, c) == Radiance::Swirl {
                 f.abil = format!("Coda at Dawn's Tolling{SWIRL_TEXT}");
                 f.attack_tag = tag::DIRECT_STELLAR_SWIRL;
-                f.mult = t::CODA_S_SW[lvl] * glimmer(sim, c);
+                f.mult = num(t::CODA_S_SW[lvl] * glimmer(sim, c));
             }
             let ap = sim.circle_on_player(None, 4.6);
             sim.queue_attack(f, ap, 0, 0, vec![particle_cb(c)]);
@@ -337,9 +338,9 @@ impl Kit for Odette {
                 c,
                 Mod::react(&key, -1, c, |sim, ai, &c| {
                     if !stellar_reaction(ai.attack_tag) || !sim.status_active(c, DANCE_KEY) {
-                        return 0.0;
+                        return num(0.0);
                     }
-                    sim.kit_state_ref::<State>(c).a1_self as f64 * 0.15
+                    num(sim.kit_state_ref::<State>(c).a1_self as f64 * 0.15)
                 }),
             );
             for i in 0..sim.chars.len() {
@@ -350,9 +351,9 @@ impl Kit for Odette {
                     i,
                     Mod::react(&key, -1, c, |sim, ai, &c| {
                         if !stellar_reaction(ai.attack_tag) || !sim.status_active(c, DANCE_KEY) {
-                            return 0.0;
+                            return num(0.0);
                         }
-                        sim.kit_state_ref::<State>(c).a1_others as f64 * 0.15
+                        num(sim.kit_state_ref::<State>(c).a1_others as f64 * 0.15)
                     }),
                 );
             }
@@ -376,7 +377,7 @@ impl Kit for Odette {
                 strike_type: StrikeType::Slash,
                 element: Element::Physical,
                 durability: 25.0,
-                mult: mult[lvl],
+                mult: num(mult[lvl]),
                 hitlag_factor: 0.01,
                 hitlag_halt_frames: ATTACK_HALT[n][i] * 60.0,
                 can_be_defense_halted: ATTACK_DEF_HALT[n][i],
@@ -409,7 +410,7 @@ impl Kit for Odette {
             strike_type: StrikeType::Slash,
             element: Element::Physical,
             durability: 25.0,
-            mult: t::CHARGE[lvl],
+            mult: num(t::CHARGE[lvl]),
             ..Default::default()
         };
         let ap = sim.combat.box_hit(PLAYER, sim.primary(), Some(pt(-0.2, -0.6)), 3.3, 4.8);
@@ -443,7 +444,7 @@ impl Kit for Odette {
             strike_type: StrikeType::Default,
             element: Element::Cryo,
             durability: 25.0,
-            mult: t::SKILL[lvl],
+            mult: num(t::SKILL[lvl]),
             ..Default::default()
         };
         let ap = sim.circle_on_player(None, 4.0);
@@ -469,7 +470,7 @@ impl Kit for Odette {
             strike_type: StrikeType::Default,
             element: Element::Cryo,
             durability: 25.0,
-            mult: t::BURST[lvl],
+            mult: num(t::BURST[lvl]),
             ..Default::default()
         };
         let ap = sim.circle_on_player(None, 7.0);
@@ -495,13 +496,13 @@ impl Kit for Odette {
                     strike_type: StrikeType::Default,
                     element: Element::Cryo,
                     durability: 25.0,
-                    mult: t::BURST_FINAL[lvl],
+                    mult: num(t::BURST_FINAL[lvl]),
                     ..Default::default()
                 };
                 sim.queue_attack(f, ap2.clone(), 0, 0, vec![]);
                 let buff = t::BURST_BUFF[lvl];
                 let m = Mod::react(SWANS_DREAM_KEY, 20 * 60, buff, |_, ai, &buff| {
-                    if stellar_reaction(ai.attack_tag) { buff } else { 0.0 }
+                    if stellar_reaction(ai.attack_tag) { num(buff) } else { num(0.0) }
                 })
                 .hitlag();
                 sim.add_mod(c, m);

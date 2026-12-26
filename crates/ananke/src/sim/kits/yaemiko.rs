@@ -1,6 +1,7 @@
 //! Яэ Мико (электро, катализатор): тотемы Сэссё Сакуры, откровение (усиленный удар после
 //! сверхпроводника или звёздной проводимости), взрыв, снимающий тотемы.
 
+use crate::num::{Num, num};
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil, abil_info, attack_info, normal_cancel, set};
@@ -218,7 +219,7 @@ fn a1_on_pop(sim: &mut Sim, c: usize) {
         strike_type: StrikeType::Default,
         element: Element::Electro,
         durability: 0.0,
-        mult: 0.4,
+        mult: num(0.4),
         ..Default::default()
     };
     let ap = sim.combat.circle_on_target(sim.primary(), None, 0.5);
@@ -226,15 +227,15 @@ fn a1_on_pop(sim: &mut Sim, c: usize) {
         ai.attack_tag = tag::DIRECT_STELLAR_CONDUCT;
         ai.abil += STELLAR_TEXT;
         ai.ignore_def_percent = 1.0;
-        ai.mult = 0.5;
+        ai.mult = num(0.5);
     }
     sim.queue_attack(ai, ap, 64, 64, vec![]);
 }
 
 /// Усиление откровения: плоский урон и обратный вызов с ударом звёздной проводимости.
-fn revelation_enhance(sim: &mut Sim, c: usize) -> (f64, Option<CbFn>) {
+fn revelation_enhance(sim: &mut Sim, c: usize) -> (Num, Option<CbFn>) {
     if !revelation(sim, c) || !sim.status_active(c, REVELATION_KEY) || sim.status_active(c, REVELATION_ICD_KEY) {
-        return (0.0, None);
+        return (num(0.0), None);
     }
     sim.add_status(c, REVELATION_ICD_KEY, 150, true);
     sim.delete_mod(c, REVELATION_KEY);
@@ -263,7 +264,7 @@ fn revelation_enhance(sim: &mut Sim, c: usize) -> (f64, Option<CbFn>) {
             icd_group: icd::GROUP_DEFAULT,
             strike_type: StrikeType::Pierce,
             element: Element::Electro,
-            mult: 2.0,
+            mult: num(2.0),
             ignore_def_percent: 1.0,
             ..Default::default()
         };
@@ -287,13 +288,13 @@ fn kitsune_tick(sim: &mut Sim, c: usize, id: u64) {
             abil: "Sesshou Sakura Tick".into(),
             actor: c,
             attack_tag: tag::ELEMENTAL_ART,
-            mult: t::SKILL[lvl - 1][tl],
+            mult: num(t::SKILL[lvl - 1][tl]),
             icd_tag: icd::TAG_ELEMENTAL_ART,
             icd_group: icd::GROUP_DEFAULT,
             strike_type: StrikeType::Default,
             element: Element::Electro,
             durability: 25.0,
-            flat_dmg: flat,
+            flat_dmg: num(flat),
             ignore_def_percent: if sim.chars[c].cons >= 6 { 0.6 } else { 0.0 },
             ..Default::default()
         };
@@ -355,11 +356,11 @@ impl Kit for Yae {
             fn gain(sim: &mut Sim) {
                 for i in 0..sim.chars.len() {
                     let mut m = zero_stats();
-                    m[st::ELECTROP] = 0.5;
+                    m[st::ELECTROP] = num(0.5);
                     let sm = Mod::stat_const(&format!("{C1_KEY}-electro"), 600, Some(st::ELECTROP), m).hitlag();
                     sim.add_mod(i, sm);
                     let rm = Mod::react(&format!("{C1_KEY}-ssc"), 600, (), |_, ai, _| {
-                        if ai.attack_tag == tag::DIRECT_STELLAR_CONDUCT { 0.5 } else { 0.0 }
+                        if ai.attack_tag == tag::DIRECT_STELLAR_CONDUCT { num(0.5) } else { num(0.0) }
                     })
                     .hitlag();
                     sim.add_mod(i, rm);
@@ -413,7 +414,7 @@ impl Kit for Yae {
             strike_type: StrikeType::Default,
             element: Element::Electro,
             durability: 25.0,
-            mult: t::ATTACK[n][lvl],
+            mult: num(t::ATTACK[n][lvl]),
             ..Default::default()
         };
         let ap = sim.combat.box_hit(PLAYER, sim.primary(), None, 2.0, 8.0);
@@ -435,7 +436,7 @@ impl Kit for Yae {
             strike_type: StrikeType::Default,
             element: Element::Electro,
             durability: 25.0,
-            mult: t::CHARGE[lvl],
+            mult: num(t::CHARGE[lvl]),
             ..Default::default()
         };
         let windup = if sim.current_state() == AnimState::NormalAttack { 14 } else { 0 };
@@ -474,13 +475,13 @@ impl Kit for Yae {
             strike_type: StrikeType::Default,
             element: Element::Electro,
             durability: 25.0,
-            mult: t::BURST[0][lvl],
+            mult: num(t::BURST[0][lvl]),
             ..Default::default()
         };
         let ap = sim.combat.circle_on_target(sim.primary(), None, 7.0);
         sim.queue_attack(ai.clone(), ap, BURST_HITMARK, BURST_HITMARK, vec![]);
         ai.abil = "Tenko Thunderbolt".into();
-        ai.mult = t::BURST[1][lvl];
+        ai.mult = num(t::BURST[1][lvl]);
         let ap = sim.combat.circle_on_target(sim.primary(), None, 7.0);
         for i in 0..count(sim, c) as i32 {
             let d = THUNDERBOLT1_HITMARK + i * 24;

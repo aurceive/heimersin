@@ -3,6 +3,9 @@
 pub mod data;
 pub mod effects;
 pub mod gcsl;
+#[cfg(feature = "journal")]
+pub mod journal;
+pub mod num;
 pub mod sim;
 pub mod stats;
 
@@ -301,6 +304,8 @@ pub mod mem {
     }
 }
 
+// журнальная сборка живёт в одной программе с обычной, распределитель у программы один
+#[cfg(not(feature = "journal"))]
 #[global_allocator]
 static ALLOC: mem::Counting = mem::Counting;
 

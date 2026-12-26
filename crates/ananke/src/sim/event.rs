@@ -9,6 +9,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, RwLock};
 
 use super::data::Words;
+use crate::num::Num;
 use super::combat::{AttackEvent, Particle};
 use super::types::{Action, AnimState, AuraMod, Failure, Params, TargetRef};
 use super::Sim;
@@ -134,7 +135,7 @@ pub enum Args<'a> {
     /// Атака перед применением (OnApplyAttack).
     Attack(&'a mut AttackEvent),
     /// Урон по врагу; при среднем крите — среднее, крит — [`Sim::hit_crit`].
-    Damage { target: TargetRef, atk: &'a AttackEvent, amount: f64 },
+    Damage { target: TargetRef, atk: &'a AttackEvent, amount: Num },
     AuraAdded { target: TargetRef, aura: AuraMod, dur: f64 },
     /// `as_element`: gcsim шлёт при угасании ключ модификатора, приведённый к `Element` (его номер).
     AuraDepleted { target: TargetRef, aura: AuraMod, as_element: bool },
