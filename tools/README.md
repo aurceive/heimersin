@@ -7,7 +7,7 @@
 | Папка | Что внутри |
 | --- | --- |
 | [search](search) | Поиск лучшей пары. Главный — `pair.py`: ротация и артефакты по очереди. `gear.py`, `gear_energy.py` — отбор оружия и сетов в gcsim; `dry.py` — конфиг для условий «без энергии» |
-| [study](study) | Изучение: `laws.py` и `definition.py` — проверка теории на базе KQM, `landscape.py` и `space_pool.py` — пространство ротаций, `relief.py` — рельеф и страница с графиками (страницы отрядов — в `relief/`), `experiments/` — правки для замеров, в рабочий код не входят, `decompose.py` — урон по вкладам баффов (вход — `ledger`) |
+| [study](study) | Изучение: `laws.py` и `definition.py` — проверка теории на базе KQM, `landscape.py` и `space_pool.py` — пространство ротаций, `relief.py` — рельеф и страница с графиками (страницы отрядов — в `relief/`), `experiments/` — правки для замеров, в рабочий код не входят, `decompose.py` — урон по вкладам баффов (вход — `ledger`), `foresee.py` — порядок правок без боя (вход — `foresee`) |
 | [gcsim](gcsim) | Связь с gcsim: `gen_gcsim.py`, `gen_tables.py` — таблицы талантов; `tracediff.sh`, `tracerand.sh`, `trace_diff.py` — сверка следов боя; `lag.py` — ротация с явной случайной задержкой перед каждым действием, чтобы gcsim считал в условиях проекта |
 | [proof](proof) | Доказательство для пары Прюн + Сахароза: `prove.py`, цены и лучшие ротации |
 | `web.sh` | Поиск в браузере: собрать модуль и страницу в `target/web` ([docs/browser.md](../docs/browser.md)) |
@@ -24,7 +24,7 @@
 | **Ротация** | `solve` — с нуля за минуту; `polish` — улучшить готовую; `wide`, `rounds` — пучок и правка кругов; `construct` — построить по теории; `align` — по линиям баффов |
 | **Ротация из кусочков** | `genpieces`, `cycles`, `seqpolish`, `seqsearch` |
 | **Сборка** | `artsearch` — артефакты; `energy` — взрывы и ВЭ |
-| **Оценка** | `score` — DPS; `exact` — точное матожидание; `cover`, `ledger`, `effects` — баффы и вклады; `space` — пространство ротаций; `relief` — замеры рельефа |
+| **Оценка** | `score` — DPS; `exact` — точное матожидание; `cover`, `ledger`, `effects` — баффы и вклады; `space` — пространство ротаций; `relief` — замеры рельефа; `foresee` — данные для оценки без боя |
 | **Проверка** | `trace`, `gcsimcheck` — сверка с gcsim; `bench` — скорость; `prove` — доказательство |
 
 `exact`, `effects`, `trace`, `gcsimcheck` и `bench` — из крейта ananke, остальные — из pronoia.

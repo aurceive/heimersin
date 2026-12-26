@@ -1,10 +1,6 @@
 //! Data for the study of rotations without fights (docs/theory/no-fights.md): a descent that writes down every variant it
 //! plays. `tools/study/foresee.py` learns from these files.
 //!
-//! `foresee rotation.txt -race starts [-from edits] [-s seconds] [-seed z] [-few]` — from the same random starts the ascent
-//! goes twice, one of them after leaps by the guess ([`Polish::leap`]), one thread each. `-few` — on four rolls with a
-//! judge, as `solve` does after the first ascent.
-//!
 //! `foresee rotation.txt -jump rounds [-from edits] [-seed z]` — several edits at once: how well their joint gain is guessed,
 //! and whether a rotation put together by the guess alone beats random mixes of good edits, fight for fight.
 //!
@@ -18,18 +14,21 @@
 //! randomness, DPS on the four rolls, `[damage, frame]` at the end of each circle averaged over the rolls, and the DPS on
 //! the other rolls or `null`. The first variant of a step is the rotation the step starts from.
 
+mod guess;
+
 use std::io::Write;
+use std::sync::Arc;
 use std::time::Instant;
 
 use ananke::sim::data::mix;
 use ananke::sim::eval::{Code, Fight};
 use pronoia::search::acts::{self, code};
 use pronoia::search::beam::{Team, lines, mean};
-use pronoia::search::guess::Guess;
 use pronoia::search::measure::Measure;
 use pronoia::search::polish::{Polish, Rot, surer};
 use rayon::prelude::*;
-use std::sync::Arc;
+
+use guess::Guess;
 
 const ROUNDS: usize = 6;
 const ALL: u32 = (1 << ROUNDS) - 1;
@@ -235,7 +234,6 @@ fn main() {
     ananke::init_threads();
     let (mut file, mut out, mut from, mut steps, mut pack, mut truth, mut seed) = (String::new(), String::new(), 0usize, 12usize, 1500usize, 200usize, 1u64);
     let mut jump = 0usize;
-    let (mut race, mut secs, mut rolls) = (0u64, 10.0f64, false);
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut val = || args.next().unwrap_or_else(|| panic!("{a} needs a value"));
@@ -247,9 +245,6 @@ fn main() {
             "-truth" => truth = val().parse().expect("-truth"),
             "-seed" => seed = val().parse().expect("-seed"),
             "-jump" => jump = val().parse().expect("-jump"),
-            "-race" => race = val().parse().expect("-race"),
-            "-s" => secs = val().parse().expect("-s"),
-            "-few" => rolls = true,
             _ => file = a,
         }
     }
@@ -286,71 +281,6 @@ fn main() {
         jumps(&team, &p, &calm, &judge, &cur, jump, seed);
         return;
     }
-    if race > 0 {
-        let away = |seed: u64| {
-            let mut r = cur.clone();
-            for k in 0..from {
-                let mut v: Vec<(u64, Rot)> = p.edits(&r[1]).into_iter().enumerate().filter_map(|(i, e)| Some((mix(mix(seed ^ (k as u64) << 40) ^ i as u64), Polish::with(&r, ALL, 1, e)?))).filter(|x| legal(&team, &x.1)).collect();
-                v.sort_by_key(|x| x.0);
-                r = v.into_iter().map(|x| x.1).find(|r| p.value(r).is_some() && judge.dps(&team, r).is_some()).expect("a playable edit");
-            }
-            r
-        };
-        let search = plain.clone().energy(480, 720, 200, pronoia::search::measure::SEARCH_SEED);
-        let runs: Vec<(u64, bool, Rot)> = (0..race).flat_map(|i| {
-            let r = away(mix(seed ^ i << 8));
-            [(i, false, r.clone()), (i, true, r)]
-        }).collect();
-        let next = std::sync::atomic::AtomicUsize::new(0);
-        let done = std::sync::Mutex::new(vec![[(0.0, 0.0, 0.0); 2]; race as usize]);
-        let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
-        std::thread::scope(|s| {
-            for _ in 0..threads {
-                s.spawn(|| {
-                    let pool = rayon::ThreadPoolBuilder::new().num_threads(1).build().expect("a pool");
-                    while let Some((i, guided, r)) = runs.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
-                        pool.install(|| {
-                            let mix_of = |from: usize, n: usize| (from..from + n).map(|k| (((mix(seed ^ i) as usize) + k) % 200, 1.0 / n as f64)).collect::<Vec<_>>();
-                            let mut p = if rolls { Polish::new(&search, &team, &mix_of(0, FEW)).judge(&mix_of(FEW, 48)) } else { Polish::new(&plain, &team, &[(0, 1.0)]) };
-                            p.drop = 0.005;
-                            let t = Instant::now();
-                            let at = |x: f64| x * secs;
-                            let marks = std::cell::RefCell::new([f64::NAN; 2]);
-                            let log = |_: &str, d: f64| {
-                                let mut m = marks.borrow_mut();
-                                for (m, x) in m.iter_mut().zip([0.2, 0.5]) {
-                                    if t.elapsed().as_secs_f64() <= at(x) || m.is_nan() {
-                                        *m = d;
-                                    }
-                                }
-                            };
-                            let late = || t.elapsed().as_secs_f64() > secs;
-                            let begin = if *guided { p.leap(r, *i + 1, &late).map(|x| x.1) } else { None };
-                            let Some((_, r, _)) = p.resume(begin.as_ref().unwrap_or(r), &mut false, *i + 1, false, 0, &late, &log) else { return };
-                            let end = mean(&judge.dps(&team, &r).unwrap_or(vec![0.0]));
-                            let m = *marks.borrow();
-                            done.lock().unwrap()[*i as usize][*guided as usize] = (m[0], m[1], end);
-                        });
-                    }
-                });
-            }
-        });
-        let v = done.into_inner().unwrap();
-        let mut d = [vec![], vec![], vec![]];
-        for (i, [a, b]) in v.iter().enumerate().filter(|x| x.1[0].2 > 0.0 && x.1[1].2 > 0.0) {
-            println!("{i:3}  without {:.0} {:.0} -> {:.0}   with {:.0} {:.0} -> {:.0}", a.0, a.1, a.2, b.0, b.1, b.2);
-            for (d, (x, y)) in d.iter_mut().zip([(a.0, b.0), (a.1, b.1), (a.2, b.2)]) {
-                d.push((y / x - 1.0) * 100.0);
-            }
-        }
-        for (d, what) in d.iter().zip(["at 20 % of the time", "at half", "in the end, other rolls"]) {
-            let (n, a) = (d.len() as f64, mean(d));
-            let se = (d.iter().map(|x| (x - a).powi(2)).sum::<f64>() / (n * (n - 1.0)).max(1.0)).sqrt();
-            println!("{what}: with leaps {a:+.2} ± {se:.2} %, better in {} of {}", d.iter().filter(|x| **x > 0.0).count(), d.len());
-        }
-        return;
-    }
-
     let mut w = std::io::BufWriter::new(std::fs::File::create(&out).expect("create"));
     let names: Vec<String> = team.list.iter().map(|a| format!("{} {}", team.names[a.who], a.what)).collect();
     writeln!(w, "{}", serde_json::json!({ "acts": names, "file": file, "seed": seed })).unwrap();

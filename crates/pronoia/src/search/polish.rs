@@ -13,7 +13,6 @@ use rayon::prelude::*;
 use super::acts::{self, Act, WAIT, code};
 use super::beam::{self, Opts, Team};
 use ananke::sim::eval::{Code, Fight};
-use super::guess::Guess;
 use super::measure::Measure;
 
 /// A rotation: the actions of each circle as indices into the team's list. All circles from the second on are the same.
@@ -96,19 +95,6 @@ fn start(r: &Rot) -> usize {
 
 /// Во сколько раз больше отставания прощается на одном раскладе из нескольких: он шумит, решает среднее.
 const NOISE: f64 = 3.0;
-
-/// How [`Polish::leap`] spends its fights.
-struct Leap {
-    /// Single edits played first, to learn from.
-    singles: usize,
-    rounds: u64,
-    /// Variants put together by the guess on each round after the first, and edits in each, at most.
-    pack: u64,
-    edits: u64,
-    /// Random edits the guess chooses from at each step.
-    choice: u64,
-}
-const LEAP: Leap = Leap { singles: 1000, rounds: 5, pack: 400, edits: 8, choice: 60 };
 
 impl<'a> Polish<'a> {
     /// `chosen` — расклады меры с весами; у меры без случайности один.
@@ -392,68 +378,19 @@ impl<'a> Polish<'a> {
 
     /// Оценки вариантов: каждый играется с первого отличия от `r`.
     pub fn play<T: Send + Sync>(&self, r: &Rot, dps: f64, v: Vec<(Rot, T)>) -> Vec<(f64, Rot, T)> {
-        self.play_and(r, dps, v, None)
-    }
-
-    /// The same, and tells the guess what came out.
-    fn play_and<T: Send + Sync>(&self, r: &Rot, dps: f64, v: Vec<(Rot, T)>, learn: Option<&mut Guess>) -> Vec<(f64, Rot, T)> {
         let (marks, pace) = self.marks(r, dps);
         let old: Vec<u8> = r.iter().flatten().copied().collect();
-        let one = |x: &Rot| -> Option<f64> {
-            if !self.legal(x) {
+        let one = |(x, t): (Rot, T)| -> Option<(f64, Rot, T)> {
+            if !self.legal(&x) {
                 return None;
             }
             let new: Vec<u8> = x.iter().flatten().copied().collect();
             let same = old.iter().zip(&new).take_while(|(a, b)| a == b).count().min(old.len() - 1);
             let from = if same == 0 { &self.roots[self.who(new[0])] } else { &marks[same] };
-            self.finish(from, new[same..].iter(), start(x).saturating_sub(same), Some(&pace))
+            let d = self.finish(from, new[same..].iter(), start(&x).saturating_sub(same), Some(&pace));
+            Some((d?, x, t))
         };
-        let v: Vec<(Option<f64>, Rot, T)> = v.into_par_iter().with_max_len(4).map(|(x, t)| (one(&x), x, t)).collect();
-        if let Some(g) = learn {
-            g.learn(r, v.iter().map(|x| (x.1.as_slice(), x.0.map(|d| d / dps - 1.0))));
-        }
-        v.into_iter().filter_map(|(d, x, t)| Some((d?, x, t))).collect()
-    }
-
-    /// Leaps before the climb: plays some single edits, learns from them which neighbourhoods pay ([`Guess`]), puts variants
-    /// several edits away together by the guess alone and plays only those. Far from a peak it goes up faster than single
-    /// edits, near a peak it finds nothing (docs/theory/no-fights.md).
-    pub fn leap(&self, start: &Rot, seed: u64, late: &dyn Fn() -> bool) -> Option<(f64, Rot)> {
-        let mut cur = start.clone();
-        let mut best = self.value(&cur)?;
-        let mut g = Guess::default();
-        let all = (1u32 << self.team.rounds) - 1;
-        let mut v: Vec<(Rot, ())> = self.jobs(&cur, false, seed).into_iter().take(LEAP.singles).map(|x| (x.0, ())).collect();
-        for round in 1..=LEAP.rounds {
-            let old = cur.clone();
-            let played = self.play_and(&old, best, v, Some(&mut g));
-            if let Some((d, x, ())) = played.into_iter().max_by(|a, b| a.0.total_cmp(&b.0)).filter(|x| x.0 > best) {
-                (best, cur) = (d, x);
-            }
-            if round == LEAP.rounds || late() {
-                break;
-            }
-            // each variant is a climb over the guess: at every step the best of a few random edits
-            let climb = |i: u64| -> Rot {
-                let s = ananke::sim::data::mix(seed ^ round << 32 ^ i << 40);
-                let mut r = cur.clone();
-                let mut at = 0.0;
-                for k in 0..1 + s % LEAP.edits {
-                    let e = self.edits(&r[1]);
-                    let pick = |j: u64| Self::with(&r, all, 1, e[(ananke::sim::data::mix(s ^ k << 8 ^ j) % e.len() as u64) as usize]);
-                    let near = (0..LEAP.choice).filter_map(pick).filter(|x| self.legal(x)).map(|x| (g.gain(&x, &cur), x)).max_by(|a, b| a.0.total_cmp(&b.0));
-                    if let Some((d, x)) = near.filter(|x| x.0 > at || k == 0) {
-                        (at, r) = (d, x);
-                    }
-                }
-                r
-            };
-            let mut next: Vec<Rot> = (0..LEAP.pack).into_par_iter().map(climb).collect();
-            next.sort();
-            next.dedup();
-            v = next.into_iter().filter(|x| *x != cur).map(|x| (x, ())).collect();
-        }
-        Some((best, cur))
+        v.into_par_iter().with_max_len(4).filter_map(one).collect()
     }
 
     /// Наборы кругов для правки: все, все кроме первого и, если `wide`, только первый.
