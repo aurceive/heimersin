@@ -351,13 +351,13 @@ function drawEditor() {
   const was = document.activeElement?.id, m = ed.model, [first, ...rest] = m.circles, twin = !apart && rest.every(c => c === rest[0]);
   const mode = (n, on, f) => h('button', {id: 'ed-mode' + n, 'aria-pressed': String(on), onclick: f}, n);
   $('editor').replaceChildren(...[
-    h('div', {class: 'gears'}, m.heroes.map(heroCard), m.heroes.length < SLOTS && h('button', {id: 'ed-add', class: 'card add', onclick: () => chooseHero(m.heroes.length)}, h('b', {}, '+'), T('Add a character'))),
-    m.heroes.length > 0 && h('div', {class: 'row spread'}, h('h2', {}, T('Rotation')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rounds')},
+    h('div', {class: 'split' + (m.heroes.length ? '' : ' one')}, h('div', {class: 'gears'}, m.heroes.map(heroCard), m.heroes.length < SLOTS && h('button', {id: 'ed-add', class: 'card add', onclick: () => chooseHero(m.heroes.length)}, h('b', {}, '+'), T('Add a character'))),
+      m.heroes.length > 0 && h('div', {class: 'stack'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rounds')},
       mode(T('First and the rest'), twin, () => { apart = false; change(m => { for (let i = 2; i < 6; i++) m.circles[i] = m.circles[1]; }); drawEditor(); }), mode(T('All six'), !twin, () => { apart = true; drawEditor(); }))),
-    m.heroes.length > 0 && (twin ? [roundField(0, 0), roundField(1, 5)] : m.circles.map((_, i) => roundField(i, i))),
-    m.heroes.length > 0 && h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Turns are separated by semicolons, actions of one turn by commas: '), h('code', {}, 'yaemiko skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst')),
+      twin ? [roundField(0, 0), roundField(1, 5)] : m.circles.map((_, i) => roundField(i, i)),
+      h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Turns are separated by semicolons, actions of one turn by commas: '), h('code', {}, 'yaemiko skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst')),
       h('p', {}, h('code', {}, 'burst?'), T(' is a burst only if it is ready, '), h('code', {}, 'attack:5'), T(' five normal attacks, '), h('code', {}, 'wait(20)'), T(' a pause of 20 frames.')),
-      h('p', {}, T('In every round each character must use a skill or a burst at least once.')))].flat().filter(Boolean));
+      h('p', {}, T('In every round each character must use a skill or a burst at least once.')))))].flat().filter(Boolean));
   drawStatus();
   drawResult();
   if (was) $(was)?.focus();

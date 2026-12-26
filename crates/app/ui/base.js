@@ -281,9 +281,9 @@ const setsName = x => (x.sets || []).map(p => setName(p.key) + (p.count < 4 ? ` 
 function tabTeam(s, v) {
   const c = v.cur.c;
   return [
-    h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation No. {0}', v.cur.n), h('span', {class: 'dim'}, T(' by {0}', author(v.cur.r.author)))), h('span', {}, h('b', {class: 'dps'}, dps(c)), c && plays(c) && h('span', {class: 'dim num'}, ` ± ${int(c.se)} DPS`))),
+    h('div', {class: 'split'}, h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation No. {0}', v.cur.n), h('span', {class: 'dim'}, T(' by {0}', author(v.cur.r.author)))), h('span', {}, h('b', {class: 'dps'}, dps(c)), c && plays(c) && h('span', {class: 'dim num'}, ` ± ${int(c.se)} DPS`))),
       c ? score(model(v.cur), plays(c) ? c.mean : null, k => link(`squad/${s.id}/${inSquad(k)}`)) : empty(T('This rotation has not been calculated under these conditions yet.'))),
-    h('section', {class: 'card list'}, h('div', {class: 'row spread head'}, h('h2', {}, T('Team rotations')), h('span', {class: 'dim small'}, T('Best build calculated so far'))), v.rows.map(x => rotation(x, v))),
+    h('section', {class: 'card list'}, h('div', {class: 'row spread head'}, h('h2', {}, T('Team rotations')), h('span', {class: 'dim small'}, T('Best build calculated so far'))), v.rows.map(x => rotation(x, v)))),
     c && h('h2', {}, T('Builds')), c && gearCards(c.heroes),
   ];
 }
@@ -342,9 +342,9 @@ function tabHero(s, v, k) {
   return [
     h('section', {class: 'card banner', style: tint(k)}, face(k), h('div', {}, h('h2', {}, hero(k).name), now ? [h('p', {}, T('C{0}, {1}, R{2}', now.cons, weapon(now.weapon).name, now.refine)), h('p', {class: 'dim'}, setsName(now))] : empty(T('Nothing calculated with this rotation yet.'))),
       h('div', {class: 'seg', role: 'group', 'aria-label': T('Rotation used for ranking')}, [[T('Best rotation'), true], [T('Selected rotation'), false]].map(([n, e]) => h('button', {'aria-pressed': String(every === e), onclick: () => { every = e; route(); }}, n)))),
-    h('div', {class: 'two', style: tint(k)}, h('div', {class: 'stack'}, table(T('Weapon'), x => x.weapon, x => [arm(x.weapon), `${weapon(x.weapon).name}, R${x.refine}`]),
+    h('div', {class: 'two three', style: tint(k)}, h('div', {class: 'stack'}, table(T('Weapon'), x => x.weapon, x => [arm(x.weapon), `${weapon(x.weapon).name}, R${x.refine}`]),
       rest > 0 && empty(T('The simulator does not support {0} of this class yet.', many(rest, 'more weapon', 'more weapons')))),
-    h('div', {class: 'stack'}, table(T('Artifacts'), x => x.sets.map(p => p.key + p.count).join(), setsName), now && h('section', {class: 'card'}, h('h2', {}, T('Stats in the best build')), stats(now)),
+    h('div', {class: 'stack'}, table(T('Artifacts'), x => x.sets.map(p => p.key + p.count).join(), setsName)), h('div', {class: 'stack'}, now && h('section', {class: 'card'}, h('h2', {}, T('Stats in the best build')), stats(now)),
       h('section', {class: 'card'}, h('h2', {}, T('Who can replace them')), swaps.length ? swaps.map(x => { const n = x.heroes.find(y => !s.heroes.includes(y)); return h('a', {class: 'swap', href: link(`squad/${x.id}/${n}`, {r: null, l: null})}, face(n, 'round'), h('span', {}, h('b', {}, hero(n).name), h('span', {class: 'dim small'}, T('same other three, {0}', int(peak(x).mean))))); }) : empty(T('No teams with the same other three characters yet.'))))),
     empty(T('Team stats are refitted after every swap. These are the best results so far, not a ceiling.'))];
 }
@@ -405,9 +405,9 @@ function pageOwn(id, variant) {
     h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: '#own', 'aria-label': T('Back to My teams')}, '←'), h('h1', {}, x.name)), h('div', {class: 'row'}, h('button', {onclick: guard(() => drop(x))}, T('Delete')), h('a', {class: 'btn main', href: edit(x)}, draftOf(x.id) ? T('Edit, unsaved changes') : T('Edit')))),
     s.v.length > 1 && h('nav', {class: 'tabs', 'aria-label': T('Team variants')}, s.v.map(y => h('a', {href: `#own/${id}/${encodeURIComponent(y.id)}`, 'aria-current': y === x && 'page'}, h('span', {}, y.name), y.rating && h('span', {class: 'num'}, int(y.rating.mean))))),
     shared && h('div', {class: 'shared'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#squad/' + id}, T('Open in the Base'))),
-    h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation'), h('span', {class: 'dim'}, x.dry && T(' energy ignored'), x.rating && x.rating.lag + '' !== '0,10' && ' ' + (x.rating.lag[1] ? T('delay {0}–{1} frames', ...x.rating.lag) : T('no input delay')))), x.rating && h('span', {}, h('b', {class: 'dps'}, int(x.rating.mean)), h('span', {class: 'dim num'}, ` ± ${int(x.rating.se)} DPS`))),
+    h('div', {class: 'split'}, h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation'), h('span', {class: 'dim'}, x.dry && T(' energy ignored'), x.rating && x.rating.lag + '' !== '0,10' && ' ' + (x.rating.lag[1] ? T('delay {0}–{1} frames', ...x.rating.lag) : T('no input delay')))), x.rating && h('span', {}, h('b', {class: 'dps'}, int(x.rating.mean)), h('span', {class: 'dim num'}, ` ± ${int(x.rating.se)} DPS`))),
       full ? score(x.model, x.rating?.mean ?? null, null, x.rating?.lag) : empty(T('This team is not finished. Open Edit and add what is missing.'))),
-    h('h2', {}, T('Builds')), gearCards(x.model.heroes),
+    h('div', {class: 'stack'}, h('h2', {}, T('Builds')), gearCards(x.model.heroes))),
   ];
 }
 
