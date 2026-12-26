@@ -57,9 +57,14 @@ pub struct State {
 /// The best stats the climb finds for this rotation; energy from enemies and attacks is random, as in the search.
 fn refit(m: &Model, lag: (i32, i32)) -> Result<Model, String> {
     let fights = Measure::new(14400, 6).lag(lag.0, lag.1).energy(480, 720, 24, SEARCH_SEED);
-    let (squad, mut arts) = Squad::parse(&m.text()?)?;
+    let (squad, mut arts) = Squad::mixed(&m.text()?);
     climb(&Scorer::new(&fights, &squad, &arts)?, &mut arts, &vec![None; m.heroes.len()], &mut |_, _, _| {});
-    Model::parse(&squad.text(&arts))
+    let mut x = Model::parse(&squad.text(&arts))?;
+    // real artifacts stay, together with the standard ones kept beside them
+    for (x, h) in x.heroes.iter_mut().zip(&m.heroes).filter(|(_, h)| h.own.is_some()) {
+        *x = h.clone();
+    }
+    Ok(x)
 }
 
 impl State {
@@ -208,6 +213,41 @@ mod tests {
         assert_eq!((&fit["circles"], &fit["heroes"][0]["weapon"], &fit["heroes"][0]["sets"]), (&model["circles"], &model["heroes"][0]["weapon"], &model["heroes"][0]["sets"]));
         let both = ask(json!({"eval": {"items": [worse, fit], "lag": [0, 10], "rolls": 100, "detail": false}}));
         assert!(both[1]["mean"].as_f64() > both[0]["mean"].as_f64(), "{both}");
+    }
+
+    /// Real artifacts and levels: they survive a config, change the damage, and refitting touches only the others.
+    #[test]
+    fn real_artifacts_are_played_as_they_are() {
+        let ask = |v: Value| -> Value { serde_json::from_str(&reply(&v.to_string(), &|| 0.0)).unwrap() };
+        let std = ask(json!({"parse": include_str!("../../ananke/tests/fight/pair-even.txt")}));
+        assert!(std["error"].is_null(), "{std}");
+        assert!(std["heroes"][0].get("own").is_none() && std["heroes"][0].get("level").is_none(), "{std}");
+        let mut real = std.clone();
+        real["heroes"][0]["own"] = json!({"hp": 4780.0, "atk": 311.0, "atk%": 0.932, "cr": 0.402, "cd": 0.81, "er": 0.12});
+        real["heroes"][0]["level"] = json!([80, 90]);
+        real["heroes"][0]["arm"] = json!([70, 70]);
+        let text = ask(json!({"text": real}))["text"].clone();
+        let back = ask(json!({"parse": text}));
+        for k in ["own", "level", "arm", "weapon", "sets", "cons"] {
+            assert_eq!(back["heroes"][0][k], real["heroes"][0][k], "{k}");
+        }
+        assert_eq!((&back["heroes"][1], &back["circles"]), (&std["heroes"][1], &std["circles"]));
+        let mean = |m: &Value| ask(json!({"eval": {"items": [m], "lag": [0, 10], "rolls": 50, "detail": false}}))[0]["mean"].as_f64().unwrap();
+        let mut low = real.clone();
+        low["heroes"][0]["own"]["cd"] = json!(0.1);
+        let mut young = real.clone();
+        young["heroes"][0]["level"] = json!([60, 60]);
+        assert!(mean(&real) > mean(&low) && mean(&real) > mean(&young));
+        let fit = ask(json!({"refit": {"model": real, "lag": [0, 10]}}));
+        assert_eq!(fit["heroes"][0], real["heroes"][0]);
+        assert!(mean(&fit) >= mean(&real));
+        // no artifacts at all is a build too, and unknown stats are refused
+        real["heroes"][0]["own"] = json!({});
+        assert!(mean(&real) > 0.0);
+        real["heroes"][0]["own"] = json!({"hp=1; options": 1.0});
+        assert!(ask(json!({"text": real}))["error"].is_string());
+        // the Base takes standard builds only
+        assert!(base::rules::check(text.as_str().unwrap()).is_err_and(|e| e.iter().any(|p| p.contains("KQMS")) && e.iter().any(|p| p.contains("80"))));
     }
 
     /// A search whose time ran out before the first rotation says so instead of keeping the page waiting.

@@ -163,21 +163,52 @@ function pageArtifacts() {
 // ---------------------------------------------------------------------------------------------
 // In a team
 
-/** Put the owned character's build into `x`. What the simulator does not support stays as it was; its names are the answer. */
+// Main stats of an artifact at +0 and at the highest level, by rarity from one star; they grow evenly in between.
+const MAIN = {
+  hp: [[129, 324], [258, 843], [430, 1893], [645, 3571], [717, 4780]], atk: [[8, 21], [17, 55], [28, 123], [42, 232], [47, 311]],
+  hp_: [[3.1, 7.9], [4.2, 13.7], [5.2, 23.1], [6.3, 34.8], [7, 46.6]], def_: [[3.9, 9.9], [5.2, 17.1], [6.6, 28.8], [7.9, 43.5], [8.7, 58.3]],
+  eleMas: [[12.6, 31.6], [16.8, 54.8], [21, 92.3], [25.2, 139.3], [28, 186.5]], enerRech_: [[3.5, 8.8], [4.7, 15.2], [5.8, 25.6], [7, 38.7], [7.8, 51.8]],
+  critRate_: [[2.1, 5.3], [2.8, 9.1], [3.5, 15.4], [4.2, 23.2], [4.7, 31.1]], critDMG_: [[4.2, 10.5], [5.6, 18.3], [7, 30.8], [8.4, 46.4], [9.3, 62.2]],
+  heal_: [[2.4, 6.1], [3.2, 10.5], [4, 17.8], [4.8, 26.8], [5.4, 35.9]],
+};
+const mainValue = x => {
+  const [a, b] = (MAIN[x.mainStatKey] || MAIN[x.mainStatKey === 'physical_dmg_' ? 'def_' : 'hp_'])[x.rarity - 1];
+  return a + (b - a) * Math.min(1, x.level / (4 * x.rarity));
+};
+/** Sums of the main stats and substats by the simulator's names, shares instead of percents. */
+function sumOf(list) {
+  const sum = {};
+  const add = (k, v) => { const s = GOOD_STAT[k]; if (s && v) sum[s] = (sum[s] || 0) + (k.endsWith('_') ? v / 100 : v); };
+  for (const x of list) { add(x.mainStatKey, mainValue(x)); for (const s of x.substats) add(s.key, s.value); }
+  return Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, +v.toFixed(5)]));
+}
+const CAPS = [20, 40, 50, 60, 70, 80, 90];
+/** Level and its cap. Files made by hand may lack the ascension. */
+const levelOf = x => [x.level, Math.max(x.level, CAPS[x.ascension] ?? CAPS.find(c => c >= x.level) ?? 90)];
+/** Level 90 is not written, so that equal builds stay equal. */
+const setLevel = (x, part, v) => { if (v + '' === '90,90') delete x[part]; else x[part] = v; };
+
+/** Put the owned character's build into `x`, with the stats of the artifacts they wear. The names in the answer are what
+    the simulator does not support: such a weapon stays as it was, such a set gives no bonus. */
 function wearMine(x) {
-  const left = [], c = mineHero(x.key), worn = wornBy('artifacts', x.key), w = wornBy('weapons', x.key)[0];
-  if (c) { x.cons = c.constellation; x.talents = ['auto', 'skill', 'burst'].map(t => Math.min(10, c.talent[t])); }
-  if (w && pick[low(w.key)]?.class === pick[x.key].class) Object.assign(x, {weapon: low(w.key), refine: w.refinement, params: structuredClone(pick[low(w.key)].params)});
-  else if (w) left.push(weapon(low(w.key)).name);
-  for (const s of ['sands', 'goblet', 'circlet']) { const k = GOOD_STAT[worn.find(a => a.slotKey === s)?.mainStatKey]; if (meta[s].includes(k)) x[s] = k; }
-  const n = {};
-  for (const a of worn) n[low(a.setKey)] = (n[low(a.setKey)] || 0) + 1;
-  const known = k => meta.sets.some(s => s.key === k);
-  for (const [k, m] of Object.entries(n)) if (m > 1 && !known(k)) left.push(setName(k));
-  const sets = Object.entries(n).filter(([k, n]) => n > 1 && known(k)).map(([key, n]) => ({key, count: n > 3 ? 4 : 2}));
-  if (sets.length) x.sets = sets.some(s => s.count === 4) ? sets.filter(s => s.count === 4) : sets;
-  // a new main stat leaves less room for the same free rolls
-  x.free = x.free.map((r, i) => Math.min(r, room(x, i)));
-  for (const s of ['cr', 'cd', 'atk%', 'er', 'em', 'hp%', 'def%']) { const i = meta.subs.indexOf(s), left = ROLLS - x.free.reduce((a, b) => a + b); if (left > 0) x.free[i] += Math.min(left, room(x, i) - x.free[i]); }
+  const left = {weapon: [], sets: []}, c = mineHero(x.key), worn = wornBy('artifacts', x.key), w = wornBy('weapons', x.key)[0];
+  if (c) { x.cons = c.constellation; x.talents = ['auto', 'skill', 'burst'].map(t => Math.min(10, c.talent[t])); setLevel(x, 'level', levelOf(c)); }
+  if (w && pick[low(w.key)]?.class === pick[x.key].class) { Object.assign(x, {weapon: low(w.key), refine: w.refinement, params: structuredClone(pick[low(w.key)].params)}); setLevel(x, 'arm', levelOf(w)); }
+  else if (w) left.weapon.push(weapon(low(w.key)).name);
+  if (worn.length) left.sets = wearArtifacts(x, worn);
   return left;
 }
+function wearArtifacts(x, worn) {
+  // the standard build beside them gets the same main stats
+  for (const s of ['sands', 'goblet', 'circlet']) { const k = GOOD_STAT[worn.find(a => a.slotKey === s)?.mainStatKey]; if (meta[s].includes(k)) x[s] = k; }
+  x.free = x.free.map((r, i) => Math.min(r, room(x, i)));
+  for (const s of ['cr', 'cd', 'atk%', 'er', 'em', 'hp%', 'def%']) { const i = meta.subs.indexOf(s), left = ROLLS - x.free.reduce((a, b) => a + b); if (left > 0) x.free[i] += Math.min(left, room(x, i) - x.free[i]); }
+  x.own = sumOf(worn);
+  const n = {};
+  for (const a of worn) n[low(a.setKey)] = (n[low(a.setKey)] || 0) + 1;
+  const full = Object.entries(n).filter(([, n]) => n > 1), known = k => meta.sets.some(s => s.key === k);
+  x.sets = full.filter(([k]) => known(k)).map(([key, n]) => ({key, count: n > 3 ? 4 : 2}));
+  return full.filter(([k]) => !known(k)).map(([k]) => setName(k));
+}
+/** The stats of real artifacts: [[name, value]] in the usual order. */
+const ownStats = own => Object.keys(STAT).filter(k => own[k]).map(k => [stat(k).replace(/%$/, ''), FLAT.includes(k) ? '+' + int(own[k]) : '+' + point((own[k] * 100).toFixed(1)) + (lang === 'ru' ? '\u00a0%' : '%')]);

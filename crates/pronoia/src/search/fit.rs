@@ -134,7 +134,8 @@ pub fn climb(s: &Scorer, arts: &mut Vec<Art>, er: &[Option<u8>], say: &mut dyn F
             .enumerate()
             .flat_map(|(c, a)| {
                 let ok = move |b: &Art| er[c].is_none_or(|k| b.free[e] == k && SANDS[b.sands as usize] != "er");
-                a.moves().into_iter().filter(ok).map(move |b| (c, b))
+                let free = s.squad.fixed[c].is_none();
+                a.moves().into_iter().filter(move |_| free).filter(ok).map(move |b| (c, b))
             })
             .collect();
         let (same, other): (Vec<_>, Vec<_>) = all.into_iter().partition(|&m| s.course(&with(arts, m)) == here);

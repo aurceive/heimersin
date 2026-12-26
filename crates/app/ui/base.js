@@ -281,8 +281,8 @@ function timeline(m, d, mean, href, each) {
   draw();
   return box;
 }
-const gearCards = heroes => h('div', {class: 'gears'}, heroes.map(x => h('section', {class: 'card gear', style: tint(x.key, heroes.map(y => y.key))}, h('div', {class: 'cap'}, face(x.key), h('h3', {}, hero(x.key).name + twin(x.key), h('span', {class: 'dim small'}, T('C{0}, talents {1}', x.cons, x.talents.join('/'))))),
-  h('dl', {}, [[T('Weapon'), x.weapon ? [arm(x.weapon), `${weapon(x.weapon).name}, R${x.refine}`] : T('not selected')], [T('Artifacts'), setsName(x)], [T('Main stats'), [x.sands, x.goblet, x.circlet].map(k => stat(k) || '—').join(' / ')], [T('Free rolls'), rolls(x) || T('none')]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))))));
+const gearCards = heroes => h('div', {class: 'gears'}, heroes.map(x => h('section', {class: 'card gear', style: tint(x.key, heroes.map(y => y.key))}, h('div', {class: 'cap'}, face(x.key), h('h3', {}, hero(x.key).name + twin(x.key), h('span', {class: 'dim small'}, (x.level ? T('Level {0}', x.level[0]) + ', ' : '') + T('C{0}, talents {1}', x.cons, x.talents.join('/'))))),
+  h('dl', {}, [[T('Weapon'), x.weapon ? [arm(x.weapon), `${weapon(x.weapon).name}, R${x.refine}` + (x.arm ? ', ' + T('level {0}', x.arm[0]) : '')] : T('not selected')], [T('Artifacts'), setsName(x)], ...x.own ? [[T('Stats from artifacts'), ownStats(x.own).map(v => v.join('\u00a0')).join(', ') || T('none')]] : [[T('Main stats'), [x.sands, x.goblet, x.circlet].map(k => stat(k) || '—').join(' / ')], [T('Free rolls'), rolls(x) || T('none')]]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))))));
 
 /** A character's gear without stats. */
 const gearKey = x => x.weapon + '|' + x.sets.map(p => p.key + p.count).sort().join();

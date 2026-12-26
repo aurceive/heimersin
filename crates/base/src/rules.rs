@@ -8,7 +8,7 @@ use pronoia::search::polish::even;
 use serde::{Deserialize, Serialize};
 
 use crate::catalog::{CATALOG, hero_name, in_squad};
-use crate::model::{Model, ROUNDS};
+use crate::model::{Model, ROUNDS, TOP};
 
 /// Стандартные пятизвёздочные: базовая линия с2.
 const STANDARD: [&str; 8] = ["jean", "diluc", "mona", "keqing", "qiqi", "tighnari", "dehya", "yumemizukimizuki"];
@@ -90,6 +90,15 @@ pub fn problems(m: &Model) -> Vec<String> {
         if !matches!(sets[..], [4] | [2, 2] | [2] | []) {
             out.push(format!("{who}: сеты {sets:?}, а бывает 4 предмета, 2 + 2, 2 или ничего"));
         }
+        if h.level != TOP {
+            out.push(format!("{who}: уровень {}, а должен быть 90", h.level[0]));
+        }
+        if h.arm != TOP {
+            out.push(format!("{who}: уровень оружия {}, а должен быть 90", h.arm[0]));
+        }
+        if h.own.is_some() {
+            out.push(format!("{who}: артефакты записаны не по KQMS"));
+        }
         let n: u32 = h.free.iter().map(|&x| x as u32).sum();
         if n != 20 {
             out.push(format!("{who}: свободных роллов {n}, а должно быть 20"));
@@ -110,12 +119,6 @@ pub fn check(src: &str) -> Result<Model, Vec<String>> {
     let (cfg, _) = gcsl::parse(src).map_err(|e| vec![e.to_string()])?;
     for c in &cfg.characters {
         let who = hero_name(&c.key);
-        if (c.level, c.max_level) != (90, 90) {
-            out.push(format!("{who}: уровень {}, а должен быть 90", c.level));
-        }
-        if (c.weapon.level, c.weapon.max_level) != (90, 90) {
-            out.push(format!("{who}: уровень оружия {}, а должен быть 90", c.weapon.level));
-        }
         if c.params.iter().any(|(k, v)| (k.as_str(), *v) != ("start_energy", 0)) || !c.set_params.values().all(|p| p.is_empty()) {
             out.push(format!("{who}: особые параметры в конфиге"));
         }
