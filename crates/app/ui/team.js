@@ -63,7 +63,7 @@ function memberCard(x, {href, more, pieces} = {}) {
     h('div', {class: 'member-line'}, h('span', {}, (x.sets || []).length ? x.sets.map((p, i) => [i > 0 && ' · ', h('b', {}, p.count + '× '), setName(p.key)]) : T('no set')), x.own ? h('span', {class: 'tag'}, T('Real artifacts')) : h('span', {class: 'free', title: T('Free rolls on top of two in every stat')}, free.map(([s, n]) => h('span', {class: tone(1 + n / 2.2), title: `${stat(s)}: +${n}`}, statIcon(s), '+' + n, s.endsWith('%') && h('small', {}, '%'))))),
     v ? sheet(v) : null);
 }
-const members = (heroes, opt = () => ({})) => h('div', {class: 'members'}, heroes.map(x => memberCard(x, opt(x))));
+const members = (heroes, opt = () => ({})) => h('div', {class: 'members desk-members'}, heroes.map(x => memberCard(x, opt(x))));
 
 // ---------------------------------------------------------------------------------------------
 // Lists of teams
@@ -199,4 +199,4 @@ function pageOwn(id, variant) {
   return pageEdit(x.id);
 }
 /** On a member's card: a way to their window, if the character is owned. */
-const wearsOwn = x => ({more: mineHero(x.key) && act('user', T('In my inventory'), () => ownHero(inSquad(x.key)))});
+const wearsOwn = x => ({more: mineHero(x.key) && tool('user', T('In my inventory'), () => ownHero(inSquad(x.key)))});
