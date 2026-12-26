@@ -214,6 +214,11 @@ async function saveTeam(copy) {
 }
 
 /** Search from the team as it is now. Without a playable rotation it is saved first, and the found one goes right into it. */
+/** Fit artifacts from the inventory to the version on the screen. */
+function pickEdited() {
+  const e = ed;
+  pickDialog({m: pack(e.model), lag: e.lag, detail: e.result?.detail, use: list => { if (ed === e) change(m => { for (const x of list) Object.assign(m.heroes.find(y => y.key === x.key), {own: x.own, sets: x.sets}); }); }});
+}
 function searchEdited() {
   const e = ed, name = e.name.trim() || hero(e.model.heroes[0].key).name, empty = !!trouble(e.model), here = empty && (e.id === 'new' || !!trouble(e.base));
   searchDialog({model: pack(e.model), name, lag: e.lag, here, into: async () => {
@@ -409,7 +414,7 @@ function drawStatus() {
     h('div', {class: 'row strip'},
       h('label', {}, T('Energy'), h('select', {id: 'ed-dry', onchange: x => change(m => { m.dry = x.target.value === '1'; })}, [T('normal'), T('ignored')].map((t, i) => h('option', {value: i, selected: +e.model.dry === i}, t)))),
       h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; e.result = null; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none'))))),
-      e.id !== 'new' && h('button', {id: 'ed-copy', onclick: guard(() => saveTeam(true))}, T('Save as a copy')), !no && h('button', {id: 'ed-search', onclick: searchEdited}, T('Find a better rotation')), h('button', {id: 'ed-import', onclick: importConfig}, T('Paste a config')),
+      e.id !== 'new' && h('button', {id: 'ed-copy', onclick: guard(() => saveTeam(true))}, T('Save as a copy')), !no && h('button', {id: 'ed-search', onclick: searchEdited}, T('Find a better rotation')), !no && !e.error && mine.artifacts.length > 0 && h('button', {id: 'ed-pick', onclick: pickEdited}, T('Pick my artifacts')), h('button', {id: 'ed-import', onclick: importConfig}, T('Paste a config')),
       d && h('button', {id: 'ed-reset', onclick: () => { e.name = e.was; e.lag = e.wasLag; $('ed-name').value = e.name; change(m => { for (const k in m) delete m[k]; Object.assign(m, clone(e.base)); }); touched(true); }}, T('Discard changes')),
       d && h('span', {class: 'dim small'}, T('Unsaved, kept in this browser'))),
     no && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), !unfit(e.model) && h('button', {id: 'ed-search', onclick: searchEdited}, T('Search for a rotation')))),

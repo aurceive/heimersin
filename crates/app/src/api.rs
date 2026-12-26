@@ -194,6 +194,7 @@ impl App {
             "/edit.js" => page("edit.js", "text/javascript; charset=utf-8", include_str!("../ui/edit.js")),
             "/fight.js" => page("fight.js", "text/javascript; charset=utf-8", include_str!("../ui/fight.js")),
             "/mine.js" => page("mine.js", "text/javascript; charset=utf-8", include_str!("../ui/mine.js")),
+            "/pick.js" => page("pick.js", "text/javascript; charset=utf-8", include_str!("../ui/pick.js")),
             "/search.js" => page("search.js", "text/javascript; charset=utf-8", include_str!("../ui/search.js")),
             "/count.js" => page("count.js", "text/javascript; charset=utf-8", include_str!("../ui/count.js")),
             // the calculation module and its worker are shared with the prototype in crates/web

@@ -13,6 +13,7 @@ use pronoia::build::Squad;
 use pronoia::search::chief::{Chief, Order};
 use pronoia::search::fit::{Scorer, climb};
 use pronoia::search::measure::{Measure, SEARCH_SEED};
+use pronoia::search::pick;
 use pronoia::search::worker::{Done, Task, Worker};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -42,6 +43,9 @@ pub enum Ask {
     Parse(String),
     /// Refit the artifact stats of a team to its rotation, as `artsearch` does.
     Refit { model: Model, lag: (i32, i32) },
+    /// The best artifacts for one character of the model out of `items`; the sets are those the model says. `most` is how
+    /// many fives to play at every step when the formula cannot tell.
+    Pick { model: Model, lag: (i32, i32), who: String, items: Vec<pick::Item>, #[serde(default)] start: Option<pick::Five>, most: usize },
     /// Everything the site without a server gives out ready-made: the reference, the team list and every team
     /// (`tools/site.mjs`).
     Site(Base),
@@ -54,9 +58,14 @@ pub struct State {
     ready: usize,
 }
 
-/// The best stats the climb finds for this rotation; energy from enemies and attacks is random, as in the search.
+/// The fights artifacts are chosen on: energy from enemies and attacks is random, as in the search.
+fn fights(lag: (i32, i32)) -> Measure {
+    Measure::new(14400, 6).lag(lag.0, lag.1).energy(480, 720, 24, SEARCH_SEED)
+}
+
+/// The best stats the climb finds for this rotation.
 fn refit(m: &Model, lag: (i32, i32)) -> Result<Model, String> {
-    let fights = Measure::new(14400, 6).lag(lag.0, lag.1).energy(480, 720, 24, SEARCH_SEED);
+    let fights = fights(lag);
     let (squad, mut arts) = Squad::mixed(&m.text()?);
     climb(&Scorer::new(&fights, &squad, &arts)?, &mut arts, &vec![None; m.heroes.len()], &mut |_, _, _| {});
     let mut x = Model::parse(&squad.text(&arts))?;
@@ -107,6 +116,12 @@ impl State {
             Ask::Text(m) => json!({"text": m.text()?}),
             Ask::Parse(t) => json!(Model::parse(&t)?),
             Ask::Refit { model, lag } => json!(refit(&model, lag)?),
+            Ask::Pick { model, lag, who, items, start, most } => {
+                let h = model.heroes.iter().find(|h| h.key == who).ok_or(format!("{who}: no such character"))?;
+                let need: Vec<(String, usize)> = h.sets.iter().map(|p| (p.key.clone(), p.count.clamp(0, 5) as usize)).collect();
+                let got = pick::pick(&fights(lag), &model.text()?, &who, &need, &items, start, most)?;
+                json!(got.map(|(dps, five)| json!({"dps": dps, "five": five})))
+            }
             Ask::Site(b) => {
                 let mut about = meta::meta();
                 (about["engine"], about["version"]) = (json!(base::count::ENGINE), json!(ananke::VERSION));
@@ -248,6 +263,31 @@ mod tests {
         assert!(ask(json!({"text": real}))["error"].is_string());
         // the Base takes standard builds only
         assert!(base::rules::check(text.as_str().unwrap()).is_err_and(|e| e.iter().any(|p| p.contains("KQMS")) && e.iter().any(|p| p.contains("80"))));
+    }
+
+    /// Picking from an inventory: the answer keeps the sets, and playing it gives the promised damage.
+    #[test]
+    fn artifacts_out_of_an_inventory() {
+        let ask = |v: Value| -> Value { serde_json::from_str(&reply(&v.to_string(), &|| 0.0)).unwrap() };
+        let mut model = ask(json!({"parse": include_str!("../../../rotations/flins/best.txt")}));
+        let (who, set) = (model["heroes"][0]["key"].clone(), "noblesseoblige");
+        model["heroes"][0]["sets"] = json!([{"key": set, "count": 4}]);
+        let mains = [json!({"hp": 4780.0}), json!({"atk": 311.0}), json!({"atk%": 0.466}), json!({"atk%": 0.466}), json!({"cr": 0.311})];
+        let items: Vec<Value> = (0..20)
+            .map(|i| {
+                let mut stats = mains[i % 5].clone();
+                stats["cd"] = json!(0.05 * (i / 5) as f64);
+                stats["er"] = json!(0.15);
+                json!({"slot": i % 5, "set": if i < 15 { set } else { "other" }, "stats": stats})
+            })
+            .collect();
+        let got = ask(json!({"pick": {"model": model, "lag": [0, 10], "who": who, "items": items, "most": 12}}));
+        // CRIT DMG only grows with the number, and one piece may be of another set
+        let five: Vec<u64> = got["five"].as_array().unwrap_or_else(|| panic!("{got}")).iter().map(|x| x.as_u64().unwrap()).collect();
+        assert!(five.iter().enumerate().all(|(s, i)| *i as usize % 5 == s), "{got}");
+        assert_eq!((five.iter().filter(|i| **i >= 15).count(), five.iter().filter(|i| **i >= 10).count()), (1, 5), "{got}");
+        model["heroes"][0]["sets"] = json!([{"key": "instructor", "count": 4}]);
+        assert!(ask(json!({"pick": {"model": model, "lag": [0, 10], "who": who, "items": items, "most": 12}})).is_null());
     }
 
     /// A search whose time ran out before the first rotation says so instead of keeping the page waiting.

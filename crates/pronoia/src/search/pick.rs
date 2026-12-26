@@ -1,0 +1,270 @@
+//! The best five artifacts of one character out of a real inventory, for a given rotation ([`super::journal`]).
+//!
+//! The formula of the rotation tells how much damage each stat is worth. By these prices the best sets of five are listed
+//! exactly, and the listed ones are then counted by the formula itself. The best becomes the new starting point with new
+//! prices, until nothing improves. Energy Recharge has no price of its own, because it only decides whether bursts are
+//! ready, so several prices are tried. Artifacts that change the course of the fight are played.
+//!
+//! The answer is a local optimum: no listed five and no swap of one or two artifacts tried is better. It is not a proof.
+
+use std::collections::{BTreeMap, HashSet};
+use std::sync::Arc;
+
+use ananke::gcsl::names::Stat;
+use ananke::stats::FULL_STATS;
+
+use super::journal::{Build, Journal, build};
+use super::measure::{FAILED, Measure, Outcome};
+use crate::kqms::SUBS;
+
+pub const SLOTS: usize = 5;
+
+/// An artifact: where it is worn, its set and its stats by gcsl names.
+#[derive(Clone, Debug, serde::Deserialize)]
+pub struct Item {
+    pub slot: usize,
+    pub set: String,
+    pub stats: BTreeMap<String, f64>,
+}
+
+/// Numbers of the chosen artifacts by slot; `None` where the inventory has nothing.
+pub type Five = [Option<usize>; SLOTS];
+
+/// How many fives to list for one price of Energy Recharge.
+const LIST: usize = 64;
+/// Prices of Energy Recharge, as shares of the price of the best substat roll.
+const PRICES: [f64; 4] = [0.0, 0.4, 1.2, 4.0];
+
+struct Desk<'a> {
+    m: &'a Measure,
+    /// The config around the stats of the character.
+    text: [String; 2],
+    who: &'a str,
+    /// Stats of the team while the character wears nothing, and where the character's own begin.
+    bare: Build,
+    at: usize,
+    items: Vec<[f64; FULL_STATS]>,
+    known: Vec<Arc<Journal>>,
+    buf: Vec<f64>,
+}
+
+type Own = [f64; FULL_STATS];
+
+fn text(parts: &[String; 2], who: &str, own: &Own) -> String {
+    let all: String = own.iter().enumerate().filter(|x| *x.1 != 0.0).map(|(i, v)| format!(" {}={v}", Stat(i as u8).name())).collect();
+    format!("{}{who} add stats{};\n{}", parts[0], if all.is_empty() { " hp=0" } else { &all }, parts[1])
+}
+
+impl Desk<'_> {
+    fn own(&self, five: &Five) -> Own {
+        let mut v = [0.0; FULL_STATS];
+        for i in five.iter().flatten() {
+            v.iter_mut().zip(&self.items[*i]).for_each(|(a, b)| *a += b);
+        }
+        v
+    }
+    fn build(&self, own: &Own) -> Build {
+        let mut b = self.bare.clone();
+        b[self.at..].iter_mut().zip(own).for_each(|(a, b)| *a += b);
+        b
+    }
+    /// By the formula alone; `None` if the fight may go another way.
+    fn quick(&mut self, own: &Own) -> Option<f64> {
+        let b = self.build(own);
+        for j in self.known.iter().rev() {
+            let mut v = Vec::with_capacity(j.parts.len());
+            for (f, &whole) in j.parts.iter().zip(&j.whole) {
+                match f.damage(&b, &mut self.buf) {
+                    Some(d) => v.push(Some(Outcome { value: d * 60.0 / f.frames.max(1) as f64, whole })),
+                    None => break,
+                }
+            }
+            if v.len() == j.parts.len() {
+                return Some(Measure::mean(v));
+            }
+        }
+        None
+    }
+    /// Play the fights whose course is not known yet.
+    fn play(&mut self, own: &Own) -> f64 {
+        if let Some(v) = self.quick(own) {
+            return v;
+        }
+        let Ok(j) = Journal::reusing(self.m, &text(&self.text, self.who, own), &self.known) else { return FAILED };
+        // the last few are enough: they are the closest to what is being tried
+        if self.known.len() > 5 {
+            self.known.remove(1);
+        }
+        self.known.push(Arc::new(j));
+        self.quick(own).unwrap_or(FAILED)
+    }
+    /// What a unit of every stat of the character is worth.
+    fn prices(&mut self, own: &Own) -> Option<Own> {
+        self.play(own);
+        let b = self.build(own);
+        for j in self.known.iter().rev() {
+            let (mut g, mut adj, n) = (vec![0.0; b.len()], vec![], j.parts.len() as f64);
+            if j.parts.iter().all(|f| f.gradient(&b, 60.0 / f.frames.max(1) as f64 / n, &mut g, &mut self.buf, &mut adj).is_some()) {
+                return Some(std::array::from_fn(|i| g[self.at + i]));
+            }
+        }
+        None
+    }
+}
+
+/// Count a five and keep it if it is the best; `false` if that takes playing and `played` does not allow it.
+fn take(d: &mut Desk, best: &mut Option<(f64, Five)>, f: Five, played: bool) -> bool {
+    let own = d.own(&f);
+    let Some(v) = (if played { Some(d.play(&own)) } else { d.quick(&own) }) else { return false };
+    if v > best.map_or(FAILED, |b| b.0 * (1.0 + 1e-9)) {
+        *best = Some((v, f));
+    }
+    true
+}
+
+/// The `k` best fives by the sum of `value` among those with enough pieces of the sets in `need`.
+fn list(items: &[Item], value: &[f64], need: &[(String, usize)], k: usize) -> Vec<Five> {
+    let kind = |x: &Item| need.iter().position(|n| n.0 == x.set).unwrap_or(need.len());
+    // partial fives by how many pieces of each needed set they have
+    let mut now: BTreeMap<Vec<usize>, Vec<(f64, Five)>> = BTreeMap::from([(vec![0; need.len()], vec![(0.0, [None; SLOTS])])]);
+    for slot in 0..SLOTS {
+        let mut sorts: Vec<Vec<usize>> = vec![vec![]; need.len() + 1];
+        for (i, x) in items.iter().enumerate().filter(|(_, x)| x.slot == slot) {
+            sorts[kind(x)].push(i);
+        }
+        if sorts.iter().all(|s| s.is_empty()) {
+            continue;
+        }
+        sorts.iter_mut().for_each(|s| {
+            s.sort_by(|a, b| value[*b].total_cmp(&value[*a]));
+            s.truncate(k);
+        });
+        let mut next: BTreeMap<Vec<usize>, Vec<(f64, Five)>> = BTreeMap::new();
+        for (have, some) in &now {
+            for (t, sort) in sorts.iter().enumerate() {
+                let mut have = have.clone();
+                if t < need.len() {
+                    have[t] = (have[t] + 1).min(need[t].1);
+                }
+                let left = need.iter().zip(&have).map(|(n, h)| n.1 - h).sum::<usize>();
+                if left > SLOTS - 1 - slot {
+                    continue;
+                }
+                let out = next.entry(have).or_default();
+                // both lists are sorted, so the pair (i, j) has at least (i + 1)(j + 1) - 1 better ones
+                for (i, (v, five)) in some.iter().enumerate() {
+                    for &x in sort.iter().take(k / (i + 1)) {
+                        let mut f = *five;
+                        f[slot] = Some(x);
+                        out.push((v + value[x], f));
+                    }
+                }
+            }
+        }
+        for v in next.values_mut() {
+            v.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+            v.truncate(k);
+        }
+        now = next;
+    }
+    let full: Vec<usize> = need.iter().map(|n| n.1).collect();
+    now.remove(&full).unwrap_or_default().into_iter().map(|x| x.1).collect()
+}
+
+/// The best five for `who` in the config `src`, whose set lines say which sets it must keep (`need`). `most` limits how many
+/// fives are played at every step when the formula cannot tell. `None` if the inventory lacks the pieces or the rotation
+/// does not play with any of them.
+pub fn pick(m: &Measure, src: &str, who: &str, need: &[(String, usize)], items: &[Item], start: Option<Five>, most: usize) -> Result<Option<(f64, Five)>, String> {
+    let mark = format!("{who} add stats");
+    let mut parts = [String::new(), String::new()];
+    let mut met = false;
+    for l in src.lines() {
+        if l.trim_start().starts_with(&mark) {
+            met = true;
+        } else {
+            parts[met as usize] += &format!("{l}\n");
+        }
+    }
+    let at = crate::gear::heroes(src).iter().position(|h| h == who).filter(|_| met).ok_or(format!("{who}: no such character"))? * FULL_STATS;
+    let bare = build(&text(&parts, who, &[0.0; FULL_STATS]))?;
+    let worn: Own = std::array::from_fn(|i| build(src).map_or(0.0, |b| b[at + i] - bare[at + i]));
+    let mut stats = Vec::with_capacity(items.len());
+    for x in items {
+        if x.slot >= SLOTS {
+            return Err(format!("no such slot: {}", x.slot));
+        }
+        let mut v = [0.0; FULL_STATS];
+        for (k, n) in &x.stats {
+            v[Stat::from_name(k).filter(|_| n.is_finite()).ok_or(format!("bad stat {k}={n}"))?.0 as usize] += n;
+        }
+        stats.push(v);
+    }
+    let mut d = Desk { m, text: parts, who, bare, at, items: stats, known: vec![], buf: vec![] };
+    let fits = |f: &Five| need.iter().all(|(k, n)| f.iter().flatten().filter(|i| items[**i].set == *k).count() >= *n);
+    let mut best: Option<(f64, Five)> = None;
+    if let Some(f) = start.filter(|f| fits(f) && f.iter().enumerate().all(|(s, i)| i.is_none_or(|i| items.get(i).is_some_and(|x| x.slot == s)))) {
+        let v = d.play(&d.own(&f));
+        best = (v > FAILED).then_some((v, f));
+    }
+    let er = Stat::from_name("er").expect("er").0 as usize;
+    let mut tried: HashSet<Five> = HashSet::new();
+    let mut from = best.map_or(worn, |b| d.own(&b.1));
+    for _ in 0..12 {
+        // a rotation that does not play has no prices: usual ones are better than nothing
+        let g = d.prices(&from).filter(|g| g.iter().any(|x| *x > 0.0)).unwrap_or_else(|| std::array::from_fn(|i| SUBS.iter().find(|s| s.0 == Stat(i as u8).name()).map_or(0.0, |s| 1.0 / s.1)));
+        let roll = SUBS.iter().map(|(k, v)| g[Stat::from_name(k).expect("substat").0 as usize] * v).fold(0.0, f64::max);
+        let price = |x: &Own, k: f64| x.iter().zip(&g).map(|(a, b)| a * b).sum::<f64>() + x[er] * k * roll / 0.0551;
+        let was = best.map(|b| b.1);
+        let mut unknown: Vec<Vec<Five>> = vec![];
+        for k in PRICES {
+            let value: Vec<f64> = d.items.iter().map(|x| price(x, k)).collect();
+            let all = list(items, &value, need, LIST);
+            unknown.push(all.into_iter().filter(|f| tried.insert(*f)).filter(|f| !take(&mut d, &mut best, *f, false)).collect());
+        }
+        // fights are expensive: the first of every list in turn
+        let longest = unknown.iter().map(Vec::len).max().unwrap_or(0);
+        for f in (0..longest).flat_map(|i| unknown.iter().filter_map(move |u| u.get(i))).take(most) {
+            take(&mut d, &mut best, *f, true);
+        }
+        let now = best.map(|b| b.1);
+        if now != was {
+            from = d.own(&now.expect("better"));
+            continue;
+        }
+        let Some(now) = now else { break };
+        // swaps of one or two artifacts, the most promising of every slot
+        let value: Vec<f64> = d.items.iter().map(|x| price(x, 0.0)).collect();
+        let near: Vec<Vec<usize>> = (0..SLOTS)
+            .map(|s| {
+                let mut v: Vec<usize> = (0..items.len()).filter(|&i| items[i].slot == s && now[s] != Some(i)).collect();
+                v.sort_by(|a, b| value[*b].total_cmp(&value[*a]));
+                v
+            })
+            .collect();
+        let mut swaps = vec![];
+        for s in 0..SLOTS {
+            for &i in near[s].iter().take(40) {
+                let mut f = now;
+                f[s] = Some(i);
+                swaps.push(f);
+            }
+            for t in 0..s {
+                for (&i, &j) in near[s].iter().take(8).flat_map(|i| near[t].iter().take(8).map(move |j| (i, j))) {
+                    let mut f = now;
+                    (f[s], f[t]) = (Some(i), Some(j));
+                    swaps.push(f);
+                }
+            }
+        }
+        for f in swaps.into_iter().filter(|f| fits(f)) {
+            if tried.insert(f) {
+                take(&mut d, &mut best, f, false);
+            }
+        }
+        if best.map(|b| b.1) == Some(now) {
+            break;
+        }
+        from = d.own(&best.expect("better").1);
+    }
+    Ok(best)
+}

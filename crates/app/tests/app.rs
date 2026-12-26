@@ -192,6 +192,7 @@ fn the_server_serves_only_its_page() {
     let s = Server::new();
     assert_eq!(s.get("/").0, 200);
     assert!(s.get("/search.js").1.len() > 1000);
+    assert!(s.get("/pick.js").1.len() > 1000);
     assert_eq!(s.get("/../Cargo.toml").0, 404);
     // a foreign host and a foreign page
     assert_eq!(s.raw("GET / HTTP/1.1\r\nHost: evil.example\r\n\r\n").0, 403);
