@@ -560,6 +560,11 @@ const RU = {
   'These artifacts are picked for this team, the character wears others.': 'Эти артефакты подобраны для этого отряда, на герое сейчас другие.',
   'These artifacts are no longer in the inventory as they were, so only their sum is known.': 'Таких артефактов в инвентаре уже нет, поэтому известна только их сумма.',
   'In my inventory': 'В моём инвентаре',
+  'It appears once the team can be calculated.': 'Появится, когда отряд можно будет посчитать.',
+  '{0} of the team': '{0} урона отряда',
+  'This character deals no damage of their own.': 'Своего урона у этого героя нет.',
+  'Levels and gear': 'Уровни и снаряжение',
+  'Damage of the character': 'Урон героя',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {
