@@ -20,9 +20,10 @@ pub const WEAPONS: [&str; 30] = [
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 11] = [
+pub const SETS: [&str; 14] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
+    "wandererstroupe", "scarletproof", "instructor",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
@@ -785,6 +786,52 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
         }
         // лунные сеты — в init_sets: им нужен весь отряд
         "nightoftheskysunveiling" | "aubadeofmorningstarandmoon" | "silkenmoonsserenade" => {}
+        "wandererstroupe" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("wt-2pc", -1, Some(st::EM), one_stat(st::EM, 80.0)));
+            }
+            if count >= 4 && matches!(sim.chars[c].weapon.class, WeaponClass::Catalyst | WeaponClass::Bow) {
+                sim.add_mod(
+                    c,
+                    Mod::attack("wt-4pc", -1, (), |_, atk, _, _| (atk.info.attack_tag == tag::EXTRA).then(|| one_stat(st::DMGP, 0.35))),
+                );
+            }
+        }
+        "scarletproof" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("scarlet-proof-2pc", -1, Some(st::ATKP), one_stat(st::ATKP, 0.18)));
+            }
+            if count >= 4 {
+                sim.subscribe(Ev::StellarSwirl, &format!("scarlet-proof-4pc-{ck}"), c, |sim, a, &c| {
+                    let Args::Hit { atk, .. } = a else { return };
+                    if atk.info.actor != c {
+                        return;
+                    }
+                    sim.add_mod(c, Mod::stat_const("scarlet-proof-4pc-cr", 10 * 60, Some(st::CR), one_stat(st::CR, 0.16)).hitlag());
+                    let bonus = Mod::react("scarlet-proof-4pc-dmg", 10 * 60, (), |_, ai, _| match ai.attack_tag {
+                        tag::REACTION_STELLAR_SWIRL | tag::DIRECT_STELLAR_SWIRL => num(0.4),
+                        _ => num(0.0),
+                    });
+                    sim.add_mod(c, bonus.hitlag());
+                });
+            }
+        }
+        "instructor" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("instructor-2pc", -1, Some(st::EM), one_stat(st::EM, 80.0)));
+            }
+            if count >= 4 {
+                // any reaction, but only while the wearer is on the field
+                subscribe_reactions(sim, &format!("instructor-4pc-{ck}"), c, |sim, a, &c| {
+                    let Args::Hit { atk, .. } = a else { return };
+                    if atk.info.actor == c && sim.player.active == c {
+                        for i in 0..sim.chars.len() {
+                            sim.add_mod(i, Mod::stat_const("instructor-4pc", 8 * 60, Some(st::EM), one_stat(st::EM, 120.0)).hitlag());
+                        }
+                    }
+                });
+            }
+        }
         "tenacityofthemillelith" | "tom" => {
             if count >= 2 {
                 let mut m = zero_stats();
@@ -1069,6 +1116,12 @@ mod tests {
         assert!(lines.join("\n") != src);
         new_fight(&lines.join("\n"), false).unwrap()
     }
+    fn with_set(src: &str, who: &str, set: &str) -> Fight {
+        let start = format!("{who} add set=");
+        let lines: Vec<String> = src.lines().map(|l| if l.starts_with(&start) { format!("{start}\"{set}\" count=4;") } else { l.into() }).collect();
+        assert!(lines.join("\n") != src);
+        new_fight(&lines.join("\n"), false).unwrap()
+    }
     fn find(f: &Fight, key: &str) -> usize {
         f.sim.chars.iter().position(|c| c.key == key).unwrap()
     }
@@ -1155,5 +1208,62 @@ mod tests {
             energy |= sim.status_active(c, "nocturne-energy-icd");
         });
         assert!(seen[0] > 0 && seen[1] > 1000 && energy, "{seen:?}");
+    }
+
+    #[test]
+    fn wanderers_troupe_needs_a_catalyst_or_a_bow() {
+        for (who, bonus) in [("sucrose", 0.35), ("flins", 0.0)] {
+            let mut f = with_set(FLINS, who, "wandererstroupe");
+            let c = find(&f, who);
+            assert!(f.sim.chars[c].mods.iter().any(|m| m.key.to_string() == "wt-2pc"));
+            f.sim.chars[c].mods.retain(|m| m.key.to_string() == "wt-4pc");
+            for (t, k) in [(tag::EXTRA, bonus), (tag::NORMAL, 0.0)] {
+                let info = AttackInfo { actor: c, attack_tag: t, ..Default::default() };
+                let pattern = f.sim.combat.single_target(f.sim.combat.key_of(TargetRef::Enemy(0)));
+                let mut a = AttackEvent { info, pattern, snapshot: Default::default(), source_frame: 0, callbacks: vec![], reacted: false };
+                f.sim.apply_attack_mods(c, &mut a, TargetRef::Enemy(0));
+                assert_eq!(a.snapshot.stats[st::DMGP], k, "{who}");
+            }
+        }
+    }
+
+    #[test]
+    fn scarlet_proof_starts_with_the_wearers_stellar_swirl() {
+        let mut f = with_set(include_str!("../../tests/fight/mizuki.txt"), "mizuki", "scarletproof");
+        let (c, other) = (find(&f, "yumemizukimizuki"), find(&f, "faruzan"));
+        let ai = |t| AttackInfo { actor: c, attack_tag: t, ..Default::default() };
+        let (mut on, mut off) = (0, 0);
+        watch(&mut f, |sim| {
+            let has = |i: usize, k: &str| sim.chars[i].mods.iter().any(|m| m.active(sim.f) && m.key.to_string() == k);
+            let up = has(c, "scarlet-proof-4pc-dmg");
+            assert_eq!(up, has(c, "scarlet-proof-4pc-cr"));
+            assert!(!has(other, "scarlet-proof-4pc-dmg"));
+            let mut s = sim.clone();
+            s.chars[c].mods.retain(|m| m.key.to_string() == "scarlet-proof-4pc-dmg");
+            for (t, k) in [(tag::REACTION_STELLAR_SWIRL, 0.4), (tag::DIRECT_STELLAR_SWIRL, 0.4), (tag::SWIRL_CRYO, 0.0)] {
+                assert_eq!(s.react_bonus(c, &ai(t)), if up { k } else { 0.0 });
+            }
+            if up { on += 1 } else { off += 1 }
+        });
+        assert!(on > 0 && off > 0, "{on} {off}");
+    }
+
+    #[test]
+    fn instructor_gives_mastery_to_everyone() {
+        let mut f = with_set(FLINS, "flins", "instructor");
+        let (n, c) = (f.sim.chars.len(), find(&f, "sucrose"));
+        let mut seen = false;
+        let mut gleam = 0.0;
+        watch(&mut f, |sim| {
+            let has: Vec<bool> = (0..n).map(|i| sim.chars[i].mods.iter().any(|m| m.active(sim.f) && m.key.to_string() == "instructor-4pc")).collect();
+            seen |= has.iter().all(|x| *x);
+            // Sucrose's blessing follows her mastery although Flins has used a skill since
+            if sim.f == 387 {
+                assert!(has[c]);
+                gleam = sim.gleam;
+                near(gleam, sim.non_extra_stat(c, st::EM) * 0.0225 / 100.0);
+            }
+        });
+        assert!(seen && gleam > 0.0);
     }
 }
