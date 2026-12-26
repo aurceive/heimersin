@@ -1,4 +1,4 @@
-"""Pictures from the game for the interface: portraits, name cards, weapons, artifacts and icons, into `crates/app/ui/img`.
+"""Pictures from the game for the interface: portraits, name cards, talents, weapons, artifacts and icons, into `crates/app/ui/img`.
 Needs Pillow.
 
     python tools/images.py
@@ -6,7 +6,7 @@ Needs Pillow.
 It takes everything the catalog has and skips what is already there, so after new characters just run it again.
 Names of the pictures come from gi.yatta.moe, the pictures from enka.network. The images belong to HoYoverse.
 """
-import concurrent.futures as cf, io, json, pathlib, re, sys, urllib.request
+import concurrent.futures as cf, functools, io, json, pathlib, re, sys, urllib.request
 
 from PIL import Image
 
@@ -24,9 +24,20 @@ def icons(kind):
     return {k.split("-")[0]: v["icon"] for k, v in items.items()}
 
 
+@functools.lru_cache(None)
+def person(id):
+    return json.loads(get(f"https://gi.yatta.moe/api/v2/en/avatar/{id}"))["data"]
+
+
+def talent(id, n):
+    """The normal attack, the skill and the burst: the first two of the kind that has levels, and the first burst."""
+    t = person(id)["talent"].values()
+    return [*[x for x in t if x["type"] == 0][:2], *[x for x in t if x["type"] == 1][:1]][n]["icon"]
+
+
 def card(id):
     """The character's name card, which stands behind them."""
-    icon = json.loads(get(f"https://gi.yatta.moe/api/v2/en/avatar/{id}"))["data"]["other"]["nameCard"]["icon"]
+    icon = person(id)["other"]["nameCard"]["icon"]
     return icon.replace("NameCardIcon", "NameCardPic") + "_P"
 
 
@@ -60,6 +71,11 @@ for x in catalog["characters"]:
     jobs["heroes", key] = heroes.get(id), 256
     if key == x["key"]:
         jobs["cards", key] = lambda id=id: card(id), 480
+    if key != "aether":
+        twin = f"{id}-{x['element']}" if key != x["key"] else id
+        # all normal attacks of a weapon type look the same, and that picture is among the icons
+        for n, t in [(1, "skill"), (2, "burst")]:
+            jobs["talents", re.sub("^lumine", "traveler", x["key"]) + "_" + t] = lambda id=twin, n=n: talent(id, n), 64
 for x in catalog["weapons"]:
     jobs["weapons", x["key"]] = weapons.get(x["enka"]), 128
 for x in catalog["sets"]:

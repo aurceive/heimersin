@@ -105,7 +105,7 @@ pub fn meta() -> Value {
         "weapons": equip::WEAPONS.iter().map(weapon).collect::<Vec<_>>(),
         "sets": equip::SETS.iter().map(|k| json!({"key": k, "name": name(&c.sets, k), "en": en(&c.sets, k)})).collect::<Vec<_>>(),
         // every weapon and set in the game, for the user's inventory
-        "arms": c.weapons.values().map(|x| json!({"key": x.key, "name": x.name, "en": x.en, "class": x.weapon, "rarity": x.rarity})).collect::<Vec<_>>(),
+        "arms": c.weapons.values().map(|x| json!({"key": x.key, "name": x.name, "en": x.en, "class": x.weapon, "rarity": x.rarity, "id": x.id})).collect::<Vec<_>>(),
         "suits": c.sets.values().map(|x| json!({"key": x.key, "name": x.name, "en": x.en})).collect::<Vec<_>>(),
         // other character names known to gcsim
         "alias": TABLES.chars.iter().filter(|x| kits::HEROES.contains(&x.1.as_str())).collect::<std::collections::BTreeMap<_, _>>(),

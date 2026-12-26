@@ -21,6 +21,9 @@ pub struct Item {
     /// Класс оружия; у сетов пусто.
     #[serde(default)]
     pub weapon: String,
+    /// The number in the game files, which other sites use in their addresses.
+    #[serde(default, rename = "enka")]
+    pub id: String,
 }
 
 #[derive(Deserialize)]

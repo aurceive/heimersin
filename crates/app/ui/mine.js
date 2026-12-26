@@ -74,16 +74,6 @@ function exportMine() {
 const range = (a, b, f = String) => Array.from({length: b - a + 1}, (_, i) => [a + i, f(a + i)]);
 const picker = (label, list, now, on) => h('label', {}, h('span', {}, label), h('select', {onchange: e => on(e.target.value)}, list.map(([v, t]) => h('option', {value: v, selected: String(v) === String(now)}, t))));
 
-/** Mark a character by hand. */
-function ownHero(k) {
-  const was = mineHero(k), x = was ? structuredClone(was) : {key: hero(k).en.replace(/[^A-Za-z0-9 ]/g, '').split(' ').map(w => w && w[0].toUpperCase() + w.slice(1)).join('').replace(/^Traveler.*/, 'Traveler' + (ELEMENT[hero(k).element] || '')), level: 90, ascension: 6, constellation: 0, talent: {auto: 1, skill: 1, burst: 1}};
-  const put = f => { shut(); changeMine(m => { m.characters = m.characters.filter(y => low(y.key) !== low(x.key)); if (f) m.characters.push(x); }); };
-  dialog(dialogHead(hero(k).name),
-    h('div', {class: 'fields two'}, picker(T('Constellation'), range(0, 6, n => T('C{0}', n)), x.constellation, v => { x.constellation = +v; }), [['auto', 'Normal attacks'], ['skill', 'Skill'], ['burst', 'Burst']].map(([t, n]) => picker(T('{0}, level', T(n)), range(1, 10), Math.min(10, x.talent[t]), v => { x.talent[t] = +v; }))),
-    empty(T('Talent levels without the constellation bonus.')),
-    h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: () => put(true)}, was ? T('Save') : T('I have this character')), was && h('button', {type: 'button', onclick: () => put(false)}, T('Not mine'))));
-}
-
 /** The character who wears it; the Traveler without an element is any of theirs. */
 const whose = x => wearer(x.location) === 'traveler' ? low(mine.characters.find(c => wearer(c.key) === 'traveler')?.key ?? 'traveleranemo') : low(x.location);
 /** CRIT value: how CRIT Rate and CRIT DMG of the substats are usually added up. */

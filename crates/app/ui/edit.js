@@ -243,14 +243,22 @@ function dialog(...kids) {
     const beyond = e => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
     let outside = false;
     d.addEventListener('pointerdown', e => { outside = beyond(e); });
-    d.addEventListener('click', e => { if (outside && beyond(e)) d.close(); });
-    addEventListener('hashchange', () => d.close());
+    d.addEventListener('click', e => { if (outside && beyond(e)) shut(); });
+    addEventListener('hashchange', () => { d.back = null; d.close(); });
+    d.addEventListener('cancel', e => { if (e.target === d) { e.preventDefault(); shut(); } });
+    d.addEventListener('close', () => { document.body.append($('tip')); d.about = null; if (behind) { behind = false; route(); } });
   }
-  d.className = '';
-  d.replaceChildren(...kids.flat(9).filter(Boolean));
-  d.showModal();
+  Object.assign(d, {className: '', back: null, about: null});
+  // the message stays within reach: everything outside an open dialog cannot be pressed
+  const tip = $('tip');
+  $('hint')?.remove();
+  d.replaceChildren(...kids.flat(9).filter(Boolean), tip);
+  if (!d.open) d.showModal();
 }
-const shut = () => $('dialog').close();
+/** The page behind the dialog is out of date and is redrawn when it closes. */
+let behind = false;
+/** Close the dialog, or go back to the one it was opened from: `back` is set by whoever opened it. */
+const shut = () => { const d = $('dialog'), back = d.back; d.back = null; if (back) back(); else d.close(); };
 const dialogHead = title => h('div', {class: 'dialog-head'}, h('h2', {}, title), tool('close', T('Close'), shut));
 /** Choose from a list: {key, name, words, node, note, off}. One is taken at a press, several with a button. */
 function choose({title, note, list, chosen = [], most = 1, elements, done}) {
@@ -292,10 +300,10 @@ const room = (x, i) => 2 * ['hp', 'atk', x.sands, x.goblet, x.circlet].filter(k 
 
 function chooseHero(n) {
   const keys = ed.model.heroes.map(x => x.key), now = keys[n], rest = keys.filter(k => k !== now), e = ed;
-  choose({title: now ? T('Replace {0}', hero(now).name) : T('Add a character'), elements: true, chosen: now ? [now] : [],
-    note: now ? T('The new character takes over the turns. Their gear is their best build in the Base.') : T('The gear is their best build in the Base; you can change it.'),
-    list: meta.heroes.map(x => ({key: x.key, name: hero(x.key).name, words: words(x), element: x.element, style: tint(x.key), node: face(x.key), off: rest.includes(x.key), note: rest.includes(x.key) ? T('already on the team') : !clash(rest) && clash([...rest, x.key]) ? T('unsupported reaction') : ''})).sort((a, b) => a.name.localeCompare(b.name, lang)),
-    done: guard(async ([k]) => {
+  heroGrid(now ? T('Replace {0}', hero(now).name) : T('Add a character'), {now, mineFirst: true, note: now ? T('The new character takes over the turns. Their gear is their best build in the Base.') : T('The gear is their best build in the Base; you can change it.'),
+    list: meta.heroes.map(x => ({...hero(x.key), key: x.key, name: hero(x.key).name + twin(x.key)})), off: k => rest.includes(k) ? T('already on the team') : !clash(rest) && clash([...rest, k]) ? T('unsupported reaction') : '',
+    on: guard(async k => {
+      shut();
       if (k === now) return;
       const x = await gearFor(k);
       if (ed !== e) return;
@@ -304,11 +312,11 @@ function chooseHero(n) {
 }
 const edit1 = (k, f, tag, redraw) => change(m => { const x = m.heroes.find(x => x.key === k); f(x); x.free = x.free.map((r, i) => Math.min(r, room(x, i))); }, tag, redraw);
 function chooseWeapon(x) {
-  choose({title: T('Weapon'), chosen: [x.weapon], list: meta.weapons.filter(w => w.class === pick[x.key].class).sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name, lang)).map(w => ({key: w.key, name: w.name, words: words(w), node: arm(w.key), note: w.rarity + '★'})),
-    done: ([k]) => { if (k !== x.weapon) edit1(x.key, x => Object.assign(x, {weapon: k, refine: pick[k].refine, params: clone(pick[k].params), arm: undefined})); }});
+  armGrid(T('Weapon'), {cls: hero(x.key).weapon, now: x.weapon, list: meta.weapons.filter(w => w.class === pick[x.key].class).map(w => ({...w, ...arms[w.key]})),
+    on: k => { shut(); if (k !== x.weapon) edit1(x.key, x => Object.assign(x, {weapon: k, refine: pick[k].refine, params: clone(pick[k].params), arm: undefined})); }});
 }
 function chooseSets(x) {
-  choose({title: T('Artifact sets'), note: T('One set is four pieces, two sets are two pieces each.'), most: 2, chosen: x.sets.map(p => p.key), list: [...meta.sets].sort((a, b) => a.name.localeCompare(b.name, lang)).map(s => ({key: s.key, name: s.name, words: words(s)})),
+  choose({title: T('Artifact sets'), note: T('One set is four pieces, two sets are two pieces each.'), most: 2, chosen: x.sets.map(p => p.key), list: [...meta.sets].sort((a, b) => a.name.localeCompare(b.name, lang)).map(s => ({key: s.key, name: s.name, words: words(s), node: suitFace(s.key)})),
     done: v => edit1(x.key, x => { if (v.join() !== x.sets.map(p => p.key).join()) x.sets = v.map(key => ({key, count: v.length === 1 ? 4 : 2})); })});
 }
 function importConfig() {
