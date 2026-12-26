@@ -89,8 +89,10 @@ function tint(k, team) {
   return `--c:${i ? `color-mix(in oklab,var(--${e}),var(--ink) ${i * 38}%)` : `var(--${e || 'dim'})`};--g:var(--${e || 'dim'}-g)`;
 }
 /** Картинка из `ui/img`, если она есть: своих у проекта нет, они из игры. */
+/** Близнецы: картинка одна на все стихии, у Путешественника без близнеца — Люмин. */
+const twinKey = k => k.replace(/^(aether|lumine).+/, '$1').replace(/^traveler.*/, 'lumine');
 const picture = (group, key) => meta.img?.[group]?.includes(key) && h('img', {src: `/img/${group}/${key}.webp`, alt: '', loading: 'lazy'});
-const face = (k, cls = '', ...more) => { const key = inSquad(k); return h('span', {class: 'face ' + cls, style: tint(k), 'aria-hidden': 'true'}, picture('heroes', key) || h('b', {}, hero(k).name.slice(0, cls === 'round' ? 2 : 1)), more); };
+const face = (k, cls = '', ...more) => h('span', {class: 'face ' + cls, style: tint(k), 'aria-hidden': 'true'}, picture('heroes', twinKey(k)) || h('b', {}, hero(k).name.slice(0, cls === 'round' ? 2 : 1)), more);
 const arm = k => picture('weapons', k) && h('span', {class: 'arm', 'aria-hidden': 'true'}, picture('weapons', k));
 const kv = rows => h('dl', {class: 'kv'}, rows.map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]));
 const empty = (...x) => h('p', {class: 'dim'}, ...x);
