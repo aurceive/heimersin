@@ -6,8 +6,9 @@
 
 use std::cell::RefCell;
 
-use base::data::{Calc, Rotation};
+use base::data::{Base, Calc, Rotation};
 use base::rules::{Energy, Level};
+use heimersin_app::{eval, meta, model::Model};
 use pronoia::search::chief::{Chief, Order};
 use pronoia::search::worker::{Done, Task, Worker};
 use serde::Deserialize;
@@ -30,6 +31,13 @@ pub enum Ask {
     Fit { rotation: Rotation, job: base::plan::Job, by: String },
     /// Посчитать как есть, без подбора.
     Count { rotation: Rotation, heroes: Vec<base::model::Hero>, energy: Energy, by: String },
+    /// Score variants and break their fights down, as the server does (`/api/eval`).
+    Eval(eval::Task),
+    /// A variant as a gcsim config (`/api/text`).
+    Text(Model),
+    /// Everything the site without a server gives out ready-made: the reference, the team list and every team
+    /// (`tools/site.mjs`).
+    Site(Base),
 }
 
 #[derive(Default)]
@@ -68,6 +76,14 @@ impl State {
             Ask::Plan { known, energy, level, most } => json!(base::plan::next(&known.iter().collect::<Vec<_>>(), energy, &level, most)),
             Ask::Fit { rotation, job, by } => json!(base::plan::run(&rotation, &job, &by)?),
             Ask::Count { rotation, heroes, energy, by } => json!(base::count::count(&rotation, &rotation.with(&heroes, energy), &by)?),
+            Ask::Eval(t) => json!(t.items.iter().map(|m| eval::score(m, &t).map_or_else(|e| json!({"error": e}), |s| json!(s))).collect::<Vec<_>>()),
+            Ask::Text(m) => json!({"text": m.text()?}),
+            Ask::Site(b) => {
+                let mut about = meta::meta();
+                (about["engine"], about["version"]) = (json!(base::count::ENGINE), json!(ananke::VERSION));
+                let squads: serde_json::Map<String, Value> = b.squads().into_iter().map(|id| (id.to_string(), json!(b.squad(id)))).collect();
+                json!({"meta": about, "squads": b.summary(), "squad": squads})
+            }
             Ask::Work(o) => json!(self.worker.as_mut().ok_or(none)?.run(&o.job, &|| clock() >= o.until)),
         })
     }
@@ -132,6 +148,29 @@ mod page {
 mod tests {
     use super::*;
 
+    /// The site without a server: ready-made data covers the whole base, and a fight gives the number the base holds.
+    #[test]
+    fn the_site_needs_no_server() {
+        let ask = |v: Value| -> Value { serde_json::from_str(&reply(&v.to_string(), &|| 0.0)).unwrap() };
+        let all: Value = serde_json::from_str(include_str!("../../../base/base.json")).unwrap();
+        let v = ask(json!({"site": all}));
+        assert_eq!((&v["meta"]["engine"], &v["meta"]["version"]), (&json!("ananke"), &json!(ananke::VERSION)));
+        let (mut rotations, mut calcs) = (0, 0);
+        for s in v["squads"].as_array().unwrap() {
+            let d = &v["squad"][s["id"].as_str().unwrap()];
+            rotations += d["rotations"].as_array().unwrap().len();
+            calcs += d["calcs"].as_array().unwrap().len();
+        }
+        assert_eq!((rotations, calcs), (all["rotations"].as_array().unwrap().len(), all["calcs"].as_array().unwrap().len()));
+
+        let c = all["calcs"].as_array().unwrap().iter().find(|c| c["energy"] == "usual" && c["whole"] == c["rolls"]).unwrap();
+        let r = all["rotations"].as_array().unwrap().iter().find(|r| r["id"] == c["rotation"]).unwrap();
+        let model = json!({"heroes": c["heroes"], "circles": r["circles"], "dry": false});
+        let got = ask(json!({"eval": {"items": [model], "lag": [0, 10], "rolls": 300, "detail": true}}));
+        assert_eq!(got[0]["mean"], c["mean"]);
+        assert!(got[0]["detail"]["line"].as_array().is_some_and(|l| !l.is_empty()));
+        assert!(ask(json!({"text": model}))["text"].as_str().unwrap().contains("active "));
+    }
 
     /// Один поток, все сообщения строками, как в браузере: распорядитель и работник вместе находят ротацию.
     #[test]

@@ -8,3 +8,4 @@ target/
 saved/
 # досчитанное на странице, до переноса в общую базу (base merge)
 /base/added.json
+.wrangler/
