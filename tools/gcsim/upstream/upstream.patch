@@ -1,0 +1,87 @@
+--- a/pkg/core/core.go
++++ b/pkg/core/core.go
+@@ -8,6 +8,8 @@
+ package core
+ 
+ import (
++	"os"
++	"strconv"
+ 	"fmt"
+ 	"math/rand"
+ 
+@@ -76,6 +78,10 @@
+ 	c := &Core{}
+ 	c.Seed = opt.Seed
+ 	c.Rand = rand.New(rand.NewSource(opt.Seed))
++	if v := os.Getenv("GCSIM_RAND"); v != "" {
++		x, _ := strconv.ParseFloat(v, 64)
++		c.Rand = rand.New(fixedSource(x * (1 << 63)))
++	}
+ 	c.Flags.Custom = make(map[string]float64)
+ 	if opt.Debug {
+ 		c.Log = glog.New(&c.F, 500)
+@@ -226,3 +232,8 @@
+ 
+ 	return index, nil
+ }
++
++type fixedSource int64
++
++func (s fixedSource) Int63() int64 { return int64(s) }
++func (s fixedSource) Seed(int64)   {}
+--- a/pkg/core/energy.go
++++ b/pkg/core/energy.go
+@@ -28,6 +28,7 @@
+ }
+ 
+ func (c *Core) SetupOnNormalHitEnergy() {
++	var summed [info.MaxChars][info.EndWeaponClass]float64
+ 	var current [info.MaxChars][info.EndWeaponClass]float64
+ 
+ 	// https://genshin-impact.fandom.com/wiki/Energy#Energy_Generated_by_Normal_Attacks
+@@ -58,12 +59,14 @@
+ 		// check chance
+ 		char := c.Player.ByIndex(atk.Info.ActorIndex)
+ 
+-		if c.Rand.Float64() > current[atk.Info.ActorIndex][char.Weapon.Class] {
++		summed[atk.Info.ActorIndex][char.Weapon.Class] += current[atk.Info.ActorIndex][char.Weapon.Class]
++		if summed[atk.Info.ActorIndex][char.Weapon.Class] < 1 {
+ 			// increment chance
+ 			current[atk.Info.ActorIndex][char.Weapon.Class] += inc[char.Weapon.Class]
+ 			return
+ 		}
+ 
++		summed[atk.Info.ActorIndex][char.Weapon.Class] = 0
+ 		// add energy
+ 		char.AddEnergy("na-ca-on-hit", 1)
+ 		// Add this log in sim if necessary to see as AddEnergy already generates a log
+--- a/pkg/enemy/damage.go
++++ b/pkg/enemy/damage.go
+@@ -93,9 +93,11 @@
+ 	precritdmg := damage
+ 
+ 	// check if crit
+-	if atk.Info.HitWeakPoint || e.Core.Rand.Float64() <= atk.Snapshot.Stats[attributes.CR] {
++	isCrit = atk.Info.HitWeakPoint || e.Core.Rand.Float64() <= atk.Snapshot.Stats[attributes.CR]
++	if atk.Info.HitWeakPoint {
+ 		damage *= (1 + atk.Snapshot.Stats[attributes.CD])
+-		isCrit = true
++	} else {
++		damage *= 1 + atk.Snapshot.Stats[attributes.CR]*atk.Snapshot.Stats[attributes.CD]
+ 	}
+ 
+ 	preampdmg := damage
+@@ -267,9 +269,11 @@
+ 	precritdmg := damage
+ 
+ 	// check if crit
+-	if atk.Info.HitWeakPoint || e.Core.Rand.Float64() <= atk.Snapshot.Stats[attributes.CR] {
++	isCrit = atk.Info.HitWeakPoint || e.Core.Rand.Float64() <= atk.Snapshot.Stats[attributes.CR]
++	if atk.Info.HitWeakPoint {
+ 		damage *= (1 + atk.Snapshot.Stats[attributes.CD])
+-		isCrit = true
++	} else {
++		damage *= 1 + atk.Snapshot.Stats[attributes.CR]*atk.Snapshot.Stats[attributes.CD]
+ 	}
+ 
+ 	if e.Core.Flags.LogDebug {

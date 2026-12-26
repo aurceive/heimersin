@@ -569,12 +569,12 @@ impl Sim {
         }
         for (e, k) in [(Ev::Skill, "ascendant-gleam-on-skill"), (Ev::Burst, "ascendant-gleam-on-burst")] {
             self.subscribe(e, k, (), |sim, _, _| {
-                let f = sim.f;
-                sim.vars.insert("ascendant-gleam-last", f as f64);
                 let c = sim.player.active;
                 if sim.chars[c].moonsign != 0 {
                     return;
                 }
+                let f = sim.f;
+                sim.vars.insert("ascendant-gleam-last", f as f64);
                 for i in 0..sim.chars.len() {
                     let m = mods::Mod::react(KEY, 20 * 60, (), |sim, ai, _| {
                         if types::tag::is_lunar(ai.attack_tag) { num(sim.gleam) } else { num(0.0) }
