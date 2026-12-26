@@ -101,6 +101,21 @@ impl App {
         order.iter().find_map(|p| std::fs::read(p).ok())
     }
 
+    /// Какие картинки есть: портреты и оружие из игры лежат файлами в `ui/img`, без них страница показывает буквы.
+    fn pictures(&self, group: &str) -> Vec<String> {
+        let dir = self.store.root.join("crates/app/ui/img").join(group);
+        let mut v: Vec<String> = std::fs::read_dir(dir).into_iter().flatten().flatten().filter_map(|f| f.file_name().to_str()?.strip_suffix(".webp").map(String::from)).collect();
+        v.sort();
+        v
+    }
+
+    /// Картинка по адресу `группа/ключ.webp`; в адресе — только буквы и цифры, чтобы не выйти из папки.
+    fn picture(&self, path: &str) -> Option<Vec<u8>> {
+        let (group, key) = path.strip_suffix(".webp")?.split_once('/')?;
+        let plain = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric());
+        (plain(group) && plain(key)).then(|| std::fs::read(self.store.root.join("crates/app/ui/img").join(group).join(format!("{key}.webp"))).ok())?
+    }
+
     fn eval(&self, t: Task) -> Result<Value, String> {
         if t.items.is_empty() || t.items.len() > 8 {
             return Err("за раз — от одного до восьми вариантов".into());
@@ -133,7 +148,11 @@ impl App {
         let (path, arg) = q.path.split_once('?').unwrap_or((&q.path, ""));
         match (q.method.as_str(), path) {
             ("GET", "/api/ping") => Ok(json!({"app": "heimersin"})),
-            ("GET", "/api/meta") => Ok(meta::meta()),
+            ("GET", "/api/meta") => {
+                let mut m = meta::meta();
+                m["img"] = json!({"heroes": self.pictures("heroes"), "weapons": self.pictures("weapons")});
+                Ok(m)
+            }
             ("GET", "/api/squads") => Ok(json!(self.base()?.summary())),
             ("GET", "/api/squad") => {
                 let b = self.base()?.squad(arg.strip_prefix("id=").unwrap_or(""));
@@ -197,6 +216,10 @@ impl App {
             "/app.js" => page("app.js", "text/javascript; charset=utf-8", include_str!("../ui/app.js")),
             "/style.css" => page("style.css", "text/css; charset=utf-8", include_str!("../ui/style.css")),
             "/icon.svg" => page("icon.svg", "image/svg+xml", include_str!("../ui/icon.svg")),
+            p if p.starts_with("/img/") => match self.picture(&p[5..]) {
+                Some(b) => Response::new(200, "image/webp", b),
+                None => Response::new(404, "text/plain; charset=utf-8", "нет такой картинки"),
+            },
             p if p.starts_with("/api/") => {
                 // ошибка в разборе чужого текста не должна ронять ответ
                 let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.api(&q))).unwrap_or_else(|_| Err("внутренняя ошибка сервера, подробности — в его окне".into()));
