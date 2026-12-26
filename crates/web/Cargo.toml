@@ -10,6 +10,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 ananke = { path = "../ananke" }
 base = { path = "../base" }
+heimersin = { path = "../app" }
 pronoia = { path = "../pronoia" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }

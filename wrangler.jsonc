@@ -1,0 +1,9 @@
+// The site on Cloudflare Workers, free plan: static files only, no server code (docs/site.md).
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "heimersin",
+  "compatibility_date": "2026-12-26",
+  "workers_dev": true,
+  "build": { "command": "sh tools/site.sh" },
+  "assets": { "directory": "target/site" }
+}

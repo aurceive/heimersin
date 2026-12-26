@@ -19,7 +19,10 @@ const int = x => Math.round(x).toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US')
 const point = s => lang === 'ru' ? s.replace('.', ',') : s;
 const pct = x => point((x * 100).toFixed(1)).replace('-', '−') + (lang === 'ru' ? '\u00a0%' : '%');
 
+/** The site without a server (docs/site.md): `site.js` answers instead, and there is no previous page. */
+const site = typeof answer === 'function';
 async function call(path, body) {
+  if (site) try { return await answer(path, body); } catch (e) { throw new Error(T(e.message)); }
   let r;
   try {
     r = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
@@ -295,7 +298,13 @@ async function take(x) {
   const {id} = await call('/api/save', {id: null, name: T('{0}, Base No. {1}', hero(x.r.order[0]).name, x.n), model: model(x), rating: {mean: x.c.mean, se: x.c.se, lag: [0, 10]}});
   await loadOwn();
   go(`#own/${squadId(x.c.heroes.map(y => y.key))}/${encodeURIComponent(id)}`);
-  say(T('The team is now in My teams. That copy is yours: change its rotation and builds however you like.'));
+  say(site ? T('The team is now in My teams. It is saved in this browser only.') : T('The team is now in My teams. That copy is yours: change its rotation and builds however you like.'));
+}
+async function drop(x) {
+  if (!confirm(T('Delete “{0}”?', x.name))) return;
+  await call('/api/remove', {id: x.id});
+  await loadOwn();
+  if (at().path.length > 1) go('#own'); else await route();
 }
 async function copyConfig(x) {
   const {text} = await call('/api/text', model(x));
@@ -354,7 +363,7 @@ function countBox(s, d, v) {
   };
   const c = counting;
   return h('section', {class: 'card', id: 'count'}, h('h2', {}, T('Calculate on this computer')),
-    c.on ? [h('div', {class: 'row spread'}, h('span', {}, T('Running: {0}', c.title)), h('span', {class: 'num'}, T('{0} of {1}', c.done, c.all))), h('div', {class: 'progress', role: 'img', 'aria-label': T('Done {0} of {1}', c.done, c.all)}, h('i', {style: `width:${c.all ? c.done / c.all * 100 : 0}%`})), h('div', {class: 'row'}, h('button', {onclick: stopCount}, T('Stop')), h('span', {class: 'dim small'}, T('You can open other pages here, but keep this tab open. Finished results are already in the Base.')))]
+    c.on ? [h('div', {class: 'row spread'}, h('span', {}, T('Running: {0}', c.title)), h('span', {class: 'num'}, T('{0} of {1}', c.done, c.all))), h('div', {class: 'progress', role: 'img', 'aria-label': T('Done {0} of {1}', c.done, c.all)}, h('i', {style: `width:${c.all ? c.done / c.all * 100 : 0}%`})), h('div', {class: 'row'}, h('button', {onclick: stopCount}, T('Stop')), h('span', {class: 'dim small'}, site ? T('You can open other pages here, but keep this tab open. Finished results are saved in this browser.') : T('You can open other pages here, but keep this tab open. Finished results are already in the Base.')))]
       : [empty(T('Single swaps first, then combinations of the best ones. Stats are refitted for every build.')), h('div', {class: 'row'}, h('button', {class: 'main', disabled: !v.cur.c || !plays(v.cur.c), onclick: run}, T('Calculate more')), c.done > 0 && h('span', {class: 'dim small'}, T('{0} calculated last time', c.done)))],
     c.error && h('p', {class: 'dim small'}, T('Last error: {0}', c.error)));
 }
@@ -380,14 +389,14 @@ function stacks() {
 function pageOwn(id, variant) {
   const all = stacks(), s = all.find(x => x.id === id);
   if (id === undefined || !s) return [
-    h('div', {class: 'row spread'}, h('h1', {}, T('My teams')), h('a', {class: 'btn main', href: '/old#new'}, T('Build a team'))),
+    h('div', {class: 'row spread'}, h('h1', {}, T('My teams')), !site && h('a', {class: 'btn main', href: '/old#new'}, T('Build a team'))),
     all.length ? h('div', {class: 'teams'}, all.map(({id, v}) => h('a', {class: 'card team' + (v.length > 1 ? ' pile' : ''), href: id ? '#own/' + id : edit(v[0])}, h('h2', {}, v[0].name), four(v[0].model.heroes),
       h('span', {class: 'row spread'}, v[0].rating ? h('span', {}, h('b', {class: 'dps'}, int(v[0].rating.mean)), h('span', {class: 'dim'}, ' DPS')) : h('span', {class: 'dim'}, T('not calculated yet')), v.length > 1 && h('span', {class: 'dim'}, many(v.length, 'variant', 'variants'))))))
-      : h('section', {class: 'card none'}, h('h2', {}, T('No teams of your own yet')), empty(T('Copy a team from the Base and change it however you like, or build one from scratch. Characters and weapons you do not own in the game are fine too.')), h('div', {class: 'row'}, h('a', {class: 'btn main', href: '#squads'}, T('Open the Base')), h('a', {class: 'btn', href: '/old#new'}, T('Build from scratch')))),
+      : h('section', {class: 'card none'}, h('h2', {}, T('No teams of your own yet')), empty(site ? T('Copy a team from the Base to keep it here. It is saved in this browser only.') : T('Copy a team from the Base and change it however you like, or build one from scratch. Characters and weapons you do not own in the game are fine too.')), h('div', {class: 'row'}, h('a', {class: 'btn main', href: '#squads'}, T('Open the Base')), !site && h('a', {class: 'btn', href: '/old#new'}, T('Build from scratch')))),
   ];
   const x = s.v.find(y => y.id === decodeURIComponent(variant || '')) || s.v[0], shared = squads.find(y => y.id === id), full = x.model.circles.length > 0 && x.model.heroes.every(y => y.weapon);
   return [
-    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: '#own', 'aria-label': T('Back to My teams')}, '←'), h('h1', {}, x.name)), h('a', {class: 'btn main', href: edit(x)}, T('Edit'))),
+    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: '#own', 'aria-label': T('Back to My teams')}, '←'), h('h1', {}, x.name)), site ? h('button', {onclick: guard(() => drop(x))}, T('Delete')) : h('a', {class: 'btn main', href: edit(x)}, T('Edit'))),
     s.v.length > 1 && h('nav', {class: 'tabs', 'aria-label': T('Team variants')}, s.v.map(y => h('a', {href: `#own/${id}/${encodeURIComponent(y.id)}`, 'aria-current': y === x && 'page'}, h('span', {}, y.name), y.rating && h('span', {class: 'num'}, int(y.rating.mean))))),
     shared && h('div', {class: 'shared'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#squad/' + id}, T('Open in the Base'))),
     h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation'), x.dry && h('span', {class: 'dim'}, T(' energy ignored'))), x.rating && h('span', {}, h('b', {class: 'dps'}, int(x.rating.mean)), h('span', {class: 'dim num'}, ` ± ${int(x.rating.se)} DPS`))),
@@ -413,7 +422,7 @@ async function route() {
   $('nav').setAttribute('aria-label', T('Sections'));
   $('nav').replaceChildren(...[['squads', T('Base')], ['heroes', T('Characters')], ['own', T('My teams')]].map(([k, n]) => h('a', {class: k === 'squads' && 'common', href: '#' + k, 'aria-current': (page === k || k === 'squads' && page === 'squad') && 'page'}, n)),
     ...counting.on ? [h('span', {class: 'busy small'}, T('Calculating: {0} of {1}', counting.done, counting.all))] : [],
-    h('a', {class: 'end', href: '/old'}, T('Editor and search')), h('button', {onclick: () => { localStorage.setItem('theme', light ? 'dark' : 'light'); route(); }}, light ? T('Dark theme') : T('Light theme')),
+    ...site ? [] : [h('a', {class: 'end', href: '/old'}, T('Editor and search'))], h('button', {class: site && 'end', onclick: () => { localStorage.setItem('theme', light ? 'dark' : 'light'); route(); }}, light ? T('Dark theme') : T('Light theme')),
     h('button', {lang: lang === 'ru' ? 'en' : 'ru', onclick: () => speak(lang === 'ru' ? 'en' : 'ru')}, lang === 'ru' ? 'English' : 'Русский'));
   let v;
   try {
