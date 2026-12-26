@@ -1,6 +1,6 @@
 //! Коломбина (гидро, катализатор): навык с тиками и «притяжением», которое копится от лунных реакций и
 //! бьёт лунным ударом; взрыв усиливает лунные реакции отряда. Сделан только лунный заряд: лунное
-//! цветение и кристаллизация — нет. Созвездия не сделаны.
+//! цветение и кристаллизация — нет. Созвездия — до третьего.
 
 use crate::num::num;
 use std::collections::BTreeMap;
@@ -39,6 +39,10 @@ const PARTICLE_ICD_KEY: &str = "columbina-particle-icd";
 const BURST_KEY: &str = "columbina-q";
 const BURST_BUFF_KEY: &str = "columbina-q-buff";
 const A1_KEY: &str = "columbina-a1";
+const C1_ICD_KEY: &str = "columbina-c1-icd";
+const C2_KEY: &str = "columbina-c2";
+/// How much the constellations elevate everyone's lunar damage, by their number.
+const ELEVATION: [f64; 4] = [0.0, 0.015, 0.085, 0.1];
 const ATTACK_HITMARKS: [i32; 3] = [23, 20, 41];
 const CHARGE_HITMARK: i32 = 57;
 
@@ -48,8 +52,8 @@ fn attack_frames() -> [Frames; 3] {
 }
 
 pub fn new(sim: &mut Sim, c: usize, _p: &BTreeMap<String, i64>) -> SimResult<()> {
-    if sim.chars[c].cons > 0 {
-        return Err("columbina c1+ is not implemented yet".into());
+    if sim.chars[c].cons > 3 {
+        return Err("columbina c4+ is not implemented yet".into());
     }
     let ch = &mut sim.chars[c];
     ch.energy_max = 60.0;
@@ -91,10 +95,11 @@ fn accumulate(sim: &mut Sim, c: usize) {
         st_of(sim, c).counting = false;
         return;
     }
+    let rate = if sim.chars[c].cons >= 2 { 1.34 } else { 1.0 };
     let s = st_of(sim, c);
     s.counting = true;
     if s.reacted {
-        s.gravity += 10.0 * 0.05;
+        s.gravity += 10.0 * 0.05 * rate;
     }
     if s.gravity >= 60.0 {
         s.gravity = 0.0;
@@ -120,6 +125,25 @@ fn interference(sim: &mut Sim, c: usize) {
             Some(m)
         });
         sim.add_mod(c, m.hitlag());
+    }
+    let (cons, gleam) = (sim.chars[c].cons, sim.moonsign_level() >= 2);
+    if cons >= 1 && gleam {
+        sim.add_energy(sim.player.active, "columbina-c1", 6.0);
+    }
+    if cons >= 2 {
+        let mut m = zero_stats();
+        m[st::HPP] = num(0.4);
+        sim.add_mod(c, Mod::stat_const(C2_KEY, 8 * 60, Some(st::HPP), m));
+        for i in (0..sim.chars.len()).filter(|_| gleam) {
+            let m = Mod::stat("columbina-c2-atk", 8 * 60, Some(st::ATK), (c, i), |sim, &(c, i)| {
+                (sim.player.active == i).then(|| {
+                    let mut m = zero_stats();
+                    m[st::ATK] = 0.01 * sim.char_max_hp(c);
+                    m
+                })
+            });
+            sim.add_mod(i, m);
+        }
     }
     sim.queue_char_task(c, (ai, ap), |sim, (ai, ap)| sim.queue_attack(ai.clone(), ap.clone(), 0, 0, vec![]), 43);
 }
@@ -198,12 +222,17 @@ impl Kit for Columbina {
                 }
             });
         }
+        // the strike of C1 comes without any reaction, and only its Lunar-Charged kind is supported
+        if sim.chars[c].cons >= 1 && !sim.chars.iter().any(|x| x.element == Element::Electro) {
+            return Err("columbina with constellations needs an electro character: other lunar reactions are not supported".into());
+        }
         sim.custom.insert(LUNAR_CHARGE_ENABLE_KEY.into(), 1.0);
         for (ev, key, direct) in [(Ev::EnemyHit, "columbina-lunar-bonus", true), (Ev::SpecialReactionAttack, "columbina-lunar-bonus-lunar-atk", false)] {
             sim.subscribe(ev, key, (c, direct), |sim, a, &(c, direct)| {
                 let Args::Hit { atk, .. } = a else { return };
                 let tag = atk.info.attack_tag;
                 if if direct { tag::is_lunar_direct(tag) } else { tag::is_lunar_react(tag) } {
+                    atk.info.elevation += ELEVATION[sim.chars[c].cons as usize];
                     atk.info.base_dmg_bonus += (sim.char_max_hp(c) / 1000.0 * 0.002).min(0.07);
                 }
             });
@@ -257,6 +286,10 @@ impl Kit for Columbina {
                     sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| skill_tick(sim, c, src), 117);
                 }
                 sim.add_status(c, SKILL_KEY, 25 * 60, true);
+                if sim.chars[c].cons >= 1 && !sim.status_active(c, C1_ICD_KEY) {
+                    sim.add_status(c, C1_ICD_KEY, 15 * 60, true);
+                    interference(sim, c);
+                }
             },
             21,
         );
