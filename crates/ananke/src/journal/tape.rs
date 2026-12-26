@@ -95,11 +95,36 @@ impl Hasher for Mix {
 }
 pub type Map<K, V> = HashMap<K, V, BuildHasherDefault<Mix>>;
 
+/// Номера узлов по их содержимому: таблица с открытой адресацией. Последние добавленные убираются в обратном
+/// порядке, и таблица возвращается к прежнему виду.
+struct Index {
+    at: Vec<u32>,
+}
+
+impl Index {
+    fn slot(&self, n: Node, nodes: &[Node]) -> usize {
+        let mask = self.at.len() - 1;
+        let h = ((n.a as u64 | (n.b as u64) << 32) ^ (n.op as u64) << 59).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        let mut i = (h ^ h >> 32) as usize & mask;
+        while self.at[i] != 0 && nodes[self.at[i] as usize] != n {
+            i = (i + 1) & mask;
+        }
+        i
+    }
+    fn grow(&mut self, nodes: &[Node]) {
+        self.at = vec![0; self.at.len() * 2];
+        for (k, &n) in nodes.iter().enumerate().skip(1) {
+            let i = self.slot(n, nodes);
+            self.at[i] = k as u32;
+        }
+    }
+}
+
 pub struct Tape {
     /// Узел 0 не используется: номер 0 у обычных чисел.
     pub nodes: Vec<Node>,
     pub guards: Vec<Guard>,
-    index: Map<Node, u32>,
+    index: Index,
     seen: Map<Guard, ()>,
 }
 
@@ -112,14 +137,20 @@ pub struct Mark {
 
 impl Tape {
     fn new() -> Tape {
-        Tape { nodes: vec![Node { op: Op::Const, a: 0, b: 0 }], guards: vec![], index: Map::default(), seen: Map::default() }
+        Tape { nodes: vec![Node { op: Op::Const, a: 0, b: 0 }], guards: vec![], index: Index { at: vec![0; 1 << 14] }, seen: Map::default() }
     }
     fn put(&mut self, n: Node) -> u32 {
-        let nodes = &mut self.nodes;
-        *self.index.entry(n).or_insert_with(|| {
-            nodes.push(n);
-            (nodes.len() - 1) as u32
-        })
+        let i = self.index.slot(n, &self.nodes);
+        if self.index.at[i] != 0 {
+            return self.index.at[i];
+        }
+        let k = self.nodes.len() as u32;
+        self.index.at[i] = k;
+        self.nodes.push(n);
+        if 2 * self.nodes.len() > self.index.at.len() {
+            self.index.grow(&self.nodes);
+        }
+        k
     }
     fn of(&mut self, x: Num) -> u32 {
         if x.id != 0 {
@@ -142,8 +173,10 @@ impl Tape {
     }
     /// Забыть всё после метки: числа, полученные позже, больше не годятся.
     pub fn rollback(&mut self, m: Mark) {
-        for n in self.nodes.drain(m.nodes..) {
-            self.index.remove(&n);
+        while self.nodes.len() > m.nodes {
+            let i = self.index.slot(*self.nodes.last().unwrap(), &self.nodes);
+            self.index.at[i] = 0;
+            self.nodes.pop();
         }
         for g in self.guards.drain(m.guards..) {
             self.seen.remove(&g);

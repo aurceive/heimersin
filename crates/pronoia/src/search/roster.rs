@@ -1,0 +1,96 @@
+//! Ростер: чем заменить оружие и сеты в отряде с данной ротацией. Меняется что-то одно у одного героя, после каждой
+//! замены статы всего отряда подбираются заново ([`super::fit`]), и ВЭ тоже.
+
+use rayon::prelude::*;
+
+use super::fit::{Scorer, climb};
+use super::measure::{Measure, Stats};
+use crate::build::{Art, Squad};
+use crate::gear::{self, SETS, WEAPONS};
+
+/// Замена: у кого, что и на что.
+#[derive(Clone, Debug)]
+pub struct Change {
+    pub who: usize,
+    /// `weapon` или `set`.
+    pub what: &'static str,
+    pub key: &'static str,
+    pub refine: i64,
+}
+
+/// Строка ростера.
+pub struct Row {
+    /// `None` — снаряжение как в конфиге.
+    pub change: Option<Change>,
+    pub arts: Vec<Art>,
+    pub text: String,
+    /// На раскладах, которых подбор не видел; `None` — ротация не играется.
+    pub check: Option<Stats>,
+}
+
+/// Все замены по одной: оружие того же класса и сеты, доступные по базовой линии.
+pub fn changes(src: &str, weapons: bool, sets: bool) -> Vec<Change> {
+    let who = gear::heroes(src);
+    let worn: Vec<String> = who.iter().map(|w| gear::worn(src, w, "weapon").unwrap_or_default()).collect();
+    let class = |k: &str| ananke::sim::equip::weapon_class(k);
+    let mut out = vec![];
+    for (c, w) in who.iter().enumerate() {
+        for (key, refine, single) in WEAPONS.into_iter().filter(|_| weapons) {
+            let taken = worn.iter().enumerate().any(|(i, x)| x == key && (i == c || single));
+            if class(key) == class(&worn[c]) && !taken {
+                out.push(Change { who: c, what: "weapon", key, refine });
+            }
+        }
+        let set = gear::worn(src, w, "set").unwrap_or_default();
+        for key in SETS.into_iter().filter(|k| sets && !same_set(k, &set)) {
+            out.push(Change { who: c, what: "set", key, refine: 0 });
+        }
+    }
+    out
+}
+
+/// Сеты в конфигах бывают записаны коротко.
+fn same_set(key: &str, worn: &str) -> bool {
+    key == match worn {
+        "vv" => "viridescentvenerer",
+        "tom" => "tenacityofthemillelith",
+        "deepshadow" => "disenchantmentindeepshadow",
+        x => x,
+    }
+}
+
+/// Ростер конфига `src`: сначала он сам, потом замены по одной. `m` — расклады подбора, `check` — проверки.
+pub fn roster(src: &str, list: Vec<Change>, m: &Measure, check: &Measure) -> Result<Vec<Row>, String> {
+    let who = gear::heroes(src);
+    let mut first = row(src.to_string(), None, None, m, check)?;
+    // подгонка под расклады подбора могла на других проиграть: тогда остаются статы конфига
+    let own = check.stats(&check.fight(src)?);
+    if mean(&first) < own.mean {
+        first = Row { change: None, arts: Squad::parse(src)?.1, text: src.to_string(), check: Some(own) };
+    }
+    let from = first.arts.clone();
+    let mut rows: Vec<Row> = list
+        .into_par_iter()
+        .map(|c| {
+            let w = &who[c.who];
+            let text = if c.what == "weapon" { gear::with_weapon(src, w, c.key, c.refine) } else { gear::with_set(src, w, c.key) };
+            row(text.ok_or(format!("{w}: no {}", c.what))?, Some(c), Some(&from), m, check)
+        })
+        .collect::<Result<_, String>>()?;
+    rows.sort_by(|a, b| mean(b).total_cmp(&mean(a)));
+    rows.insert(0, first);
+    Ok(rows)
+}
+
+fn mean(r: &Row) -> f64 {
+    r.check.as_ref().map_or(f64::NEG_INFINITY, |s| s.mean)
+}
+
+fn row(text: String, change: Option<Change>, from: Option<&[Art]>, m: &Measure, check: &Measure) -> Result<Row, String> {
+    let (squad, own) = Squad::parse(&text)?;
+    let mut arts = from.map_or(own, <[Art]>::to_vec);
+    let v = climb(&Scorer::new(m, &squad, &arts)?, &mut arts, &vec![None; squad.at.len()], &mut |_, _, _| {});
+    let text = squad.text(&arts);
+    let check = if v.is_finite() { check.fight(&text).ok().map(|f| check.stats(&f)).filter(|s| s.mean.is_finite()) } else { None };
+    Ok(Row { change, arts, text, check })
+}

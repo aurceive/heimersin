@@ -74,3 +74,55 @@ fn reason_is_named() {
     let why: std::collections::BTreeSet<String> = j.parts.iter().flat_map(|f| f.why(&b)).map(|i| stat_name(&src, i)).collect();
     assert_eq!(why.into_iter().collect::<Vec<_>>(), ["danica er"]);
 }
+
+/// Подбор статов по журналу доходит до сборки, которую прежняя мера — настоящие бои — не улучшает ни одним ходом.
+#[test]
+fn fitted_build_is_a_local_optimum() {
+    use pronoia::search::fit::{Scorer, climb};
+    let src = config("varka");
+    let (s, own) = Squad::parse(&src).expect("squad");
+    let m = Measure::new(30000, 6).energy(480, 720, 8, CHECK_SEED);
+    // испорченные статы одного героя
+    let mut arts = own.clone();
+    arts[0] = Art::random(7);
+    let scorer = Scorer::new(&m, &s, &arts).unwrap();
+    let fight = |a: &[Art]| m.score(m.fight(&s.text(a)).expect("fight"));
+    let from = fight(&arts);
+    let v = climb(&scorer, &mut arts, &[None; 4], &mut |_, _, _| {});
+    assert!((v / fight(&arts) - 1.0).abs() < 1e-12, "оценка журнала и боя");
+    assert!(v > from * 1.05, "{from} → {v}");
+    let all: Vec<(usize, Art)> = arts.iter().enumerate().flat_map(|(c, a)| a.moves().into_iter().map(move |b| (c, b))).collect();
+    let best = all.par_iter().map(|&(c, a)| {
+        let mut x = arts.clone();
+        x[c] = a;
+        fight(&x)
+    }).reduce(|| 0.0, f64::max);
+    assert!(best <= v * (1.0 + 1e-9), "{v}, а ход даёт {best}");
+}
+
+/// Производные формулы — те же, что у разностей.
+#[test]
+fn gradient_matches_differences() {
+    let src = config("flins");
+    let m = Measure::new(30000, 6).energy(480, 720, 2, CHECK_SEED);
+    let j = Journal::new(&m, &src).expect("journal");
+    let b = build(&src).unwrap();
+    let (mut buf, mut adj) = (vec![], vec![]);
+    for f in &j.parts {
+        let mut g = vec![0.0; b.len()];
+        let d = f.gradient(&b, 1.0, &mut g, &mut buf, &mut adj).unwrap();
+        assert_eq!(Some(d), f.damage(&b, &mut buf));
+        let mut some = 0;
+        for i in 0..b.len() {
+            let h = 1e-6 * b[i].abs().max(1.0);
+            let (mut x, mut y) = (b.clone(), b.clone());
+            x[i] += h;
+            y[i] -= h;
+            let (Some(p), Some(q)) = (f.damage(&x, &mut buf), f.damage(&y, &mut buf)) else { continue };
+            let n = (p - q) / (2.0 * h);
+            assert!((n - g[i]).abs() <= 1e-4 * n.abs().max(g[i].abs()) + 1e-7 * d, "стат {i}: {n} и {}", g[i]);
+            some += (g[i] != 0.0) as usize;
+        }
+        assert!(some > 10);
+    }
+}

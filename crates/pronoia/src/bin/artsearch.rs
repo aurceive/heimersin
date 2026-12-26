@@ -1,12 +1,13 @@
 //! Лучшие артефакты отряда при заданной ротации: подъём по ходам (docs/v1.md, «Правила KQMS»).
 //!
-//! `artsearch ротация.txt [-energy от,до,k] [-check k] [-starts n] [-er имя=k,…] [-lag от,до] [-o сборка.txt]`
+//! `artsearch ротация.txt [-energy от,до,k] [-check k] [-starts n] [-er имя=k,…] [-lag от,до] [-fights] [-o сборка.txt]`
 //!
 //! Ротация — конфиг с программой, как у `score`; оружие и сеты — его. Мера — бой ровно в 6
 //! ротаций, среднее по `k` раскладам энергии противника и атак (по умолчанию 480–720 кадров, 32).
 //! Ходы: свободный ролл из одного сабстата в другой; смена основного стата песков, кубка или
 //! короны (лишние роллы, если их больше предела, переходят в один сабстат — все варианты).
 //! Каждый шаг пробует все ходы всех героев и берёт лучший; конец — когда ни один не улучшает.
+//! Сборки считает журнал урона (docs/journal.md); `-fights` — прежний способ, каждая сборка играет свои бои.
 //! `-er tsaritsa=3,danica=7` — свободных роллов ВЭ у этих героев ровно столько, песков ВЭ нет: лучшая
 //! сборка при заданном ВЭ (ход боя зависит от сборки почти только через него, docs/theory/rotation-space.md).
 //! `-starts n` — ещё `n` подъёмов от случайных сборок (основные статы и роллы наугад); итог —
@@ -15,61 +16,11 @@
 
 use std::time::Instant;
 
+use pronoia::search::fit::{self, Scorer};
 use pronoia::search::measure::{FAILED, Measure, SEARCH_SEED};
 use pronoia::build::{Art, Squad};
-use pronoia::kqms::{CIRCLET, GOBLET, SANDS, sub};
+use pronoia::kqms::{SANDS, sub};
 use rayon::prelude::*;
-
-fn moves(a: &Art) -> Vec<Art> {
-    let mut out = Vec::new();
-    for i in 0..10 {
-        for j in 0..10 {
-            if i != j && a.free[i] > 0 && a.free[j] < a.cap(j) {
-                let mut b = *a;
-                b.free[i] -= 1;
-                b.free[j] += 1;
-                out.push(b);
-            }
-        }
-    }
-    let mut mains = Vec::new();
-    for s in 0..SANDS.len() as u8 {
-        mains.push(Art { sands: s, ..*a });
-    }
-    for g in 0..GOBLET.len() as u8 {
-        mains.push(Art { goblet: g, ..*a });
-    }
-    for c in 0..CIRCLET.len() as u8 {
-        mains.push(Art { circlet: c, ..*a });
-    }
-    for m in mains {
-        if m == *a {
-            continue;
-        }
-        if m.valid() {
-            out.push(m);
-            continue;
-        }
-        // лишние роллы — в один сабстат, где есть место
-        let mut base = m;
-        let mut extra = 0;
-        for i in 0..10 {
-            let c = base.cap(i);
-            if base.free[i] > c {
-                extra += base.free[i] - c;
-                base.free[i] = c;
-            }
-        }
-        for j in 0..10 {
-            let mut b = base;
-            if b.free[j] + extra <= b.cap(j) {
-                b.free[j] += extra;
-                out.push(b);
-            }
-        }
-    }
-    out
-}
 
 /// Подъём: лучший ход всех героев, пока улучшает.
 fn climb(arts: &mut [Art], er: &[Option<u8>], score: &(dyn Fn(&[Art]) -> f64 + Sync), names: &[&str], t: &Instant, verbose: bool) -> (f64, usize) {
@@ -78,7 +29,7 @@ fn climb(arts: &mut [Art], er: &[Option<u8>], score: &(dyn Fn(&[Art]) -> f64 + S
     loop {
         let all: Vec<(usize, Art)> = arts.iter().enumerate().flat_map(|(k, a)| {
                 let ok = move |b: &Art| er[k].is_none_or(|e| b.free[sub("er").unwrap()] == e && SANDS[b.sands as usize] != "er");
-                moves(a).into_iter().filter(ok).map(move |b| (k, b))
+                a.moves().into_iter().filter(ok).map(move |b| (k, b))
             }).collect();
         let base = arts.to_vec();
         let vals: Vec<f64> = all
@@ -107,7 +58,7 @@ fn main() {
     ananke::init_threads();
     let (mut energy, mut check, mut out, mut starts) = ((480i64, 720i64, 32u32), 300u32, None::<String>, 0u64);
     let mut fix: Option<String> = None;
-    let mut lag: Option<String> = None;
+    let (mut lag, mut fights) = (None::<String>, false);
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -120,6 +71,7 @@ fn main() {
             "-starts" => starts = args.next().and_then(|x| x.parse().ok()).expect("-starts"),
             "-er" => fix = args.next(),
             "-lag" => lag = args.next(),
+            "-fights" => fights = true,
             "-o" => out = args.next(),
             _ => files.push(a),
         }
@@ -147,7 +99,24 @@ fn main() {
     for (k, a) in arts.iter().enumerate() {
         println!("  {}: {}", names[k], a.show());
     }
-    let (mut cur, mut tried) = climb(&mut arts, &er, &f, &names, &t, true);
+    // подъём по журналу урона; `-fights` — прежний, где каждая сборка играет свои бои
+    let up = |a: &mut Vec<Art>, verbose: bool| {
+        if fights {
+            return climb(a, &er, &f, &names, &t, verbose);
+        }
+        let s = Scorer::new(&m, &squad, a).expect("journal");
+        let v = fit::climb(&s, a, &er, &mut |v, k, b| {
+            if verbose {
+                println!("  {v:.1}  {}: {}  ({:.0} с, проб {})", names[k], b.show(), t.elapsed().as_secs_f64(), s.made.lock().unwrap().1);
+            }
+        });
+        let (journals, tried) = *s.made.lock().unwrap();
+        if verbose {
+            println!("  записей боя {journals}, сборок {tried}");
+        }
+        (v, tried)
+    };
+    let (mut cur, mut tried) = up(&mut arts, true);
     println!("от конфига: {cur:.1}");
     for s in 0..starts {
         let mut x: Vec<Art> = (0..arts.len() as u64).map(|k| Art::random(s * 16 + k + 1)).collect();
@@ -157,7 +126,7 @@ fn main() {
                 *a = a.with_er(*e, false);
             }
         }
-        let (v, n) = climb(&mut x, &er, &f, &names, &t, false);
+        let (v, n) = up(&mut x, false);
         tried += n;
         println!("старт {}: {x0:.1} → {v:.1}  ({:.0} с)  {}", s + 1, t.elapsed().as_secs_f64(), x.iter().map(|a| a.show()).collect::<Vec<_>>().join(" | "));
         if v > cur {

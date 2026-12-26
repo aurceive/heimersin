@@ -1,5 +1,5 @@
 # Лучшая сейчас пара «ротация + сборка» Сандроне: случайные энергия и задержка 0–10 кадров перед каждым действием (docs/search/lag.md). Строка — круг.
-# score -rot 6 — 231 785 ± 102 DPS (прежний рекорд, history/no-lag.txt, — 193 107); gcsim с той же задержкой — 231 749 ± 312 (250 боёв).
+# score -rot 6 — 232 240 ± 102 DPS (прежний рекорд, history/2026-12-26.txt, — 231 785); gcsim с той же задержкой — 231 957 ± 80 (500 боёв). Найдено ростером: у Яэ «Застывшее сердце зимы».
 sandrone char lvl=90/90 cons=0 talent=10,10,10;
 sandrone add weapon="bladeofatonement" refine=5 lvl=90/90;
 sandrone add set="deepshadow" count=4;
@@ -13,10 +13,10 @@ odette add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cd=0.622;
 odette add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*2 cr=0.0331*12 cd=0.0662*10;
 
 yae char lvl=90/90 cons=1 talent=10,10,10;
-yae add weapon="echoesoftheheart" refine=5 lvl=90/90;
+yae add weapon="wintersheavyheart" refine=1 lvl=90/90;
 yae add set="deepshadow" count=4;
 yae add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cd=0.622;
-yae add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*3 def=19.68*2 def%=0.062*2 em=19.82*3 er=0.0551*2 cr=0.0331*12 cd=0.0662*10;
+yae add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*4 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*2 cr=0.0331*12 cd=0.0662*10;
 
 danica char lvl=90/90 cons=0 talent=10,10,10;
 danica add weapon="bladeofatonement" refine=5 lvl=90/90;

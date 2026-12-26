@@ -6,6 +6,8 @@
 //! - [`beam`] — пучок по всему бою;
 //! - [`polish`] — спуск правками всех кругов сразу и встряски;
 //! - [`journal`] — урон ротации формулой от статов: сборки считаются без новых боёв;
+//! - [`fit`] — артефакты под ротацию по этим формулам;
+//! - [`roster`] — чем заменить оружие и сеты: каждая замена со своими статами;
 //! - [`worker`], [`chief`] — поиск с нуля: задания для одного потока и распорядитель, который их раздаёт.
 
 /// Обычный ананке: чем считает [`measure`].
@@ -14,11 +16,13 @@ use ananke as engine;
 pub mod acts;
 pub mod beam;
 pub mod chief;
+pub mod fit;
 pub mod journal;
 pub mod measure;
 pub mod plan;
 pub mod polish;
 pub mod ready;
+pub mod roster;
 pub mod solve;
 pub mod taped;
 pub mod worker;

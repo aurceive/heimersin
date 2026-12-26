@@ -1,5 +1,7 @@
 //! Сборка артефактов персонажа по KQMS и её запись строками `add stats` конфига.
 
+use ananke::sim::types::st;
+
 use crate::kqms::{CIRCLET, FIXED, FLOWER, FREE, GOBLET, PLUME, SANDS, SUBS, main_value, sub};
 
 /// Основные статы песков, кубка и короны (номера в [`SANDS`], [`GOBLET`], [`CIRCLET`]) и
@@ -125,6 +127,97 @@ impl Art {
             }
         }
         a
+    }
+
+    /// Ходы от сборки: свободный ролл из одного сабстата в другой; смена основного стата (лишние роллы, если их
+    /// больше предела, — в один сабстат, все варианты).
+    pub fn moves(&self) -> Vec<Art> {
+        let a = self;
+        let mut out = Vec::new();
+        for i in 0..10 {
+            for j in 0..10 {
+                if i != j && a.free[i] > 0 && a.free[j] < a.cap(j) {
+                    let mut b = *a;
+                    b.free[i] -= 1;
+                    b.free[j] += 1;
+                    out.push(b);
+                }
+            }
+        }
+        let mut mains = Vec::new();
+        for s in 0..SANDS.len() as u8 {
+            mains.push(Art { sands: s, ..*a });
+        }
+        for g in 0..GOBLET.len() as u8 {
+            mains.push(Art { goblet: g, ..*a });
+        }
+        for c in 0..CIRCLET.len() as u8 {
+            mains.push(Art { circlet: c, ..*a });
+        }
+        for m in mains {
+            if m == *a {
+                continue;
+            }
+            if m.valid() {
+                out.push(m);
+                continue;
+            }
+            // лишние роллы — в один сабстат, где есть место
+            let mut base = m;
+            let mut extra = 0;
+            for i in 0..10 {
+                let c = base.cap(i);
+                if base.free[i] > c {
+                    extra += base.free[i] - c;
+                    base.free[i] = c;
+                }
+            }
+            for j in 0..10 {
+                let mut b = base;
+                if b.free[j] + extra <= b.cap(j) {
+                    b.free[j] += extra;
+                    out.push(b);
+                }
+            }
+        }
+        out
+    }
+
+    /// Статы от артефактов: номер стата в ананке и сколько он прибавляет.
+    pub fn stats(&self) -> [f64; ananke::stats::FULL_STATS] {
+        let at = |k: &str| match k {
+            "hp" => st::HP,
+            "hp%" => st::HPP,
+            "atk" => st::ATK,
+            "atk%" => st::ATKP,
+            "def" => st::DEF,
+            "def%" => st::DEFP,
+            "em" => st::EM,
+            "er" => st::ER,
+            "cr" => st::CR,
+            "cd" => st::CD,
+            "heal" => st::HEAL,
+            "pyro%" => st::PYROP,
+            "hydro%" => st::HYDROP,
+            "cryo%" => st::CRYOP,
+            "electro%" => st::ELECTROP,
+            "anemo%" => st::ANEMOP,
+            "geo%" => st::GEOP,
+            "phys%" => st::PHYP,
+            "dendro%" => st::DENDROP,
+            _ => panic!("not a stat: {k}"),
+        };
+        let mut v = [0.0; ananke::stats::FULL_STATS];
+        let m = self.mains();
+        v[at(m[0])] += FLOWER.1;
+        v[at(m[1])] += PLUME.1;
+        for k in &m[2..] {
+            v[at(k)] += main_value(k);
+        }
+        for (i, (k, r)) in SUBS.iter().enumerate() {
+            v[at(k)] += r * (FIXED + self.free[i]) as f64;
+        }
+        v
     }
 
     /// Короткая запись: основные статы и свободные роллы.
