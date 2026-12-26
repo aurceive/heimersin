@@ -32,7 +32,7 @@ ananke считает бои семи отрядов (user, Варка, Флин
 Нужен Rust (stable) с инструментами сборки MSVC.
 
 ```powershell
-cargo test
+python tools/test.py
 ```
 
 Быстрее, около минуты, — `sh tools/test.sh ananke` и `sh tools/test.sh pronoia`: сборка без LTO, тесты параллельно.
