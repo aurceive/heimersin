@@ -1,5 +1,5 @@
 //! Флинс (электро, копьё): навык включает электро-атаки и «Северную грозу», после неё взрыв — дешёвая
-//! «Громовая симфония» лунным зарядом. Созвездия не сделаны.
+//! «Громовая симфония» лунным зарядом. Созвездия — до третьего.
 
 use crate::num::num;
 use std::collections::BTreeMap;
@@ -7,16 +7,19 @@ use std::collections::BTreeMap;
 use super::{PLAYER, abil_info, attack_info, normal_cancel, pt, set, table};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
-use crate::sim::combat::{AttackInfo, AttackPattern, CbFn, cb};
+use crate::sim::combat::{AttackInfo, AttackPattern, CbFn, Pos, cb};
 use crate::sim::event::{Args, Ev};
 use crate::sim::mods::{Kind, Mod, stat_fn};
 use crate::sim::react::{LC_KEY, LUNAR_CHARGE_ENABLE_KEY};
 use crate::sim::tables::{flins as t, icd};
-use crate::sim::types::{Action, AnimState, Element, Failure, Params, StrikeType, TargetKind, st, tag, total_atk, zero_stats};
+use crate::sim::types::{Action, AnimState, Element, Failure, Params, StrikeType, TargetKind, TargetRef, st, tag, total_atk, zero_stats};
 use crate::sim::{Sim, SimResult};
 
 pub struct Flins;
 
+const C1_KEY: &str = "flins-c1";
+const C2_KEY: &str = "flins-c2";
+const C2_DELAY: i32 = 20;
 const SKILL_KEY: &str = "manifest-flame";
 const PARTICLE_ICD_KEY: &str = "flins-particle-icd";
 const STORM_CD_KEY: &str = "spearstorm-cd";
@@ -43,8 +46,8 @@ fn attack_frames() -> [Frames; 5] {
 
 pub fn new(sim: &mut Sim, c: usize, _p: &BTreeMap<String, i64>) -> SimResult<()> {
     let ch = &mut sim.chars[c];
-    if ch.cons > 0 {
-        return Err("flins c1+ is not implemented yet".into());
+    if ch.cons > 3 {
+        return Err("flins c4+ is not implemented yet".into());
     }
     ch.energy_max = 80.0;
     ch.normal_hit_num = 5;
@@ -83,6 +86,18 @@ fn particle_cb(c: usize) -> Option<CbFn> {
         sim.add_status(c, PARTICLE_ICD_KEY, 120, true);
         let d = sim.chars[c].particle_delay;
         sim.queue_particle("flins", 1.0, Element::Electro, d);
+    })
+}
+
+/// C2: the first normal attack to hit within 6 s of the spearstorm adds a Lunar-Charged strike.
+fn c2_cb(c: usize) -> Option<CbFn> {
+    cb(c, |sim, a, &c| {
+        if a.target.kind() != TargetKind::Enemy || !sim.status_active(c, C2_KEY) {
+            return;
+        }
+        sim.delete_mod(c, C2_KEY);
+        let ap = sim.combat.circle_on_target(Pos::Target(a.target), None, 2.5);
+        sim.queue_attack(lunar(c, "The Devil's Wall (C2)", 0.5), ap, C2_DELAY, C2_DELAY, vec![]);
     })
 }
 
@@ -130,7 +145,10 @@ fn spearstorm(sim: &mut Sim, c: usize) -> KResult<ActionInfo> {
     let ai = info(c, "Northland Spearstorm", tag::ELEMENTAL_ART, t::SKILL_DMG[sim.chars[c].talent_skill() as usize]);
     let ap = sim.combat.box_on_target(PLAYER, None, 4.0, 6.0);
     sim.queue_attack(ai, ap, STORM_HITMARK, STORM_HITMARK, vec![]);
-    sim.add_status(c, STORM_CD_KEY, 6 * 60, false);
+    sim.add_status(c, STORM_CD_KEY, if sim.chars[c].cons >= 1 { 4 } else { 6 } * 60, false);
+    if sim.chars[c].cons >= 2 {
+        sim.add_status(c, C2_KEY, 6 * 60, true);
+    }
     sim.add_status(c, SYMPHONY_KEY, 6 * 60, true);
     use Action::*;
     let f = table(42, &[(Attack, 28), (Burst, 28), (Dash, 26), (Jump, 26), (Walk, 32)]);
@@ -164,6 +182,24 @@ impl Kit for Flins {
             sim.add_mod(c, Mod::new("flins-a4", -1, Kind::Stat { stat: Some(st::EM), extra: true, amount }));
         }
         lunar_charge_bonus(sim, c, "flins-lc-bonus");
+        if sim.chars[c].cons >= 1 {
+            // anyone's reaction
+            sim.subscribe(Ev::LunarCharged, C1_KEY, c, |sim, a, &c| {
+                let Args::Hit { target, .. } = a else { return };
+                if target.kind() == TargetKind::Enemy && !sim.status_active(c, C1_KEY) {
+                    sim.add_energy(c, C1_KEY, 8.0);
+                    sim.add_status(c, C1_KEY, 330, true);
+                }
+            });
+        }
+        if sim.chars[c].cons >= 2 && sim.moonsign_level() >= 2 {
+            sim.subscribe(Ev::EnemyDamage, "flins-c2-gleam", c, |sim, a, &c| {
+                let Args::Damage { target: TargetRef::Enemy(e), atk, .. } = a else { return };
+                if atk.info.actor == c && sim.player.active == c && atk.info.element == Element::Electro {
+                    sim.enemy_add_resist_mod(*e, "flins-c2-res", 7 * 60, true, Element::Electro, -0.25);
+                }
+            });
+        }
         Ok(())
     }
 
@@ -188,7 +224,10 @@ impl Kit for Flins {
                 c,
                 (c, on, ai, ap),
                 |sim, (c, on, ai, ap)| {
-                    let cbs = if *on { vec![particle_cb(*c)] } else { vec![] };
+                    let mut cbs = if *on { vec![particle_cb(*c)] } else { vec![] };
+                    if sim.chars[*c].cons >= 2 {
+                        cbs.push(c2_cb(*c));
+                    }
                     sim.queue_attack(ai.clone(), ap.clone(), 0, 0, cbs);
                 },
                 hit,

@@ -1,5 +1,5 @@
 //! Митя (электро, катализатор): призмы копятся, пока идёт звёздная проводимость. Навык нажатием — призмы дают
-//! мастерство отряду и бьют сами; удержанием — их тратит особая заряженная атака. Созвездия не перенесены.
+//! мастерство отряду и бьют сами; удержанием — их тратит особая заряженная атака. Созвездия — до третьего.
 
 use crate::num::{Real, num};
 use std::collections::BTreeMap;
@@ -11,9 +11,9 @@ use crate::sim::combat::{AttackInfo, cb};
 use crate::sim::data::At;
 use crate::sim::event::{Args, Ev};
 use crate::sim::mods::{Kind, Mod, stat_fn};
-use crate::sim::react::STELLAR_CONDUCT_ENABLE_KEY;
+use crate::sim::react::{POLESTAR_FIELD_KEY, STELLAR_CONDUCT_ENABLE_KEY};
 use crate::sim::tables::{icd, mitya as t};
-use crate::sim::types::{Action, AnimState, Element, Failure, Params, StrikeType, TargetKind, st, tag, zero_stats};
+use crate::sim::types::{Action, AnimState, Element, Failure, Params, StrikeType, TargetKind, TargetRef, st, tag, zero_stats};
 use crate::sim::{Sim, SimResult};
 
 pub struct Mitya;
@@ -41,7 +41,11 @@ struct State {
 crate::canon_enum!(Mode);
 crate::canon_struct!(State { mode, charge_dur, prisms, a4_stacks } time { skill_src, charge_src, prism_src, remove_src });
 
-const MAX_PRISMS: i32 = 4;
+/// How many prisms he can carry.
+fn max_prisms(sim: &Sim, c: usize) -> i32 {
+    if sim.chars[c].cons >= 1 { 5 } else { 4 }
+}
+const C1_ICD_KEY: &str = "mitya-c1-icd";
 const SKILL_KEY: &str = "mitya-skill";
 const RECAST_KEY: &str = "mitya-skill-recast";
 const RECAST_CD_KEY: &str = "mitya-skill-recast-cd";
@@ -92,8 +96,8 @@ fn burst_frames() -> Frames {
 
 pub fn new(sim: &mut Sim, c: usize, _p: &BTreeMap<String, i64>) -> SimResult<()> {
     let ch = &mut sim.chars[c];
-    if ch.cons > 0 {
-        return Err("mitya c1+ is not implemented yet".into());
+    if ch.cons > 3 {
+        return Err("mitya c4+ is not implemented yet".into());
     }
     ch.energy_max = 60.0;
     ch.normal_hit_num = 3;
@@ -169,8 +173,13 @@ fn prism_ticker(sim: &mut Sim, c: usize, src: i32) {
 }
 
 fn add_prism(sim: &mut Sim, c: usize) {
+    let max = max_prisms(sim, c);
+    if sim.chars[c].cons >= 1 && !sim.status_active(c, C1_ICD_KEY) {
+        sim.add_status(c, C1_ICD_KEY, 8 * 60, true);
+        sim.add_energy(c, "mitya-c1", 10.0);
+    }
     st_of(sim, c).prisms += 1;
-    if mode(sim, c) == Mode::Press && state(sim, c).prisms > MAX_PRISMS {
+    if mode(sim, c) == Mode::Press && state(sim, c).prisms > max {
         consume_prism(sim, c);
         let lvl = sim.chars[c].talent_skill() as usize;
         let ai = stellar(c, "Prism Surge", t::SKILL_PRISM_SURGE[lvl]);
@@ -178,7 +187,7 @@ fn add_prism(sim: &mut Sim, c: usize) {
         sim.queue_attack(ai, ap, 0, 0, vec![]);
     } else {
         let s = st_of(sim, c);
-        s.prisms = s.prisms.min(MAX_PRISMS);
+        s.prisms = s.prisms.min(max);
     }
     let a4 = sim.chars[c].ascension >= 4;
     if a4 {
@@ -327,6 +336,41 @@ impl Kit for Mitya {
                 atk.info.base_dmg_bonus += (sim.char_stat(c, st::EM) * 0.028e-2).min(0.14);
             }
         });
+        let (n, cons) = (sim.chars.len(), sim.chars[c].cons);
+        for i in (0..n).filter(|_| cons >= 1) {
+            // while the core stands, for the character on the field
+            sim.add_mod(i, Mod::stat("mitya-c1", -1, Some(st::CD), (c, i), |sim, &(c, i)| {
+                (sim.player.active == i && mode(sim, c) != Mode::None).then(|| {
+                    let mut m = zero_stats();
+                    m[st::CD] = num(0.4);
+                    m
+                })
+            }));
+        }
+        for i in (0..n).filter(|_| cons >= 2) {
+            sim.add_mod(i, Mod::stat("mitya-c2", -1, Some(st::EM), (c, i), |sim, &(c, i)| {
+                let em = match mode(sim, c) {
+                    Mode::Press => 123.0,
+                    Mode::Hold if sim.player.active == i => 234.0,
+                    _ => return None,
+                };
+                let mut m = zero_stats();
+                m[st::EM] = num(em);
+                Some(m)
+            }));
+        }
+        if cons >= 2 {
+            // enemies in the field are taken to be all of them while the active character is in it; set anew right
+            // before every hit, so it ends together with the core and the field
+            sim.subscribe(Ev::EnemyHit, "mitya-c2-res", c, |sim, a, &c| {
+                let Args::Hit { target: TargetRef::Enemy(e), .. } = a else { return };
+                if mode(sim, c) != Mode::None && sim.status_active(sim.player.active, POLESTAR_FIELD_KEY) {
+                    for ele in [Element::Cryo, Element::Electro] {
+                        sim.enemy_add_resist_mod(*e, &format!("mitya-c2-{}", ele.name()), 1, false, ele, -0.2);
+                    }
+                }
+            });
+        }
         if sim.chars[c].ascension >= 1 {
             for i in 0..sim.chars.len() {
                 let amount = stat_fn(c, |sim, &c| {
@@ -410,7 +454,7 @@ impl Kit for Mitya {
                 };
                 sim.queue_attack(ai, ap, 1, 1, vec![particle_cb(c)]);
                 enter(sim, c, if hold { Mode::Hold } else { Mode::Press });
-                if hold {
+                for _ in 0..hold as i32 + (sim.chars[c].cons >= 1) as i32 {
                     add_prism(sim, c);
                 }
             },
