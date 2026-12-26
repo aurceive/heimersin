@@ -3,7 +3,6 @@
 pub mod api;
 pub mod eval;
 pub mod http;
-pub mod jobs;
 pub mod meta;
 pub mod store;
 

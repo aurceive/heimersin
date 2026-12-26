@@ -15,7 +15,7 @@ use std::time::Duration;
 use heimersin_app::{api::App, eval, http, store::Store};
 
 const PORT: u16 = 4774;
-const TOOLS: [&str; 3] = ["heimersin", "solve", "artsearch"];
+const TOOLS: [&str; 1] = ["heimersin"];
 
 /// The project folder this program was built from.
 fn root() -> PathBuf {

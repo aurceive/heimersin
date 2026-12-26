@@ -34,7 +34,7 @@ function readGood(text) {
   list('characters', x => ({...x, key: String(x.key), level: whole(x.level, 1, 100, 1), constellation: whole(x.constellation, 0, 6, 0), talent: Object.fromEntries(['auto', 'skill', 'burst'].map(t => [t, whole(x.talent?.[t], 1, 15, 1)]))}));
   list('weapons', x => ({...x, key: String(x.key), level: whole(x.level, 1, 90, 1), refinement: whole(x.refinement, 1, 5, 1), location: String(x.location ?? '')}));
   list('artifacts', x => ({...x, setKey: String(x.setKey), slotKey: String(x.slotKey), mainStatKey: String(x.mainStatKey), level: whole(x.level, 0, 20, 0), rarity: whole(x.rarity, 1, 5, 5), location: String(x.location ?? ''),
-    substats: (Array.isArray(x.substats) ? x.substats : []).filter(s => s?.key && Number.isFinite(+s.value)).map(s => ({...s, value: +s.value}))}));
+    substats: (Array.isArray(x.substats) ? x.substats : []).filter(s => s && typeof s === 'object').map(s => ({...s, key: String(s.key ?? ''), value: +s.value || 0}))}));
   if (!PARTS.some(p => v[p]?.length)) throw new Error(T('The file has no characters, weapons or artifacts.'));
   const odd = new Set([...(v.characters || []).map(x => x.key).filter(k => !everyone[low(k)]), ...(v.weapons || []).map(x => x.key).filter(k => !arms[low(k)]), ...(v.artifacts || []).map(x => x.setKey).filter(k => !suits[low(k)])]);
   return {data: v, odd: [...odd]};
@@ -99,7 +99,7 @@ function ownHero(k) {
 
 function pageArms() {
   let kind = '';
-  const box = h('div', {class: 'people'}), all = Object.values(arms).filter(w => w.rarity > 2).sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name, lang));
+  const box = h('div', {class: 'people'}), all = Object.values(arms).filter(w => w.rarity > 2 || mine.weapons.some(x => low(x.key) === w.key)).sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name, lang));
   const card = w => {
     const v = mine.weapons.filter(x => low(x.key) === w.key).sort((a, b) => b.refinement - a.refinement || b.level - a.level);
     return h('button', {class: 'card thing' + (v.length ? ' have' : ''), onclick: () => ownArm(w.key)}, arm(w.key), h('span', {}, h('b', {}, w.name), h('span', {class: 'dim small'}, `${w.rarity}★`, !pick[w.key] && ', ' + T('not in the simulator yet')),
@@ -141,7 +141,7 @@ function pageArtifacts() {
   const label = k => suits[low(k)]?.name || k;
   const piece = x => h('section', {class: 'card piece'}, h('div', {class: 'row spread'}, h('b', {}, label(x.setKey)), h('span', {class: 'num'}, '+' + x.level)),
     h('div', {class: 'row spread small'}, h('span', {}, T(SLOT[x.slotKey] || x.slotKey), ', ', stat(GOOD_STAT[x.mainStatKey]) || x.mainStatKey), h('span', {class: 'dim'}, `${x.rarity}★`)),
-    h('div', {class: 'small dim subs2'}, x.substats.map(s => h('span', {}, statText(s.key, s.value)))),
+    h('div', {class: 'small dim subs2'}, x.substats.filter(s => s.key).map(s => h('span', {}, statText(s.key, s.value)))),
     h('div', {class: 'row spread small'}, x.location ? h('span', {class: 'row wears'}, face(whose(x), 'round'), hero(whose(x)).name) : h('span', {class: 'dim'}, T('not equipped')), h('span', {class: 'dim num', title: T('CRIT value: twice CRIT Rate plus CRIT DMG')}, 'CV ' + point(critOf(x).toFixed(1)))));
   const fill = (again = true) => {
     if (again) shownN = 120;
@@ -163,17 +163,21 @@ function pageArtifacts() {
 // ---------------------------------------------------------------------------------------------
 // In a team
 
-/** Put the owned character's build into `x`: what is not known or not supported stays. Substats stay standard. */
+/** Put the owned character's build into `x`. What the simulator does not support stays as it was; its names are the answer. */
 function wearMine(x) {
-  const c = mineHero(x.key), worn = wornBy('artifacts', x.key), w = wornBy('weapons', x.key)[0];
+  const left = [], c = mineHero(x.key), worn = wornBy('artifacts', x.key), w = wornBy('weapons', x.key)[0];
   if (c) { x.cons = c.constellation; x.talents = ['auto', 'skill', 'burst'].map(t => Math.min(10, c.talent[t])); }
   if (w && pick[low(w.key)]?.class === pick[x.key].class) Object.assign(x, {weapon: low(w.key), refine: w.refinement, params: structuredClone(pick[low(w.key)].params)});
+  else if (w) left.push(weapon(low(w.key)).name);
   for (const s of ['sands', 'goblet', 'circlet']) { const k = GOOD_STAT[worn.find(a => a.slotKey === s)?.mainStatKey]; if (meta[s].includes(k)) x[s] = k; }
   const n = {};
   for (const a of worn) n[low(a.setKey)] = (n[low(a.setKey)] || 0) + 1;
-  const sets = Object.entries(n).filter(([k, n]) => n > 1 && meta.sets.some(s => s.key === k)).map(([key, n]) => ({key, count: n > 3 ? 4 : 2}));
+  const known = k => meta.sets.some(s => s.key === k);
+  for (const [k, m] of Object.entries(n)) if (m > 1 && !known(k)) left.push(setName(k));
+  const sets = Object.entries(n).filter(([k, n]) => n > 1 && known(k)).map(([key, n]) => ({key, count: n > 3 ? 4 : 2}));
   if (sets.length) x.sets = sets.some(s => s.count === 4) ? sets.filter(s => s.count === 4) : sets;
   // a new main stat leaves less room for the same free rolls
   x.free = x.free.map((r, i) => Math.min(r, room(x, i)));
   for (const s of ['cr', 'cd', 'atk%', 'er', 'em', 'hp%', 'def%']) { const i = meta.subs.indexOf(s), left = ROLLS - x.free.reduce((a, b) => a + b); if (left > 0) x.free[i] += Math.min(left, room(x, i) - x.free[i]); }
+  return left;
 }

@@ -21,6 +21,7 @@ async function search(bytes, task, { secs = 60, seed = 1, threads = Math.max(1, 
       let w = await make();
       while (!end && !stop()) {
         const o = await chief.ask({ next: now() });
+        if (o?.over) break;
         if (!o) { await new Promise(ok => { wake.push(ok); setTimeout(ok, 200); }); continue; }
         // упавший бой роняет только этот поток: его заменяет новый
         const got = await w.ask({ work: o }).catch(async e => { said(`задание не вышло: ${e.message}`); w.end(); w = await make(); return 'Nothing'; });

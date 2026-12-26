@@ -1,11 +1,13 @@
 'use strict';
-// The rotation search of the local app: the window that starts it and the page #search that shows it. The server runs one
-// search at a time (`jobs.rs`) and saves every improvement to My teams, so the page may be closed meanwhile.
+// The rotation search: the window that starts it, the work itself and the page #search that shows it. It runs in this
+// browser on workers with the pronoia module (docs/browser.md), in passes of rotation and artifacts in turn. Only what is
+// better on the check rolls is kept, and every improvement is saved to My teams at once: stopping loses nothing.
 // Loaded before base.js and uses its pieces when called.
 
+/** The search now or the last one: what is shown on its page. */
 let job = null;
 const form = {minutes: '15', gear: true, scratch: false}; // the last choices
-/** A message from the server: an English template and its values. */
+/** A message as a template and its values, so that it follows the language. */
 const tell = v => T(...v);
 const searchTitle = () => job?.running ? T('Search: {0}', job.best ? int(job.best.mean) : '…') : T('Search');
 
@@ -26,11 +28,11 @@ function searchDialog({model: m, name, lag = [0, 10], here, into}) {
     if (k && !touched) who.querySelector('select').value = carry = k;
   }).catch(() => {});
   const start = guard(async () => {
+    if (job?.running) throw new Error(T('A search is already running: {0}.', job.name));
     const id = here ? await into() : null;
-    job = await call('/api/job/start', {model: {...m, circles: empty ? [] : m.circles}, name: here || name.endsWith(tag) ? name : name + tag, into: id, minutes: +form.minutes, gear: form.gear, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag});
     shut();
+    startSearch({model: {...m, circles: empty ? [] : m.circles}, name: here || name.endsWith(tag) ? name : name + tag, into: id, minutes: +form.minutes, gear: form.gear, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag});
     go('#search');
-    watchSearch();
   });
   dialog(h('div', {class: 'row spread'}, h('h2', {}, empty ? T('Search for a rotation') : T('Find a better rotation')), h('button', {type: 'button', onclick: shut}, T('Close'))),
     h('p', {class: 'dim'}, T('The search takes this team with its gear and conditions. Weapons and sets stay the same.'), ' ', here ? T('The found rotation is written right into this team.') : T('The result becomes a new variant in My teams, this one does not change.')),
@@ -65,11 +67,12 @@ function drawSearch() {
       four(found ? found.model.heroes : j.heroes.map(key => ({key}))),
       h('div', {class: 'progress', role: 'img', 'aria-label': T('{0} of {1}', clock(j.elapsed), clock(total))}, h('i', {style: `width:${j.running ? Math.min(100, j.elapsed / total * 100) : 100}%`})),
       h('div', {class: 'row spread'}, h('span', {}, j.running ? tell(j.step) : tell(j.end), j.running && j.elapsed > total && h('span', {class: 'dim'}, ' ' + T('Time is up, finishing this step.'))), h('span', {class: 'num dim'}, T('{0} of {1}', clock(j.elapsed), clock(total)))),
+      j.running && j.trying && h('span', {class: 'dim small num'}, T('Best of this pass so far: about {0}', int(j.trying))),
       j.best && h('div', {class: 'row'}, h('b', {class: 'dps'}, int(j.best.mean)), h('span', {class: 'dim num'}, `± ${int(j.best.se)} DPS`), gain != null && h('span', {class: 'num ' + (gain > 0 ? 'good' : 'dim')}, gain > 0 ? T('+{0} over the start', pct(gain)) : T('not better than the start yet'))),
       j.points.length > 1 && climb(j.points, Math.max(j.elapsed, 1)),
       h('div', {class: 'row'}, found && h('a', {id: 'se-open', class: 'btn' + (j.running ? '' : ' main'), href: `#own/${squadId(found.heroes)}/${encodeURIComponent(found.id)}`}, T('Open the result')),
-        found && !j.running && h('button', {id: 'se-again', onclick: () => searchOwn(found)}, T('Search further')), j.running && h('button', {id: 'se-stop', onclick: guard(async () => { job = await call('/api/job/stop', {}); drawSearch(); })}, T('Stop'))),
-      j.running && empty(T('Every improvement is saved to My teams at once. You can open other pages or close this one: the search runs in the app.'))),
+        found && !j.running && h('button', {id: 'se-again', onclick: () => searchOwn(found)}, T('Search further')), j.running && h('button', {id: 'se-stop', onclick: stopSearch}, T('Stop'))),
+      j.running && empty(T('Every improvement is saved to My teams at once. You can open other pages here, but keep this tab open.'))),
     h('section', {class: 'card'}, h('h2', {}, T('Attempts')), j.log.length ? h('table', {class: 'tries'}, h('tbody', {}, j.log.slice(-60).reverse().map(note))) : empty(T('No results yet.'))));
   if (was?.startsWith('se-')) $(was)?.focus();
 }
@@ -83,29 +86,135 @@ function climb(p, end) {
   return h('div', {}, s, h('div', {class: 'row spread num small dim'}, h('span', {}, int(lo)), h('span', {}, int(hi))));
 }
 
-let watching = false, seen = '';
-/** Follow the search while it runs, on every page. */
-async function watchSearch() {
-  if (watching) return;
-  watching = true;
+// ---------------------------------------------------------------------------------------------
+// The work
+
+const SLICE = [15, 60]; // seconds for one attempt; shorter when time is short, or one would use it all
+let crew = null; // workers of the attempt in progress
+
+const elapsed = () => job.running ? (performance.now() - job.begun) / 1000 : job.elapsed;
+function stopSearch() {
+  if (!job?.running) return;
+  job.stop = true;
+  crew?.forEach(w => w.end());
+}
+/** One attempt by pronoia: `ready` are rotations to start from, none means from scratch. The answer is the best config. */
+async function solve({src, carry, ready, lag, secs, seed}) {
+  pool ||= makePool();
+  const n = pool.n, begun = performance.timeOrigin + performance.now(), now = () => (performance.timeOrigin + performance.now() - begun) / 1000;
+  const mine = crew = new Set();
+  const make = async () => {
+    const w = await pool.make(begun);
+    if (job.stop) w.end(); else mine.add(w);
+    await w.ask({task: {src, carry, ready, lag, walk: false}});
+    return w;
+  };
+  let best = null, end = null, wake = [];
   try {
-    for (let lost = 0; ;) {
-      try { job = await call('/api/job'); lost = 0; } catch (e) { if (++lost === 3) { say(e.message); break; } }
-      const mark = job?.saved ? job.saved + job.best?.mean : '';
-      if (mark && mark !== seen) {
-        seen = mark;
-        await loadOwn().catch(() => {});
-        // an open editor of the same team takes the found rotation, unless it has changes of its own
-        const {path} = at();
-        if (path[0] === 'edit' && ed?.id === job.saved && !dirty() || path[0] === 'own' && (!path[1] || path[1] === squadId(job.heroes)) && !$('dialog')?.open) route();
+    const chief = await make();
+    await chief.ask({lead: {secs, seed, threads: n}});
+    const one = async () => {
+      let w = await make();
+      while (!end && !job.stop) {
+        const o = await chief.ask({next: now()});
+        if (o?.over) break;
+        // nothing to do until another worker answers
+        if (!o) { await new Promise(ok => { wake.push(ok); setTimeout(ok, 200); }); continue; }
+        // a failed fight takes down only its own worker
+        const got = await w.ask({work: o}).catch(async e => { if (job.stop) throw e; w.end(); mine.delete(w); w = await make(); return 'Nothing'; });
+        const r = await chief.ask({done: {id: o.id, got, now: now()}});
+        if (r.best) { best = r.best.file; job.trying = r.best.dps; }
+        if (r.end) end = r.end;
+        wake.splice(0).forEach(f => f());
       }
-      const a = $('searching');
-      if (a) a.textContent = searchTitle();
-      if (at().path[0] === 'search') { if ($('search')) drawSearch(); else if (job?.name) route(); }
-      if (!job?.running) break;
-      await new Promise(r => setTimeout(r, 1000));
+    };
+    await Promise.all(Array.from({length: n}, one));
+  } catch (e) {
+    // stopped by the user: what is found so far still counts
+    if (!job.stop) throw e;
+  } finally {
+    mine.forEach(w => w.end());
+    if (crew === mine) crew = null;
+    job.trying = null;
+  }
+  return end?.file || best;
+}
+
+/** Score a rotation; keep and save it if it is better than the best one. */
+async function consider(m, what, order) {
+  const note = {at: elapsed(), what, mean: null, better: false, error: null};
+  job.log.push(note);
+  const [r] = await call('/api/eval', {items: [m], lag: order.lag, rolls: 300, detail: false});
+  note.at = elapsed();
+  if (r.error) { note.error = [r.error]; return; }
+  note.mean = r.mean;
+  if (job.best && r.skipped > 0) { note.error = ['some action cannot be played in some fights']; return; }
+  if (job.best && r.mean <= job.best.mean * (1 + 1e-6)) return;
+  note.better = true;
+  job.model = m;
+  job.best = {mean: r.mean, se: r.se, lag: order.lag};
+  job.points.push([note.at, r.mean]);
+  return true;
+}
+async function saveFound(order) {
+  const {id} = await call('/api/save', {id: job.saved || order.into, name: order.name, model: job.model, rating: job.best});
+  job.saved = id;
+  await loadOwn();
+  // an open editor of the same team takes the found rotation, unless it has changes of its own
+  const {path} = at();
+  if (path[0] === 'edit' && ed?.id === id && !dirty() || path[0] === 'own' && (!path[1] || path[1] === squadId(job.heroes)) && !$('dialog')?.open) route();
+}
+async function passes(order) {
+  const text = async m => (await call('/api/text', m)).text, over = () => job.stop || elapsed() >= order.minutes * 60;
+  const step = (...what) => { job.step = what; drawSearch(); return what; };
+  const attempt = async (what, src, ready, seed) => {
+    const secs = Math.round(Math.max(SLICE[0], Math.min(SLICE[1], order.minutes * 60 - elapsed())));
+    const file = await solve({src, carry: order.carry, ready, lag: order.lag, secs, seed});
+    if (!file) { if (!job.stop) job.log.push({at: elapsed(), what, mean: null, better: false, error: ['no rotation could be played']}); return false; }
+    if (await consider(await call('/api/parse', {text: file}), what, order)) await saveFound(order);
+    return true;
+  };
+  let {scratch} = order, start = await text({...order.model, circles: []});
+  if (order.model.circles.length) {
+    if (await consider(order.model, step('Current rotation'), order)) job.start = job.best;
+  }
+  for (let k = 1; !over(); k++) {
+    if (scratch) await attempt(step('Pass {0}: from scratch', k), start, [], 7 * k);
+    if (over()) return;
+    if (job.best) {
+      const now = await text(job.model);
+      // an unplayable rotation is no starting point
+      if (!await attempt(step('Pass {0}: improving the best one', k), now, [now], 7 * k)) scratch = true;
+    } else {
+      scratch = true;
+      if (k >= 3) return 'No rotation could be played in three attempts: check the team and the gear';
     }
-  } finally { watching = false; }
+    if (over()) return;
+    if (order.gear && job.best) {
+      const what = step('Pass {0}: artifacts', k);
+      if (await consider(await engineAsk({refit: {model: job.model, lag: order.lag}}), what, order)) await saveFound(order);
+      // the next rotation is built for the new gear
+      start = await text({...job.model, circles: []});
+    }
+  }
+}
+async function startSearch(order) {
+  const j = job = {running: true, stop: false, begun: performance.now(), elapsed: 0, name: order.name, heroes: order.model.heroes.map(x => x.key), dry: order.model.dry, lag: order.lag, minutes: order.minutes, step: ['Starting'], start: null, best: null, model: null, points: [], log: [], saved: null, end: [], trying: null};
+  const tick = setInterval(() => {
+    j.elapsed = elapsed();
+    if ($('searching')) $('searching').textContent = searchTitle();
+    drawSearch();
+  }, 1000);
+  try {
+    j.end = [await passes(order) || (!j.stop ? 'Time is up' : j.best ? 'Stopped' : 'Stopped before the first rotation was found')];
+  } catch (e) {
+    j.end = ['The search stopped: {0}', e.message];
+  }
+  clearInterval(tick);
+  j.elapsed = elapsed();
+  j.running = false;
+  drawFrame();
+  drawSearch();
 }
 
 /** Unsaved changes left by the previous page (/old) become drafts of the new editor. */

@@ -323,7 +323,7 @@ function heroCard(x, n) {
       h('button', {id: id('more' + i), 'aria-label': T('{0}: more', stat(k)), disabled: x.free[i] >= room(x, i) || sum >= ROLLS, onclick: () => edit1(x.key, y => { y.free[i]++; }, id('rolls'))}, '+')))));
   return h('section', {class: 'card gear', style: tint(x.key, keys)}, h('div', {class: 'cap'}, face(x.key), h('h3', {}, hero(x.key).name + twin(x.key))),
     h('div', {class: 'fields'},
-      (mineHero(x.key) || wornBy('weapons', x.key).length > 0) && h('button', {id: id('mine'), title: T('Constellation, talents, weapon, sets and main stats from the game. Substats stay standard.'), onclick: () => change(m => wearMine(m.heroes.find(y => y.key === x.key)))}, T('Use my build')),
+      (mineHero(x.key) || wornBy('weapons', x.key).length > 0) && h('button', {id: id('mine'), title: T('Constellation, talents, weapon, sets and main stats from the game. Substats stay standard.'), onclick: () => { let left; change(m => { left = wearMine(m.heroes.find(y => y.key === x.key)); }); if (left.length) say(T('Not supported by the simulator yet, left as it was: {0}.', left.join(', '))); }}, T('Use my build')),
       h('div', {class: 'row pair'}, h('button', {id: id('swap'), onclick: () => chooseHero(n)}, T('Replace')), h('button', {id: id('drop'), 'aria-label': T('Remove {0}', hero(x.key).name), onclick: () => change(m => { m.heroes.splice(n, 1); })}, T('Remove'))),
       h('button', {id: id('weapon'), class: 'wide', onclick: () => chooseWeapon(x)}, arm(x.weapon), h('span', {}, weapon(x.weapon).name)),
       h('button', {id: id('sets'), class: 'wide', onclick: () => chooseSets(x)}, h('span', {}, setsName(x))),
@@ -399,10 +399,10 @@ function drawStatus() {
     h('div', {class: 'row strip'},
       h('label', {}, T('Energy'), h('select', {id: 'ed-dry', onchange: x => change(m => { m.dry = x.target.value === '1'; })}, [T('normal'), T('ignored')].map((t, i) => h('option', {value: i, selected: +e.model.dry === i}, t)))),
       h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; e.result = null; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none'))))),
-      e.id !== 'new' && h('button', {id: 'ed-copy', onclick: guard(() => saveTeam(true))}, T('Save as a copy')), !site && !no && h('button', {id: 'ed-search', onclick: searchEdited}, T('Find a better rotation')), h('button', {id: 'ed-import', onclick: importConfig}, T('Paste a config')),
+      e.id !== 'new' && h('button', {id: 'ed-copy', onclick: guard(() => saveTeam(true))}, T('Save as a copy')), !no && h('button', {id: 'ed-search', onclick: searchEdited}, T('Find a better rotation')), h('button', {id: 'ed-import', onclick: importConfig}, T('Paste a config')),
       d && h('button', {id: 'ed-reset', onclick: () => { e.name = e.was; e.lag = e.wasLag; $('ed-name').value = e.name; change(m => { for (const k in m) delete m[k]; Object.assign(m, clone(e.base)); }); touched(true); }}, T('Discard changes')),
       d && h('span', {class: 'dim small'}, T('Unsaved, kept in this browser'))),
-    no && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), !site && !unfit(e.model) && h('button', {id: 'ed-search', onclick: searchEdited}, T('Search for a rotation')))),
+    no && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), !unfit(e.model) && h('button', {id: 'ed-search', onclick: searchEdited}, T('Search for a rotation')))),
     !no && e.error && h('div', {class: 'note'}, e.error), ...notes.map(t => h('div', {class: 'note'}, t))].filter(Boolean));
   if (was?.startsWith('ed-') && document.activeElement?.id !== was) $(was)?.focus();
 }

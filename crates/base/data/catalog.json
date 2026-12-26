@@ -1,6 +1,24 @@
 {
 	"characters": [
 		{
+			"key": "kachina",
+			"name": "Качина",
+			"en": "Kachina",
+			"element": "geo",
+			"weapon": "polearm",
+			"rarity": 4,
+			"enka": "10000100-10001"
+		},
+		{
+			"key": "nefer",
+			"name": "Нефер",
+			"en": "Nefer",
+			"element": "dendro",
+			"weapon": "catalyst",
+			"rarity": 5,
+			"enka": "10000122-12201"
+		},
+		{
 			"key": "aino",
 			"name": "Айно",
 			"en": "Aino",
@@ -3276,6 +3294,12 @@
 		}
 	],
 	"sets": [
+		{
+			"key": "empyreansojourn",
+			"name": "Эмпирейское бытие",
+			"en": "Empyrean Sojourn",
+			"enka": "15050"
+		},
 		{
 			"key": "gambler",
 			"name": "Азартный игрок",

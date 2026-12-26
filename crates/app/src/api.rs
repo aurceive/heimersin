@@ -11,7 +11,6 @@ use base::data::{Base, Calc};
 
 use crate::eval::{self, Task};
 use crate::http::{Request, Response};
-use crate::jobs::{Jobs, Order};
 use crate::meta;
 use crate::model::Model;
 use crate::store::{Rating, Store};
@@ -19,8 +18,7 @@ use crate::store::{Rating, Store};
 type Times = [Option<std::time::SystemTime>; 2];
 
 pub struct App {
-    pub store: Arc<Store>,
-    pub jobs: Jobs,
+    pub store: Store,
     /// Results so far: variant and conditions → answer.
     seen: Mutex<HashMap<String, Value>>,
     /// The rotation base and the times of its files: after `base fill` it is reread by itself.
@@ -43,8 +41,7 @@ fn from<T: for<'a> Deserialize<'a>>(body: &str) -> Result<T, String> {
 
 impl App {
     pub fn new(store: Store, dev: bool) -> App {
-        let store = Arc::new(store);
-        App { jobs: Jobs::new(store.clone()), store, seen: Mutex::default(), base: Mutex::default(), dev }
+        App { store, seen: Mutex::default(), base: Mutex::default(), dev }
     }
 
     fn base(&self) -> Result<Arc<Base>, String> {
@@ -128,8 +125,7 @@ impl App {
         let mut out: Vec<Option<Value>> = t.items.iter().map(|m| lock().get(&key(m)).cloned()).collect();
         let todo: Vec<usize> = (0..out.len()).filter(|&i| out[i].is_none()).collect();
         if !todo.is_empty() {
-            // a running search leaves two threads for evaluation
-            let threads = if self.jobs.running() { 2 } else { std::thread::available_parallelism().map_or(2, |n| n.get()).saturating_sub(2).clamp(1, 10) };
+            let threads = std::thread::available_parallelism().map_or(2, |n| n.get()).saturating_sub(2).clamp(1, 10);
             let some = Task { items: todo.iter().map(|&i| t.items[i].clone()).collect(), ..t.clone() };
             let v = eval::run(&some, threads, Duration::from_secs(90))?;
             let mut s = lock();
@@ -163,7 +159,6 @@ impl App {
                 Ok(json!({"items": v, "bad": bad}))
             }
             ("GET", "/api/variant") => Ok(json!(self.store.get(arg.strip_prefix("id=").unwrap_or(""))?)),
-            ("GET", "/api/job") => Ok(self.jobs.state()),
             ("POST", "/api/calc") => self.add_calc(from(&q.body)?),
             ("POST", "/api/save") => {
                 let s: Save = from(&q.body)?;
@@ -180,14 +175,6 @@ impl App {
             }
             ("POST", "/api/text") => Ok(json!({"text": from::<Model>(&q.body)?.text()?})),
             ("POST", "/api/eval") => self.eval(from(&q.body)?),
-            ("POST", "/api/job/start") => {
-                self.jobs.start(from::<Order>(&q.body)?)?;
-                Ok(self.jobs.state())
-            }
-            ("POST", "/api/job/stop") => {
-                self.jobs.stop();
-                Ok(self.jobs.state())
-            }
             _ => Err("no such address".into()),
         }
     }

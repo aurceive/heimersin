@@ -18,7 +18,7 @@ const int = x => Math.round(x).toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US')
 const point = s => lang === 'ru' ? s.replace('.', ',') : s;
 const pct = x => point((x * 100).toFixed(1)).replace('-', '−') + (lang === 'ru' ? '\u00a0%' : '%');
 
-/** The site without a server (docs/site.md): `site.js` answers instead, and there is no search. */
+/** The site without a server (docs/site.md): `site.js` answers instead. */
 const site = typeof answer === 'function';
 async function call(path, body) {
   if (site) try { return await answer(path, body); } catch (e) { throw new Error(T(e.message)); }
@@ -58,8 +58,8 @@ const hero = k => everyone[inSquad(k)] || {key: k, name: k, element: ''};
 const twin = k => (k.startsWith('lumine') ? ` (${T('Lumine')})` : k.startsWith('aether') ? ` (${T('Aether')})` : '');
 /** Who made or calculated it: the names stored in the data are Russian. */
 const author = a => a === 'Пронойя' ? T('Pronoia') : a === 'вы' || a === 'you' ? T('you') : a;
-const weapon = k => pick[k] || {name: k, class: ''};
-const setName = k => pick[k]?.name || k;
+const weapon = k => pick[k] || arms[k] || {name: k, class: ''};
+const setName = k => (pick[k] || suits[k])?.name || k;
 const team = keys => keys.map(k => hero(k).name).join(', ');
 /** The result of a calculation. A rotation that cannot be played is a valid answer too. */
 const plays = c => 2 * c.whole >= c.rolls;
@@ -203,7 +203,7 @@ async function pageSquad(id, tab) {
   const choose = (name, label, list, value) => h('label', {}, label, h('select', {onchange: e => go(here({[name]: e.target.value}))}, list.map(([k, n]) => h('option', {value: k, selected: k === value}, n))));
   return [
     h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: link('squads', {r: null, l: null, e: null}), 'aria-label': T('Back to the Base')}, '←'), h('h1', {}, team(s.heroes)), h('span', {class: 'chip'}, T('Base'))),
-      v.cur.c && h('div', {class: 'row'}, !site && h('button', {onclick: () => searchDialog({model: model(v.cur), name: T('{0}, Base No. {1}', hero(v.cur.r.order[0]).name, v.cur.n)})}, T('Find a better rotation')), h('button', {class: 'main', onclick: guard(() => take(v.cur))}, T('Copy to My teams')))),
+      v.cur.c && h('div', {class: 'row'}, h('button', {onclick: () => searchDialog({model: model(v.cur), name: T('{0}, Base No. {1}', hero(v.cur.r.order[0]).name, v.cur.n)})}, T('Find a better rotation')), h('button', {class: 'main', onclick: guard(() => take(v.cur))}, T('Copy to My teams')))),
     h('nav', {class: 'tabs', 'aria-label': T('Team tabs')}, tabs.map(([k, n, who]) => h('a', {class: who && 'who', href: link(`squad/${id}${k && '/' + k}`), 'aria-current': k === now && 'page', 'aria-label': n}, who && face(who, 'round'), h('span', {}, n)))),
     h('div', {class: 'row strip'},
       choose('r', T('Rotation'), v.rows.map(x => [x.r.id, T('No. {0}, {1}', x.n, dps(x.c))]), v.cur.r.id),
@@ -392,7 +392,7 @@ function tabCalc(s, d, v) {
   return [h('div', {class: 'two'},
     h('section', {class: 'card'}, h('h2', {}, T('Rotation No. {0}: what is calculated', v.cur.n)), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, T('Character')), h('th', {}, T('Weapons')), h('th', {}, T('Sets')))), h('tbody', {}, s.heroes.map(k => h('tr', {}, h('td', {}, hero(k).name), h('td', {class: 'num'}, n(k, x => x.weapon)), h('td', {class: 'num'}, n(k, x => x.sets.map(p => p.key).join())))))),
       empty(T('Builds with this rotation: {0}, including {1} that combine several swaps.', of.length, of.filter(x => c && x.heroes.filter((y, i) => gearKey(y) !== gearKey(c.heroes[i])).length > 1).length))),
-    h('div', {class: 'stack'}, countBox(s, d, v), c && plays(c) && h('section', {class: 'card'}, h('h2', {}, T('How this number was calculated')), kv([['DPS', `${int(c.mean)} ± ${int(c.se)}`], [T('Worst fight'), int(c.min)], [T('All rounds completed'), T('{0} of {1}', c.whole, c.rolls)], ...(c.version > 2 ? [] : [[T('Delay at the end'), c.delay ? many(c.delay, 'frame', 'frames') : T('none')]]), [T('Simulator'), T('{0}, version {1}', c.engine, c.version)], [T('Calculated by'), author(c.by)]]), empty(T('Six rounds, random energy and a delay of 0–10 frames before every action. '), c.version > 2 ? T('The last round lasts as long as rounds two to five on average.') : T('After the last action the fight lasts as long as is optimal, up to 10 s.'), T(' Repeating it gives the same number.')))))];
+    h('div', {class: 'stack'}, countBox(s, d, v), c && plays(c) && h('section', {class: 'card'}, h('h2', {}, T('How this number was calculated')), kv([['DPS', `${int(c.mean)} ± ${int(c.se)}`], [T('Worst fight'), int(c.min)], [T('All rounds completed'), T('{0} of {1}', c.whole, c.rolls)], [T('Simulator'), T('{0}, version {1}', c.engine, c.version)], [T('Calculated by'), author(c.by)]]), empty(T('Six rounds, random energy and a delay of 0–10 frames before every action. '), T('The last round lasts as long as rounds two to five on average.'), T(' Repeating it gives the same number.')))))];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -415,7 +415,7 @@ function pageOwn(id, variant) {
   ];
   const x = s.v.find(y => y.id === decodeURIComponent(variant || '')) || s.v[0], shared = squads.find(y => y.id === id), full = x.model.circles.length > 0 && x.model.heroes.every(y => y.weapon);
   return [
-    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: '#own', 'aria-label': T('Back to My teams')}, '←'), h('h1', {}, x.name)), h('div', {class: 'row'}, h('button', {onclick: guard(() => drop(x))}, T('Delete')), full && h('button', {onclick: guard(() => copyText(x.model))}, T('Copy config')), !site && !unfit(x.model) && h('button', {onclick: () => searchOwn(x)}, T('Find a better rotation')), h('a', {class: 'btn main', href: edit(x)}, draftOf(x.id) ? T('Edit, unsaved changes') : T('Edit')))),
+    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: '#own', 'aria-label': T('Back to My teams')}, '←'), h('h1', {}, x.name)), h('div', {class: 'row'}, h('button', {onclick: guard(() => drop(x))}, T('Delete')), full && h('button', {onclick: guard(() => copyText(x.model))}, T('Copy config')), !unfit(x.model) && h('button', {onclick: () => searchOwn(x)}, T('Find a better rotation')), h('a', {class: 'btn main', href: edit(x)}, draftOf(x.id) ? T('Edit, unsaved changes') : T('Edit')))),
     s.v.length > 1 && h('nav', {class: 'tabs', 'aria-label': T('Team variants')}, s.v.map(y => h('a', {href: `#own/${id}/${encodeURIComponent(y.id)}`, 'aria-current': y === x && 'page'}, h('span', {}, y.name), y.rating && h('span', {class: 'num'}, int(y.rating.mean))))),
     shared && h('div', {class: 'shared'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#squad/' + id}, T('Open in the Base'))),
     h('div', {class: 'split'}, h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation'), h('span', {class: 'dim'}, x.dry && T(' energy ignored'), x.rating && x.rating.lag + '' !== '0,10' && ' ' + (x.rating.lag[1] ? T('delay {0}–{1} frames', ...x.rating.lag) : T('no input delay')))), x.rating && h('span', {}, h('b', {class: 'dps'}, int(x.rating.mean)), h('span', {class: 'dim num'}, ` ± ${int(x.rating.se)} DPS`))),
@@ -441,7 +441,7 @@ function drawFrame() {
   $('foot').textContent = T(FOOT);
   $('nav').setAttribute('aria-label', T('Sections'));
   $('nav').replaceChildren(...[['squads', T('Base')], ['heroes', T('Characters')], ['weapons', T('Weapons')], ['artifacts', T('Artifacts')], ['own', T('My teams')]].map(([k, n]) => h('a', {class: k === 'squads' && 'common', href: '#' + k, 'aria-current': (page === k || k === 'squads' && page === 'squad' || k === 'own' && page === 'edit') && 'page'}, n)),
-    ...site ? [] : [h('a', {href: '#search', id: 'searching', 'aria-current': page === 'search' && 'page'}, searchTitle())],
+    h('a', {href: '#search', id: 'searching', 'aria-current': page === 'search' && 'page'}, searchTitle()),
     ...counting.on ? [h('span', {class: 'busy small'}, T('Calculating: {0} of {1}', counting.done, counting.all))] : [],
     h('button', {class: 'end', onclick: () => { localStorage.setItem('theme', light ? 'dark' : 'light'); route(); }}, light ? T('Dark theme') : T('Light theme')),
     h('button', {lang: lang === 'ru' ? 'en' : 'ru', onclick: () => speak(lang === 'ru' ? 'en' : 'ru')}, lang === 'ru' ? 'English' : 'Русский'));
@@ -454,7 +454,7 @@ async function route() {
   drawFrame();
   let v;
   try {
-    v = page === 'squad' ? await pageSquad(path[1], path[2] || '') : page === 'heroes' ? pageHeroes() : page === 'weapons' ? pageArms() : page === 'artifacts' ? pageArtifacts() : page === 'own' ? pageOwn(path[1], path[2]) : page === 'edit' ? pageEdit(path[1]) : page === 'search' && !site ? pageSearch() : pageSquads();
+    v = page === 'squad' ? await pageSquad(path[1], path[2] || '') : page === 'heroes' ? pageHeroes() : page === 'weapons' ? pageArms() : page === 'artifacts' ? pageArtifacts() : page === 'own' ? pageOwn(path[1], path[2]) : page === 'edit' ? pageEdit(path[1]) : page === 'search' ? pageSearch() : pageSquads();
   } catch (e) {
     v = [h('h1', {}, T('Something went wrong')), h('p', {}, e.message)];
   }
@@ -471,7 +471,7 @@ onCount = end => {
   if (end) squads && call('/api/squads').then(v => { squads = v; show(); }).catch(() => {});
   else if (performance.now() - drawn > 400 || !counting.on) { drawn = performance.now(); show(); }
 };
-addEventListener('beforeunload', e => { if (counting.on) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (counting.on || job?.running) e.preventDefault(); });
 addEventListener('hashchange', e => {
   const place = u => (u.split('#')[1] || '').split('?')[0];
   route().then(() => { if (place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); });
@@ -488,7 +488,6 @@ addEventListener('hashchange', e => {
     nameAll();
     oldDrafts();
     await route();
-    if (!site) watchSearch();
   } catch (e) {
     $('main').replaceChildren(h('h1', {}, T('Something went wrong')), h('p', {}, e.message));
   }

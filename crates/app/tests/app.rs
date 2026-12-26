@@ -266,7 +266,6 @@ fn the_server_serves_only_its_page() {
     s.post("/api/remove", &json!({"id": id})).unwrap();
     assert_eq!(s.get(&format!("/api/variant?id={id}")).0, 400);
     assert_eq!(std::fs::read_dir(s.root.join("saved/trash")).unwrap().count(), 1);
-    assert!(s.post("/api/job/start", &json!({"model": model, "name": "x", "minutes": 0, "gear": false, "scratch": false, "lag": [0, 10]})).is_err());
 }
 
 /// The base: the team list, a whole team, and a copied calculation, which is an ordinary variant with the same number.
