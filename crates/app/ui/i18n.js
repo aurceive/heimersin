@@ -273,12 +273,27 @@ const RU = {
   'Unsaved, kept in this browser': 'Не сохранено, правки лежат в этом браузере',
   'Search for a rotation': 'Искать ротацию',
   'The calculation took too long and was stopped: check the loops in the rotation': 'Расчёт затянулся и остановлен: проверьте циклы в ротации',
+  'reaction bonus': 'бонуса реакций',
+  'DMG': 'урона',
+  'Damage over time': 'Урон по времени',
+  'Show fewer': 'Свернуть',
+  'Show all bonuses: {0}': 'Показать все бонусы: {0}',
+  'Active the whole round': 'Действуют весь круг',
+  'What deals the damage': 'Чем наносится урон',
+  'Show all: {0}': 'Показать все: {0}',
+  'Hit names come from gcsim. The number after a name is how many hits a fight has on average.': 'Названия ударов — из gcsim. Число после названия — сколько таких ударов в бою в среднем.',
+  'How much fights differ': 'Разброс между боями',
+  'DPS from {0} to {1}': 'DPS от {0} до {1}',
+  'DPS in {0} fights with random energy and delays. The taller the bar, the more fights ended there.': 'DPS в {0} боях со случайной энергией и задержками. Чем выше столбик, тем больше боёв с таким итогом.',
+  'Hide damage and bonuses': 'Скрыть урон и бонусы',
+  'Show damage and bonuses of the round': 'Показать урон и бонусы круга',
+  'A bar shows when the bonus acts on whoever is hitting; the number is the share of the round\'s damage it boosts.': 'Полоса — когда бонус действует на того, кто бьёт. Число — доля урона круга, которую он усилил.',
   [FOOT]: 'Неофициальный проект, не связан с HoYoverse. Genshin Impact, его персонажи и изображения принадлежат HoYoverse.',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {
   rotation: ['ротация', 'ротации', 'ротаций'], team: ['отряд', 'отряда', 'отрядов'], variant: ['вариант', 'варианта', 'вариантов'],
-  frame: ['кадр', 'кадра', 'кадров'], 'more weapon': ['оружие', 'оружия', 'оружий'],
+  fight: ['бой', 'боя', 'боёв'], frame: ['кадр', 'кадра', 'кадров'], 'more weapon': ['оружие', 'оружия', 'оружий'],
 };
 
 let lang = localStorage.getItem('lang') === 'ru' ? 'ru' : 'en';

@@ -389,7 +389,7 @@ function drawStatus() {
 function drawResult() {
   if (!$('result')) return;
   const r = !trouble(ed.model) && ed.result;
-  $('result').replaceChildren(...r && r.detail ? [h('section', {class: 'card'}, h('h2', {}, T('Round timeline')), timeline(r.model, r.detail, 2 * r.whole >= r.each.length ? r.mean : null))] : []);
+  $('result').replaceChildren(...r && r.detail ? [h('section', {class: 'card'}, h('h2', {}, T('Round timeline')), timeline(r.model, r.detail, 2 * r.whole >= r.each.length ? r.mean : null, null, async () => r.each))] : []);
 }
 addEventListener('keydown', e => {
   if (!$('editor') || $('dialog')?.open || !(e.ctrlKey || e.metaKey) || e.altKey || e.target.matches('textarea,input')) return;
