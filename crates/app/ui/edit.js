@@ -323,6 +323,7 @@ function heroCard(x, n) {
       h('button', {id: id('more' + i), 'aria-label': T('{0}: more', stat(k)), disabled: x.free[i] >= room(x, i) || sum >= ROLLS, onclick: () => edit1(x.key, y => { y.free[i]++; }, id('rolls'))}, '+')))));
   return h('section', {class: 'card gear', style: tint(x.key, keys)}, h('div', {class: 'cap'}, face(x.key), h('h3', {}, hero(x.key).name + twin(x.key))),
     h('div', {class: 'fields'},
+      (mineHero(x.key) || wornBy('weapons', x.key).length > 0) && h('button', {id: id('mine'), title: T('Constellation, talents, weapon, sets and main stats from the game. Substats stay standard.'), onclick: () => change(m => wearMine(m.heroes.find(y => y.key === x.key)))}, T('Use my build')),
       h('div', {class: 'row pair'}, h('button', {id: id('swap'), onclick: () => chooseHero(n)}, T('Replace')), h('button', {id: id('drop'), 'aria-label': T('Remove {0}', hero(x.key).name), onclick: () => change(m => { m.heroes.splice(n, 1); })}, T('Remove'))),
       h('button', {id: id('weapon'), class: 'wide', onclick: () => chooseWeapon(x)}, arm(x.weapon), h('span', {}, weapon(x.weapon).name)),
       h('button', {id: id('sets'), class: 'wide', onclick: () => chooseSets(x)}, h('span', {}, setsName(x))),
