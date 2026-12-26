@@ -10,6 +10,7 @@ The Base for viewing, with calculations in the visitor's browser. It is static f
 | Round timeline, copying a config | Calculated by the WebAssembly module in the browser; numbers match the app to the last bit |
 | "Calculate more" | Runs in the browser; results stay in that browser |
 | My teams | Copy from the Base, build, edit, delete; stored in that browser |
+| Characters, weapons and artifacts you own | Imported from a GOOD file or marked by hand; stored in that browser, in the app too |
 | Rotation search | Not on the site: it needs the app |
 
 Clearing the browser's site data deletes the visitor's teams and calculations. Calculations by another engine version are not shown.

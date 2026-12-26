@@ -47,11 +47,12 @@ const guard = f => async (...a) => { try { return await f(...a); } catch (e) { s
 let meta, squads, own = [], loaded = {};
 /** Names follow the language; both stay available for search. */
 function nameAll() {
-  for (const x of [...Object.values(everyone), ...Object.values(pick)]) { x.ru ??= x.name; x.name = lang === 'ru' ? x.ru : x.en || x.ru; }
+  for (const x of [everyone, pick, arms, suits].flatMap(Object.values)) { x.ru ??= x.name; x.name = lang === 'ru' ? x.ru : x.en || x.ru; }
 }
 const inSquad = k => k.replace(/^(aether|lumine)(?=.)/, 'traveler');
 const squadId = keys => keys.map(inSquad).sort().join('-');
-const everyone = {}, pick = {};
+/** `pick` is what the simulator supports; `everyone`, `arms` and `suits` are all characters, weapons and sets. */
+const everyone = {}, pick = {}, arms = {}, suits = {};
 const hero = k => everyone[inSquad(k)] || {key: k, name: k, element: ''};
 /** Which twin it is: this matters for gear. */
 const twin = k => (k.startsWith('lumine') ? ` (${T('Lumine')})` : k.startsWith('aether') ? ` (${T('Aether')})` : '');
@@ -159,17 +160,23 @@ function pageSquads() {
 function pageHeroes() {
   const has = {};
   for (const s of squads) for (const k of s.heroes) { const b = has[k] ||= {n: 0, best: 0}; b.n++; b.best = Math.max(b.best, peak(s).mean); }
-  const card = x => h('a', {class: 'card person', style: tint(x.key), href: link('squads', {h: x.key})}, face(x.key), h('span', {}, h('b', {}, x.name), h('span', {class: 'dim small'}, has[x.key] ? T('{0}, up to {1}', many(has[x.key].n, 'team', 'teams'), int(has[x.key].best)) : T('no teams yet'))));
+  const card = x => {
+    const c = mineHero(x.key);
+    return h('div', {class: 'card person', style: tint(x.key)}, h('a', {href: link('squads', {h: x.key})}, face(x.key), h('span', {}, h('b', {}, x.name), h('span', {class: 'dim small'}, has[x.key] ? T('{0}, up to {1}', many(has[x.key].n, 'team', 'teams'), int(has[x.key].best)) : T('no teams yet')))),
+      h('button', {class: c ? 'has' : '', 'aria-label': c ? T('{0}: yours, C{1}', x.name, c.constellation) : T('{0}: mark as yours', x.name), onclick: () => ownHero(x.key)}, c ? T('C{0}', c.constellation) : '+'));
+  };
   const all = Object.values(everyone).sort((a, b) => (has[b.key]?.best || 0) - (has[a.key]?.best || 0) || a.name.localeCompare(b.name, lang)), box = h('div', {class: 'people'}), more = h('button', {onclick: () => { every = !every; last(); }});
   let every = false, last;
   const find = finder(T('Name'), (fits, asked) => {
     (last = () => {
-      box.replaceChildren(...all.filter(x => fits([x.key]) && (asked || every || has[x.key])).map(card));
-      more.textContent = every ? T('Only with teams') : T('Show {0} more', all.filter(x => !has[x.key]).length);
-      more.hidden = asked;
+      box.replaceChildren(...all.filter(x => fits([x.key]) && (onlyMine ? mineHero(x.key) : asked || every || has[x.key] || mineHero(x.key))).map(card));
+      more.textContent = every ? T('Only with teams') : T('Show {0} more', all.filter(x => !has[x.key] && !mineHero(x.key)).length);
+      more.hidden = asked || onlyMine;
+      if (!box.childNodes.length) box.append(empty(T('Nothing found.')));
     })();
   });
-  return [h('h1', {}, T('Characters')), find, box, h('div', {}, more)];
+  find.prepend(mineSwitch(() => last()));
+  return [h('h1', {}, T('Characters')), mineBar(), find, box, h('div', {}, more)];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -433,18 +440,21 @@ function drawFrame() {
   document.documentElement.lang = lang;
   $('foot').textContent = T(FOOT);
   $('nav').setAttribute('aria-label', T('Sections'));
-  $('nav').replaceChildren(...[['squads', T('Base')], ['heroes', T('Characters')], ['own', T('My teams')]].map(([k, n]) => h('a', {class: k === 'squads' && 'common', href: '#' + k, 'aria-current': (page === k || k === 'squads' && page === 'squad' || k === 'own' && page === 'edit') && 'page'}, n)),
+  $('nav').replaceChildren(...[['squads', T('Base')], ['heroes', T('Characters')], ['weapons', T('Weapons')], ['artifacts', T('Artifacts')], ['own', T('My teams')]].map(([k, n]) => h('a', {class: k === 'squads' && 'common', href: '#' + k, 'aria-current': (page === k || k === 'squads' && page === 'squad' || k === 'own' && page === 'edit') && 'page'}, n)),
     ...site ? [] : [h('a', {href: '#search', id: 'searching', 'aria-current': page === 'search' && 'page'}, searchTitle())],
     ...counting.on ? [h('span', {class: 'busy small'}, T('Calculating: {0} of {1}', counting.done, counting.all))] : [],
     h('button', {class: 'end', onclick: () => { localStorage.setItem('theme', light ? 'dark' : 'light'); route(); }}, light ? T('Dark theme') : T('Light theme')),
     h('button', {lang: lang === 'ru' ? 'en' : 'ru', onclick: () => speak(lang === 'ru' ? 'en' : 'ru')}, lang === 'ru' ? 'English' : 'Русский'));
+  // on a phone the menu is wider than the screen
+  const n = $('nav'), on = n.querySelector('[aria-current]');
+  if (on) n.scrollLeft = on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2;
 }
 async function route() {
   const {path} = at(), t = ++turn, page = path[0] || 'squads';
   drawFrame();
   let v;
   try {
-    v = page === 'squad' ? await pageSquad(path[1], path[2] || '') : page === 'heroes' ? pageHeroes() : page === 'own' ? pageOwn(path[1], path[2]) : page === 'edit' ? pageEdit(path[1]) : page === 'search' && !site ? pageSearch() : pageSquads();
+    v = page === 'squad' ? await pageSquad(path[1], path[2] || '') : page === 'heroes' ? pageHeroes() : page === 'weapons' ? pageArms() : page === 'artifacts' ? pageArtifacts() : page === 'own' ? pageOwn(path[1], path[2]) : page === 'edit' ? pageEdit(path[1]) : page === 'search' && !site ? pageSearch() : pageSquads();
   } catch (e) {
     v = [h('h1', {}, T('Something went wrong')), h('p', {}, e.message)];
   }
@@ -473,6 +483,8 @@ addEventListener('hashchange', e => {
     own = v.items.filter(x => x.mine);
     for (const x of meta.everyone) everyone[x.key] = x;
     for (const x of [...meta.heroes, ...meta.weapons, ...meta.sets]) pick[x.key] = x;
+    for (const x of meta.arms) arms[x.key] = x;
+    for (const x of meta.suits) suits[x.key] = x;
     nameAll();
     oldDrafts();
     await route();

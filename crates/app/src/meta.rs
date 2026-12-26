@@ -104,6 +104,9 @@ pub fn meta() -> Value {
         "heroes": kits::HEROES.iter().map(hero).collect::<Vec<_>>(),
         "weapons": equip::WEAPONS.iter().map(weapon).collect::<Vec<_>>(),
         "sets": equip::SETS.iter().map(|k| json!({"key": k, "name": name(&c.sets, k), "en": en(&c.sets, k)})).collect::<Vec<_>>(),
+        // every weapon and set in the game, for the user's inventory
+        "arms": c.weapons.values().map(|x| json!({"key": x.key, "name": x.name, "en": x.en, "class": x.weapon, "rarity": x.rarity})).collect::<Vec<_>>(),
+        "suits": c.sets.values().map(|x| json!({"key": x.key, "name": x.name, "en": x.en})).collect::<Vec<_>>(),
         // other character names known to gcsim
         "alias": TABLES.chars.iter().filter(|x| kits::HEROES.contains(&x.1.as_str())).collect::<std::collections::BTreeMap<_, _>>(),
         // every character in the game: searchable even without teams yet
@@ -151,6 +154,16 @@ fn unknown() -> HashMap<&'static str, usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A GOOD key is the English name without spaces and punctuation.
+    #[test]
+    fn keys_are_good_keys_in_lower_case() {
+        // the page finds the user's things this way (`mine.js`)
+        for x in CATALOG.heroes.values().chain(CATALOG.weapons.values()).chain(CATALOG.sets.values()) {
+            let good: String = x.en.chars().filter(char::is_ascii_alphanumeric).collect::<String>().to_lowercase();
+            assert_eq!(good, x.key, "{}", x.en);
+        }
+    }
 
     /// Everything ananke supports is in the catalog, with the same elements and weapon types as in a fight.
     #[test]
