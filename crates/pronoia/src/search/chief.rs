@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use super::beam::mean;
 use super::polish::Rot;
-use super::worker::{Done, Fights, Job, RARE, ROLLS, ROUNDS, Seed, Worker};
+use super::worker::{Done, Fights, Job, RARE, ROLLS, Seed, Worker, without};
 
 /// Задание с номером и сроком (секунды от начала поиска).
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -301,7 +301,7 @@ impl Chief {
                 Whose::Part(..) => String::new(),
             };
             let how = match &got {
-                Done::Found { dps, whole, wide, .. } => format!("{dps:.0}{}{}", if *wide { ", круги" } else { "" }, if *whole { ", вершина" } else { "" }),
+                Done::Found { dps, whole, wide, .. } => format!("{dps:.0}{}{}", if *wide { ", первый круг" } else { "" }, if *whole { ", вершина" } else { "" }),
                 _ => "ничего".into(),
             };
             if !what.is_empty() {
@@ -471,7 +471,7 @@ impl Chief {
         let rot = self.best.as_ref().unwrap().0.clone();
         let mut v: Vec<Rot> = vec![];
         for &(hard, soft) in self.bursts.iter().filter(|_| !bad.is_empty()) {
-            for set in (0..ROUNDS).map(|c| 1u32 << c).chain([63, 62]) {
+            for set in [1u32, 63, 62] {
                 let mut x = rot.clone();
                 for (_, l) in x.iter_mut().enumerate().filter(|x| set >> x.0 & 1 == 1) {
                     l.iter_mut().filter(|a| **a == hard).for_each(|a| *a = soft);
@@ -490,10 +490,10 @@ impl Chief {
         self.page(Stage::Guard, jobs);
     }
 
-    /// Места действий, которые можно убрать.
+    /// Места действий, которые можно убрать: в первом круге и во втором, то есть во всех остальных.
     fn places(&self) -> Vec<(usize, usize)> {
         let r = &self.best.as_ref().unwrap().0;
-        r.iter().enumerate().filter(|c| c.1.len() > 1).flat_map(|(c, l)| (0..l.len()).map(move |k| (c, k))).collect()
+        r.iter().enumerate().take(2).filter(|c| c.1.len() > 1).flat_map(|(c, l)| (0..l.len()).map(move |k| (c, k))).collect()
     }
 
     fn spare(&mut self) {
@@ -502,11 +502,7 @@ impl Chief {
         let less: Vec<Rot> = self
             .places()
             .into_iter()
-            .map(|(c, k)| {
-                let mut x = rot.clone();
-                x[c].remove(k);
-                x
-            })
+            .map(|(c, k)| without(&rot, c, k))
             .collect();
         let score = |v: &[Rot]| Job::Score { rots: v.to_vec(), fights: Fights::Search, from: 0, to: ON };
         self.page(Stage::Spare, vec![vec![score(&[rot])], less.chunks(12).map(score).collect()]);

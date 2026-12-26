@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use pronoia::search::beam::Team;
 use pronoia::search::measure::Measure;
-use pronoia::search::polish::{Kick, Polish};
+use pronoia::search::polish::{Kick, Polish, even};
 
 fn main() {
     ananke::init_threads();
@@ -21,8 +21,6 @@ fn main() {
             "-s" => secs = val().parse().expect("-s"),
             "-pairs" => pairs = val().parse().expect("-pairs"),
             "-all" => all = true,
-            // только причесать конец
-            "-trim" => secs = -1.0,
             "-climb" => climb = true,
             "-deep" => deep = val().parse().expect("-deep"),
             "-seed" => seed = val().parse().expect("-seed"),
@@ -47,6 +45,8 @@ fn main() {
     p.drop = drop;
     p.deep = deep;
     let r = p.read(&start).expect("unknown action");
+    // all circles but the first are the same
+    let r = if even(&r) { r } else { p.level(&r).expect("no circle can be repeated").1 };
     let t = Instant::now();
     println!("начало {:.0}", p.value(&r).expect("the rotation has no value"));
     let log = |what: &str, d: f64| println!("[{:5.1} с] {what}: {d:.0}", t.elapsed().as_secs_f64());
@@ -54,6 +54,6 @@ fn main() {
     let (d, x) = if !kinds.is_empty() { p.shake(&r, &[], &kinds, false, seed, &late, &log) } else if climb { p.climb(&r, &late, &log) } else { p.descend(&r, true, pairs, &late, &log) }.expect("value");
     println!("итог {d:.1} за {:.1} с", t.elapsed().as_secs_f64());
     if let Some(o) = out {
-        std::fs::write(format!("{o}.txt"), team.file(&p.write(&p.trim(&x)))).expect("write");
+        std::fs::write(format!("{o}.txt"), team.file(&p.write(&x))).expect("write");
     }
 }

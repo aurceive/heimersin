@@ -3,7 +3,7 @@
     python tools/search/pair.py папка сборка.txt -carry герой [-turns 3] [-s 60] [-threads 10] [-rolls 24] [-seed 0]
 
 Круг: ротация под нынешнюю сборку (`solve`: слепая и от нынешней лучшей), потом артефакты под ротацию (`artsearch`,
-оружие и сеты — из файла). Остаётся только то, что лучше на 300 раскладах, которых поиск не видел. Лучшая пара —
+оружие и сеты — из файла). От ротации из файла поиск тоже начинает, даже если круги в ней разные. Остаётся только то, что лучше на 300 раскладах, которых поиск не видел. Лучшая пара —
 `папка/best.txt`. Конец — когда круг ничего не дал или кончились `-turns`.
 """
 import argparse
@@ -60,8 +60,21 @@ def take(p, what):
     return better
 
 
+def program(p):
+    """Circle lines after `active`."""
+    l = open(p, encoding="utf8").read().splitlines()
+    k = next((i for i, x in enumerate(l) if x.startswith("active")), len(l))
+    return [x.strip() for x in l[k + 1 :] if x.strip()]
+
+
 build = a.build
-take(build, "как в файле")
+lines = program(build)
+if len(lines) == 6 and len(set(lines[1:])) == 1:
+    take(build, "как в файле")
+elif lines:
+    # the circles differ: nothing to compare with, but the search can still start from it
+    run("solve", build, "-from", build, "-s", a.s, "-seed", a.seed + 1, "-o", at("e1"))
+    take(at("e1.txt"), "ротация из файла с одинаковыми кругами")
 for k in range(1, a.turns + 1):
     run("solve", build, "-carry", a.carry, "-s", a.s, "-seed", a.seed + k, "-o", at(f"b{k}"))
     any_ = take(at(f"b{k}.txt"), f"круг {k}, с нуля")

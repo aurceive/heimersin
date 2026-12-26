@@ -1,5 +1,5 @@
-# Лучшая сейчас пара «ротация + сборка» varka: случайные энергия и задержка 0–10 кадров перед каждым действием (docs/search/lag.md). Таланты 10/10/10. Строка — круг.
-# score -rot 6 — 134 466 ± 77 DPS; gcsim с той же задержкой — 134 342 ± 96 (500 боёв). Прежний рекорд — history/2026-12-25.txt.
+# Лучшая сейчас пара «ротация + сборка» varka: шесть кругов, со второго по шестой одинаковые; случайные энергия и задержка 0–10 кадров перед каждым действием (docs/theory/rotation.md). Строка — круг.
+# score -rot 6 — 133 741 ± 75 DPS. Прежний рекорд с разными кругами — history/2026-12-26-uneven.txt, по нынешнему правилу он даёт 133 826.
 varka char lvl=90/90 cons=0 talent=10,10,10;
 varka add weapon="serpentspine" refine=1 lvl=90/90 +params=[stacks=5];
 varka add set="adaycarvedfromrisingwinds" count=4;
@@ -30,8 +30,8 @@ energy every interval=600,601 amount=1;
 
 active durin;
 durin skill, burst, attack:1; prune burst, skill; nicole skill; varka skill, attack:1, charge, attack:4, skill, attack:1, charge, attack:2, skill, attack:1, charge;
-durin skill, skill, burst; prune burst, skill; nicole skill; if .nicole.burst.ready { nicole burst; } varka skill, attack:2, charge, attack:2, charge, attack:1, charge, attack:2, charge, attack:1, skill, attack:1;
-durin skill, skill, burst; prune burst, skill; nicole skill; if .nicole.burst.ready { nicole burst; } varka skill, attack:1, charge, attack:1, charge, attack:3, skill, attack:3, skill, attack:1, charge;
-durin skill, skill, burst; prune burst, skill; nicole skill; if .nicole.burst.ready { nicole burst; } varka skill, attack:1, charge, attack:1, charge, attack:3, skill, attack:3, skill, attack:1, charge;
 durin skill, skill, burst; prune burst, skill; nicole skill; if .nicole.burst.ready { nicole burst; } varka skill, attack:1, charge, attack:4, skill, attack:2, charge, attack:1, skill, attack:1, charge;
-durin skill, skill, burst; nicole attack:1, skill; prune burst; nicole burst; varka skill, attack:1, charge, attack:4, skill, attack:1, charge, attack:1, charge, attack:1, skill, attack:1, charge;
+durin skill, skill, burst; prune burst, skill; nicole skill; if .nicole.burst.ready { nicole burst; } varka skill, attack:1, charge, attack:4, skill, attack:2, charge, attack:1, skill, attack:1, charge;
+durin skill, skill, burst; prune burst, skill; nicole skill; if .nicole.burst.ready { nicole burst; } varka skill, attack:1, charge, attack:4, skill, attack:2, charge, attack:1, skill, attack:1, charge;
+durin skill, skill, burst; prune burst, skill; nicole skill; if .nicole.burst.ready { nicole burst; } varka skill, attack:1, charge, attack:4, skill, attack:2, charge, attack:1, skill, attack:1, charge;
+durin skill, skill, burst; prune burst, skill; nicole skill; if .nicole.burst.ready { nicole burst; } varka skill, attack:1, charge, attack:4, skill, attack:2, charge, attack:1, skill, attack:1, charge;

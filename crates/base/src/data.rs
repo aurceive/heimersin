@@ -24,10 +24,6 @@ pub struct Rotation {
     pub circles: Vec<String>,
 }
 
-fn zero(x: &i32) -> bool {
-    *x == 0
-}
-
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Calc {
     pub id: String,
@@ -47,9 +43,6 @@ pub struct Calc {
     pub min: f64,
     /// В скольких раскладах собрались все круги. Меньше чем в половине — ротация не играется, и DPS записан нулём.
     pub whole: u32,
-    /// Задержка после последнего действия, кадры: самая выгодная.
-    #[serde(default, skip_serializing_if = "zero")]
-    pub delay: i32,
     /// Среднее, биты: по ним расчёт сверяют при повторе.
     pub exact: String,
     /// Кто посчитал.
@@ -182,7 +175,7 @@ impl Calc {
         if Calc::id(&r.id, &m, &self.engine, self.version) != self.id || level(&m) != self.level || self.exact != format!("{:016x}", self.mean.to_bits()) {
             return Err("расчёт записан неправильно".into());
         }
-        if self.rolls != crate::count::ROLLS || self.whole > self.rolls || !(0..=ananke::sim::rotation::DELAY_CAP).contains(&self.delay) || !(0.0..1e9).contains(&self.mean) {
+        if self.rolls != crate::count::ROLLS || self.whole > self.rolls || !(0.0..1e9).contains(&self.mean) {
             return Err("расчёт сделан не по мере базы".into());
         }
         Ok(())
