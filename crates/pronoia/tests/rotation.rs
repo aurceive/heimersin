@@ -142,13 +142,13 @@ fn broken_fights_count_in_the_mean() {
 }
 
 /// Случайная энергия противника и атак — как в gcsim: `gcsimref mean` без `-meancrit` и
-/// `-expectedenergy`, 1000 боёв с интервалом 480,720 (зёрна с 5000). Хвоста у gcsim нет, поэтому
-/// допуск шире погрешностей. С ожидаемой энергией атак «устойчивая» ротация выходила лучше конфига
+/// `-expectedenergy`, 1000 боёв с интервалом 480,720 (зёрна с 5000). Бой кончается последним действием, как в gcsim;
+/// с ожидаемой энергией атак «устойчивая» ротация выходила лучше конфига
 /// на 2 %, а на деле хуже.
 #[test]
 fn random_energy_agrees_with_gcsim() {
     // прежние ротации user отменяют н5 Анастасии раньше, чем можно в игре (А23), и сверяются по правилам gcsim
-    let c = Measure::new(9000, 6).gcsim(true).check(600);
+    let c = Measure::new(9000, 6).gcsim(true).ending(Tail::None).check(600);
     let run = |src: &str| c.stats(&c.fight(src).unwrap());
     let cfg = run(include_str!("../../ananke/tests/fight/user.txt"));
     let fixed = run(include_str!("../../../rotations/user/history/fixed.txt"));
@@ -162,7 +162,7 @@ fn random_energy_agrees_with_gcsim() {
         assert!(d.abs() < 3.0 * (s.se * s.se + se * se).sqrt() + 0.002 * dps, "{} ± {}, gcsim {dps} ± {se}", s.mean, s.se);
     }
     // лучшая до задержек — по правилам игры; эталон — gcsim с правкой fight/anastasya-live.patch, 1200 боёв
-    let g = Measure::new(9000, 6).lag(0, 0).check(600);
+    let g = Measure::new(9000, 6).lag(0, 0).ending(Tail::None).check(600);
     let best = g.stats(&g.fight(include_str!("../../../rotations/user/history/no-lag.txt")).unwrap());
     assert!((best.mean - 272_760.0).abs() < 3.0 * (best.se * best.se + 130.0f64.powi(2)).sqrt() + 0.002 * 272_760.0, "{} ± {}", best.mean, best.se);
     // другие отряды и лучшая пара: 300 боёв gcsim
@@ -287,21 +287,40 @@ fn squads_of_one_and_two_have_circles() {
     assert_eq!(f.sim.rotation_count(), 0);
 }
 
-/// Конец боя — самая выгодная задержка: у Мидзуки она не ноль, и `wait` на столько же кадров в конце программы даёт то
-/// же число до бита, а любой другой — не больше.
+/// The last circle lasts as long as circles two to five do on average: damage after that does not count, and if the actions
+/// end earlier, the fight waits.
 #[test]
-fn the_best_delay_is_a_plain_wait() {
+fn the_last_circle_is_as_long_as_the_average() {
     let src = include_str!("../../../rotations/mizuki/best.txt");
     let m = Measure::new(15000, 6).energy(480, 720, 24, 5);
-    let s = m.stats(&m.fight(src).unwrap());
-    assert!(s.delay > 0 && s.delay < 600, "{}", s.delay);
     let plain = m.clone().ending(Tail::None);
-    let wait = |k: i32| plain.stats(&plain.fight(&if k > 0 { format!("{src}\nwait({k});\n") } else { src.to_string() }).unwrap());
-    assert_eq!(wait(s.delay).each, s.each);
-    for k in [0, 1, s.delay - 1, s.delay + 1, 60, 120, 240, 600] {
-        assert!(wait(k).mean <= s.mean, "{k} кадров выгоднее, чем {}", s.delay);
+    // the actions of the sixth circle are shorter than the average circle, then longer
+    for more in ["", "wait(900);\n"] {
+        let src = format!("{src}\n{more}");
+        let long = plain.fight(&format!("{src}wait(2000);\n")).unwrap();
+        for (f, mut g) in m.roots(&m.fight(&src).unwrap()).into_iter().zip(plain.roots(&long)) {
+            let mut f = f;
+            m.play(&mut f).unwrap();
+            let c = &f.sim.rotations.closed;
+            let end = c[4] + ((c[4] - c[0]) as f64 / 4.0).round() as i32;
+            while g.sim.f < end {
+                assert_eq!(g.to_boundary().unwrap(), Step::Frame);
+                g.frame().unwrap();
+            }
+            assert_eq!(f.sim.result(), (end, g.sim.combat.total_damage), "{more}");
+            assert!(m.value(&f).whole);
+        }
     }
-    // для каждого боя отдельно выгодный конец — не хуже общего
-    let each = m.roots(&m.fight(src).unwrap()).into_iter().map(|g| m.outcome(g).unwrap().value);
-    assert!(each.zip(&s.each).all(|(a, b)| a >= b - 1e-9));
+}
+
+/// Two rotations in one line are not six circles: the limit would cut the program at the third line.
+#[test]
+fn one_line_is_one_circle() {
+    let src = include_str!("../../ananke/tests/fight/pair-even.txt");
+    let head = src.split("active").next().unwrap();
+    let m = Measure::new(30000, 6).lag(0, 0);
+    let file = |line: &str| format!("{head}active prune;\n{}", format!("{line}\n").repeat(6));
+    let one = "prune skill, attack:3; sucrose skill, attack:4;";
+    assert!(!m.crowded(&file(one)).unwrap());
+    assert!(m.crowded(&file(&format!("{one} {one}"))).unwrap());
 }

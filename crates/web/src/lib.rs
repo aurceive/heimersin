@@ -84,7 +84,7 @@ impl State {
                 let mut v = json!({"over": c.over(), "best": best.map(|b| json!({"dps": b.1, "file": w.file(&b.0)}))});
                 v["said"] = json!(c.said.drain(..).collect::<Vec<_>>());
                 if c.over() {
-                    v["end"] = json!({"file": c.best.as_ref().map(|b| w.end(&b.0)), "sure": c.sure});
+                    v["end"] = json!({"file": c.best.as_ref().map(|b| w.file(&b.0)), "sure": c.sure});
                 }
                 v
             }

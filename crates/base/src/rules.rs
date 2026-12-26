@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 use ananke::gcsl;
 use pronoia::gear;
+use pronoia::search::polish::even;
 use serde::{Deserialize, Serialize};
 
 use crate::catalog::{CATALOG, hero_name, in_squad};
@@ -96,6 +97,8 @@ pub fn problems(m: &Model) -> Vec<String> {
     }
     if m.circles.len() != ROUNDS || m.circles.iter().any(|c| c.trim().is_empty()) {
         out.push(format!("в ротации должно быть ровно {ROUNDS} кругов"));
+    } else if !even(&m.circles) {
+        out.push("круги со второго по шестой должны быть одинаковыми: отличаться может только первый".into());
     }
     out
 }

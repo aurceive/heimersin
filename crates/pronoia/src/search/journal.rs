@@ -84,7 +84,7 @@ fn tail(t: ananke::sim::rotation::Tail) -> engine::sim::rotation::Tail {
     match t {
         A::None => engine::sim::rotation::Tail::None,
         A::Hits => engine::sim::rotation::Tail::Hits,
-        A::Best => engine::sim::rotation::Tail::Best,
+        A::Even => engine::sim::rotation::Tail::Even,
     }
 }
 

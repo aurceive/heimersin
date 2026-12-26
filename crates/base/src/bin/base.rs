@@ -3,7 +3,6 @@
 //! - `base fill [-own] [отряд …]` — собрать `base/base.json` из `rotations`: ротации, их расчёты и ростеры (`-own` —
 //!   без ростеров);
 //! - `base merge` — перенести досчитанное на странице (`base/added.json`) в общую базу, повторив каждый расчёт;
-//! - `base tidy` — убрать из ротаций последний выход, который бой не играет: круг закрывает сама смена;
 //! - `base recount` — пересчитать теми же сборками расчёты прежних версий ананке;
 //! - `base check` — повторить все расчёты и сверить до бита;
 //! - `base rules конфиг.txt …` — подходит ли конфиг под условия теоретических отрядов.
@@ -13,9 +12,10 @@ use std::time::Instant;
 
 use base::count::{calc, count, measure, repeat};
 use base::data::{Base, Rotation};
-use base::model::{Hero, Model};
-use base::rules::{self, Energy};
+use base::model::Model;
+use base::rules;
 use pronoia::search::measure::{Measure, SEARCH_SEED};
+use pronoia::search::polish::even;
 use pronoia::search::roster::{changes, roster};
 use rayon::prelude::*;
 
@@ -30,7 +30,6 @@ fn main() {
     match args.first().map(String::as_str) {
         Some("fill") => fill(&args[1..]),
         Some("check") => check(),
-        Some("tidy") => tidy(),
         Some("recount") => recount(),
         Some("merge") => merge(),
         Some("rules") => args[1..].iter().for_each(|p| match rules::check(&std::fs::read_to_string(p).expect("read")) {
@@ -39,45 +38,6 @@ fn main() {
         }),
         _ => println!("base fill [отряд …] | base check | base rules конфиг.txt …"),
     }
-}
-
-/// Ротация без последнего выхода, если он весь — одно закрывающее действие.
-fn shorter(r: &Rotation, heroes: &[Hero]) -> Option<Rotation> {
-    let (head, last) = r.circles.last()?.rsplit_once("; ")?;
-    if last.contains(',') {
-        return None;
-    }
-    let mut x = r.clone();
-    *x.circles.last_mut()? = head.into();
-    x.id = Rotation::new(&x.with(heroes, Energy::Usual), "", "").id;
-    Some(x)
-}
-
-fn tidy() {
-    let path = Path::new(FILE);
-    let mut b = Base::read(path).expect("base");
-    for r in b.rotations.clone() {
-        let of: Vec<_> = b.calcs.iter().filter(|c| c.rotation == r.id).cloned().collect();
-        let Some(x) = of.first().and_then(|c| shorter(&r, &c.heroes)) else { continue };
-        // действие лишнее, только если без него каждый бой — тот же до бита
-        let new: Vec<_> = of.par_iter().filter_map(|c| {
-            let m = x.with(&c.heroes, c.energy);
-            let mut c = c.clone();
-            c.rotation = x.id.clone();
-            c.id = base::data::Calc::id(&x.id, &m, &c.engine, c.version);
-            (repeat(&x, &c) == Ok(true)).then_some(c)
-        }).collect();
-        println!("{} {}: без последнего выхода те же {} из {}", r.squad, r.id, new.len(), of.len());
-        if new.len() == of.len() {
-            b.rotations.retain(|y| y.id != r.id);
-            b.calcs.retain(|c| c.rotation != r.id);
-            b.add_rotation(x);
-            new.into_iter().for_each(|c| {
-                b.add_calc(c);
-            });
-        }
-    }
-    b.write(path).expect("write");
 }
 
 fn recount() {
@@ -163,6 +123,11 @@ fn fill(args: &[String]) {
             let mut m = Model::parse(&std::fs::read_to_string(p).expect("read")).expect("config");
             // прежние рекорды Варки и Флинса — с талантами 9
             m.heroes.iter_mut().for_each(|h| h.talents = [10; 3]);
+            // before 26 December the circles could differ
+            if !even(&m.circles) {
+                println!("{}: круги разные, пропущен", p.display());
+                continue;
+            }
             let bad = rules::problems(&m);
             assert!(bad.is_empty(), "{}: {bad:?}", p.display());
             let r = Rotation::new(&m, AUTHOR, "2026-12-26");
