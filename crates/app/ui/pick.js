@@ -97,7 +97,7 @@ async function pickAll({m, lag, who, any, others, shares}, run, say) {
 function pickDialog({m, lag, detail, use}) {
   const keys = m.heroes.map(x => x.key), chosen = new Set(picking.who?.filter(k => keys.includes(k)).length ? picking.who.filter(k => keys.includes(k)) : keys.filter(k => mineHero(k)).length ? keys.filter(k => mineHero(k)) : keys);
   const box = h('div', {class: 'stack'}), check = (id, label, on, put) => h('label', {class: 'check'}, h('input', {id, type: 'checkbox', checked: on, onchange: e => put(e.target.checked)}), label);
-  const top = h('div', {class: 'row spread'}, h('h2', {}, T('Pick my artifacts')), h('button', {type: 'button', onclick: shut}, T('Close')));
+  const top = dialogHead(T('Pick my artifacts'));
   const ask = () => box.replaceChildren(
     h('p', {class: 'dim'}, T('Finds the best artifacts from your inventory for this rotation. Weapons, levels and the rotation itself stay the same.')),
     h('div', {class: 'stack'}, h('b', {}, T('For whom')), h('div', {class: 'row'}, keys.map(k => check('pi-' + k, hero(k).name, chosen.has(k), on => { if (on) chosen.add(k); else chosen.delete(k); })))),
@@ -124,14 +124,13 @@ function pickDialog({m, lag, detail, use}) {
     const plays = x => !x.error && 2 * x.whole >= x.each.length, diff = plays(was) && plays(now) && versus(now.each, was.each);
     const line = (k, i) => {
       const x = mine.artifacts[i], from = x.location && wearer(x.location);
-      return h('section', {class: 'card piece'}, h('div', {class: 'row spread'}, h('b', {}, suits[low(x.setKey)]?.name || x.setKey), h('span', {class: 'num'}, '+' + x.level)), h('div', {class: 'small'}, T(SLOT[x.slotKey]), ', ', stat(GOOD_STAT[x.mainStatKey]) || x.mainStatKey),
-        h('div', {class: 'small dim subs2'}, x.substats.filter(s => s.key).map(s => h('span', {}, statText(s.key, s.value)))), h('div', {class: 'small'}, from === wearer(inSquad(k)) ? h('span', {class: 'dim'}, T('already worn')) : h('b', {class: 'good'}, from ? T('take from {0}', hero(whose(x)).name) : T('not equipped'))));
+      return h('article', {class: 'gear-card'}, pieceFace(x), h('div', {class: 'gear-set'}, h('span', {}, suits[low(x.setKey)]?.name || x.setKey), h('small', {}, from === wearer(inSquad(k)) ? h('span', {class: 'dim'}, T('already worn')) : h('b', {class: 'good'}, from ? T('take from {0}', hero(whose(x)).name) : T('not equipped')))));
     };
     box.replaceChildren(...[
       h('div', {class: 'row'}, h('b', {class: 'dps'}, plays(now) ? int(now.mean) : T('unplayable')), h('span', {class: 'dim num'}, `± ${int(now.se)} DPS`), diff && h('span', {class: 'num ' + (diff[0] > diff[1] ? 'good' : diff[0] < -diff[1] ? 'bad' : 'dim')}, T('{0} against the team as it is now', (diff[0] > 0 ? '+' : '') + pct(diff[0])))),
       m.heroes.some(x => took[x.key] && !x.own) ? h('div', {class: 'note'}, T('Some of these characters had standard artifacts before. Those are often better than real ones, so the number may fall.'))
         : diff && diff[0] <= diff[1] && h('div', {class: 'note'}, T('Nothing better was found: the team is already as good or better.')),
-      ...Object.keys(took).sort((a, b) => keys.indexOf(a) - keys.indexOf(b)).map(k => { const x = model.heroes.find(x => x.key === k); return h('div', {class: 'stack'}, h('div', {class: 'row'}, face(k, 'round'), h('b', {}, hero(k).name), h('span', {class: 'dim'}, setsName(x)), h('span', {class: 'dim small'}, T('changed: {0} of 5', took[k].filter(i => i !== null && (!mine.artifacts[i].location || wearer(mine.artifacts[i].location) !== wearer(inSquad(k)))).length))), h('div', {class: 'pieces'}, took[k].filter(i => i !== null).map(i => line(k, i)))); }),
+      ...Object.keys(took).sort((a, b) => keys.indexOf(a) - keys.indexOf(b)).map(k => { const x = model.heroes.find(x => x.key === k); return h('div', {class: 'stack'}, h('div', {class: 'row'}, face(k, 'round'), h('b', {}, hero(k).name), h('span', {class: 'dim'}, setsName(x)), h('span', {class: 'dim small'}, T('changed: {0} of 5', took[k].filter(i => i !== null && (!mine.artifacts[i].location || wearer(mine.artifacts[i].location) !== wearer(inSquad(k)))).length))), h('div', {class: 'cards'}, took[k].filter(i => i !== null).map(i => line(k, i)))); }),
       empty(T('This is the best found, not a proven limit.')),
       check('pi-wear', T('Also mark them as worn in my inventory here (nothing changes in the game)'), false, on => { wear = on; }),
       h('div', {class: 'row'}, h('button', {id: 'pi-use', type: 'button', class: 'main', onclick: guard(async () => { shut(); if (wear) await equip(took); use(model.heroes.filter(x => took[x.key])); })}, T('Put into the team')), h('button', {type: 'button', onclick: ask}, T('Back')))].filter(Boolean));
@@ -139,6 +138,7 @@ function pickDialog({m, lag, detail, use}) {
   };
   ask();
   dialog(top, box);
+  $('dialog').classList.add('wide-dialog');
 }
 
 /** Mark artifacts as worn. As in the game, whoever loses one gets the one it is swapped for. */

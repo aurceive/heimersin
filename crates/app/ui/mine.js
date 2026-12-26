@@ -61,7 +61,7 @@ function importMine() {
         h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: guard(async () => { keepMine({...mine, ...data}); localStorage.removeItem('mine:copy'); shut(); say(T('Saved.')); await route(); })}, T('Save')))].filter(Boolean));
     } catch (e) { box.replaceChildren(h('div', {class: 'note'}, e.message)); }
   }});
-  dialog(h('div', {class: 'row spread'}, h('h2', {}, T('Import from the game')), h('button', {type: 'button', onclick: shut}, T('Close'))),
+  dialog(dialogHead(T('Import from the game')),
     empty(T('Choose a GOOD file. Inventory scanners and Genshin Optimizer export this format.')), empty(T('The data stays in this browser and is not sent anywhere.')), input, box);
 }
 function exportMine() {
@@ -71,16 +71,6 @@ function exportMine() {
   localStorage.removeItem('mine:copy');
   route();
 }
-/** The line above every list of own things. */
-const mineBar = () => h('div', {class: 'shared own'}, h('span', {}, hasMine() ? [h('b', {}, T('Yours: ')), counts(mine), localStorage.getItem('mine:copy') && h('span', {class: 'dim small', style: 'display:block'}, T('Kept in this browser only. There are changes since the last file: export a copy.'))] : T('Nothing of yours is here yet. Import it from the game or mark things by hand; the Base works without it.')),
-  h('div', {class: 'row'}, h('button', {onclick: importMine}, T('Import')), hasMine() && h('button', {onclick: exportMine}, T('Export'))));
-
-/** Own things only, or everything. One choice for the lists of characters and weapons. */
-let onlyMine = false;
-const mineSwitch = redraw => {
-  const b = [[T('All'), false], [T('Mine'), true]].map(([n, v]) => h('button', {'aria-pressed': String(onlyMine === v), onclick: () => { onlyMine = v; b.forEach((x, i) => x.setAttribute('aria-pressed', String(!!i === v))); redraw(); }}, n));
-  return h('div', {class: 'seg', role: 'group', 'aria-label': T('Show')}, b);
-};
 const range = (a, b, f = String) => Array.from({length: b - a + 1}, (_, i) => [a + i, f(a + i)]);
 const picker = (label, list, now, on) => h('label', {}, h('span', {}, label), h('select', {onchange: e => on(e.target.value)}, list.map(([v, t]) => h('option', {value: v, selected: String(v) === String(now)}, t))));
 
@@ -88,77 +78,16 @@ const picker = (label, list, now, on) => h('label', {}, h('span', {}, label), h(
 function ownHero(k) {
   const was = mineHero(k), x = was ? structuredClone(was) : {key: hero(k).en.replace(/[^A-Za-z0-9 ]/g, '').split(' ').map(w => w && w[0].toUpperCase() + w.slice(1)).join('').replace(/^Traveler.*/, 'Traveler' + (ELEMENT[hero(k).element] || '')), level: 90, ascension: 6, constellation: 0, talent: {auto: 1, skill: 1, burst: 1}};
   const put = f => { shut(); changeMine(m => { m.characters = m.characters.filter(y => low(y.key) !== low(x.key)); if (f) m.characters.push(x); }); };
-  dialog(h('div', {class: 'row spread'}, h('h2', {}, hero(k).name), h('button', {type: 'button', onclick: shut}, T('Close'))),
+  dialog(dialogHead(hero(k).name),
     h('div', {class: 'fields two'}, picker(T('Constellation'), range(0, 6, n => T('C{0}', n)), x.constellation, v => { x.constellation = +v; }), [['auto', 'Normal attacks'], ['skill', 'Skill'], ['burst', 'Burst']].map(([t, n]) => picker(T('{0}, level', T(n)), range(1, 10), Math.min(10, x.talent[t]), v => { x.talent[t] = +v; }))),
     empty(T('Talent levels without the constellation bonus.')),
     h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: () => put(true)}, was ? T('Save') : T('I have this character')), was && h('button', {type: 'button', onclick: () => put(false)}, T('Not mine'))));
 }
 
-// ---------------------------------------------------------------------------------------------
-// Weapons
-
-function pageArms() {
-  let kind = '';
-  const box = h('div', {class: 'people'}), all = Object.values(arms).filter(w => w.rarity > 2 || mine.weapons.some(x => low(x.key) === w.key)).sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name, lang));
-  const card = w => {
-    const v = mine.weapons.filter(x => low(x.key) === w.key).sort((a, b) => b.refinement - a.refinement || b.level - a.level);
-    return h('button', {class: 'card thing' + (v.length ? ' have' : ''), onclick: () => ownArm(w.key)}, arm(w.key), h('span', {}, h('b', {}, w.name), h('span', {class: 'dim small'}, `${w.rarity}★`, !pick[w.key] && ', ' + T('not in the simulator yet')),
-      v.length > 0 && h('span', {class: 'small has'}, v.slice(0, 4).map(x => `R${x.refinement}` + (x.location ? ` ${hero(whose(x)).name}` : '')).join(', ') + (v.length > 4 ? '…' : ''))));
-  };
-  const fill = () => {
-    const w = input.value.trim().toLowerCase(), own = new Set(mine.weapons.map(x => low(x.key)));
-    const list = all.filter(x => (!kind || x.class === kind) && (!onlyMine || own.has(x.key)) && words(x).toLowerCase().includes(w));
-    box.replaceChildren(...list.map(card));
-    if (!list.length) box.append(empty(T('Nothing found.')));
-  };
-  const input = h('input', {type: 'search', placeholder: T('Weapon name'), 'aria-label': T('Weapon name'), oninput: fill});
-  const kinds = Object.entries(CLASS).map(([k, n]) => h('button', {'aria-pressed': 'false', class: 'elem', style: '--c:var(--ink)', onclick: e => { kind = kind === k ? '' : k; for (const b of kinds) b.setAttribute('aria-pressed', String(b === e.currentTarget && !!kind)); fill(); }}, T(n)));
-  fill();
-  return [h('h1', {}, T('Weapons')), mineBar(), h('div', {class: 'row'}, mineSwitch(fill), input, kinds), box];
-}
 /** The character who wears it; the Traveler without an element is any of theirs. */
 const whose = x => wearer(x.location) === 'traveler' ? low(mine.characters.find(c => wearer(c.key) === 'traveler')?.key ?? 'traveleranemo') : low(x.location);
-function ownArm(k) {
-  const v = structuredClone(mine.weapons.filter(x => low(x.key) === k)), box = h('div', {class: 'stack'});
-  const draw = () => box.replaceChildren(...v.length ? v.map((x, i) => h('div', {class: 'row spread copy'}, h('span', {}, T('Level {0}', x.level), x.location && h('span', {class: 'dim'}, ', ' + hero(whose(x)).name)), h('div', {class: 'row'}, picker(T('Refinement'), range(1, 5, n => 'R' + n), x.refinement, n => { x.refinement = +n; }), h('button', {type: 'button', onclick: () => { v.splice(i, 1); draw(); }}, T('Remove'))))) : [empty(T('You have none of these.'))]);
-  draw();
-  const key = arms[k].en.replace(/[^A-Za-z0-9 -]/g, '').split(/[ -]/).map(w => w && w[0].toUpperCase() + w.slice(1)).join('');
-  dialog(h('div', {class: 'row spread'}, h('h2', {}, arms[k].name), h('button', {type: 'button', onclick: shut}, T('Close'))), box,
-    h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: () => { shut(); changeMine(m => { m.weapons = [...m.weapons.filter(x => low(x.key) !== k), ...v]; }); }}, T('Save')), h('button', {type: 'button', onclick: () => { v.push({key, level: 90, ascension: 6, refinement: 1, location: '', lock: false}); draw(); }}, T('Add a copy'))));
-}
-
-// ---------------------------------------------------------------------------------------------
-// Artifacts
-
-const statText = (k, v) => `${stat(GOOD_STAT[k]) ? stat(GOOD_STAT[k]).replace(/%$/, '') : k} ${k.endsWith('_') ? '+' + point(v.toFixed(1)) + (lang === 'ru' ? '\u00a0%' : '%') : '+' + int(v)}`;
 /** CRIT value: how CRIT Rate and CRIT DMG of the substats are usually added up. */
 const critOf = x => x.substats.reduce((a, s) => a + (s.key === 'critRate_' ? 2 * s.value : s.key === 'critDMG_' ? s.value : 0), 0);
-const sift = {set: '', slot: '', main: '', sort: 'crit'}; // the last choices
-function pageArtifacts() {
-  if (!mine.artifacts.length) return [h('h1', {}, T('Artifacts')), mineBar(), h('section', {class: 'card none'}, h('h2', {}, T('No artifacts yet')), empty(T('Import a GOOD file with your inventory. Teams use standard artifacts until then.')), h('div', {class: 'row'}, h('button', {class: 'main', onclick: importMine}, T('Import'))))];
-  const box = h('div', {class: 'pieces'}), more = h('button', {onclick: () => { shownN += 120; fill(false); }}), head = h('span', {class: 'dim'});
-  let shownN = 120;
-  const label = k => suits[low(k)]?.name || k;
-  const piece = x => h('section', {class: 'card piece'}, h('div', {class: 'row spread'}, h('b', {}, label(x.setKey)), h('span', {class: 'num'}, '+' + x.level)),
-    h('div', {class: 'row spread small'}, h('span', {}, T(SLOT[x.slotKey] || x.slotKey), ', ', stat(GOOD_STAT[x.mainStatKey]) || x.mainStatKey), h('span', {class: 'dim'}, `${x.rarity}★`)),
-    h('div', {class: 'small dim subs2'}, x.substats.filter(s => s.key).map(s => h('span', {}, statText(s.key, s.value)))),
-    h('div', {class: 'row spread small'}, x.location ? h('span', {class: 'row wears'}, face(whose(x), 'round'), hero(whose(x)).name) : h('span', {class: 'dim'}, T('not equipped')), h('span', {class: 'dim num', title: T('CRIT value: twice CRIT Rate plus CRIT DMG')}, 'CV ' + point(critOf(x).toFixed(1)))));
-  const fill = (again = true) => {
-    if (again) shownN = 120;
-    const list = mine.artifacts.filter(x => (!sift.set || low(x.setKey) === sift.set) && (!sift.slot || x.slotKey === sift.slot) && (!sift.main || x.mainStatKey === sift.main));
-    list.sort((a, b) => sift.sort === 'crit' ? critOf(b) - critOf(a) : b.level - a.level || critOf(b) - critOf(a));
-    head.textContent = T('{0} of {1}', list.length, mine.artifacts.length);
-    box.replaceChildren(...list.slice(0, shownN).map(piece));
-    if (!list.length) box.append(empty(T('Nothing found.')));
-    more.hidden = list.length <= shownN;
-    more.textContent = T('Show {0} more', Math.min(120, list.length - shownN));
-  };
-  const some = (f, name) => [...new Set(mine.artifacts.map(f))].map(k => [k, name(k)]).sort((a, b) => a[1].localeCompare(b[1], lang)), any = ['', T('any')];
-  const choice = (key, name, list) => { if (!list.some(x => x[0] === sift[key])) sift[key] = list[0][0]; return picker(name, list, sift[key], v => { sift[key] = v; fill(); }); };
-  const filters = [choice('set', T('Set'), [any, ...some(x => low(x.setKey), label)]), choice('slot', T('Slot'), [any, ...Object.entries(SLOT).map(([k, n]) => [k, T(n)])]), choice('main', T('Main stat'), [any, ...some(x => x.mainStatKey, k => stat(GOOD_STAT[k]) || k)]), choice('sort', T('Sort by'), [['crit', T('CRIT value')], ['level', T('level')]])];
-  fill();
-  return [h('div', {class: 'row spread'}, h('h1', {}, T('Artifacts')), head), mineBar(), h('div', {class: 'row strip'}, filters), box, h('div', {}, more)];
-}
 
 // ---------------------------------------------------------------------------------------------
 // In a team

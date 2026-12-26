@@ -33,11 +33,12 @@ async function call(path, body) {
   return v;
 }
 let tipTimer;
-function say(text) {
-  $('tip').textContent = text;
+/** A short message at the bottom; `name` and `act` add a button to it. */
+function say(text, name, act) {
+  $('tip').replaceChildren(text, ...act ? [h('button', {type: 'button', onclick: () => { $('tip').hidden = true; act(); }}, name)] : []);
   $('tip').hidden = false;
   clearTimeout(tipTimer);
-  tipTimer = setTimeout(() => { $('tip').hidden = true; }, 4500);
+  tipTimer = setTimeout(() => { $('tip').hidden = true; }, act ? 9000 : 4500);
 }
 const guard = f => async (...a) => { try { return await f(...a); } catch (e) { say(e.message); } };
 
@@ -117,9 +118,9 @@ function finder(placeholder, draw) {
   };
   let pickEl = '';
   const input = h('input', {type: 'search', placeholder, 'aria-label': placeholder, oninput: run});
-  const els = Object.entries(ELEMENT).map(([k, n]) => h('button', {class: 'elem', 'data-el': k, style: `--c:var(--${k})`, 'aria-pressed': 'false', onclick: () => { pickEl = pickEl === k ? '' : k; for (const b of els) b.setAttribute('aria-pressed', String(b.dataset.el === pickEl)); run(); }}, T(n)));
+  const els = Object.entries(ELEMENT).map(([k, n]) => h('button', {type: 'button', 'data-el': k, title: T(n), 'aria-label': T(n), 'aria-pressed': 'false', onclick: () => { pickEl = pickEl === k ? '' : k; for (const b of els) b.setAttribute('aria-pressed', String(b.dataset.el === pickEl)); run(); }}, icon(k)));
   run();
-  return h('div', {class: 'row'}, input, els);
+  return h('div', {class: 'list-bar'}, h('label', {class: 'find'}, icon('search'), input), h('div', {class: 'toggles', role: 'group', 'aria-label': T('Element')}, els));
 }
 
 /** A round's code, colored by character. */
@@ -147,36 +148,11 @@ function pageSquads() {
     if (!list.length) box.append(empty(T('The Base has no teams with these characters yet.')));
   });
   return [
-    h('div', {class: 'row spread'}, h('h1', {}, T('Team Base')), h('span', {class: 'dim'}, T('Same conditions for every team, baseline constellations'))),
+    pageHead(T('Team Base'), squads.length, h('span', {class: 'dim'}, T('Same conditions for every team, baseline constellations'))),
     find,
     who && h('div', {class: 'shared'}, h('span', {}, T('Teams with '), h('b', {}, hero(who).name)), h('a', {class: 'btn', href: link('squads', {h: null})}, T('Show all'))),
     box,
   ];
-}
-
-// ---------------------------------------------------------------------------------------------
-// Characters
-
-function pageHeroes() {
-  const has = {};
-  for (const s of squads) for (const k of s.heroes) { const b = has[k] ||= {n: 0, best: 0}; b.n++; b.best = Math.max(b.best, peak(s).mean); }
-  const card = x => {
-    const c = mineHero(x.key);
-    return h('div', {class: 'card person', style: tint(x.key)}, h('a', {href: link('squads', {h: x.key})}, face(x.key), h('span', {}, h('b', {}, x.name), h('span', {class: 'dim small'}, has[x.key] ? T('{0}, up to {1}', many(has[x.key].n, 'team', 'teams'), int(has[x.key].best)) : T('no teams yet')))),
-      h('button', {class: c ? 'has' : '', 'aria-label': c ? T('{0}: yours, C{1}', x.name, c.constellation) : T('{0}: mark as yours', x.name), onclick: () => ownHero(x.key)}, c ? T('C{0}', c.constellation) : '+'));
-  };
-  const all = Object.values(everyone).sort((a, b) => (has[b.key]?.best || 0) - (has[a.key]?.best || 0) || a.name.localeCompare(b.name, lang)), box = h('div', {class: 'people'}), more = h('button', {onclick: () => { every = !every; last(); }});
-  let every = false, last;
-  const find = finder(T('Name'), (fits, asked) => {
-    (last = () => {
-      box.replaceChildren(...all.filter(x => fits([x.key]) && (onlyMine ? mineHero(x.key) : asked || every || has[x.key] || mineHero(x.key))).map(card));
-      more.textContent = every ? T('Only with teams') : T('Show {0} more', all.filter(x => !has[x.key] && !mineHero(x.key)).length);
-      more.hidden = asked || onlyMine;
-      if (!box.childNodes.length) box.append(empty(T('Nothing found.')));
-    })();
-  });
-  find.prepend(mineSwitch(() => last()));
-  return [h('h1', {}, T('Characters')), mineBar(), find, box, h('div', {}, more)];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -202,7 +178,7 @@ async function pageSquad(id, tab) {
   const now = tabs.some(t => t[0] === tab) ? tab : '';
   const choose = (name, label, list, value) => h('label', {}, label, h('select', {onchange: e => go(here({[name]: e.target.value}))}, list.map(([k, n]) => h('option', {value: k, selected: k === value}, n))));
   return [
-    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: link('squads', {r: null, l: null, e: null}), 'aria-label': T('Back to the Base')}, '←'), h('h1', {}, team(s.heroes)), h('span', {class: 'chip'}, T('Base'))),
+    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: link('squads', {r: null, l: null, e: null}), 'aria-label': T('Back to the Base')}, icon('back')), h('h1', {}, team(s.heroes)), h('span', {class: 'chip'}, T('Base'))),
       v.cur.c && h('div', {class: 'row'}, h('button', {onclick: () => searchDialog({model: model(v.cur), name: T('{0}, Base No. {1}', hero(v.cur.r.order[0]).name, v.cur.n)})}, T('Find a better rotation')), h('button', {class: 'main', onclick: guard(() => take(v.cur))}, T('Copy to My teams')))),
     h('nav', {class: 'tabs', 'aria-label': T('Team tabs')}, tabs.map(([k, n, who]) => h('a', {class: who && 'who', href: link(`squad/${id}${k && '/' + k}`), 'aria-current': k === now && 'page', 'aria-label': n}, who && face(who, 'round'), h('span', {}, n)))),
     h('div', {class: 'row strip'},
@@ -408,14 +384,14 @@ function stacks() {
 function pageOwn(id, variant) {
   const all = stacks(), s = all.find(x => x.id === id);
   if (id === undefined || !s) return [
-    h('div', {class: 'row spread'}, h('h1', {}, T('My teams')), h('a', {class: 'btn main', href: '#edit/new'}, T('Build a team'))),
+    pageHead(T('My teams'), own.length, h('a', {class: 'btn main', href: '#edit/new'}, icon('plus'), T('Build a team'))),
     all.length ? h('div', {class: 'teams'}, all.map(({id, v}) => h('a', {class: 'card team' + (v.length > 1 ? ' pile' : ''), href: id ? '#own/' + id : edit(v[0])}, h('h2', {}, v[0].name), four(v[0].model.heroes),
       h('span', {class: 'row spread'}, v[0].rating ? h('span', {}, h('b', {class: 'dps'}, int(v[0].rating.mean)), h('span', {class: 'dim'}, ' DPS')) : h('span', {class: 'dim'}, T('not calculated yet')), v.length > 1 && h('span', {class: 'dim'}, many(v.length, 'variant', 'variants'))))))
       : h('section', {class: 'card none'}, h('h2', {}, T('No teams of your own yet')), empty(T('Copy a team from the Base and change it however you like, or build one from scratch. Characters and weapons you do not own in the game are fine too.'), site && ' ' + T('Teams are saved in this browser only.')), h('div', {class: 'row'}, h('a', {class: 'btn main', href: '#squads'}, T('Open the Base')), h('a', {class: 'btn', href: '#edit/new'}, T('Build from scratch')))),
   ];
   const x = s.v.find(y => y.id === decodeURIComponent(variant || '')) || s.v[0], shared = squads.find(y => y.id === id), full = x.model.circles.length > 0 && x.model.heroes.every(y => y.weapon);
   return [
-    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: '#own', 'aria-label': T('Back to My teams')}, '←'), h('h1', {}, x.name)), h('div', {class: 'row'}, h('button', {onclick: guard(() => drop(x))}, T('Delete')), full && h('button', {onclick: guard(() => copyText(x.model))}, T('Copy config')), !unfit(x.model) && h('button', {onclick: () => searchOwn(x)}, T('Find a better rotation')), h('a', {class: 'btn main', href: edit(x)}, draftOf(x.id) ? T('Edit, unsaved changes') : T('Edit')))),
+    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('a', {class: 'btn', href: '#own', 'aria-label': T('Back to My teams')}, icon('back')), h('h1', {}, x.name)), h('div', {class: 'row'}, h('button', {onclick: guard(() => drop(x))}, T('Delete')), full && h('button', {onclick: guard(() => copyText(x.model))}, T('Copy config')), !unfit(x.model) && h('button', {onclick: () => searchOwn(x)}, T('Find a better rotation')), h('a', {class: 'btn main', href: edit(x)}, draftOf(x.id) ? T('Edit, unsaved changes') : T('Edit')))),
     s.v.length > 1 && h('nav', {class: 'tabs', 'aria-label': T('Team variants')}, s.v.map(y => h('a', {href: `#own/${id}/${encodeURIComponent(y.id)}`, 'aria-current': y === x && 'page'}, h('span', {}, y.name), y.rating && h('span', {class: 'num'}, int(y.rating.mean))))),
     shared && h('div', {class: 'shared'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#squad/' + id}, T('Open in the Base'))),
     h('div', {class: 'split'}, h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation'), h('span', {class: 'dim'}, x.dry && T(' energy ignored'), x.rating && x.rating.lag + '' !== '0,10' && ' ' + (x.rating.lag[1] ? T('delay {0}–{1} frames', ...x.rating.lag) : T('no input delay')))), x.rating && h('span', {}, h('b', {class: 'dps'}, int(x.rating.mean)), h('span', {class: 'dim num'}, ` ± ${int(x.rating.se)} DPS`))),
@@ -440,11 +416,20 @@ function drawFrame() {
   document.documentElement.lang = lang;
   $('foot').textContent = T(FOOT);
   $('nav').setAttribute('aria-label', T('Sections'));
-  $('nav').replaceChildren(...[['squads', T('Base')], ['heroes', T('Characters')], ['weapons', T('Weapons')], ['artifacts', T('Artifacts')], ['own', T('My teams')]].map(([k, n]) => h('a', {class: k === 'squads' && 'common', href: '#' + k, 'aria-current': (page === k || k === 'squads' && page === 'squad' || k === 'own' && page === 'edit') && 'page'}, n)),
-    h('a', {href: '#search', id: 'searching', 'aria-current': page === 'search' && 'page'}, searchTitle()),
-    ...counting.on ? [h('span', {class: 'busy small'}, T('Calculating: {0} of {1}', counting.done, counting.all))] : [],
-    h('button', {class: 'end', onclick: () => { localStorage.setItem('theme', light ? 'dark' : 'light'); route(); }}, light ? T('Dark theme') : T('Light theme')),
-    h('button', {lang: lang === 'ru' ? 'en' : 'ru', onclick: () => speak(lang === 'ru' ? 'en' : 'ru')}, lang === 'ru' ? 'English' : 'Русский'));
+  const tab = (k, ic, n, count, on) => h('a', {class: k === 'squads' && 'common', id: k === 'search' && 'searching', href: '#' + k, 'aria-current': on && 'page'}, icon(ic), h('span', {}, n), count != null && h('span', {class: 'count num'}, int(count)));
+  $('nav').replaceChildren(
+    tab('squads', 'base', T('Base'), squads?.length, page === 'squads' || page === 'squad'),
+    tab('heroes', 'people', T('Characters'), mine.characters.length, page === 'heroes'),
+    tab('weapons', 'blade', T('Weapons'), mine.weapons.length, page === 'weapons'),
+    tab('artifacts', 'flower', T('Artifacts'), mine.artifacts.length, page === 'artifacts'),
+    tab('own', 'team', T('My teams'), own.length, page === 'own' || page === 'edit'),
+    tab('search', 'search', searchTitle(), null, page === 'search'),
+    ...counting.on ? [h('span', {class: 'busy small'}, T('Calculating: {0} of {1}', counting.done, counting.all))] : []);
+  const old = localStorage.getItem('mine:copy');
+  $('settings').replaceChildren(h('button', {type: 'button', 'aria-haspopup': 'true', 'aria-label': T('Settings'), onclick: e => openMenu(e.currentTarget, [
+    T('Language'), {text: 'English', lang: 'en', now: lang === 'en', on: () => speak('en')}, {text: 'Русский', lang: 'ru', now: lang === 'ru', on: () => speak('ru')}, null,
+    T('Theme'), ...[['dark', T('Dark')], ['light', T('Light')]].map(([k, n]) => ({text: n, now: light === (k === 'light'), on: () => { localStorage.setItem('theme', k); route(); }})), null,
+    T('Your characters, weapons and artifacts'), {icon: 'upload', text: T('Import'), on: importMine}, ...hasMine() ? [{icon: 'download', text: T('Export'), note: old && T('there are changes'), on: exportMine}] : []])}, icon('gear'), h('span', {}, T('Settings')), icon('down'), old && h('i', {class: 'dot'})));
   // on a phone the menu is wider than the screen
   const n = $('nav'), on = n.querySelector('[aria-current]');
   if (on) n.scrollLeft = on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2;

@@ -34,7 +34,7 @@ function searchDialog({model: m, name, lag = [0, 10], here, into}) {
     startSearch({model: {...m, circles: empty ? [] : m.circles}, name: here || name.endsWith(tag) ? name : name + tag, into: id, minutes: +form.minutes, gear: form.gear && !all, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag});
     go('#search');
   });
-  dialog(h('div', {class: 'row spread'}, h('h2', {}, empty ? T('Search for a rotation') : T('Find a better rotation')), h('button', {type: 'button', onclick: shut}, T('Close'))),
+  dialog(dialogHead(empty ? T('Search for a rotation') : T('Find a better rotation')),
     h('p', {class: 'dim'}, T('The search takes this team with its gear and conditions. Weapons and sets stay the same.'), ' ', here ? T('The found rotation is written right into this team.') : T('The result becomes a new variant in My teams, this one does not change.')),
     h('div', {class: 'fields two'}, pickOne('se-minutes', T('Time'), [1, 5, 15, 30, 60, 180].map(n => [String(n), n < 60 ? many(n, 'minute', 'minutes') : many(n / 60, 'hour', 'hours')]), form.minutes, v => { form.minutes = v; }), who),
     check('se-gear', T('Fit artifact stats too') + (some ? ' ' + T('(real artifacts stay as they are)') : ''), form.gear && !all, all, v => { form.gear = v; }),
@@ -205,7 +205,7 @@ async function startSearch(order) {
   const j = job = {running: true, stop: false, begun: performance.now(), elapsed: 0, name: order.name, heroes: order.model.heroes.map(x => x.key), dry: order.model.dry, lag: order.lag, minutes: order.minutes, step: ['Starting'], start: null, best: null, model: null, points: [], log: [], saved: null, end: [], trying: null};
   const tick = setInterval(() => {
     j.elapsed = elapsed();
-    if ($('searching')) $('searching').textContent = searchTitle();
+    if ($('searching')) $('searching').querySelector('span').textContent = searchTitle();
     drawSearch();
   }, 1000);
   try {

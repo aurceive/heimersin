@@ -192,7 +192,9 @@ fn the_server_serves_only_its_page() {
     let s = Server::new();
     assert_eq!(s.get("/").0, 200);
     assert!(s.get("/search.js").1.len() > 1000);
-    assert!(s.get("/pick.js").1.len() > 1000);
+    for f in ["pick", "lists", "icons", "arms"] {
+        assert!(s.get(&format!("/{f}.js")).1.len() > 1000, "{f}");
+    }
     assert_eq!(s.get("/../Cargo.toml").0, 404);
     // a foreign host and a foreign page
     assert_eq!(s.raw("GET / HTTP/1.1\r\nHost: evil.example\r\n\r\n").0, 403);
@@ -311,7 +313,7 @@ fn pictures_are_served_only_from_their_folder() {
     std::fs::write(dir.join("odette.webp"), "picture").unwrap();
     std::fs::write(s.root.join("crates/app/ui/secret.webp"), "foreign").unwrap();
     let meta: Value = serde_json::from_str(&s.get("/api/meta").1).unwrap();
-    assert_eq!(meta["img"], json!({"heroes": ["odette"], "weapons": []}));
+    assert_eq!(meta["img"], json!({"heroes": ["odette"], "cards": [], "weapons": [], "sets": []}));
     assert_eq!(s.get("/img/heroes/odette.webp"), (200, "picture".into()));
     for p in ["/img/heroes/nobody.webp", "/img/../secret.webp", "/img/heroes/../../secret.webp", "/img/heroes/%2e%2e.webp", "/img/heroes"] {
         assert_eq!(s.get(p).0, 404, "{p}");
