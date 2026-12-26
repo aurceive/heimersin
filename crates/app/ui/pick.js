@@ -19,11 +19,11 @@ function setChoices(items) {
 /** Sums are added up in any order, so neither the order of the stats nor the last digit matters. */
 const sameSums = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].every(k => Math.abs((a[k] || 0) - (b[k] || 0)) < 1e-3);
 /** Pick for the characters `who` of the packed model `m`. `say(done, all, text)` tells the progress. The answer: the new model and
-    the chosen artifacts, numbers in `mine.artifacts` by character. */
-async function pickAll({m, lag, who, any, others, shares}, run, say) {
+    the chosen artifacts, numbers in `mine.artifacts` by character. `out` holds the numbers that must not be used. */
+async function pickAll({m, lag, who, any, others, out, shares}, run, say) {
   pool ||= makePool();
   const all = mine.artifacts, stats = all.map(x => sumOf([x])), team = new Set(m.heroes.map(x => wearer(inSquad(x.key))));
-  const home = i => wearer(all[i].location), usable = all.map((x, i) => i).filter(i => SLOTS5.includes(all[i].slotKey) && (others || !all[i].location || team.has(home(i))));
+  const home = i => wearer(all[i].location), usable = all.map((x, i) => i).filter(i => SLOTS5.includes(all[i].slotKey) && !out?.has(i) && (others || !all[i].location || team.has(home(i))));
   const worn = k => { const f = Array(5).fill(null); usable.forEach(i => { if (home(i) === wearer(inSquad(k)) && all[i].location) f[SLOTS5.indexOf(all[i].slotKey)] = i; }); return f; };
   // whoever is not being fitted but wears real artifacts keeps them
   const kept = new Set(m.heroes.filter(x => x.own && !who.includes(x.key)).flatMap(x => worn(x.key)).filter(i => i !== null));
@@ -96,14 +96,16 @@ async function pickAll({m, lag, who, any, others, shares}, run, say) {
 /** The window: what to fit, the progress and the answer. `use(heroes)` puts the found builds into the team. */
 function pickDialog({m, lag, detail, use}) {
   const keys = m.heroes.map(x => x.key), chosen = new Set(picking.who?.filter(k => keys.includes(k)).length ? picking.who.filter(k => keys.includes(k)) : keys.filter(k => mineHero(k)).length ? keys.filter(k => mineHero(k)) : keys);
+  const out = new Set(); // artifacts the user has turned down
   const box = h('div', {class: 'stack'}), check = (id, label, on, put) => h('label', {class: 'check'}, h('input', {id, type: 'checkbox', checked: on, onchange: e => put(e.target.checked)}), label);
   const top = dialogHead(T('Pick my artifacts'));
-  const ask = () => box.replaceChildren(
+  const ask = () => box.replaceChildren(...[
     h('p', {class: 'dim'}, T('Finds the best artifacts from your inventory for this rotation. Weapons, levels and the rotation itself stay the same.')),
-    h('div', {class: 'stack'}, h('b', {}, T('For whom')), h('div', {class: 'row'}, keys.map(k => check('pi-' + k, hero(k).name, chosen.has(k), on => { if (on) chosen.add(k); else chosen.delete(k); })))),
+    h('div', {class: 'stack'}, h('b', {}, T('For whom')), h('div', {class: 'who'}, keys.map(k => h('button', {id: 'pi-' + k, type: 'button', class: 'pick-who', 'aria-pressed': String(chosen.has(k)), onclick: e => { if (!chosen.delete(k)) chosen.add(k); e.currentTarget.setAttribute('aria-pressed', String(chosen.has(k))); }}, face(k, 'round'), h('span', {class: 'cut'}, hero(k).name), icon('check'))))),
     h('div', {class: 'fields two'}, picker(T('Artifact sets'), [['any', T('try all sets')], ['same', T('keep the sets of the team')]], picking.sets, v => { picking.sets = v; })),
+    out.size > 0 && h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Turned down: {0}', many(out.size, 'artifact', 'artifacts'))), h('button', {type: 'button', class: 'quiet', onclick: () => { out.clear(); ask(); }}, T('Allow them again'))),
     check('pi-others', T('Also take artifacts worn by characters outside the team'), picking.others, on => { picking.others = on; }),
-    h('div', {class: 'row'}, h('button', {id: 'pi-start', type: 'button', class: 'main', onclick: guard(start)}, T('Pick'))));
+    h('div', {class: 'row'}, h('button', {id: 'pi-start', type: 'button', class: 'main', onclick: guard(start)}, icon('flower'), T('Pick')))].filter(Boolean));
   const start = async () => {
     if (!chosen.size) throw new Error(T('Choose at least one character.'));
     picking.who = [...chosen];
@@ -111,7 +113,7 @@ function pickDialog({m, lag, detail, use}) {
     d.addEventListener('close', () => { run.stop = true; }, {once: true});
     box.replaceChildren(h('div', {class: 'progress'}, bar), h('div', {class: 'row spread'}, line, num), h('div', {class: 'row'}, h('button', {type: 'button', onclick: () => { run.stop = true; ask(); }}, T('Stop'))));
     try {
-      const got = await pickAll({m, lag, who: picking.who, any: picking.sets === 'any', others: picking.others, shares: detail?.heroes}, run, (a, b, k) => { bar.style.width = `${b ? a / b * 100 : 0}%`; num.textContent = T('{0} of {1}', a, b); if (k) line.textContent = hero(k).name; });
+      const got = await pickAll({m, lag, who: picking.who, any: picking.sets === 'any', others: picking.others, out, shares: detail?.heroes}, run, (a, b, k) => { bar.style.width = `${b ? a / b * 100 : 0}%`; num.textContent = T('{0} of {1}', a, b); if (k) line.textContent = hero(k).name; });
       if (!got || run.stop) return;
       line.textContent = T('Checking in 300 fights…');
       const [was, now] = await engineAsk({eval: {items: [m, got.model], lag, rolls: 300, detail: false}}, 120);
@@ -122,18 +124,29 @@ function pickDialog({m, lag, detail, use}) {
   const show = ({model, took}, was, now) => {
     let wear = false;
     const plays = x => !x.error && 2 * x.whole >= x.each.length, diff = plays(was) && plays(now) && versus(now.each, was.each);
+    const mineNow = (k, slot) => mine.artifacts.findIndex(y => y.slotKey === slot && y.location && wearer(y.location) === wearer(inSquad(k)));
+    // one slot: the found piece, what it replaces and what that changes
     const line = (k, i) => {
-      const x = mine.artifacts[i], from = x.location && wearer(x.location);
-      return h('article', {class: 'gear-card'}, pieceFace(x), h('div', {class: 'gear-set'}, h('span', {}, suits[low(x.setKey)]?.name || x.setKey), h('small', {}, from === wearer(inSquad(k)) ? h('span', {class: 'dim'}, T('already worn')) : h('b', {class: 'good'}, from ? T('take from {0}', hero(whose(x)).name) : T('not equipped')))));
+      const x = mine.artifacts[i], old = mineNow(k, x.slotKey), y = mine.artifacts[old], rest = wornBy('artifacts', inSquad(k)).filter(z => z.slotKey !== x.slotKey), a = heroStats(inSquad(k), y ? [...rest, y] : rest), b = heroStats(inSquad(k), [...rest, x]);
+      return pieceCard(i, {cls: old === i ? 'same' : '', more: old === i ? h('div', {class: 'gear-bar still dim'}, icon('check'), T('already worn'))
+        : [a && changes(a, b, 4), h('div', {class: 'instead'}, y ? [h('span', {class: 'dim'}, T('instead of')), suitFace(low(y.setKey)), h('span', {class: 'cut'}, '+' + y.level, ' ', statIcon(GOOD_STAT[y.mainStatKey]), critOf(y) > 0 && h('span', {class: 'dim'}, ' CV ' + point(critOf(y).toFixed(1))))] : h('span', {class: 'dim'}, T('The slot was empty')),
+          h('button', {type: 'button', class: 'quiet', title: T('Pick again without this artifact'), onclick: guard(() => { out.add(i); return start(); })}, T('Not this one'))),
+        h('div', {class: 'gear-bar still'}, h('span', {class: 'who-wears'}, x.location ? [face(whose(x), 'round'), h('span', {}, T('take from {0}', hero(whose(x)).name))] : [h('span', {class: 'badge-icon'}, icon('bag')), h('span', {class: 'dim'}, T('Inventory'))]))]});
+    };
+    const person = k => {
+      const x = model.heroes.find(x => x.key === k), five = took[k].filter(i => i !== null), fresh = five.filter(i => mineNow(k, mine.artifacts[i].slotKey) !== i), a = heroStats(inSquad(k)), b = heroStats(inSquad(k), five.map(i => mine.artifacts[i]));
+      return h('section', {class: 'stack picked'}, h('div', {class: 'row'}, face(k, 'round'), h('h3', {}, hero(k).name), h('span', {class: 'dim'}, setsName(x)), h('span', {class: 'tag'}, T('changed: {0} of 5', fresh.length))), a && fresh.length > 0 && changes(a, b, 9), h('div', {class: 'cards'}, five.map(i => line(k, i))));
     };
     box.replaceChildren(...[
-      h('div', {class: 'row'}, h('b', {class: 'dps'}, plays(now) ? int(now.mean) : T('unplayable')), h('span', {class: 'dim num'}, `± ${int(now.se)} DPS`), diff && h('span', {class: 'num ' + (diff[0] > diff[1] ? 'good' : diff[0] < -diff[1] ? 'bad' : 'dim')}, T('{0} against the team as it is now', (diff[0] > 0 ? '+' : '') + pct(diff[0])))),
+      h('div', {class: 'versus'}, h('div', {}, h('span', {class: 'dim small'}, T('Now')), h('b', {class: 'num'}, plays(was) ? int(was.mean) : T('unplayable'))), icon('next'),
+        h('div', {}, h('span', {class: 'dim small'}, T('With the found artifacts')), h('b', {class: 'num'}, plays(now) ? int(now.mean) : T('unplayable'), h('small', {class: 'dim'}, ` ± ${int(now.se)} DPS`))),
+        diff && h('span', {class: 'gain num ' + (diff[0] > diff[1] ? 'good' : diff[0] < -diff[1] ? 'bad' : 'dim'), title: T('{0} against the team as it is now', (diff[0] > 0 ? '+' : '') + pct(diff[0]))}, (diff[0] > 0 ? '+' : '') + pct(diff[0]))),
       m.heroes.some(x => took[x.key] && !x.own) ? h('div', {class: 'note'}, T('Some of these characters had standard artifacts before. Those are often better than real ones, so the number may fall.'))
         : diff && diff[0] <= diff[1] && h('div', {class: 'note'}, T('Nothing better was found: the team is already as good or better.')),
-      ...Object.keys(took).sort((a, b) => keys.indexOf(a) - keys.indexOf(b)).map(k => { const x = model.heroes.find(x => x.key === k); return h('div', {class: 'stack'}, h('div', {class: 'row'}, face(k, 'round'), h('b', {}, hero(k).name), h('span', {class: 'dim'}, setsName(x)), h('span', {class: 'dim small'}, T('changed: {0} of 5', took[k].filter(i => i !== null && (!mine.artifacts[i].location || wearer(mine.artifacts[i].location) !== wearer(inSquad(k)))).length))), h('div', {class: 'cards'}, took[k].filter(i => i !== null).map(i => line(k, i)))); }),
+      ...Object.keys(took).sort((a, b) => keys.indexOf(a) - keys.indexOf(b)).map(person),
       empty(T('This is the best found, not a proven limit.')),
-      check('pi-wear', T('Also mark them as worn in my inventory here (nothing changes in the game)'), false, on => { wear = on; }),
-      h('div', {class: 'row'}, h('button', {id: 'pi-use', type: 'button', class: 'main', onclick: guard(async () => { shut(); if (wear) await equip(took); use(model.heroes.filter(x => took[x.key])); })}, T('Put into the team')), h('button', {type: 'button', onclick: ask}, T('Back')))].filter(Boolean));
+      h('div', {class: 'foot'}, check('pi-wear', T('Also mark them as worn in my inventory here (nothing changes in the game)'), false, on => { wear = on; }),
+      h('div', {class: 'row'}, h('button', {id: 'pi-use', type: 'button', class: 'main', onclick: guard(async () => { shut(); if (wear) await equip(took); use(model.heroes.filter(x => took[x.key])); })}, T('Put into the team')), h('button', {type: 'button', onclick: ask}, T('Back'))))].filter(Boolean));
     $('dialog').scrollTop = 0;
   };
   ask();
