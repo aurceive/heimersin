@@ -48,7 +48,9 @@ async function answer(path, body) {
     case '/api/squads': return teams();
     case '/api/squad': return teamData(new URLSearchParams(arg).get('id'));
     case '/api/variants': return {items: kept('own'), bad: []};
-    case '/api/eval': return engineAsk({eval: body});
+    // an endless loop in a rotation would hold the worker forever
+    case '/api/eval': return engineAsk({eval: body}, 60);
+    case '/api/parse': return engineAsk({parse: body.text}, 60);
     case '/api/text': return engineAsk({text: body});
     case '/api/calc': {
       const v = calcsOf(body.rotation), fresh = !v.some(c => c.id === body.id);

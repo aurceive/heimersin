@@ -20,18 +20,21 @@ function makePool() {
   };
   return {n, make, free: []};
 }
-/** One question to the module; the worker then goes back to the pool. */
-async function engineAsk(a) {
+/** One question to the module; the worker then goes back to the pool. After `limit` seconds it is stopped. */
+async function engineAsk(a, limit) {
   pool ||= makePool();
   const w = pool.free.pop() || await pool.make();
+  let timer;
   try {
-    const r = await w.ask(a);
+    const r = await (limit ? Promise.race([w.ask(a), new Promise((_, no) => { timer = setTimeout(() => no(new Error(T('The calculation took too long and was stopped: check the loops in the rotation'))), limit * 1000); })]) : w.ask(a));
     pool.free.push(w);
     return r;
   } catch (e) {
     // after a failed fight the module's state is unknown
     w.end();
     throw e;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
