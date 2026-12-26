@@ -1,4 +1,4 @@
-//! Поиск в браузере: ананке и пронойя одним модулем WebAssembly (docs/browser.md).
+//! Поиск и расчёты в браузере: ананке, пронойя и правила базы одним модулем WebAssembly (docs/browser.md).
 //!
 //! Общение со страницей — строками JSON: вопрос [`Ask`], ответ — JSON или `{"error": …}`. У каждого потока браузера свой
 //! экземпляр модуля. Один из них — распорядитель (`lead`, `next`, `done`), остальные — работники (`work`). Часы — от
@@ -6,6 +6,8 @@
 
 use std::cell::RefCell;
 
+use base::data::{Calc, Rotation};
+use base::rules::{Energy, Level};
 use pronoia::search::chief::{Chief, Order};
 use pronoia::search::worker::{Done, Task, Worker};
 use serde::Deserialize;
@@ -22,6 +24,12 @@ pub enum Ask {
     Next(f64),
     Done { id: u32, got: Done, now: f64 },
     Work(Order),
+    /// Какие сборки ротации считать дальше: её расчёты и условия.
+    Plan { known: Vec<Calc>, energy: Energy, #[serde(default)] level: Level, most: usize },
+    /// Посчитать сборку: подобрать статы и сыграть проверочные расклады. Ответ — расчёт для базы.
+    Fit { rotation: Rotation, job: base::plan::Job, by: String },
+    /// Посчитать как есть, без подбора.
+    Count { rotation: Rotation, heroes: Vec<base::model::Hero>, energy: Energy, by: String },
 }
 
 #[derive(Default)]
@@ -57,6 +65,9 @@ impl State {
                 }
                 v
             }
+            Ask::Plan { known, energy, level, most } => json!(base::plan::next(&known.iter().collect::<Vec<_>>(), energy, &level, most)),
+            Ask::Fit { rotation, job, by } => json!(base::plan::run(&rotation, &job, &by)?),
+            Ask::Count { rotation, heroes, energy, by } => json!(base::count::count(&rotation, &rotation.with(&heroes, energy), &by)?),
             Ask::Work(o) => json!(self.worker.as_mut().ok_or(none)?.run(&o.job, &|| clock() >= o.until)),
         })
     }

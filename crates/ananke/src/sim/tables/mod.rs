@@ -20,3 +20,4 @@ pub mod valeriy;
 pub mod faruzan;
 pub mod mizuki;
 pub mod luminecryo;
+pub mod alyosha;

@@ -45,6 +45,7 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "sandrone" => v.extend(BEAMS.map(|b| (b, false))),
         "mitya" => v.extend([("skill[hold=1]", true), ("skill[recast=1]", false), ("charge", false)]),
         "faruzan" => v.push(("aim", false)),
+        "alyosha" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),
         _ => v.push(("charge", false)),
     }

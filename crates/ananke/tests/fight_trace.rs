@@ -152,3 +152,18 @@ fn traveler_blade_and_new_bough() {
     let cfg = include_str!("fight/mizuki-gear.txt");
     compare("mizuki-gear 0.5", trace_config_rand(cfg, 0.5), include_str!("fight/mizuki-gear-rand0.5-gcsim.jsonl"));
 }
+
+/// Валерий со всеми созвездиями.
+#[test]
+fn valeriy_c6() {
+    let cfg = include_str!("fight/valeriy-c6.txt");
+    compare("valeriy-c6 0.5", trace_config_rand(cfg, 0.5), include_str!("fight/valeriy-c6-rand0.5-gcsim.jsonl"));
+    compare("valeriy-c6 0.05", trace_config_rand(cfg, 0.05), include_str!("fight/valeriy-c6-rand0.05-gcsim.jsonl"));
+}
+
+/// Алёша без созвездий и со всеми.
+#[test]
+fn alyosha() {
+    compare("alyosha 0.95", trace_config_rand(include_str!("fight/alyosha.txt"), 0.95), include_str!("fight/alyosha-rand0.95-gcsim.jsonl"));
+    compare("alyosha-c6 0.5", trace_config_rand(include_str!("fight/alyosha-c6.txt"), 0.5), include_str!("fight/alyosha-c6-rand0.5-gcsim.jsonl"));
+}

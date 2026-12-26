@@ -7,6 +7,8 @@ use std::time::Duration;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use base::data::{Base, Calc};
+
 use crate::eval::{self, Task};
 use crate::http::{Request, Response};
 use crate::jobs::{Jobs, Order};
@@ -14,13 +16,15 @@ use crate::meta;
 use crate::model::Model;
 use crate::store::{Rating, Store};
 
+type Times = [Option<std::time::SystemTime>; 2];
+
 pub struct App {
     pub store: Arc<Store>,
     pub jobs: Jobs,
     /// Уже посчитанное: вариант и условия → ответ.
     seen: Mutex<HashMap<String, Value>>,
     /// База ротаций и когда прочитан её файл: после `base fill` она перечитывается сама.
-    base: Mutex<(Option<std::time::SystemTime>, Arc<base::data::Base>)>,
+    base: Mutex<(Times, Arc<Base>)>,
     /// Правка страницы: читать её файлы с диска, а не из программы.
     pub dev: bool,
 }
@@ -43,14 +47,58 @@ impl App {
         App { jobs: Jobs::new(store.clone()), store, seen: Mutex::default(), base: Mutex::default(), dev }
     }
 
-    fn base(&self) -> Result<Arc<base::data::Base>, String> {
-        let p = self.store.root.join("base/base.json");
-        let time = p.metadata().and_then(|m| m.modified()).ok();
+    fn base(&self) -> Result<Arc<Base>, String> {
         let mut b = self.base.lock().unwrap_or_else(|e| e.into_inner());
-        if b.0.is_none() || b.0 != time {
-            *b = (time, Arc::new(base::data::Base::read(&p)?));
-        }
+        self.fresh(&mut b)?;
         Ok(b.1.clone())
+    }
+
+    /// База из файлов проекта: общая и то, что досчитано здесь. Перечитывается, если файлы изменились.
+    fn fresh(&self, b: &mut (Times, Arc<Base>)) -> Result<(), String> {
+        let [main, added] = self.files();
+        let time = |p: &std::path::Path| p.metadata().and_then(|m| m.modified()).ok();
+        let now = [time(&main), time(&added)];
+        if b.0[0].is_none() || b.0 != now {
+            let mut all = Base::read(&main)?;
+            if added.exists() {
+                all.merge(Base::read(&added)?);
+            }
+            *b = (now, Arc::new(all));
+        }
+        Ok(())
+    }
+
+    fn files(&self) -> [std::path::PathBuf; 2] {
+        ["base/base.json", "base/added.json"].map(|f| self.store.root.join(f))
+    }
+
+    /// Принять расчёт со страницы: ротация известна, условия соблюдены, номер и биты сходятся, движок — этот.
+    fn add_calc(&self, c: Calc) -> Result<Value, String> {
+        let mut b = self.base.lock().unwrap_or_else(|e| e.into_inner());
+        self.fresh(&mut b)?;
+        let r = b.1.rotations.iter().find(|r| r.id == c.rotation).ok_or("такой ротации в базе нет")?;
+        c.check(r)?;
+        if (c.engine.as_str(), c.version) != (base::count::ENGINE, ananke::VERSION) {
+            return Err(format!("расчёт сделан {} версии {}, обновите страницу", c.engine, c.version));
+        }
+        let [_, added] = self.files();
+        let mut own = if added.exists() { Base::read(&added)? } else { Base::default() };
+        let new = !b.1.calcs.iter().any(|x| x.id == c.id) && own.add_calc(c.clone());
+        if new {
+            own.write(&added)?;
+            Arc::make_mut(&mut b.1).add_calc(c);
+            let [main, added] = self.files();
+            b.0 = [main, added].map(|p| p.metadata().and_then(|m| m.modified()).ok());
+        }
+        Ok(json!({"new": new}))
+    }
+
+    /// Модуль расчётов: рабочая версия — в `.app`, для правки — свежая сборка `tools/web.sh`.
+    fn engine(&self) -> Option<Vec<u8>> {
+        let own = self.store.root.join(".app/engine.wasm");
+        let dev = self.store.root.join("target/web/web.wasm");
+        let order = if self.dev { [dev, own] } else { [own, dev] };
+        order.iter().find_map(|p| std::fs::read(p).ok())
     }
 
     fn eval(&self, t: Task) -> Result<Value, String> {
@@ -97,6 +145,7 @@ impl App {
             }
             ("GET", "/api/variant") => Ok(json!(self.store.get(arg.strip_prefix("id=").unwrap_or(""))?)),
             ("GET", "/api/job") => Ok(self.jobs.state()),
+            ("POST", "/api/calc") => self.add_calc(from(&q.body)?),
             ("POST", "/api/save") => {
                 let s: Save = from(&q.body)?;
                 Ok(json!({"id": self.store.save(s.id.as_deref(), &s.name, &s.model, s.rating)?}))
@@ -134,6 +183,14 @@ impl App {
         match q.path.split('?').next().unwrap_or("") {
             "/" => page("index.html", HTML, include_str!("../ui/index.html")),
             "/base.js" => page("base.js", "text/javascript; charset=utf-8", include_str!("../ui/base.js")),
+            "/count.js" => page("count.js", "text/javascript; charset=utf-8", include_str!("../ui/count.js")),
+            // модуль расчётов и его поток — общие с пробой в crates/web
+            "/engine.js" => page("../../web/page/engine.js", "text/javascript; charset=utf-8", include_str!("../../web/page/engine.js")),
+            "/worker.js" => page("../../web/page/worker.js", "text/javascript; charset=utf-8", include_str!("../../web/page/worker.js")),
+            "/engine.wasm" => match self.engine() {
+                Some(b) => Response::new(200, "application/wasm", b),
+                None => Response::new(404, "text/plain; charset=utf-8", "модуль расчётов не собран: heimersin update"),
+            },
             "/base.css" => page("base.css", "text/css; charset=utf-8", include_str!("../ui/base.css")),
             // прежняя страница: редактор, поиск и лента, пока им нет места на новой
             "/old" => page("old.html", HTML, include_str!("../ui/old.html")),

@@ -230,11 +230,15 @@ impl<'a> Polish<'a> {
     }
 
     /// Та же ротация без действий, до которых бой не дошёл. Последнее действие бой только завершает: смена закрывает
-    /// круг, само оно не играется, поэтому поиск мог взять и невозможное, и то, чего ждать долго. Вместо него —
-    /// обычная атака другого героя.
+    /// круг, само оно не играется. Если бой и без него тот же, его нет в записи: gcsim сыграл бы его, и сверка разошлась
+    /// бы. Иначе вместо него — обычная атака другого героя: поиск мог взять и невозможное, и то, чего ждать долго.
     pub fn trim(&self, r: &Rot) -> Rot {
         let old = self.value(r).unwrap_or(0.0);
         let cut = self.cut(r);
+        let mut x = cut.clone();
+        if x.last_mut().is_some_and(|c| c.len() > 1 && c.pop().is_some()) && self.value(&x).is_some_and(|d| d >= old - 1e-6) {
+            return x;
+        }
         let flat: Vec<u8> = cut.iter().flatten().copied().collect();
         // у Даники атака во время навыка невозможна
         let hits = (0..self.team.list.len() as u8).filter(|&a| self.team.list[a as usize].what == "attack:1" && self.team.names[self.who(a)] != "danica");

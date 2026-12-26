@@ -51,7 +51,9 @@ pub struct Calc {
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Base {
+    #[serde(default)]
     pub rotations: Vec<Rotation>,
+    #[serde(default)]
     pub calcs: Vec<Calc>,
 }
 
@@ -159,6 +161,26 @@ impl Calc {
         2 * self.whole >= self.rolls
     }
 
+    /// Расчёт годится для базы: условия соблюдены, номер, уровень и биты — те, что должны быть. Само число так не
+    /// проверить, для этого есть повтор ([`crate::count::repeat`]).
+    pub fn check(&self, r: &Rotation) -> Result<(), String> {
+        let m = r.with(&self.heroes, self.energy);
+        let keys = |v: Vec<&String>| squad_id(v);
+        if self.rotation != r.id || keys(m.heroes.iter().map(|h| &h.key).collect()) != r.squad || m.heroes.iter().zip(&r.order).any(|(h, k)| h.key != *k) {
+            return Err("расчёт не этой ротации".into());
+        }
+        if let Some(p) = crate::rules::problems(&m).first() {
+            return Err(p.clone());
+        }
+        if Calc::id(&r.id, &m, &self.engine, self.version) != self.id || level(&m) != self.level || self.exact != format!("{:016x}", self.mean.to_bits()) {
+            return Err("расчёт записан неправильно".into());
+        }
+        if self.rolls != crate::count::ROLLS || self.whole > self.rolls || !(0.0..1e9).contains(&self.mean) {
+            return Err("расчёт сделан не по мере базы".into());
+        }
+        Ok(())
+    }
+
     /// Номер расчёта: та же ротация, сборка, условия и версия — тот же расчёт.
     pub fn id(rotation: &str, m: &Model, engine: &str, version: u32) -> String {
         hash(&format!("{rotation}|{:?}|{}|{engine}|{version}", Energy::of(m), serde_json::to_string(&m.heroes).expect("json")))
@@ -184,6 +206,16 @@ impl Base {
         let t = format!("{{\"rotations\": [\n{}\n],\n\"calcs\": [\n{}\n]}}\n", list(r), list(c));
         let tmp = p.with_extension("tmp");
         std::fs::write(&tmp, t).and_then(|()| std::fs::rename(&tmp, p)).map_err(|e| format!("{}: {e}", p.display()))
+    }
+
+    /// Дописывает записи другой базы; своё важнее.
+    pub fn merge(&mut self, o: Base) {
+        for r in o.rotations {
+            self.add_rotation(r);
+        }
+        for c in o.calcs {
+            self.add_calc(c);
+        }
     }
 
     /// Добавляет ротацию; `false` — такая уже есть, автор — первый.

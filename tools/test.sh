@@ -1,14 +1,20 @@
 #!/bin/sh
-# Все тесты пакета параллельно: tools/test.sh [ananke|pronoia] [сколько сразу]. Сборка — профиль quick, без LTO.
+# Все тесты: сборка один раз, потом пакеты одновременно, по нескольку потоков на каждый (всего не больше 10).
+#   sh tools/test.sh [пакет …]
 cd "$(dirname "$0")/.." || exit 1
-p=${1:-ananke}
-list=$(cargo test --profile quick -p "$p" --no-run --message-format=short 2>&1 | tee /dev/stderr | sed -n 's/.*Executable.*(\(.*\))$/\1/p' | tr '\\' '/')
-[ -n "$list" ] || exit 1
-cd "crates/$p" || exit 1
-export RAYON_NUM_THREADS=${RAYON_NUM_THREADS:-2}
-echo "$list" | xargs -P "${2:-5}" -I{} sh -c '
-  r=$("../../{}" --test-threads=2 2>&1); c=$?
-  n=$(basename "{}" .exe); s=$(echo "$r" | grep "test result")
-  [ $c = 0 ] || echo "$r"
-  echo "$n: $s" | grep -v " 0 passed; 0 failed" | cut -c1-90
-  exit $c' && echo "$p: всё прошло"
+p=${*:-ananke ananke-journal pronoia base heimersin web}
+o=target/test-logs
+mkdir -p $o
+rm -f $o/*.log
+cargo test --profile quick -j 10 --no-run $(for x in $p; do printf ' -p %s' "$x"; done) > $o/build.txt 2>&1 || { grep -E "^error" -A8 $o/build.txt | head -60; exit 1; }
+for x in $p; do
+  RAYON_NUM_THREADS=2 cargo test --profile quick -p "$x" -- --test-threads=2 > "$o/$x.log" 2>&1 &
+done
+wait
+bad=0
+for x in $p; do
+  printf '%s: ' "$x"
+  grep -hE "^test result" "$o/$x.log" | awk '{ok += $4; no += $6; skip += $8} END {printf "прошло %d, упало %d, пропущено %d\n", ok, no, skip}'
+  if grep -qE "FAILED|^error" "$o/$x.log"; then bad=1; grep -E "^test .*FAILED|panicked at|^error" -A4 "$o/$x.log" | head -40; fi
+done
+exit $bad

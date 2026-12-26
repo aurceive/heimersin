@@ -65,7 +65,7 @@ pub fn roster(src: &str, list: Vec<Change>, m: &Measure, check: &Measure) -> Res
     let mut first = row(src.to_string(), None, None, m, check)?;
     // подгонка под расклады подбора могла на других проиграть: тогда остаются статы конфига
     let own = check.stats(&check.fight(src)?);
-    if mean(&first) < own.mean {
+    if own.mean.is_finite() && mean(&first) < own.mean {
         first = Row { change: None, arts: Squad::parse(src)?.1, text: src.to_string(), check: Some(own) };
     }
     let from = first.arts.clone();
@@ -80,6 +80,38 @@ pub fn roster(src: &str, list: Vec<Change>, m: &Measure, check: &Measure) -> Res
     rows.sort_by(|a, b| mean(b).total_cmp(&mean(a)));
     rows.insert(0, first);
     Ok(rows)
+}
+
+/// Расклады, на которых решают, помогла ли замена: ни подбор статов, ни итоговая проверка их не видят.
+pub const JUDGE_SEED: u64 = 0x6A75_6467;
+
+/// Подъём по снаряжению: лучшая одиночная замена принимается, и ростер считается заново, пока замены помогают. Так
+/// находятся сочетания, где у нескольких героев другое оружие или сет. Это местный оптимум: замена двух вещей сразу,
+/// из которых по отдельности ни одна не лучше, не найдётся.
+///
+/// `say` — каждый шаг: сколько замен попробовано и что вышло. Возвращает конфиг.
+pub fn gear_up(src: &str, m: &Measure, say: &mut dyn FnMut(usize, &Row)) -> Result<String, String> {
+    let judge = m.clone().energy(480, 720, 100, JUDGE_SEED);
+    let mut now = src.to_string();
+    loop {
+        let list = changes(&now, true, true);
+        let n = list.len();
+        let rows = roster(&now, list, m, &judge)?;
+        let base = rows[0].check.clone();
+        say(if rows[0].text == now { 0 } else { 1 }, &rows[0]);
+        let better = rows.get(1).filter(|r| match (&r.check, &base) {
+            // выигрыш больше двух погрешностей разницы и хоть чего-то стоит
+            (Some(x), Some(b)) => {
+                let (d, e) = x.versus(b);
+                d > 2.0 * e && d > 0.02
+            }
+            (Some(_), None) => true,
+            _ => false,
+        });
+        let Some(r) = better else { return Ok(rows[0].text.clone()) };
+        say(n, r);
+        now = r.text.clone();
+    }
 }
 
 fn mean(r: &Row) -> f64 {

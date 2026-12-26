@@ -1,0 +1,45 @@
+# Алёша с6: все действия, метка и усиление, взрыв, поле Полярной звезды
+alyosha char lvl=90/90 cons=6 talent=10,10,10;
+alyosha add weapon="deathmatch" refine=1 lvl=90/90;
+alyosha add set="tom" count=4;
+alyosha add stats hp=4780 atk=311 er=0.518 electro%=0.466 cr=0.311;
+alyosha add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*4 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*8 cr=0.0331*8 cd=0.0662*8;
+
+odette char lvl=90/90 cons=0 talent=10,10,10;
+odette add weapon="exaiphanesblade" refine=5 lvl=90/90;
+odette add set="heartofthefurnace" count=4;
+odette add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cd=0.622;
+odette add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*5 er=0.0551*2 cr=0.0331*12 cd=0.0662*9;
+
+
+danica char lvl=90/90 cons=0 talent=10,10,10;
+danica add weapon="bladeofatonement" refine=5 lvl=90/90;
+danica add set="tom" count=4;
+danica add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 atk%=0.466;
+danica add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*6 atk%=0.0496*6 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*10 cr=0.0331*6 cd=0.0662*2;
+
+mitya char lvl=90/90 cons=0 talent=10,10,10;
+mitya add weapon="echoesoftheheart" refine=5 lvl=90/90;
+mitya add set="deepshadow" count=4;
+mitya add stats hp=4780 atk=311 em=186.5 em=186.5 cd=0.622;
+mitya add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*6 er=0.0551*2 cr=0.0331*12 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+energy every interval=600,601 amount=1;
+
+active alyosha;
+alyosha skill; if .alyosha.burst.ready && .alyosha.energy >= .alyosha.energymax { alyosha burst; } alyosha attack:3, charge, attack:2, dash, attack:4;
+odette skill:2, attack:2;
+danica skill; if .danica.burst.ready && .danica.energy >= .danica.energymax { danica burst; }
+alyosha attack:4, skill, attack:3, charge, jump, attack:4;
+mitya skill, attack:3, charge; if .mitya.burst.ready && .mitya.energy >= .mitya.energymax { mitya burst; } mitya charge;
+odette skill:2;
+alyosha skill[hold=1], attack:4; if .alyosha.burst.ready && .alyosha.energy >= .alyosha.energymax { alyosha burst; } alyosha walk, attack:3, charge;
+danica skill; if .danica.burst.ready && .danica.energy >= .danica.energymax { danica burst; }
+mitya attack:3, charge, skill;
+alyosha attack:4, attack:4, skill;
+odette skill:2; if .odette.burst.ready && .odette.energy >= .odette.energymax { odette burst; } odette attack:3;
+wait(600);
+alyosha skill; if .alyosha.burst.ready && .alyosha.energy >= .alyosha.energymax { alyosha burst; } alyosha attack:4, attack:4;
+mitya attack:4, charge;

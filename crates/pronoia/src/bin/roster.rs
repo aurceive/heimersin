@@ -2,16 +2,20 @@
 //!
 //! Каждая замена оружия или сета у одного героя, статы всего отряда после неё подбираются заново. Подбор — на `-rolls`
 //! раскладах, числа в таблице — на `-check` других. По умолчанию и оружие, и сеты; `-o` — записать конфиги строк.
+//!
+//! `roster ротация.txt -climb итог.txt` — подъём по снаряжению: лучшая замена принимается, и всё считается заново, пока
+//! замены помогают.
 
 use std::time::Instant;
 
 use pronoia::gear;
 use pronoia::search::measure::{CHECK_SEED, Measure, SEARCH_SEED};
-use pronoia::search::roster::{changes, roster};
+use pronoia::search::roster::{changes, gear_up, roster};
 
 fn main() {
     ananke::init_threads();
     let (mut only, mut who, mut rolls, mut check, mut out) = (None::<String>, None::<String>, 32u32, 300u32, None::<String>);
+    let mut climb: Option<String> = None;
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -21,6 +25,7 @@ fn main() {
             "-rolls" => rolls = args.next().and_then(|x| x.parse().ok()).expect("-rolls"),
             "-check" => check = args.next().and_then(|x| x.parse().ok()).expect("-check"),
             "-o" => out = args.next(),
+            "-climb" => climb = args.next(),
             _ => files.push(a),
         }
     }
@@ -29,6 +34,21 @@ fn main() {
         let names = gear::heroes(&src);
         let m = Measure::new(30000, 6).energy(480, 720, rolls, SEARCH_SEED);
         let c = Measure::new(30000, 6).energy(480, 720, check, CHECK_SEED);
+        if let Some(to) = &climb {
+            let t = Instant::now();
+            let text = gear_up(&src, &m, &mut |n, r| {
+                let v = r.check.as_ref().map_or("не играется".into(), |s| format!("{:.0} ± {:.0}", s.mean, s.se));
+                match &r.change {
+                    Some(x) => println!("  {}: {} {}, {v}; из {n} замен, {:.0} с", names[x.who], x.what, x.key, t.elapsed().as_secs_f64()),
+                    None => println!("  снаряжение как есть: {v}"),
+                }
+            })
+            .expect("climb");
+            std::fs::write(to, &text).expect("write -climb");
+            let s = c.stats(&c.fight(&text).expect("fight"));
+            println!("{p} → {to}: {:.0} ± {:.0}, {:.0} с", s.mean, s.se, t.elapsed().as_secs_f64());
+            continue;
+        }
         let mut list = changes(&src, only.as_deref() != Some("-sets"), only.as_deref() != Some("-weapons"));
         if let Some(w) = &who {
             list.retain(|x| names[x.who] == *w);

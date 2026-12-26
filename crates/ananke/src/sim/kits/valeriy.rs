@@ -1,5 +1,5 @@
 //! Валерий (электро, меч): навык со щитом копит порыв, особая заряженная атака его тратит и усиливает электро-
-//! удары того, кто на поле; взрыв — электро-удары вокруг. Созвездия не перенесены.
+//! удары того, кто на поле; взрыв — электро-удары вокруг. Созвездия — все; щит с2 урона не меняет и не сделан.
 
 use crate::num::{Real, num};
 use std::collections::BTreeMap;
@@ -13,7 +13,8 @@ use crate::sim::event::{Args, Ev};
 use crate::sim::react::POLESTAR_FIELD_KEY;
 use crate::sim::shield::{Shield, ShieldType};
 use crate::sim::tables::{icd, valeriy as t};
-use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, tag};
+use crate::sim::mods::Mod;
+use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, TargetRef, st, tag, zero_stats};
 use crate::sim::{Sim, SimResult};
 
 pub struct Valeriy;
@@ -25,9 +26,11 @@ struct State {
     a1: f64,
     a4: f64,
     burst_src: i32,
+    /// С1: первый навык боя уже был.
+    c1_used: bool,
 }
 
-crate::canon_struct!(State { momentum, stacks, a1, a4 } time { burst_src });
+crate::canon_struct!(State { momentum, stacks, a1, a4, c1_used } time { burst_src });
 
 const MAX_MOMENTUM: f64 = 100.0;
 const NEED_MOMENTUM: f64 = 40.0;
@@ -35,6 +38,8 @@ const A1_LIMIT: f64 = 80.0;
 const CA_BUFF_KEY: &str = "valeriy-ca-buff";
 const PARTICLE_ICD_KEY: &str = "valeriy-particle-icd";
 const BURST_KEY: &str = "valeriy-burst";
+const C1_ICD_KEY: &str = "valeriy-c1-icd";
+const C6_KEY: &str = "valeriy-c6";
 const ATTACK_HITMARKS: [i32; 3] = [13, 6, 33];
 const ATTACK_HALT: [f64; 3] = [0.03, 0.03, 0.1];
 const ATTACK_RADIUS: [f64; 3] = [1.7, 1.5, 1.8];
@@ -68,9 +73,6 @@ fn burst_frames() -> Frames {
 
 pub fn new(sim: &mut Sim, c: usize, _p: &BTreeMap<String, i64>) -> SimResult<()> {
     let ch = &mut sim.chars[c];
-    if ch.cons > 0 {
-        return Err("valeriy c1+ is not implemented yet".into());
-    }
     ch.energy_max = 60.0;
     ch.normal_hit_num = 3;
     ch.normal_con = 3;
@@ -103,11 +105,13 @@ fn hit(c: usize, abil: &str, attack_tag: u8, icd_tag: u16, element: Element, mul
     }
 }
 
-/// Сколько порыва прибавилось на самом деле.
+/// Сколько порыва прибавилось на самом деле. С4: на 30 % больше, предел выше.
 fn add_momentum(sim: &mut Sim, c: usize, amount: f64) -> f64 {
+    let c4 = sim.chars[c].cons >= 4;
+    let amount = amount * (1.0 + if c4 { 0.3 } else { 0.0 });
     let s = st_of(sim, c);
     let was = s.momentum;
-    s.momentum = (was + amount).min(MAX_MOMENTUM);
+    s.momentum = (was + amount).min(MAX_MOMENTUM + if c4 { 30.0 } else { 0.0 });
     s.momentum - was
 }
 
@@ -119,6 +123,18 @@ fn particle_cb(c: usize) -> Option<crate::sim::combat::CbFn> {
         sim.add_status(c, PARTICLE_ICD_KEY, 18, true);
         let d = sim.chars[c].particle_delay;
         sim.queue_particle("valeriy", 3.0, Element::Electro, d);
+    })
+}
+
+/// С6: особая заряженная и удары взрыва метят врага.
+fn c6_cb(sim: &Sim, c: usize) -> Option<crate::sim::combat::CbFn> {
+    if sim.chars[c].cons < 6 {
+        return None;
+    }
+    cb((), |sim, a, _| {
+        if let TargetRef::Enemy(e) = a.target {
+            sim.enemy_add_status(e, C6_KEY, 7 * 60, true);
+        }
     })
 }
 
@@ -141,7 +157,8 @@ fn burst_ticker(sim: &mut Sim, c: usize, src: i32) {
                 ai.icd_group = icd::GROUP_VALERIY_BURST;
                 ai.additional_tags = vec![tag::VALERIY_SPECIAL];
                 let ap = sim.circle_on_player(None, 5.0);
-                sim.queue_attack(ai, ap, 0, 0, vec![]);
+                let mark = c6_cb(sim, c);
+                sim.queue_attack(ai, ap, 0, 0, vec![mark]);
             },
             ((x + BURST_TICK_DELAY) * 60.0 + 0.5) as i32,
         );
@@ -181,12 +198,34 @@ impl Kit for Valeriy {
                 if atk.info.actor != sim.player.active || atk.info.element != Element::Electro {
                     return;
                 }
-                if !sim.status_active(c, BURST_KEY) || state(sim, c).a1 >= A1_LIMIT {
+                if !sim.status_active(c, BURST_KEY) || state(sim, c).a1 >= A1_LIMIT * (1.0 + if sim.chars[c].cons >= 4 { 0.3 } else { 0.0 }) {
                     return;
                 }
                 let got = add_momentum(sim, c, 5.0);
                 st_of(sim, c).a1 += got;
             });
+        }
+        if sim.chars[c].cons >= 6 {
+            // удары его особой атаки и взрыва вдвое сильнее; помеченных электро бьёт с большим шансом крита
+            sim.add_mod(c, Mod::attack("valeriy-c6-self", -1, (), |_, atk, _, _| {
+                atk.info.additional_tags.contains(&tag::VALERIY_SPECIAL).then(|| {
+                    let mut m = zero_stats();
+                    m[st::DMGP] = num(1.0);
+                    m
+                })
+            }));
+            for i in 0..sim.chars.len() {
+                sim.add_mod(i, Mod::attack(C6_KEY, -1, (), |sim, atk, t, _| {
+                    let TargetRef::Enemy(e) = t else { return None };
+                    if atk.info.element != Element::Electro || !sim.combat.enemies[e].status_active(C6_KEY, sim.f) {
+                        return None;
+                    }
+                    let mut m = zero_stats();
+                    m[st::CR] = num(0.1);
+                    m[st::CD] = num(if atk.info.attack_tag == tag::DIRECT_STELLAR_CONDUCT { 0.4 } else { 0.0 });
+                    Some(m)
+                }));
+            }
         }
         Ok(())
     }
@@ -232,12 +271,17 @@ impl Kit for Valeriy {
                 ai.strike_type = StrikeType::Pierce;
                 ai.additional_tags = vec![tag::VALERIY_SPECIAL];
                 let ap = sim.box_on_player(Some(pt(0.0, -0.1)), 5.0, 8.0);
-                sim.queue_attack(ai, ap, 0, 0, vec![]);
+                let mark = c6_cb(sim, c);
+                sim.queue_attack(ai, ap, 0, 0, vec![mark]);
                 st_of(sim, c).stacks = 15;
                 sim.add_status(c, CA_BUFF_KEY, 18 * 60, true);
-                let s = st_of(sim, c);
-                s.a4 = s.momentum;
-                s.momentum = 0.0;
+                let spent = state(sim, c).momentum;
+                st_of(sim, c).a4 = spent;
+                if sim.chars[c].cons >= 1 && !sim.status_active(c, C1_ICD_KEY) {
+                    sim.add_status(c, C1_ICD_KEY, 15 * 60, true);
+                    sim.add_energy(c, "valeriy-c1", (6.0 + (spent - 40.0) / 10.0 * 1.5).min(15.0));
+                }
+                st_of(sim, c).momentum = 0.0;
             },
             SPECIAL_HITMARK,
         );
@@ -247,7 +291,8 @@ impl Kit for Valeriy {
 
     fn skill(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
         sim.queue_char_task(c, c, |sim, &c| {
-                add_momentum(sim, c, 40.0);
+                let first = sim.chars[c].cons >= 1 && !std::mem::replace(&mut st_of(sim, c).c1_used, true);
+                add_momentum(sim, c, 40.0 * (1.0 + if first { 0.5 } else { 0.0 }));
                 let lvl = sim.chars[c].talent_skill() as usize;
                 let hp = t::SKILL_SHIELD_ATK[lvl] * sim.char_total_atk(c) + t::SKILL_SHIELD_FLAT[lvl];
                 let f = sim.f;
@@ -270,6 +315,13 @@ impl Kit for Valeriy {
                 let ai = hit(c, "Skill", tag::ELEMENTAL_ART, icd::TAG_NONE, Element::Electro, t::SKILL[lvl]);
                 let ap = sim.circle_on_player(None, 5.0);
                 sim.queue_attack(ai, ap, 0, 0, vec![particle_cb(c)]);
+                if sim.chars[c].cons >= 2 {
+                    let mut m = zero_stats();
+                    m[st::EM] = num(100.0);
+                    for i in 0..sim.chars.len() {
+                        sim.add_mod(i, Mod::stat_const("valeriy-c2", 15 * 60, Some(st::EM), m).hitlag());
+                    }
+                }
             },
             27,
         );

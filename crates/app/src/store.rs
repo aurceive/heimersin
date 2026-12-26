@@ -85,7 +85,7 @@ impl Store {
         let mut ids = vec![];
         let files = |d: PathBuf| std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.path()).collect::<Vec<_>>();
         let stem = |p: &Path| p.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
-        for q in ["user", "varka", "flins", "sandrone", "mitya", "mizuki"] {
+        for q in ["user", "varka", "flins", "sandrone", "mitya", "mizuki", "asya", "valeriy"] {
             for f in ["best", "no-energy"] {
                 if self.root.join("rotations").join(q).join(format!("{f}.txt")).exists() {
                     ids.push(format!("record:{q}/{f}"));

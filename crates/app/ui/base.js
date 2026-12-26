@@ -199,6 +199,9 @@ async function pageSquad(id, tab) {
   ];
 }
 
+/** Снаряжение героя без статов. */
+const gearKey = x => x.weapon + '|' + x.sets.map(p => p.key + p.count).sort().join();
+
 // --- вкладка «Отряд»
 
 function gear(x) {
@@ -239,12 +242,17 @@ let every = true; // ростер: с лучшей ротацией или с в
 function tabHero(s, v, k) {
   const at = x => x.heroes.find(y => inSquad(y.key) === k), good = v.calcs.filter(plays), list = every ? good : good.filter(c => c.rotation === v.cur.r.id);
   const num = r => v.rows.find(x => x.r.id === r).n;
+  // чем снаряжение остальных отличается от лучшей сборки
+  const others = (c, first) => {
+    const v = c.heroes.flatMap((x, i) => { const y = first.heroes[i]; return inSquad(x.key) === k ? [] : [x.weapon !== y.weapon && `${hero(x.key).name}: ${weapon(x.weapon).name}`, gearKey(x).split('|')[1] !== gearKey(y).split('|')[1] && `${hero(x.key).name}: ${x.sets.map(p => setName(p.key)).join(' + ')}`]; }).filter(Boolean);
+    return v.length > 0 && h('span', {class: 'dim small', style: 'display:block'}, v.join(', '));
+  };
   const table = (name, key, label) => {
     const best = new Map();
     for (const c of list) { const w = key(at(c)); if (!best.has(w)) best.set(w, c); }
     const rows = [...best.values()], first = rows[0];
     return h('section', {class: 'card'}, h('h2', {}, name), rows.length ? h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, rows.length > 1 ? `Посчитано ${rows.length}` : 'Замены ещё не считали'), h('th', {}, 'Ротация'), h('th', {}, 'К лучшему'), h('th', {}, 'DPS'))),
-      h('tbody', {}, rows.map(c => h('tr', {}, h('td', {}, label(at(c))), h('td', {class: 'dim'}, '№' + num(c.rotation)), h('td', {class: 'dim num'}, c === first ? '' : pct(c.mean / first.mean - 1)), h('td', {class: 'num'}, h('b', {}, int(c.mean))))))) : empty('Здесь ещё ничего не считали.'));
+      h('tbody', {}, rows.map(c => h('tr', {}, h('td', {}, label(at(c)), others(c, first)), h('td', {class: 'dim'}, '№' + num(c.rotation)), h('td', {class: 'dim num'}, c === first ? '' : pct(c.mean / first.mean - 1)), h('td', {class: 'num'}, h('b', {}, int(c.mean))))))) : empty('Здесь ещё ничего не считали.'));
   };
   const cls = meta.heroes.find(x => inSquad(x.key) === k)?.class, rest = meta.unknown[cls] || 0;
   const now = list[0] && at(list[0]);
@@ -261,13 +269,32 @@ const stats = x => kv([['Пески', STAT[x.sands]], ['Кубок', STAT[x.gobl
 
 // --- вкладка «Расчёты»
 
+
+/** Кнопка расчёта и его ход. Расчёт идёт дальше, если уйти на другую страницу. */
+function countBox(s, d, v) {
+  const run = () => {
+    const {r} = v.cur, energy = v.energy, level = v.cur.c?.level || {};
+    const known = () => d.calcs.filter(c => c.rotation === r.id && c.energy === energy && levelKey(c.level) === v.level);
+    countAll(`${team(s.heroes)}, №${v.cur.n}`, () => engineAsk({plan: {known: known(), energy, level, most: 60}}), async job => {
+      const c = await engineAsk({fit: {rotation: r, job, by: 'вы'}});
+      await call('/api/calc', c);
+      if (!d.calcs.some(x => x.id === c.id)) d.calcs.push(c);
+      return c;
+    });
+  };
+  const c = counting;
+  return h('section', {class: 'card', id: 'count'}, h('h2', {}, 'Посчитать на этом компьютере'),
+    c.on ? [h('div', {class: 'row spread'}, h('span', {}, `Идёт: ${c.title}`), h('span', {class: 'num'}, `${c.done} из ${c.all}`)), h('div', {class: 'bar', role: 'img', 'aria-label': `Готово ${c.done} из ${c.all}`}, h('i', {style: `width:${c.all ? c.done / c.all * 100 : 0}%`})), h('div', {class: 'row'}, h('button', {onclick: stopCount}, 'Остановить'), h('span', {class: 'dim small'}, 'Можно уйти на другую страницу, но не закрывать вкладку. Посчитанное уже в базе.'))]
+      : [empty('Сначала замены по одной, потом сочетания лучших. Каждой сборке статы подбираются заново.'), h('div', {class: 'row'}, h('button', {class: 'main', disabled: !v.cur.c || !plays(v.cur.c), onclick: run}, 'Считать дальше'), c.done > 0 && h('span', {class: 'dim small'}, `В прошлый раз посчитано ${c.done}`))],
+    c.error && h('p', {class: 'dim small'}, 'Последняя ошибка: ' + c.error));
+}
 function tabCalc(s, d, v) {
   const of = d.calcs.filter(c => c.rotation === v.cur.r.id && c.energy === v.energy && levelKey(c.level) === v.level), c = v.cur.c;
   const n = (k, f) => new Set(of.map(x => f(x.heroes.find(y => inSquad(y.key) === k)))).size;
   return [h('div', {class: 'two'},
     h('section', {class: 'card'}, h('h2', {}, `Ротация №${v.cur.n}: что посчитано`), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Герой'), h('th', {}, 'Оружия'), h('th', {}, 'Сетов'))), h('tbody', {}, s.heroes.map(k => h('tr', {}, h('td', {}, hero(k).name), h('td', {class: 'num'}, n(k, x => x.weapon)), h('td', {class: 'num'}, n(k, x => x.sets.map(p => p.key).join())))))),
-      empty(`Всего сборок с этой ротацией: ${of.length}. Меняли что-то одно у одного героя, сочетания замен ещё не перебирали.`)),
-    c && plays(c) && h('section', {class: 'card'}, h('h2', {}, 'Как посчитано число'), kv([['DPS', `${int(c.mean)} ± ${int(c.se)}`], ['Худший бой', int(c.min)], ['Все круги собрались', `${c.whole} из ${c.rolls}`], ['Симулятор', `${c.engine}, версия ${c.version}`], ['Посчитал', c.by]]), empty('Шесть кругов, случайная энергия и задержка 0–10 кадров перед каждым действием. Повтор даёт то же число.')))];
+      empty(`Всего сборок с этой ротацией: ${of.length}, из них сочетаний нескольких замен: ${of.filter(x => c && x.heroes.filter((y, i) => gearKey(y) !== gearKey(c.heroes[i])).length > 1).length}.`)),
+    h('div', {style: 'display:grid;gap:16px'}, countBox(s, d, v), c && plays(c) && h('section', {class: 'card'}, h('h2', {}, 'Как посчитано число'), kv([['DPS', `${int(c.mean)} ± ${int(c.se)}`], ['Худший бой', int(c.min)], ['Все круги собрались', `${c.whole} из ${c.rolls}`], ['Симулятор', `${c.engine}, версия ${c.version}`], ['Посчитал', c.by]]), empty('Шесть кругов, случайная энергия и задержка 0–10 кадров перед каждым действием. Повтор даёт то же число.'))))];
 }
 
 // --- своё
@@ -288,6 +315,7 @@ async function route() {
   document.documentElement.classList.toggle('light', light);
   document.body.classList.toggle('mine', mine() && page !== 'heroes');
   $('nav').replaceChildren(...[['squads', 'Отряды'], ['heroes', 'Персонажи']].map(([k, n]) => h('a', {class: 'btn', href: '#' + k, 'aria-current': (page === k || k === 'squads' && page === 'squad') && 'page'}, n)),
+    counting.on && h('span', {class: 'busy small'}, `Считаю: ${counting.done} из ${counting.all}`),
     h('a', {class: 'btn end', href: '/old'}, 'Редактор и поиск'), h('button', {onclick: () => { localStorage.setItem('theme', light ? 'dark' : 'light'); route(); }}, light ? 'Тёмная тема' : 'Светлая тема'));
   let v;
   try {
@@ -299,6 +327,13 @@ async function route() {
   $('main').replaceChildren(...v.flat().filter(Boolean));
   document.title = ($('main').querySelector('h1')?.textContent || 'heimersin') + ' — heimersin';
 }
+// ход расчёта: на своей вкладке — весь, на остальных — строкой в меню
+let drawn = 0;
+onCount = end => {
+  if (end) squads && call('/api/squads').then(v => { squads = v; route(); }).catch(() => {});
+  else if (performance.now() - drawn > 400 || !counting.on) { drawn = performance.now(); route(); }
+};
+addEventListener('beforeunload', e => { if (counting.on) e.preventDefault(); });
 addEventListener('hashchange', route);
 (async () => {
   try {

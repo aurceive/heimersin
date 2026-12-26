@@ -1,5 +1,6 @@
 //! Наборы умений персонажей. Факты (кадры, множители, правила) — из gcsim; код свой.
 
+pub mod alyosha;
 pub mod anastasya;
 pub mod columbina;
 pub mod danica;
@@ -30,9 +31,9 @@ use super::types::{Action, AnimState, TargetRef, WeaponClass, st};
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 18] = [
+pub const HEROES: [&str; 19] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
-    "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan",
+    "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha",
 ];
 
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
@@ -55,6 +56,7 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "faruzan" => &faruzan::Faruzan,
         "luminecryo" => &luminecryo::LumineCryo,
         "valeriy" => &valeriy::Valeriy,
+        "alyosha" => &alyosha::Alyosha,
         _ => return None,
     })
 }
@@ -65,7 +67,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" => WeaponClass::Catalyst,
         "odette" | "durin" | "valeriy" | "luminecryo" => WeaponClass::Sword,
         "anastasya" | "faruzan" => WeaponClass::Bow,
-        "flins" | "ineffa" => WeaponClass::Spear,
+        "flins" | "ineffa" | "alyosha" => WeaponClass::Spear,
         _ => return None,
     })
 }
@@ -92,6 +94,7 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "faruzan" => faruzan::new(sim, c, params),
         "luminecryo" => luminecryo::new(sim, c, params),
         "valeriy" => valeriy::new(sim, c, params),
+        "alyosha" => alyosha::new(sim, c, params),
         _ => Err(format!("character {key} is not implemented yet")),
     }
 }
@@ -101,7 +104,7 @@ pub(crate) fn body(key: &str) -> Body {
         "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" => Body::Girl,
         "varka" | "flins" | "valeriy" => Body::Male,
         "prune" => Body::Loli,
-        "durin" | "mitya" => Body::Boy,
+        "durin" | "mitya" | "alyosha" => Body::Boy,
         _ => Body::Lady,
     }
 }

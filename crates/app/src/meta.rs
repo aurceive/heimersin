@@ -25,8 +25,8 @@ fn class(c: Option<WeaponClass>) -> &'static str {
 
 /// Откуда прибавка: чей герой, оружие или сет. Ключи ананке начинаются с источника; здесь — начало ключа и ключ gcsim.
 pub fn source(id: &str) -> Option<String> {
-    const FROM: [(&str, &str); 55] = [
-        ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
+    const FROM: [(&str, &str); 57] = [
+        ("alyosha", "alyosha"), ("alyohsa", "alyosha"), ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
         ("ineffa", "ineffa"), ("travelercryo", "luminecryo"), ("traveler-story", "luminecryo"), ("mitya", "mitya"), ("mizuki", "yumemizukimizuki"),
         ("nicole", "nicole"), ("grace-of-kenosis", "nicole"), ("guidance-of-theosis", "nicole"), ("odette", "odette"), ("prune", "prune"),
         ("sandrone", "sandrone"), ("sucrose", "sucrose"), ("valeriy", "valeriy"), ("varka", "varka"), ("yaemiko", "yaemiko"), ("yae", "yaemiko"),

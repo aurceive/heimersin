@@ -10,11 +10,11 @@
 set -e
 cd "$(dirname "$0")"
 for c in *.txt; do
-  case "$c" in flins* | varka-favonius* | mitya* | mizuki*) continue ;; esac
+  case "$c" in flins* | varka-favonius* | mitya* | mizuki* | valeriy* | alyosha*) continue ;; esac
   "$1" trace -meancrit -expectedenergy "$c" > "${c%.txt}-gcsim.jsonl"
 done
 if [ -n "$2" ]; then
-  for x in flins:0.5 flins:0.95 flins-moves:0.05 flins-moves:0.95 flins-sac:0.05 flins-sac:0.95 flins-shovel:0.05 varka-favonius:0.5 varka-favonius:0.05 mitya:0.5 mitya:0.95 mitya-moves:0.05 mitya-gear:0.5 mitya-gear:0.05 mitya-moves:0.5 mizuki:0.5 mizuki:0.95 mizuki-moves:0.05 mizuki-gear:0.5 mizuki-moves:0.95; do
+  for x in flins:0.5 flins:0.95 flins-moves:0.05 flins-moves:0.95 flins-sac:0.05 flins-sac:0.95 flins-shovel:0.05 varka-favonius:0.5 varka-favonius:0.05 mitya:0.5 mitya:0.95 mitya-moves:0.05 mitya-gear:0.5 mitya-gear:0.05 mitya-moves:0.5 mizuki:0.5 mizuki:0.95 mizuki-moves:0.05 mizuki-gear:0.5 mizuki-moves:0.95 valeriy-c6:0.5 valeriy-c6:0.05 alyosha:0.95 alyosha-c6:0.5; do
     c=${x%:*}
     r=${x#*:}
     GCSIM_RAND=$r "$2" trace -meancrit -expectedenergy "$c.txt" > "$c-rand$r-gcsim.jsonl"

@@ -109,6 +109,8 @@ fn update() {
         Ok(_) => fail("Сборка не удалась, рабочая версия осталась прежней."),
         Err(e) => fail(format!("Не нашёлся cargo ({e}). Нужен Rust: https://rustup.rs")),
     }
+    // модуль расчётов для браузера; без компонента wasm32 страница работает, но считать не умеет
+    let web = Command::new("cargo").current_dir(&root).args(["build", "--release", "-p", "web", "--lib", "--target", "wasm32-unknown-unknown"]).status().is_ok_and(|s| s.success());
     let dir = root.join(".app");
     std::fs::create_dir_all(&dir).unwrap_or_else(|e| fail(e));
     for t in TOOLS {
@@ -122,6 +124,10 @@ fn update() {
             std::fs::rename(&now, old.unwrap_or_else(|| fail("в .app слишком много старых версий"))).unwrap_or_else(|e| fail(format!("{}: {e}", now.display())));
         }
         std::fs::rename(&next, &now).unwrap_or_else(|e| fail(e));
+    }
+    let module = root.join("target/wasm32-unknown-unknown/release/web.wasm");
+    if !web || std::fs::copy(&module, dir.join("engine.wasm")).is_err() {
+        println!("Модуль для расчётов в браузере не собрался. Нужен компонент: rustup target add wasm32-unknown-unknown");
     }
     println!("Готово. Если сервер запущен, перезапустите его, чтобы перейти на новую версию.");
 }
