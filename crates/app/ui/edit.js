@@ -1,7 +1,8 @@
 'use strict';
-// The team editor: #edit/new and #edit/<variant>. Loaded before base.js and uses its pieces when called.
+// A team being worked on: its state, what is wrong with it and its calculation; the page is in desk.js. Loaded before base.js
+// and uses its pieces when called.
 //
-// Every change goes through `change`, which keeps the previous state for Undo and an unsaved copy in the browser. Seals
+// Every change goes through `change`, which keeps the previous state for Undo and saves the team by itself. Seals
 // (`skill[unseal=2]`) name a team slot by number, so while editing they hold the character's key instead: the rotation text
 // then survives any change of the team, and removing a character never touches it.
 
@@ -28,23 +29,25 @@ const sameModel = (a, b) => flat(a) === flat(b);
 // State
 
 let ed = null;
+// unsaved copies of the previous editor: they are read once and kept as ordinary changes
 const draftKey = id => 'edit:' + id;
 const draftOf = id => { try { return JSON.parse(localStorage.getItem(draftKey(id))); } catch { return null; } };
-function keepDraft() {
-  try {
-    if (dirty()) localStorage.setItem(draftKey(ed.id), JSON.stringify({model: ed.model, name: ed.name, lag: ed.lag}));
-    else localStorage.removeItem(draftKey(ed.id));
-  } catch { /* no space: the changes live until the page is closed */ }
-}
-const dirty = () => !sameModel(ed.model, ed.base) || ed.name !== ed.was || ed.lag + '' !== ed.wasLag + '';
+/** Is it different from where this visit began? */
+const changed = e => !sameModel(e.model, e.base) || e.name !== e.was || e.lag + '' !== e.wasLag + '';
 
 function openEditor(id) {
-  const x = own.find(y => y.id === id), saved = x ? unpack(x.model) : unpack({heroes: [], circles: [], dry: false}), d = draftOf(id);
-  // back to the same team: keep the history, unless the saved one has changed elsewhere
-  if (ed?.id === id && sameModel(ed.base, saved)) return;
-  const name = x ? x.name : '', lag = x?.rating?.lag || LAGS[0];
+  const x = own.find(y => y.id === id), saved = x ? unpack(x.model) : unpack({heroes: [], circles: [], dry: false});
+  if (ed?.id === id) {
+    // written from elsewhere, such as by the search: it comes in as a change that can be undone
+    if (!ed.unsaved && ed.kept && !sameModel(ed.kept, saved)) { ed.past.push(JSON.stringify(ed.model)); Object.assign(ed, {model: saved, kept: pack(saved), next: [], tag: null, result: null, busy: null, error: '', turn: ed.turn + 1}); }
+    return;
+  }
+  keepNow();
+  const name = x ? x.name : '', lag = x?.rating?.lag || LAGS[0], start = x && startOf(id), d = draftOf(id);
   clearTimeout(waiting);
-  ed = {id, base: saved, was: name, wasLag: lag, name: d?.name ?? name, lag: d?.lag ?? lag, model: d?.model ?? clone(saved), past: [], next: [], tag: null, each: null, result: null, error: '', busy: null, turn: 0};
+  ed = {id, base: start?.model ?? saved, was: start?.name ?? name, wasLag: start?.lag ?? lag, name: d?.name ?? name, lag: d?.lag ?? lag, model: d?.model ?? clone(saved), kept: pack(saved), past: d ? [JSON.stringify(saved)] : [], next: [], tag: null, each: null, result: null, error: '', busy: null, turn: 0, follow: {}, place: 0, unsaved: false};
+  if (x) keepStart(ed);
+  if (d) keepSoon();
 }
 
 /** Change the model. Changes with the same `tag` in a row, such as typing in one field, are undone together. */
@@ -67,7 +70,7 @@ function travel(from, to) {
 const undo = () => travel(ed.past, ed.next), redo = () => travel(ed.next, ed.past);
 let waiting;
 function touched(redraw) {
-  keepDraft();
+  keepSoon();
   clearTimeout(waiting);
   ed.turn++;
   ed.busy = null;
@@ -175,7 +178,7 @@ function play() {
       const m = pack(e.model);
       e.error = '';
       e.limit = null;
-      e.result = {...x, model: m, vs: null};
+      e.result = {...x, model: m, lag: e.lag, vs: null};
       if (!trouble(e.base) && !sameModel(e.model, e.base)) {
         const key = e.lag + '';
         if (e.each?.key !== key || e.each.base !== e.base) e.each = {key, base: e.base, v: (await one(e.base, e.lag, false).catch(() => null))?.each};
@@ -189,6 +192,9 @@ function play() {
     }
     if (!ok()) return;
     e.busy = null;
+    // the number goes to the lists too
+    if (fresh(e) && 2 * e.result.whole >= e.result.each.length && own.some(x => x.id === e.id && !x.rating)) e.unsaved = true;
+    if (e.unsaved) keepNow(e);
     if ($('status')) { drawStatus(); drawResult(); }
   };
   e.busy = run();
@@ -196,36 +202,16 @@ function play() {
   return e.busy;
 }
 
-async function saveTeam(copy) {
-  clearTimeout(waiting);
-  // the number is saved with the team, so wait for it
-  if (!trouble(ed.model) && (ed.busy || !ed.result || !sameModel(ed.result.model, ed.model))) await (ed.busy || play());
-  const e = ed, r = e.result, name = (e.name.trim() || (e.model.heroes[0] ? hero(e.model.heroes[0].key).name : T('New team'))) + (copy && e.name === e.was ? T(', copy') : '');
-  const {id} = await call('/api/save', {id: copy || e.id === 'new' ? null : e.id, name, model: pack(e.model), rating: r && 2 * r.whole >= r.each.length ? {mean: r.mean, se: r.se, lag: e.lag} : null});
-  localStorage.removeItem(draftKey(e.id));
-  ed = null;
-  await loadOwn();
-  say(T('Saved.'));
-  go(e.model.heroes.length ? `#own/${squadId(e.model.heroes.map(x => x.key))}/${encodeURIComponent(id)}` : '#own');
-}
-
-/** Search from the team as it is now. Without a playable rotation it is saved first, and the found one goes right into it. */
-/** Fit artifacts from the inventory to the version on the screen. */
-function pickEdited() {
+/** Fit artifacts from the inventory to the version on the screen, for `who` or for the last choice. */
+function pickEdited(who) {
   const e = ed;
+  if (who) picking.who = [who];
   pickDialog({m: pack(e.model), lag: e.lag, detail: e.result?.detail, use: list => { if (ed === e) change(m => { for (const x of list) Object.assign(m.heroes.find(y => y.key === x.key), {own: x.own, sets: x.sets}); }); }});
 }
+/** Search from the team as it is now. Without a playable rotation the found one goes right into it. */
 function searchEdited() {
-  const e = ed, name = e.name.trim() || hero(e.model.heroes[0].key).name, empty = !!trouble(e.model), here = empty && (e.id === 'new' || !!trouble(e.base));
-  searchDialog({model: pack(e.model), name, lag: e.lag, here, into: async () => {
-    if (e.id !== 'new' && !(e.id === ed?.id && dirty())) return e.id;
-    clearTimeout(waiting);
-    const {id} = await call('/api/save', {id: e.id === 'new' ? null : e.id, name, model: pack(e.model), rating: null});
-    localStorage.removeItem(draftKey(e.id));
-    ed = null;
-    await loadOwn();
-    return id;
-  }});
+  const e = ed;
+  searchDialog({model: pack(e.model), name: nameOf(e), lag: e.lag, here: !!trouble(e.model), into: async () => { e.unsaved ||= e.id === 'new'; await keepNow(e); return e.id; }});
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -322,101 +308,6 @@ function importConfig() {
   area.focus();
 }
 
-// ---------------------------------------------------------------------------------------------
-// The page
-
-let apart = false; // six separate fields even if rounds 2–6 are equal
-let openStats = new Set();
-
-function heroCard(x, n) {
-  const keys = ed.model.heroes.map(y => y.key), id = s => `ed-${x.key}-${s}`, worn = wornBy('artifacts', x.key), sum = x.free.reduce((a, b) => a + b);
-  const sel = (s, label, list, now, put) => h('label', {}, h('span', {}, label), h('select', {id: id(s), onchange: e => edit1(x.key, y => put(y, e.target.value))}, list.map(([v, t]) => h('option', {value: v, selected: String(v) === String(now)}, t))));
-  const upTo = (a, b, f = String) => Array.from({length: b - a + 1}, (_, i) => [a + i, f(a + i)]), main = (s, label) => sel(s, label, meta[s].map(k => [k, stat(k)]), x[s], (y, v) => { y[s] = v; });
-  const more = h('details', {open: openStats.has(x.key), ontoggle: e => { if (e.target.open) openStats.add(x.key); else openStats.delete(x.key); }}, h('summary', {}, T('Free rolls'), h('span', {class: sum === ROLLS ? 'dim' : 'warn'}, ' ' + T('{0} of {1}', sum, ROLLS))),
-    h('div', {class: 'subs'}, meta.subs.map((k, i) => h('div', {class: x.free[i] ? '' : 'dim'}, h('span', {}, stat(k)),
-      h('button', {id: id('less' + i), 'aria-label': T('{0}: fewer', stat(k)), disabled: !x.free[i], onclick: () => edit1(x.key, y => { y.free[i]--; }, id('rolls'))}, '−'), h('b', {class: 'num'}, x.free[i]),
-      h('button', {id: id('more' + i), 'aria-label': T('{0}: more', stat(k)), disabled: x.free[i] >= room(x, i) || sum >= ROLLS, onclick: () => edit1(x.key, y => { y.free[i]++; }, id('rolls'))}, '+')))));
-  const level = (part, label, tops) => { const now = (x[part] || [90, 90]).join('/'), list = [...tops, '90/90', ...CAPS.slice(0, -1).flatMap((c, i) => [`${c}/${CAPS[i + 1]}`, `${c}/${c}`]).reverse()]; return sel(part, label, [...list.includes(now) ? [] : [now], ...list].map(v => [v, v]), now, (y, v) => setLevel(y, part, v.split('/').map(Number))); };
-  const kind = (n, on, f) => h('button', {id: id(on ? 'real' : 'standard'), 'aria-pressed': String(on === !!x.own), onclick: () => { if (on !== !!x.own) edit1(x.key, f); }}, n);
-  const unknown = names => names.length && say(T('The simulator does not know this set yet, its bonus is not counted: {0}.', names.join(', ')));
-  const stats = h('details', {open: openStats.has(x.key), ontoggle: e => { if (e.target.open) openStats.add(x.key); else openStats.delete(x.key); }}, h('summary', {}, T('Stats from artifacts')), kv(ownStats(x.own || {})));
-  const real = () => { let left; change(m => { left = wearMine(m.heroes.find(y => y.key === x.key)); }); if (left.weapon.length) say(T('The simulator does not know {0} yet, so the weapon is left as it was.', left.weapon[0]) + (left.sets.length ? ' ' + T('Sets without a bonus: {0}.', left.sets.join(', ')) : '')); else unknown(left.sets); };
-  const has = mineHero(x.key) || worn.length > 0 || wornBy('weapons', x.key).length > 0, v = buildStats(x), lines = armStats({key: x.weapon, level: x.arm?.[0] ?? 90, ascension: x.arm ? CAPS.indexOf(x.arm[1]) : 6});
-  return h('section', {class: 'member build', style: tint(x.key, keys)},
-    h('div', {class: 'member-top'}, picture('cards', twinKey(x.key)), picture('heroes', twinKey(x.key)), h('div', {}, h('h3', {}, icon(hero(x.key).element), h('span', {class: 'cut'}, hero(x.key).name + twin(x.key))), stars(hero(x.key).rarity || 5)),
-      h('div', {class: 'row member-more'}, tool('swap', T('Replace'), () => chooseHero(n), {id: id('swap')}), tool('dots', T('Actions'), b => openMenu(b.currentTarget, [...has ? [{icon: 'user', text: T('Use my build'), on: real}] : [], ...mineHero(x.key) ? [{icon: 'bag', text: T('Open in my inventory'), on: () => ownHero(inSquad(x.key))}] : [], ...n > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => change(m => moved(m.heroes, n, n - 1))}] : [], ...n < keys.length - 1 ? [{icon: 'next', text: T('Move later'), on: () => change(m => moved(m.heroes, n, n + 1))}] : [], null, {icon: 'bin', text: T('Remove {0}', hero(x.key).name), bad: true, on: () => change(m => { m.heroes.splice(n, 1); })}], {label: T('Actions')}), {id: id('more'), 'aria-haspopup': 'true'}))),
-    h('div', {class: 'fields'},
-      has && !x.own && h('button', {id: id('mine'), class: 'offer', title: T('Level, constellation, talents, weapon and artifacts from the game, with their real stats.'), onclick: real}, icon('user'), T('Use my build')),
-      h('div', {class: 'trio duo'}, level('level', T('Level'), ['100/100', '95/95']), sel('cons', T('Constellation'), upTo(0, 6, k => T('C{0}', k)), x.cons, (y, v) => { y.cons = +v; })),
-      h('div', {class: 'trio'}, [T('Attack'), T('Skill'), T('Burst')].map((t, i) => sel('t' + i, t, upTo(1, 10), x.talents[i], (y, v) => { y.talents[i] = +v; }))),
-      h('button', {id: id('weapon'), class: 'wide thing', title: T('Change the weapon'), onclick: () => chooseWeapon(x)}, armTile(x), h('span', {}, h('b', {}, weapon(x.weapon).name), h('span', {class: 'row'}, lines.map(([k, v]) => statLine(k, v)))), icon('swap')),
-      h('div', {class: 'trio duo'}, level('arm', T('Weapon level'), []), sel('refine', T('Refinement'), upTo(1, 5, k => 'R' + k), x.refine, (y, v) => { y.refine = +v; })),
-      h('button', {id: id('sets'), class: 'wide thing', title: T('Change the sets'), onclick: () => chooseSets(x)}, x.sets.length ? x.sets.map(suitTile) : h('span', {class: 'tile no'}, icon('flower')), h('span', {}, h('b', {}, setsName(x))), icon('swap')),
-      x.sets.length === 1 && h('div', {class: 'trio'}, sel('count', T('Set pieces'), [[4, '4'], [2, '2']], x.sets[0].count, (y, v) => { y.sets[0].count = +v; })),
-      (x.own || worn.length > 0) && h('div', {class: 'seg', role: 'group', 'aria-label': T('Artifacts')}, kind(T('Standard'), false, y => { delete y.own; }), kind(T('Mine'), true, y => { if (worn.length) unknown(wearArtifacts(y, worn)); })),
-      ...x.own ? [worn.length > 0 && sameSums(x.own, sumOf(worn)) && h('div', {class: 'five minis'}, Object.keys(SLOT).map(s => { const i = mine.artifacts.findIndex(y => worn.includes(y) && y.slotKey === s), y = mine.artifacts[i]; return y ? h('button', {id: id('piece-' + s), type: 'button', class: 'mini r' + y.rarity, title: suitName(y.setKey), 'aria-label': `${T(SLOT[s])}: ${suitName(y.setKey)}`, onclick: () => ownHero(inSquad(x.key))}, setPicture(y), h('span', {class: 'chip-main'}, statIcon(GOOD_STAT[y.mainStatKey]))) : h('span', {class: 'mini none-here'}, icon(s)); })), stats] : [h('div', {class: 'trio mains'}, main('sands', T('Sands')), main('goblet', T('Goblet')), main('circlet', T('Circlet'))), more],
-      v && h('div', {title: T('Without passives and four-piece bonuses.')}, sheet(v))));
-}
-
-function pageEdit(id) {
-  id = decodeURIComponent(id || 'new');
-  if (id !== 'new' && !own.some(x => x.id === id)) return [h('h1', {}, T('No such team')), h('a', {href: '#own'}, T('My teams'))];
-  openEditor(id);
-  const back = id === 'new' ? '#own' : `#own/${squadId(own.find(x => x.id === id).heroes)}/${encodeURIComponent(id)}`;
-  if (!ed.result && !ed.busy) { clearTimeout(waiting); waiting = setTimeout(play, 0); }
-  return [
-    h('div', {class: 'page-head'}, h('div', {class: 'row named wide-name'}, h('a', {class: 'btn tool', href: back, 'aria-label': T('Back to My teams'), title: T('Back to My teams')}, icon('back')), h('h1', {class: 'unseen'}, id === 'new' ? T('New team') : T('Edit the team')),
-      h('label', {class: 'title'}, h('input', {id: 'ed-name', 'aria-label': T('Team name'), placeholder: id === 'new' ? T('New team') : T('Team name'), maxlength: 120, value: ed.name, oninput: e => { ed.name = e.target.value; keepDraft(); drawStatus(); }}), icon('pencil')))),
-    h('div', {id: 'status', class: 'card status'}), h('div', {id: 'editor', class: 'stack'}), h('div', {id: 'result'}),
-  ];
-}
-/** After the page is in place, and after every change that is not typing. Focus stays where it was. */
-function drawEditor() {
-  if (!$('editor')) return;
-  const was = document.activeElement?.id, m = ed.model, [first, ...rest] = m.circles, twin = !apart && rest.every(c => c === rest[0]), begin = !ed.writing && !m.circles.some(c => c.trim()) && !unfit(m);
-  const mode = (n, on, f) => h('button', {id: 'ed-mode' + n, 'aria-pressed': String(on), onclick: f}, n);
-  $('editor').replaceChildren(...[
-    h('div', {class: 'split' + (m.heroes.length ? '' : ' one')}, h('div', {class: 'gears builds'}, m.heroes.map(heroCard), m.heroes.length < SLOTS && h('button', {id: 'ed-add', class: 'card add', onclick: () => chooseHero(m.heroes.length)}, h('b', {}, '+'), T('Add a character'))),
-      m.heroes.length > 0 && h('div', {class: 'stack'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation')), !begin && h('div', {class: 'row'}, h('button', {id: 'ed-text', type: 'button', class: 'press', 'aria-pressed': String(asText), onclick: () => { asText = !asText; localStorage.setItem('rotation', asText ? 'text' : 'keys'); drawEditor(); }}, icon('pencil'), T('As text')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rounds')},
-      mode(T('First and the rest'), twin, () => { apart = false; change(m => { for (let i = 2; i < 6; i++) m.circles[i] = m.circles[1]; }); drawEditor(); }), mode(T('All six'), !twin, () => { apart = true; drawEditor(); })))),
-      begin ? beginRotation() : [twin ? [roundField(0, 0), roundField(1, 5)] : m.circles.map((_, i) => roundField(i, i)),
-      h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q waits for the burst to be ready. Backspace takes the last action back. Turns can be dragged.')),
-      h('p', {}, T('In text, turns are separated by semicolons, actions of one turn by commas: '), h('code', {}, 'yaemiko skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst')),
-      h('p', {}, h('code', {}, 'burst?'), T(' is a burst only if it is ready, '), h('code', {}, 'attack:5'), T(' five normal attacks, '), h('code', {}, 'wait(20)'), T(' a pause of 20 frames.')),
-      h('p', {}, T('In every round each character must use a skill or a burst at least once.')))]))].flat().filter(Boolean));
-  drawStatus();
-  drawResult();
-  if (was) $(was)?.focus();
-}
-function drawStatus() {
-  if (!$('status')) return;
-  const e = ed, no = trouble(e.model), r = !no && e.result, whole = r && 2 * r.whole >= r.each.length, old = r && !sameModel(r.model, e.model), d = dirty(), was = document.activeElement?.id;
-  const vs = whole && !old && r.vs, kind = vs && (vs[0] > vs[1] ? 'good' : vs[0] < -vs[1] ? 'bad' : 'dim');
-  const notes = r && !old ? [r.whole < r.each.length && T('Not all six rounds were completed in {0} of {1} fights, most likely for lack of energy.', r.each.length - r.whole, r.each.length), r.skipped > 0 && T('In {0} of {1} fights some action could not be played and was skipped.', r.skipped, r.each.length)].filter(Boolean) : [];
-  const fix = guard(async f => { const g = await f(clone(e.model)); if (ed === e) change(typeof g === 'function' ? g : f); });
-  $('status').replaceChildren(...[
-    h('div', {class: 'row spread'},
-      h('div', {class: 'row', 'aria-live': 'polite'}, h('b', {class: 'dps' + (old || e.busy && r ? ' old' : '')}, r ? whole ? int(r.mean) : T('unplayable') : '—'), h('span', {class: 'dim num'}, whole ? `± ${int(r.se)} DPS` : !r && 'DPS'),
-        vs && h('span', {class: 'num ' + kind, title: T('Compared with the saved version in the same fights')}, (vs[0] > 0 ? '+' : '') + pct(vs[0])), (e.busy || old) && h('span', {class: 'dim small'}, T('Calculating…'))),
-      h('div', {class: 'row'},
-        tool('undo', T('Undo'), undo, {id: 'ed-undo', disabled: !e.past.length}), tool('redo', T('Redo'), redo, {id: 'ed-redo', disabled: !e.next.length}),
-        h('button', {id: 'ed-save', class: 'main', disabled: !d || !e.model.heroes.length, onclick: guard(() => saveTeam(false))}, T('Save')))),
-    h('div', {class: 'row strip'},
-      h('label', {}, T('Energy'), h('select', {id: 'ed-dry', onchange: x => change(m => { m.dry = x.target.value === '1'; })}, [T('normal'), T('ignored')].map((t, i) => h('option', {value: i, selected: +e.model.dry === i}, t)))),
-      h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; e.result = null; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none'))))),
-      e.id !== 'new' && h('button', {id: 'ed-copy', onclick: guard(() => saveTeam(true))}, icon('copy'), T('Save as a copy')), !no && h('button', {id: 'ed-search', onclick: searchEdited}, icon('search'), T('Find a better rotation')), !no && !e.error && mine.artifacts.length > 0 && h('button', {id: 'ed-pick', onclick: pickEdited}, icon('flower'), T('Pick my artifacts')), h('button', {id: 'ed-import', onclick: importConfig}, icon('download'), T('Paste a config')),
-      d && h('button', {id: 'ed-reset', onclick: () => { e.name = e.was; e.lag = e.wasLag; $('ed-name').value = e.name; change(m => { for (const k in m) delete m[k]; Object.assign(m, clone(e.base)); }); touched(true); }}, T('Discard changes')),
-      d && h('span', {class: 'dim small'}, T('Unsaved, kept in this browser'))),
-    no && !no.quiet && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), !no.begin && !unfit(e.model) && h('button', {id: 'ed-search', onclick: searchEdited}, T('Search for a rotation')))),
-    !no && e.error && h('div', {class: 'note'}, h('span', {}, e.error), e.limit && e.model.heroes.some(x => x.key === e.limit[0] && x.cons > e.limit[1]) && h('button', {id: 'ed-fix0', onclick: () => edit1(e.limit[0], x => { x.cons = e.limit[1]; })}, T('Calculate with C{0}', e.limit[1]))), ...notes.map(t => h('div', {class: 'note'}, t))].filter(Boolean));
-  if (was?.startsWith('ed-') && document.activeElement?.id !== was) $(was)?.focus();
-}
-/** The timeline of the last calculated version. */
-function drawResult() {
-  if (!$('result')) return;
-  const r = !trouble(ed.model) && ed.result;
-  $('result').replaceChildren(...r && r.detail ? [h('section', {class: 'card'}, h('h2', {}, T('Round timeline')), timeline(r.model, r.detail, 2 * r.whole >= r.each.length ? r.mean : null, null, async () => r.each))] : []);
-}
 addEventListener('keydown', e => {
   if (!$('editor') || $('dialog')?.open || !(e.ctrlKey || e.metaKey) || e.altKey || e.target.matches('textarea,input')) return;
   const k = e.code === 'KeyZ' ? e.shiftKey ? redo : undo : e.code === 'KeyY' ? redo : null;

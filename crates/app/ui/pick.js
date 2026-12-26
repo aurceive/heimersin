@@ -146,7 +146,7 @@ function pickDialog({m, lag, detail, use}) {
       ...Object.keys(took).sort((a, b) => keys.indexOf(a) - keys.indexOf(b)).map(person),
       empty(T('This is the best found, not a proven limit.')),
       h('div', {class: 'foot'}, check('pi-wear', T('Also mark them as worn in my inventory here (nothing changes in the game)'), false, on => { wear = on; }),
-      h('div', {class: 'row'}, h('button', {id: 'pi-use', type: 'button', class: 'main', onclick: guard(async () => { shut(); if (wear) await equip(took); use(model.heroes.filter(x => took[x.key])); })}, T('Put into the team')), h('button', {type: 'button', onclick: ask}, T('Back'))))].filter(Boolean));
+      h('div', {class: 'row'}, h('button', {id: 'pi-use', type: 'button', class: 'main', onclick: guard(async () => { shut(); for (const f of Object.values(took)) rememberFive(f.filter(i => i !== null).map(i => mine.artifacts[i])); if (wear) await equip(took); use(model.heroes.filter(x => took[x.key])); })}, T('Put into the team')), h('button', {type: 'button', onclick: ask}, T('Back'))))].filter(Boolean));
     $('dialog').scrollTop = 0;
   };
   ask();
