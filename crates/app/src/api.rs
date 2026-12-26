@@ -146,7 +146,7 @@ impl App {
             ("GET", "/api/ping") => Ok(json!({"app": "heimersin"})),
             ("GET", "/api/meta") => {
                 let mut m = meta::meta();
-                m["img"] = json!({"heroes": self.pictures("heroes"), "cards": self.pictures("cards"), "weapons": self.pictures("weapons"), "sets": self.pictures("sets")});
+                m["img"] = json!({"heroes": self.pictures("heroes"), "cards": self.pictures("cards"), "weapons": self.pictures("weapons"), "sets": self.pictures("sets"), "talents": self.pictures("talents")});
                 Ok(m)
             }
             ("GET", "/api/squads") => Ok(json!(self.base()?.summary())),
@@ -195,8 +195,9 @@ impl App {
             "/fight.js" => page("fight.js", "text/javascript; charset=utf-8", include_str!("../ui/fight.js")),
             "/mine.js" => page("mine.js", "text/javascript; charset=utf-8", include_str!("../ui/mine.js")),
             "/icons.js" => page("icons.js", "text/javascript; charset=utf-8", include_str!("../ui/icons.js")),
-            "/arms.js" => page("arms.js", "text/javascript; charset=utf-8", include_str!("../ui/arms.js")),
+            "/stats.js" => page("stats.js", "text/javascript; charset=utf-8", include_str!("../ui/stats.js")),
             "/lists.js" => page("lists.js", "text/javascript; charset=utf-8", include_str!("../ui/lists.js")),
+            "/gear.js" => page("gear.js", "text/javascript; charset=utf-8", include_str!("../ui/gear.js")),
             "/pick.js" => page("pick.js", "text/javascript; charset=utf-8", include_str!("../ui/pick.js")),
             "/search.js" => page("search.js", "text/javascript; charset=utf-8", include_str!("../ui/search.js")),
             "/count.js" => page("count.js", "text/javascript; charset=utf-8", include_str!("../ui/count.js")),

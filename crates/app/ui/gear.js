@@ -1,0 +1,252 @@
+'use strict';
+// The window of an owned character with their gear, choosing another piece, the artifact editor and actions on many things
+// at once, laid out after Stellar Optimizer (docs/interface.md). Loaded after lists.js and uses pieces of base.js when called.
+
+// ---------------------------------------------------------------------------------------------
+// Stats
+
+/** Share of the ascension's base stats and of its own stat after every phase. */
+const PHASE = [0, 38, 65, 101, 128, 155, 182].map(n => n / 182), PHASE_OWN = [0, 0, .25, .5, .5, .75, 1];
+/** What the game shows on the character's page: {GOOD name: value}, without weapon passives and four-piece bonuses. */
+function heroStats(k, worn = wornBy('artifacts', k), arm = wornBy('weapons', k)[0]) {
+  const c = mineHero(k), s = HERO_STATS[inSquad(k)], v = {};
+  if (!c || !s) return null;
+  const add = (key, n) => { v[key] = (v[key] || 0) + n; }, l = Math.min(c.level, HERO_CURVES[0].length) - 1, phase = Math.max(0, Math.min(6, c.ascension ?? CAPS.findIndex(x => x >= c.level)));
+  const base = i => s[i] * HERO_CURVES[s[i + 1]][l] + s[i + 2] * PHASE[phase], from = {hp: base(0), atk: base(3), def: base(6)};
+  add('critRate_', 5);
+  add('critDMG_', 50);
+  add('enerRech_', 100);
+  if (s[9]) add(s[9], s[10] * PHASE_OWN[phase] * (s[9] === 'eleMas' ? 1 : 100));
+  if (arm) { const [atk, own] = armStats(arm); if (atk) from.atk += atk[1]; if (own) add(...own); }
+  const n = {};
+  for (const x of worn) { add(x.mainStatKey, mainValue(x)); for (const y of x.substats) if (y.key) add(y.key, y.value); n[low(x.setKey)] = (n[low(x.setKey)] || 0) + 1; }
+  for (const [set, count] of Object.entries(n)) if (count > 1 && SET_STATS[set]) add(...SET_STATS[set]);
+  for (const x of ['hp', 'atk', 'def']) { v[x] = from[x] * (1 + (v[x + '_'] || 0) / 100) + (v[x] || 0); delete v[x + '_']; }
+  return v;
+}
+const SHEET = ['hp', 'atk', 'def', 'eleMas', 'critRate_', 'critDMG_', 'enerRech_'], DAMAGE = Object.keys(GOOD_STAT).filter(k => k.endsWith('_dmg_'));
+/** The lines worth showing: the usual seven, then the damage and healing bonuses there are. */
+const sheetOf = v => [...SHEET, ...[...DAMAGE, 'heal_'].filter(k => v[k])];
+const statName = k => stat(GOOD_STAT[k]).replace(/%$/, '');
+const sheet = v => h('dl', {class: 'sheet'}, sheetOf(v).map(k => h('div', {}, h('dt', {}, statIcon(GOOD_STAT[k]), statName(k)), h('dd', {class: 'num'}, figure(k, v[k] || 0)))));
+/** What changes from `a` to `b`: the largest differences, measured in artifact rolls. */
+function changes(a, b, most = 5) {
+  const roll = k => k === 'hp' ? 900 : k === 'atk' ? 60 : k === 'def' ? 55 : ROLL[k] || 6;
+  const list = [...new Set([...sheetOf(a), ...sheetOf(b)])].map(k => [k, (b[k] || 0) - (a[k] || 0)]).filter(([k, d]) => Math.abs(d) >= (k.endsWith('_') ? .05 : .5)), some = [...list].sort((x, y) => Math.abs(y[1]) / roll(y[0]) - Math.abs(x[1]) / roll(x[0])).slice(0, most);
+  return h('div', {class: 'changes'}, list.filter(x => some.includes(x)).map(([k, d]) => h('span', {class: d > 0 ? 'more' : 'less', title: statName(k)}, statIcon(GOOD_STAT[k]), (d > 0 ? '+' : '−') + figure(k, Math.abs(d)))));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pieces
+
+/** A number field with the cap beside it and the usual levels in a list. Changes `x` and calls `on`. */
+function levelField(x, max, on) {
+  const input = h('input', {type: 'number', min: 1, max, value: x.level, 'data-f': 'level', 'aria-label': T('Level'), onchange: () => {
+    const l = Math.max(1, Math.min(max, Math.round(+input.value) || x.level)), a = CAPS.findIndex(c => c >= l), now = x.ascension;
+    if (now == null || (CAPS[now] ?? 90) < l || now > 0 && CAPS[now - 1] > l) x.ascension = a < 0 ? 6 : a;
+    x.level = l;
+    draw();
+    on();
+  }}), cap = h('span', {class: 'dim num'});
+  const draw = () => { input.value = x.level; cap.textContent = '/ ' + levelOf(x)[1]; };
+  draw();
+  const usual = [...max > 90 ? [[100, 6], [95, 6]] : [], ...[...LEVELS].reverse().filter(([l, a]) => l <= max && CAPS[a] <= max)];
+  return h('div', {class: 'joined level-field'}, h('label', {}, h('span', {class: 'dim small'}, T('Level')), input, cap), tool('down', T('Usual levels'), e => openMenu(e.currentTarget, usual.map(([level, ascension]) => ({text: level > 90 ? String(level) : `${level} / ${CAPS[ascension]}`, now: x.level === level && x.ascension === ascension, on: () => { Object.assign(x, {level, ascension}); draw(); on(); }})), {label: T('Usual levels')})));
+}
+/** One of a few: buttons in a row. `list` is [[value, text]]. */
+const steps = (label, list, now, on, f = '') => h('div', {class: 'steps', role: 'group', 'aria-label': label}, list.map(([v, t]) => h('button', {type: 'button', 'data-f': f + v, 'aria-pressed': String(v === now), onclick: e => { for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); on(v); }}, t)));
+const suitName = k => suits[low(k)]?.name || k;
+const suitFace = k => h('span', {class: 'tile small-tile'}, picture('sets', k + '_flower') || picture('sets', k + '_circlet'));
+/** An artifact card; `more` goes below the set's name. */
+function pieceCard(i, {count, done, open, more, cls = ''}) {
+  const x = mine.artifacts[i], some = worth(x, count?.size ? count : null);
+  return h('article', {class: 'gear-card ' + cls}, open && h('button', {type: 'button', class: 'cover', 'aria-label': open.name, onclick: open.on}), pieceFace(x, count), done && lockButton('artifacts', i, done),
+    h('div', {class: 'gear-set'}, h('span', {}, suitName(x.setKey)), critOf(x) > 0 && h('small', {class: 'dim num', title: T('CRIT value: twice CRIT Rate plus CRIT DMG')}, 'CV ' + point(critOf(x).toFixed(1))), h('b', {class: 'worth ' + tone(some / .9 - 4), title: T('Roll value: the sum of all substat rolls, 100% is one best roll')}, percent(some))),
+    more);
+}
+/** Who has it now, in words only: in a list for choosing the whole card is the button. */
+const holder = (x, k) => h('div', {class: 'gear-bar still'}, h('span', {class: 'who-wears'}, x.location ? [face(whose(x), 'round'), h('span', {}, hero(whose(x)).name)] : [h('span', {class: 'badge-icon'}, icon('bag')), h('span', {class: 'dim'}, T('Inventory'))]), x.location && whose(x) === inSquad(k) && h('b', {class: 'tag now'}, T('Now')));
+const goodName = k => wearer(mineHero(k)?.key ?? k) === 'traveler' ? 'Traveler' : mineHero(k)?.key ?? k;
+
+// ---------------------------------------------------------------------------------------------
+// The character's window
+
+const favs = new Set((() => { try { return JSON.parse(localStorage.getItem('fav')) || []; } catch { return []; } })());
+const favButton = (k, done) => tool(favs.has(k) ? 'heart' : 'heartless', favs.has(k) ? T('Not a favorite any more') : T('Favorite: first in lists'), () => { if (!favs.delete(k)) favs.add(k); localStorage.setItem('fav', JSON.stringify([...favs])); done(); }, {class: 'fav', 'aria-pressed': String(favs.has(k)), 'data-f': 'fav'});
+/** Redraws the window if it is still about this character; the page behind follows when it closes. */
+const heroDone = k => () => { if ($('dialog')?.open) { behind = true; if ($('dialog').about === k) ownHero(k); } else route(); };
+const newHero = k => ({key: hero(k).en.replace(/[^A-Za-z0-9 ]/g, '').split(' ').map(w => w && w[0].toUpperCase() + w.slice(1)).join('').replace(/^Traveler.*/, 'Traveler' + (ELEMENT[hero(k).element] || '')), level: 90, ascension: 6, constellation: 0, talent: {auto: 1, skill: 1, burst: 1}});
+const TALENTS = {auto: 'Normal attacks', skill: 'Elemental Skill', burst: 'Elemental Burst'};
+
+/** Everything about one character: level, constellation and talents, gear, stats and teams. */
+function ownHero(k) {
+  const x = hero(k), c = mineHero(k), done = heroDone(k), open = $('dialog')?.open && $('dialog').about === k, focus = open && document.activeElement?.dataset.f, top = open ? $('dialog').scrollTop : 0;
+  const put = (f, text) => putMine(m => f(m.characters.find(y => low(y.key) === low(c.key)), m), done, text);
+  const inBase = squads.filter(s => s.heroes.includes(k)).sort((a, b) => peak(b).mean - peak(a).mean), mineToo = own.filter(y => y.heroes.map(inSquad).includes(k)), playable = meta.heroes.some(y => inSquad(y.key) === k);
+  const line = (heroes, href, name, n) => h('a', {class: 'team-line', href}, h('span', {class: 'faces'}, heroes.map(y => face(y, 'round'))), h('span', {class: 'cut'}, name), n != null && h('b', {class: 'num'}, int(n)));
+  const teams = h('section', {class: 'stack'}, h('div', {class: 'row spread'}, h('h3', {}, T('Teams'), h('span', {class: 'dim num'}, ' ' + (inBase.length + mineToo.length))), h('div', {class: 'row'}, inBase.length > 4 && h('a', {class: 'btn quiet', href: '#squads?h=' + k}, T('All in the Base: {0}', inBase.length)), playable && act('plus', T('New team'), () => newTeam(k)))),
+    inBase.length + mineToo.length ? h('div', {class: 'team-lines'}, mineToo.slice(0, 4).map(y => line(y.heroes, `#own/${squadId(y.heroes)}/${encodeURIComponent(y.id)}`, y.name, y.rating?.mean)), inBase.slice(0, 4).map(s => line(s.heroes, '#squad/' + s.id, T('Base'), peak(s).mean))) : empty(playable ? T('In no team yet.') : T('The simulator does not know this character yet, so there are no teams.')));
+  const art = h('div', {class: 'hero-art', style: tint(k)}, cardPicture(k), picture('heroes', twinKey(k)) || h('b', {class: 'letter'}, x.name[0]));
+  const head = h('div', {class: 'dialog-head'}, h('div', {class: 'row'}, h('h2', {class: 'hero-name', style: tint(k)}, icon(x.element), x.name), stars(x.rarity), favButton(k, done)),
+    h('div', {class: 'row'}, c && act('bin', T('Delete'), () => { shut(); putMine(m => { for (const p of ['weapons', 'artifacts']) for (const y of m[p]) if (y.location && wearer(y.location) === wearer(k)) y.location = ''; m.characters = m.characters.filter(y => low(y.key) !== low(c.key)); }, route, T('Deleted: {0}', x.name)); }, 'risky'), tool('close', T('Close'), shut)));
+  if (!c) dialog(head, h('div', {class: 'hero-window'}, art, h('div', {class: 'stack'}, empty(T('Not among your characters. Add them to keep their gear and stats here; the Base and your teams work without it.')), h('div', {class: 'row'}, act('plus', T('I have this character'), () => putMine(m => m.characters.push(newHero(k)), done), 'main')), teams)));
+  else {
+    const w = mine.weapons.findIndex(y => y.location && wearer(y.location) === wearer(k)), at = Object.keys(SLOT).map(s => [s, mine.artifacts.findIndex(y => y.slotKey === s && y.location && wearer(y.location) === wearer(k))]), worn = at.some(y => y[1] >= 0), v = heroStats(k);
+    const change = on => h('div', {class: 'gear-bar'}, act('swap', T('Change'), on, 'quiet')), back = () => ownHero(k), nowhere = (ic, name, on) => h('button', {type: 'button', class: 'gear-none', onclick: on}, icon(ic), h('span', {}, name));
+    const copy = {...c}, talent = c.talent, names = HERO_TALENTS[k] || [];
+    dialog(head, h('div', {class: 'hero-window'},
+      h('div', {class: 'stack'}, art, levelField(copy, 100, () => put(y => { y.level = copy.level; y.ascension = copy.ascension; })), h('h3', {}, T('Constellation')), steps(T('Constellation'), range(0, 6, n => T('C{0}', n)), c.constellation, n => put(y => { y.constellation = n; }), 'c'),
+        h('h3', {title: T('Talent levels without the constellation bonus.')}, T('Talents')), Object.entries(TALENTS).map(([t, kind], i) => h('div', {class: 'talent'}, h('span', {class: 'badge-icon'}, t === 'auto' ? icon(x.weapon) : picture('talents', `${k}_${t}`) || icon('star')), h('span', {}, h('b', {}, names[i]?.[lang === 'ru' ? 1 : 0] || T(kind)), h('span', {class: 'dim small'}, T(kind))),
+          h('select', {'data-f': t, 'aria-label': T('{0}, level', T(kind)), onchange: e => put(y => { y.talent[t] = +e.target.value; })}, range(1, Math.max(10, talent[t]), n => T('Lv.') + ' ' + n).map(([n, name]) => h('option', {value: n, selected: n === talent[t]}, name)))))),
+      h('div', {class: 'stack'}, h('div', {class: 'row spread'}, h('h3', {}, T('Gear')), worn && act('close', T('Unequip artifacts'), () => putMine(m => { for (const y of m.artifacts) if (y.location && wearer(y.location) === wearer(k)) y.location = ''; }, done, T('Artifacts are back in the inventory.')))),
+        h('div', {class: 'gear-six'}, w < 0 ? nowhere(x.weapon, T('Choose a weapon'), () => swapArm(k)) : h('article', {class: 'gear-card'}, h('button', {type: 'button', class: 'cover', 'aria-label': T('{0}: level and refinement', weapon(low(mine.weapons[w].key)).name), onclick: () => editArm(w, done, back)}), armFace(mine.weapons[w]), lockButton('weapons', w, done), passive(mine.weapons[w]), change(() => swapArm(k))),
+          at.map(([s, i]) => i < 0 ? nowhere(s, T('Choose: {0}', T(SLOT[s])), () => swapPiece(k, s)) : pieceCard(i, {done, open: {name: T('{0}: edit', T(SLOT[s])), on: () => editPiece(i, {done, back})}, more: change(() => swapPiece(k, s))}))),
+        h('h3', {title: T('Without passives and four-piece bonuses.')}, T('Stats'), h('span', {class: 'dim small'}, ' ', T('Without passives and four-piece bonuses.'))), v ? sheet(v) : empty(T('No numbers for this character yet.')), teams)));
+  }
+  Object.assign($('dialog'), {about: k, scrollTop: top}).classList.add('wide-dialog', 'hero-dialog');
+  if (focus) $('dialog').querySelector(`[data-f="${focus}"]`)?.focus();
+}
+/** A new team with this character in it, unless one is already being built. */
+async function newTeam(k) {
+  go('#edit/new');
+  openEditor('new');
+  const key = meta.heroes.find(x => inSquad(x.key) === k)?.key;
+  if (!key || ed.model.heroes.length) return;
+  const x = await gearFor(key);
+  if (ed?.id === 'new' && !ed.model.heroes.length) change(m => m.heroes.push(x));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Another weapon or artifact for the character
+
+const swapView = {q: '', set: '', main: new Set(), star: new Set(), free: false, sort: 'crit', up: false}, armSwap = {q: '', star: new Set(), free: false, sort: 'level', up: false};
+const freeToggle = (v, fill) => { const s = new Set(v.free ? [1] : []); return h('button', {type: 'button', class: 'press', 'aria-pressed': String(v.free), onclick: e => { v.free = !v.free; e.currentTarget.setAttribute('aria-pressed', String(v.free)); fill(); }}, icon('bag'), T('Not equipped')); };
+/** The window for choosing: a bar of filters and a list that grows. */
+function swapWindow(k, title, ic, actions, bar, box) {
+  const d = [h('div', {class: 'dialog-head'}, h('h2', {class: 'row'}, icon(ic), title, face(k, 'round'), h('span', {class: 'dim'}, hero(k).name)), h('div', {class: 'row'}, actions, tool('close', T('Back'), shut))), bar, box];
+  dialog(...d);
+  $('dialog').classList.add('wide-dialog', 'tall');
+  $('dialog').back = () => ownHero(k);
+}
+function swapArm(k) {
+  const v = armSwap, box = h('div', {class: 'cards'}), cls = everyone[k].weapon, of = x => arms[low(x.key)] || {name: x.key, rarity: 1, ru: '', en: x.key}, now = mine.weapons.findIndex(y => y.location && wearer(y.location) === wearer(k)), before = heroStats(k), worn = wornBy('artifacts', k);
+  const take = i => { putMine(m => giveTo(m, 'weapons', i, goodName(k)), () => {}); behind = true; ownHero(k); };
+  const card = i => { const x = mine.weapons[i]; return h('article', {class: 'gear-card' + (i === now ? ' current' : '')}, h('button', {type: 'button', class: 'cover', 'aria-label': T('Equip: {0}', of(x).name), onclick: () => i === now ? shut() : take(i)}), armFace(x), i !== now && before && changes(before, heroStats(k, worn, x), 3), holder(x, k)); };
+  const by = {level: (a, b) => a.level - b.level || of(a).rarity - of(b).rarity, star: (a, b) => of(a).rarity - of(b).rarity || a.level - b.level, atk: (a, b) => (armStats(a)[0]?.[1] || 0) - (armStats(b)[0]?.[1] || 0), name: (a, b) => -of(a).name.localeCompare(of(b).name, lang)};
+  const all = mine.weapons.map((x, i) => i).filter(i => of(mine.weapons[i]).class === cls);
+  const fill = () => {
+    const list = all.filter(i => { const x = mine.weapons[i]; return called(of(x), v.q) && (!v.star.size || v.star.has(of(x).rarity)) && (!v.free || !x.location || i === now); }).sort((a, b) => (b === now) - (a === now) || (v.up ? 1 : -1) * by[v.sort](mine.weapons[a], mine.weapons[b]) || a - b);
+    bar.count(list.length, all.length);
+    if (list.length) grow(box, list, card); else box.replaceChildren(all.length ? nothing(reset) : blank(cls, T('No weapons of this type yet'), T('Import your inventory from a GOOD file or add weapons by hand.')));
+  };
+  const reset = () => { Object.assign(v, {q: '', star: new Set(), free: false}); swapArm(k); };
+  const bar = listBar([searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), starToggles([5, 4, 3], v.star, fill), freeToggle(v, fill)], sorter([['level', T('Level')], ['star', T('Rarity')], ['atk', T('Base ATK')], ['name', T('Name')]], v, fill), reset);
+  fill();
+  swapWindow(k, T('Change the weapon'), cls, act('plus', T('Add weapon'), () => armGrid(T('Add weapon'), {cls, back: () => swapArm(k), on: w => { putMine(m => { m.weapons.push(newArm(w)); giveTo(m, 'weapons', m.weapons.length - 1, goodName(k)); }, () => {}); behind = true; editArm(mine.weapons.length - 1, heroDone(k), () => ownHero(k)); }})), bar.row, box);
+}
+function swapPiece(k, slot) {
+  const v = swapView, box = h('div', {class: 'cards'}), now = mine.artifacts.findIndex(y => y.slotKey === slot && y.location && wearer(y.location) === wearer(k)), before = heroStats(k), rest = wornBy('artifacts', k).filter(x => x.slotKey !== slot);
+  const all = mine.artifacts.map((x, i) => i).filter(i => mine.artifacts[i].slotKey === slot), mains = Object.keys(GOOD_STAT).filter(m => all.some(i => mine.artifacts[i].mainStatKey === m));
+  v.main = new Set([...v.main].filter(m => mains.includes(m)));
+  const take = i => { putMine(m => giveTo(m, 'artifacts', i, goodName(k)), () => {}); behind = true; ownHero(k); };
+  const card = i => { const x = mine.artifacts[i]; return pieceCard(i, {cls: i === now ? 'current' : '', open: {name: T('Equip: {0}', suitName(x.setKey)), on: () => i === now ? shut() : take(i)}, more: [i !== now && before && changes(before, heroStats(k, [...rest, x])), holder(x, k)]}); };
+  const by = {crit: critOf, worth: x => worth(x), level: x => x.level, star: x => x.rarity * 100 + x.level};
+  const fill = () => {
+    const list = all.filter(i => { const x = mine.artifacts[i]; return (!v.set || low(x.setKey) === v.set) && (!v.main.size || v.main.has(x.mainStatKey)) && (!v.free || !x.location || i === now); }), n = new Map(list.map(i => [i, by[v.sort](mine.artifacts[i])]));
+    list.sort((a, b) => (b === now) - (a === now) || (v.up ? 1 : -1) * (n.get(a) - n.get(b)) || a - b);
+    bar.count(list.length, all.length);
+    if (list.length) grow(box, list, card); else box.replaceChildren(all.length ? nothing(reset) : blank(slot, T('No artifacts for this slot yet'), T('Import your inventory from a GOOD file or add artifacts by hand.')));
+  };
+  const reset = () => { Object.assign(v, {set: '', main: new Set(), free: false}); swapPiece(k, slot); };
+  const bar = listBar([suitPicker(v, all.map(i => mine.artifacts[i]), fill), mains.length > 1 && toggles(mains.map(m => [m, statIcon(GOOD_STAT[m]), stat(GOOD_STAT[m])]), v.main, fill, T('Main stat')), freeToggle(v, fill)], sorter([['crit', T('CRIT value')], ['worth', T('Roll value')], ['level', T('Level')], ['star', T('Rarity')]], v, fill), reset);
+  fill();
+  swapWindow(k, T('Change the artifact'), slot, [now >= 0 && act('close', T('Unequip'), () => { putMine(m => { m.artifacts[now].location = ''; }, () => {}); behind = true; ownHero(k); }), act('plus', T('Add artifact'), () => editPiece(null, {slot, who: goodName(k), done: heroDone(k), back: () => ownHero(k)}))], bar.row, box);
+}
+/** A button with the set's picture and a list of the sets among `list`. The choice is `v.set`. */
+function suitPicker(v, list, fill) {
+  const n = {};
+  for (const x of list) n[low(x.setKey)] = (n[low(x.setKey)] || 0) + 1;
+  if (!n[v.set]) v.set = '';
+  const sets = Object.keys(n).sort((a, b) => suitName(a).localeCompare(suitName(b), lang)), shown = h('span'), draw = () => shown.replaceChildren(...v.set ? [suitFace(v.set), h('span', {class: 'cut'}, suitName(v.set))] : [icon('flower'), h('span', {class: 'dim'}, T('All sets'))]), put = k => { v.set = k; draw(); fill(); };
+  draw();
+  return h('button', {type: 'button', class: 'choose', 'aria-haspopup': 'true', 'aria-label': T('Set'), onclick: e => openMenu(e.currentTarget, [{icon: 'flower', text: T('All sets'), now: !v.set, on: () => put('')}, ...sets.map(k => ({face: suitFace(k), text: suitName(k), note: String(n[k]), now: v.set === k, on: () => put(k)}))], {label: T('Set'), search: T('Search artifact sets')})}, shown, icon('down'));
+}
+
+// ---------------------------------------------------------------------------------------------
+// The artifact editor
+
+const MAINS = {flower: ['hp'], plume: ['atk'], sands: ['atk_', 'hp_', 'def_', 'eleMas', 'enerRech_'], goblet: ['atk_', 'hp_', 'def_', 'eleMas', ...DAMAGE], circlet: ['critRate_', 'critDMG_', 'atk_', 'hp_', 'def_', 'eleMas', 'heal_']};
+/** Change the artifact number `i`, or make a new one when it is null. */
+function editPiece(i, {slot = 'flower', who = '', done, back}) {
+  const x = i === null ? {setKey: '', slotKey: slot, rarity: 5, level: 0, mainStatKey: MAINS[slot][0], substats: [], location: who, lock: false} : structuredClone(mine.artifacts[i]), was = x.location, box = h('div', {class: 'edit-piece'});
+  x.substats = [0, 1, 2, 3].map(n => x.substats[n] || {key: '', value: 0});
+  const top = () => Math.max(4 * x.rarity, 0), save = h('button', {type: 'button', class: 'main', onclick: () => {
+    x.substats = x.substats.filter(s => s.key && s.value > 0);
+    const to = x.location;
+    if (back) back(); else shut();
+    putMine(m => { if (i === null) m.artifacts.push(x); const n = i ?? m.artifacts.length - 1; m.artifacts[n] = {...x, location: i === null ? '' : was}; if (to !== (i === null ? '' : was)) giveTo(m, 'artifacts', n, to); }, done);
+  }}, i === null ? T('Add artifact') : T('Save'));
+  const pickOne = (label, list, now, on, f) => { const s = picker(label, list, now, on); s.querySelector('select').dataset.f = f; return s; };
+  const line = (s, n) => {
+    const taken = [x.mainStatKey, ...x.substats.filter(y => y !== s).map(y => y.key)], r = s.key && s.value ? rollsOf({...x, substats: [s], level: 0}).at(0) : null, whole = s.key && !s.key.endsWith('_'), full = rollsOf(x).find(y => y.key === s.key), shown = full || r;
+    const next = t => { const base = s.value / rollOf(s.key, x.rarity), v = (Math.round(base * 10) / 10 + t / 10) * rollOf(s.key, x.rarity); return whole ? Math.round(v) : +v.toFixed(1); };
+    return h('div', {class: 'sub-line'}, h('select', {'data-f': 'k' + n, 'aria-label': T('Substat {0}', n + 1), onchange: e => { s.key = e.target.value; s.value = 0; draw(); }}, [['', '—'], ...SUBS.filter(k => !taken.includes(k)).map(k => [k, stat(GOOD_STAT[k])])].map(([v, t]) => h('option', {value: v, selected: v === s.key}, t))),
+      h('input', {type: 'number', min: 0, step: whole ? 1 : .1, value: s.value || '', disabled: !s.key, 'data-f': 'v' + n, 'aria-label': T('Value of substat {0}', n + 1), onchange: e => { s.value = Math.max(0, +e.target.value || 0); draw(); }}),
+      h('div', {class: 'adds'}, [7, 8, 9, 10].map(t => h('button', {type: 'button', class: 'a' + t, disabled: !s.key, 'data-f': `a${n}-${t}`, title: T('One more roll of {0}%', t * 10), onclick: () => { s.value = next(t); draw(); }}, s.key ? point(String(next(t))) : '·'))),
+      h('div', {class: 'sub-note small dim'}, shown ? [h('span', {class: tone(shown.rolls.length) + ' rolled'}, many(shown.rolls.length, 'roll', 'rolls'), h('span', {class: 'bars'}, shown.rolls.map(b => h('i', {class: 'b' + Math.max(7, Math.min(10, b))})))), h('b', {class: 'num'}, percent(shown.sum))] : h('span', {}, s.key ? T('Type the value or add rolls with the buttons.') : T('Empty line'))));
+  };
+  const draw = () => {
+    const f = document.activeElement?.dataset?.f, least = x.substats.filter(s => s.key && s.value && ROLL[s.key]).reduce((a, s) => a + Math.max(1, Math.ceil(Math.round(s.value / rollOf(s.key, x.rarity) * 10) / 10 - .05)), 0), most = Math.max(0, x.rarity - 1) + Math.floor(x.level / 4);
+    const stars = [5, 4, 3, ...x.rarity < 3 ? [x.rarity] : []];
+    box.replaceChildren(h('div', {class: 'stack'},
+      h('div', {class: 'piece-top'}, h('div', {class: 'pic r' + x.rarity}, setPicture(x), h('span', {class: 'chip-level ' + tone(1 + x.level / 4)}, '+' + x.level)), h('div', {class: 'stack'}, h('button', {type: 'button', class: 'choose', 'aria-haspopup': 'true', 'data-f': 'set', onclick: e => openMenu(e.currentTarget, Object.values(suits).sort((a, b) => a.name.localeCompare(b.name, lang)).map(s => ({face: suitFace(s.key), text: s.name, now: low(x.setKey) === s.key, on: () => { x.setKey = goodKey(s.en); draw(); }})), {label: T('Set'), search: T('Search artifact sets')})}, h('span', {}, x.setKey ? [suitFace(low(x.setKey)), h('span', {class: 'cut'}, suitName(x.setKey))] : h('span', {class: 'dim'}, T('Choose a set'))), icon('down')),
+        toggleOne(T('Slot'), Object.entries(SLOT).map(([s, n]) => [s, icon(s), T(n)]), x.slotKey, s => { x.slotKey = s; if (!MAINS[s].includes(x.mainStatKey)) x.mainStatKey = MAINS[s][0]; x.substats = x.substats.map(y => y.key === x.mainStatKey ? {key: '', value: 0} : y); draw(); }))),
+      h('div', {class: 'fields two'}, pickOne(T('Main stat'), MAINS[x.slotKey].map(m => [m, stat(GOOD_STAT[m])]), x.mainStatKey, m => { x.mainStatKey = m; x.substats = x.substats.map(y => y.key === m ? {key: '', value: 0} : y); draw(); }, 'main'), h('div', {class: 'main-value num'}, statIcon(GOOD_STAT[x.mainStatKey]), figure(x.mainStatKey, mainValue(x)))),
+      h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Rarity')), steps(T('Rarity'), stars.map(n => [n, n + '★']), x.rarity, n => { x.rarity = n; x.level = Math.min(x.level, top()); draw(); }, 'r')),
+      h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Level')), h('input', {type: 'number', class: 'short', min: 0, max: top(), value: x.level, 'aria-label': T('Level'), 'data-f': 'l', onchange: e => { x.level = Math.max(0, Math.min(top(), Math.round(+e.target.value) || 0)); draw(); }}), steps(T('Level'), Array.from({length: x.rarity + 1}, (_, n) => [4 * n, '+' + 4 * n]), x.level, n => { x.level = n; draw(); }, 'l')),
+      pickOne(T('Who wears it'), [['', T('Inventory')], ...mine.characters.filter(c => everyone[low(c.key)]).map(c => [wearer(c.key) === 'traveler' ? 'Traveler' : c.key, hero(low(c.key)).name]).filter((y, n, a) => a.findIndex(z => z[0] === y[0]) === n).sort((a, b) => a[1].localeCompare(b[1], lang)), ...x.location && !mine.characters.some(c => wearer(c.key) === wearer(x.location)) ? [[x.location, hero(whose(x)).name]] : []], x.location, v => { x.location = v; }, 'who')),
+    h('div', {class: 'stack'}, x.substats.map(line), h('div', {class: 'row spread'}, h('span', {class: least > most ? 'warn' : 'dim'}, least > most ? T('More rolls than +{0} can have', x.level) : T('Roll value')), h('b', {class: 'worth ' + tone(worth(x) / .9 - 4)}, percent(worth(x))))));
+    save.disabled = !x.setKey || !!x.substats.some(s => s.key && !s.value);
+    if (f) box.querySelector(`[data-f="${f}"]`)?.focus();
+  };
+  draw();
+  const lock = tool(x.lock ? 'lock' : 'unlock', x.lock ? T('Locked') : T('Unlocked'), () => { x.lock = !x.lock; const b = tool(x.lock ? 'lock' : 'unlock', x.lock ? T('Locked') : T('Unlocked'), lock.onclick); lock.replaceChildren(...b.childNodes); lock.title = b.title; lock.setAttribute('aria-label', b.title); bin && (bin.disabled = x.lock); });
+  const bin = i !== null && act('bin', T('Delete'), () => { if (back) back(); else shut(); putMine(m => m.artifacts.splice(i, 1), done, T('Deleted: {0}', suitName(x.setKey))); }, 'risky');
+  if (bin) bin.disabled = !!x.lock;
+  dialog(h('div', {class: 'dialog-head'}, h('h2', {}, i === null ? T('New artifact') : T('Edit the artifact')), h('div', {class: 'row'}, lock, tool('close', T('Close'), shut))), box, h('div', {class: 'row spread foot'}, bin || h('span'), save));
+  $('dialog').classList.add('middle');
+  $('dialog').back = back;
+}
+/** One of a few, with icons: [[key, icon, name]]. */
+const toggleOne = (label, list, now, on) => h('div', {class: 'toggles', role: 'group', 'aria-label': label}, list.map(([k, face, name]) => h('button', {type: 'button', 'data-f': 't' + k, 'aria-pressed': String(k === now), 'aria-label': name, title: name, onclick: () => on(k)}, face)));
+
+// ---------------------------------------------------------------------------------------------
+// Many at once
+
+/** A menu for everything the filters leave: `shown()` gives the numbers. */
+function bulkButton(part, shown, done) {
+  return h('button', {type: 'button', 'aria-haspopup': 'true', onclick: e => {
+    const list = shown(), of = f => list.filter(i => f(mine[part][i])), worn = of(x => x.location), open = of(x => !x.lock), locked = of(x => x.lock);
+    const row = (icon, text, some, f, said, bad) => some.length > 0 && {icon, text, bad, note: int(some.length), on: () => putMine(m => f(m, new Set(some)), done, T(said, int(some.length)))};
+    openMenu(e.currentTarget, [T('For everything the filters leave: {0}', int(list.length)),
+      row('close', T('Unequip'), worn, (m, s) => { for (const i of s) m[part][i].location = ''; }, 'Unequipped: {0}'), row('lock', T('Lock them'), open, (m, s) => { for (const i of s) m[part][i].lock = true; }, 'Locked now: {0}'), row('unlock', T('Unlock them'), locked, (m, s) => { for (const i of s) m[part][i].lock = false; }, 'Unlocked now: {0}'),
+      open.length > 0 && null, row('bin', T('Delete the unlocked'), open, (m, s) => { m[part] = m[part].filter((_, i) => !s.has(i)); }, 'Deleted: {0}', true)].filter(x => x !== false), {label: T('Actions')});
+  }}, T('Actions'), icon('down'));
+}
+/** Pieces that look like one: a second scan of the same artifact, or the same one before it was leveled. Returns {number: group}. */
+function duplicates(all) {
+  const same = {}, group = new Map(), out = new Map();
+  all.forEach((x, i) => { (same[[low(x.setKey), x.slotKey, x.mainStatKey, x.rarity]] ||= []).push(i); });
+  const grew = (a, b) => {
+    if (a.level > b.level) [a, b] = [b, a];
+    let sum = 0;
+    for (const s of a.substats) if (s.key && !b.substats.some(y => y.key === s.key && y.value >= s.value - .11)) return false;
+    for (const s of b.substats) if (s.key && ROLL[s.key]) sum += (s.value - (a.substats.find(y => y.key === s.key)?.value || 0)) / rollOf(s.key, b.rarity);
+    const n = Math.floor(b.level / 4) - Math.floor(a.level / 4);
+    return n ? sum > .7 * n - .1 && sum < n + .1 : Math.abs(sum) < .05;
+  };
+  const root = i => { while (group.has(i)) i = group.get(i); return i; };
+  for (const v of Object.values(same)) for (let a = 0; a < v.length; a++) for (let b = a + 1; b < v.length; b++) if (grew(all[v[a]], all[v[b]])) { const [p, q] = [root(v[a]), root(v[b])]; if (p !== q) group.set(Math.max(p, q), Math.min(p, q)); }
+  for (const i of group.keys()) { out.set(i, root(i)); out.set(root(i), root(i)); }
+  return out;
+}

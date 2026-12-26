@@ -44,6 +44,9 @@ const SHAPES = {
   bag: '<path fill-rule="evenodd" d="M8 7V4h8v3h5v5.500h-7.500V11h-3v1.500H3V7h5Zm2 0h4V6h-4v1Zm-7 7h7.500v1.500h3V14H21v6H3v-6Z"/>',
   star: '<path d="m12 2.8 2.8 6 6.5.8-4.8 4.5 1.2 6.500L12 17.400l-5.7 3.2 1.2-6.5-4.8-4.5 6.5-.8L12 2.800Z"/>',
   swap: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8.500h14m-3.5-3.500L18 8.5 14.5 12M20 15.500H6M9.5 12 6 15.5 9.5 19"/>',
+  heart: '<path d="M12 20.500 4.2 12.8a5 5 0 0 1 7-7.100l.8.8.8-.8a5 5 0 0 1 7 7.100L12 20.500Z"/>',
+  heartless: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20 4.7 12.7a4.6 4.6 0 0 1 6.5-6.500l.8.8.8-.8a4.6 4.6 0 0 1 6.5 6.500L12 20Z"/>',
+  twins: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 9h11v11H9V9Zm-3 6H4V4h11v2"/>',
   user: '<path d="M12 12a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.600ZM3.8 20c0-3.8 3.5-6 8.2-6s8.2 2.2 8.2 6v.600H3.800V20Z"/>',
 };
 const SVG = 'http://www.w3.org/2000/svg';
