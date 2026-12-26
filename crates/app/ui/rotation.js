@@ -1,0 +1,100 @@
+'use strict';
+// Writing a rotation: turns with portraits and keys, the ways to begin, laid out after Stellar Optimizer
+// (docs/interface.md). The text of a round stays the only thing that is stored. Loaded before edit.js, whose model it changes.
+
+const KEYBOARD = [['skill', 'E', 'KeyE'], ['skill[hold=1]', 'E↓', ''], ['burst', 'Q', 'KeyQ'], ['burst?', 'Q?', ''], ['attack', 'N', 'KeyN'], ['charge', 'C', 'KeyC'], ['dash', 'D', 'KeyD'], ['jump', 'J', 'KeyJ'], ['walk', 'W', 'KeyW']];
+let asText = localStorage.getItem('rotation') === 'text';
+const spots = {}; // the turn that new actions go to, by field; the last one if there is none
+
+/** An action in parts: `burst?`, `attack:3`, `skill[hold=1]`. */
+const partsOf = a => { const [, w, p, soft, n] = a.match(/^(\w+)(?:\[(.*?)\])?(\?)?(?::(\d+))?$/) || []; return w && {w, p, soft: !!soft, n: +n || 1}; };
+const joinParts = x => x.w + (x.p ? `[${x.p}]` : '') + (x.soft ? '?' : '') + (x.n > 1 || x.w === 'attack' ? ':' + x.n : '');
+const moved = (v, i, to) => { v.splice(to, 0, ...v.splice(i, 1)); };
+
+/** One round, or several equal ones from `from` to `to`. */
+function roundField(from, to) {
+  const keys = ed.model.heroes.map(x => x.key), id = 'ed-round' + from, box = h('div', {class: 'turns'}), mark = h('span', {class: 'dim small'}), code = () => ed.model.circles[from], simple = plain(code());
+  const put = f => change(m => { const v = turns(m.circles[from]); f(v); const s = write(v); for (let i = from; i <= to; i++) m.circles[i] = s; });
+  const spot = v => { const i = spots[id]; return i != null && v[i]?.who ? i : v.findLastIndex(e => e.who); };
+  const addTurn = k => put(v => { const i = v.length ? spot(v) + 1 || v.length : 0; v.splice(i, 0, {who: k, acts: []}); spots[id] = i; });
+  const addAct = a => {
+    const v = turns(code()), i = spot(v);
+    if (i < 0) return say(T('Add a character first.'));
+    put(v => {
+      const e = v[i], last = e.acts.length && partsOf(e.acts.at(-1));
+      if (a === 'attack' && last?.w === 'attack') e.acts[e.acts.length - 1] = joinParts({...last, n: last.n + 1}); else e.acts.push(a === 'attack' ? 'attack:1' : a);
+    });
+  };
+  const back = () => put(v => {
+    const i = spot(v), e = v[i];
+    if (!e) return;
+    const last = e.acts.length && partsOf(e.acts.at(-1));
+    if (last?.w === 'attack' && last.n > 1) e.acts[e.acts.length - 1] = joinParts({...last, n: last.n - 1}); else if (e.acts.length) e.acts.pop(); else { v.splice(i, 1); spots[id] = i ? i - 1 : null; }
+  });
+  const turnMenu = (b, i, e, n) => openMenu(b, [...keys.filter(k => k !== e.who).map(k => ({face: face(k, 'round'), text: T('Give to {0}', hero(k).name), on: () => put(v => { v[i].who = k; })})), null,
+    ...i > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => put(v => { moved(v, i, i - 1); spots[id] = i - 1; })}] : [], ...i < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => put(v => { moved(v, i, i + 1); spots[id] = i + 1; })}] : [],
+    {icon: 'copy', text: T('Duplicate'), on: () => put(v => { v.splice(i + 1, 0, {...v[i], acts: [...v[i].acts]}); })}, {icon: 'bin', text: T('Remove the turn'), bad: true, on: () => { spots[id] = null; put(v => v.splice(i, 1)); }}], {label: hero(e.who).name});
+  const actMenu = (b, i, j, a, n) => {
+    const x = partsOf(a), set = y => put(v => { v[i].acts[j] = joinParts({...x, ...y}); });
+    openMenu(b, [...x?.w === 'attack' ? Array.from({length: Math.max(6, x.n)}, (_, k) => ({text: T('N') + (k + 1), now: x.n === k + 1, on: () => set({n: k + 1})})) : [],
+      ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft, on: () => set({soft: !x.soft})}] : [], null,
+      ...j > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => put(v => moved(v[i].acts, j, j - 1))}] : [], ...j < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => put(v => moved(v[i].acts, j, j + 1))}] : [],
+      {icon: 'bin', text: T('Remove'), bad: true, on: () => put(v => v[i].acts.splice(j, 1))}], {label: e2(a)});
+  };
+  const e2 = a => sign(a)[1];
+  let drag = null;
+  const show = () => {
+    const c = code(), v = turns(c), now = spot(v), twin = from > 0 && from === to && c.trim() ? ed.model.circles.findIndex((x, i) => i < from && x.trim() === c.trim()) : -1;
+    mark.textContent = twin >= 0 ? T('same as round {0}', twin + 1) : '';
+    if (!plain(c)) return box.replaceChildren(empty(T('This round has conditions, so it is edited as text.')));
+    box.replaceChildren(...v.length ? v.map((e, i) => !e.who ? h('span', {class: 'turn'}, e.acts.map(a => h('span', {class: 'act'}, a)), tool('close', T('Remove'), () => put(v => v.splice(i, 1)))) : h('span', {class: 'turn' + (keys.includes(e.who) ? '' : ' odd') + (i === now ? ' here' : ''), style: tint(e.who, keys), draggable: 'true',
+      onclick: x => { if (x.target.closest('button')) return; spots[id] = i; show(); },
+      ondragstart: x => { drag = i; x.dataTransfer.effectAllowed = 'move'; x.dataTransfer.setData('text/plain', ''); }, ondragover: x => { if (drag !== null) x.preventDefault(); }, ondrop: x => { x.preventDefault(); if (drag === null || drag === i) return; const a = drag; drag = null; spots[id] = i; put(v => moved(v, a, i)); }, ondragend: () => { drag = null; }},
+      h('button', {type: 'button', id: `${id}-t${i}`, class: 'turn-who', 'aria-haspopup': 'true', onclick: x => turnMenu(x.currentTarget, i, e, v.length)}, face(e.who, 'round'), h('b', {}, hero(e.who).name)),
+      e.acts.map((a, j) => { const [t, n] = sign(a); return h('button', {type: 'button', id: `${id}-a${i}-${j}`, class: 'act', title: n, 'aria-label': n, 'aria-haspopup': 'true', onclick: x => actMenu(x.currentTarget, i, j, a, e.acts.length), onkeydown: x => { if (x.key === 'Delete') { x.stopPropagation(); put(v => v[i].acts.splice(j, 1)); } }}, t); }),
+      !e.acts.length && h('span', {class: 'dim small'}, T('no actions yet')))) : [empty(T('No turns yet.'))]);
+  };
+  const area = (asText || !simple) && h('textarea', {id, rows: 3, spellcheck: 'false', autocapitalize: 'off', 'aria-label': T('Rotation text'), value: code(), oninput: () => { change(m => { for (let i = from; i <= to; i++) m.circles[i] = area.value.replace(/\n/g, ' '); }, id, false); show(); }});
+  show();
+  const press = e => {
+    if (e.target.matches('textarea,select,input') || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('.menu') || !plain(code())) return;
+    const key = KEYBOARD.find(k => k[2] && k[2] === e.code), n = /^Digit([1-4])$/.exec(e.code)?.[1];
+    if (key) addAct(e.shiftKey && key[0] === 'skill' ? 'skill[hold=1]' : e.shiftKey && key[0] === 'burst' ? 'burst?' : key[0]); else if (n && keys[n - 1]) addTurn(keys[n - 1]); else if (e.key === 'Backspace') back(); else return;
+    e.preventDefault();
+  };
+  return h('section', {class: 'card round', id: id + '-box', tabindex: '0', 'aria-label': from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1), onkeydown: press}, h('div', {class: 'row spread'}, h('h3', {}, from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1), ' ', mark),
+    h('div', {class: 'row'}, code().trim() && plain(code()) && tool('bin', T('Clear the round'), () => { spots[id] = null; put(v => v.splice(0)); }, {id: id + '-clear', class: 'risky'}), from === to && from < 5 && act('copy', T('Copy to the rounds below'), () => change(m => { for (let i = from + 1; i < 6; i++) m.circles[i] = m.circles[from]; }), 'quiet'))), box, area,
+  simple && h('div', {class: 'keys', role: 'group', 'aria-label': T('Add to the round')}, h('div', {class: 'key-heroes'}, keys.map((k, i) => h('button', {type: 'button', id: `${id}-k${i}`, title: T('A turn of {0}, key {1}', hero(k).name, i + 1), 'aria-label': T('A turn of {0}, key {1}', hero(k).name, i + 1), style: tint(k, keys), onclick: () => addTurn(k)}, face(k, 'round'), icon('plus')))),
+    KEYBOARD.map(([a, t], i) => h('button', {type: 'button', id: `${id}-p${i}`, class: 'key', title: sign(a)[1], 'aria-label': sign(a)[1], onclick: () => addAct(a)}, t.length === 1 ? T(t) : t)), tool('undo', T('Remove the last action'), back, {id: id + '-back'})));
+}
+
+// ---------------------------------------------------------------------------------------------
+// The ways to begin
+
+/** The best rotations of the Base that fit: this team's own, then those of teams with one other character. */
+async function ready4(keys) {
+  const id = squadId(keys), mineKeys = keys.map(inSquad), near = keys.length < 4 ? [] : squads.filter(s => s.id !== id && s.heroes.length === 4 && s.heroes.filter(k => mineKeys.includes(k)).length === 3).slice(0, 4), out = [];
+  for (const s of [squads.find(s => s.id === id), ...near].filter(Boolean)) {
+    const d = await squad(s.id), dry = ed?.model.dry ? 'none' : 'usual', best = r => d.calcs.filter(c => c.rotation === r.id && plays(c)).sort((a, b) => (b.energy === dry) - (a.energy === dry) || b.mean - a.mean)[0];
+    const list = d.rotations.map(r => ({r, c: best(r)})).filter(x => x.c).sort((a, b) => b.c.mean - a.c.mean).slice(0, s.id === id ? 4 : 1);
+    for (const {r, c} of list) {
+      const other = c.heroes.map(x => x.key).find(k => !mineKeys.includes(inSquad(k))), here = keys.find(k => !s.heroes.includes(inSquad(k)));
+      out.push({heroes: c.heroes.map(x => x.key), mean: c.mean, other, here, use: m => { m.circles = unpack({heroes: c.heroes, circles: r.circles, dry: false}).circles; if (other && here) handOver(m, other, here); }});
+    }
+  }
+  return out;
+}
+/** Instead of empty rounds: find, write, take a ready one or paste. */
+function beginRotation() {
+  const e = ed, keys = e.model.heroes.map(x => x.key), box = h('div', {class: 'ready'}), way = (cls, art, title, text, on) => h('button', {type: 'button', class: 'way ' + cls, onclick: on}, h('span', {class: 'way-art', 'aria-hidden': 'true'}, art), h('span', {class: 'way-text'}, h('b', {}, title), h('span', {class: 'dim small'}, text)), icon('next'));
+  const line = (k, w) => h('span', {class: 'ghost'}, keys.map((_, i) => face(keys[(i + k) % keys.length], 'round')), h('i', {style: `width:${w}px`})), few = keys.slice(0, 2);
+  ready4(keys).then(list => {
+    if (ed !== e || !list.length) return;
+    box.replaceChildren(h('h3', {}, T('Ready rotations from the Base')), h('div', {class: 'ready-list'}, list.map(x => h('button', {type: 'button', class: 'team-line', onclick: () => change(x.use)}, h('span', {class: 'faces'}, x.heroes.map(k => face(k, 'round' + (k === x.other ? ' away' : '')))), h('span', {class: 'way-text'}, h('b', {class: 'num'}, int(x.mean), h('span', {class: 'dim small'}, ' DPS')), h('span', {class: 'dim small'}, x.other ? T('{0} takes the turns of {1}', hero(x.here).name, hero(x.other).name) : T('The same team'))), icon('next')))));
+  }).catch(err => say(err.message));
+  return h('section', {class: 'card begin'}, h('div', {class: 'begin-in'},
+    way('first', [line(0, 84), line(1, 64), line(2, 48)], T('Find a rotation'), T('The search plays thousands of rotations in this browser and keeps the best.'), searchEdited),
+    h('div', {class: 'ways'}, way('tall-way', h('span', {class: 'turns'}, few.map((k, i) => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), (i ? [T('N') + 2, T('C')] : [T('E'), 'Q']).map(t => h('span', {class: 'act'}, t))))), T('Write it myself'), T('Characters and keys, press by press.'), () => { e.writing = true; drawEditor(); $('ed-round0-box')?.focus(); }),
+      way('tall-way', h('span', {class: 'turns'}, keys.map(k => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), h('span', {class: 'act'}, T('E')), h('span', {class: 'act'}, 'Q' + '?')))), T('Everyone uses skill and burst'), T('A simple start to change later.'), () => change(m => { m.circles = m.circles.map(() => write(keys.map(k => ({who: k, acts: ['skill', 'burst?']})))); }))),
+    way('', icon('download'), T('Paste a gcsim config'), T('The team and the rotation are taken from its text.'), importConfig), box));
+}

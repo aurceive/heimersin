@@ -36,6 +36,7 @@ const SHAPES = {
   sort: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 19V5M4.5 8.5 8 5l3.5 3.500M16 5v14m-3.5-3.500L16 19l3.5-3.5"/>',
   tune: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h7m4 0h5M13 4.500v5M4 12h3m4 0h9M9 9.500v5M4 17h9m4 0h3m-5-2.500v5"/>',
   undo: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 5v5h5M5.5 10A7.5 7.5 0 1 1 5 14.5"/>',
+  redo: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 5v5h-5M18.500 10A7.500 7.500 0 1 0 19 14.500"/>',
   upload: '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4M7.5 8.5 12 4l4.5 4.500M5 20h14"/>',
   download: '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m-4.5-4.500L12 16l4.5-4.500M5 20h14"/>',
   lock: '<path d="M7 10V8a5 5 0 0 1 10 0v2h1.500v11h-13V10H7Zm2.3 0h5.400V8a2.7 2.7 0 0 0-5.4 0v2Z"/>',
