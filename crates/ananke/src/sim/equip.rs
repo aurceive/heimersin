@@ -12,11 +12,11 @@ use super::types::{Action, Element, Stats, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 24] = [
+pub const WEAPONS: [&str; 30] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
-    "newbough",
+    "newbough", "primordialjadecutter", "primordialjadewingedspear", "fracturedhalo", "nocturnescurtaincall", "dullblade", "apprenticesnotes",
 ];
 
 /// Все сеты.
@@ -31,10 +31,10 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "jadevista" | "favoniuswarbow" => WeaponClass::Bow,
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
-        | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" | "dawningfrost" | "thewidsith" => WeaponClass::Catalyst,
-        "deathmatch" | "favoniuslance" | "prospectorsshovel" => WeaponClass::Spear,
+        | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" | "dawningfrost" | "thewidsith" | "nocturnescurtaincall" | "apprenticesnotes" => WeaponClass::Catalyst,
+        "deathmatch" | "favoniuslance" | "prospectorsshovel" | "primordialjadewingedspear" | "fracturedhalo" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
-        "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" => WeaponClass::Sword,
+        "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" | "primordialjadecutter" | "dullblade" => WeaponClass::Sword,
         _ => return None,
     })
 }
@@ -413,6 +413,97 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 });
             }
         }
+        // no passive
+        "dullblade" | "apprenticesnotes" => {}
+        "primordialjadecutter" => {
+            sim.add_mod(c, Mod::stat_const("jade-cutter-hp", -1, Some(st::HPP), one_stat(st::HPP, 0.15 + 0.05 * r)));
+            let atk = Mod::stat("jade-cutter-atk", -1, Some(st::ATK), (c, 0.009 + 0.003 * r), |sim, &(c, k)| {
+                let mut m = zero_stats();
+                m[st::ATK] = k * sim.char_max_hp(c);
+                Some(m)
+            });
+            sim.add_mod(c, atk);
+        }
+        // up to seven stacks for hits on the field, all refreshed together; a full set adds damage
+        "primordialjadewingedspear" => {
+            const BUFF: &str = "jade-spear";
+            const ICD: &str = "jade-spear-icd";
+            sim.subscribe(Ev::EnemyDamage, &format!("jade-spear-{ck}"), (c, r), |sim, a, &(c, r)| {
+                let Args::Damage { atk, .. } = a else { return };
+                if atk.info.actor != c || sim.player.active != c || sim.status_active(c, ICD) {
+                    return;
+                }
+                sim.add_status(c, ICD, 18, true);
+                let on = sim.mod_duration(c, BUFF) > 0;
+                let s = sim.ext::<JadeSpear>(c);
+                s.stacks = if on { (s.stacks + 1).min(7) } else { 1 };
+                let m = Mod::stat(BUFF, 6 * 60, None, (c, r), |sim, &(c, r)| {
+                    let n = sim.ext_ref::<JadeSpear>(c)?.stacks;
+                    let mut m = zero_stats();
+                    m[st::ATKP] = num(n as f64 * (0.025 + 0.007 * r));
+                    m[st::DMGP] = num(if n == 7 { 0.09 + 0.03 * r } else { 0.0 });
+                    Some(m)
+                });
+                sim.add_mod(c, m.hitlag());
+            });
+        }
+        // attack after a skill or a burst; a shield made meanwhile strengthens the team's Lunar-Charged
+        "fracturedhalo" => {
+            const ATK: &str = "fractured-halo-atk";
+            const EDICT: &str = "fractured-halo-edict";
+            for ev in [Ev::Skill, Ev::Burst] {
+                sim.subscribe(ev, &format!("fractured-halo-{ck}"), (c, 0.18 + 0.06 * r), |sim, _, &(c, k)| {
+                    if sim.player.active == c {
+                        sim.add_mod(c, Mod::stat_const(ATK, 20 * 60, Some(st::ATKP), one_stat(st::ATKP, k)).hitlag());
+                    }
+                });
+            }
+            sim.subscribe(Ev::Shielded, &format!("fractured-halo-shield-{ck}"), c, |sim, a, &c| {
+                let Args::Shield(s) = a else { return };
+                if s.owner == c && sim.mod_duration(c, ATK) > 0 {
+                    sim.add_status(c, EDICT, 20 * 60, true);
+                }
+            });
+            // the bonus itself goes to everyone, once the whole team is there: `init_weapon`
+        }
+        // hp, energy and crit damage of lunar reactions after a lunar reaction or its damage, off the field too
+        "nocturnescurtaincall" => {
+            const WINE: &str = "nocturne-wine";
+            const ICD: &str = "nocturne-energy-icd";
+            sim.add_mod(c, Mod::stat_const("nocturne-hp", -1, Some(st::HPP), one_stat(st::HPP, 0.08 + 0.02 * r)));
+            fn wine(sim: &mut Sim, c: usize, r: f64) {
+                sim.add_mod(c, Mod::stat_const(WINE, 12 * 60, Some(st::HPP), one_stat(st::HPP, 0.12 + 0.02 * r)).hitlag());
+                if !sim.status_active(c, ICD) {
+                    sim.add_status(c, ICD, 18 * 60, true);
+                    sim.add_energy(c, "nocturne", 13.0 + r);
+                }
+            }
+            for ev in [Ev::LunarCharged, Ev::LunarBloom, Ev::LunarCrystallize] {
+                sim.subscribe(ev, &format!("nocturne-reaction-{ck}"), (c, r), |sim, a, &(c, r)| {
+                    let Args::Hit { atk, .. } = a else { return };
+                    if atk.info.actor == c {
+                        wine(sim, c, r);
+                    }
+                });
+            }
+            sim.subscribe(Ev::EnemyDamage, &format!("nocturne-damage-{ck}"), (c, r), |sim, a, &(c, r)| {
+                let Args::Damage { atk, .. } = a else { return };
+                if atk.info.actor == c && tag::is_lunar(atk.info.attack_tag) {
+                    wine(sim, c, r);
+                }
+            });
+            let cd = 0.4 + 0.2 * r;
+            sim.add_mod(c, Mod::attack("nocturne-cd", -1, (c, cd), |sim, atk, _, &(c, cd)| {
+                (tag::is_lunar_direct(atk.info.attack_tag) && sim.mod_duration(c, WINE) > 0).then(|| one_stat(st::CD, cd))
+            }));
+            // attack mods do not reach the damage that several characters share
+            sim.subscribe(Ev::SpecialReactionAttack, &format!("nocturne-cd-{ck}"), (c, cd), |sim, a, &(c, cd)| {
+                let Args::Hit { atk, .. } = a else { return };
+                if atk.info.actor == c && tag::is_lunar_react(atk.info.attack_tag) && sim.mod_duration(c, WINE) > 0 {
+                    atk.snapshot.stats[st::CD] += cd;
+                }
+            });
+        }
         _ => return Err(format!("weapon {key} is not implemented yet")),
     }
     debug_assert!(weapon_class(key).is_some(), "{key}: add its class");
@@ -464,6 +555,12 @@ fn evenstar(sim: &mut Sim, c: usize) {
     }
     sim.queue_char_task(c, c, |sim, &c| evenstar(sim, c), 10 * 60);
 }
+
+#[derive(Clone, Default)]
+struct JadeSpear {
+    stacks: i64,
+}
+crate::canon_struct!(JadeSpear { stacks } time {});
 
 #[derive(Clone, Default)]
 struct Spine {
@@ -766,6 +863,16 @@ pub fn init_weapon(sim: &mut Sim, c: usize) -> SimResult<()> {
     match sim.chars[c].weapon.key.as_str() {
         "sacrificialjade" if sim.player.active != c => jade_wait(sim, c, true),
         "wanderingevenstar" => evenstar(sim, c),
+        "fracturedhalo" => {
+            let k = 0.3 + 0.1 * sim.chars[c].weapon.refine as f64;
+            for i in 0..sim.chars.len() {
+                let m = Mod::react("fractured-halo-lunar", -1, (c, k), |sim, ai, &(c, k)| {
+                    let charged = matches!(ai.attack_tag, tag::DIRECT_LUNAR_CHARGED | tag::REACTION_LUNAR_CHARGE);
+                    num(if charged && sim.status_active(c, "fractured-halo-edict") { k } else { 0.0 })
+                });
+                sim.add_mod(i, m);
+            }
+        }
         _ => {}
     }
     if sim.chars[c].weapon.key == "jadevista" {
@@ -944,4 +1051,109 @@ fn init_celestial_gift(sim: &mut Sim, c: usize) {
             sim.add_mod(i, m.hitlag());
         }
     });
+}
+
+#[cfg(all(test, not(feature = "journal")))]
+mod tests {
+    use super::*;
+    use crate::sim::combat::{AttackEvent, AttackInfo};
+    use crate::sim::eval::Fight;
+    use crate::sim::run::Step;
+    use crate::sim::trace::new_fight;
+
+    const FLINS: &str = include_str!("../../tests/fight/flins.txt");
+
+    fn with(src: &str, who: &str, weapon: &str) -> Fight {
+        let start = format!("{who} add weapon=");
+        let lines: Vec<String> = src.lines().map(|l| if l.starts_with(&start) { format!("{start}\"{weapon}\" refine=1 lvl=90/90;") } else { l.into() }).collect();
+        assert!(lines.join("\n") != src);
+        new_fight(&lines.join("\n"), false).unwrap()
+    }
+    fn find(f: &Fight, key: &str) -> usize {
+        f.sim.chars.iter().position(|c| c.key == key).unwrap()
+    }
+    /// Runs the fight and looks at every frame.
+    fn watch(f: &mut Fight, mut see: impl FnMut(&Sim)) {
+        while f.to_boundary().unwrap() == Step::Frame {
+            see(&f.sim);
+            f.frame().unwrap();
+        }
+    }
+    fn near(a: f64, b: f64) {
+        assert!((a / b - 1.0).abs() < 1e-9, "{} {b}", a);
+    }
+
+    #[test]
+    fn jade_cutter_gives_attack_from_hp() {
+        let f = with(include_str!("../../tests/fight/user.txt"), "odette", "primordialjadecutter");
+        let c = find(&f, "odette");
+        let b = f.sim.chars[c].base_stats;
+        let hp = b[st::BASE_HP] * (1.0 + b[st::HPP] + 0.2) + b[st::HP];
+        near(f.sim.non_extra_stat(c, st::ATK), b[st::ATK] + 0.012 * hp);
+    }
+
+    #[test]
+    fn jade_spear_stacks_to_seven() {
+        let mut f = with(FLINS, "flins", "primordialjadewingedspear");
+        let c = find(&f, "flins");
+        let mut seen = std::collections::BTreeSet::new();
+        watch(&mut f, |sim| {
+            let m = sim.chars[c].mods.iter().find(|m| m.active(sim.f) && m.key.to_string() == "jade-spear");
+            let Some(Kind::Stat { amount, .. }) = m.map(|m| &m.kind) else { return };
+            let s = amount.call(sim).unwrap();
+            let n = (s[st::ATKP] / 0.032).round();
+            assert!((s[st::ATKP] - 0.032 * n).abs() < 1e-9);
+            assert!((s[st::DMGP] - if n == 7.0 { 0.12 } else { 0.0 }).abs() < 1e-9);
+            seen.insert(n as i64);
+        });
+        assert_eq!(seen.into_iter().collect::<Vec<_>>(), (1..=7).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn fractured_halo_strengthens_lunar_charged_after_a_shield() {
+        let mut f = with(FLINS, "ineffa", "fracturedhalo");
+        let (c, other) = (find(&f, "ineffa"), find(&f, "flins"));
+        let ai = |t| AttackInfo { actor: other, attack_tag: t, ..Default::default() };
+        let (mut on, mut off) = (0, 0);
+        watch(&mut f, |sim| {
+            let mut s = sim.clone();
+            let edict = sim.status_active(c, "fractured-halo-edict");
+            s.chars[other].mods.retain(|m| m.key.to_string() == "fractured-halo-lunar");
+            for (t, k) in [(tag::REACTION_LUNAR_CHARGE, 0.4), (tag::DIRECT_LUNAR_CHARGED, 0.4), (tag::DIRECT_LUNAR_BLOOM, 0.0)] {
+                assert!((s.react_bonus(other, &ai(t)) - if edict { k } else { 0.0 }).abs() < 1e-9);
+            }
+            if edict { on += 1 } else { off += 1 }
+        });
+        assert!(on > 1000 && off > 0, "{on} {off}");
+    }
+
+    #[test]
+    fn nocturne_gives_hp_energy_and_lunar_crit() {
+        let mut f = with(FLINS, "columbina", "nocturnescurtaincall");
+        let c = find(&f, "columbina");
+        let (mut seen, mut energy) = ([0; 2], false);
+        watch(&mut f, |sim| {
+            let on = sim.mod_duration(c, "nocturne-wine") > 0;
+            let mine: f64 = sim.chars[c].mods.iter().filter(|m| m.active(sim.f) && m.key.to_string().starts_with("nocturne")).filter_map(|m| if let Kind::Stat { amount, .. } = &m.kind { amount.call(sim).map(|s| s[st::HPP]) } else { None }).sum();
+            assert!((mine - if on { 0.24 } else { 0.1 }).abs() < 1e-9);
+            seen[on as usize] += 1;
+            if sim.f % 50 == 0 {
+                // both kinds of lunar damage crit harder, everything else does not
+                let mut s = sim.clone();
+                for (t, lunar) in [(tag::REACTION_LUNAR_CHARGE, true), (tag::DIRECT_LUNAR_CHARGED, true), (tag::ELEMENTAL_ART, false)] {
+                    let info = AttackInfo { actor: c, attack_tag: t, ..Default::default() };
+                    let target = TargetRef::Enemy(0);
+                    let pattern = s.combat.single_target(s.combat.key_of(target));
+                    let mut a = AttackEvent { info, pattern, snapshot: Default::default(), source_frame: s.f, callbacks: vec![], reacted: false };
+                    s.apply_attack_mods(c, &mut a, target);
+                    if tag::is_lunar_react(t) {
+                        s.emit(Ev::SpecialReactionAttack, &mut Args::Hit { target, atk: &mut a });
+                    }
+                    assert!((a.snapshot.stats[st::CD] - if on && lunar { 0.6 } else { 0.0 }).abs() < 1e-9, "tag {t}");
+                }
+            }
+            energy |= sim.status_active(c, "nocturne-energy-icd");
+        });
+        assert!(seen[0] > 0 && seen[1] > 1000 && energy, "{seen:?}");
+    }
 }
