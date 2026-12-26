@@ -75,7 +75,14 @@ impl State {
                 self.chief = Some(Chief::new(self.worker.as_ref().ok_or(none)?, self.ready, threads, secs, seed));
                 json!({})
             }
-            Ask::Next(now) => json!(self.chief.as_mut().ok_or(none)?.next(now)),
+            Ask::Next(now) => {
+                let c = self.chief.as_mut().ok_or(none)?;
+                match c.next(now) {
+                    // the time ran out before any rotation was found: no answer will come to end the search
+                    None if c.over() => json!({"over": true}),
+                    o => json!(o),
+                }
+            }
             Ask::Done { id, got, now } => {
                 let (c, w) = (self.chief.as_mut().ok_or(none)?, self.worker.as_ref().ok_or(none)?);
                 let was = c.best.as_ref().map(|b| b.0.clone());
@@ -201,6 +208,15 @@ mod tests {
         assert_eq!((&fit["circles"], &fit["heroes"][0]["weapon"], &fit["heroes"][0]["sets"]), (&model["circles"], &model["heroes"][0]["weapon"], &model["heroes"][0]["sets"]));
         let both = ask(json!({"eval": {"items": [worse, fit], "lag": [0, 10], "rolls": 100, "detail": false}}));
         assert!(both[1]["mean"].as_f64() > both[0]["mean"].as_f64(), "{both}");
+    }
+
+    /// A search whose time ran out before the first rotation says so instead of keeping the page waiting.
+    #[test]
+    fn a_search_without_time_ends() {
+        let ask = |v: Value| -> Value { serde_json::from_str(&reply(&v.to_string(), &|| 0.0)).unwrap() };
+        ask(json!({"task": {"src": include_str!("../../ananke/tests/fight/pair-even.txt"), "carry": null, "ready": [], "lag": [0, 0], "walk": false}}));
+        ask(json!({"lead": {"secs": 1.0, "seed": 1, "threads": 1}}));
+        assert_eq!(ask(json!({"next": 2.0})), json!({"over": true}));
     }
 
     /// Один поток, все сообщения строками, как в браузере: распорядитель и работник вместе находят ротацию.

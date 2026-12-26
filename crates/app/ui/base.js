@@ -58,8 +58,8 @@ const hero = k => everyone[inSquad(k)] || {key: k, name: k, element: ''};
 const twin = k => (k.startsWith('lumine') ? ` (${T('Lumine')})` : k.startsWith('aether') ? ` (${T('Aether')})` : '');
 /** Who made or calculated it: the names stored in the data are Russian. */
 const author = a => a === 'Пронойя' ? T('Pronoia') : a === 'вы' || a === 'you' ? T('you') : a;
-const weapon = k => pick[k] || {name: k, class: ''};
-const setName = k => pick[k]?.name || k;
+const weapon = k => pick[k] || arms[k] || {name: k, class: ''};
+const setName = k => (pick[k] || suits[k])?.name || k;
 const team = keys => keys.map(k => hero(k).name).join(', ');
 /** The result of a calculation. A rotation that cannot be played is a valid answer too. */
 const plays = c => 2 * c.whole >= c.rolls;
@@ -392,7 +392,7 @@ function tabCalc(s, d, v) {
   return [h('div', {class: 'two'},
     h('section', {class: 'card'}, h('h2', {}, T('Rotation No. {0}: what is calculated', v.cur.n)), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, T('Character')), h('th', {}, T('Weapons')), h('th', {}, T('Sets')))), h('tbody', {}, s.heroes.map(k => h('tr', {}, h('td', {}, hero(k).name), h('td', {class: 'num'}, n(k, x => x.weapon)), h('td', {class: 'num'}, n(k, x => x.sets.map(p => p.key).join())))))),
       empty(T('Builds with this rotation: {0}, including {1} that combine several swaps.', of.length, of.filter(x => c && x.heroes.filter((y, i) => gearKey(y) !== gearKey(c.heroes[i])).length > 1).length))),
-    h('div', {class: 'stack'}, countBox(s, d, v), c && plays(c) && h('section', {class: 'card'}, h('h2', {}, T('How this number was calculated')), kv([['DPS', `${int(c.mean)} ± ${int(c.se)}`], [T('Worst fight'), int(c.min)], [T('All rounds completed'), T('{0} of {1}', c.whole, c.rolls)], ...(c.version > 2 ? [] : [[T('Delay at the end'), c.delay ? many(c.delay, 'frame', 'frames') : T('none')]]), [T('Simulator'), T('{0}, version {1}', c.engine, c.version)], [T('Calculated by'), author(c.by)]]), empty(T('Six rounds, random energy and a delay of 0–10 frames before every action. '), c.version > 2 ? T('The last round lasts as long as rounds two to five on average.') : T('After the last action the fight lasts as long as is optimal, up to 10 s.'), T(' Repeating it gives the same number.')))))];
+    h('div', {class: 'stack'}, countBox(s, d, v), c && plays(c) && h('section', {class: 'card'}, h('h2', {}, T('How this number was calculated')), kv([['DPS', `${int(c.mean)} ± ${int(c.se)}`], [T('Worst fight'), int(c.min)], [T('All rounds completed'), T('{0} of {1}', c.whole, c.rolls)], [T('Simulator'), T('{0}, version {1}', c.engine, c.version)], [T('Calculated by'), author(c.by)]]), empty(T('Six rounds, random energy and a delay of 0–10 frames before every action. '), T('The last round lasts as long as rounds two to five on average.'), T(' Repeating it gives the same number.')))))];
 }
 
 // ---------------------------------------------------------------------------------------------

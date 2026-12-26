@@ -201,7 +201,8 @@ impl Chief {
         }
         let x = now / self.secs;
         if x < 0.35 || self.lines.is_empty() {
-            if let Some(s) = self.seed() {
+            // with few threads building alone could take all the time, and nothing would be climbed
+            if let Some(s) = if x < 0.2 || self.starts.is_empty() { self.seed() } else { None } {
                 return self.order(Whose::Build(s.clone()), Job::Build(s), self.secs);
             }
             if let Some(i) = self.start() {

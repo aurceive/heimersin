@@ -143,12 +143,10 @@ const RU = {
   'How this number was calculated': 'Как посчитано число',
   'Worst fight': 'Худший бой',
   'All rounds completed': 'Все круги собрались',
-  'Delay at the end': 'Задержка в конце',
   'Simulator': 'Симулятор',
   'Calculated by': 'Посчитал',
   'Six rounds, random energy and a delay of 0–10 frames before every action. ': 'Шесть кругов, случайная энергия и задержка 0–10 кадров перед каждым действием. ',
   'The last round lasts as long as rounds two to five on average.': 'Последний круг длится столько, сколько в среднем круги со второго по пятый.',
-  'After the last action the fight lasts as long as is optimal, up to 10 s.': 'После последнего действия бой длится столько, сколько выгодно, не дольше 10 с.',
   ' Repeating it gives the same number.': ' Повтор даёт то же число.',
   'My teams': 'Мои отряды',
   'Build a team': 'Собрать отряд',
@@ -379,13 +377,14 @@ const RU = {
   'Best of this pass so far: about {0}': 'Лучшее в этом проходе: около {0}',
   'no rotation could be played': 'ни одна ротация не сыгралась',
   'The search stopped: {0}': 'Поиск прервался: {0}',
+  'Not supported by the simulator yet, left as it was: {0}.': 'Симулятор пока не знает, осталось как было: {0}.',
   [FOOT]: 'Неофициальный проект, не связан с HoYoverse. Genshin Impact, его персонажи и изображения принадлежат HoYoverse.',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {
   rotation: ['ротация', 'ротации', 'ротаций'], team: ['отряд', 'отряда', 'отрядов'], variant: ['вариант', 'варианта', 'вариантов'],
   character: ['герой', 'героя', 'героев'], weapon: ['единица оружия', 'единицы оружия', 'единиц оружия'], artifact: ['артефакт', 'артефакта', 'артефактов'],
-  minute: ['минута', 'минуты', 'минут'], hour: ['час', 'часа', 'часов'], fight: ['бой', 'боя', 'боёв'], frame: ['кадр', 'кадра', 'кадров'], 'more weapon': ['оружие', 'оружия', 'оружий'],
+  minute: ['минута', 'минуты', 'минут'], hour: ['час', 'часа', 'часов'], fight: ['бой', 'боя', 'боёв'], 'more weapon': ['оружие', 'оружия', 'оружий'],
 };
 
 let lang = localStorage.getItem('lang') === 'ru' ? 'ru' : 'en';

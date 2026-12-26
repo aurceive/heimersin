@@ -117,6 +117,7 @@ async function solve({src, carry, ready, lag, secs, seed}) {
       let w = await make();
       while (!end && !job.stop) {
         const o = await chief.ask({next: now()});
+        if (o?.over) break;
         // nothing to do until another worker answers
         if (!o) { await new Promise(ok => { wake.push(ok); setTimeout(ok, 200); }); continue; }
         // a failed fight takes down only its own worker
