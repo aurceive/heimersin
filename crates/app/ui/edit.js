@@ -301,11 +301,20 @@ function chooseSets(x) {
   choose({title: T('Artifact sets'), note: T('One set is four pieces, two sets are two pieces each.'), most: 2, chosen: x.sets.map(p => p.key), list: [...meta.sets].sort((a, b) => a.name.localeCompare(b.name, lang)).map(s => ({key: s.key, name: s.name, words: words(s), node: suitFace(s.key)})),
     done: v => edit1(x.key, x => { if (v.join() !== x.sets.map(p => p.key).join()) x.sets = v.map(key => ({key, count: v.length === 1 ? 4 : 2})); })});
 }
-function importConfig() {
-  const area = h('textarea', {rows: 10, spellcheck: 'false', 'aria-label': T('gcsim config')}), e = ed;
-  dialog(h('h2', {}, T('Paste a gcsim config')), empty(T('It replaces the team and the rotation in the editor. You can undo this.')), area,
-    h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: guard(async () => { const v = await call('/api/parse', {text: area.value}); shut(); if (ed === e) change(m => Object.assign(m, unpack(v))); })}, T('Open')), h('button', {type: 'button', onclick: shut}, T('Cancel'))));
-  area.focus();
+/** Take the whole team from a link, a file or a config. */
+function importHere() {
+  const e = ed;
+  takeDialog(T('Import a team'), T('It replaces the team and the rotation on this page. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => Object.assign(m, unpack(v.model))); });
+}
+/** All the characters at once. Those who stay keep their gear, and a new one takes over the turns of the one they replace. */
+function chooseTeam() {
+  const e = ed, was = e.model.heroes.map(x => x.key), got = [...was];
+  heroGrid(T('Choose the team'), {mineFirst: true, team: got, note: T('Up to four characters. Their gear is their best build in the Base; you can change it.'), list: meta.heroes.map(x => ({...hero(x.key), key: x.key, name: hero(x.key).name + twin(x.key)})),
+    off: k => got.includes(k) ? '' : got.length >= SLOTS ? T('the team is full') : got.some(y => inSquad(y) === inSquad(k)) ? T('already on the team') : !clash(got) && clash([...got, k]) ? T('unsupported reaction') : '',
+    on: guard(async keys => {
+      const come = keys.filter(k => !was.includes(k)), gone = was.filter(k => !keys.includes(k)), gear = new Map(await Promise.all(come.map(async k => [k, await gearFor(k)])));
+      if (ed === e) change(m => { m.heroes = keys.map(k => m.heroes.find(x => x.key === k) || gear.get(k)); gone.forEach((k, i) => { if (come[i]) handOver(m, k, come[i]); }); });
+    })});
 }
 
 addEventListener('keydown', e => {

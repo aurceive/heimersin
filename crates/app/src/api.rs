@@ -200,6 +200,8 @@ impl App {
             "/gear.js" => page("gear.js", "text/javascript; charset=utf-8", include_str!("../ui/gear.js")),
             "/rotation.js" => page("rotation.js", "text/javascript; charset=utf-8", include_str!("../ui/rotation.js")),
             "/desk.js" => page("desk.js", "text/javascript; charset=utf-8", include_str!("../ui/desk.js")),
+            "/builds.js" => page("builds.js", "text/javascript; charset=utf-8", include_str!("../ui/builds.js")),
+            "/share.js" => page("share.js", "text/javascript; charset=utf-8", include_str!("../ui/share.js")),
             "/team.js" => page("team.js", "text/javascript; charset=utf-8", include_str!("../ui/team.js")),
             "/pick.js" => page("pick.js", "text/javascript; charset=utf-8", include_str!("../ui/pick.js")),
             "/search.js" => page("search.js", "text/javascript; charset=utf-8", include_str!("../ui/search.js")),

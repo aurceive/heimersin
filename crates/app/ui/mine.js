@@ -64,10 +64,14 @@ function importMine() {
   dialog(dialogHead(T('Import from the game')),
     empty(T('Choose a GOOD file. Inventory scanners and Genshin Optimizer export this format.')), empty(T('The data stays in this browser and is not sent anywhere.')), input, box);
 }
-function exportMine() {
-  const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify(mine)], {type: 'application/json'})), download: 'heimersin.good.json'});
+/** Hand the user a file. */
+function saveFile(text, name) {
+  const a = h('a', {href: URL.createObjectURL(new Blob([text], {type: 'application/json'})), download: name});
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportMine() {
+  saveFile(JSON.stringify(mine), 'heimersin.good.json');
   localStorage.removeItem('mine:copy');
   route();
 }
