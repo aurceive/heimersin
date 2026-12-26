@@ -1,0 +1,63 @@
+'use strict';
+// The fight in detail, under the round timeline: damage over time and bonuses of the round, what deals the damage, and how
+// much fights differ. Loaded before base.js and uses its pieces when called.
+
+const GIVE = {hp: 'HP', hpp: 'HP', atk: 'ATK', atkp: 'ATK', def: 'DEF', defp: 'DEF', em: 'EM', er: 'ER', cr: 'CRIT Rate', cd: 'CRIT DMG', dmgp: 'DMG', rb: 'reaction bonus', pyrop: 'Pyro', hydrop: 'Hydro', cryop: 'Cryo', electrop: 'Electro', anemop: 'Anemo', geop: 'Geo', dendrop: 'Dendro', phyp: 'Physical'};
+const FLAT = ['hp', 'atk', 'def', 'em'];
+/** What a bonus gives. Many grow during the fight, so it is a range: `+12–48% CRIT DMG`. */
+const gives = r => Object.entries(r).map(([k, [a, b]]) => {
+  const f = FLAT.includes(k) ? int : x => String(Math.round(x * 100)), lo = f(a), hi = f(b);
+  return `+${lo === hi ? hi : `${lo}–${hi}`}${FLAT.includes(k) ? '' : lang === 'ru' ? '\u00a0%' : '%'} ${T(GIVE[k] || k)}`;
+}).join(', ');
+const bonusName = b => (lang === 'ru' ? b.name : b.en) || b.id;
+
+let deep = false; // the round's damage and bonuses are shown
+const opened = new Set(), whole = new Set(); // open sections, lists shown in full
+
+/** Rows for the timeline: `from` and `len` are the round's place in the fight, in frames. */
+function roundRows(m, d, i, from, len) {
+  const R = d.ribbon, keys = m.heroes.map(x => x.key), pc = f => Math.max(0, Math.min(100, (f - from) / len * 100)), sec = f => point((f / 60).toFixed(1)), N = 60;
+  const bins = Array.from({length: N}, () => ({}));
+  for (const [f, c, , v] of R.hits) if (f >= from && f < from + len) { const b = bins[Math.min(N - 1, Math.floor((f - from) / len * N))], k = R.chars[c]; b[k] = (b[k] || 0) + v; }
+  const top = Math.max(1, ...bins.map(b => Object.values(b).reduce((x, y) => x + y, 0)));
+  const bars = bins.map((b, n) => h('div', {title: [`${sec(n * len / N)}–${sec((n + 1) * len / N)} ${T('s')}`, ...keys.filter(k => b[k]).map(k => `${hero(k).name}: ${int(b[k])}`)].join('\n')}, keys.filter(k => b[k]).map(k => h('i', {style: `${tint(k, keys)};height:${b[k] / top * 100}%`}))));
+  const all = R.buffs.map(b => ({...b, share: b.by[i]})).filter(b => b.share > .02).sort((a, b) => b.share - a.share);
+  // a bar as wide as the round says nothing, so only bonuses that come and go get one
+  const steady = b => b.spans.some(([a, z]) => a <= from + 60 && z >= from + len - 120), timed = all.filter(b => !steady(b)), rest = all.filter(steady), list = whole.has('bonus') ? timed : timed.slice(0, 10);
+  const name = b => [h('span', {title: b.id}, h('b', {}, bonusName(b)), ' ', h('span', {class: 'dim small'}, gives(b.range))), h('em', {class: 'num'}, pct(b.share))];
+  const row = b => h('div', {class: 'lane bonus'}, h('span', {class: 'name'}, name(b)),
+    h('div', {class: 'track'}, b.spans.filter(([a, z]) => z >= from && a < from + len).map(([a, z]) => h('i', {style: `left:${pc(a)}%;width:${Math.max(.8, pc(z) - pc(a))}%`, title: `${sec(Math.max(a - from, 0))}–${sec(Math.min(z - from, len))} ${T('s')}`}))));
+  return {
+    rows: [h('div', {class: 'lane'}, h('span', {class: 'name plain'}, h('b', {}, T('Damage over time'))), h('div', {class: 'track damage', role: 'img', 'aria-label': T('Damage over time')}, bars)), list.map(row)],
+    after: [timed.length > 10 && h('div', {}, h('button', {'data-keep': 'bonus', onclick: () => { toggle(whole, 'bonus'); }}, whole.has('bonus') ? T('Show fewer') : T('Show all bonuses: {0}', timed.length))),
+      h('p', {class: 'dim small'}, T('A bar shows when the bonus acts on whoever is hitting; the number is the share of the round\'s damage it boosts.')),
+      rest.length > 0 && h('div', {}, h('h3', {}, T('Active the whole round')), h('div', {class: 'steady'}, rest.map(b => h('div', {}, name(b)))))],
+  };
+}
+const toggle = (set, k) => { if (set.has(k)) set.delete(k); else set.add(k); };
+
+/** Everything about the whole fight; `each` gives the DPS of every fight and is asked for only when needed. */
+function fightSections(m, d, each) {
+  const keys = m.heroes.map(x => x.key), hits = d.hits.filter(x => x.share >= .001);
+  const section = (key, name, fill) => {
+    const box = h('div', {class: 'stack'}), draw = () => box.replaceChildren(...[fill(draw)].flat(9).filter(Boolean));
+    const e = h('details', {open: opened.has(key), ontoggle: () => { if (e.open) { opened.add(key); if (!box.childNodes.length) draw(); } else opened.delete(key); }}, h('summary', {}, name), box);
+    if (opened.has(key)) draw();
+    return e;
+  };
+  const bar = x => h('div', {class: 'hit', style: tint(x.char, keys)}, face(x.char, 'round'), h('span', {}, x.abil, h('span', {class: 'dim small'}, ` ×${point(x.count.toFixed(x.count % 1 ? 1 : 0))}`)), h('b', {class: 'num'}, pct(x.share)), h('u', {}, h('i', {style: `width:${x.share / hits[0].share * 100}%`})));
+  return h('div', {class: 'stack sections'},
+    section('hits', T('What deals the damage'), draw => [h('div', {class: 'hits'}, (whole.has('hits') ? hits : hits.slice(0, 12)).map(bar)), hits.length > 12 && h('div', {}, h('button', {onclick: () => { toggle(whole, 'hits'); draw(); }}, whole.has('hits') ? T('Show fewer') : T('Show all: {0}', hits.length))), h('p', {class: 'dim small'}, T('Hit names come from gcsim. The number after a name is how many hits a fight has on average.'))]),
+    section('spread', T('How much fights differ'), () => {
+      const box = h('div', {}, empty(T('Calculating…')));
+      each().then(v => box.replaceChildren(histogram(v))).catch(e => box.replaceChildren(empty(e.message)));
+      return box;
+    }));
+}
+function histogram(v) {
+  const N = 24, a = Math.min(...v), b = Math.max(...v), w = (b - a) / N || 1, n = Array(N).fill(0);
+  for (const x of v) n[Math.min(N - 1, Math.floor((x - a) / w))]++;
+  const top = Math.max(...n);
+  return h('div', {class: 'stack'}, h('div', {class: 'histogram', role: 'img', 'aria-label': T('DPS from {0} to {1}', int(a), int(b))}, n.map((k, i) => h('i', {title: `${int(a + i * w)}–${int(a + (i + 1) * w)} DPS: ${many(k, 'fight', 'fights')}`, style: `height:${k / top * 100}%`}))),
+    h('div', {class: 'row spread num small dim'}, h('span', {}, int(a)), h('span', {}, int(b))), h('p', {class: 'dim small'}, T('DPS in {0} fights with random energy and delays. The taller the bar, the more fights ended there.', v.length)));
+}

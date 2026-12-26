@@ -60,7 +60,7 @@ fn loops_become_circles_and_mistakes_are_told() {
     assert!(Model::parse("yae char lvl=90/90 cons=0 talent=1,1,1;").is_err());
 }
 
-/// Every bonus in the records has a named source, in Russian.
+/// Every bonus in the records has a source named in both languages, and one value range wherever it is shown.
 #[test]
 fn every_bonus_has_a_source() {
     let task = |m: Model| eval::Task { items: vec![m], lag: (0, 10), rolls: 2, detail: true };
@@ -68,6 +68,10 @@ fn every_bonus_has_a_source() {
         let m = Model::parse(&src).unwrap();
         let d = eval::score(&m, &task(m.clone())).unwrap().detail.unwrap();
         for b in d["ribbon"]["buffs"].as_array().unwrap() {
+            assert!(b["en"].as_str().is_some_and(|n| n.is_ascii()), "{p}: {b}");
+            for x in d["buffs"].as_array().unwrap().iter().filter(|x| x["id"] == b["id"]) {
+                assert_eq!((&x["range"], &x["give"]), (&b["range"], &b["give"]), "{p}");
+            }
             assert!(b["name"].as_str().is_some_and(|n| n.chars().any(|c| c >= 'А') || n.starts_with("Epochal")), "{p}: {b}");
         }
     }
