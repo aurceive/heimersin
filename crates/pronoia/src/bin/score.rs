@@ -53,7 +53,7 @@ fn main() {
             f.sim.dropped,
             ends.join(" ")
         );
-        let m = Measure::new(d, rot).gcsim(gcsim).with_lag_arg(lag.as_deref()).with_energy_arg(energy.as_deref(), fixed, 300);
+        let m = Measure { tail, ..Measure::new(d, rot).gcsim(gcsim).with_lag_arg(lag.as_deref()).with_energy_arg(energy.as_deref(), fixed, 300) };
         if !m.rolls.is_empty() {
             let c = m.check(m.rolls.len() as u32);
             let s = c.stats(&c.fight(&src).expect("fight"));

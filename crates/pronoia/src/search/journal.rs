@@ -39,7 +39,7 @@ impl Journal {
     /// играется: ход боя в нём тот же. Записи `known` — тех же меры, ротации и снаряжения.
     pub fn reusing(m: &Measure, src: &str, known: &[Arc<Journal>]) -> SimResult<Journal> {
         let base = build(src)?;
-        let t = Taped { d: m.d, rot: m.rot, gcsim: m.gcsim, span: m.span, rolls: m.rolls.clone(), cut: m.cut, lag: m.lag };
+        let t = Taped { d: m.d, rot: m.rot, gcsim: m.gcsim, span: m.span, rolls: m.rolls.clone(), cut: m.cut, lag: m.lag, tail: m.tail };
         let n = t.rolls.len().max(1);
         // лента своя у каждого потока, поэтому поток берёт пачку раскладов и готовит бой сам
         let mut buf = Vec::new();

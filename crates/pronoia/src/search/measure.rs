@@ -60,6 +60,8 @@ pub struct Measure {
     pub cut: f64,
     /// Задержка перед действием: в раскладах случайная, без них — средняя.
     pub lag: (i32, i32),
+    /// Досчитывать удары последних действий, упавшие после конца программы. gcsim их отбрасывает.
+    pub tail: bool,
 }
 
 /// Оценка одного доигранного боя.
@@ -101,7 +103,7 @@ fn mean_se(v: &[f64]) -> (f64, f64) {
 
 impl Measure {
     pub fn new(d: i32, rot: u32) -> Measure {
-        Measure { d, rot, gcsim: false, span: (0, 0), rolls: vec![], cut: 0.0, lag: LAG }
+        Measure { d, rot, gcsim: false, span: (0, 0), rolls: vec![], cut: 0.0, lag: LAG, tail: true }
     }
 
     /// Правила gcsim (сверка): и без задержки перед действиями.
@@ -208,7 +210,7 @@ impl Measure {
             // со случайной энергией ждут до конца, как в gcsim: иначе поиск находит ротации, которым пропуск взрыва
             // по этому правилу выгоден, а сыграть их так нельзя. Пропуск записывают явно: `burst?`
             f.sim.flags.skip_waiting_after = if self.rolls.is_empty() { WAIT_CAP } else { 0 };
-            f.sim.end.tail = true;
+            f.sim.end.tail = self.tail;
         }
         if !self.rolls.is_empty() && f.sim.energy.active && !f.sim.energy.once {
             f.sim.energy.start = self.span.0;
