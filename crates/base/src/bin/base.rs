@@ -26,7 +26,7 @@ use rayon::prelude::*;
 const FILE: &str = "base/base.json";
 /// Ротации, найденные поиском.
 const AUTHOR: &str = "Пронойя";
-const SQUADS: [&str; 13] = ["national", "raiden", "hutao", "nahida", "zhongli", "user", "varka", "flins", "sandrone", "mitya", "mizuki", "asya", "valeriy"];
+const SQUADS: [&str; 14] = ["national", "raiden", "hutao", "nahida", "zhongli", "lauma", "user", "varka", "flins", "sandrone", "mitya", "mizuki", "asya", "valeriy"];
 
 fn main() {
     ananke::init_threads();
