@@ -14,6 +14,8 @@
 //! randomness, DPS on the four rolls, `[damage, frame]` at the end of each circle averaged over the rolls, and the DPS on
 //! the other rolls or `null`. The first variant of a step is the rotation the step starts from.
 
+mod clock;
+mod groups;
 mod guess;
 
 use std::io::Write;
@@ -28,6 +30,8 @@ use pronoia::search::measure::Measure;
 use pronoia::search::polish::{Polish, Rot, surer};
 use rayon::prelude::*;
 
+use clock::{Beat, Clock};
+use groups::{Kinds, Prices};
 use guess::Guess;
 
 const ROUNDS: usize = 6;
@@ -230,10 +234,305 @@ fn jumps(team: &Team, p: &Polish, calm: &Table, judge: &Table, start: &Rot, roun
     println!("on other rolls: start {:.0}, mixes {:.0}, guessed {:.0}, descent {:.0}", of(start), of(&best[0].1), of(&best[1].1), of(&usual.1));
 }
 
+/// The first circle as it was, the other five the same.
+fn five(first: &[u8], c: &[u8]) -> Rot {
+    std::iter::once(first).chain(std::iter::repeat_n(c, ROUNDS - 1)).map(<[u8]>::to_vec).collect()
+}
+
+impl Table<'_> {
+    /// One fight without randomness with a note at the start of every action.
+    fn beats(&self, team: &Team, r: &Rot) -> Option<(f64, Vec<Beat>)> {
+        let mut g = self.roots[team.list[*r[0].first()? as usize].who].first()?.clone();
+        let mut v = vec![];
+        for &a in r.iter().flatten() {
+            let more = g.extend(self.codes[a as usize].clone(), self.m.d).ok()?;
+            if g.sim.dropped > 0 {
+                return None;
+            }
+            v.push((a, g.sim.f, g.sim.combat.total_damage));
+            if !more {
+                break;
+            }
+        }
+        g.extend(self.empty.clone(), self.m.d).ok()?;
+        self.m.play(&mut g).ok()?;
+        let x = self.m.value(&g);
+        (g.sim.dropped == 0 && (x.whole || !g.sim.run.ended)).then_some((x.value, v))
+    }
+}
+
+/// How well groups are ordered without playing them: `frames` random frames around the rotation, their real best fillings
+/// found by a climb, against the price of the best filling. Prices are learned from other frames only.
+fn groups(team: &Team, calm: &Table, start: &Rot, frames: usize, rounds: usize, secs: f64, seed: u64) {
+    let k = Kinds::new(team);
+    let (first, start) = (&start[0], &start[1][..]);
+    let six = |c: &[u8]| five(first, c);
+    let value = |c: &[u8]| -> f64 { if k.fits(c) && legal(team, &six(c)) { calm.one(team, &six(c), 0).map_or(0.0, |x| x.dps) } else { 0.0 } };
+    let base = value(start);
+    println!("start {base:.0}: {}", acts::text(&team.list, &team.names, start));
+    let roll = |s: &mut u64, n: usize| {
+        *s = mix(*s ^ 0x5eed);
+        (*s % n.max(1) as u64) as usize
+    };
+    let casts: Vec<u8> = (0..team.list.len() as u8).filter(|&a| k.cast[a as usize]).collect();
+    // one to three casts moved, removed, added or replaced; their fillers stay where they were
+    let other = |s: &mut u64, c: &[u8]| -> Vec<u8> {
+        loop {
+            let mut c = c.to_vec();
+            for _ in 0..1 + roll(s, 3) {
+                let at: Vec<usize> = (0..c.len()).filter(|&i| k.cast[c[i] as usize]).collect();
+                if at.is_empty() {
+                    break;
+                }
+                let i = at[roll(s, at.len())];
+                match roll(s, 4) {
+                    0 => {
+                        let a = c.remove(i);
+                        c.insert(roll(s, c.len() + 1), a);
+                    }
+                    1 => drop(c.remove(i)),
+                    2 => c.insert(roll(s, c.len() + 1), casts[roll(s, casts.len())]),
+                    _ => {
+                        // a whole exit goes elsewhere
+                        let w = |x: usize| k.who[c[x] as usize];
+                        let (mut from, mut to) = (i, i + 1);
+                        while from > 0 && w(from - 1) == w(i) {
+                            from -= 1;
+                        }
+                        while to < c.len() && w(to) == w(i) {
+                            to += 1;
+                        }
+                        let part: Vec<u8> = c.drain(from..to).collect();
+                        let p = roll(s, c.len() + 1);
+                        c.splice(p..p, part);
+                    }
+                }
+            }
+            if k.fits(&c) && legal(team, &six(&c)) && value(&c) > 0.0 {
+                return c;
+            }
+        }
+    };
+    // one to three fillers changed
+    let refill = |s: &mut u64, c: &[u8], most: usize| -> Vec<u8> {
+        let mut c = c.to_vec();
+        for _ in 0..1 + roll(s, most) {
+            let i = roll(s, c.len());
+            let filler = !k.cast[c[i] as usize];
+            let mine = &k.fill[k.who[c[i] as usize]];
+            let a = mine[roll(s, mine.len())];
+            match roll(s, 4) {
+                0 if filler => drop(c.remove(i)),
+                1 if filler => c[i] = a,
+                2 if filler => {
+                    let a = c.remove(i);
+                    c.insert(roll(s, c.len() + 1), a);
+                }
+                _ => c.insert(i + roll(s, 2), a),
+            }
+        }
+        c
+    };
+    let climb = |c: &[u8], s: u64, secs: f64| -> (f64, Vec<u8>) {
+        let (mut s, mut c, t) = (s, c.to_vec(), Instant::now());
+        let mut best = value(&c);
+        while t.elapsed().as_secs_f64() < secs {
+            let x = refill(&mut s, &c, 2);
+            let d = value(&x);
+            if d > best {
+                (best, c) = (d, x);
+            }
+        }
+        (best, c)
+    };
+    let t = Instant::now();
+    // to learn from: other frames, each with fillings around the inherited one
+    let train: Vec<Vec<(Vec<u8>, f64)>> = (0..250u64)
+        .into_par_iter()
+        .map(|i| {
+            let mut s = mix(seed ^ 0x7EAC ^ i << 20);
+            let c = other(&mut s, start);
+            let mut v = vec![c.clone()];
+            v.extend((0..24).map(|_| refill(&mut s, &c, 6)));
+            v.into_iter().map(|c| (value(&c) / base, c)).filter(|x| x.0 > 0.0).map(|(d, c)| (c, d)).collect()
+        })
+        .collect();
+    let note = |c: &[u8]| calm.beats(team, &six(c)).map(|x| x.1);
+    let known: std::collections::HashSet<Vec<u8>> = train.iter().filter_map(|v| v.first()).map(|x| k.frame(&x.0)).collect();
+    let data: Vec<(Vec<u8>, f64)> = train.into_iter().flatten().collect();
+    let played = t.elapsed().as_secs_f64();
+    let t = Instant::now();
+    let mut p = Prices::new(0.0);
+    p.learn(&k, &data);
+    println!("learned from {} fights of {} frames: fights {played:.1} s, learning {:.2} s", data.len(), known.len(), t.elapsed().as_secs_f64());
+    let t = Instant::now();
+    let mut notes: Vec<Vec<Beat>> = data.par_iter().filter_map(|x| note(&x.0)).collect();
+    let mut clock = Clock::new(team, &k);
+    clock.learn(&notes, base);
+    let guessed: Vec<f64> = data.par_iter().map(|x| clock.circle(&x.0)).collect();
+    println!("the clock: {:.1} s; order of the circles it learned from {:.2}", t.elapsed().as_secs_f64(), spearman(&guessed, &data.iter().map(|x| x.1).collect::<Vec<_>>()));
+    let half: Vec<(f64, f64, f64, f64, f64)> = data.par_iter().filter_map(|x| {
+        let v = note(&x.0)?;
+        let n = x.0.len();
+        let m = first.len();
+        let (a, b) = (v.get(m + n)?, v.get(m + 4 * n)?);
+        let (f, d) = clock.both(&x.0);
+        Some((f, (b.1 - a.1) as f64 / 3.0, d, (b.2 - a.2) / 3.0 / base, x.1))
+    }).collect();
+    let c = |f: &dyn Fn(&(f64, f64, f64, f64, f64)) -> f64| half.iter().map(f).collect::<Vec<f64>>();
+    println!("CHECK n {} frames order {:.2} ratio {:.3}; damage order {:.2} ratio {:.3}; true D/T vs dps {:.2}; guessed D over true T {:.2}; true D over guessed T {:.2}", half.len(), spearman(&c(&|x| x.0), &c(&|x| x.1)), mean(&c(&|x| x.0 / x.1)), spearman(&c(&|x| x.2), &c(&|x| x.3)), mean(&c(&|x| x.2 / x.3)), spearman(&c(&|x| x.3 / x.1), &c(&|x| x.4)), spearman(&c(&|x| x.2 / x.1), &c(&|x| x.4)), spearman(&c(&|x| x.3 / x.0), &c(&|x| x.4)));
+    {
+        let v = note(start).unwrap();
+        let (m, n) = (first.len(), start.len());
+        let g = clock.frames(start);
+        for i in 0..n { let r = v[m + 2 * n + i].1 - v[m + 2 * n - 1].1; print!("{}:{}/{} ", team.list[start[i] as usize].what, g[i], r); }
+        println!();
+    }
+    let mut miss: std::collections::HashMap<String, (f64, usize)> = Default::default();
+    for x in &data {
+        let Some(v) = note(&x.0) else { continue };
+        let (m, n) = (first.len(), x.0.len());
+        if v.len() < m + 3 * n { continue; }
+        let g = clock.frames(&x.0);
+        for i in 0..n {
+            let r = v[m + 2 * n + i].1 - v[m + 2 * n + i - 1].1;
+            let q = if i == 0 { g[0] } else { g[i] - g[i - 1] };
+            let e = miss.entry(format!("{} {}", team.names[team.list[x.0[i] as usize].who], team.list[x.0[i] as usize].what)).or_default();
+            e.0 += (r - q) as f64; e.1 += 1;
+        }
+    }
+    let mut miss: Vec<_> = miss.into_iter().collect();
+    miss.sort_by(|a, b| b.1.0.abs().total_cmp(&a.1.0.abs()));
+    for (k, (e, n)) in miss.iter().take(9) { println!("  miss {k}: total {e:.0} frames, {:.0} each of {n}", e / *n as f64); }
+    if rounds == 0 { return; }
+    // then from its own mistakes: what it takes for the best filling is played, on frames of the training half
+    let frames_seen: Vec<Vec<u8>> = data.iter().map(|x| k.frame(&x.0)).collect::<std::collections::BTreeSet<_>>().into_iter().collect();
+    for round in 0..rounds {
+        let t = Instant::now();
+        let mut q = p.clone();
+        q.doubt = 0.02;
+        let got: Vec<Vec<(Vec<u8>, f64)>> = frames_seen
+            .par_iter()
+            .enumerate()
+            .map(|(i, f)| {
+                let mut s = mix(seed ^ (round as u64) << 40 ^ (i as u64) << 8 ^ 0xA1);
+                let c = q.best(&k, f).1;
+                let mut v = vec![c.clone()];
+                v.extend((0..4).map(|_| refill(&mut s, &c, 6)));
+                v.into_iter().filter(|c| k.fits(c)).map(|c| (value(&c) / base, c)).map(|(d, c)| (c, d)).collect()
+            })
+            .collect();
+        let first = mean(&got.iter().map(|v| v[0].1).collect::<Vec<_>>());
+        p.learn(&k, &got.concat());
+        let took = t.elapsed().as_secs_f64();
+        let t = Instant::now();
+        let mine: Vec<(f64, f64, Vec<Vec<Beat>>)> = frames_seen
+            .par_iter()
+            .enumerate()
+            .map(|(i, f)| {
+                let mut s = mix(seed ^ (round as u64) << 40 ^ (i as u64) << 8 ^ 0xC1);
+                let (d, c) = clock.best(&k, f);
+                let v = (0..2).map(|_| refill(&mut s, &c, 4)).filter(|c| k.fits(c)).chain([c.clone()]).filter_map(|c| note(&c)).collect();
+                (d, value(&c) / base, v)
+            })
+            .collect();
+        let of = |f: &dyn Fn(&(f64, f64, Vec<Vec<Beat>>)) -> f64| mean(&mine.iter().map(f).collect::<Vec<_>>()) * 100.0;
+        println!("round {round}: suggested by prices {:.1} % of the start, {took:.1} s; by the clock {:.1} % (promised {:.1} %)", first * 100.0, of(&|x| x.1), of(&|x| x.0));
+        notes.extend(mine.into_iter().flat_map(|x| x.2));
+        clock.learn(&notes, base);
+        if round + 1 == rounds {
+            println!("the last round of the clock {:.1} s", t.elapsed().as_secs_f64());
+        }
+    }
+    let mut s = mix(!seed);
+    let mut v: Vec<Vec<u8>> = vec![];
+    while v.len() < frames {
+        let c = other(&mut s, start);
+        if !known.contains(&k.frame(&c)) && !v.iter().any(|x| k.frame(x) == k.frame(&c)) {
+            v.push(c);
+        }
+    }
+    let ways = [0.0, 0.02, 0.1];
+    struct Look {
+        real: f64,
+        one: f64,
+        few: f64,
+        own: f64,
+        dp: Vec<f64>,
+        first: f64,
+        after: f64,
+        size: f64,
+        /// The clock: the inherited filling, the group, a fight with its suggestion, a climb from it.
+        clock: [f64; 4],
+    }
+    let t = Instant::now();
+    let looks: Vec<Look> = v
+        .par_iter()
+        .with_max_len(1)
+        .map(|c| {
+            let mut s = mix(seed ^ mix(c.iter().fold(7, |h, &a| mix(h ^ a as u64))));
+            let f = k.frame(c);
+            let mut dp = vec![];
+            let (mut first, mut after, mut size) = (0.0, 0.0, 0.0);
+            for d in ways {
+                let mut q = p.clone();
+                q.doubt = d;
+                let (x, y, n) = q.best(&k, &f);
+                dp.push(x);
+                if d == 0.02 {
+                    first = value(&y);
+                    after = climb(&y, s, secs).0;
+                    size = n;
+                }
+            }
+            let (d, y) = clock.best(&k, &f);
+            let up = climb(&y, s, secs).0;
+            let clock = [clock.circle(c), d, value(&y), up];
+            let few = (0..8).map(|_| value(&refill(&mut s, c, 6))).fold(0.0, f64::max);
+            Look { real: climb(c, s, secs).0.max(after).max(up), one: value(c), few, own: p.circle(&k, c), dp, first, after, size, clock }
+        })
+        .collect();
+    let of = |f: &dyn Fn(&Look) -> f64| looks.iter().map(f).collect::<Vec<f64>>();
+    let real = of(&|x| x.real);
+    let top = |v: &[f64]| -> usize {
+        let best = |v: &[f64]| {
+            let mut o: Vec<usize> = (0..v.len()).collect();
+            o.sort_by(|&a, &b| v[b].total_cmp(&v[a]));
+            o.truncate(v.len() / 5);
+            o
+        };
+        let r = best(&real);
+        best(v).iter().filter(|x| r.contains(x)).count()
+    };
+    let show = |name: &str, v: Vec<f64>| println!("{name:44} order {:.2}, of the best fifth {} of {}", spearman(&v, &real), top(&v), looks.len() / 5);
+    println!("{} groups of 10^{:.0} rotations on average, {:.0} s; real best {:.0}..{:.0}", looks.len(), mean(&of(&|x| x.size.log10())), t.elapsed().as_secs_f64(), real.iter().copied().fold(f64::MAX, f64::min), real.iter().copied().fold(0.0, f64::max));
+    show("a fight with the inherited filling", of(&|x| x.one));
+    show("the best of eight fights in the group", of(&|x| x.few));
+    show("the price of the inherited filling", of(&|x| x.own));
+    for (i, d) in ways.iter().enumerate() {
+        show(&format!("the whole group, doubt {d}"), of(&|x| x.dp[i]));
+    }
+    show("a fight with the filling the group suggests", of(&|x| x.first));
+    show("the clock: the inherited filling", of(&|x| x.clock[0]));
+    show("the clock: the whole group", of(&|x| x.clock[1]));
+    show("the clock: a fight with its filling", of(&|x| x.clock[2]));
+    println!("the clock's filling: to the real best {:.1} %, better than inherited in {}, after a climb {:.1} %", mean(&of(&|x| x.clock[2] / x.real * 100.0)), looks.iter().filter(|x| x.clock[2] > x.one).count(), mean(&of(&|x| x.clock[3] / x.real * 100.0)));
+    let won = looks.iter().filter(|x| x.first > x.one).count();
+    println!("the suggested filling against the inherited one: {:+.1} %, better in {won}; to the real best {:.1} %, inherited {:.1} %", mean(&of(&|x| (x.first / x.one - 1.0) * 100.0)), mean(&of(&|x| x.first / x.real * 100.0)), mean(&of(&|x| x.one / x.real * 100.0)));
+    println!("a climb from the suggested filling gets to {:.1} % of the best known", mean(&of(&|x| x.after / x.real * 100.0)));
+    let t = Instant::now();
+    v.iter().for_each(|c| assert!(p.best(&k, &k.frame(c)).2 > 0.0));
+    print!("one group takes {:.2} ms", t.elapsed().as_secs_f64() / v.len() as f64 * 1e3);
+    let t = Instant::now();
+    v.iter().for_each(|c| assert!(!clock.best(&k, &k.frame(c)).1.is_empty()));
+    println!(", by the clock {:.2} ms", t.elapsed().as_secs_f64() / v.len() as f64 * 1e3);
+}
+
 fn main() {
     ananke::init_threads();
     let (mut file, mut out, mut from, mut steps, mut pack, mut truth, mut seed) = (String::new(), String::new(), 0usize, 12usize, 1500usize, 200usize, 1u64);
     let mut jump = 0usize;
+    let (mut frames, mut rounds, mut secs) = (0usize, 10usize, 2.0f64);
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         let mut val = || args.next().unwrap_or_else(|| panic!("{a} needs a value"));
@@ -244,6 +543,9 @@ fn main() {
             "-pack" => pack = val().parse().expect("-pack"),
             "-truth" => truth = val().parse().expect("-truth"),
             "-seed" => seed = val().parse().expect("-seed"),
+            "-groups" => frames = val().parse().expect("-groups"),
+            "-rounds" => rounds = val().parse().expect("-rounds"),
+            "-s" => secs = val().parse().expect("-s"),
             "-jump" => jump = val().parse().expect("-jump"),
             _ => file = a,
         }
@@ -260,6 +562,11 @@ fn main() {
     // as in `solve`: a fight that falls this far behind is cut
     p.drop = 0.005;
     let mut cur = p.read(&lines(&src)).expect("an unknown action");
+
+    if frames > 0 {
+        groups(&team, &calm, &cur, frames, rounds, secs, seed);
+        return;
+    }
 
     let jobs = |cur: &Rot, seed: u64| -> Vec<Rot> {
         let mut seen = std::collections::HashSet::from([cur.clone()]);
