@@ -1,7 +1,7 @@
 # Лучшая сейчас пара «ротация + сборка» zhongli (Ху Тао, Альбедо — с1, Чжун Ли — с0, Син Цю — с6): шесть кругов, со второго по шестой одинаковые; случайные энергия и задержка 0–10 кадров перед каждым действием (docs/theory/rotation.md). Строка — круг.
 # score -rot 6 — 55 956 ± 71 DPS. Ротация найдена с нуля, снаряжение — заменами по одной.
 hutao char lvl=90/90 cons=1 talent=10,10,10;
-hutao add weapon="dragonsbane" refine=5 lvl=90/90;
+hutao add weapon="balladofthefjords" refine=1 lvl=90/90;
 hutao add set="shimenawasreminiscence" count=4;
 hutao add stats hp=4780 atk=311 hp%=0.466 pyro%=0.466 cr=0.311;
 hutao add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*2 cr=0.0331*10 cd=0.0662*12;
