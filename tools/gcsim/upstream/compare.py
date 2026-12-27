@@ -6,7 +6,8 @@ REF is the original gcsim (https://github.com/genshinsim/gcsim) built like this,
     git checkout f9fe5f2da083 && patch -p1 < upstream.patch
     mkdir cmd/ref && cp main.go cmd/ref/ && go build -o ref ./cmd/ref
 The patch makes critical hits average, energy from hits expected, and every random roll equal to ROLL,
-as in ananke's reference mode. TRACE is `cargo build --release -p ananke --bin trace`.
+as in ananke's reference mode. It also stops the stats of a hero from being read while their expired bonuses are
+being removed, which counted some bonuses twice. TRACE is `cargo build --release -p ananke --bin trace`.
 
 gcsim stops after 600 seconds (frame 36000), ananke does not: later lines are only in ananke.
 """

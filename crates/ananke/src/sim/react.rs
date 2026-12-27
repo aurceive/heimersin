@@ -29,7 +29,7 @@ pub const LUNAR_CHARGE_ENABLE_KEY: &str = "lunarcharge-enabled";
 /// Облако лунного заряда (общий статус).
 pub const LC_KEY: &str = "lunarcharged-cloud";
 /// Шанс лишнего удара лунного заряда.
-pub const LC_EXTRA_KEY: &str = "lunarcrystallize-bonus-hit-chance";
+pub const LUNAR_EXTRA_KEY: &str = "lunarcrystallize-bonus-hit-chance";
 const LC_ICD_KEY: &str = "lunarcharged-cloud-icd";
 const LC_SHARE: [f64; MAX_CHARS] = [0.6, 0.3, 0.05, 0.05];
 const SSW_CONTRIBUTION_KEY: &str = "stellar-swirl-contribution-";
@@ -858,7 +858,7 @@ impl Sim {
                 r.durability[AuraMod::Hydro as usize][c] > ZERO_DUR || r.durability[AuraMod::Electro as usize][c] > ZERO_DUR
             });
             self.lc_attack(t, who, true);
-            if let Some(&p) = self.custom.get(LC_EXTRA_KEY) {
+            if let Some(&p) = self.custom.get(LUNAR_EXTRA_KEY) {
                 if self.roll("lunar-charged-extra", p) {
                     self.add_task((t, who), |sim, &(t, who)| sim.lc_attack(t, who, false), 36);
                 }
@@ -883,7 +883,8 @@ impl Sim {
             ignore_def_percent: 1.0,
             ..Default::default()
         };
-        let Some((flat, snap)) = self.shared_dmg(t, &ai, &p, who, 3.0, 1.0) else { return };
+        let parts = self.shared_snaps(&ai, who);
+        let Some((flat, snap)) = self.shared_dmg(t, &ai, &p, parts, 3.0, 1.0) else { return };
         ai.flat_dmg = num(flat);
         ai.actor = self.rx(t).lc_owner;
         let cb = consume.then(|| {
@@ -895,16 +896,34 @@ impl Sim {
         self.queue_attack_with_snap(ai, snap, p, 0, vec![cb]);
     }
 
+    /// Stats of the heroes a shared reaction comes from, as they are now.
+    pub(super) fn shared_snaps(&mut self, ai: &AttackInfo, who: [bool; MAX_CHARS]) -> Vec<(usize, Snapshot)> {
+        let mut ai = ai.clone();
+        let mut out = vec![];
+        for c in (0..self.chars.len()).filter(|&c| who[c]) {
+            ai.actor = c;
+            out.push((c, self.snapshot(c, &mut ai)));
+        }
+        out
+    }
+
     /// Урон реакции от нескольких героев: у каждого свой вклад с критом, вклады идут по убыванию с долями
     /// [`LC_SHARE`]. `k` — множитель реакции, `mult` — множитель удара. При среднем крите — точное ожидание по
     /// всем исходам критов. `None` — вклада нет ни у кого.
-    fn shared_dmg(&mut self, t: TargetRef, ai: &AttackInfo, p: &AttackPattern, who: [bool; MAX_CHARS], k: f64, mult: f64) -> Option<(Num, Snapshot)> {
+    pub(super) fn shared_dmg(
+        &mut self,
+        t: TargetRef,
+        ai: &AttackInfo,
+        p: &AttackPattern,
+        who: Vec<(usize, Snapshot)>,
+        k: f64,
+        mult: f64,
+    ) -> Option<(Num, Snapshot)> {
         let mut ai = ai.clone();
         // урон без крита, шанс и урон крита
         let mut parts: Vec<(Num, Num, Num)> = vec![];
-        for c in (0..self.chars.len()).filter(|&c| who[c]) {
+        for (c, snapshot) in who {
             ai.actor = c;
-            let snapshot = self.snapshot(c, &mut ai);
             let mut ae = AttackEvent {
                 info: ai.clone(),
                 pattern: p.clone(),
@@ -1035,7 +1054,8 @@ impl Sim {
 
     fn stellar_swirl_land(&mut self, t: TargetRef, ai: &AttackInfo, who: [bool; MAX_CHARS], mult: f64) {
         let one = self.combat.single_target(self.combat.key_of(t));
-        let Some((flat, snap)) = self.shared_dmg(t, ai, &one, who, 1.0, mult) else { return };
+        let parts = self.shared_snaps(ai, who);
+        let Some((flat, snap)) = self.shared_dmg(t, ai, &one, parts, 1.0, mult) else { return };
         self.queue_attack_with_snap(AttackInfo { flat_dmg: num(flat), ..ai.clone() }, snap, one, 0, vec![]);
     }
 

@@ -110,3 +110,48 @@
  	s.Duration = 300 // ??
  
  	char := s.Core.Player.ByIndex(a.Info.ActorIndex)
+--- a/pkg/core/player/character/stats.go
++++ b/pkg/core/player/character/stats.go
+@@ -6,6 +6,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/genshinsim/gcsim/pkg/core/attributes"
++	"github.com/genshinsim/gcsim/pkg/modifier"
+ )
+ 
+ func (c *CharWrapper) Stats() ([attributes.EndStatType]float64, []any) {
+@@ -21,12 +22,12 @@ func (c *CharWrapper) Stats() ([attributes.EndStatType]float64, []any) {
+ 		debugDetails = make([]any, 0, 2*len(c.mods))
+ 	}
+ 
+-	n := 0
++	// a new list: Amount may read c.mods, which must not be half shifted at that moment
++	kept := make([]modifier.Mod, 0, len(c.mods))
+ 	for _, v := range c.mods {
+ 		m, ok := v.(*StatMod)
+ 		if !ok {
+-			c.mods[n] = v
+-			n++
++			kept = append(kept, v)
+ 			continue
+ 		}
+ 		if m.Expiry() <= *c.f && m.Expiry() != -1 {
+@@ -38,8 +39,7 @@ func (c *CharWrapper) Stats() ([attributes.EndStatType]float64, []any) {
+ 		for k, v := range amt {
+ 			stats[k] += v
+ 		}
+-		c.mods[n] = m
+-		n++
++		kept = append(kept, m)
+ 
+ 		if !c.debug {
+ 			continue
+@@ -66,7 +66,7 @@ func (c *CharWrapper) Stats() ([attributes.EndStatType]float64, []any) {
+ 		debugDetails = append(debugDetails, sb.String(), modStatus)
+ 		sb.Reset()
+ 	}
+-	c.mods = c.mods[:n]
++	c.mods = kept
+ 
+ 	return stats, debugDetails
+ }

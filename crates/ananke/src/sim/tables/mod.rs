@@ -34,3 +34,4 @@ pub mod nahida;
 pub mod kuki;
 pub mod albedo;
 pub mod zhongli;
+pub mod lauma;

@@ -142,6 +142,7 @@ pub struct Sim {
     pub shields: shield::Shields,
     /// Shards of crystallize, the oldest first.
     pub shards: Vec<geo::Shard>,
+    pub harmony: geo::Harmony,
     pub constructs: Vec<geo::Construct>,
     pub run: RunState,
     pub duration: f64,
@@ -317,6 +318,7 @@ impl Sim {
             combat: Combat::new(pt(p[0], p[1]), p[2]),
             shields: shield::Shields::default(),
             shards: Vec::new(),
+            harmony: Default::default(),
             constructs: Vec::new(),
             run: RunState::default(),
             duration: cfg.settings.duration,
@@ -567,7 +569,7 @@ impl Sim {
                     for c in 0..n {
                         self.add_mod(c, mods::Mod::stat_const("dendro-res-50", -1, Some(st::EM), equip::one_stat(st::EM, 50.0)));
                     }
-                    for e in [Ev::Burning, Ev::Bloom, Ev::Quicken] {
+                    for e in [Ev::Burning, Ev::Bloom, Ev::LunarBloom, Ev::Quicken] {
                         self.subscribe(e, "dendro-res", (false, "dendro-res-30", 30.0), give);
                     }
                     for e in [Ev::Aggravate, Ev::Spread, Ev::Hyperbloom, Ev::Burgeon] {
@@ -664,6 +666,7 @@ impl data::Canon for Sim {
             combat,
             shields,
             shards,
+            harmony,
             constructs,
             run,
             duration,
@@ -696,7 +699,7 @@ impl data::Canon for Sim {
             k.canon(w);
             w.until(*t as i64);
         }
-        (shards, constructs).canon(w);
+        (shards, harmony, constructs).canon(w);
         (player, chars, combat, shields, run, duration, energy).canon(w);
         // часы энергии противника важны, только пока она идёт
         if energy.active {

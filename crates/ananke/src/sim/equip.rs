@@ -14,13 +14,14 @@ use super::types::{Action, Element, Stats, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 45] = [
+pub const WEAPONS: [&str; 46] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
     "newbough", "primordialjadecutter", "primordialjadewingedspear", "fracturedhalo", "nocturnescurtaincall", "dullblade", "apprenticesnotes",
     "thecatch", "thestringless", "xiphosmoonlight", "engulfinglightning", "staffofhoma", "dragonsbane", "whitetassel",
     "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman", "magicguide", "mappamare", "fruitoffulfillment", "ironsting", "cinnabarspindle",
+    "blackmarrowlantern",
 ];
 
 /// Все сеты.
@@ -39,7 +40,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         "jadevista" | "favoniuswarbow" | "thestringless" => WeaponClass::Bow,
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
         | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" | "dawningfrost" | "thewidsith" | "nocturnescurtaincall" | "apprenticesnotes"
-        | "magicguide" | "mappamare" | "fruitoffulfillment" => WeaponClass::Catalyst,
+        | "magicguide" | "mappamare" | "fruitoffulfillment" | "blackmarrowlantern" => WeaponClass::Catalyst,
         "deathmatch" | "favoniuslance" | "prospectorsshovel" | "primordialjadewingedspear" | "fracturedhalo" | "thecatch" | "engulfinglightning"
         | "staffofhoma" | "dragonsbane" | "whitetassel" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
@@ -85,6 +86,16 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 Some(one_stat(st::ATK, sim.char_max_hp(c) * k))
             });
             sim.add_mod(c, Mod::new("homa-atk-buff", -1, Kind::Stat { stat: Some(st::ATK), extra: true, amount }));
+        }
+        "blackmarrowlantern" => {
+            let m = Mod::react("blackmarrow-lantern", -1, 0.09 + 0.03 * r, |sim, ai, &k| {
+                num(match ai.attack_tag {
+                    tag::BLOOM => 4.0 * k,
+                    tag::DIRECT_LUNAR_BLOOM => if sim.moonsign_level() >= 2 { 2.0 * k } else { k },
+                    _ => 0.0,
+                })
+            });
+            sim.add_mod(c, m);
         }
         "dragonsbane" => {
             let m = one_stat(st::DMGP, 0.16 + 0.04 * r);
@@ -1142,6 +1153,11 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
             }
         }
         "archaicpetra" => {
+            fn archaic(sim: &mut Sim, stat: usize) {
+                for i in 0..sim.chars.len() {
+                    sim.add_mod(i, Mod::stat_const("archaic-4pc", 600, None, one_stat(stat, 0.35)).hitlag());
+                }
+            }
             if count >= 2 {
                 sim.add_mod(c, Mod::stat_const("archaic-2pc", -1, Some(st::GEOP), one_stat(st::GEOP, 0.15)));
             }
@@ -1149,8 +1165,11 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 sim.subscribe(Ev::Shielded, &format!("archaic-4pc-{ck}"), c, |sim, a, &c| {
                     let Args::Shield(s) = a else { return };
                     let Some(stat) = s.ele.dmg_stat().filter(|_| sim.player.active == c && s.typ == ShieldType::Crystallize) else { return };
-                    for i in 0..sim.chars.len() {
-                        sim.add_mod(i, Mod::stat_const("archaic-4pc", 600, None, one_stat(stat, 0.35)).hitlag());
+                    archaic(sim, stat);
+                });
+                sim.subscribe(Ev::LunarCrystallize, &format!("archaic-4pc-{ck}"), c, |sim, _, &c| {
+                    if sim.player.active == c {
+                        archaic(sim, st::HYDROP);
                     }
                 });
             }

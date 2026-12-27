@@ -82,9 +82,9 @@ fn columbina() {
             let hp = mod_stat(sim, c, "columbina-c2", st::HPP);
             assert!(hp.is_none_or(|v| v == 0.4));
             let on = sim.player.active;
-            if let Some(atk) = mod_stat(sim, on, "columbina-c2-atk", st::ATK) {
+            if let Some(atk) = mod_stat(sim, on, "columbina-c2-lc", st::ATK) {
                 assert!(hp.is_some() && (atk / (0.01 * sim.char_max_hp(c)) - 1.0).abs() < 1e-9);
-                assert!((0..sim.chars.len()).filter(|&i| i != on).all(|i| mod_stat(sim, i, "columbina-c2-atk", st::ATK).is_none()));
+                assert!((0..sim.chars.len()).filter(|&i| i != on).all(|i| mod_stat(sim, i, "columbina-c2-lc", st::ATK).is_none()));
                 seen += 1;
             }
         });

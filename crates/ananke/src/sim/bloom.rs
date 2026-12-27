@@ -6,10 +6,62 @@
 
 use super::Sim;
 use super::combat::{AttackEvent, AttackInfo, Gadget, GadgetTyp, Pos, gadget_fn, gadget_hit_fn};
+use super::data::At;
 use super::event::{Args, Ev};
 use super::geom::Point;
 use super::types::{AuraMod, Element, TargetRef, ZERO_DUR, st, tag};
 use crate::sim::tables::icd;
+
+/// With this key set every bloom of the party is a Lunar-Bloom: the core stays the same, and dew comes on top.
+pub const LUNAR_BLOOM_ENABLE_KEY: &str = "lunarbloom-enabled";
+/// How much of each dew the party holds.
+const MAX_DEW: i64 = 3;
+/// Frames of gathering that make one verdant dew, and how long one reaction keeps it going.
+const DEW_FRAMES: i32 = 146;
+const DEW_LASTS: i32 = 149;
+
+/// Dew of the party, spent on direct Lunar-Bloom damage.
+#[derive(Clone, Default)]
+pub struct Dew {
+    pub verdant: i64,
+    /// Comes from Columbina's A4.
+    pub moonridge: i64,
+    gathered: i32,
+    /// Last frame of gathering.
+    until: i32,
+}
+
+crate::canon_struct!(Dew { verdant, moonridge, gathered } time {} until { until });
+
+impl Dew {
+    pub fn total(&self) -> i64 {
+        self.verdant + self.moonridge
+    }
+
+    /// Verdant dew goes first; returns how much was there to spend.
+    pub fn spend(&mut self, n: i64) -> i64 {
+        let verdant = n.min(self.verdant);
+        let moonridge = (n - verdant).min(self.moonridge);
+        self.verdant -= verdant;
+        self.moonridge -= moonridge;
+        verdant + moonridge
+    }
+
+    pub fn add_moonridge(&mut self) {
+        self.moonridge = (self.moonridge + 1).min(MAX_DEW);
+    }
+
+    pub(super) fn tick(&mut self, f: i32) {
+        if self.verdant >= MAX_DEW || self.until < f {
+            return;
+        }
+        self.gathered += 1;
+        if self.gathered >= DEW_FRAMES {
+            self.gathered = 0;
+            self.verdant += 1;
+        }
+    }
+}
 
 /// Frames from the reaction to the core.
 const CORE_DELAY: i32 = 30;
@@ -51,8 +103,12 @@ impl Sim {
     }
 
     fn bloomed(&mut self, t: TargetRef, a: &mut AttackEvent) {
+        let lunar = self.custom.contains_key(LUNAR_BLOOM_ENABLE_KEY);
+        if lunar {
+            self.add_task(At(self.f + DEW_LASTS), |sim, &At(until)| sim.player.dew.until = until, 1);
+        }
         self.add_task((t, a.clone()), |sim, (t, a)| sim.add_dendro_core(*t, &mut a.clone()), CORE_DELAY);
-        self.emit(Ev::Bloom, &mut Args::Hit { target: t, atk: a });
+        self.emit(if lunar { Ev::LunarBloom } else { Ev::Bloom }, &mut Args::Hit { target: t, atk: a });
     }
 
     fn add_dendro_core(&mut self, t: TargetRef, a: &mut AttackEvent) {
