@@ -684,6 +684,22 @@ const RU = {
   'What the team would gain or lose if a character had casual, good or great artifacts with the same sets and main stats. Good ones are what the teams of the Base wear.': 'Что получит или потеряет отряд, если у героя будут обычные, хорошие или отличные артефакты с теми же наборами и главными статами. Хорошие носят отряды Базы.',
   'Two average rolls in every substat and {0} more in the most useful ones.': 'По два средних ролла в каждом сабстате и ещё {0} в самых полезных.',
   'Cannot be played: not enough energy or something the simulator lacks.': 'Сыграть нельзя: не хватает энергии или чего-то нет в симуляторе.',
+  'There is no such UID: it has 9 or 10 digits.': 'Такого UID нет: в нём 9 или 10 цифр.',
+  'There is no such player.': 'Такого игрока нет.',
+  'The game does not give out this profile.': 'Игра не отдаёт этот профиль.',
+  'The game is under maintenance, or Enka is not ready for the new version yet.': 'В игре технические работы, или Enka ещё не готова к новой версии.',
+  'Too many requests now. Try again in a minute.': 'Сейчас слишком много запросов. Попробуйте через минуту.',
+  'Enka did not answer. Try again later.': 'Enka не ответила. Попробуйте позже.',
+  'Show characters': 'Показать героев',
+  'Asking…': 'Спрашиваем…',
+  'No characters are shown. In the game open your profile, put characters on display and allow their details to be seen. It takes a few minutes to appear.': 'Витрина пуста. В игре откройте свой профиль, поставьте героев на витрину и разрешите показ подробностей. Они появятся через несколько минут.',
+  'Added from the game: {0}': 'Добавлено из игры: {0}',
+  'Add to mine': 'Добавить к моим',
+  'Their weapons and artifacts are added too. What you have already is updated, nothing else changes.': 'Их оружие и артефакты тоже добавятся. То, что у вас уже есть, обновится, остальное не изменится.',
+  'Not in the catalog yet and left out: {0}': 'Ещё нет в каталоге и пропущено: {0}',
+  'By UID': 'По UID',
+  'From a file': 'Из файла',
+  'The characters on display in your game profile, up to twelve. The UID goes to Enka.Network through this site; the site keeps nothing.': 'Герои с витрины вашего профиля в игре, до двенадцати. UID уходит на Enka.Network через этот сайт, сам сайт ничего не хранит.',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {

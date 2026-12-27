@@ -1,11 +1,13 @@
-// The site on Cloudflare Workers, free plan: static files only, no server code (docs/site.md).
+// The site on Cloudflare Workers, free plan: static files and one small answer, /enka/<UID> (docs/site.md).
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "heimersin",
   "compatibility_date": "2026-12-26",
   "workers_dev": true,
   "build": { "command": "sh tools/site.sh" },
-  "assets": { "directory": "target/site" },
+  "main": "crates/web/server.js",
+  // files are served first and without the code, which is free and unlimited
+  "assets": { "directory": "target/site", "binding": "ASSETS" },
   // `wrangler preview`, which builds branches, fails without this block even when there is nothing to set
   "previews": {}
 }
