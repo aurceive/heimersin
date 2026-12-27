@@ -109,6 +109,10 @@ pub trait Kit: Send + Sync {
     fn takes_healing(&self) -> bool {
         true
     }
+    /// The Nightsoul's Blessing cannot end during this animation of the hero on the field.
+    fn blessing_holds(&self, _s: super::types::AnimState) -> bool {
+        false
+    }
     /// The time of the Nightsoul's Blessing is up.
     fn blessing_ends(&self, sim: &mut Sim, c: usize) {
         sim.exit_blessing(c);

@@ -15,7 +15,7 @@ use super::types::{Action, Element, Stats, TargetKind, TargetRef, st, tag, zero_
 use super::{Sim, SimResult};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 55] = [
+pub const WEAPONS: [&str; 56] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
@@ -23,7 +23,7 @@ pub const WEAPONS: [&str; 55] = [
     "thecatch", "thestringless", "xiphosmoonlight", "engulfinglightning", "staffofhoma", "dragonsbane", "whitetassel",
     "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman", "magicguide", "mappamare", "fruitoffulfillment", "ironsting", "cinnabarspindle",
     "blackmarrowlantern", "footprintoftherainbow", "songofthevigil", "balladofthefjords", "covenantoffrostandsnow",
-    "fluteofezpitzal", "sequenceofsolitude", "missivewindspear", "crimsonmoonssemblance", "starcallerswatch",
+    "fluteofezpitzal", "sequenceofsolitude", "missivewindspear", "crimsonmoonssemblance", "starcallerswatch", "peakpatrolsong",
 ];
 
 /// Все сеты.
@@ -47,7 +47,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         | "staffofhoma" | "dragonsbane" | "whitetassel" | "footprintoftherainbow" | "songofthevigil" | "balladofthefjords" | "missivewindspear" | "crimsonmoonssemblance" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
         "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" | "primordialjadecutter" | "dullblade" | "xiphosmoonlight"
-        | "splendoroftranquilwaters" | "festeringdesire" | "fleuvecendreferryman" | "ironsting" | "cinnabarspindle" | "fluteofezpitzal" => WeaponClass::Sword,
+        | "splendoroftranquilwaters" | "festeringdesire" | "fleuvecendreferryman" | "ironsting" | "cinnabarspindle" | "fluteofezpitzal" | "peakpatrolsong" => WeaponClass::Sword,
         _ => return None,
     })
 }
@@ -214,6 +214,35 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                     });
                     sim.add_mod(i, m);
                 }
+            });
+        }
+        "peakpatrolsong" => {
+            sim.subscribe(Ev::EnemyDamage, &format!("peakpatrolsong-hit-{ck}"), (c, r), |sim, a, &(c, r)| {
+                const BUFF: &str = "peakpatrolsong-buff";
+                const ICD: &str = "peakpatrolsong-buff-icd";
+                fn elements(v: Num) -> Stats {
+                    let mut m = zero_stats();
+                    (st::PYROP..=st::DENDROP).filter(|&k| k != st::PHYP).for_each(|k| m[k] = v);
+                    m
+                }
+                let Args::Damage { atk, .. } = a else { return };
+                if atk.info.actor != c || !matches!(atk.info.attack_tag, tag::NORMAL | tag::PLUNGE) || sim.status_active(c, ICD) {
+                    return;
+                }
+                let on = sim.status_active(c, BUFF);
+                let s = sim.ext::<Peak>(c);
+                s.stacks = if on { (s.stacks + 1).min(2) } else { 1 };
+                let stacks = s.stacks as f64;
+                let mut m = elements(num((0.075 + 0.025 * r) * stacks));
+                m[st::DEFP] = num((0.06 + 0.02 * r) * stacks);
+                sim.add_mod(c, Mod::stat_const(BUFF, 360, None, m).hitlag());
+                if stacks == 2.0 {
+                    let team = ((0.06 + 0.02 * r) * sim.char_total_def(c, true) / 1000.0).min(0.192 + 0.064 * r);
+                    for i in 0..sim.chars.len() {
+                        sim.add_mod(i, Mod::stat_const("peakpatrolsong-team-buff", 900, None, elements(team)).hitlag());
+                    }
+                }
+                sim.add_status(c, ICD, 6, true);
             });
         }
         "ironsting" => {
@@ -806,6 +835,13 @@ struct Codex {
     spent: f64,
 }
 crate::canon_struct!(Codex { spent });
+
+/// Peak Patrol Song.
+#[derive(Clone, Default)]
+struct Peak {
+    stacks: i32,
+}
+crate::canon_struct!(Peak { stacks });
 
 /// Starcaller's Watch: when the buff began.
 #[derive(Clone, Default)]
