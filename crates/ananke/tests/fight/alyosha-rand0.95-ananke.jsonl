@@ -239,33 +239,31 @@
 {"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b1caaf4a077851","dur":"40148fb823ee0900","ele":"cryo","ev":"damage","f":1536,"tag":4,"target":1}
 {"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40dcb3f2c1808b6e","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1536,"tag":35,"target":1}
 {"action":"charge","char":"mitya","ev":"action","f":1552,"params":null}
-{"dur":"4034000000000000","ev":"aura","f":1562,"mod":"electro","target":1}
-{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e65dd4948d3be3","dur":"4039000000000000","ele":"electro","ev":"damage","f":1562,"tag":6,"target":1}
+{"dur":"4044000000000000","ev":"aura","f":1562,"mod":"electro","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e65dd4948d3be3","dur":"4049000000000000","ele":"electro","ev":"damage","f":1562,"tag":6,"target":1}
 {"abil":"Prism Surge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e4365a627fcd94","dur":"0000000000000000","ele":"electro","ev":"damage","f":1565,"tag":35,"target":1}
 {"abil":"Prism Surge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e4365a627fcd94","dur":"0000000000000000","ele":"electro","ev":"damage","f":1565,"tag":35,"target":1}
 {"abil":"Prism Surge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e4365a627fcd94","dur":"0000000000000000","ele":"electro","ev":"damage","f":1565,"tag":35,"target":1}
 {"action":"swap","char":"mitya","ev":"action","f":1604,"params":null}
-{"dur":"3ff823ee08fb8300","ev":"aura","f":1605,"mod":"electro","target":1}
 {"change":"3ff0000000000000","char":"mitya","ev":"energy","f":1605,"particle":false,"pre":"0000000000000000","src":"na-ca-on-hit"}
 {"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40c566042e6bb96b","dur":"4039000000000000","ele":"electro","ev":"damage","f":1605,"tag":2,"target":1}
 {"abil":"Skill Pulse","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b682f67bf1d9f5","dur":"0000000000000000","ele":"electro","ev":"damage","f":1615,"tag":4,"target":1}
 {"ev":"swap","f":1616,"from":"mitya","to":"odette"}
 {"action":"skill","char":"odette","ev":"action","f":1616,"params":null}
 {"abil":"Prism Surge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e35df86448ec5e","dur":"0000000000000000","ele":"electro","ev":"damage","f":1624,"tag":35,"target":1}
-{"ev":"aura_gone","f":1639,"mod":"electro","target":1}
 {"change":"4010060aa64c2f84","char":"alyosha","ev":"energy","f":1639,"particle":true,"pre":"4051800000000000","src":"electro-res"}
 {"change":"3ff1c36113404ea5","char":"odette","ev":"energy","f":1639,"particle":true,"pre":"404e000000000000","src":"electro-res"}
 {"change":"4006559b3d07c84b","char":"danica","ev":"energy","f":1639,"particle":true,"pre":"404d505bc01a36e2","src":"electro-res"}
 {"change":"3ffff94855da2728","char":"mitya","ev":"energy","f":1639,"particle":true,"pre":"3ff0000000000000","src":"electro-res"}
 {"ele":"electro","ev":"particle","f":1639,"num":"3ff0000000000000","src":"electro-res"}
 {"abil":"Adagio: Phantom Night Dancers","char":"odette","ev":"reaction","f":1639,"name":"stellarconduct","target":1}
-{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c7c97349c91d50","dur":"4018c59d31674c80","ele":"cryo","ev":"damage","f":1639,"tag":4,"target":1}
+{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c7c97349c91d50","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1639,"tag":4,"target":1}
 {"dur":"4034000000000000","ev":"aura","f":1644,"mod":"electro","target":1}
 {"abil":"Skill (Coordinated)","amp":"","amp_mult":"0000000000000000","cat":"","char":"danica","dmg":"40a1693b9e0ff5d5","dur":"4039000000000000","ele":"electro","ev":"damage","f":1644,"tag":4,"target":1}
 {"action":"skill","char":"odette","ev":"action","f":1657,"params":null}
 {"ev":"aura_gone","f":1668,"mod":"electro","target":1}
 {"abil":"Coda at Dawn's Tolling","char":"odette","ev":"reaction","f":1668,"name":"stellarconduct","target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c53fd27978eb4d","dur":"40175e50d7943600","ele":"cryo","ev":"damage","f":1668,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c53fd27978eb4d","dur":"4019555555555580","ele":"cryo","ev":"damage","f":1668,"tag":4,"target":1}
 {"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c53fd27978eb4d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1677,"tag":4,"target":1}
 {"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c53fd27978eb4d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1685,"tag":4,"target":1}
 {"dur":"4034000000000000","ev":"aura","f":1703,"mod":"electro","target":1}
@@ -442,7 +440,7 @@
 {"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"alyosha","dmg":"40bb82ad6497aeeb","dur":"4039000000000000","ele":"electro","ev":"damage","f":2650,"tag":6,"target":1}
 {"action":"skill","char":"mitya","ev":"action","f":2655,"params":null}
 {"abil":"Skill Pulse","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b75867e8d4e208","dur":"0000000000000000","ele":"electro","ev":"damage","f":2671,"tag":4,"target":1}
-{"abil":"Prism Shatter (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"41045215cfe70be6","dur":"0000000000000000","ele":"electro","ev":"damage","f":2677,"tag":35,"target":1}
+{"abil":"Prism Shatter (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"410015f6fc9b4d5a","dur":"0000000000000000","ele":"electro","ev":"damage","f":2677,"tag":35,"target":1}
 {"dur":"3ff31674c59d3200","ev":"aura","f":2678,"mod":"electro","target":1}
 {"abil":"Skill (Press)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bd6a457c686479","dur":"4039000000000000","ele":"electro","ev":"damage","f":2678,"tag":4,"target":1}
 {"action":"swap","char":"mitya","ev":"action","f":2678,"params":null}
@@ -675,7 +673,7 @@
 {"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"alyosha","dmg":"40b1e045a9c9e765","dur":"4039000000000000","ele":"electro","ev":"damage","f":4165,"tag":6,"target":1}
 {"dur":"4034000000000000","ev":"aura","f":4173,"mod":"electro","target":1}
 {"abil":"Skill Pulse","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a9755c5f9f533b","dur":"4039000000000000","ele":"electro","ev":"damage","f":4173,"tag":4,"target":1}
-{"abil":"Prism Shatter (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40fa2644ed56f098","dur":"0000000000000000","ele":"electro","ev":"damage","f":4177,"tag":35,"target":1}
+{"abil":"Prism Shatter (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40f4a615f6cdf9d1","dur":"0000000000000000","ele":"electro","ev":"damage","f":4177,"tag":35,"target":1}
 {"action":"attack","char":"alyosha","ev":"action","f":4183,"params":null}
 {"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"alyosha","dmg":"4099a489e7ca18eb","dur":"4039000000000000","ele":"physical","ev":"damage","f":4196,"tag":1,"target":1}
 {"change":"4011cdd2f1a9fbe8","char":"alyosha","ev":"energy","f":4201,"particle":true,"pre":"4044078d4fdf3b66","src":"drop"}
@@ -721,4 +719,4 @@
 {"action":"charge","char":"mitya","ev":"action","f":4471,"params":null}
 {"dur":"4001af286bca1b80","ev":"aura","f":4513,"mod":"electro","target":1}
 {"abil":"Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bacda43fb88e1d","dur":"4039000000000000","ele":"electro","ev":"damage","f":4513,"tag":2,"target":1}
-{"damage":"415109e3e4dd2102","duration":4513,"ev":"end","f":4513}
+{"damage":"4150d20232689f34","duration":4513,"ev":"end","f":4513}

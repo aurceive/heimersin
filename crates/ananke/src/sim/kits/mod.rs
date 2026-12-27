@@ -2,12 +2,16 @@
 
 pub mod alyosha;
 pub mod anastasya;
+pub mod bennett;
 pub mod columbina;
 pub mod danica;
 pub mod durin;
 pub mod faruzan;
+pub mod fischl;
 pub mod flins;
 pub mod ineffa;
+pub mod kaeya;
+pub mod kazuha;
 pub mod luminecryo;
 pub mod mitya;
 pub mod mizuki;
@@ -18,22 +22,28 @@ pub mod sandrone;
 pub mod sucrose;
 pub mod valeriy;
 pub mod varka;
+pub mod watcher;
+pub mod xiangling;
+pub mod xingqiu;
 pub mod yaemiko;
 
-use crate::num::Real;
+use crate::num::{Real, num};
 use std::collections::BTreeMap;
 
 use super::action::{ActionInfo, Frames, frames_all};
 use super::character::{Body, Kit};
-use super::combat::{AttackPattern, Pos};
+use super::combat::{AttackInfo, AttackPattern, CbFn, Pos};
 use super::geom::Point;
-use super::types::{Action, AnimState, TargetRef, WeaponClass, st};
+use super::tables::icd;
+use super::types::{Action, AnimState, Element, StrikeType, TargetRef, WeaponClass, st, tag};
+pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 19] = [
+pub const HEROES: [&str; 25] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
-    "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha",
+    "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
+    "kaeya",
 ];
 
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
@@ -57,6 +67,12 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "luminecryo" => &luminecryo::LumineCryo,
         "valeriy" => &valeriy::Valeriy,
         "alyosha" => &alyosha::Alyosha,
+        "bennett" => &bennett::Bennett,
+        "xiangling" => &xiangling::Xiangling,
+        "xingqiu" => &xingqiu::Xingqiu,
+        "fischl" => &fischl::Fischl,
+        "kaedeharakazuha" => &kazuha::Kazuha,
+        "kaeya" => &kaeya::Kaeya,
         _ => return None,
     })
 }
@@ -65,9 +81,9 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "danica" | "varka" | "sandrone" => WeaponClass::Claymore,
         "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" => WeaponClass::Catalyst,
-        "odette" | "durin" | "valeriy" | "luminecryo" => WeaponClass::Sword,
-        "anastasya" | "faruzan" => WeaponClass::Bow,
-        "flins" | "ineffa" | "alyosha" => WeaponClass::Spear,
+        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" => WeaponClass::Sword,
+        "anastasya" | "faruzan" | "fischl" => WeaponClass::Bow,
+        "flins" | "ineffa" | "alyosha" | "xiangling" => WeaponClass::Spear,
         _ => return None,
     })
 }
@@ -95,16 +111,22 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "luminecryo" => luminecryo::new(sim, c, params),
         "valeriy" => valeriy::new(sim, c, params),
         "alyosha" => alyosha::new(sim, c, params),
+        "bennett" => bennett::new(sim, c, params),
+        "xiangling" => xiangling::new(sim, c, params),
+        "xingqiu" => xingqiu::new(sim, c, params),
+        "fischl" => fischl::new(sim, c, params),
+        "kaedeharakazuha" => kazuha::new(sim, c, params),
+        "kaeya" => kaeya::new(sim, c, params),
         _ => Err(format!("character {key} is not implemented yet")),
     }
 }
 
 pub(crate) fn body(key: &str) -> Body {
     match key {
-        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" => Body::Girl,
-        "varka" | "flins" | "valeriy" => Body::Male,
+        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" => Body::Girl,
+        "varka" | "flins" | "valeriy" | "kaeya" => Body::Male,
         "prune" => Body::Loli,
-        "durin" | "mitya" | "alyosha" => Body::Boy,
+        "durin" | "mitya" | "alyosha" | "bennett" | "xingqiu" | "kaedeharakazuha" => Body::Boy,
         _ => Body::Lady,
     }
 }
@@ -174,6 +196,40 @@ pub fn hexerei(p: &BTreeMap<String, i64>) -> bool {
 
 pub fn abil_info(t: Frames, can_queue_after: i32, state: AnimState) -> ActionInfo {
     ActionInfo::from_table(t, t[Action::Invalid as usize], can_queue_after, state)
+}
+
+// --- hits ---
+
+/// A hit with the values most hits share: 25 of gauge, no ICD.
+pub fn hit(c: usize, abil: impl Into<String>, attack_tag: u8, element: Element, mult: f64) -> AttackInfo {
+    AttackInfo {
+        actor: c,
+        abil: abil.into(),
+        attack_tag,
+        icd_tag: icd::TAG_NONE,
+        icd_group: icd::GROUP_DEFAULT,
+        element,
+        durability: 25.0,
+        mult: num(mult),
+        ..Default::default()
+    }
+}
+
+/// Normal attack hit of a melee weapon; `halt` is the hitlag in seconds.
+pub fn melee_hit(c: usize, n: usize, strike_type: StrikeType, mult: f64, halt: f64) -> AttackInfo {
+    AttackInfo {
+        icd_tag: icd::TAG_NORMAL_ATTACK,
+        strike_type,
+        hitlag_factor: 0.01,
+        hitlag_halt_frames: halt * 60.0,
+        can_be_defense_halted: true,
+        ..hit(c, format!("Normal {n}"), tag::NORMAL, Element::Physical, mult)
+    }
+}
+
+/// Queues the hit on the hero's own time, which hitlag stops; stats are taken at the hit.
+pub fn queue_own_hit(sim: &mut Sim, c: usize, ai: AttackInfo, ap: AttackPattern, delay: i32, cbs: Vec<Option<CbFn>>) {
+    sim.queue_char_task(c, (ai, ap, cbs), |sim, (ai, ap, cbs)| sim.queue_attack(ai.clone(), ap.clone(), 0, 0, cbs.clone()), delay);
 }
 
 // --- формы атак ---

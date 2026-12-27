@@ -7,7 +7,6 @@ use std::process::{Child, Command, Stdio};
 
 use pronoia::search::measure::Measure;
 use heimersin_app::eval;
-use heimersin_app::meta;
 use heimersin_app::model::Model;
 use serde_json::{Value, json};
 
@@ -25,7 +24,7 @@ fn records() -> Vec<(String, String)> {
 #[test]
 fn records_survive_the_round_trip() {
     let all = records();
-    assert_eq!(all.len(), 13);
+    assert_eq!(all.len(), 14);
     for (p, src) in all {
         let m = Model::parse(&src).unwrap_or_else(|e| panic!("{p}: {e}"));
         let text = m.text().unwrap();
@@ -108,10 +107,9 @@ fn smaller_squads_are_played_too() {
     assert!(m.text().unwrap_err().contains("от одного до четырёх"));
 }
 
-/// The page warns about exactly the element pairs that break a fight. When ananke learns a reaction, this test is a
-/// reminder to remove it from the list.
+/// Characters of any two elements ananke has can fight together: it knows every reaction between them.
 #[test]
-fn the_page_knows_which_elements_clash() {
+fn any_two_elements_fight_together() {
     let mut own: std::collections::BTreeMap<&str, heimersin_app::model::Hero> = Default::default();
     for h in records().iter().flat_map(|r| Model::parse(&r.1).unwrap().heroes) {
         // everyone's burst and skill apply their own element
@@ -120,16 +118,13 @@ fn the_page_knows_which_elements_clash() {
         }
     }
     assert_eq!(own.len(), 5);
-    let all: Vec<_> = own.iter().collect();
-    for (i, (a, x)) in all.iter().enumerate() {
-        for (b, y) in &all[i + 1..] {
-            let (x, y) = ((*x).clone(), (*y).clone());
+    let all: Vec<_> = own.into_values().collect();
+    for (i, x) in all.iter().enumerate() {
+        for y in &all[i + 1..] {
             let one = |k: &str| format!("{k} skill, burst?, attack:5");
-            let m = Model { circles: vec![format!("{}; {}", one(&x.key), one(&y.key)); 6], heroes: vec![x, y], dry: false };
+            let m = Model { circles: vec![format!("{}; {}", one(&x.key), one(&y.key)); 6], heroes: vec![x.clone(), y.clone()], dry: false };
             let c = Measure::new(14400, 6);
-            let played = std::panic::catch_unwind(|| c.play(&mut c.fight(&m.text().unwrap()).unwrap()).is_ok()).unwrap_or(false);
-            let known = meta::CLASHES.iter().any(|c| [(c.0, c.1), (c.1, c.0)].contains(&(**a, **b)));
-            assert_eq!(played, !known, "{a} and {b}");
+            c.play(&mut c.fight(&m.text().unwrap()).unwrap()).unwrap_or_else(|e| panic!("{} and {}: {e}", x.key, y.key));
         }
     }
 }
@@ -280,7 +275,7 @@ fn the_base_is_served_and_can_be_taken() {
     let get = |p: &str| serde_json::from_str::<Value>(&s.get(p).1).unwrap();
     assert!(s.get("/").1.contains("/base.js") && s.get("/old").1.contains("/base.js"));
     let all = get("/api/squads");
-    assert_eq!(all.as_array().unwrap().len(), 7);
+    assert_eq!(all.as_array().unwrap().len(), 8);
     // the Traveler in a team has no twin named
     assert!(all.as_array().unwrap().iter().any(|x| x["heroes"].as_array().unwrap().contains(&json!("travelercryo"))));
     let best = |x: &Value| x["best"].as_array().unwrap().iter().find(|b| b["energy"] == "usual").unwrap()["mean"].as_f64().unwrap();

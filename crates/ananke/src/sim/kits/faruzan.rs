@@ -18,6 +18,8 @@ use crate::sim::{Sim, SimResult};
 
 pub struct Faruzan;
 
+pub(super) const VORTEX_ABIL: &str = "Pressurized Collapse";
+
 #[derive(Clone, Default)]
 struct State {
     hurricanes: i32,
@@ -99,7 +101,7 @@ fn shred_cb() -> Option<crate::sim::combat::CbFn> {
 /// Вихрь в точке через 33 кадра; статы — на момент появления.
 fn collapse(sim: &mut Sim, c: usize, pos: Point) {
     let lvl = sim.chars[c].talent_skill() as usize;
-    let mut ai = hit(c, "Pressurized Collapse", tag::ELEMENTAL_ART, t::VORTEX_DMG[lvl]);
+    let mut ai = hit(c, VORTEX_ABIL, tag::ELEMENTAL_ART, t::VORTEX_DMG[lvl]);
     let snap = sim.snapshot(c, &mut ai);
     let ap = sim.combat.circle_on_target(Pos::Point(pos), None, 6.0);
     sim.add_task((c, ai, snap, ap), |sim, (c, ai, snap, ap)| {
@@ -158,6 +160,12 @@ impl Kit for Faruzan {
             });
         }
         if sim.chars[c].cons >= 6 {
+            sim.subscribe(Ev::SpecialReactionAttack, "faruzan-c6-on-stellar-swirl-anemo", (), |sim, a, _| {
+                let Args::Hit { atk, .. } = a else { return };
+                if atk.info.element == Element::Anemo && sim.status_active(atk.info.actor, "faruzan-c6") {
+                    atk.snapshot.stats[st::CD] += 0.4;
+                }
+            });
             sim.subscribe(Ev::EnemyDamage, "faruzan-c6-hook", c, |sim, a, &c| {
                 let Args::Damage { target, atk, amount } = a else { return };
                 let on = sim.player.active;

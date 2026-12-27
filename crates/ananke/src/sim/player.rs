@@ -55,6 +55,31 @@ pub struct Player {
     pub ani: Animation,
     /// Прибавки к расходу выносливости: ключ, срок (−1 — бессрочно), доля.
     pub stam_mods: Vec<(String, i32, f64)>,
+    /// The same, but only for dashes.
+    pub dash_stam_mods: Vec<(String, i32, f64)>,
+    /// Weapon infusion of each hero.
+    pub infusion: [Option<Infusion>; super::react::MAX_CHARS],
+}
+
+/// Weapon infusion: attacks with these tags take the element.
+#[derive(Clone, PartialEq)]
+pub struct Infusion {
+    pub key: &'static str,
+    pub ele: Element,
+    pub tags: &'static [u8],
+    /// Not whole: hitlag extends it by a fraction of a frame.
+    pub expiry: f64,
+    pub overridable: bool,
+}
+
+impl crate::sim::data::Canon for Infusion {
+    fn canon(&self, w: &mut crate::sim::data::Words) {
+        let Infusion { key, ele, tags, expiry, overridable } = self;
+        (key, ele, overridable).canon(w);
+        tags.iter().for_each(|t| t.canon(w));
+        w.until(expiry.ceil() as i64);
+        expiry.fract().canon(w);
+    }
 }
 
 impl Player {
@@ -72,6 +97,8 @@ impl Player {
             swap_delay,
             ani: Animation::default(),
             stam_mods: Vec::new(),
+            dash_stam_mods: Vec::new(),
+            infusion: Default::default(),
         }
     }
 }
@@ -81,9 +108,10 @@ impl Sim {
         self.chars.iter().position(|c| c.key == key)
     }
 
-    pub fn stam_percent_mod(&self, _a: Action) -> f64 {
+    pub fn stam_percent_mod(&self, a: Action) -> f64 {
         let mut amt = 0.0;
-        for (_, expiry, v) in self.player.stam_mods.iter() {
+        let dash: &[_] = if a == Action::Dash { &self.player.dash_stam_mods } else { &[] };
+        for (_, expiry, v) in self.player.stam_mods.iter().chain(dash) {
             if *expiry > self.f || *expiry == -1 {
                 amt += v;
             }
@@ -298,16 +326,30 @@ impl Sim {
             return;
         }
         self.char_apply_hitlag(c, factor, dur);
-        // наполнение оружия стихией продлевается тем же хитлагом; у отряда этапа 1 его нет
+        let f = self.f as f64;
+        if let Some(i) = self.player.infusion[c].as_mut().filter(|i| i.expiry >= f) {
+            i.expiry += dur * (1.0 - factor);
+        }
         if self.player.dash_cd_expiration > self.f {
             let ext = (dur * (1.0 - factor)).ceil() as i32;
             self.player.dash_cd_expiration += ext;
         }
     }
 
-    /// Стихия наполнения оружия для метки атаки (у отряда этапа 1 наполнений нет).
-    pub fn infused(&self, _c: usize, _tag: u8) -> Element {
-        Element::None
+    /// Стихия наполнения оружия для метки атаки.
+    pub fn infused(&self, c: usize, tag: u8) -> Element {
+        match &self.player.infusion[c] {
+            Some(i) if i.expiry > self.f as f64 && i.tags.contains(&tag) => i.ele,
+            _ => Element::None,
+        }
+    }
+
+    pub fn infuse_weapon(&mut self, c: usize, key: &'static str, ele: Element, dur: i32, tags: &'static [u8]) {
+        let f = self.f as f64;
+        if self.player.infusion[c].as_ref().is_some_and(|i| !i.overridable && i.expiry > f) {
+            return;
+        }
+        self.player.infusion[c] = Some(Infusion { key, ele, tags, expiry: f + dur as f64, overridable: true });
     }
 
     pub(super) fn player_tick(&mut self) {
@@ -415,11 +457,15 @@ impl crate::sim::data::Canon for Player {
             swap_delay,
             ani,
             stam_mods,
+            dash_stam_mods,
+            infusion,
         } = self;
         (active, stam, airborne, swap_cd, swap_icd, dash_lockout, last_action).canon(w);
         (swap_delay, ani).canon(w);
         w.time(*last_stam_use as i64);
         w.until(*dash_cd_expiration as i64);
         crate::sim::data::canon_expiring(stam_mods, w);
+        crate::sim::data::canon_expiring(dash_stam_mods, w);
+        infusion.iter().for_each(|i| i.canon(w));
     }
 }

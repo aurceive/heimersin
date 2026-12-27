@@ -81,7 +81,7 @@ fn special_end() -> Frames {
 
 fn press_frames() -> Frames {
     use Action::*;
-    table(29, &[(Attack, 27), (Charge, 24), (Skill, 25), (Burst, 25), (Jump, 27), (Walk, 28), (Swap, 23)])
+    table(29, &[(Attack, 27), (Charge, 24), (Skill, 25), (Burst, 30), (Jump, 27), (Walk, 28), (Swap, 23)])
 }
 
 fn hold_frames() -> Frames {
@@ -206,6 +206,9 @@ fn add_prism(sim: &mut Sim, c: usize) {
             sim.add_mod(c, m.hitlag());
         }
     }
+    // a prism makes the Polestar Field by itself and keeps it as long as it lives
+    let life = 6 * 60 + if a4 { 4 * 60 } else { 0 };
+    sim.hold_polestar_field(life);
     let src = sim.f;
     st_of(sim, c).remove_src = src;
     sim.add_task((c, At(src)), |sim, &(c, At(src))| {
@@ -214,7 +217,7 @@ fn add_prism(sim: &mut Sim, c: usize) {
                 s.prisms = 0;
             }
         },
-        6 * 60 + if a4 { 4 * 60 } else { 0 },
+        life,
     );
 }
 
@@ -225,10 +228,15 @@ fn consume_prism(sim: &mut Sim, c: usize) {
 
 fn detonate(sim: &mut Sim, c: usize) {
     let lvl = sim.chars[c].talent_skill() as usize;
-    let ai = stellar(c, "Prism Shatter", t::SKILL_PRISM_SHARD_PER_PRISM[lvl] * state(sim, c).prisms as f64);
+    let n = state(sim, c).prisms;
+    if n == 0 {
+        return;
+    }
+    // the prisms are gone before the strike, so it does not get the mastery they gave
+    st_of(sim, c).prisms = 0;
+    let ai = stellar(c, "Prism Shatter", t::SKILL_PRISM_SHARD_PER_PRISM[lvl] * n as f64);
     let ap = sim.circle_on_player(Some(pt(0.0, 2.0)), 5.0);
     sim.queue_attack(ai, ap, 0, 0, vec![]);
-    st_of(sim, c).prisms = 0;
 }
 
 fn pulse_ticker(sim: &mut Sim, c: usize, src: i32) {
@@ -454,7 +462,7 @@ impl Kit for Mitya {
                 };
                 sim.queue_attack(ai, ap, 1, 1, vec![particle_cb(c)]);
                 enter(sim, c, if hold { Mode::Hold } else { Mode::Press });
-                for _ in 0..hold as i32 + (sim.chars[c].cons >= 1) as i32 {
+                if sim.chars[c].cons >= 1 {
                     add_prism(sim, c);
                 }
             },
@@ -469,6 +477,7 @@ impl Kit for Mitya {
         sim.queue_char_task(c, c, |sim, &c| {
                 let lvl = sim.chars[c].talent_burst() as usize;
                 let mut ai = hit(c, "Burst", tag::ELEMENTAL_BURST, icd::TAG_NONE, t::BURST[lvl]);
+                ai.durability = 50.0;
                 ai.flat_dmg = t::BURST_E_M[lvl] * sim.char_stat(c, st::EM);
                 let ap = sim.circle_on_player(None, 6.0);
                 sim.queue_attack(ai, ap, 0, 0, vec![]);

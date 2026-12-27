@@ -1,9 +1,9 @@
-//! Ауры на целях и реакции. Сделаны те, что встречаются у отряда этапа 1 (крио и электро):
-//! нанесение и распад аур, сверхпроводник и звёздная проводимость с полем Полярной звезды; пиро-аура и
-//! рассеивание — для отряда Варки; гидро и лунный заряд — для отряда Флинса.
-//! Реакции с другими аурами пока не нужны: их проверки падают, если такая аура появилась.
+//! Ауры на целях и реакции: нанесение и распад аур, пар, таяние, перегрузка, заряд (обычный и лунный),
+//! заморозка и раскол, сверхпроводник, звёздная проводимость с полем Полярной звезды, рассеивание.
+//! Реакций дендро и гео ещё нет: их проверки падают, если такая аура или удар появились.
 
-use crate::num::{Num, num, pick_lt};
+use crate::num::{Num, Real, num, pick_lt};
+use super::data::At;
 use super::combat::{AttackEvent, AttackInfo, Gadget, GadgetTyp, Pos, Snapshot};
 use super::event::{Args, Ev};
 use super::mods::Mod;
@@ -61,8 +61,12 @@ pub struct Reactable {
     pub decay_rate: [Durability; AURA_MODS],
     pub freeze_resist: f64,
     ec_tick_src: i32,
+    /// Attack of the next electro-charged ticks: the last one who triggered it.
+    ec_atk: Option<(AttackInfo, Snapshot)>,
     burning_tick_src: i32,
     superconduct_gcd: i32,
+    overload_gcd: i32,
+    shatter_gcd: i32,
     /// Рассеивание: электро, пиро, гидро, крио.
     swirl_gcd: [i32; 4],
     /// Кто последним вызвал лунный заряд.
@@ -76,13 +80,19 @@ impl Reactable {
             decay_rate: [0.0; AURA_MODS],
             freeze_resist: 0.0,
             ec_tick_src: -1,
+            ec_atk: None,
             burning_tick_src: -1,
             superconduct_gcd: -1,
+            overload_gcd: -1,
+            shatter_gcd: -1,
             swirl_gcd: [-1; 4],
             lc_owner: 0,
         };
         r.decay_rate[AuraMod::Frozen as usize] = FRZ_DECAY_CAP;
         r
+    }
+    pub fn any(&self) -> bool {
+        self.durability.iter().flatten().any(|&d| d > ZERO_DUR)
     }
     pub fn aura_dur(&self, m: AuraMod) -> Durability {
         self.durability[m as usize].iter().copied().fold(f64::NEG_INFINITY, f64::max)
@@ -118,24 +128,28 @@ fn aura_of(e: Element) -> Option<AuraMod> {
 }
 
 /// Рассеивание по стихиям: аура, событие, метки, имя.
-const SWIRLS: [(AuraMod, Element, Ev, u8, u16, &str); 4] = [
+const SWIRLS: [(AuraMod, Element, Ev, u8, u16, &str); 5] = [
     (AuraMod::Electro, Element::Electro, Ev::SwirlElectro, tag::SWIRL_ELECTRO, icd::TAG_SWIRL_ELECTRO, "swirl-electro"),
     (AuraMod::Pyro, Element::Pyro, Ev::SwirlPyro, tag::SWIRL_PYRO, icd::TAG_SWIRL_PYRO, "swirl-pyro"),
     (AuraMod::Hydro, Element::Hydro, Ev::SwirlHydro, tag::SWIRL_HYDRO, icd::TAG_SWIRL_HYDRO, "swirl-hydro"),
     (AuraMod::Cryo, Element::Cryo, Ev::SwirlCryo, tag::SWIRL_CRYO, icd::TAG_SWIRL_CRYO, "swirl-cryo"),
+    // the ice is swirled as cryo
+    (AuraMod::Frozen, Element::Cryo, Ev::SwirlCryo, tag::SWIRL_CRYO, icd::TAG_SWIRL_CRYO, "swirl-cryo"),
 ];
 
 impl Sim {
     fn rx(&mut self, t: TargetRef) -> &mut Reactable {
         match t {
             TargetRef::Enemy(i) => &mut self.combat.enemies[i].aura,
-            _ => unimplemented!("auras on {t:?}"),
+            TargetRef::Player => &mut self.combat.player_aura,
+            TargetRef::Gadget(k) => self.combat.gadget_mut(k).and_then(|g| g.aura.as_deref_mut()).expect("gadget aura"),
         }
     }
     fn rx_ref(&self, t: TargetRef) -> &Reactable {
         match t {
             TargetRef::Enemy(i) => &self.combat.enemies[i].aura,
-            _ => unimplemented!("auras on {t:?}"),
+            TargetRef::Player => &self.combat.player_aura,
+            TargetRef::Gadget(k) => self.combat.gadget(k).and_then(|g| g.aura.as_deref()).expect("gadget aura"),
         }
     }
     pub fn aura_contains(&self, t: TargetRef, e: Element) -> bool {
@@ -145,7 +159,7 @@ impl Sim {
         self.rx_ref(t).aura_dur(m)
     }
 
-    fn set_aura_durability(&mut self, t: TargetRef, m: AuraMod, dur: Durability, src: usize) {
+    pub fn set_aura_durability(&mut self, t: TargetRef, m: AuraMod, dur: Durability, src: usize) {
         self.rx(t).durability[m as usize][src] = dur;
         self.emit(Ev::AuraDurabilityAdded, &mut Args::AuraAdded { target: t, aura: m, dur });
     }
@@ -210,7 +224,11 @@ impl Sim {
         }
         let r = self.rx(t);
         if r.aura_dur(AuraMod::Frozen) > ZERO_DUR {
-            unimplemented!("frozen");
+            // decay speeds up while frozen: d(t) = d0 - k t - 1.25 t^2
+            r.decay_rate[AuraMod::Frozen as usize] += FRZ_DELTA;
+            let rate = r.decay_rate[AuraMod::Frozen as usize] / (1.0 - r.freeze_resist);
+            self.reduce_mod(t, AuraMod::Frozen, rate);
+            self.check_freeze(t);
         } else if r.decay_rate[AuraMod::Frozen as usize] > FRZ_DECAY_CAP {
             let d = &mut r.decay_rate[AuraMod::Frozen as usize];
             *d -= FRZ_DELTA * 2.0;
@@ -218,8 +236,22 @@ impl Sim {
                 *d = FRZ_DECAY_CAP;
             }
         }
-        if self.rx(t).ec_tick_src > -1 {
-            unimplemented!("electro-charged");
+        if self.rx(t).ec_tick_src > -1 && !self.has_ec(t) {
+            self.rx(t).ec_tick_src = -1;
+        }
+    }
+
+    /// Puts an element on the player for `f` frames.
+    pub fn self_infusion(&mut self, e: Element, dur: Durability, f: i32) {
+        let (t, src) = (TargetRef::Player, self.player.active);
+        let m = aura_of(e).expect("an element with an aura");
+        let have = self.aura_dur(t, m);
+        // a refill keeps the decay rate
+        if have < dur {
+            self.set_aura_durability(t, m, dur, src);
+        }
+        if have <= ZERO_DUR {
+            self.rx(t).decay_rate[m as usize] = dur / f as f64;
         }
     }
 
@@ -260,46 +292,302 @@ impl Sim {
     /// Реакции удара со стихией по цели с аурой.
     pub fn react(&mut self, t: TargetRef, a: &mut AttackEvent) {
         self.emit(Ev::ElementApplied, &mut Args::Hit { target: t, atk: a });
-        let need = |sim: &Sim, auras: &[AuraMod]| {
-            for &m in auras {
-                if sim.aura_dur(t, m) >= ZERO_DUR {
-                    unimplemented!("reaction with {} aura", m.name());
-                }
+        for m in [AuraMod::Dendro, AuraMod::Quicken, AuraMod::Burning, AuraMod::BurningFuel] {
+            if self.aura_dur(t, m) >= ZERO_DUR {
+                unimplemented!("reaction with {} aura", m.name());
             }
-        };
+        }
         match a.info.element {
             Element::Electro => {
-                need(self, &[AuraMod::Quicken, AuraMod::Pyro, AuraMod::Dendro]);
-                self.try_lunar_charged(t, a);
+                self.try_overload(t, a);
+                self.try_electro_charged(t, a);
                 self.try_frozen_superconduct(t, a);
                 self.try_superconduct(t, a);
             }
             Element::Cryo => {
                 self.try_superconduct(t, a);
-                need(self, &[AuraMod::Pyro, AuraMod::Hydro, AuraMod::BurningFuel]);
+                self.try_melt(t, a);
+                self.try_freeze(t, a);
             }
             Element::Pyro => {
-                need(
-                    self,
-                    &[AuraMod::Electro, AuraMod::Hydro, AuraMod::Cryo, AuraMod::Frozen, AuraMod::Dendro, AuraMod::Quicken],
-                );
+                self.try_overload(t, a);
+                self.try_vaporize(t, a);
+                self.try_melt(t, a);
             }
             Element::Anemo => {
-                need(self, &[AuraMod::Frozen]);
                 self.try_swirl(t, a, 0);
                 self.try_swirl(t, a, 1);
                 self.try_swirl(t, a, 2);
                 self.try_swirl(t, a, 3);
+                self.try_swirl(t, a, 4);
             }
             Element::Hydro => {
-                need(self, &[AuraMod::Pyro, AuraMod::Cryo, AuraMod::Frozen, AuraMod::Dendro, AuraMod::Quicken]);
-                self.try_lunar_charged(t, a);
+                self.try_vaporize(t, a);
+                self.try_freeze(t, a);
+                self.try_electro_charged(t, a);
             }
             Element::Geo | Element::Dendro => {
                 unimplemented!("reactions of {}", a.info.element.name())
             }
             _ => {}
         }
+    }
+
+    fn has_ec(&self, t: TargetRef) -> bool {
+        self.aura_dur(t, AuraMod::Electro) >= ZERO_DUR && self.aura_dur(t, AuraMod::Hydro) >= ZERO_DUR
+    }
+
+    /// Marks the hit as reacted and takes the used part of its gauge.
+    fn spend(a: &mut AttackEvent, used: Durability) {
+        a.info.durability = (a.info.durability - used).max(0.0);
+        a.reacted = true;
+    }
+
+    fn try_vaporize(&mut self, t: TargetRef, a: &mut AttackEvent) -> bool {
+        let dur = a.info.durability;
+        let pyro = a.info.element == Element::Pyro;
+        let aura = if pyro { AuraMod::Hydro } else { AuraMod::Pyro };
+        if dur < ZERO_DUR || self.aura_dur(t, aura) < ZERO_DUR {
+            return false;
+        }
+        // the game rejects this side of the reaction while the target is frozen
+        if pyro && self.aura_dur(t, AuraMod::Frozen) > ZERO_DUR {
+            return false;
+        }
+        let (factor, mult) = if pyro { (0.5, 1.5) } else { (2.0, 2.0) };
+        let used = self.reduce(t, aura.element(), dur, factor);
+        a.info.amp_mult = mult;
+        Self::spend(a, used);
+        a.info.amped = true;
+        a.info.amp_type = "vaporize";
+        self.emit(Ev::Vaporize, &mut Args::Hit { target: t, atk: a });
+        true
+    }
+
+    fn try_melt(&mut self, t: TargetRef, a: &mut AttackEvent) -> bool {
+        let dur = a.info.durability;
+        if dur < ZERO_DUR {
+            return false;
+        }
+        let used = if a.info.element == Element::Pyro {
+            if self.aura_dur(t, AuraMod::Cryo) < ZERO_DUR && self.aura_dur(t, AuraMod::Frozen) < ZERO_DUR {
+                return false;
+            }
+            a.info.amp_mult = 2.0;
+            let cryo = self.reduce(t, Element::Cryo, dur, 2.0);
+            self.reduce(t, Element::Frozen, dur, 2.0).max(cryo)
+        } else {
+            if self.aura_dur(t, AuraMod::Pyro) < ZERO_DUR {
+                return false;
+            }
+            self.reduce(t, Element::Pyro, dur, 0.5);
+            a.info.amp_mult = 1.5;
+            // gcsim does not take the gauge of a cryo hit here; nothing reads it afterwards
+            0.0
+        };
+        Self::spend(a, used);
+        a.info.amped = true;
+        a.info.amp_type = "melt";
+        self.emit(Ev::Melt, &mut Args::Hit { target: t, atk: a });
+        true
+    }
+
+    fn try_overload(&mut self, t: TargetRef, a: &mut AttackEvent) -> bool {
+        let dur = a.info.durability;
+        let aura = if a.info.element == Element::Electro { AuraMod::Pyro } else { AuraMod::Electro };
+        if dur < ZERO_DUR || self.aura_dur(t, aura) < ZERO_DUR {
+            return false;
+        }
+        let used = self.reduce(t, aura.element(), dur, 1.0);
+        Self::spend(a, used);
+        self.emit(Ev::Overload, &mut Args::Hit { target: t, atk: a });
+        let gcd = self.rx(t).overload_gcd;
+        if gcd != -1 && self.f < gcd {
+            return true;
+        }
+        self.rx(t).overload_gcd = self.f + 6;
+        let mut ai = AttackInfo {
+            attack_tag: tag::OVERLOAD,
+            icd_tag: icd::TAG_OVERLOAD_DAMAGE,
+            icd_group: icd::GROUP_REACTION_B,
+            strike_type: StrikeType::Blunt,
+            poise_dmg: 90.0,
+            element: Element::Pyro,
+            ..self.reaction_info(t, a.info.actor, "overload")
+        };
+        let em = self.char_stat(ai.actor, st::EM);
+        let (flat, snap) = self.calc_reaction_dmg(ai.actor, &ai, em);
+        ai.flat_dmg = 2.75 * flat;
+        let p = self.combat.circle_on_target(Pos::Target(t), None, 3.0);
+        self.queue_attack_with_snap(ai, snap, p, 1, vec![]);
+        true
+    }
+
+    fn reaction_info(&self, t: TargetRef, actor: usize, abil: &str) -> AttackInfo {
+        AttackInfo { actor, damage_src: self.combat.key_of(t), abil: abil.into(), ignore_def_percent: 1.0, ..Default::default() }
+    }
+
+    /// Hydro and electro live together on the target: electro-charged ticks once a second, or, with a
+    /// Moonsign hero in the party, the Lunar-Charged cloud.
+    fn try_electro_charged(&mut self, t: TargetRef, a: &mut AttackEvent) -> bool {
+        if self.custom.contains_key(LUNAR_CHARGE_ENABLE_KEY) {
+            return self.try_lunar_charged(t, a);
+        }
+        let other = if a.info.element == Element::Hydro { AuraMod::Electro } else { AuraMod::Hydro };
+        if a.info.durability < ZERO_DUR || self.aura_dur(t, AuraMod::Frozen) > ZERO_DUR || self.aura_dur(t, other) < ZERO_DUR {
+            return false;
+        }
+        self.attach_or_refill(t, a);
+        a.reacted = true;
+        self.emit(Ev::ElectroCharged, &mut Args::Hit { target: t, atk: a });
+        let mut ai = AttackInfo {
+            attack_tag: tag::EC,
+            icd_tag: icd::TAG_EC_DAMAGE,
+            icd_group: icd::GROUP_REACTION_B,
+            element: Element::Electro,
+            ..self.reaction_info(t, a.info.actor, "electrocharged")
+        };
+        let em = self.char_stat(ai.actor, st::EM);
+        let (flat, snap) = self.calc_reaction_dmg(ai.actor, &ai, em);
+        ai.flat_dmg = 2.0 * flat;
+        self.rx(t).ec_atk = Some((ai, snap));
+        if self.rx(t).ec_tick_src != -1 {
+            return true;
+        }
+        let f = self.f;
+        self.rx(t).ec_tick_src = f;
+        self.ec_hit(t, 10);
+        self.add_task((t, At(f)), |sim, &(t, src)| sim.ec_tick(t, src.0), 70);
+        let key = self.ec_key(t);
+        self.subscribe(Ev::EnemyDamage, &key, t, |sim, args, &t| {
+            let Args::Damage { target, atk, amount } = args else { return };
+            // a tick wiped out by its own ICD does not reduce the auras
+            if *target != t || atk.info.attack_tag != tag::EC || amount.val() == 0.0 {
+                return;
+            }
+            if !sim.has_ec(t) {
+                let key = sim.ec_key(t);
+                sim.unsubscribe(Ev::EnemyDamage, &key);
+                return;
+            }
+            sim.add_task(
+                t,
+                |sim, &t| {
+                    sim.reduce_mod(t, AuraMod::Electro, 10.0);
+                    sim.reduce_mod(t, AuraMod::Hydro, 10.0);
+                    sim.check_ec(t);
+                },
+                6,
+            );
+        });
+        true
+    }
+
+    fn ec_key(&self, t: TargetRef) -> String {
+        format!("ec-{}", self.combat.key_of(t))
+    }
+
+    fn ec_hit(&mut self, t: TargetRef, delay: i32) {
+        let Some((ai, snap)) = self.rx(t).ec_atk.clone() else { return };
+        let p = self.combat.single_target(self.combat.key_of(t));
+        self.queue_attack_with_snap(ai, snap, p, delay, vec![]);
+    }
+
+    fn ec_tick(&mut self, t: TargetRef, src: i32) {
+        if self.rx(t).ec_tick_src != src || !self.has_ec(t) {
+            return;
+        }
+        self.ec_hit(t, 0);
+        self.add_task((t, At(src)), |sim, &(t, src)| sim.ec_tick(t, src.0), 60);
+    }
+
+    fn check_ec(&mut self, t: TargetRef) {
+        if !self.has_ec(t) {
+            self.rx(t).ec_tick_src = -1;
+            let key = self.ec_key(t);
+            self.unsubscribe(Ev::EnemyDamage, &key);
+        }
+    }
+
+    fn try_freeze(&mut self, t: TargetRef, a: &mut AttackEvent) -> bool {
+        let dur = a.info.durability;
+        let cryo = a.info.element == Element::Cryo;
+        let aura = if cryo { AuraMod::Hydro } else { AuraMod::Cryo };
+        let have = self.aura_dur(t, aura);
+        if dur < ZERO_DUR || have < ZERO_DUR {
+            return false;
+        }
+        // the frozen aura belongs to those who brought cryo
+        let old = self.rx(t).durability[AuraMod::Cryo as usize];
+        let who: [bool; MAX_CHARS] = std::array::from_fn(|c| if cryo { c == a.info.actor } else { old[c] > ZERO_DUR });
+        let used = have.min(dur);
+        if self.rx(t).freeze_resist < 1.0 {
+            self.attach_frozen(t, 2.0 * used, who);
+        }
+        self.reduce_mod(t, aura, used);
+        // gcsim leaves the gauge of a cryo hit as it is; nothing reads it afterwards
+        Self::spend(a, if cryo { 0.0 } else { used });
+        self.emit(Ev::Frozen, &mut Args::Hit { target: t, atk: a });
+        true
+    }
+
+    /// Adds up to `amt` of the frozen aura; its decay rate stays as it is.
+    fn attach_frozen(&mut self, t: TargetRef, amt: Durability, who: [bool; MAX_CHARS]) {
+        let m = AuraMod::Frozen;
+        let fresh = self.aura_dur(t, m) <= ZERO_DUR;
+        for c in (0..MAX_CHARS).filter(|&c| who[c]) {
+            if fresh {
+                self.set_aura_durability(t, m, amt, c);
+            } else {
+                let add = amt - self.rx(t).durability[m as usize][c];
+                if add > 0.0 {
+                    self.add_durability(t, m, add, c);
+                }
+            }
+        }
+    }
+
+    /// Blunt hits wear the ice down, blunt and geo hits shatter it.
+    pub(super) fn try_shatter(&mut self, t: TargetRef, a: &mut AttackEvent) {
+        let blunt = a.info.strike_type == StrikeType::Blunt;
+        if self.aura_dur(t, AuraMod::Frozen) >= ZERO_DUR && blunt {
+            self.reduce_mod(t, AuraMod::Frozen, 0.15 * a.info.poise_dmg);
+            self.check_freeze(t);
+        }
+        if self.aura_dur(t, AuraMod::Frozen) < ZERO_DUR || !blunt && a.info.element != Element::Geo {
+            return;
+        }
+        self.reduce_mod(t, AuraMod::Frozen, 200.0);
+        self.check_freeze(t);
+        self.emit(Ev::Shatter, &mut Args::Hit { target: t, atk: a });
+        let gcd = self.rx(t).shatter_gcd;
+        if gcd != -1 && self.f < gcd {
+            return;
+        }
+        self.rx(t).shatter_gcd = self.f + 12;
+        let mut ai = AttackInfo {
+            attack_tag: tag::SHATTER,
+            icd_tag: icd::TAG_SHATTER,
+            icd_group: icd::GROUP_REACTION_A,
+            element: Element::Physical,
+            ..self.reaction_info(t, a.info.actor, "shatter")
+        };
+        let em = self.char_stat(ai.actor, st::EM);
+        let (flat, snap) = self.calc_reaction_dmg(ai.actor, &ai, em);
+        ai.flat_dmg = 3.0 * flat;
+        let p = self.combat.single_target(self.combat.key_of(t));
+        self.queue_attack_with_snap(ai, snap, p, 0, vec![]);
+    }
+
+    /// The ice is gone: an empty hit tells the kits about it, as in gcsim.
+    fn check_freeze(&mut self, t: TargetRef) {
+        if self.aura_dur(t, AuraMod::Frozen) > ZERO_DUR {
+            return;
+        }
+        self.emit(Ev::AuraDurabilityDepleted, &mut Args::AuraDepleted { target: t, aura: AuraMod::Frozen, as_element: true });
+        let ai = AttackInfo { source_is_sim: true, ignore_def_percent: 0.0, ..self.reaction_info(t, 0, "Freeze Broken") };
+        let p = self.combat.single_target(self.combat.key_of(t));
+        self.queue_attack(ai, p, -1, 0, vec![]);
     }
 
     /// Рассеивание стихии `k` (порядок — как в `swirl_gcd`): удар по самой цели и, через 4 кадра,
@@ -313,25 +601,29 @@ impl Sim {
         if src < ZERO_DUR || self.aura_dur(t, m) < ZERO_DUR {
             return false;
         }
-        let used = self.reduce(t, ele, src, 0.5);
+        let used = self.reduce(t, m.element(), src, 0.5);
         let dur = if used < src { 1.25 * (0.5 * used - 1.0) + 25.0 } else { 1.25 * (src - 1.0) + 25.0 };
         a.info.durability -= used;
         a.reacted = true;
         self.emit(ev, &mut Args::Hit { target: t, atk: a });
-        let gcd = self.rx(t).swirl_gcd[k];
+        let gcd = self.rx(t).swirl_gcd[k.min(3)];
         if gcd == -1 || self.f >= gcd {
             self.queue_swirl(t, a.info.actor, k, dur);
         }
         // рядом с электро бывает гидро: остаток удара рассеивает и его
         if ele == Element::Electro && a.info.durability > ZERO_DUR && self.aura_dur(t, AuraMod::Hydro) > ZERO_DUR {
             self.try_swirl(t, a, 2);
+            self.check_ec(t);
+        }
+        if m == AuraMod::Frozen {
+            self.check_freeze(t);
         }
         true
     }
 
     fn queue_swirl(&mut self, t: TargetRef, actor: usize, k: usize, dur: Durability) {
         let (_, ele, _, attack_tag, icd_tag, name) = SWIRLS[k];
-        self.rx(t).swirl_gcd[k] = self.f + 6;
+        self.rx(t).swirl_gcd[k.min(3)] = self.f + 6;
         let key = self.combat.key_of(t);
         let mut ai = AttackInfo {
             actor,
@@ -366,9 +658,6 @@ impl Sim {
         if a.info.durability < ZERO_DUR || self.aura_dur(t, AuraMod::Frozen) > ZERO_DUR || self.aura_dur(t, other) < ZERO_DUR {
             return false;
         }
-        if !self.custom.contains_key(LUNAR_CHARGE_ENABLE_KEY) {
-            unimplemented!("electro-charged");
-        }
         self.attach_or_refill(t, a);
         a.reacted = true;
         self.emit(Ev::LunarCharged, &mut Args::Hit { target: t, atk: a });
@@ -376,7 +665,7 @@ impl Sim {
         if self.status_duration(LC_KEY) == 0 {
             let f = self.f;
             self.vars.insert("lunarcharged-cloud-last", f as f64);
-            self.add_task(super::data::At(f), |sim, src| sim.lc_tick(src.0), 9);
+            self.add_task(At(f), |sim, src| sim.lc_tick(src.0), 9);
         }
         self.add_global_status(LC_KEY, 330);
         true
@@ -407,7 +696,7 @@ impl Sim {
                 }
             }
         }
-        self.add_task(super::data::At(src), |sim, src| sim.lc_tick(src.0), 6);
+        self.add_task(At(src), |sim, src| sim.lc_tick(src.0), 6);
     }
 
     /// Удар облака: у каждого, чья аура на цели, — свой вклад с критом, и вклады идут по убыванию с
@@ -510,32 +799,34 @@ impl Sim {
         }
         a.reacted = true;
         self.emit(Ev::StellarSwirl, &mut Args::Hit { target: t, atk: a });
-        self.queue_stellar_swirl(t, a.info.actor);
-        let used = self.reduce(t, Element::Cryo, a.info.durability, 0.5);
+        self.queue_stellar_swirl(t, a.info.actor, m);
+        let used = self.reduce(t, m.element(), a.info.durability, 0.5);
         a.info.durability -= used;
         true
     }
 
-    fn queue_stellar_swirl(&mut self, t: TargetRef, actor: usize) {
+    fn queue_stellar_swirl(&mut self, t: TargetRef, actor: usize, m: AuraMod) {
         for c in 0..self.chars.len() {
-            self.add_status(c, STELLAR_SWIRL_KEY, 8 * 60 + self.custom("stellar-swirl-bonus-dur") as i32, false);
+            let dur = 8 * 60 + self.custom("stellar-swirl-bonus-dur") as i32;
+            // a longer status is not cut short
+            if self.chars[c].status_duration(STELLAR_SWIRL_KEY, self.f) < dur {
+                self.add_status(c, STELLAR_SWIRL_KEY, dur, false);
+            }
         }
         let ai = AttackInfo {
             actor,
             damage_src: self.combat.key_of(t),
             abil: "Stellar Swirl".into(),
             attack_tag: tag::REACTION_STELLAR_SWIRL,
-            icd_tag: icd::TAG_SWIRL_CRYO,
-            icd_group: icd::GROUP_REACTION_A,
+            icd_tag: icd::TAG_NONE,
+            icd_group: icd::GROUP_DEFAULT,
             strike_type: StrikeType::Default,
             element: Element::Anemo,
             ignore_def_percent: 1.0,
             ..Default::default()
         };
-        let r = self.rx(t);
-        let (cryo, frozen) = (r.durability[AuraMod::Cryo as usize], r.durability[AuraMod::Frozen as usize]);
-        let who: [bool; MAX_CHARS] =
-            std::array::from_fn(|c| c == actor || cryo[c] > ZERO_DUR || frozen[c] > ZERO_DUR && self.chars[c].element == Element::Cryo);
+        let aura = self.rx(t).durability[m as usize];
+        let who: [bool; MAX_CHARS] = std::array::from_fn(|c| c == actor || aura[c] > ZERO_DUR);
         let p = self.combat.circle_on_target(Pos::Target(t), None, 5.0);
         self.stellar_swirl_hit(ai, &p, who, 0.75, 3);
         for c in (0..self.chars.len()).filter(|&c| who[c]) {
@@ -558,15 +849,26 @@ impl Sim {
         }
     }
 
-    /// Удар рассеивания или вихря по каждому врагу в области.
+    /// Удар рассеивания или вихря по каждому врагу в области. Статы участников — на момент удара.
     fn stellar_swirl_hit(&mut self, ai: AttackInfo, p: &super::combat::AttackPattern, who: [bool; MAX_CHARS], mult: f64, delay: i32) {
         let mult = mult * (1.0 + self.custom(STELLAR_SWIRL_BONUS_MULT_KEY));
-        for e in self.combat.enemies_within(p) {
+        for e in 0..self.combat.enemies.len() {
             let t = TargetRef::Enemy(e);
-            let Some((flat, snap)) = self.shared_dmg(t, &ai, p, who, 1.0, mult) else { continue };
-            let one = self.combat.single_target(self.combat.key_of(t));
-            self.queue_attack_with_snap(AttackInfo { flat_dmg: num(flat), ..ai.clone() }, snap, one, delay, vec![]);
+            if !self.combat.enemies[e].base.will_land(p) {
+                continue;
+            }
+            if delay == 0 {
+                self.stellar_swirl_land(t, &ai, who, mult);
+            } else {
+                self.add_task((t, ai.clone(), who, mult), |sim, (t, ai, who, mult)| sim.stellar_swirl_land(*t, ai, *who, *mult), delay);
+            }
         }
+    }
+
+    fn stellar_swirl_land(&mut self, t: TargetRef, ai: &AttackInfo, who: [bool; MAX_CHARS], mult: f64) {
+        let one = self.combat.single_target(self.combat.key_of(t));
+        let Some((flat, snap)) = self.shared_dmg(t, ai, &one, who, 1.0, mult) else { return };
+        self.queue_attack_with_snap(AttackInfo { flat_dmg: num(flat), ..ai.clone() }, snap, one, 0, vec![]);
     }
 
     fn vortex_explode(&mut self, key: i32) {
@@ -642,7 +944,16 @@ impl Sim {
         if self.aura_dur(t, AuraMod::Frozen) < ZERO_DUR {
             return false;
         }
-        unimplemented!("frozen superconduct")
+        // cryo goes first, then the ice; it is still one reaction
+        a.info.durability -= self.reduce(t, Element::Cryo, a.info.durability, 1.0);
+        self.reduce(t, Element::Frozen, a.info.durability, 1.0);
+        Self::spend(a, a.info.durability);
+        if self.custom.contains_key(STELLAR_CONDUCT_ENABLE_KEY) {
+            self.queue_stellar_conduct(t, a);
+        } else {
+            self.queue_superconduct(t, a);
+        }
+        true
     }
 
     fn queue_superconduct(&mut self, t: TargetRef, a: &mut AttackEvent) {
@@ -673,28 +984,27 @@ impl Sim {
 
     fn queue_stellar_conduct(&mut self, t: TargetRef, a: &mut AttackEvent) {
         self.emit(Ev::StellarConduct, &mut Args::Hit { target: t, atk: a });
-        let mut nearby = None;
-        for g in self.combat.gadgets.iter().flatten() {
-            if g.typ != GadgetTyp::PolestarField {
-                continue;
+        self.hold_polestar_field(SSC_FIELD_DUR);
+    }
+
+    /// The Polestar Field around the player lasts at least `dur` more frames; without one, a new field appears.
+    pub(super) fn hold_polestar_field(&mut self, dur: i32) {
+        let player = &self.combat.player;
+        let near = self.combat.gadgets.iter().flatten().find(|g| g.typ == GadgetTyp::PolestarField && player.within(g.area.as_ref().unwrap()));
+        match near.map(|g| g.base.key) {
+            None => self.new_polestar_field(dur),
+            Some(k) => {
+                let g = self.combat.gadget_mut(k).unwrap();
+                g.duration = g.duration.max(dur);
             }
-            if !self.combat.player.within(g.area.as_ref().unwrap()) {
-                continue;
-            }
-            nearby = Some(g.base.key);
-            break;
-        }
-        match nearby {
-            None => self.new_polestar_field(),
-            Some(k) => self.combat.gadget_mut(k).unwrap().duration = SSC_FIELD_DUR,
         }
     }
 
-    fn new_polestar_field(&mut self) {
+    fn new_polestar_field(&mut self, dur: i32) {
         let pos = self.combat.player.pos();
         let mut g = Gadget::new(self, pos, 1.0, GadgetTyp::PolestarField);
         g.think_interval = SSC_THINK_INTERVAL;
-        g.duration = SSC_FIELD_DUR;
+        g.duration = dur;
         g.on_think = Some(super::combat::gadget_fn((), |sim, key, _| sim.polestar_refresh(key)));
         let sub_key = format!("stellarconduct-hook-{{X: {:.6}, Y: {:.6}}}", pos.x, pos.y);
         g.on_kill = Some(super::combat::gadget_fn(sub_key.clone(), |sim, _, k| sim.unsubscribe(Ev::ElementApplied, k)));
@@ -788,4 +1098,4 @@ impl Sim {
     }
 }
 
-crate::canon_struct!(Reactable { durability, decay_rate, freeze_resist, lc_owner } time { ec_tick_src, burning_tick_src } until { superconduct_gcd, swirl_gcd });
+crate::canon_struct!(Reactable { durability, decay_rate, freeze_resist, lc_owner, ec_atk } time { ec_tick_src, burning_tick_src } until { superconduct_gcd, overload_gcd, shatter_gcd, swirl_gcd });

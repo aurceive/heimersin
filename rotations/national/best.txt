@@ -1,0 +1,37 @@
+# Лучшая сейчас пара «ротация + сборка» national (Беннет, Сян Лин, Син Цю, Фишль, все с6): шесть кругов, со второго по шестой одинаковые; случайные энергия и задержка 0–10 кадров перед каждым действием (docs/theory/rotation.md). Строка — круг.
+# score -rot 6 — 53 261 ± 122 DPS. Ротация найдена с нуля за две минуты; из оружия и сетов пробовали замены по одной от первой сборки.
+bennett char lvl=90/90 cons=6 talent=10,10,10;
+bennett add weapon="favoniussword" refine=5 lvl=90/90;
+bennett add set="noblesseoblige" count=4;
+bennett add stats hp=4780 atk=311 em=186.5 pyro%=0.466 cr=0.311;
+bennett add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*10 er=0.0551*2 cr=0.0331*10 cd=0.0662*6;
+
+xiangling char lvl=90/90 cons=6 talent=10,10,10;
+xiangling add weapon="thecatch" refine=5 lvl=90/90;
+xiangling add set="emblemofseveredfate" count=4;
+xiangling add stats hp=4780 atk=311 er=0.518 em=186.5 em=186.5;
+xiangling add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*3 er=0.0551*2 cr=0.0331*12 cd=0.0662*11;
+
+xingqiu char lvl=90/90 cons=6 talent=10,10,10;
+xingqiu add weapon="sacrificialsword" refine=5 lvl=90/90;
+xingqiu add set="emblemofseveredfate" count=4;
+xingqiu add stats hp=4780 atk=311 atk%=0.466 hydro%=0.466 cr=0.311;
+xingqiu add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*4 cr=0.0331*10 cd=0.0662*12;
+
+fischl char lvl=90/90 cons=6 talent=10,10,10;
+fischl add weapon="thestringless" refine=5 lvl=90/90;
+fischl add set="adaycarvedfromrisingwinds" count=4;
+fischl add stats hp=4780 atk=311 atk%=0.466 electro%=0.466 cr=0.311;
+fischl add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*4 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*2 cr=0.0331*10 cd=0.0662*12;
+
+options swap_delay=12 iteration=1000;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+energy every interval=600,601 amount=1;
+
+active bennett;
+bennett burst, skill, attack:1, skill; xingqiu attack:1, skill, skill, burst; xiangling burst, skill, attack:1; fischl skill, attack:4, dash, attack:4, dash, attack:4, dash, dash, attack:3, burst, dash;
+bennett burst, skill; xingqiu skill, burst, attack:1; if .xingqiu.skill.ready { xingqiu skill; } xingqiu dash, attack:1; bennett skill; xiangling attack:1, burst, skill, attack:1; fischl attack:2, skill, dash, attack:1, jump, attack:2, walk, attack:3, dash, attack:2, dash, attack:5, walk, attack:3, burst, dash;
+bennett burst, skill; xingqiu skill, burst, attack:1; if .xingqiu.skill.ready { xingqiu skill; } xingqiu dash, attack:1; bennett skill; xiangling attack:1, burst, skill, attack:1; fischl attack:2, skill, dash, attack:1, jump, attack:2, walk, attack:3, dash, attack:2, dash, attack:5, walk, attack:3, burst, dash;
+bennett burst, skill; xingqiu skill, burst, attack:1; if .xingqiu.skill.ready { xingqiu skill; } xingqiu dash, attack:1; bennett skill; xiangling attack:1, burst, skill, attack:1; fischl attack:2, skill, dash, attack:1, jump, attack:2, walk, attack:3, dash, attack:2, dash, attack:5, walk, attack:3, burst, dash;
+bennett burst, skill; xingqiu skill, burst, attack:1; if .xingqiu.skill.ready { xingqiu skill; } xingqiu dash, attack:1; bennett skill; xiangling attack:1, burst, skill, attack:1; fischl attack:2, skill, dash, attack:1, jump, attack:2, walk, attack:3, dash, attack:2, dash, attack:5, walk, attack:3, burst, dash;
+bennett burst, skill; xingqiu skill, burst, attack:1; if .xingqiu.skill.ready { xingqiu skill; } xingqiu dash, attack:1; bennett skill; xiangling attack:1, burst, skill, attack:1; fischl attack:2, skill, dash, attack:1, jump, attack:2, walk, attack:3, dash, attack:2, dash, attack:5, walk, attack:3, burst, dash;

@@ -19,7 +19,7 @@
 {"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a2201dde61d87b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":156,"tag":4,"target":1}
 {"abil":"Astable Anemohypostasis Creation-6308","char":"sucrose","ev":"reaction","f":173,"name":"stellarswirl","target":1}
 {"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a88e5d3445baaf","dur":"0000000000000000","ele":"anemo","ev":"damage","f":173,"tag":4,"target":1}
-{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b80ba5de84796a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":176,"tag":34,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40bbd1e69fef5905","dur":"0000000000000000","ele":"anemo","ev":"damage","f":176,"tag":34,"target":1}
 {"action":"burst","char":"sucrose","ev":"action","f":188,"params":null}
 {"char":"sucrose","cost":"4054000000000000","ev":"burst","f":209,"pre":"4054000000000000"}
 {"action":"swap","char":"sucrose","ev":"action","f":235,"params":null}
@@ -79,7 +79,7 @@
 {"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407d719b57d8d390","dur":"4039000000000000","ele":"electro","ev":"damage","f":438,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4092038916d3704c","dur":"0000000000000000","ele":"electro","ev":"damage","f":445,"tag":6,"target":1}
 {"dur":"4034000000000000","ev":"aura","f":452,"mod":"electro","target":1}
-{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b98b24ed414666","dur":"4039000000000000","ele":"electro","ev":"damage","f":452,"tag":4,"target":1}
+{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b8854142314fcb","dur":"4039000000000000","ele":"electro","ev":"damage","f":452,"tag":4,"target":1}
 {"action":"burst","char":"mitya","ev":"action","f":471,"params":null}
 {"char":"mitya","cost":"404e000000000000","ev":"burst","f":475,"pre":"404e000000000000"}
 {"ev":"aura_gone","f":499,"mod":"electro","target":1}
@@ -101,8 +101,8 @@
 {"ele":"electro","ev":"particle","f":552,"num":"4014000000000000","src":"mitya"}
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":552,"tag":23,"target":1}
 {"action":"charge","char":"mitya","ev":"action","f":577,"params":null}
-{"dur":"4034000000000000","ev":"aura","f":587,"mod":"electro","target":1}
-{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e18df8d79a5db0","dur":"4039000000000000","ele":"electro","ev":"damage","f":587,"tag":6,"target":1}
+{"dur":"4044000000000000","ev":"aura","f":587,"mod":"electro","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e18df8d79a5db0","dur":"4049000000000000","ele":"electro","ev":"damage","f":587,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4092eba6b798f9c7","dur":"0000000000000000","ele":"electro","ev":"damage","f":587,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4092eba6b798f9c7","dur":"0000000000000000","ele":"electro","ev":"damage","f":599,"tag":6,"target":1}
 {"change":"4001c36113404ea5","char":"mitya","ev":"energy","f":601,"particle":true,"pre":"4030a72b020c49bb","src":"drop"}
@@ -112,16 +112,15 @@
 {"ele":"none","ev":"particle","f":601,"num":"3ff0000000000000","src":"drop"}
 {"dur":"4030c7dc11f7048e","ev":"aura","f":621,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4092eba6b798f9c7","dur":"4039000000000000","ele":"electro","ev":"damage","f":621,"tag":6,"target":1}
-{"ev":"aura_gone","f":624,"mod":"electro","target":1}
 {"change":"400aa5119ce075f8","char":"mitya","ev":"energy","f":624,"particle":true,"pre":"4032df9724745390","src":"electro-res"}
 {"change":"3fe550dae3e6c4c6","char":"odette","ev":"energy","f":624,"particle":true,"pre":"404e000000000000","src":"electro-res"}
 {"change":"400bfb1c3a959f86","char":"valeriy","ev":"energy","f":624,"particle":true,"pre":"40487bb8b342eb96","src":"electro-res"}
 {"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":624,"particle":true,"pre":"403ce7a63736cdf2","src":"electro-res"}
 {"ele":"electro","ev":"particle","f":624,"num":"3ff0000000000000","src":"electro-res"}
 {"abil":"\"Plume\" Dance Move","char":"odette","ev":"reaction","f":624,"name":"stellarconduct","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40afbac832a94b08","dur":"40146bca1af286c0","ele":"cryo","ev":"damage","f":624,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40afbac832a94b08","dur":"0000000000000000","ele":"cryo","ev":"damage","f":624,"tag":4,"target":1}
 {"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d93fd62e0a4a7d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":624,"tag":35,"target":1}
-{"dur":"4034000000000000","ev":"aura","f":639,"mod":"electro","target":1}
+{"dur":"401b4c59d31674e2","ev":"aura","f":639,"mod":"electro","target":1}
 {"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40c187d4f100cc66","dur":"4039000000000000","ele":"electro","ev":"damage","f":639,"tag":2,"target":1}
 {"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40f5cb62e0a1b8c5","dur":"0000000000000000","ele":"electro","ev":"damage","f":657,"tag":35,"target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":664,"name":"swirl-electro","target":1}
@@ -246,7 +245,7 @@
 {"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40cf15a588750a8b","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1512,"tag":35,"target":1}
 {"abil":"Astable Anemohypostasis Creation-6308","char":"sucrose","ev":"reaction","f":1529,"name":"stellarswirl","target":1}
 {"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a88e5d3445baaf","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1529,"tag":4,"target":1}
-{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b80ba5de84796a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1532,"tag":34,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40bbd1e69fef5905","dur":"0000000000000000","ele":"anemo","ev":"damage","f":1532,"tag":34,"target":1}
 {"dur":"4030531674c59d39","ev":"aura","f":1621,"mod":"cryo","target":1}
 {"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2239c858cafb5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1621,"tag":4,"target":1}
 {"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40daedf40342480d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1621,"tag":35,"target":1}
@@ -269,14 +268,17 @@
 {"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2239c858cafb5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1855,"tag":4,"target":1}
 {"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d94b70c9776144","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1855,"tag":35,"target":1}
 {"dur":"40118b3a62ce9928","ev":"aura","f":1980,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a72909b899782b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1980,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d23acad23562b7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1980,"tag":36,"target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae1bbfd6611c39","dur":"4039000000000000","ele":"cryo","ev":"damage","f":1980,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d478f2d938c6c5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":1980,"tag":35,"target":1}
 {"dur":"400e98b3a62cea80","ev":"aura","f":2089,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40abb17baaabcbc4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2089,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b20029fbbc77a6","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2089,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d23bd2d65888da","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2089,"tag":35,"target":1}
 {"dur":"40118b3a62ce9928","ev":"aura","f":2214,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a2201dde61d87b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2214,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a79026d44bffd4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2214,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c7de681e69f9eb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2214,"tag":35,"target":1}
 {"dur":"400e98b3a62cea80","ev":"aura","f":2323,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2323,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ac2cc7473d40d7","dur":"4039000000000000","ele":"cryo","ev":"damage","f":2323,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40cc8a289d692f41","dur":"0000000000000000","ele":"cryo","ev":"damage","f":2323,"tag":35,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":2401,"particle":true,"pre":"40438a53b8e4b87c","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":2401,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":2401,"particle":true,"pre":"404e000000000000","src":"drop"}
@@ -357,14 +359,15 @@
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":5652,"tag":23,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408ee17d4bb39bf0","dur":"0000000000000000","ele":"electro","ev":"damage","f":5658,"tag":6,"target":1}
 {"dur":"4034000000000000","ev":"aura","f":5665,"mod":"electro","target":1}
-{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b829453a0c72a7","dur":"4039000000000000","ele":"electro","ev":"damage","f":5665,"tag":4,"target":1}
+{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b6f0651b94bec5","dur":"4039000000000000","ele":"electro","ev":"damage","f":5665,"tag":4,"target":1}
 {"action":"charge","char":"mitya","ev":"action","f":5684,"params":null}
 {"dur":"403091f7047dc131","ev":"aura","f":5712,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":5712,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":5724,"tag":6,"target":1}
 {"dur":"4006bca1af286c80","ev":"aura","f":5746,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bacb466fabd51c","dur":"4039000000000000","ele":"electro","ev":"damage","f":5746,"tag":2,"target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9704e4c22f3de","dur":"4039000000000000","ele":"electro","ev":"damage","f":5746,"tag":2,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":5746,"tag":6,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":5749,"params":null}
 {"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":5764,"name":"swirl-electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a135379dd7a6b2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5764,"tag":6,"target":1}
 {"dur":"403077047dc11f90","ev":"aura","f":5764,"mod":"electro","target":1}
@@ -375,147 +378,150 @@
 {"change":"4013ef34d6a161e5","char":"sucrose","ev":"energy","f":5765,"particle":true,"pre":"4021f0e2c12ad81b","src":"mitya"}
 {"ele":"electro","ev":"particle","f":5765,"num":"4014000000000000","src":"mitya"}
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":5765,"tag":23,"target":1}
-{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e289f599c8a0a0","dur":"0000000000000000","ele":"electro","ev":"damage","f":5797,"tag":35,"target":1}
+{"dur":"402a8b3a62ce98be","ev":"aura","f":5768,"mod":"electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a9b2b19809583d","dur":"4039000000000000","ele":"electro","ev":"damage","f":5768,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":5768,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a74708d87af784","dur":"0000000000000000","ele":"electro","ev":"damage","f":5788,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":5788,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":5800,"tag":6,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":5800,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":5812,"tag":6,"target":1}
-{"dur":"402e1f7047dc1204","ev":"aura","f":5819,"mod":"electro","target":1}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ab113339b9b424","dur":"4039000000000000","ele":"electro","ev":"damage","f":5819,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":5819,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac0e2f95e68e07","dur":"0000000000000000","ele":"electro","ev":"damage","f":5820,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":5820,"params":null}
 {"dur":"4030c7dc11f7048e","ev":"aura","f":5834,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":5834,"tag":6,"target":1}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a88486aded4f53","dur":"0000000000000000","ele":"electro","ev":"damage","f":5839,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":5839,"params":null}
-{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ad8cd8818d224c","dur":"0000000000000000","ele":"electro","ev":"damage","f":5871,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":5871,"params":null}
 {"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":5877,"name":"swirl-electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a135379dd7a6b2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":5877,"tag":6,"target":1}
 {"dur":"403077047dc11f90","ev":"aura","f":5877,"mod":"electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407d719b57d8d390","dur":"4039000000000000","ele":"electro","ev":"damage","f":5877,"tag":6,"target":1}
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":5878,"tag":23,"target":1}
+{"dur":"403080000000001f","ev":"aura","f":5882,"mod":"electro","target":1}
+{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":5882,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9704e4c22f3de","dur":"4039000000000000","ele":"electro","ev":"damage","f":5882,"tag":2,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":5885,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":5888,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":5900,"tag":6,"target":1}
+{"dur":"3fe8b3a62ce98c00","ev":"aura","f":5904,"mod":"electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a9b2b19809583d","dur":"4039000000000000","ele":"electro","ev":"damage","f":5904,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":5904,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":5922,"tag":6,"target":1}
-{"dur":"4030800000000012","ev":"aura","f":5933,"mod":"electro","target":1}
-{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":5933,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bacb466fabd51c","dur":"4039000000000000","ele":"electro","ev":"damage","f":5933,"tag":2,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":5936,"params":null}
-{"dur":"3fe8b3a62ce98c00","ev":"aura","f":5955,"mod":"electro","target":1}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ab113339b9b424","dur":"4039000000000000","ele":"electro","ev":"damage","f":5955,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":5955,"params":null}
-{"dur":"3fe674c59d316800","ev":"aura","f":5975,"mod":"electro","target":1}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a88486aded4f53","dur":"4039000000000000","ele":"electro","ev":"damage","f":5975,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":5975,"params":null}
+{"dur":"3fe674c59d316800","ev":"aura","f":5924,"mod":"electro","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a74708d87af784","dur":"4039000000000000","ele":"electro","ev":"damage","f":5924,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":5924,"params":null}
 {"dur":"40317b823ee08fc7","ev":"aura","f":5976,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":5976,"tag":6,"target":1}
+{"dur":"4001674c59d31700","ev":"aura","f":5986,"mod":"electro","target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9704e4c22f3de","dur":"4039000000000000","ele":"electro","ev":"damage","f":5986,"tag":2,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":5988,"tag":6,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":5989,"params":null}
 {"change":"4001c36113404ea5","char":"mitya","ev":"energy","f":6001,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":6001,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":6001,"particle":true,"pre":"4047514230d204f0","src":"drop"}
 {"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":6001,"particle":true,"pre":"402be87d2c7b890e","src":"drop"}
 {"ele":"none","ev":"particle","f":6001,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a9b2b19809583d","dur":"0000000000000000","ele":"electro","ev":"damage","f":6008,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":6008,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":6010,"tag":6,"target":1}
-{"dur":"4001674c59d31700","ev":"aura","f":6037,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bacb466fabd51c","dur":"4039000000000000","ele":"electro","ev":"damage","f":6037,"tag":2,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":6040,"params":null}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ab113339b9b424","dur":"0000000000000000","ele":"electro","ev":"damage","f":6059,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":6059,"params":null}
+{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":6028,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a74708d87af784","dur":"0000000000000000","ele":"electro","ev":"damage","f":6028,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":6028,"params":null}
+{"dur":"4004c59d31674d00","ev":"aura","f":6060,"mod":"electro","target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac0e2f95e68e07","dur":"4039000000000000","ele":"electro","ev":"damage","f":6060,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":6060,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":6064,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":6076,"tag":6,"target":1}
-{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":6079,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a88486aded4f53","dur":"0000000000000000","ele":"electro","ev":"damage","f":6079,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":6079,"params":null}
 {"dur":"40111f7047dc126e","ev":"aura","f":6098,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":6098,"tag":6,"target":1}
-{"dur":"4004c59d31674d00","ev":"aura","f":6111,"mod":"electro","target":1}
-{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ad8cd8818d224c","dur":"4039000000000000","ele":"electro","ev":"damage","f":6111,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":6111,"params":null}
+{"dur":"4001674c59d31700","ev":"aura","f":6122,"mod":"electro","target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9704e4c22f3de","dur":"4039000000000000","ele":"electro","ev":"damage","f":6122,"tag":2,"target":1}
+{"action":"swap","char":"mitya","ev":"action","f":6122,"params":null}
+{"ev":"swap","f":6134,"from":"mitya","to":"odette"}
+{"action":"skill","char":"odette","ev":"action","f":6134,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":6152,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":6164,"tag":6,"target":1}
-{"dur":"4001674c59d31700","ev":"aura","f":6173,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b6541007b9dc42","dur":"4039000000000000","ele":"electro","ev":"damage","f":6173,"tag":2,"target":1}
-{"action":"swap","char":"mitya","ev":"action","f":6173,"params":null}
-{"ev":"swap","f":6185,"from":"mitya","to":"odette"}
-{"action":"skill","char":"odette","ev":"action","f":6185,"params":null}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":6186,"tag":6,"target":1}
-{"ev":"aura_gone","f":6208,"mod":"electro","target":1}
-{"change":"3ffff94855da2728","char":"mitya","ev":"energy","f":6208,"particle":true,"pre":"404e000000000000","src":"electro-res"}
-{"change":"3ff1c36113404ea5","char":"odette","ev":"energy","f":6208,"particle":true,"pre":"404e000000000000","src":"electro-res"}
-{"change":"400bfb1c3a959f86","char":"valeriy","ev":"energy","f":6208,"particle":true,"pre":"40487bb8b342eb96","src":"electro-res"}
-{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":6208,"particle":true,"pre":"402fe52157689ca2","src":"electro-res"}
-{"ele":"electro","ev":"particle","f":6208,"num":"3ff0000000000000","src":"electro-res"}
-{"abil":"Adagio: Phantom Night Dancers","char":"odette","ev":"reaction","f":6208,"name":"stellarconduct","target":1}
-{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b5beb646f56701","dur":"4018e98b3a62cec0","ele":"cryo","ev":"damage","f":6208,"tag":4,"target":1}
-{"action":"skill","char":"odette","ev":"action","f":6226,"params":null}
-{"dur":"4034000000000000","ev":"aura","f":6237,"mod":"cryo","target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6237,"tag":4,"target":1}
+{"ev":"aura_gone","f":6157,"mod":"electro","target":1}
+{"change":"3ffff94855da2728","char":"mitya","ev":"energy","f":6157,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3ff1c36113404ea5","char":"odette","ev":"energy","f":6157,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"400bfb1c3a959f86","char":"valeriy","ev":"energy","f":6157,"particle":true,"pre":"40487bb8b342eb96","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":6157,"particle":true,"pre":"402fe52157689ca2","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":6157,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Adagio: Phantom Night Dancers","char":"odette","ev":"reaction","f":6157,"name":"stellarconduct","target":1}
+{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b5beb646f56701","dur":"4018e98b3a62cec0","ele":"cryo","ev":"damage","f":6157,"tag":4,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090df2df05ac161","dur":"0000000000000000","ele":"electro","ev":"damage","f":6164,"tag":6,"target":1}
+{"action":"skill","char":"odette","ev":"action","f":6175,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090df2df05ac161","dur":"0000000000000000","ele":"electro","ev":"damage","f":6186,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":6186,"mod":"cryo","target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6186,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6195,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6203,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"411244ba15c313ed","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6237,"tag":35,"target":1}
 {"ev":"aura_gone","f":6240,"mod":"cryo","target":1}
 {"abil":"Burst (Tick)","char":"valeriy","ev":"reaction","f":6240,"name":"stellarconduct","target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090df2df05ac161","dur":"40146bca1af286c0","ele":"electro","ev":"damage","f":6240,"tag":6,"target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6246,"tag":4,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090df2df05ac161","dur":"401b286bca1af2c0","ele":"electro","ev":"damage","f":6240,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090df2df05ac161","dur":"0000000000000000","ele":"electro","ev":"damage","f":6252,"tag":6,"target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6254,"tag":4,"target":1}
-{"abil":"Coda at Dawn's Tolling (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"411244ba15c313ed","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6288,"tag":35,"target":1}
-{"action":"swap","char":"odette","ev":"action","f":6303,"params":null}
-{"change":"400aa5119ce075f8","char":"mitya","ev":"energy","f":6308,"particle":true,"pre":"404e000000000000","src":"odette"}
-{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":6308,"particle":true,"pre":"404e000000000000","src":"odette"}
-{"change":"4017514230d204ef","char":"valeriy","ev":"energy","f":6308,"particle":true,"pre":"404a3b6a76ec458e","src":"odette"}
-{"change":"4013ef34d6a161e5","char":"sucrose","ev":"energy","f":6308,"particle":true,"pre":"4030f1b9b66f9336","src":"odette"}
-{"ele":"cryo","ev":"particle","f":6308,"num":"4014000000000000","src":"odette"}
-{"ev":"swap","f":6315,"from":"odette","to":"sucrose"}
-{"action":"skill","char":"sucrose","ev":"action","f":6315,"params":null}
-{"dur":"4034000000000000","ev":"aura","f":6340,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a96029d0ef6246","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6340,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d874035211c9e8","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6340,"tag":35,"target":1}
-{"abil":"Astable Anemohypostasis Creation-6308","char":"sucrose","ev":"reaction","f":6357,"name":"stellarswirl","target":1}
-{"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a88e5d3445baaf","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6357,"tag":4,"target":1}
-{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40bbd1e69fef5905","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6360,"tag":34,"target":1}
-{"dur":"4030531674c59d39","ev":"aura","f":6449,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2239c858cafb5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6449,"tag":4,"target":1}
-{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40daedf40342480d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6449,"tag":35,"target":1}
-{"change":"400550dae3e6c4c6","char":"mitya","ev":"energy","f":6457,"particle":true,"pre":"404e000000000000","src":"sucrose"}
-{"change":"400550dae3e6c4c6","char":"odette","ev":"energy","f":6457,"particle":true,"pre":"404e000000000000","src":"sucrose"}
-{"change":"4012a768270e6a59","char":"valeriy","ev":"energy","f":6457,"particle":true,"pre":"404d2592bd06862c","src":"sucrose"}
-{"change":"4033ef34d6a161e5","char":"sucrose","ev":"energy","f":6457,"particle":true,"pre":"4035ed86ec17ebaf","src":"sucrose"}
-{"ele":"anemo","ev":"particle","f":6457,"num":"4010000000000000","src":"sucrose"}
-{"dur":"4034000000000000","ev":"aura","f":6538,"mod":"cryo","target":1}
-{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40d5079b164e479a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6538,"tag":34,"target":1}
-{"dur":"40118b3a62ce9928","ev":"aura","f":6574,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae570a2cb4909f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6574,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d527a59c3222bb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6574,"tag":35,"target":1}
+{"action":"swap","char":"odette","ev":"action","f":6252,"params":null}
+{"change":"400aa5119ce075f8","char":"mitya","ev":"energy","f":6257,"particle":true,"pre":"404e000000000000","src":"odette"}
+{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":6257,"particle":true,"pre":"404e000000000000","src":"odette"}
+{"change":"4017514230d204ef","char":"valeriy","ev":"energy","f":6257,"particle":true,"pre":"404a3b6a76ec458e","src":"odette"}
+{"change":"4013ef34d6a161e5","char":"sucrose","ev":"energy","f":6257,"particle":true,"pre":"4030f1b9b66f9336","src":"odette"}
+{"ele":"cryo","ev":"particle","f":6257,"num":"4014000000000000","src":"odette"}
+{"ev":"swap","f":6264,"from":"odette","to":"sucrose"}
+{"action":"skill","char":"sucrose","ev":"action","f":6264,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":6289,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a96029d0ef6246","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6289,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d874035211c9e8","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6289,"tag":35,"target":1}
+{"abil":"Astable Anemohypostasis Creation-6308","char":"sucrose","ev":"reaction","f":6306,"name":"stellarswirl","target":1}
+{"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a88e5d3445baaf","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6306,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40bbd1e69fef5905","dur":"0000000000000000","ele":"anemo","ev":"damage","f":6309,"tag":34,"target":1}
+{"dur":"4030531674c59d39","ev":"aura","f":6398,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2239c858cafb5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6398,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40daedf40342480d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6398,"tag":35,"target":1}
+{"change":"400550dae3e6c4c6","char":"mitya","ev":"energy","f":6406,"particle":true,"pre":"404e000000000000","src":"sucrose"}
+{"change":"400550dae3e6c4c6","char":"odette","ev":"energy","f":6406,"particle":true,"pre":"404e000000000000","src":"sucrose"}
+{"change":"4012a768270e6a59","char":"valeriy","ev":"energy","f":6406,"particle":true,"pre":"404d2592bd06862c","src":"sucrose"}
+{"change":"4033ef34d6a161e5","char":"sucrose","ev":"energy","f":6406,"particle":true,"pre":"4035ed86ec17ebaf","src":"sucrose"}
+{"ele":"anemo","ev":"particle","f":6406,"num":"4010000000000000","src":"sucrose"}
+{"dur":"4034000000000000","ev":"aura","f":6487,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40d5079b164e479a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6487,"tag":34,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":6523,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae570a2cb4909f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6523,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d527a59c3222bb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6523,"tag":35,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":6601,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":6601,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":6601,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":6601,"particle":true,"pre":"4044ee5de15ca6ca","src":"drop"}
 {"ele":"none","ev":"particle","f":6601,"num":"3ff0000000000000","src":"drop"}
-{"dur":"400e98b3a62cea80","ev":"aura","f":6683,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2239c858cafb5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6683,"tag":4,"target":1}
-{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d94b70c9776144","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6683,"tag":35,"target":1}
-{"dur":"40118b3a62ce9928","ev":"aura","f":6808,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a72909b899782b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6808,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d23acad23562b7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6808,"tag":36,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":6917,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40abb17baaabcbc4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6917,"tag":4,"target":1}
-{"dur":"40118b3a62ce9928","ev":"aura","f":7042,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a2201dde61d87b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":7042,"tag":4,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":7151,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":7151,"tag":4,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":6632,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2239c858cafb5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6632,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d94b70c9776144","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6632,"tag":35,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":6757,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae925483080505","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6757,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d5d6585f2b7eb2","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6757,"tag":35,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":6866,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2470f0f5ce7c3","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6866,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d3730306c4d640","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6866,"tag":35,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":6991,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a79026d44bffd4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":6991,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c7de681e69f9eb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":6991,"tag":35,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":7100,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ac2cc7473d40d7","dur":"4039000000000000","ele":"cryo","ev":"damage","f":7100,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40cc8a289d692f41","dur":"0000000000000000","ele":"cryo","ev":"damage","f":7100,"tag":35,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":7201,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":7201,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":7201,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":7201,"particle":true,"pre":"404697a24894c448","src":"drop"}
 {"ele":"none","ev":"particle","f":7201,"num":"3ff0000000000000","src":"drop"}
-{"dur":"40118b3a62ce9928","ev":"aura","f":7276,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a2201dde61d87b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":7276,"tag":4,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":7385,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":7385,"tag":4,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":7225,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a79026d44bffd4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":7225,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c7de681e69f9eb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":7225,"tag":35,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":7334,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ac2cc7473d40d7","dur":"4039000000000000","ele":"cryo","ev":"damage","f":7334,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40cc8a289d692f41","dur":"0000000000000000","ele":"cryo","ev":"damage","f":7334,"tag":35,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":7801,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":7801,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":7801,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":7801,"particle":true,"pre":"404840e6afcce1c6","src":"drop"}
 {"ele":"none","ev":"particle","f":7801,"num":"3ff0000000000000","src":"drop"}
-{"ev":"aura_gone","f":7955,"mod":"cryo","target":1}
-{"ele":"dendro","ev":"aura_gone","f":7955,"target":1}
+{"ev":"aura_gone","f":7904,"mod":"cryo","target":1}
+{"ele":"dendro","ev":"aura_gone","f":7904,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":8401,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":8401,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":8401,"particle":true,"pre":"404e000000000000","src":"drop"}
@@ -605,7 +611,7 @@
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":13452,"tag":23,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408ee17d4bb39bf0","dur":"0000000000000000","ele":"electro","ev":"damage","f":13458,"tag":6,"target":1}
 {"dur":"4034000000000000","ev":"aura","f":13465,"mod":"electro","target":1}
-{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b829453a0c72a7","dur":"4039000000000000","ele":"electro","ev":"damage","f":13465,"tag":4,"target":1}
+{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b6f0651b94bec5","dur":"4039000000000000","ele":"electro","ev":"damage","f":13465,"tag":4,"target":1}
 {"action":"burst","char":"mitya","ev":"action","f":13484,"params":null}
 {"char":"mitya","cost":"404e000000000000","ev":"burst","f":13488,"pre":"404e000000000000"}
 {"dur":"403091f7047dc131","ev":"aura","f":13512,"mod":"electro","target":1}
@@ -623,153 +629,152 @@
 {"ele":"electro","ev":"particle","f":13565,"num":"4014000000000000","src":"mitya"}
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":13565,"tag":23,"target":1}
 {"action":"charge","char":"mitya","ev":"action","f":13590,"params":null}
-{"dur":"40313ca1af286be7","ev":"aura","f":13600,"mod":"electro","target":1}
-{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40d606d6532d0733","dur":"4039000000000000","ele":"electro","ev":"damage","f":13600,"tag":6,"target":1}
+{"dur":"40429e50d79435f4","ev":"aura","f":13600,"mod":"electro","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40d4e99a3d3bc305","dur":"4049000000000000","ele":"electro","ev":"damage","f":13600,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":13600,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":13612,"tag":6,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"0000000000000000","ele":"electro","ev":"damage","f":13612,"tag":6,"target":1}
 {"dur":"4030c7dc11f7048e","ev":"aura","f":13634,"mod":"electro","target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":13634,"tag":6,"target":1}
-{"dur":"3ffd31674c59d400","ev":"aura","f":13652,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bedc2eda4678d1","dur":"4039000000000000","ele":"electro","ev":"damage","f":13652,"tag":2,"target":1}
-{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e55a2ae9342e98","dur":"0000000000000000","ele":"electro","ev":"damage","f":13670,"tag":35,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"4039000000000000","ele":"electro","ev":"damage","f":13634,"tag":6,"target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40c12d785c1ece2d","dur":"4039000000000000","ele":"electro","ev":"damage","f":13652,"tag":2,"target":1}
+{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40f1b256bb21df6b","dur":"0000000000000000","ele":"electro","ev":"damage","f":13670,"tag":35,"target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":13677,"name":"swirl-electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a135379dd7a6b2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":13677,"tag":6,"target":1}
 {"dur":"403077047dc11f90","ev":"aura","f":13677,"mod":"electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407d719b57d8d390","dur":"4039000000000000","ele":"electro","ev":"damage","f":13677,"tag":6,"target":1}
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":13678,"tag":23,"target":1}
-{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e55a2ae9342e98","dur":"0000000000000000","ele":"electro","ev":"damage","f":13688,"tag":35,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":13688,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":13700,"tag":6,"target":1}
-{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e55a2ae9342e98","dur":"0000000000000000","ele":"electro","ev":"damage","f":13706,"tag":35,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":13722,"tag":6,"target":1}
-{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e55a2ae9342e98","dur":"0000000000000000","ele":"electro","ev":"damage","f":13757,"tag":35,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":13760,"params":null}
+{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40f1b256bb21df6b","dur":"0000000000000000","ele":"electro","ev":"damage","f":13688,"tag":35,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"0000000000000000","ele":"electro","ev":"damage","f":13688,"tag":6,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"0000000000000000","ele":"electro","ev":"damage","f":13700,"tag":6,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"0000000000000000","ele":"electro","ev":"damage","f":13722,"tag":6,"target":1}
+{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40f1b256bb21df6b","dur":"0000000000000000","ele":"electro","ev":"damage","f":13739,"tag":35,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":13742,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a80c48a18dd41c","dur":"4039000000000000","ele":"electro","ev":"damage","f":13761,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":13761,"params":null}
 {"dur":"40317b823ee08fc7","ev":"aura","f":13776,"mod":"electro","target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":13776,"tag":6,"target":1}
-{"dur":"4030f4c59d316756","ev":"aura","f":13779,"mod":"electro","target":1}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40af2cb81ecac7d9","dur":"4039000000000000","ele":"electro","ev":"damage","f":13779,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":13779,"params":null}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":13788,"tag":6,"target":1}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac3d002e4456bd","dur":"0000000000000000","ele":"electro","ev":"damage","f":13799,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":13799,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"4039000000000000","ele":"electro","ev":"damage","f":13776,"tag":6,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a3c1261acf536b","dur":"0000000000000000","ele":"electro","ev":"damage","f":13781,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":13781,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"0000000000000000","ele":"electro","ev":"damage","f":13788,"tag":6,"target":1}
 {"change":"4001c36113404ea5","char":"mitya","ev":"energy","f":13801,"particle":true,"pre":"4030a72b020c49bb","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":13801,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":13801,"particle":true,"pre":"4047514230d204f0","src":"drop"}
 {"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":13801,"particle":true,"pre":"402be87d2c7b890e","src":"drop"}
 {"ele":"none","ev":"particle","f":13801,"num":"3ff0000000000000","src":"drop"}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":13810,"tag":6,"target":1}
-{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b10469a2406f8c","dur":"0000000000000000","ele":"electro","ev":"damage","f":13831,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":13831,"params":null}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":13864,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":13876,"tag":6,"target":1}
-{"dur":"401000000000007e","ev":"aura","f":13893,"mod":"electro","target":1}
-{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":13893,"particle":false,"pre":"4032df9724745390","src":"na-ca-on-hit"}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bedc2eda4678d1","dur":"4039000000000000","ele":"electro","ev":"damage","f":13893,"tag":2,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":13896,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"0000000000000000","ele":"electro","ev":"damage","f":13810,"tag":6,"target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac3abdf10e9872","dur":"0000000000000000","ele":"electro","ev":"damage","f":13813,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":13813,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4092703f012ffb90","dur":"0000000000000000","ele":"electro","ev":"damage","f":13864,"tag":6,"target":1}
+{"dur":"400131674c59d580","ev":"aura","f":13875,"mod":"electro","target":1}
+{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":13875,"particle":false,"pre":"4032df9724745390","src":"na-ca-on-hit"}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40c06d14b1b0a85b","dur":"4039000000000000","ele":"electro","ev":"damage","f":13875,"tag":2,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4092703f012ffb90","dur":"0000000000000000","ele":"electro","ev":"damage","f":13876,"tag":6,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":13878,"params":null}
+{"dur":"3fe8b3a62ce98c00","ev":"aura","f":13897,"mod":"electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a6fef240e2d2d3","dur":"4039000000000000","ele":"electro","ev":"damage","f":13897,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":13897,"params":null}
 {"dur":"40111f7047dc126e","ev":"aura","f":13898,"mod":"electro","target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":13898,"tag":6,"target":1}
-{"dur":"3fe8b3a62ce98c00","ev":"aura","f":13915,"mod":"electro","target":1}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40af2cb81ecac7d9","dur":"4039000000000000","ele":"electro","ev":"damage","f":13915,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":13915,"params":null}
-{"dur":"3fe674c59d316800","ev":"aura","f":13935,"mod":"electro","target":1}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac3d002e4456bd","dur":"4039000000000000","ele":"electro","ev":"damage","f":13935,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":13935,"params":null}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":13952,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":13964,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":13986,"tag":6,"target":1}
-{"dur":"4001674c59d31700","ev":"aura","f":13997,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9b77c60900f5a","dur":"4039000000000000","ele":"electro","ev":"damage","f":13997,"tag":2,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":14000,"params":null}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a9fa996efe5135","dur":"0000000000000000","ele":"electro","ev":"damage","f":14019,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":14019,"params":null}
-{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":14039,"particle":false,"pre":"4033df9724745390","src":"na-ca-on-hit"}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a7882ad138f2f3","dur":"0000000000000000","ele":"electro","ev":"damage","f":14039,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":14039,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4092703f012ffb90","dur":"4039000000000000","ele":"electro","ev":"damage","f":13898,"tag":6,"target":1}
+{"dur":"3fe674c59d316800","ev":"aura","f":13917,"mod":"electro","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a2e3e609a30e2c","dur":"4039000000000000","ele":"electro","ev":"damage","f":13917,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":13917,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090073871230483","dur":"0000000000000000","ele":"electro","ev":"damage","f":13952,"tag":6,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090073871230483","dur":"0000000000000000","ele":"electro","ev":"damage","f":13964,"tag":6,"target":1}
+{"dur":"4001674c59d31700","ev":"aura","f":13979,"mod":"electro","target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bc8ecb4c599d2c","dur":"4039000000000000","ele":"electro","ev":"damage","f":13979,"tag":2,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":13982,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090073871230483","dur":"0000000000000000","ele":"electro","ev":"damage","f":13986,"tag":6,"target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a3fd692cb11850","dur":"0000000000000000","ele":"electro","ev":"damage","f":14001,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":14001,"params":null}
+{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":14021,"particle":false,"pre":"4033df9724745390","src":"na-ca-on-hit"}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a06bc1464923be","dur":"0000000000000000","ele":"electro","ev":"damage","f":14021,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":14021,"params":null}
 {"dur":"4013ee08fb823f46","ev":"aura","f":14040,"mod":"electro","target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"4039000000000000","ele":"electro","ev":"damage","f":14040,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":14052,"tag":6,"target":1}
-{"dur":"4004c59d31674d00","ev":"aura","f":14071,"mod":"electro","target":1}
-{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac5cb00e6b6495","dur":"4039000000000000","ele":"electro","ev":"damage","f":14071,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":14071,"params":null}
-{"dur":"4001674c59d31700","ev":"aura","f":14133,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9b77c60900f5a","dur":"4039000000000000","ele":"electro","ev":"damage","f":14133,"tag":2,"target":1}
-{"action":"swap","char":"mitya","ev":"action","f":14133,"params":null}
-{"ev":"swap","f":14145,"from":"mitya","to":"odette"}
-{"action":"skill","char":"odette","ev":"action","f":14145,"params":null}
-{"ev":"aura_gone","f":14168,"mod":"electro","target":1}
-{"change":"3ffff94855da2728","char":"mitya","ev":"energy","f":14168,"particle":true,"pre":"4034df9724745390","src":"electro-res"}
-{"change":"3ff1c36113404ea5","char":"odette","ev":"energy","f":14168,"particle":true,"pre":"404e000000000000","src":"electro-res"}
-{"change":"400bfb1c3a959f86","char":"valeriy","ev":"energy","f":14168,"particle":true,"pre":"40487bb8b342eb96","src":"electro-res"}
-{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":14168,"particle":true,"pre":"402fe52157689ca2","src":"electro-res"}
-{"ele":"electro","ev":"particle","f":14168,"num":"3ff0000000000000","src":"electro-res"}
-{"abil":"Adagio: Phantom Night Dancers","char":"odette","ev":"reaction","f":14168,"name":"stellarconduct","target":1}
-{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b5beb646f56701","dur":"4018e98b3a62cec0","ele":"cryo","ev":"damage","f":14168,"tag":4,"target":1}
-{"action":"skill","char":"odette","ev":"action","f":14186,"params":null}
-{"dur":"4034000000000000","ev":"aura","f":14197,"mod":"cryo","target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14197,"tag":4,"target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14206,"tag":4,"target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14214,"tag":4,"target":1}
-{"abil":"Coda at Dawn's Tolling (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"410e50e153b6b9e7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14248,"tag":35,"target":1}
-{"action":"swap","char":"odette","ev":"action","f":14263,"params":null}
-{"change":"400aa5119ce075f8","char":"mitya","ev":"energy","f":14268,"particle":true,"pre":"4036df2ba9d1f602","src":"odette"}
-{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":14268,"particle":true,"pre":"404e000000000000","src":"odette"}
-{"change":"4017514230d204ef","char":"valeriy","ev":"energy","f":14268,"particle":true,"pre":"404a3b6a76ec458e","src":"odette"}
-{"change":"4013ef34d6a161e5","char":"sucrose","ev":"energy","f":14268,"particle":true,"pre":"4030f1b9b66f9336","src":"odette"}
-{"ele":"cryo","ev":"particle","f":14268,"num":"4014000000000000","src":"odette"}
-{"ev":"swap","f":14275,"from":"odette","to":"sucrose"}
-{"action":"skill","char":"sucrose","ev":"action","f":14275,"params":null}
-{"dur":"400c11f7047dc200","ev":"aura","f":14300,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a96029d0ef6246","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14300,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d40df72ebf1f93","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14300,"tag":35,"target":1}
-{"abil":"Astable Anemohypostasis Creation-6308","char":"sucrose","ev":"reaction","f":14317,"name":"stellarswirl","target":1}
-{"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a88e5d3445baaf","dur":"0000000000000000","ele":"anemo","ev":"damage","f":14317,"tag":4,"target":1}
-{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b80ba5de84796a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":14320,"tag":34,"target":1}
-{"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":14401,"particle":true,"pre":"403a33cddd6e04c1","src":"drop"}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090073871230483","dur":"4039000000000000","ele":"electro","ev":"damage","f":14040,"tag":6,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090073871230483","dur":"0000000000000000","ele":"electro","ev":"damage","f":14052,"tag":6,"target":1}
+{"dur":"4004c59d31674d00","ev":"aura","f":14053,"mod":"electro","target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a7773ab060eeba","dur":"4039000000000000","ele":"electro","ev":"damage","f":14053,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":14053,"params":null}
+{"dur":"4001674c59d31700","ev":"aura","f":14115,"mod":"electro","target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bcfcbb1b73fbed","dur":"4039000000000000","ele":"electro","ev":"damage","f":14115,"tag":2,"target":1}
+{"action":"swap","char":"mitya","ev":"action","f":14115,"params":null}
+{"ev":"swap","f":14127,"from":"mitya","to":"odette"}
+{"action":"skill","char":"odette","ev":"action","f":14127,"params":null}
+{"ev":"aura_gone","f":14150,"mod":"electro","target":1}
+{"change":"3ffff94855da2728","char":"mitya","ev":"energy","f":14150,"particle":true,"pre":"4034df9724745390","src":"electro-res"}
+{"change":"3ff1c36113404ea5","char":"odette","ev":"energy","f":14150,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"400bfb1c3a959f86","char":"valeriy","ev":"energy","f":14150,"particle":true,"pre":"40487bb8b342eb96","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":14150,"particle":true,"pre":"402fe52157689ca2","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":14150,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Adagio: Phantom Night Dancers","char":"odette","ev":"reaction","f":14150,"name":"stellarconduct","target":1}
+{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bd5b0fac9817d9","dur":"4018e98b3a62cec0","ele":"cryo","ev":"damage","f":14150,"tag":4,"target":1}
+{"action":"skill","char":"odette","ev":"action","f":14168,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":14179,"mod":"cryo","target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bb3e67e5f9cd37","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14179,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bb3e67e5f9cd37","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14188,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bb3e67e5f9cd37","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14196,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"410a86c5293fe2ab","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14230,"tag":35,"target":1}
+{"action":"swap","char":"odette","ev":"action","f":14245,"params":null}
+{"change":"400aa5119ce075f8","char":"mitya","ev":"energy","f":14250,"particle":true,"pre":"4036df2ba9d1f602","src":"odette"}
+{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":14250,"particle":true,"pre":"404e000000000000","src":"odette"}
+{"change":"4017514230d204ef","char":"valeriy","ev":"energy","f":14250,"particle":true,"pre":"404a3b6a76ec458e","src":"odette"}
+{"change":"4013ef34d6a161e5","char":"sucrose","ev":"energy","f":14250,"particle":true,"pre":"4030f1b9b66f9336","src":"odette"}
+{"ele":"cryo","ev":"particle","f":14250,"num":"4014000000000000","src":"odette"}
+{"ev":"swap","f":14257,"from":"odette","to":"sucrose"}
+{"action":"skill","char":"sucrose","ev":"action","f":14257,"params":null}
+{"dur":"400c11f7047dc200","ev":"aura","f":14282,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a87828529db10d","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14282,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d18c3848e73ba1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14282,"tag":35,"target":1}
+{"abil":"Astable Anemohypostasis Creation-6308","char":"sucrose","ev":"reaction","f":14299,"name":"stellarswirl","target":1}
+{"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a88e5d3445baaf","dur":"0000000000000000","ele":"anemo","ev":"damage","f":14299,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40bbd1e69fef5905","dur":"0000000000000000","ele":"anemo","ev":"damage","f":14302,"tag":34,"target":1}
+{"dur":"4030531674c59d39","ev":"aura","f":14391,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2470f0f5ce7c3","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14391,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40dbcc56b90a9cf5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14391,"tag":35,"target":1}
+{"change":"400550dae3e6c4c6","char":"mitya","ev":"energy","f":14399,"particle":true,"pre":"403a33cddd6e04c1","src":"sucrose"}
+{"change":"400550dae3e6c4c6","char":"odette","ev":"energy","f":14399,"particle":true,"pre":"404e000000000000","src":"sucrose"}
+{"change":"4012a768270e6a59","char":"valeriy","ev":"energy","f":14399,"particle":true,"pre":"404d2592bd06862c","src":"sucrose"}
+{"change":"4033ef34d6a161e5","char":"sucrose","ev":"energy","f":14399,"particle":true,"pre":"4035ed86ec17ebaf","src":"sucrose"}
+{"ele":"anemo","ev":"particle","f":14399,"num":"4010000000000000","src":"sucrose"}
+{"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":14401,"particle":true,"pre":"403cdde939eadd5a","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":14401,"particle":true,"pre":"404e000000000000","src":"drop"}
-{"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":14401,"particle":true,"pre":"404d2592bd06862c","src":"drop"}
-{"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":14401,"particle":true,"pre":"4035ed86ec17ebaf","src":"drop"}
+{"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":14401,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":14401,"particle":true,"pre":"4044ee5de15ca6ca","src":"drop"}
 {"ele":"none","ev":"particle","f":14401,"num":"3ff0000000000000","src":"drop"}
-{"dur":"4030531674c59d39","ev":"aura","f":14409,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b20029fbbc77a6","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14409,"tag":4,"target":1}
-{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40da0f914d79f326","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14409,"tag":35,"target":1}
-{"change":"400550dae3e6c4c6","char":"mitya","ev":"energy","f":14417,"particle":true,"pre":"403b88db8bac710d","src":"sucrose"}
-{"change":"400550dae3e6c4c6","char":"odette","ev":"energy","f":14417,"particle":true,"pre":"404e000000000000","src":"sucrose"}
-{"change":"4012a768270e6a59","char":"valeriy","ev":"energy","f":14417,"particle":true,"pre":"404e000000000000","src":"sucrose"}
-{"change":"4033ef34d6a161e5","char":"sucrose","ev":"energy","f":14417,"particle":true,"pre":"4039400fba8826aa","src":"sucrose"}
-{"ele":"anemo","ev":"particle","f":14417,"num":"4010000000000000","src":"sucrose"}
-{"dur":"4034000000000000","ev":"aura","f":14498,"mod":"cryo","target":1}
-{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40d5079b164e479a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14498,"tag":34,"target":1}
-{"dur":"40118b3a62ce9928","ev":"aura","f":14534,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae1bbfd6611c39","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14534,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d478f2d938c6c5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14534,"tag":35,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":14643,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b20029fbbc77a6","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14643,"tag":4,"target":1}
-{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d87a8e2e527f29","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14643,"tag":35,"target":1}
-{"dur":"40118b3a62ce9928","ev":"aura","f":14768,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a72909b899782b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14768,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d23acad23562b7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14768,"tag":36,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":14877,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40abb17baaabcbc4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14877,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":14480,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40d5079b164e479a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14480,"tag":34,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":14516,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae925483080505","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14516,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d5d6585f2b7eb2","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14516,"tag":35,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":14625,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2239c858cafb5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14625,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d94b70c9776144","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14625,"tag":35,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":14750,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae570a2cb4909f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14750,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d527a59c3222bb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14750,"tag":35,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":14859,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b20029fbbc77a6","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14859,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d23bd2d65888da","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14859,"tag":35,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":14984,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a79026d44bffd4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":14984,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c7de681e69f9eb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":14984,"tag":35,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":15001,"particle":true,"pre":"403e32f6e82949a6","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":15001,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":15001,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":15001,"particle":true,"pre":"404697a24894c448","src":"drop"}
 {"ele":"none","ev":"particle","f":15001,"num":"3ff0000000000000","src":"drop"}
-{"dur":"40118b3a62ce9928","ev":"aura","f":15002,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a2201dde61d87b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":15002,"tag":4,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":15111,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":15111,"tag":4,"target":1}
-{"dur":"40118b3a62ce9928","ev":"aura","f":15236,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a2201dde61d87b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":15236,"tag":4,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":15345,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":15345,"tag":4,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":15093,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":15093,"tag":4,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":15218,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a2201dde61d87b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":15218,"tag":4,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":15327,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":15327,"tag":4,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":15601,"particle":true,"pre":"403f88049667b5f2","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":15601,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":15601,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":15601,"particle":true,"pre":"404840e6afcce1c6","src":"drop"}
 {"ele":"none","ev":"particle","f":15601,"num":"3ff0000000000000","src":"drop"}
-{"ev":"aura_gone","f":15915,"mod":"cryo","target":1}
-{"ele":"dendro","ev":"aura_gone","f":15915,"target":1}
+{"ev":"aura_gone","f":15897,"mod":"cryo","target":1}
+{"ele":"dendro","ev":"aura_gone","f":15897,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":16201,"particle":true,"pre":"40406e892253111f","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":16201,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":16201,"particle":true,"pre":"404e000000000000","src":"drop"}
@@ -859,14 +864,15 @@
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":21252,"tag":23,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408ee17d4bb39bf0","dur":"0000000000000000","ele":"electro","ev":"damage","f":21258,"tag":6,"target":1}
 {"dur":"4034000000000000","ev":"aura","f":21265,"mod":"electro","target":1}
-{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b829453a0c72a7","dur":"4039000000000000","ele":"electro","ev":"damage","f":21265,"tag":4,"target":1}
+{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b6f0651b94bec5","dur":"4039000000000000","ele":"electro","ev":"damage","f":21265,"tag":4,"target":1}
 {"action":"charge","char":"mitya","ev":"action","f":21284,"params":null}
 {"dur":"403091f7047dc131","ev":"aura","f":21312,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":21312,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":21324,"tag":6,"target":1}
 {"dur":"4006bca1af286c80","ev":"aura","f":21346,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bacb466fabd51c","dur":"4039000000000000","ele":"electro","ev":"damage","f":21346,"tag":2,"target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9704e4c22f3de","dur":"4039000000000000","ele":"electro","ev":"damage","f":21346,"tag":2,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":21346,"tag":6,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":21349,"params":null}
 {"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":21364,"name":"swirl-electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a135379dd7a6b2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":21364,"tag":6,"target":1}
 {"dur":"403077047dc11f90","ev":"aura","f":21364,"mod":"electro","target":1}
@@ -877,147 +883,150 @@
 {"change":"4013ef34d6a161e5","char":"sucrose","ev":"energy","f":21365,"particle":true,"pre":"4021f0e2c12ad81b","src":"mitya"}
 {"ele":"electro","ev":"particle","f":21365,"num":"4014000000000000","src":"mitya"}
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":21365,"tag":23,"target":1}
-{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e1f0dd2977d53f","dur":"0000000000000000","ele":"electro","ev":"damage","f":21397,"tag":35,"target":1}
+{"dur":"402a8b3a62ce98be","ev":"aura","f":21368,"mod":"electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a9b2b19809583d","dur":"4039000000000000","ele":"electro","ev":"damage","f":21368,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":21368,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a74708d87af784","dur":"0000000000000000","ele":"electro","ev":"damage","f":21388,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":21388,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":21400,"tag":6,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":21400,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":21412,"tag":6,"target":1}
-{"dur":"402e1f7047dc1204","ev":"aura","f":21419,"mod":"electro","target":1}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ab113339b9b424","dur":"4039000000000000","ele":"electro","ev":"damage","f":21419,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":21419,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac0e2f95e68e07","dur":"0000000000000000","ele":"electro","ev":"damage","f":21420,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":21420,"params":null}
 {"dur":"4030c7dc11f7048e","ev":"aura","f":21434,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":21434,"tag":6,"target":1}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a88486aded4f53","dur":"0000000000000000","ele":"electro","ev":"damage","f":21439,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":21439,"params":null}
-{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ad8cd8818d224c","dur":"0000000000000000","ele":"electro","ev":"damage","f":21471,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":21471,"params":null}
 {"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":21477,"name":"swirl-electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a135379dd7a6b2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":21477,"tag":6,"target":1}
 {"dur":"403077047dc11f90","ev":"aura","f":21477,"mod":"electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407d719b57d8d390","dur":"4039000000000000","ele":"electro","ev":"damage","f":21477,"tag":6,"target":1}
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":21478,"tag":23,"target":1}
+{"dur":"403080000000001f","ev":"aura","f":21482,"mod":"electro","target":1}
+{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":21482,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9704e4c22f3de","dur":"4039000000000000","ele":"electro","ev":"damage","f":21482,"tag":2,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":21485,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":21488,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":21500,"tag":6,"target":1}
+{"dur":"3fe8b3a62ce98c00","ev":"aura","f":21504,"mod":"electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a9b2b19809583d","dur":"4039000000000000","ele":"electro","ev":"damage","f":21504,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":21504,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":21522,"tag":6,"target":1}
-{"dur":"4030800000000012","ev":"aura","f":21533,"mod":"electro","target":1}
-{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":21533,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bacb466fabd51c","dur":"4039000000000000","ele":"electro","ev":"damage","f":21533,"tag":2,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":21536,"params":null}
-{"dur":"3fe8b3a62ce98c00","ev":"aura","f":21555,"mod":"electro","target":1}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ab113339b9b424","dur":"4039000000000000","ele":"electro","ev":"damage","f":21555,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":21555,"params":null}
-{"dur":"3fe674c59d316800","ev":"aura","f":21575,"mod":"electro","target":1}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a88486aded4f53","dur":"4039000000000000","ele":"electro","ev":"damage","f":21575,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":21575,"params":null}
+{"dur":"3fe674c59d316800","ev":"aura","f":21524,"mod":"electro","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a74708d87af784","dur":"4039000000000000","ele":"electro","ev":"damage","f":21524,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":21524,"params":null}
 {"dur":"40317b823ee08fc7","ev":"aura","f":21576,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":21576,"tag":6,"target":1}
+{"dur":"4001674c59d31700","ev":"aura","f":21586,"mod":"electro","target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9704e4c22f3de","dur":"4039000000000000","ele":"electro","ev":"damage","f":21586,"tag":2,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":21588,"tag":6,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":21589,"params":null}
 {"change":"4001c36113404ea5","char":"mitya","ev":"energy","f":21601,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":21601,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":21601,"particle":true,"pre":"4047514230d204f0","src":"drop"}
 {"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":21601,"particle":true,"pre":"402be87d2c7b890e","src":"drop"}
 {"ele":"none","ev":"particle","f":21601,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a9b2b19809583d","dur":"0000000000000000","ele":"electro","ev":"damage","f":21608,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":21608,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":21610,"tag":6,"target":1}
-{"dur":"4001674c59d31700","ev":"aura","f":21637,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bacb466fabd51c","dur":"4039000000000000","ele":"electro","ev":"damage","f":21637,"tag":2,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":21640,"params":null}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ab113339b9b424","dur":"0000000000000000","ele":"electro","ev":"damage","f":21659,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":21659,"params":null}
+{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":21628,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a74708d87af784","dur":"0000000000000000","ele":"electro","ev":"damage","f":21628,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":21628,"params":null}
+{"dur":"4004c59d31674d00","ev":"aura","f":21660,"mod":"electro","target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac0e2f95e68e07","dur":"4039000000000000","ele":"electro","ev":"damage","f":21660,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":21660,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":21664,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":21676,"tag":6,"target":1}
-{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":21679,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a88486aded4f53","dur":"0000000000000000","ele":"electro","ev":"damage","f":21679,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":21679,"params":null}
 {"dur":"40111f7047dc126e","ev":"aura","f":21698,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":21698,"tag":6,"target":1}
-{"dur":"4004c59d31674d00","ev":"aura","f":21711,"mod":"electro","target":1}
-{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ad8cd8818d224c","dur":"4039000000000000","ele":"electro","ev":"damage","f":21711,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":21711,"params":null}
+{"dur":"4001674c59d31700","ev":"aura","f":21722,"mod":"electro","target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9704e4c22f3de","dur":"4039000000000000","ele":"electro","ev":"damage","f":21722,"tag":2,"target":1}
+{"action":"swap","char":"mitya","ev":"action","f":21722,"params":null}
+{"ev":"swap","f":21734,"from":"mitya","to":"odette"}
+{"action":"skill","char":"odette","ev":"action","f":21734,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":21752,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":21764,"tag":6,"target":1}
-{"dur":"4001674c59d31700","ev":"aura","f":21773,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b6541007b9dc42","dur":"4039000000000000","ele":"electro","ev":"damage","f":21773,"tag":2,"target":1}
-{"action":"swap","char":"mitya","ev":"action","f":21773,"params":null}
-{"ev":"swap","f":21785,"from":"mitya","to":"odette"}
-{"action":"skill","char":"odette","ev":"action","f":21785,"params":null}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":21786,"tag":6,"target":1}
-{"ev":"aura_gone","f":21808,"mod":"electro","target":1}
-{"change":"3ffff94855da2728","char":"mitya","ev":"energy","f":21808,"particle":true,"pre":"404e000000000000","src":"electro-res"}
-{"change":"3ff1c36113404ea5","char":"odette","ev":"energy","f":21808,"particle":true,"pre":"404e000000000000","src":"electro-res"}
-{"change":"400bfb1c3a959f86","char":"valeriy","ev":"energy","f":21808,"particle":true,"pre":"40487bb8b342eb96","src":"electro-res"}
-{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21808,"particle":true,"pre":"402fe52157689ca2","src":"electro-res"}
-{"ele":"electro","ev":"particle","f":21808,"num":"3ff0000000000000","src":"electro-res"}
-{"abil":"Adagio: Phantom Night Dancers","char":"odette","ev":"reaction","f":21808,"name":"stellarconduct","target":1}
-{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b5beb646f56701","dur":"4018e98b3a62cec0","ele":"cryo","ev":"damage","f":21808,"tag":4,"target":1}
-{"action":"skill","char":"odette","ev":"action","f":21826,"params":null}
-{"dur":"4034000000000000","ev":"aura","f":21837,"mod":"cryo","target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"4039000000000000","ele":"cryo","ev":"damage","f":21837,"tag":4,"target":1}
+{"ev":"aura_gone","f":21757,"mod":"electro","target":1}
+{"change":"3ffff94855da2728","char":"mitya","ev":"energy","f":21757,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"3ff1c36113404ea5","char":"odette","ev":"energy","f":21757,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"400bfb1c3a959f86","char":"valeriy","ev":"energy","f":21757,"particle":true,"pre":"40487bb8b342eb96","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":21757,"particle":true,"pre":"402fe52157689ca2","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":21757,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Adagio: Phantom Night Dancers","char":"odette","ev":"reaction","f":21757,"name":"stellarconduct","target":1}
+{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b5beb646f56701","dur":"4018e98b3a62cec0","ele":"cryo","ev":"damage","f":21757,"tag":4,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090df2df05ac161","dur":"0000000000000000","ele":"electro","ev":"damage","f":21764,"tag":6,"target":1}
+{"action":"skill","char":"odette","ev":"action","f":21775,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090df2df05ac161","dur":"0000000000000000","ele":"electro","ev":"damage","f":21786,"tag":6,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":21786,"mod":"cryo","target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"4039000000000000","ele":"cryo","ev":"damage","f":21786,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":21795,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":21803,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"411244ba15c313ed","dur":"0000000000000000","ele":"cryo","ev":"damage","f":21837,"tag":35,"target":1}
 {"ev":"aura_gone","f":21840,"mod":"cryo","target":1}
 {"abil":"Burst (Tick)","char":"valeriy","ev":"reaction","f":21840,"name":"stellarconduct","target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090df2df05ac161","dur":"40146bca1af286c0","ele":"electro","ev":"damage","f":21840,"tag":6,"target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":21846,"tag":4,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090df2df05ac161","dur":"401b286bca1af2c0","ele":"electro","ev":"damage","f":21840,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090df2df05ac161","dur":"0000000000000000","ele":"electro","ev":"damage","f":21852,"tag":6,"target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":21854,"tag":4,"target":1}
-{"abil":"Coda at Dawn's Tolling (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"411244ba15c313ed","dur":"0000000000000000","ele":"cryo","ev":"damage","f":21888,"tag":35,"target":1}
-{"action":"swap","char":"odette","ev":"action","f":21903,"params":null}
-{"change":"400aa5119ce075f8","char":"mitya","ev":"energy","f":21908,"particle":true,"pre":"404e000000000000","src":"odette"}
-{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":21908,"particle":true,"pre":"404e000000000000","src":"odette"}
-{"change":"4017514230d204ef","char":"valeriy","ev":"energy","f":21908,"particle":true,"pre":"404a3b6a76ec458e","src":"odette"}
-{"change":"4013ef34d6a161e5","char":"sucrose","ev":"energy","f":21908,"particle":true,"pre":"4030f1b9b66f9336","src":"odette"}
-{"ele":"cryo","ev":"particle","f":21908,"num":"4014000000000000","src":"odette"}
-{"ev":"swap","f":21915,"from":"odette","to":"sucrose"}
-{"action":"skill","char":"sucrose","ev":"action","f":21915,"params":null}
-{"dur":"4034000000000000","ev":"aura","f":21940,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a96029d0ef6246","dur":"4039000000000000","ele":"cryo","ev":"damage","f":21940,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d874035211c9e8","dur":"0000000000000000","ele":"cryo","ev":"damage","f":21940,"tag":35,"target":1}
-{"abil":"Astable Anemohypostasis Creation-6308","char":"sucrose","ev":"reaction","f":21957,"name":"stellarswirl","target":1}
-{"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a88e5d3445baaf","dur":"0000000000000000","ele":"anemo","ev":"damage","f":21957,"tag":4,"target":1}
-{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40bbd1e69fef5905","dur":"0000000000000000","ele":"anemo","ev":"damage","f":21960,"tag":34,"target":1}
-{"dur":"4030531674c59d39","ev":"aura","f":22049,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2239c858cafb5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22049,"tag":4,"target":1}
-{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40daedf40342480d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":22049,"tag":35,"target":1}
-{"change":"400550dae3e6c4c6","char":"mitya","ev":"energy","f":22057,"particle":true,"pre":"404e000000000000","src":"sucrose"}
-{"change":"400550dae3e6c4c6","char":"odette","ev":"energy","f":22057,"particle":true,"pre":"404e000000000000","src":"sucrose"}
-{"change":"4012a768270e6a59","char":"valeriy","ev":"energy","f":22057,"particle":true,"pre":"404d2592bd06862c","src":"sucrose"}
-{"change":"4033ef34d6a161e5","char":"sucrose","ev":"energy","f":22057,"particle":true,"pre":"4035ed86ec17ebaf","src":"sucrose"}
-{"ele":"anemo","ev":"particle","f":22057,"num":"4010000000000000","src":"sucrose"}
-{"dur":"4034000000000000","ev":"aura","f":22138,"mod":"cryo","target":1}
-{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40d5079b164e479a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22138,"tag":34,"target":1}
-{"dur":"40118b3a62ce9928","ev":"aura","f":22174,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae570a2cb4909f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22174,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d527a59c3222bb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":22174,"tag":35,"target":1}
+{"action":"swap","char":"odette","ev":"action","f":21852,"params":null}
+{"change":"400aa5119ce075f8","char":"mitya","ev":"energy","f":21857,"particle":true,"pre":"404e000000000000","src":"odette"}
+{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":21857,"particle":true,"pre":"404e000000000000","src":"odette"}
+{"change":"4017514230d204ef","char":"valeriy","ev":"energy","f":21857,"particle":true,"pre":"404a3b6a76ec458e","src":"odette"}
+{"change":"4013ef34d6a161e5","char":"sucrose","ev":"energy","f":21857,"particle":true,"pre":"4030f1b9b66f9336","src":"odette"}
+{"ele":"cryo","ev":"particle","f":21857,"num":"4014000000000000","src":"odette"}
+{"ev":"swap","f":21864,"from":"odette","to":"sucrose"}
+{"action":"skill","char":"sucrose","ev":"action","f":21864,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":21889,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a96029d0ef6246","dur":"4039000000000000","ele":"cryo","ev":"damage","f":21889,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d874035211c9e8","dur":"0000000000000000","ele":"cryo","ev":"damage","f":21889,"tag":35,"target":1}
+{"abil":"Astable Anemohypostasis Creation-6308","char":"sucrose","ev":"reaction","f":21906,"name":"stellarswirl","target":1}
+{"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a88e5d3445baaf","dur":"0000000000000000","ele":"anemo","ev":"damage","f":21906,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40bbd1e69fef5905","dur":"0000000000000000","ele":"anemo","ev":"damage","f":21909,"tag":34,"target":1}
+{"dur":"4030531674c59d39","ev":"aura","f":21998,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2239c858cafb5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":21998,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40daedf40342480d","dur":"0000000000000000","ele":"cryo","ev":"damage","f":21998,"tag":35,"target":1}
+{"change":"400550dae3e6c4c6","char":"mitya","ev":"energy","f":22006,"particle":true,"pre":"404e000000000000","src":"sucrose"}
+{"change":"400550dae3e6c4c6","char":"odette","ev":"energy","f":22006,"particle":true,"pre":"404e000000000000","src":"sucrose"}
+{"change":"4012a768270e6a59","char":"valeriy","ev":"energy","f":22006,"particle":true,"pre":"404d2592bd06862c","src":"sucrose"}
+{"change":"4033ef34d6a161e5","char":"sucrose","ev":"energy","f":22006,"particle":true,"pre":"4035ed86ec17ebaf","src":"sucrose"}
+{"ele":"anemo","ev":"particle","f":22006,"num":"4010000000000000","src":"sucrose"}
+{"dur":"4034000000000000","ev":"aura","f":22087,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40d5079b164e479a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22087,"tag":34,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":22123,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae570a2cb4909f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22123,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d527a59c3222bb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":22123,"tag":35,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":22201,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":22201,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":22201,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":22201,"particle":true,"pre":"4044ee5de15ca6ca","src":"drop"}
 {"ele":"none","ev":"particle","f":22201,"num":"3ff0000000000000","src":"drop"}
-{"dur":"400e98b3a62cea80","ev":"aura","f":22283,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2239c858cafb5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22283,"tag":4,"target":1}
-{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d94b70c9776144","dur":"0000000000000000","ele":"cryo","ev":"damage","f":22283,"tag":35,"target":1}
-{"dur":"40118b3a62ce9928","ev":"aura","f":22408,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a72909b899782b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22408,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d23acad23562b7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":22408,"tag":36,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":22517,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40abb17baaabcbc4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22517,"tag":4,"target":1}
-{"dur":"40118b3a62ce9928","ev":"aura","f":22642,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a2201dde61d87b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22642,"tag":4,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":22751,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22751,"tag":4,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":22232,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2239c858cafb5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22232,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d94b70c9776144","dur":"0000000000000000","ele":"cryo","ev":"damage","f":22232,"tag":35,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":22357,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae925483080505","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22357,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d5d6585f2b7eb2","dur":"0000000000000000","ele":"cryo","ev":"damage","f":22357,"tag":35,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":22466,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2470f0f5ce7c3","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22466,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d3730306c4d640","dur":"0000000000000000","ele":"cryo","ev":"damage","f":22466,"tag":35,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":22591,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a79026d44bffd4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22591,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c7de681e69f9eb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":22591,"tag":35,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":22700,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ac2cc7473d40d7","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22700,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40cc8a289d692f41","dur":"0000000000000000","ele":"cryo","ev":"damage","f":22700,"tag":35,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":22801,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":22801,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":22801,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":22801,"particle":true,"pre":"404697a24894c448","src":"drop"}
 {"ele":"none","ev":"particle","f":22801,"num":"3ff0000000000000","src":"drop"}
-{"dur":"40118b3a62ce9928","ev":"aura","f":22876,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a2201dde61d87b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22876,"tag":4,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":22985,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22985,"tag":4,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":22825,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a79026d44bffd4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22825,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c7de681e69f9eb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":22825,"tag":35,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":22934,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ac2cc7473d40d7","dur":"4039000000000000","ele":"cryo","ev":"damage","f":22934,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40cc8a289d692f41","dur":"0000000000000000","ele":"cryo","ev":"damage","f":22934,"tag":35,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":23401,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":23401,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":23401,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":23401,"particle":true,"pre":"404840e6afcce1c6","src":"drop"}
 {"ele":"none","ev":"particle","f":23401,"num":"3ff0000000000000","src":"drop"}
-{"ev":"aura_gone","f":23555,"mod":"cryo","target":1}
-{"ele":"dendro","ev":"aura_gone","f":23555,"target":1}
+{"ev":"aura_gone","f":23504,"mod":"cryo","target":1}
+{"ele":"dendro","ev":"aura_gone","f":23504,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":24001,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":24001,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":24001,"particle":true,"pre":"404e000000000000","src":"drop"}
@@ -1107,7 +1116,7 @@
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":29052,"tag":23,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408ee17d4bb39bf0","dur":"0000000000000000","ele":"electro","ev":"damage","f":29058,"tag":6,"target":1}
 {"dur":"4034000000000000","ev":"aura","f":29065,"mod":"electro","target":1}
-{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b829453a0c72a7","dur":"4039000000000000","ele":"electro","ev":"damage","f":29065,"tag":4,"target":1}
+{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b6f0651b94bec5","dur":"4039000000000000","ele":"electro","ev":"damage","f":29065,"tag":4,"target":1}
 {"action":"burst","char":"mitya","ev":"action","f":29084,"params":null}
 {"char":"mitya","cost":"404e000000000000","ev":"burst","f":29088,"pre":"404e000000000000"}
 {"dur":"403091f7047dc131","ev":"aura","f":29112,"mod":"electro","target":1}
@@ -1125,153 +1134,152 @@
 {"ele":"electro","ev":"particle","f":29165,"num":"4014000000000000","src":"mitya"}
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":29165,"tag":23,"target":1}
 {"action":"charge","char":"mitya","ev":"action","f":29190,"params":null}
-{"dur":"40313ca1af286be7","ev":"aura","f":29200,"mod":"electro","target":1}
-{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40d606d6532d0733","dur":"4039000000000000","ele":"electro","ev":"damage","f":29200,"tag":6,"target":1}
+{"dur":"40429e50d79435f4","ev":"aura","f":29200,"mod":"electro","target":1}
+{"abil":"Burst","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40d4e99a3d3bc305","dur":"4049000000000000","ele":"electro","ev":"damage","f":29200,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":29200,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":29212,"tag":6,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"0000000000000000","ele":"electro","ev":"damage","f":29212,"tag":6,"target":1}
 {"dur":"4030c7dc11f7048e","ev":"aura","f":29234,"mod":"electro","target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":29234,"tag":6,"target":1}
-{"dur":"3ffd31674c59d400","ev":"aura","f":29252,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bedc2eda4678d1","dur":"4039000000000000","ele":"electro","ev":"damage","f":29252,"tag":2,"target":1}
-{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e55a2ae9342e98","dur":"0000000000000000","ele":"electro","ev":"damage","f":29270,"tag":35,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"4039000000000000","ele":"electro","ev":"damage","f":29234,"tag":6,"target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40c12d785c1ece2d","dur":"4039000000000000","ele":"electro","ev":"damage","f":29252,"tag":2,"target":1}
+{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40f1b256bb21df6b","dur":"0000000000000000","ele":"electro","ev":"damage","f":29270,"tag":35,"target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":29277,"name":"swirl-electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a135379dd7a6b2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":29277,"tag":6,"target":1}
 {"dur":"403077047dc11f90","ev":"aura","f":29277,"mod":"electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407d719b57d8d390","dur":"4039000000000000","ele":"electro","ev":"damage","f":29277,"tag":6,"target":1}
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":29278,"tag":23,"target":1}
-{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e55a2ae9342e98","dur":"0000000000000000","ele":"electro","ev":"damage","f":29288,"tag":35,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":29288,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":29300,"tag":6,"target":1}
-{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e55a2ae9342e98","dur":"0000000000000000","ele":"electro","ev":"damage","f":29306,"tag":35,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":29322,"tag":6,"target":1}
-{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e55a2ae9342e98","dur":"0000000000000000","ele":"electro","ev":"damage","f":29357,"tag":35,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":29360,"params":null}
+{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40f1b256bb21df6b","dur":"0000000000000000","ele":"electro","ev":"damage","f":29288,"tag":35,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"0000000000000000","ele":"electro","ev":"damage","f":29288,"tag":6,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"0000000000000000","ele":"electro","ev":"damage","f":29300,"tag":6,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"0000000000000000","ele":"electro","ev":"damage","f":29322,"tag":6,"target":1}
+{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40f1b256bb21df6b","dur":"0000000000000000","ele":"electro","ev":"damage","f":29339,"tag":35,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":29342,"params":null}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a80c48a18dd41c","dur":"4039000000000000","ele":"electro","ev":"damage","f":29361,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":29361,"params":null}
 {"dur":"40317b823ee08fc7","ev":"aura","f":29376,"mod":"electro","target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":29376,"tag":6,"target":1}
-{"dur":"4030f4c59d316756","ev":"aura","f":29379,"mod":"electro","target":1}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40af2cb81ecac7d9","dur":"4039000000000000","ele":"electro","ev":"damage","f":29379,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":29379,"params":null}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":29388,"tag":6,"target":1}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac3d002e4456bd","dur":"0000000000000000","ele":"electro","ev":"damage","f":29399,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":29399,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"4039000000000000","ele":"electro","ev":"damage","f":29376,"tag":6,"target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a3c1261acf536b","dur":"0000000000000000","ele":"electro","ev":"damage","f":29381,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":29381,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"0000000000000000","ele":"electro","ev":"damage","f":29388,"tag":6,"target":1}
 {"change":"4001c36113404ea5","char":"mitya","ev":"energy","f":29401,"particle":true,"pre":"4030a72b020c49bb","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":29401,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":29401,"particle":true,"pre":"4047514230d204f0","src":"drop"}
 {"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":29401,"particle":true,"pre":"402be87d2c7b890e","src":"drop"}
 {"ele":"none","ev":"particle","f":29401,"num":"3ff0000000000000","src":"drop"}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":29410,"tag":6,"target":1}
-{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b10469a2406f8c","dur":"0000000000000000","ele":"electro","ev":"damage","f":29431,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":29431,"params":null}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":29464,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":29476,"tag":6,"target":1}
-{"dur":"401000000000007e","ev":"aura","f":29493,"mod":"electro","target":1}
-{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":29493,"particle":false,"pre":"4032df9724745390","src":"na-ca-on-hit"}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bedc2eda4678d1","dur":"4039000000000000","ele":"electro","ev":"damage","f":29493,"tag":2,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":29496,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"409348348067b86f","dur":"0000000000000000","ele":"electro","ev":"damage","f":29410,"tag":6,"target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac3abdf10e9872","dur":"0000000000000000","ele":"electro","ev":"damage","f":29413,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":29413,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4092703f012ffb90","dur":"0000000000000000","ele":"electro","ev":"damage","f":29464,"tag":6,"target":1}
+{"dur":"400131674c59d580","ev":"aura","f":29475,"mod":"electro","target":1}
+{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":29475,"particle":false,"pre":"4032df9724745390","src":"na-ca-on-hit"}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40c06d14b1b0a85b","dur":"4039000000000000","ele":"electro","ev":"damage","f":29475,"tag":2,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4092703f012ffb90","dur":"0000000000000000","ele":"electro","ev":"damage","f":29476,"tag":6,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":29478,"params":null}
+{"dur":"3fe8b3a62ce98c00","ev":"aura","f":29497,"mod":"electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a6fef240e2d2d3","dur":"4039000000000000","ele":"electro","ev":"damage","f":29497,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":29497,"params":null}
 {"dur":"40111f7047dc126e","ev":"aura","f":29498,"mod":"electro","target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":29498,"tag":6,"target":1}
-{"dur":"3fe8b3a62ce98c00","ev":"aura","f":29515,"mod":"electro","target":1}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40af2cb81ecac7d9","dur":"4039000000000000","ele":"electro","ev":"damage","f":29515,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":29515,"params":null}
-{"dur":"3fe674c59d316800","ev":"aura","f":29535,"mod":"electro","target":1}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac3d002e4456bd","dur":"4039000000000000","ele":"electro","ev":"damage","f":29535,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":29535,"params":null}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":29552,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":29564,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":29586,"tag":6,"target":1}
-{"dur":"4001674c59d31700","ev":"aura","f":29597,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9b77c60900f5a","dur":"4039000000000000","ele":"electro","ev":"damage","f":29597,"tag":2,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":29600,"params":null}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a9fa996efe5135","dur":"0000000000000000","ele":"electro","ev":"damage","f":29619,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":29619,"params":null}
-{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":29639,"particle":false,"pre":"4033df9724745390","src":"na-ca-on-hit"}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a7882ad138f2f3","dur":"0000000000000000","ele":"electro","ev":"damage","f":29639,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":29639,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4092703f012ffb90","dur":"4039000000000000","ele":"electro","ev":"damage","f":29498,"tag":6,"target":1}
+{"dur":"3fe674c59d316800","ev":"aura","f":29517,"mod":"electro","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a2e3e609a30e2c","dur":"4039000000000000","ele":"electro","ev":"damage","f":29517,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":29517,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090073871230483","dur":"0000000000000000","ele":"electro","ev":"damage","f":29552,"tag":6,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090073871230483","dur":"0000000000000000","ele":"electro","ev":"damage","f":29564,"tag":6,"target":1}
+{"dur":"4001674c59d31700","ev":"aura","f":29579,"mod":"electro","target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bc8ecb4c599d2c","dur":"4039000000000000","ele":"electro","ev":"damage","f":29579,"tag":2,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":29582,"params":null}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090073871230483","dur":"0000000000000000","ele":"electro","ev":"damage","f":29586,"tag":6,"target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a3fd692cb11850","dur":"0000000000000000","ele":"electro","ev":"damage","f":29601,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":29601,"params":null}
+{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":29621,"particle":false,"pre":"4033df9724745390","src":"na-ca-on-hit"}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a06bc1464923be","dur":"0000000000000000","ele":"electro","ev":"damage","f":29621,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":29621,"params":null}
 {"dur":"4013ee08fb823f46","ev":"aura","f":29640,"mod":"electro","target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"4039000000000000","ele":"electro","ev":"damage","f":29640,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":29652,"tag":6,"target":1}
-{"dur":"4004c59d31674d00","ev":"aura","f":29671,"mod":"electro","target":1}
-{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac5cb00e6b6495","dur":"4039000000000000","ele":"electro","ev":"damage","f":29671,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":29671,"params":null}
-{"dur":"4001674c59d31700","ev":"aura","f":29733,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9b77c60900f5a","dur":"4039000000000000","ele":"electro","ev":"damage","f":29733,"tag":2,"target":1}
-{"action":"swap","char":"mitya","ev":"action","f":29733,"params":null}
-{"ev":"swap","f":29745,"from":"mitya","to":"odette"}
-{"action":"skill","char":"odette","ev":"action","f":29745,"params":null}
-{"ev":"aura_gone","f":29768,"mod":"electro","target":1}
-{"change":"3ffff94855da2728","char":"mitya","ev":"energy","f":29768,"particle":true,"pre":"4034df9724745390","src":"electro-res"}
-{"change":"3ff1c36113404ea5","char":"odette","ev":"energy","f":29768,"particle":true,"pre":"404e000000000000","src":"electro-res"}
-{"change":"400bfb1c3a959f86","char":"valeriy","ev":"energy","f":29768,"particle":true,"pre":"40487bb8b342eb96","src":"electro-res"}
-{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":29768,"particle":true,"pre":"402fe52157689ca2","src":"electro-res"}
-{"ele":"electro","ev":"particle","f":29768,"num":"3ff0000000000000","src":"electro-res"}
-{"abil":"Adagio: Phantom Night Dancers","char":"odette","ev":"reaction","f":29768,"name":"stellarconduct","target":1}
-{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b5beb646f56701","dur":"4018e98b3a62cec0","ele":"cryo","ev":"damage","f":29768,"tag":4,"target":1}
-{"action":"skill","char":"odette","ev":"action","f":29786,"params":null}
-{"dur":"4034000000000000","ev":"aura","f":29797,"mod":"cryo","target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"4039000000000000","ele":"cryo","ev":"damage","f":29797,"tag":4,"target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":29806,"tag":4,"target":1}
-{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bc40b79928fabc","dur":"0000000000000000","ele":"cryo","ev":"damage","f":29814,"tag":4,"target":1}
-{"abil":"Coda at Dawn's Tolling (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"410e50e153b6b9e7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":29848,"tag":35,"target":1}
-{"action":"swap","char":"odette","ev":"action","f":29863,"params":null}
-{"change":"400aa5119ce075f8","char":"mitya","ev":"energy","f":29868,"particle":true,"pre":"4036df2ba9d1f602","src":"odette"}
-{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":29868,"particle":true,"pre":"404e000000000000","src":"odette"}
-{"change":"4017514230d204ef","char":"valeriy","ev":"energy","f":29868,"particle":true,"pre":"404a3b6a76ec458e","src":"odette"}
-{"change":"4013ef34d6a161e5","char":"sucrose","ev":"energy","f":29868,"particle":true,"pre":"4030f1b9b66f9336","src":"odette"}
-{"ele":"cryo","ev":"particle","f":29868,"num":"4014000000000000","src":"odette"}
-{"ev":"swap","f":29875,"from":"odette","to":"sucrose"}
-{"action":"skill","char":"sucrose","ev":"action","f":29875,"params":null}
-{"dur":"400c11f7047dc200","ev":"aura","f":29900,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a96029d0ef6246","dur":"4039000000000000","ele":"cryo","ev":"damage","f":29900,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d40df72ebf1f93","dur":"0000000000000000","ele":"cryo","ev":"damage","f":29900,"tag":35,"target":1}
-{"abil":"Astable Anemohypostasis Creation-6308","char":"sucrose","ev":"reaction","f":29917,"name":"stellarswirl","target":1}
-{"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a88e5d3445baaf","dur":"0000000000000000","ele":"anemo","ev":"damage","f":29917,"tag":4,"target":1}
-{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b80ba5de84796a","dur":"0000000000000000","ele":"anemo","ev":"damage","f":29920,"tag":34,"target":1}
-{"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":30001,"particle":true,"pre":"403a33cddd6e04c1","src":"drop"}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090073871230483","dur":"4039000000000000","ele":"electro","ev":"damage","f":29640,"tag":6,"target":1}
+{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"4090073871230483","dur":"0000000000000000","ele":"electro","ev":"damage","f":29652,"tag":6,"target":1}
+{"dur":"4004c59d31674d00","ev":"aura","f":29653,"mod":"electro","target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a7773ab060eeba","dur":"4039000000000000","ele":"electro","ev":"damage","f":29653,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":29653,"params":null}
+{"dur":"4001674c59d31700","ev":"aura","f":29715,"mod":"electro","target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bcfcbb1b73fbed","dur":"4039000000000000","ele":"electro","ev":"damage","f":29715,"tag":2,"target":1}
+{"action":"swap","char":"mitya","ev":"action","f":29715,"params":null}
+{"ev":"swap","f":29727,"from":"mitya","to":"odette"}
+{"action":"skill","char":"odette","ev":"action","f":29727,"params":null}
+{"ev":"aura_gone","f":29750,"mod":"electro","target":1}
+{"change":"3ffff94855da2728","char":"mitya","ev":"energy","f":29750,"particle":true,"pre":"4034df9724745390","src":"electro-res"}
+{"change":"3ff1c36113404ea5","char":"odette","ev":"energy","f":29750,"particle":true,"pre":"404e000000000000","src":"electro-res"}
+{"change":"400bfb1c3a959f86","char":"valeriy","ev":"energy","f":29750,"particle":true,"pre":"40487bb8b342eb96","src":"electro-res"}
+{"change":"3fefe52157689ca1","char":"sucrose","ev":"energy","f":29750,"particle":true,"pre":"402fe52157689ca2","src":"electro-res"}
+{"ele":"electro","ev":"particle","f":29750,"num":"3ff0000000000000","src":"electro-res"}
+{"abil":"Adagio: Phantom Night Dancers","char":"odette","ev":"reaction","f":29750,"name":"stellarconduct","target":1}
+{"abil":"Adagio: Phantom Night Dancers","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bd5b0fac9817d9","dur":"4018e98b3a62cec0","ele":"cryo","ev":"damage","f":29750,"tag":4,"target":1}
+{"action":"skill","char":"odette","ev":"action","f":29768,"params":null}
+{"dur":"4034000000000000","ev":"aura","f":29779,"mod":"cryo","target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bb3e67e5f9cd37","dur":"4039000000000000","ele":"cryo","ev":"damage","f":29779,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bb3e67e5f9cd37","dur":"0000000000000000","ele":"cryo","ev":"damage","f":29788,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40bb3e67e5f9cd37","dur":"0000000000000000","ele":"cryo","ev":"damage","f":29796,"tag":4,"target":1}
+{"abil":"Coda at Dawn's Tolling (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"410a86c5293fe2ab","dur":"0000000000000000","ele":"cryo","ev":"damage","f":29830,"tag":35,"target":1}
+{"action":"swap","char":"odette","ev":"action","f":29845,"params":null}
+{"change":"400aa5119ce075f8","char":"mitya","ev":"energy","f":29850,"particle":true,"pre":"4036df2ba9d1f602","src":"odette"}
+{"change":"4030a72b020c49bb","char":"odette","ev":"energy","f":29850,"particle":true,"pre":"404e000000000000","src":"odette"}
+{"change":"4017514230d204ef","char":"valeriy","ev":"energy","f":29850,"particle":true,"pre":"404a3b6a76ec458e","src":"odette"}
+{"change":"4013ef34d6a161e5","char":"sucrose","ev":"energy","f":29850,"particle":true,"pre":"4030f1b9b66f9336","src":"odette"}
+{"ele":"cryo","ev":"particle","f":29850,"num":"4014000000000000","src":"odette"}
+{"ev":"swap","f":29857,"from":"odette","to":"sucrose"}
+{"action":"skill","char":"sucrose","ev":"action","f":29857,"params":null}
+{"dur":"400c11f7047dc200","ev":"aura","f":29882,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a87828529db10d","dur":"4039000000000000","ele":"cryo","ev":"damage","f":29882,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d18c3848e73ba1","dur":"0000000000000000","ele":"cryo","ev":"damage","f":29882,"tag":35,"target":1}
+{"abil":"Astable Anemohypostasis Creation-6308","char":"sucrose","ev":"reaction","f":29899,"name":"stellarswirl","target":1}
+{"abil":"Astable Anemohypostasis Creation-6308","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a88e5d3445baaf","dur":"0000000000000000","ele":"anemo","ev":"damage","f":29899,"tag":4,"target":1}
+{"abil":"Stellar Swirl","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40bbd1e69fef5905","dur":"0000000000000000","ele":"anemo","ev":"damage","f":29902,"tag":34,"target":1}
+{"dur":"4030531674c59d39","ev":"aura","f":29991,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2470f0f5ce7c3","dur":"4039000000000000","ele":"cryo","ev":"damage","f":29991,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40dbcc56b90a9cf5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":29991,"tag":35,"target":1}
+{"change":"400550dae3e6c4c6","char":"mitya","ev":"energy","f":29999,"particle":true,"pre":"403a33cddd6e04c1","src":"sucrose"}
+{"change":"400550dae3e6c4c6","char":"odette","ev":"energy","f":29999,"particle":true,"pre":"404e000000000000","src":"sucrose"}
+{"change":"4012a768270e6a59","char":"valeriy","ev":"energy","f":29999,"particle":true,"pre":"404d2592bd06862c","src":"sucrose"}
+{"change":"4033ef34d6a161e5","char":"sucrose","ev":"energy","f":29999,"particle":true,"pre":"4035ed86ec17ebaf","src":"sucrose"}
+{"ele":"anemo","ev":"particle","f":29999,"num":"4010000000000000","src":"sucrose"}
+{"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":30001,"particle":true,"pre":"403cdde939eadd5a","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":30001,"particle":true,"pre":"404e000000000000","src":"drop"}
-{"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":30001,"particle":true,"pre":"404d2592bd06862c","src":"drop"}
-{"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":30001,"particle":true,"pre":"4035ed86ec17ebaf","src":"drop"}
+{"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":30001,"particle":true,"pre":"404e000000000000","src":"drop"}
+{"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":30001,"particle":true,"pre":"4044ee5de15ca6ca","src":"drop"}
 {"ele":"none","ev":"particle","f":30001,"num":"3ff0000000000000","src":"drop"}
-{"dur":"4030531674c59d39","ev":"aura","f":30009,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b20029fbbc77a6","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30009,"tag":4,"target":1}
-{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40da0f914d79f326","dur":"0000000000000000","ele":"cryo","ev":"damage","f":30009,"tag":35,"target":1}
-{"change":"400550dae3e6c4c6","char":"mitya","ev":"energy","f":30017,"particle":true,"pre":"403b88db8bac710d","src":"sucrose"}
-{"change":"400550dae3e6c4c6","char":"odette","ev":"energy","f":30017,"particle":true,"pre":"404e000000000000","src":"sucrose"}
-{"change":"4012a768270e6a59","char":"valeriy","ev":"energy","f":30017,"particle":true,"pre":"404e000000000000","src":"sucrose"}
-{"change":"4033ef34d6a161e5","char":"sucrose","ev":"energy","f":30017,"particle":true,"pre":"4039400fba8826aa","src":"sucrose"}
-{"ele":"anemo","ev":"particle","f":30017,"num":"4010000000000000","src":"sucrose"}
-{"dur":"4034000000000000","ev":"aura","f":30098,"mod":"cryo","target":1}
-{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40d5079b164e479a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30098,"tag":34,"target":1}
-{"dur":"40118b3a62ce9928","ev":"aura","f":30134,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae1bbfd6611c39","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30134,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d478f2d938c6c5","dur":"0000000000000000","ele":"cryo","ev":"damage","f":30134,"tag":35,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":30243,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b20029fbbc77a6","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30243,"tag":4,"target":1}
-{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d87a8e2e527f29","dur":"0000000000000000","ele":"cryo","ev":"damage","f":30243,"tag":35,"target":1}
-{"dur":"40118b3a62ce9928","ev":"aura","f":30368,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a72909b899782b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30368,"tag":4,"target":1}
-{"abil":"\"Plume\" Dance Move (Stellar Swirl)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d23acad23562b7","dur":"0000000000000000","ele":"cryo","ev":"damage","f":30368,"tag":36,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":30477,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40abb17baaabcbc4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30477,"tag":4,"target":1}
+{"dur":"4034000000000000","ev":"aura","f":30080,"mod":"cryo","target":1}
+{"abil":"Stellar Swirl Detonation","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40d5079b164e479a","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30080,"tag":34,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":30116,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae925483080505","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30116,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d5d6585f2b7eb2","dur":"0000000000000000","ele":"cryo","ev":"damage","f":30116,"tag":35,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":30225,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b2239c858cafb5","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30225,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d94b70c9776144","dur":"0000000000000000","ele":"cryo","ev":"damage","f":30225,"tag":35,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":30350,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40ae570a2cb4909f","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30350,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d527a59c3222bb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":30350,"tag":35,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":30459,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40b20029fbbc77a6","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30459,"tag":4,"target":1}
+{"abil":"\"Wing\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40d23bd2d65888da","dur":"0000000000000000","ele":"cryo","ev":"damage","f":30459,"tag":35,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":30584,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a79026d44bffd4","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30584,"tag":4,"target":1}
+{"abil":"\"Plume\" Dance Move (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40c7de681e69f9eb","dur":"0000000000000000","ele":"cryo","ev":"damage","f":30584,"tag":35,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":30601,"particle":true,"pre":"403e32f6e82949a6","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":30601,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":30601,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":30601,"particle":true,"pre":"404697a24894c448","src":"drop"}
 {"ele":"none","ev":"particle","f":30601,"num":"3ff0000000000000","src":"drop"}
-{"dur":"40118b3a62ce9928","ev":"aura","f":30602,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a2201dde61d87b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30602,"tag":4,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":30711,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30711,"tag":4,"target":1}
-{"dur":"40118b3a62ce9928","ev":"aura","f":30836,"mod":"cryo","target":1}
-{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a2201dde61d87b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30836,"tag":4,"target":1}
-{"dur":"400e98b3a62cea80","ev":"aura","f":30945,"mod":"cryo","target":1}
-{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30945,"tag":4,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":30693,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30693,"tag":4,"target":1}
+{"dur":"40118b3a62ce9928","ev":"aura","f":30818,"mod":"cryo","target":1}
+{"abil":"\"Plume\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a2201dde61d87b","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30818,"tag":4,"target":1}
+{"dur":"400e98b3a62cea80","ev":"aura","f":30927,"mod":"cryo","target":1}
+{"abil":"\"Wing\" Dance Move","amp":"","amp_mult":"0000000000000000","cat":"","char":"odette","dmg":"40a5ac4a85919457","dur":"4039000000000000","ele":"cryo","ev":"damage","f":30927,"tag":4,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":31201,"particle":true,"pre":"403f88049667b5f2","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":31201,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":31201,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"400a94467381d7dc","char":"sucrose","ev":"energy","f":31201,"particle":true,"pre":"404840e6afcce1c6","src":"drop"}
 {"ele":"none","ev":"particle","f":31201,"num":"3ff0000000000000","src":"drop"}
-{"ev":"aura_gone","f":31515,"mod":"cryo","target":1}
-{"ele":"dendro","ev":"aura_gone","f":31515,"target":1}
+{"ev":"aura_gone","f":31497,"mod":"cryo","target":1}
+{"ele":"dendro","ev":"aura_gone","f":31497,"target":1}
 {"change":"3ff550dae3e6c4c6","char":"mitya","ev":"energy","f":31801,"particle":true,"pre":"40406e892253111f","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":31801,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":31801,"particle":true,"pre":"404e000000000000","src":"drop"}
@@ -1361,14 +1369,15 @@
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":36852,"tag":23,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408ee17d4bb39bf0","dur":"0000000000000000","ele":"electro","ev":"damage","f":36858,"tag":6,"target":1}
 {"dur":"4034000000000000","ev":"aura","f":36865,"mod":"electro","target":1}
-{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b829453a0c72a7","dur":"4039000000000000","ele":"electro","ev":"damage","f":36865,"tag":4,"target":1}
+{"abil":"Skill (Hold)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b6f0651b94bec5","dur":"4039000000000000","ele":"electro","ev":"damage","f":36865,"tag":4,"target":1}
 {"action":"charge","char":"mitya","ev":"action","f":36884,"params":null}
 {"dur":"403091f7047dc131","ev":"aura","f":36912,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":36912,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":36924,"tag":6,"target":1}
 {"dur":"4006bca1af286c80","ev":"aura","f":36946,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bacb466fabd51c","dur":"4039000000000000","ele":"electro","ev":"damage","f":36946,"tag":2,"target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9704e4c22f3de","dur":"4039000000000000","ele":"electro","ev":"damage","f":36946,"tag":2,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":36946,"tag":6,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":36949,"params":null}
 {"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":36964,"name":"swirl-electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a135379dd7a6b2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":36964,"tag":6,"target":1}
 {"dur":"403077047dc11f90","ev":"aura","f":36964,"mod":"electro","target":1}
@@ -1379,63 +1388,59 @@
 {"change":"4013ef34d6a161e5","char":"sucrose","ev":"energy","f":36965,"particle":true,"pre":"4021f0e2c12ad81b","src":"mitya"}
 {"ele":"electro","ev":"particle","f":36965,"num":"4014000000000000","src":"mitya"}
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":36965,"tag":23,"target":1}
-{"abil":"Special Charge (Stellar-Conduct)","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40e1f0dd2977d53f","dur":"0000000000000000","ele":"electro","ev":"damage","f":36997,"tag":35,"target":1}
+{"dur":"402a8b3a62ce98be","ev":"aura","f":36968,"mod":"electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a9b2b19809583d","dur":"4039000000000000","ele":"electro","ev":"damage","f":36968,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":36968,"params":null}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a74708d87af784","dur":"0000000000000000","ele":"electro","ev":"damage","f":36988,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":36988,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":37000,"tag":6,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":37000,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":37012,"tag":6,"target":1}
-{"dur":"402e1f7047dc1204","ev":"aura","f":37019,"mod":"electro","target":1}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ab113339b9b424","dur":"4039000000000000","ele":"electro","ev":"damage","f":37019,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":37019,"params":null}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac0e2f95e68e07","dur":"0000000000000000","ele":"electro","ev":"damage","f":37020,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":37020,"params":null}
 {"dur":"4030c7dc11f7048e","ev":"aura","f":37034,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":37034,"tag":6,"target":1}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a88486aded4f53","dur":"0000000000000000","ele":"electro","ev":"damage","f":37039,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":37039,"params":null}
-{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ad8cd8818d224c","dur":"0000000000000000","ele":"electro","ev":"damage","f":37071,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":37071,"params":null}
 {"abil":"Forbidden Creation-Isomer 75/Type II","char":"sucrose","ev":"reaction","f":37077,"name":"swirl-electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40a135379dd7a6b2","dur":"0000000000000000","ele":"anemo","ev":"damage","f":37077,"tag":6,"target":1}
 {"dur":"403077047dc11f90","ev":"aura","f":37077,"mod":"electro","target":1}
 {"abil":"Forbidden Creation-Isomer 75/Type II (Absorb)","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"407d719b57d8d390","dur":"4039000000000000","ele":"electro","ev":"damage","f":37077,"tag":6,"target":1}
 {"abil":"swirl-electro","amp":"","amp_mult":"0000000000000000","cat":"","char":"sucrose","dmg":"40b47acf49339fdc","dur":"0000000000000000","ele":"electro","ev":"damage","f":37078,"tag":23,"target":1}
+{"dur":"403080000000001f","ev":"aura","f":37082,"mod":"electro","target":1}
+{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":37082,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9704e4c22f3de","dur":"4039000000000000","ele":"electro","ev":"damage","f":37082,"tag":2,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":37085,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":37088,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":37100,"tag":6,"target":1}
+{"dur":"3fe8b3a62ce98c00","ev":"aura","f":37104,"mod":"electro","target":1}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a9b2b19809583d","dur":"4039000000000000","ele":"electro","ev":"damage","f":37104,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":37104,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":37122,"tag":6,"target":1}
-{"dur":"4030800000000012","ev":"aura","f":37133,"mod":"electro","target":1}
-{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":37133,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bacb466fabd51c","dur":"4039000000000000","ele":"electro","ev":"damage","f":37133,"tag":2,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":37136,"params":null}
-{"dur":"3fe8b3a62ce98c00","ev":"aura","f":37155,"mod":"electro","target":1}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ab113339b9b424","dur":"4039000000000000","ele":"electro","ev":"damage","f":37155,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":37155,"params":null}
-{"dur":"3fe674c59d316800","ev":"aura","f":37175,"mod":"electro","target":1}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a88486aded4f53","dur":"4039000000000000","ele":"electro","ev":"damage","f":37175,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":37175,"params":null}
+{"dur":"3fe674c59d316800","ev":"aura","f":37124,"mod":"electro","target":1}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a74708d87af784","dur":"4039000000000000","ele":"electro","ev":"damage","f":37124,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":37124,"params":null}
 {"dur":"40317b823ee08fc7","ev":"aura","f":37176,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":37176,"tag":6,"target":1}
+{"dur":"4001674c59d31700","ev":"aura","f":37186,"mod":"electro","target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9704e4c22f3de","dur":"4039000000000000","ele":"electro","ev":"damage","f":37186,"tag":2,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":37188,"tag":6,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":37189,"params":null}
 {"change":"4001c36113404ea5","char":"mitya","ev":"energy","f":37201,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"3ff550dae3e6c4c6","char":"odette","ev":"energy","f":37201,"particle":true,"pre":"404e000000000000","src":"drop"}
 {"change":"4002a768270e6a59","char":"valeriy","ev":"energy","f":37201,"particle":true,"pre":"4047514230d204f0","src":"drop"}
 {"change":"3fffe52157689ca1","char":"sucrose","ev":"energy","f":37201,"particle":true,"pre":"402be87d2c7b890e","src":"drop"}
 {"ele":"none","ev":"particle","f":37201,"num":"3ff0000000000000","src":"drop"}
+{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a9b2b19809583d","dur":"0000000000000000","ele":"electro","ev":"damage","f":37208,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":37208,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":37210,"tag":6,"target":1}
-{"dur":"4001674c59d31700","ev":"aura","f":37237,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40bacb466fabd51c","dur":"4039000000000000","ele":"electro","ev":"damage","f":37237,"tag":2,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":37240,"params":null}
-{"abil":"Normal 0","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ab113339b9b424","dur":"0000000000000000","ele":"electro","ev":"damage","f":37259,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":37259,"params":null}
+{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":37228,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
+{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a74708d87af784","dur":"0000000000000000","ele":"electro","ev":"damage","f":37228,"tag":1,"target":1}
+{"action":"attack","char":"mitya","ev":"action","f":37228,"params":null}
+{"dur":"4004c59d31674d00","ev":"aura","f":37260,"mod":"electro","target":1}
+{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ac0e2f95e68e07","dur":"4039000000000000","ele":"electro","ev":"damage","f":37260,"tag":1,"target":1}
+{"action":"charge","char":"mitya","ev":"action","f":37260,"params":null}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":37264,"tag":6,"target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"0000000000000000","ele":"electro","ev":"damage","f":37276,"tag":6,"target":1}
-{"change":"3ff0000000000000","char":"mitya","ev":"energy","f":37279,"particle":false,"pre":"404e000000000000","src":"na-ca-on-hit"}
-{"abil":"Normal 1","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40a88486aded4f53","dur":"0000000000000000","ele":"electro","ev":"damage","f":37279,"tag":1,"target":1}
-{"action":"attack","char":"mitya","ev":"action","f":37279,"params":null}
 {"dur":"40111f7047dc126e","ev":"aura","f":37298,"mod":"electro","target":1}
 {"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"408cec4ec09b94a6","dur":"4039000000000000","ele":"electro","ev":"damage","f":37298,"tag":6,"target":1}
-{"dur":"4004c59d31674d00","ev":"aura","f":37311,"mod":"electro","target":1}
-{"abil":"Normal 2","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40ad8cd8818d224c","dur":"4039000000000000","ele":"electro","ev":"damage","f":37311,"tag":1,"target":1}
-{"action":"charge","char":"mitya","ev":"action","f":37311,"params":null}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":37352,"tag":6,"target":1}
-{"abil":"Burst (Tick)","amp":"","amp_mult":"0000000000000000","cat":"","char":"valeriy","dmg":"40881a41a081a68b","dur":"0000000000000000","ele":"electro","ev":"damage","f":37364,"tag":6,"target":1}
-{"dur":"4001674c59d31700","ev":"aura","f":37373,"mod":"electro","target":1}
-{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b6541007b9dc42","dur":"4039000000000000","ele":"electro","ev":"damage","f":37373,"tag":2,"target":1}
-{"damage":"41529c6c3174ec24","duration":37374,"ev":"end","f":37374}
+{"dur":"4001674c59d31700","ev":"aura","f":37322,"mod":"electro","target":1}
+{"abil":"Special Charge","amp":"","amp_mult":"0000000000000000","cat":"","char":"mitya","dmg":"40b9704e4c22f3de","dur":"4039000000000000","ele":"electro","ev":"damage","f":37322,"tag":2,"target":1}
+{"damage":"415360c2f6936df1","duration":37323,"ev":"end","f":37323}
