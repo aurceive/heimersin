@@ -1,5 +1,5 @@
 //! Коломбина (гидро, катализатор): навык с тиками и «притяжением», которое копится от лунных реакций и
-//! бьёт лунным ударом; взрыв усиливает лунные реакции отряда. Лунной кристаллизации пока нет.
+//! бьёт лунным ударом; взрыв усиливает лунные реакции отряда.
 
 use crate::num::{Num, lit, num};
 use std::collections::BTreeMap;
@@ -11,8 +11,10 @@ use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackInfo, AttackPattern, CbFn, cb};
 use crate::sim::data::At;
 use crate::sim::event::{Args, Ev};
+use crate::sim::geo::LUNAR_CRYSTALLIZE_ENABLE_KEY;
 use crate::sim::mods::Mod;
-use crate::sim::react::{LC_EXTRA_KEY, LUNAR_CHARGE_ENABLE_KEY};
+use crate::sim::react::{LUNAR_EXTRA_KEY, LUNAR_CHARGE_ENABLE_KEY};
+use crate::sim::shield::{Shield, ShieldType};
 use crate::sim::tables::{columbina as t, icd};
 use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, st, tag, zero_stats};
 use crate::sim::{Sim, SimResult};
@@ -24,7 +26,10 @@ pub struct Columbina;
 enum Lunar {
     Charged,
     Bloom,
+    Crystallize,
 }
+
+const LUNARS: [Lunar; 3] = [Lunar::Charged, Lunar::Bloom, Lunar::Crystallize];
 
 crate::canon_enum!(Lunar);
 
@@ -33,7 +38,7 @@ struct State {
     skill_src: i32,
     burst_src: i32,
     /// Gravity by the lunar reaction it came from.
-    gravity: [f64; 2],
+    gravity: [f64; 3],
     counting: bool,
     /// The last lunar reaction: gravity grows for it.
     reacted: Option<Lunar>,
@@ -55,9 +60,9 @@ const C1_ICD_KEY: &str = "columbina-c1-icd";
 const C2_KEY: &str = "columbina-c2";
 /// How much the constellations elevate everyone's lunar damage, by their number.
 const ELEVATION: [f64; 7] = [0.0, 0.015, 0.085, 0.1, 0.115, 0.13, 0.20];
-const C2_BUFFS: [&str; 2] = ["columbina-c2-lc", "columbina-c2-lb"];
+const C2_BUFFS: [&str; 3] = ["columbina-c2-lc", "columbina-c2-lb", "columbina-c2-lcr"];
 const C4_ICD_KEY: &str = "columbina-c4-icd";
-const C6_BUFFS: [&str; 2] = ["columbina-c6-lc", "columbina-c6-lb"];
+const C6_BUFFS: [&str; 3] = ["columbina-c6-lc", "columbina-c6-lb", "columbina-c6-lcr"];
 const DEW_ICD_KEY: &str = "moonridge-dew-icd";
 const DEW_TIMER_KEY: &str = "moonridge-dew-timer";
 const ATTACK_HITMARKS: [i32; 3] = [23, 20, 41];
@@ -117,7 +122,7 @@ fn accumulate(sim: &mut Sim, c: usize) {
     }
     if s.gravity.iter().sum::<f64>() >= 60.0 {
         let k = heaviest(sim, c);
-        st_of(sim, c).gravity = [0.0; 2];
+        st_of(sim, c).gravity = [0.0; 3];
         interference(sim, c, k);
     }
     sim.queue_char_task(c, c, |sim, &c| accumulate(sim, c), 3);
@@ -125,15 +130,21 @@ fn accumulate(sim: &mut Sim, c: usize) {
 
 /// The reaction with the most gravity; without any, the one the party has more heroes for.
 fn heaviest(sim: &Sim, c: usize) -> Lunar {
-    let [charged, bloom] = state(sim, c).gravity;
-    let count = |e| sim.chars.iter().filter(|x| x.element == e).count();
-    let bloom = if charged.max(bloom) > 0.0 { bloom > charged } else { count(Element::Dendro) > count(Element::Electro) };
-    if bloom { Lunar::Bloom } else { Lunar::Charged }
+    let gravity = state(sim, c).gravity;
+    let heroes = [Element::Electro, Element::Dendro, Element::Geo].map(|e| sim.chars.iter().filter(|x| x.element == e).count() as f64);
+    let of = if gravity.iter().any(|&g| g > 0.0) { gravity } else { heroes };
+    // of equal ones, the first
+    LUNARS[(1..3).fold(0, |best, i| if of[i] > of[best] { i } else { best })]
 }
 
-fn direct_bloom(c: usize, abil: &str, mult: f64) -> AttackInfo {
-    let mut ai = hydro(c, abil, tag::DIRECT_LUNAR_BLOOM, mult);
-    ai.element = Element::Dendro;
+fn direct(c: usize, abil: &str, kind: Lunar, mult: f64) -> AttackInfo {
+    let (tag, element) = match kind {
+        Lunar::Charged => (tag::DIRECT_LUNAR_CHARGED, Element::Electro),
+        Lunar::Bloom => (tag::DIRECT_LUNAR_BLOOM, Element::Dendro),
+        Lunar::Crystallize => (tag::DIRECT_LUNAR_CRYSTALLIZE, Element::Geo),
+    };
+    let mut ai = hydro(c, abil, tag, mult);
+    ai.element = element;
     ai.durability = 0.0;
     ai.use_hp = true;
     ai.ignore_def_percent = 1.0;
@@ -142,17 +153,12 @@ fn direct_bloom(c: usize, abil: &str, mult: f64) -> AttackInfo {
 
 fn interference(sim: &mut Sim, c: usize, kind: Lunar) {
     let lvl = sim.chars[c].talent_skill() as usize;
-    let (ai, hits, r, travel): (_, &[i32], _, _) = match kind {
-        Lunar::Charged => {
-            let mut ai = hydro(c, "Gravity Interference (Lunar-Charged)", tag::DIRECT_LUNAR_CHARGED, t::SKILL_LC[lvl]);
-            ai.element = Element::Electro;
-            ai.durability = 0.0;
-            ai.use_hp = true;
-            ai.ignore_def_percent = 1.0;
-            (ai, &[43], 6.0, 0)
-        }
-        Lunar::Bloom => (direct_bloom(c, "Gravity Interference (Lunar-Bloom)", t::SKILL_LB[lvl]), &[51, 56, 62, 71, 82], 0.5, 20),
+    let (name, mult, hits, r, travel): (_, _, &[i32], _, _) = match kind {
+        Lunar::Charged => ("Gravity Interference (Lunar-Charged)", t::SKILL_LC[lvl], &[43], 6.0, 0),
+        Lunar::Bloom => ("Gravity Interference (Lunar-Bloom)", t::SKILL_LB[lvl], &[51, 56, 62, 71, 82], 0.5, 20),
+        Lunar::Crystallize => ("Gravity Interference (Lunar-Crystallize)", t::SKILL_LCR[lvl], &[43], 6.0, 0),
     };
+    let ai = direct(c, name, kind, mult);
     let ap = sim.combat.circle_on_target(sim.primary(), None, r);
     if sim.chars[c].ascension >= 1 {
         let on = sim.status_active(c, A1_KEY);
@@ -169,16 +175,32 @@ fn interference(sim: &mut Sim, c: usize, kind: Lunar) {
     if cons >= 1 && gleam && kind == Lunar::Charged {
         sim.add_energy(sim.player.active, "columbina-c1", 6.0);
     }
+    if cons >= 1 && kind == Lunar::Crystallize {
+        let (hp, src) = (0.12 * sim.char_max_hp(c), sim.f);
+        sim.add_shield(Shield {
+            owner: c,
+            target: c as i32,
+            typ: ShieldType::ColumbinaC1,
+            name: "Rainsea Shield",
+            src,
+            ele: Element::Hydro,
+            hp,
+            em_bonus: lit(0.0),
+            expires: src + 8 * 60,
+        });
+    }
     if cons >= 2 {
         let mut m = zero_stats();
         m[st::HPP] = num(0.4);
         sim.add_mod(c, Mod::stat_const(C2_KEY, 8 * 60, Some(st::HPP), m));
         for i in (0..sim.chars.len()).filter(|_| gleam) {
-            let (stat, share) = [(st::ATK, 0.01), (st::EM, 0.0035)][kind as usize];
+            let (stat, share) = [(st::ATK, 0.01), (st::EM, 0.0035), (st::DEF, 0.01)][kind as usize];
             let m = Mod::stat(C2_BUFFS[kind as usize], 8 * 60, Some(stat), (c, i, stat, share), |sim, &(c, i, stat, share)| {
                 (sim.player.active == i).then(|| one_stat(stat, share * sim.char_max_hp(c)))
             });
-            sim.delete_mod(i, C2_BUFFS[1 - kind as usize]);
+            for other in LUNARS.into_iter().filter(|&k| k != kind) {
+                sim.delete_mod(i, C2_BUFFS[other as usize]);
+            }
             sim.add_mod(i, m);
         }
     }
@@ -215,7 +237,7 @@ fn c6(sim: &mut Sim, c: usize, kind: Lunar) {
         return;
     }
     for i in 0..sim.chars.len() {
-        let of = [Element::Electro, Element::Dendro][kind as usize];
+        let of = [Element::Electro, Element::Dendro, Element::Geo][kind as usize];
         let m = Mod::attack(C6_BUFFS[kind as usize], 8 * 60, of, |_, atk, _, &of| {
             (atk.info.element == of || atk.info.element == Element::Hydro).then(|| one_stat(st::CD, 0.8))
         });
@@ -286,7 +308,7 @@ fn moondew_cleanse(sim: &mut Sim, c: usize) -> ActionInfo {
         AnimState::NormalAttack => -5,
         _ => 12,
     };
-    let ai = direct_bloom(c, "Moondew Cleanse", t::CHARGE_LB[sim.chars[c].talent_attack() as usize]);
+    let ai = direct(c, "Moondew Cleanse", Lunar::Bloom, t::CHARGE_LB[sim.chars[c].talent_attack() as usize]);
     let ap = sim.combat.circle_hit(PLAYER, sim.primary(), None, 3.3);
     for h in [50, 58, 80] {
         sim.queue_attack(ai.clone(), ap.clone(), h + windup, h + windup, vec![]);
@@ -300,7 +322,11 @@ fn moondew_cleanse(sim: &mut Sim, c: usize) -> ActionInfo {
 
 impl Kit for Columbina {
     fn init(&self, sim: &mut Sim, c: usize) -> KResult<()> {
-        for (ev, key, kind) in [(Ev::LunarCharged, "columbina-gravity-lc", Lunar::Charged), (Ev::LunarBloom, "columbina-gravity-lb", Lunar::Bloom)] {
+        for (ev, key, kind) in [
+            (Ev::LunarCharged, "columbina-gravity-lc", Lunar::Charged),
+            (Ev::LunarBloom, "columbina-gravity-lb", Lunar::Bloom),
+            (Ev::LunarCrystallize, "columbina-gravity-lcr", Lunar::Crystallize),
+        ] {
             sim.subscribe(ev, key, (c, kind), |sim, a, &(c, kind)| {
                 let Args::Hit { target, .. } = a else { return };
                 if target.kind() != TargetKind::Enemy {
@@ -319,38 +345,43 @@ impl Kit for Columbina {
                 return;
             }
             gravity_from_reaction(sim, c);
-            st_of(sim, c).reacted = Some(if atk.info.attack_tag == tag::DIRECT_LUNAR_BLOOM { Lunar::Bloom } else { Lunar::Charged });
+            st_of(sim, c).reacted = Some(match atk.info.attack_tag {
+                tag::DIRECT_LUNAR_BLOOM => Lunar::Bloom,
+                tag::DIRECT_LUNAR_CRYSTALLIZE | tag::REACTION_LUNAR_CRYSTALLIZE => Lunar::Crystallize,
+                _ => Lunar::Charged,
+            });
         });
         if sim.chars[c].ascension >= 4 {
-            sim.subscribe(Ev::LunarCharged, "columbina-a4-lc", c, |sim, a, &c| {
-                let Args::Hit { target, .. } = a else { return };
-                if target.kind() != TargetKind::Enemy {
-                    return;
-                }
-                if sim.status_active(c, BURST_BUFF_KEY) {
-                    sim.custom.insert(LC_EXTRA_KEY.into(), 0.33);
-                } else {
-                    sim.custom.remove(LC_EXTRA_KEY);
-                }
-            });
+            for (ev, key) in [(Ev::LunarCharged, "columbina-a4-lc"), (Ev::LunarCrystallize, "columbina-a4-lcr")] {
+                sim.subscribe(ev, key, c, |sim, a, &c| {
+                    let Args::Hit { target, .. } = a else { return };
+                    if target.kind() != TargetKind::Enemy {
+                        return;
+                    }
+                    if sim.status_active(c, BURST_BUFF_KEY) {
+                        sim.custom.insert(LUNAR_EXTRA_KEY.into(), 0.33);
+                    } else {
+                        sim.custom.remove(LUNAR_EXTRA_KEY);
+                    }
+                });
+            }
             sim.subscribe(Ev::LunarBloom, "columbina-a4-lb", c, |sim, a, &c| {
                 if matches!(a, Args::Hit { target, .. } if target.kind() == TargetKind::Enemy) {
                     a4_dew(sim, c);
                 }
             });
         }
-        if sim.chars.iter().any(|x| x.element == Element::Geo) {
-            return Err("columbina with a geo character is not supported yet: they would trigger Lunar-Crystallize".into());
-        }
         sim.custom.insert(LUNAR_CHARGE_ENABLE_KEY.into(), 1.0);
         sim.custom.insert(LUNAR_BLOOM_ENABLE_KEY.into(), 1.0);
+        sim.custom.insert(LUNAR_CRYSTALLIZE_ENABLE_KEY.into(), 1.0);
         if sim.chars[c].cons >= 6 {
             sim.subscribe(Ev::SpecialReactionAttack, "columbina-c6-reaction-attack", (), |sim, a, _| {
                 let Args::Hit { atk, .. } = a else { return };
                 let on = |k: Lunar| sim.status_active(atk.info.actor, C6_BUFFS[k as usize]);
                 let buffed = match atk.info.element {
                     Element::Electro => on(Lunar::Charged),
-                    Element::Hydro => on(Lunar::Charged) || on(Lunar::Bloom),
+                    Element::Hydro => LUNARS.into_iter().any(on),
+                    Element::Geo => on(Lunar::Crystallize),
                     Element::Dendro => on(Lunar::Bloom),
                     _ => false,
                 };
@@ -415,7 +446,7 @@ impl Kit for Columbina {
                 if !sim.status_active(c, SKILL_KEY) {
                     let src = sim.f;
                     let s = st_of(sim, c);
-                    s.gravity = [0.0; 2];
+                    s.gravity = [0.0; 3];
                     s.skill_src = src;
                     sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| skill_tick(sim, c, src), 117);
                 }

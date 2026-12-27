@@ -1153,6 +1153,11 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
             }
         }
         "archaicpetra" => {
+            fn archaic(sim: &mut Sim, stat: usize) {
+                for i in 0..sim.chars.len() {
+                    sim.add_mod(i, Mod::stat_const("archaic-4pc", 600, None, one_stat(stat, 0.35)).hitlag());
+                }
+            }
             if count >= 2 {
                 sim.add_mod(c, Mod::stat_const("archaic-2pc", -1, Some(st::GEOP), one_stat(st::GEOP, 0.15)));
             }
@@ -1160,8 +1165,11 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 sim.subscribe(Ev::Shielded, &format!("archaic-4pc-{ck}"), c, |sim, a, &c| {
                     let Args::Shield(s) = a else { return };
                     let Some(stat) = s.ele.dmg_stat().filter(|_| sim.player.active == c && s.typ == ShieldType::Crystallize) else { return };
-                    for i in 0..sim.chars.len() {
-                        sim.add_mod(i, Mod::stat_const("archaic-4pc", 600, None, one_stat(stat, 0.35)).hitlag());
+                    archaic(sim, stat);
+                });
+                sim.subscribe(Ev::LunarCrystallize, &format!("archaic-4pc-{ck}"), c, |sim, _, &c| {
+                    if sim.player.active == c {
+                        archaic(sim, st::HYDROP);
                     }
                 });
             }

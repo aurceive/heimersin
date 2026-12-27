@@ -12,6 +12,7 @@ pub enum ShieldType {
     Crystallize = 0,
     ZhongliJadeShield = 1,
     IneffaSkill = 23,
+    ColumbinaC1 = 24,
     NicoleSkill = 25,
     ValeriySkill = 26,
     DanicaSkill = 27,
