@@ -35,6 +35,7 @@ pub mod watcher;
 pub mod xiangling;
 pub mod xingqiu;
 pub mod yaemiko;
+pub mod yelan;
 pub mod zhongli;
 pub mod zibai;
 
@@ -51,10 +52,10 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 36] = [
+pub const HEROES: [&str; 37] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
-    "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai",
+    "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai", "yelan",
 ];
 
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
@@ -81,6 +82,7 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "bennett" => &bennett::Bennett,
         "xiangling" => &xiangling::Xiangling,
         "xingqiu" => &xingqiu::Xingqiu,
+        "yelan" => &yelan::Yelan,
         "fischl" => &fischl::Fischl,
         "kaedeharakazuha" => &kazuha::Kazuha,
         "kaeya" => &kaeya::Kaeya,
@@ -104,7 +106,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         "danica" | "varka" | "sandrone" => WeaponClass::Claymore,
         "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" => WeaponClass::Catalyst,
         "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" => WeaponClass::Sword,
-        "anastasya" | "faruzan" | "fischl" | "linnea" => WeaponClass::Bow,
+        "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" => WeaponClass::Bow,
         "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" => WeaponClass::Spear,
         _ => return None,
     })
@@ -136,6 +138,7 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "bennett" => bennett::new(sim, c, params),
         "xiangling" => xiangling::new(sim, c, params),
         "xingqiu" => xingqiu::new(sim, c, params),
+        "yelan" => yelan::new(sim, c, params),
         "fischl" => fischl::new(sim, c, params),
         "kaedeharakazuha" => kazuha::new(sim, c, params),
         "kaeya" => kaeya::new(sim, c, params),

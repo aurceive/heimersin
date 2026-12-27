@@ -8,13 +8,14 @@ use super::event::{Args, Ev, REACTION_EVENTS};
 use super::mods::{Kind, Mod, stat_fn};
 use super::shield::ShieldType;
 use super::react::{POLESTAR_FIELD_KEY, STELLAR_CONDUCT_SHRED_KEY, SUPERCONDUCT_SHRED_KEY};
-use super::combat::AttackInfo;
+use super::combat::{AttackInfo, Pos};
+use super::kits::hit;
 use super::data::{At, Data};
 use super::types::{Action, Element, Stats, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 51] = [
+pub const WEAPONS: [&str; 52] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
@@ -22,23 +23,23 @@ pub const WEAPONS: [&str; 51] = [
     "thecatch", "thestringless", "xiphosmoonlight", "engulfinglightning", "staffofhoma", "dragonsbane", "whitetassel",
     "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman", "magicguide", "mappamare", "fruitoffulfillment", "ironsting", "cinnabarspindle",
     "blackmarrowlantern", "footprintoftherainbow", "songofthevigil", "balladofthefjords", "covenantoffrostandsnow",
-    "fluteofezpitzal",
+    "fluteofezpitzal", "sequenceofsolitude",
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 24] = [
+pub const SETS: [&str; 25] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
     "wandererstroupe", "scarletproof", "instructor", "emblemofseveredfate", "goldentroupe", "crimsonwitchofflames",
     "marechausseehunter", "shimenawasreminiscence", "deepwoodmemories", "gildeddreams", "flowerofparadiselost", "archaicpetra",
-    "huskofopulentdreams",
+    "huskofopulentdreams", "heartofdepth",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
 /// мера поиска ([`super::measure`]).
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
-        "jadevista" | "favoniuswarbow" | "thestringless" | "covenantoffrostandsnow" => WeaponClass::Bow,
+        "jadevista" | "favoniuswarbow" | "thestringless" | "covenantoffrostandsnow" | "sequenceofsolitude" => WeaponClass::Bow,
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
         | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" | "dawningfrost" | "thewidsith" | "nocturnescurtaincall" | "apprenticesnotes"
         | "magicguide" | "mappamare" | "fruitoffulfillment" | "blackmarrowlantern" => WeaponClass::Catalyst,
@@ -145,6 +146,21 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 let s = sim.ext::<Fruit>(c);
                 (s.stacks, s.last) = ((s.stacks + 1).min(5), src);
                 fruit_loses(sim, c, src);
+            });
+        }
+        "sequenceofsolitude" => {
+            sim.subscribe(Ev::EnemyDamage, &format!("solitude-{ck}"), (c, 0.3 + 0.1 * r), |sim, a, &(c, share)| {
+                const ICD: &str = "sequence-of-solitude-icd";
+                let Args::Damage { target, atk, .. } = a else { return };
+                if atk.info.actor != c || sim.player.active != c || sim.status_active(c, ICD) {
+                    return;
+                }
+                sim.add_status(c, ICD, 15 * 60, true);
+                let mut ai = hit(c, "Sequence of Solitude Proc", tag::WEAPON_SKILL, Element::Physical, 0.0);
+                ai.durability = 100.0;
+                ai.flat_dmg = sim.char_max_hp(c) * share;
+                let ap = sim.combat.circle_on_target(Pos::Target(*target), None, 3.0);
+                sim.queue_attack(ai, ap, 0, 1, vec![]);
             });
         }
         "ironsting" => {
@@ -1185,6 +1201,21 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                         sim.add_mod(c, Mod::react(BUFF, 10 * 60, k, |_, ai, &k| bonus(ai, k)).hitlag());
                     });
                 }
+            }
+        }
+        "heartofdepth" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("hod-2pc", -1, Some(st::HYDROP), one_stat(st::HYDROP, 0.15)));
+            }
+            if count >= 4 {
+                sim.subscribe(Ev::Skill, &format!("hod-4pc-{ck}"), c, |sim, _, &c| {
+                    if sim.player.active == c {
+                        let m = Mod::attack("hod-4pc", 900, (), |_, atk, _, _| {
+                            matches!(atk.info.attack_tag, tag::NORMAL | tag::EXTRA).then(|| one_stat(st::DMGP, 0.3))
+                        });
+                        sim.add_mod(c, m.hitlag());
+                    }
+                });
             }
         }
         "archaicpetra" => {

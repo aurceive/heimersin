@@ -1,0 +1,52 @@
+# Dice of the burst: Yelan C0, Bennett, Hu Tao, Zhongli
+yelan char lvl=90/90 cons=0 talent=9,9,9;
+yelan add weapon="sequenceofsolitude" refine=5 lvl=90/90;
+yelan add set="emblemofseveredfate" count=4;
+yelan add stats hp=4780 atk=311 hp%=0.466 hydro%=0.466 cr=0.311;
+yelan add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+bennett char lvl=90/90 cons=6 talent=9,9,9;
+bennett add weapon="favoniussword" refine=5 lvl=90/90;
+bennett add set="noblesseoblige" count=4;
+bennett add stats hp=4780 atk=311 em=187 er=0.518 cr=0.311;
+bennett add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+hutao char lvl=90/90 cons=0 talent=9,9,9;
+hutao add weapon="dragonsbane" refine=5 lvl=90/90;
+hutao add set="huskofopulentdreams" count=4;
+hutao add stats hp=4780 atk=311 hp%=0.466 pyro%=0.466 cr=0.311;
+hutao add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+zhongli char lvl=90/90 cons=0 talent=9,9,9;
+zhongli add weapon="favoniuslance" refine=5 lvl=90/90;
+zhongli add set="archaicpetra" count=4;
+zhongli add stats hp=4780 atk=311 hp%=0.466 geo%=0.466 cr=0.311;
+zhongli add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=2,1.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active yelan;
+yelan aim[hold=1], skill, burst, attack:4, aim[hold=1], aim[hold=0];
+bennett skill, burst, attack:2;
+zhongli skill[hold=1], attack:3;
+hutao skill, attack:5, charge, attack:4;
+yelan skill, attack:3;
+zhongli burst, attack:2;
+hutao skill, attack:2, charge, dash, attack:2, charge, burst;
+yelan skill[marked=2], burst, attack:4, attack:2, aim[hold=1,weakspot=1];
+bennett skill, burst, attack:2;
+zhongli skill[hold=1], attack:3;
+hutao skill, attack:5, charge, attack:4;
+yelan attack:4, skill, aim[hold=1], attack:1, dash, attack:3;
+wait(120);
+yelan skill, burst[travel=30], skill, attack:4;
+zhongli burst, attack:2;
+hutao skill, attack:2, charge, dash, attack:2, charge, burst;
+yelan skill[marked=2], attack:4, attack:4;
+bennett skill, burst, attack:2;
+zhongli skill[hold=1], attack:3;
+hutao skill, attack:5, charge, attack:4;
