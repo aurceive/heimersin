@@ -28,11 +28,27 @@ function roundRows(m, d, i, from, len) {
   const row = b => h('div', {class: 'lane bonus'}, h('span', {class: 'name'}, name(b)),
     h('div', {class: 'track'}, b.spans.filter(([a, z]) => z >= from && a < from + len).map(([a, z]) => h('i', {style: `left:${pc(a)}%;width:${Math.max(.8, pc(z) - pc(a))}%`, title: `${sec(Math.max(a - from, 0))}–${sec(Math.min(z - from, len))} ${T('s')}`}))));
   return {
-    rows: [h('div', {class: 'lane'}, h('span', {class: 'name plain'}, h('b', {}, T('Damage over time'))), h('div', {class: 'track damage', role: 'img', 'aria-label': T('Damage over time')}, bars, stretch(m, R, from, len))), list.map(row)],
+    rows: [h('div', {class: 'lane'}, h('span', {class: 'name plain'}, h('b', {}, T('Damage over time'))), h('div', {class: 'track damage', role: 'img', 'aria-label': T('Damage over time')}, bars, stretch(m, R, from, len))), energyRows(m, d, from, len), list.map(row)],
     after: [timed.length > 10 && h('div', {}, h('button', {'data-keep': 'bonus', onclick: () => { toggle(whole, 'bonus'); }}, whole.has('bonus') ? T('Show fewer') : T('Show all bonuses: {0}', timed.length))),
       h('p', {class: 'dim small'}, T('A bar shows when the bonus acts on whoever is hitting; the number is the share of the round\'s damage it boosts.')),
       rest.length > 0 && h('div', {}, h('h3', {}, T('Active the whole round')), h('div', {class: 'steady'}, rest.map(b => h('div', {}, name(b)))))],
   };
+}
+/** The energy of those who burst in this fight, over the round: a filled line up to the cost of the burst, and what they had when they burst. */
+function energyRows(m, d, from, len) {
+  const keys = m.heroes.map(x => x.key), pc = f => (f - from) / len * 100, sec = f => point(((f - from) / 60).toFixed(1));
+  return keys.filter(k => d.energy?.[k]?.bursts.length).map(k => {
+    const {max, steps, bursts} = d.energy[k], before = steps.findLast(s => s[0] <= from) || steps[0], inside = steps.filter(s => s[0] > from && s[0] < from + len), y = e => 100 - e / max * 100;
+    let now = before[1], path = `M0 100V${y(now)}`;
+    for (const [f, e] of inside) { path += `H${pc(f)}V${y(e)}`; now = e; }
+    const line = document.createElementNS(SVG, 'svg'), shape = document.createElementNS(SVG, 'path'), used = bursts.filter(([f]) => f >= from && f < from + len);
+    for (const [a, v] of Object.entries({viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true'})) line.setAttribute(a, v);
+    shape.setAttribute('d', path + 'H100V100Z');
+    line.append(shape);
+    const tell = T('Energy of {0}: {1} at the start of the round, {2} at the end, {3} to burst', hero(k).name, Math.round(before[1]), Math.round(now), int(max));
+    return h('div', {class: 'lane energy', style: tint(k, keys)}, h('span', {class: 'name'}, face(k, 'round'), h('span', {class: 'told'}, T('energy'), ' ', h('b', {class: 'num'}, int(max)))),
+      h('div', {class: 'track', role: 'img', 'aria-label': tell, title: tell}, line, used.map(([f, e]) => h('i', {class: 'cast', style: `left:${pc(f)}%`, title: `Q, ${sec(f)} ${T('s')}: ${Math.round(e)}/${int(max)}`}))));
+  });
 }
 /** Drag over the damage to see what is dealt in that stretch and by whom. */
 function stretch(m, R, from, len) {

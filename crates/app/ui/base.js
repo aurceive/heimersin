@@ -144,7 +144,7 @@ async function pageSquad(id, tab) {
       h('div', {class: 'row desk-dps'}, h('b', {class: 'dps'}, dps(c)), c && plays(c) && h('span', {class: 'dim num small'}, `± ${int(c.se)} DPS`)))),
     h('div', {class: 'row strip'},
       choose('r', T('Rotation'), v.rows.map(x => [x.r.id, T('No. {0}, {1}', x.n, dps(x.c))]), v.cur.r.id),
-      choose('e', T('Energy'), [['', T('normal')], ['none', T('ignored')]], v.energy === 'none' ? 'none' : ''),
+      choose('e', T('Energy'), [['', T('normal')], ['none', T('from zero')]], v.energy === 'none' ? 'none' : ''),
       v.levels.length > 1 && choose('l', T('Constellations'), v.levels.map(l => [l, levelName(l)]), v.level),
       resonanceLine(s.heroes), h('div', {class: 'row strip-end'}, saved.length > 0 && h('a', {class: 'btn', href: deskLink(saved[0].id), title: saved.map(x => x.name).join(', ')}, icon('team'), T('Open mine')),
         c && [tool('search', T('Find a better rotation'), () => searchDialog({model: model(v.cur), name: T('{0}, Base No. {1}', hero(v.cur.r.order[0]).name, v.cur.n)})), tool('link', T('Share'), b => openMenu(b.currentTarget, shareItems({name: T('{0}, Base No. {1}', hero(v.cur.r.order[0]).name, v.cur.n), model: model(v.cur)}), {label: T('Share')}), {'aria-haspopup': 'true'}), act('copy', T('Copy to My teams'), guard(() => take(v.cur)), 'main')])),
