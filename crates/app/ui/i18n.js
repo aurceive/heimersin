@@ -91,7 +91,8 @@ const RU = {
   'Rotation': 'Ротация',
   'Energy': 'Энергия',
   'normal': 'обычная',
-  'ignored': 'без энергии',
+  'from zero': 'с нуля',
+  'Normal: the fight starts with full energy and enemies drop some. From zero: neither.': 'Обычно: бой начинается с полной энергией, и враги её роняют. С нуля: ни того, ни другого.',
   'Constellations': 'Созвездия',
   'Open mine': 'Открыть свой',
   'Hold skill': 'Долгий навык',
@@ -295,7 +296,7 @@ const RU = {
   'Put into the team': 'Поставить в отряд',
   'The search looks for a better rotation for a team and can refit its artifacts. Open a team and press “Find a better rotation”.': 'Поиск находит отряду ротацию лучше и может заново подобрать статы артефактов. Откройте отряд и нажмите «Найти ротацию лучше».',
   'new best': 'новая лучшая',
-  'energy ignored': 'без учёта энергии',
+  'no starting energy': 'энергия с нуля',
   'Time is up, finishing this step.': 'Время вышло, заканчиваю этот шаг.',
   '+{0} over the start': '+{0} к началу',
   'not better than the start yet': 'пока не лучше начала',
@@ -710,6 +711,8 @@ const RU = {
   'Pick weapons too, from the ones you have': 'Подбирать и оружие, из вашего',
   'Nothing pressed allows everything.': 'Если ничего не нажато, подходит любая.',
   'The simulator knows {0} of your {1} weapons; the rest are skipped.': 'Симулятор знает {0} из вашего оружия ({1}), остальное пропускается.',
+  'Energy of {0}: {1} at the start of the round, {2} at the end, {3} to burst': 'Энергия, {0}: {1} в начале круга, {2} в конце, для взрыва нужно {3}',
+  'energy': 'энергия',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {

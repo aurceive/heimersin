@@ -63,7 +63,7 @@ function drawSearch() {
   const total = j.minutes * 60, gain = j.start && j.best ? j.best.mean / j.start.mean - 1 : null, found = own.find(x => x.id === j.saved);
   const note = x => h('tr', {class: x.better ? '' : 'dim'}, h('td', {class: 'num'}, clock(x.at)), h('td', {}, tell(x.what), x.error && h('span', {class: 'small', style: 'display:block'}, x.error.length > 1 || x.mean != null ? tell(x.error) : explain(x.error[0]))), h('td', {class: 'num'}, x.mean == null ? '—' : int(x.mean)), h('td', {}, x.better ? T('new best') : ''));
   box.replaceChildren(
-    h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, j.name), h('span', {class: 'dim'}, [j.dry && T('energy ignored'), j.lag + '' !== '0,10' && (j.lag[1] ? T('delay {0}–{1} frames', ...j.lag) : T('no input delay'))].filter(Boolean).join(', '))),
+    h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, j.name), h('span', {class: 'dim'}, [j.dry && T('no starting energy'), j.lag + '' !== '0,10' && (j.lag[1] ? T('delay {0}–{1} frames', ...j.lag) : T('no input delay'))].filter(Boolean).join(', '))),
       four(found ? found.model.heroes : j.heroes.map(key => ({key}))),
       h('div', {class: 'progress', role: 'img', 'aria-label': T('{0} of {1}', clock(j.elapsed), clock(total))}, h('i', {style: `width:${j.running ? Math.min(100, j.elapsed / total * 100) : 100}%`})),
       h('div', {class: 'row spread'}, h('span', {}, j.running ? tell(j.step) : tell(j.end), j.running && j.elapsed > total && h('span', {class: 'dim'}, ' ' + T('Time is up, finishing this step.'))), h('span', {class: 'num dim'}, T('{0} of {1}', clock(j.elapsed), clock(total)))),

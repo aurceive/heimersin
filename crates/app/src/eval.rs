@@ -162,8 +162,42 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
     Ok(json!({
         "heroes": own.iter().map(|(k, v)| (k.clone(), share(*v))).collect::<BTreeMap<_, _>>(),
         "hits": hits, "buffs": buffs, "rolls": n, "ribbon": ribbon(&log, &f.sim.rotations.closed, len, &ranges),
-        "line": line, "closed": f.sim.rotations.closed, "end": len, "calm": dmg * 60.0 / len.max(1) as f64,
+        "line": line, "energy": energy(&log, f.sim.chars.iter().map(|c| (&*c.key, c.energy_max))), "closed": f.sim.rotations.closed, "end": len, "calm": dmg * 60.0 / len.max(1) as f64,
     }))
+}
+
+/// The energy of every character over the fight, as steps: `[frame, energy after it]`, and the frames of their bursts with the
+/// energy they had. Characters without a single change are left out: then energy is ignored.
+fn energy<'a>(log: &[Value], max: impl Iterator<Item = (&'a str, f64)>) -> Value {
+    // the trace keeps numbers as the bits of a float
+    let num = |v: &Value| v.as_str().and_then(|s| u64::from_str_radix(s, 16).ok()).map_or(0.0, f64::from_bits);
+    let round = |x: f64| (x * 10.0).round() / 10.0;
+    let mut out = serde_json::Map::new();
+    for (who, max) in max {
+        let (mut steps, mut bursts): (Vec<(i64, f64)>, Vec<Value>) = (vec![], vec![]);
+        for v in log.iter().filter(|v| v["char"] == who) {
+            let (f, pre) = (v["f"].as_i64().unwrap_or(0), num(&v["pre"]));
+            let after = match v["ev"].as_str() {
+                Some("energy") => (pre + num(&v["change"])).clamp(0.0, max),
+                Some("burst") => {
+                    bursts.push(json!([f, round(pre)]));
+                    (pre - num(&v["cost"])).max(0.0)
+                }
+                _ => continue,
+            };
+            if steps.is_empty() {
+                steps.push((0, round(pre)));
+            }
+            match steps.last_mut() {
+                Some(s) if s.0 == f => s.1 = round(after),
+                _ => steps.push((f, round(after))),
+            }
+        }
+        if !steps.is_empty() {
+            out.insert(who.to_string(), json!({"max": max, "steps": steps, "bursts": bursts}));
+        }
+    }
+    Value::Object(out)
 }
 
 /// Лента боя: каждый удар со временем и сроки каждой прибавки. Срок виден по ударам: от первого удара под прибавкой до

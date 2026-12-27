@@ -76,7 +76,7 @@ function compareDialog(first) {
     const list = playable.filter(x => chosen.has(x.id)).sort((a, b) => (fights.get(b.id)?.mean || 0) - (fights.get(a.id)?.mean || 0)), base = list[0], best = fights.get(base?.id);
     box.replaceChildren(list.length < 2 ? empty(T('Choose at least two teams.')) : h('div', {class: 'versus-teams'}, list.map(x => { const r = fights.get(x.id), d = r && best && x !== base && versus(r.each, best.each); return h('section', {class: 'card'}, h('a', {class: 'cut', href: deskLink(x.id)}, h('b', {}, x.name)),
       h('div', {class: 'row spread'}, h('b', {class: 'dps'}, r === undefined ? '…' : r ? int(r.mean) : T('unplayable')), d ? h('span', {class: 'num bad'}, pct(d[0])) : r && list.length > 1 && h('span', {class: 'good'}, T('best'))), h('div', {class: 'versus-heroes'}, x.model.heroes.map((y, i) => cell(y, x === base ? null : base.model.heroes.find(z => z.key === y.key) || base.model.heroes[i]))),
-      h('p', {class: 'dim small'}, x.model.dry ? T('energy ignored') : '', x !== base && base.model.circles.join() !== x.model.circles.join() ? h('span', {class: 'changed'}, T('another rotation')) : '')); })));
+      h('p', {class: 'dim small'}, x.model.dry ? T('no starting energy') : '', x !== base && base.model.circles.join() !== x.model.circles.join() ? h('span', {class: 'changed'}, T('another rotation')) : '')); })));
   };
   const count = guard(async () => {
     const t = ++turn, need = playable.filter(x => chosen.has(x.id) && !fights.has(x.id)), lag = LAGS[0];
