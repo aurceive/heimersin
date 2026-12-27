@@ -102,7 +102,7 @@ function drawHead() {
   $('desk-head').replaceChildren(...[
     h('div', {class: 'row named wide-name'}, h('a', {class: 'btn tool', href: '#own', 'aria-label': T('Back to My teams'), title: T('Back to My teams')}, icon('back')), h('h1', {class: 'unseen'}, nameOf(e)),
       h('label', {class: 'title'}, h('input', {id: 'ed-name', 'aria-label': T('Team name'), placeholder: e.model.heroes.length ? nameOf(e) : T('New team'), maxlength: 120, value: e.name, oninput: y => { e.name = y.target.value; keepSoon(); }, onblur: () => setTimeout(drawHead, 0), onkeydown: y => { if (y.key === 'Enter') y.target.blur(); }}), icon('pencil')),
-      v.length > 1 && h('button', {type: 'button', class: 'choose variants', 'aria-haspopup': 'true', onclick: b => openMenu(b.currentTarget, v.map(y => ({text: y.name, note: y.rating ? int(y.rating.mean) : '—', now: y.id === e.id, on: () => go(deskLink(y.id, at().path[2]))})), {label: T('Team variants')})}, h('span', {}, many(v.length, 'variant', 'variants')), icon('down'))),
+      v.length > 1 && h('button', {type: 'button', class: 'choose variants', 'aria-haspopup': 'true', onclick: b => openMenu(b.currentTarget, v.map(y => ({text: y.name, note: y.rating ? int(y.rating.mean) : '—', now: y.id === e.id, on: () => go(deskLink(y.id, at().path[2]))})).concat(null, {icon: 'rows', text: T('Compare them'), on: guard(async () => { await keepNow(e); compareDialog(stacks().find(s => s.v.some(z => z.id === e.id)).v); })}), {label: T('Team variants')})}, h('span', {}, many(v.length, 'variant', 'variants')), icon('down'))),
     x && h('div', {class: 'row tight'}, tool('link', T('Share'), async b => { const at = b.currentTarget; await keepNow(e); const y = own.find(y => y.id === e.id); if (y) openMenu(at, shareItems(y), {label: T('Share')}); }, {id: 'ed-share-team', 'aria-haspopup': 'true'}), tool('copy', T('Duplicate'), saved(copyOwn)), tool('bin', T('Delete'), saved(drop), {class: 'risky'}))].filter(Boolean));
 }
 /** After the page is in place, and after every change that is not typing. Focus stays where it was. */
@@ -154,6 +154,7 @@ function drawResult() {
   drawShare();
   drawRaise();
   drawImprove();
+  drawRanks();
 }
 
 /** What this character adds to the damage and with what; it follows the calculation, so it is drawn apart from the gear. */
@@ -174,8 +175,12 @@ function teamDesk() {
   if (!keys.length) return [blank('team', T('Who is on the team?'), T('Any characters of the game, owned or not. Their gear is their best build in the Base; you can change it.'), act('people', T('Choose the team'), chooseTeam, 'main'), act('download', T('Import a team'), importHere))];
   return [
     h('div', {class: 'members desk-members'}, m.heroes.map((x, i) => dragged(card(x, i), i, swap)), keys.length < SLOTS && h('button', {id: 'ed-add', class: 'card add', onclick: () => chooseHero(keys.length)}, h('b', {}, '+'), T('Add a character'))),
-    h('div', {class: 'row spread'}, resonanceLine(keys, true), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#squad/' + shared.id}, T('Open in the Base'))))];
+    h('div', {class: 'row spread'}, h('div', {class: 'row'}, resonanceLine(keys, true)), noteField(ed.id), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#squad/' + shared.id}, T('Open in the Base'))))];
 }
+/** The user's own words about the team. They stay in this browser, beside the team and not in it. */
+const notes = () => { try { return JSON.parse(localStorage.getItem('notes')) || {}; } catch { return {}; } };
+const putNote = (id, text) => { const v = notes(); if (text) v[id] = text; else delete v[id]; try { localStorage.setItem('notes', JSON.stringify(v)); } catch { say(T('This browser has no space left for saved data')); } };
+const noteField = id => id !== 'new' && h('label', {class: 'team-note'}, icon('pencil'), h('input', {id: 'ed-note', value: notes()[id] || '', maxlength: 500, placeholder: T('A note about the team'), 'aria-label': T('A note about the team'), oninput: e => putNote(ed.id, e.target.value)}));
 /** A member's card can be dragged to another place. */
 function dragged(e, i, swap) {
   e.draggable = true;
@@ -202,7 +207,7 @@ function heroDesk(x) {
     h('div', {class: 'gear-edit'}, sel('arm', T('Weapon level'), levels((x.arm || [90, 90]).join('/')), (x.arm || [90, 90]).join('/'), (y, v) => setLevel(y, 'arm', v.split('/').map(Number))), sel('refine', T('Refinement'), range(1, 5, n => 'R' + n), x.refine, (y, v) => { y.refine = +v; })));
   const real = !!x.own, kind = (n, on, f) => h('button', {id: id(on ? 'real' : 'standard'), 'aria-pressed': String(on === real), onclick: () => { if (on !== real) set(f); }}, n);
   // another piece: what is worn changes in the inventory, a picked five only in this team
-  const swap = (slot, back) => swapPiece(k, slot, {back, list: five && !five.worn ? five.list : null, take: j => {
+  const swap = (slot, back) => swapPiece(k, slot, {back, team: x.key, list: five && !five.worn ? five.list : null, take: j => {
     if (!five || five.worn) putMine(m => giveTo(m, 'artifacts', j, goodName(k)), () => {});
     else { const list = [...five.list.filter(y => y.slotKey !== slot), mine.artifacts[j]]; rememberFive(list); edit1(x.key, y => unknownSets(wearArtifacts(y, list))); }
     back();
@@ -225,7 +230,7 @@ function heroDesk(x) {
         mineHero(x.key) && h('button', {id: id('mine'), type: 'button', title: T('Level, constellation, talents, weapon and artifacts from the game, with their real stats.'), onclick: () => wearReal(x.key)}, icon('user'), T('Use my build')), mine.artifacts.length > 0 && !trouble(ed.model) && !ed.error && h('button', {id: 'ed-pick', type: 'button', onclick: () => pickEdited(x.key)}, icon('flower'), T('Pick my artifacts')))),
     real && !five?.worn && h('div', {class: 'note calm'}, h('span', {}, five ? T('These artifacts are picked for this team, the character wears others.') : T('These artifacts are no longer in the inventory as they were, so only their sum is known.')), h('span', {class: 'row'}, five && h('button', {id: id('put'), type: 'button', onclick: () => putOnDialog([x.key])}, icon('check'), T('Put these on')), worn.length > 0 && h('button', {id: id('worn'), type: 'button', onclick: () => set(y => unknownSets(wearArtifacts(y, worn)))}, T('Take what is worn')))),
     h('div', {class: 'gear-six'}, weaponCard, real ? five ? Object.keys(SLOT).map(slot) : h('section', {class: 'card sum'}, h('h3', {}, T('Stats from artifacts')), kv(ownStats(x.own))) : Object.keys(SLOT).map(plain)),
-    h('div', {class: 'facts'}, !real && rolls, h('section', {class: 'card'}, h('h3', {}, T('Damage of the character')), h('div', {id: 'ed-share', class: 'stack'}))), real && five && h('section', {id: 'ed-improve', class: 'card'}));
+    h('div', {class: 'facts'}, !real && rolls, h('section', {class: 'card'}, h('h3', {}, T('Damage of the character')), h('div', {id: 'ed-share', class: 'stack'}))), real && five && h('section', {id: 'ed-improve', class: 'card'}), h('section', {id: 'ed-ranks', class: 'card'}));
   return [h('div', {class: 'hero-window hero-desk'}, left, right)];
 }
 

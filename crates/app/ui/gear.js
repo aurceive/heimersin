@@ -144,24 +144,39 @@ function swapArm(k) {
   fill();
   swapWindow(k, T('Change the weapon'), cls, act('plus', T('Add weapon'), () => armGrid(T('Add weapon'), {cls, back: () => swapArm(k), on: w => { putMine(m => { m.weapons.push(newArm(w)); giveTo(m, 'weapons', m.weapons.length - 1, goodName(k)); }, () => {}); behind = true; editArm(mine.weapons.length - 1, heroDone(k), () => ownHero(k)); }})), bar.row, box);
 }
-/** `take` and `list` are for a team whose five pieces are not the worn ones: `list` is what it has now. */
-function swapPiece(k, slot, {back = () => ownHero(k), take, list: five} = {}) {
+/** `take` and `list` are for a team whose five pieces are not the worn ones: `list` is what it has now. `team` is the key of the
+    character in the open team: pieces can then be ordered by its damage, and `gains` is that answer. */
+function swapPiece(k, slot, opts = {}) {
+  let {back = () => ownHero(k), take, list: five, team: member, gains} = opts;
   const v = swapView, box = h('div', {class: 'cards'}), now = mine.artifacts.findIndex(y => y.slotKey === slot && (five ? five.includes(y) : y.location && wearer(y.location) === wearer(k))), all5 = five || wornBy('artifacts', k), before = heroStats(k, all5), rest = all5.filter(x => x.slotKey !== slot);
   const all = mine.artifacts.map((x, i) => i).filter(i => mine.artifacts[i].slotKey === slot), mains = Object.keys(GOOD_STAT).filter(m => all.some(i => mine.artifacts[i].mainStatKey === m));
   v.main = new Set([...v.main].filter(m => mains.includes(m)));
   take ||= i => { putMine(m => giveTo(m, 'artifacts', i, goodName(k)), () => {}); behind = true; back(); };
-  const card = i => { const x = mine.artifacts[i]; return pieceCard(i, {cls: i === now ? 'current' : '', open: {name: T('Equip: {0}', suitName(x.setKey)), on: () => i === now ? shut() : take(i)}, more: [i !== now && before && changes(before, heroStats(k, [...rest, x])), holder(x, k)]}); };
+  const card = i => { const x = mine.artifacts[i]; return pieceCard(i, {cls: i === now ? 'current' : '', open: {name: T('Equip: {0}', suitName(x.setKey)), on: () => i === now ? shut() : take(i)}, more: [i !== now && before && changes(before, heroStats(k, [...rest, x])), holder(x, k), gains?.has(i) && h('div', {class: 'gear-bar still'}, h('span', {class: 'dim'}, T('Team damage')), h('b', {class: 'num ' + (gains.get(i) > 0 ? 'good' : 'bad')}, gains.get(i) > -1 ? (gains.get(i) > 0 ? '+' : '') + pct(gains.get(i)) : T('unplayable')))]}); };
+  if (v.sort === 'dmg' && !gains) v.sort = 'crit';
   const by = {crit: critOf, worth: x => worth(x), level: x => x.level, star: x => x.rarity * 100 + x.level};
+  let found = [];
   const fill = () => {
-    const list = all.filter(i => { const x = mine.artifacts[i]; return (!v.set || low(x.setKey) === v.set) && (!v.main.size || v.main.has(x.mainStatKey)) && (!v.free || !x.location || i === now); }), n = new Map(list.map(i => [i, by[v.sort](mine.artifacts[i])]));
+    const list = all.filter(i => { const x = mine.artifacts[i]; return (!v.set || low(x.setKey) === v.set) && (!v.main.size || v.main.has(x.mainStatKey)) && (!v.free || !x.location || i === now); }), n = new Map(list.map(i => [i, v.sort === 'dmg' ? gains.get(i) ?? -2 : by[v.sort](mine.artifacts[i])]));
+    found = list;
     list.sort((a, b) => (b === now) - (a === now) || (v.up ? 1 : -1) * (n.get(a) - n.get(b)) || a - b);
     bar.count(list.length, all.length);
     if (list.length) grow(box, list, card); else box.replaceChildren(all.length ? nothing(reset) : blank(slot, T('No artifacts for this slot yet'), T('Import your inventory from a GOOD file or add artifacts by hand.')));
   };
-  const reset = () => { Object.assign(v, {set: '', main: new Set(), free: false}); swapPiece(k, slot, {back, take, list: five}); };
-  const bar = listBar([suitPicker(v, all.map(i => mine.artifacts[i]), fill), mains.length > 1 && toggles(mains.map(m => [m, statIcon(GOOD_STAT[m]), stat(GOOD_STAT[m])]), v.main, fill, T('Main stat')), freeToggle(v, fill)], sorter([['crit', T('CRIT value')], ['worth', T('Roll value')], ['level', T('Level')], ['star', T('Rarity')]], v, fill), reset);
+  const reset = () => { Object.assign(v, {set: '', main: new Set(), free: false}); swapPiece(k, slot, opts); };
+  const byDamage = member && !trouble(ed.model) && !ed.error && act('sort', T('Order by team damage'), guard(async e => {
+    const b = e.currentTarget, some = found.filter(i => i !== now).slice(0, 40);
+    let done = 0;
+    b.disabled = true;
+    const got = await slotGains(member, slot, all5, some, () => box.isConnected && $('dialog').open, () => { b.lastChild.textContent = T('{0} of {1}', ++done, some.length); }).finally(() => { b.disabled = false; });
+    if (!box.isConnected || !$('dialog').open) return;
+    Object.assign(v, {sort: 'dmg', up: false});
+    swapPiece(k, slot, {...opts, gains: got});
+  }));
+  if (byDamage) byDamage.title = T('Plays the first 40 of the list in this team');
+  const bar = listBar([suitPicker(v, all.map(i => mine.artifacts[i]), fill), mains.length > 1 && toggles(mains.map(m => [m, statIcon(GOOD_STAT[m]), stat(GOOD_STAT[m])]), v.main, fill, T('Main stat')), freeToggle(v, fill)], sorter([...gains ? [['dmg', T('Team damage')]] : [], ['crit', T('CRIT value')], ['worth', T('Roll value')], ['level', T('Level')], ['star', T('Rarity')]], v, fill), reset);
   fill();
-  swapWindow(k, T('Change the artifact'), slot, five ? [] : [now >= 0 && act('close', T('Unequip'), () => { putMine(m => { m.artifacts[now].location = ''; }, () => {}); behind = true; back(); }), act('plus', T('Add artifact'), () => editPiece(null, {slot, who: goodName(k), done: heroDone(k), back}))], bar.row, box, back);
+  swapWindow(k, T('Change the artifact'), slot, five ? [byDamage] : [byDamage, now >= 0 && act('close', T('Unequip'), () => { putMine(m => { m.artifacts[now].location = ''; }, () => {}); behind = true; back(); }), act('plus', T('Add artifact'), () => editPiece(null, {slot, who: goodName(k), done: heroDone(k), back}))], bar.row, box, back);
 }
 /** A button with the set's picture and a list of the sets among `list`. The choice is `v.set`. */
 function suitPicker(v, list, fill) {

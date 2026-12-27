@@ -204,6 +204,7 @@ impl App {
             "/share.js" => page("share.js", "text/javascript; charset=utf-8", include_str!("../ui/share.js")),
             "/improve.js" => page("improve.js", "text/javascript; charset=utf-8", include_str!("../ui/improve.js")),
             "/card.js" => page("card.js", "text/javascript; charset=utf-8", include_str!("../ui/card.js")),
+            "/rank.js" => page("rank.js", "text/javascript; charset=utf-8", include_str!("../ui/rank.js")),
             "/team.js" => page("team.js", "text/javascript; charset=utf-8", include_str!("../ui/team.js")),
             "/pick.js" => page("pick.js", "text/javascript; charset=utf-8", include_str!("../ui/pick.js")),
             "/search.js" => page("search.js", "text/javascript; charset=utf-8", include_str!("../ui/search.js")),

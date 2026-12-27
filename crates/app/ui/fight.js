@@ -28,11 +28,36 @@ function roundRows(m, d, i, from, len) {
   const row = b => h('div', {class: 'lane bonus'}, h('span', {class: 'name'}, name(b)),
     h('div', {class: 'track'}, b.spans.filter(([a, z]) => z >= from && a < from + len).map(([a, z]) => h('i', {style: `left:${pc(a)}%;width:${Math.max(.8, pc(z) - pc(a))}%`, title: `${sec(Math.max(a - from, 0))}–${sec(Math.min(z - from, len))} ${T('s')}`}))));
   return {
-    rows: [h('div', {class: 'lane'}, h('span', {class: 'name plain'}, h('b', {}, T('Damage over time'))), h('div', {class: 'track damage', role: 'img', 'aria-label': T('Damage over time')}, bars)), list.map(row)],
+    rows: [h('div', {class: 'lane'}, h('span', {class: 'name plain'}, h('b', {}, T('Damage over time'))), h('div', {class: 'track damage', role: 'img', 'aria-label': T('Damage over time')}, bars, stretch(m, R, from, len))), list.map(row)],
     after: [timed.length > 10 && h('div', {}, h('button', {'data-keep': 'bonus', onclick: () => { toggle(whole, 'bonus'); }}, whole.has('bonus') ? T('Show fewer') : T('Show all bonuses: {0}', timed.length))),
       h('p', {class: 'dim small'}, T('A bar shows when the bonus acts on whoever is hitting; the number is the share of the round\'s damage it boosts.')),
       rest.length > 0 && h('div', {}, h('h3', {}, T('Active the whole round')), h('div', {class: 'steady'}, rest.map(b => h('div', {}, name(b)))))],
   };
+}
+/** Drag over the damage to see what is dealt in that stretch and by whom. */
+function stretch(m, R, from, len) {
+  const mark = h('i', {class: 'stretch', hidden: true}), note = h('span', {class: 'stretch-note num', role: 'status', hidden: true}), box = h('div', {class: 'stretch-area', title: T('Drag to see the damage of a stretch')}, mark, note);
+  let a = null;
+  const where = e => { const r = box.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+  const show = b => {
+    const [x, y] = [Math.min(a, b), Math.max(a, b)], f = from + x * len, t = from + y * len, by = {};
+    if (y - x < .005) return;
+    for (const [n, c, , v] of R.hits) if (n >= f && n < t) by[R.chars[c]] = (by[R.chars[c]] || 0) + v;
+    const sum = Object.values(by).reduce((p, q) => p + q, 0), s = (t - f) / 60;
+    mark.hidden = note.hidden = false;
+    mark.style = `left:${x * 100}%;width:${(y - x) * 100}%`;
+    note.style = x + y > 1 ? 'left:0' : 'right:0';
+    note.replaceChildren(h('b', {}, `${int(sum / s)} DPS`), ` · ${point(s.toFixed(1))} ${T('s')} · ${int(sum)}`, ...m.heroes.filter(z => by[z.key]).map(z => h('span', {}, face(z.key, 'round'), pct(by[z.key] / sum))));
+  };
+  box.addEventListener('pointerdown', e => { a = where(e); mark.hidden = note.hidden = true; box.setPointerCapture(e.pointerId); e.preventDefault(); });
+  box.addEventListener('pointermove', e => { if (a !== null && box.hasPointerCapture(e.pointerId)) show(where(e)); });
+  box.addEventListener('pointerup', () => { a = null; });
+  return box;
+}
+/** Every hit of the shown fight as a table for a spreadsheet. */
+function hitsTable(m, d) {
+  const R = d.ribbon, cell = x => `"${String(x).replaceAll('"', '""')}"`;
+  saveFile(new Blob(['\ufeff' + [['Second', 'Round', 'Character', 'Hit', 'Damage'].map(x => T(x)), ...R.hits.map(([f, c, a, v]) => [(f / 60).toFixed(2), d.closed.filter(x => x <= f).length + 1, hero(R.chars[c]).name, R.abils[a], Math.round(v)])].map(r => r.map(cell).join(',')).join('\r\n')], {type: 'text/csv'}), hero(m.heroes[0].key).en.replace(/[^\w]+/g, '-') + '-hits.csv');
 }
 const toggle = (set, k) => { if (set.has(k)) set.delete(k); else set.add(k); };
 
@@ -49,7 +74,7 @@ function fightSections(m, d, each) {
   };
   const bar = hitBar(hits[0]?.share, keys);
   return h('div', {class: 'stack sections'},
-    section('hits', T('What deals the damage'), draw => [h('div', {class: 'hits'}, (whole.has('hits') ? hits : hits.slice(0, 12)).map(bar)), hits.length > 12 && h('div', {}, h('button', {onclick: () => { toggle(whole, 'hits'); draw(); }}, whole.has('hits') ? T('Show fewer') : T('Show all: {0}', hits.length))), h('p', {class: 'dim small'}, T('Hit names come from gcsim. The number after a name is how many hits a fight has on average.'))]),
+    section('hits', T('What deals the damage'), draw => [h('div', {class: 'hits'}, (whole.has('hits') ? hits : hits.slice(0, 12)).map(bar)), hits.length > 12 && h('div', {}, h('button', {onclick: () => { toggle(whole, 'hits'); draw(); }}, whole.has('hits') ? T('Show fewer') : T('Show all: {0}', hits.length))), h('p', {class: 'dim small'}, T('Hit names come from gcsim. The number after a name is how many hits a fight has on average.')), d.ribbon && h('div', {}, act('download', T('All hits as a table (CSV)'), () => hitsTable(m, d)))]),
     section('spread', T('How much fights differ'), () => {
       const box = h('div', {}, empty(T('Calculating…')));
       each().then(v => box.replaceChildren(histogram(v))).catch(e => box.replaceChildren(empty(e.message)));
