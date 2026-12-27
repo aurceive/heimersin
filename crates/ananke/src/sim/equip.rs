@@ -14,14 +14,14 @@ use super::types::{Action, Element, Stats, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 46] = [
+pub const WEAPONS: [&str; 50] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
     "newbough", "primordialjadecutter", "primordialjadewingedspear", "fracturedhalo", "nocturnescurtaincall", "dullblade", "apprenticesnotes",
     "thecatch", "thestringless", "xiphosmoonlight", "engulfinglightning", "staffofhoma", "dragonsbane", "whitetassel",
     "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman", "magicguide", "mappamare", "fruitoffulfillment", "ironsting", "cinnabarspindle",
-    "blackmarrowlantern",
+    "blackmarrowlantern", "footprintoftherainbow", "songofthevigil", "balladofthefjords", "covenantoffrostandsnow",
 ];
 
 /// Все сеты.
@@ -37,12 +37,12 @@ pub const SETS: [&str; 24] = [
 /// мера поиска ([`super::measure`]).
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
-        "jadevista" | "favoniuswarbow" | "thestringless" => WeaponClass::Bow,
+        "jadevista" | "favoniuswarbow" | "thestringless" | "covenantoffrostandsnow" => WeaponClass::Bow,
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
         | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" | "dawningfrost" | "thewidsith" | "nocturnescurtaincall" | "apprenticesnotes"
         | "magicguide" | "mappamare" | "fruitoffulfillment" | "blackmarrowlantern" => WeaponClass::Catalyst,
         "deathmatch" | "favoniuslance" | "prospectorsshovel" | "primordialjadewingedspear" | "fracturedhalo" | "thecatch" | "engulfinglightning"
-        | "staffofhoma" | "dragonsbane" | "whitetassel" => WeaponClass::Spear,
+        | "staffofhoma" | "dragonsbane" | "whitetassel" | "footprintoftherainbow" | "songofthevigil" | "balladofthefjords" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
         "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" | "primordialjadecutter" | "dullblade" | "xiphosmoonlight"
         | "splendoroftranquilwaters" | "festeringdesire" | "fleuvecendreferryman" | "ironsting" | "cinnabarspindle" => WeaponClass::Sword,
@@ -175,6 +175,40 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 atk.info.flat_dmg += sim.char_total_def(c, false) * share;
             });
         }
+        "footprintoftherainbow" | "covenantoffrostandsnow" => {
+            let (name, dur, stat, v) = if key == "footprintoftherainbow" {
+                ("footprint-def", 15 * 60, st::DEFP, 0.12 + 0.04 * r)
+            } else {
+                ("covenant-of-frost-and-snow-em", 12 * 60, st::EM, 90.0 + 30.0 * r)
+            };
+            sim.subscribe(Ev::Skill, &format!("{name}-{ck}"), (c, dur, stat, v), |sim, _, &(c, dur, stat, v)| {
+                if sim.player.active == c {
+                    let name = if stat == st::DEFP { "footprint-def" } else { "covenant-of-frost-and-snow-em" };
+                    sim.add_stat_mod(c, Mod::stat_const(name, dur, Some(stat), one_stat(stat, v)).hitlag());
+                }
+            });
+        }
+        "songofthevigil" => {
+            for (e, _) in REACTION_EVENTS {
+                sim.subscribe(e, &format!("song-of-the-vigil-on-reaction-{ck}"), (c, 3.0 + r), |sim, a, &(c, energy)| {
+                    const ICD: &str = "song-of-the-vigil-energy-icd";
+                    if matches!(a, Args::Hit { atk, .. } if atk.info.actor == c) && !sim.status_active(c, ICD) {
+                        sim.add_status(c, ICD, 9 * 60, true);
+                        sim.add_energy(c, "song-of-the-vigil-energy", energy);
+                    }
+                });
+            }
+            let m = one_stat(st::ATKP, 0.15 + 0.05 * r);
+            for e in [Ev::StellarConduct, Ev::StellarSwirl] {
+                sim.subscribe(e, &format!("song-of-the-vigil-on-stellar-{ck}"), (c, m), |sim, a, &(c, m)| {
+                    if matches!(a, Args::Hit { atk, .. } if atk.info.actor == c) {
+                        sim.add_stat_mod(c, Mod::stat_const("song-of-the-vigil-atk", 12 * 60, Some(st::ATKP), m).hitlag());
+                    }
+                });
+            }
+        }
+        // needs three elements in the party, which is known only when everyone is here
+        "balladofthefjords" => {}
         "whitetassel" => {
             let m = one_stat(st::DMGP, 0.18 + 0.06 * r);
             sim.add_mod(c, Mod::attack("whitetassel", -1, m, |_, atk, _, &m| (atk.info.attack_tag == tag::NORMAL).then_some(m)));
@@ -1455,6 +1489,13 @@ pub fn init_weapon(sim: &mut Sim, c: usize) -> SimResult<()> {
         m[st::EM] = num((48.0 + r * 16.0) * same.min(3) as f64);
         m[st::ATKP] = num((0.09 + r * 0.03) * different.min(3) as f64);
         sim.add_mod(c, Mod::stat_const("jade-vista", -1, None, m));
+    }
+    if sim.chars[c].weapon.key == "balladofthefjords" {
+        let different = sim.chars.iter().enumerate().filter(|&(i, x)| !sim.chars[..i].iter().any(|y| y.element == x.element)).count();
+        if different >= 3 {
+            let em = 90.0 + 30.0 * sim.chars[c].weapon.refine as f64;
+            sim.add_mod(c, Mod::stat_const("balladofthefjords", -1, Some(st::EM), one_stat(st::EM, em)));
+        }
     }
     Ok(())
 }

@@ -27,6 +27,9 @@ pub const BEAMS: [&str; 8] = [
     "charge",
 ];
 
+/// Linnea: five presses in a row call the great crush, fewer of them bring nothing.
+pub const CRUSH: &str = "skill, skill, skill, skill, skill";
+
 /// Рывок, прыжок, шаг и заряженная — только у того, кто уже на поле.
 pub fn stays(what: &str) -> bool {
     matches!(what.split('[').next(), Some("dash" | "jump" | "walk" | "charge" | "high_plunge"))
@@ -45,7 +48,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "sandrone" => v.extend(BEAMS.map(|b| (b, false))),
         "mitya" => v.extend([("skill[hold=1]", true), ("skill[recast=1]", false), ("charge", false)]),
         "faruzan" => v.push(("aim", false)),
-        "alyosha" | "zhongli" | "lauma" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        "linnea" => v.push((CRUSH, true)),
+        "alyosha" | "zhongli" | "lauma" | "illuga" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),
         // the plunge is only possible right after the skill, and nothing else is until then
         "kaedeharakazuha" => v.extend([("skill[hold=1]", true), ("high_plunge", false), ("charge", false)]),

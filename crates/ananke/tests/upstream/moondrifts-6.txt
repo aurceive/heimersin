@@ -1,0 +1,48 @@
+# Two moonsigns, constellations: Linnea C6, Illuga C6, Columbina and Zhongli
+linnea char lvl=90/90 cons=6 talent=9,9,9;
+linnea add weapon="favoniuswarbow" refine=5 lvl=90/90;
+linnea add set="aubadeofmorningstarandmoon" count=4;
+linnea add stats hp=4780 atk=311 def%=0.583 geo%=0.466 cr=0.311;
+linnea add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+illuga char lvl=90/90 cons=6 talent=9,9,9;
+illuga add weapon="footprintoftherainbow" refine=5 lvl=90/90;
+illuga add set="silkenmoonsserenade" count=4;
+illuga add stats hp=4780 atk=311 em=187*2 cr=0.311;
+illuga add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+columbina char lvl=90/90 cons=0 talent=9,9,9;
+columbina add weapon="favoniuscodex" refine=5 lvl=90/90;
+columbina add set="nightoftheskysunveiling" count=4;
+columbina add stats hp=4780 atk=311 hp%=0.466*2 cr=0.311;
+columbina add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+zhongli char lvl=90/90 cons=0 talent=9,9,9;
+zhongli add weapon="songofthevigil" refine=5 lvl=90/90;
+zhongli add set="archaicpetra" count=4;
+zhongli add stats hp=4780 atk=311 hp%=0.466 geo%=0.466 cr=0.311;
+zhongli add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=2,1.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active illuga;
+illuga skill, attack:4, attack:2, charge;
+columbina skill, attack:3;
+linnea skill, skill, skill, skill, skill, dash, attack:3;
+illuga burst, attack:4, attack:2;
+zhongli skill[hold=1], attack:6;
+columbina burst, attack:3, charge;
+linnea attack:3, burst, attack:3;
+illuga attack:4, skill[hold=1], attack:3, charge;
+columbina skill, attack:3, attack:3;
+zhongli attack:6, burst;
+linnea skill, attack:3, skill;
+illuga burst, attack:4, attack:4;
+wait(300);
+columbina burst, skill, attack:3;
+linnea skill, skill, skill, skill, skill, burst, attack:3;
+illuga skill, attack:4, burst;
