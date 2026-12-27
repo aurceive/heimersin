@@ -63,8 +63,8 @@ function importMine() {
         h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: guard(async () => { keepMine({...mine, ...data}); localStorage.removeItem('mine:copy'); shut(); say(T('Saved.')); await route(); })}, T('Save')))].filter(Boolean));
     } catch (e) { box.replaceChildren(h('div', {class: 'note'}, e.message)); }
   }});
-  dialog(dialogHead(T('Import from the game')),
-    empty(T('Choose a GOOD file. Inventory scanners and Genshin Optimizer export this format. A backup of this site will do too.')), empty(T('The data stays in this browser and is not sent anywhere.')), input, box);
+  dialog(dialogHead(T('Import from the game')), h('h3', {}, T('From a file')),
+    empty(T('Choose a GOOD file. Inventory scanners and Genshin Optimizer export this format. A backup of this site will do too.')), empty(T('The data stays in this browser and is not sent anywhere.')), input, box, site && showcaseForm());
 }
 /** Hand the user a file. */
 function saveFile(text, name) {
