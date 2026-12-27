@@ -1,6 +1,6 @@
 'use strict';
-// What if: how often each character should burst, and the damage with artifacts of other levels. After the burst scenarios and
-// the artifact benchmarks of Stellar Optimizer (docs/interface.md). Every number is played in the same 300 fights.
+// What if: how often each character should burst, the damage with artifacts of other levels, and what to pull for. After the
+// burst scenarios, the artifact benchmarks and the investment comparison of Stellar Optimizer (docs/interface.md). Every number is played in the same 300 fights.
 // Loaded before base.js and uses its pieces when called.
 
 const tried = new WeakMap(); // by team: {bursts, levels}
@@ -8,7 +8,7 @@ let trying = null; // {e, kind, done, all}
 
 /** Run one question at a time for the open team; `work(run, going, step)` gives the answer that is kept with the team's key. */
 async function tryOut(kind, work) {
-  const e = ed, key = flat(pack(e.model)) + e.lag, run = trying = {e, kind, done: 0, all: 0}, going = () => trying === run, draw = () => { drawBursts(); drawLevels(); };
+  const e = ed, key = flat(pack(e.model)) + e.lag, run = trying = {e, kind, done: 0, all: 0}, going = () => trying === run, draw = drawTrials;
   try {
     draw();
     const got = await work(run, going, () => { run.done++; draw(); });
@@ -18,11 +18,12 @@ async function tryOut(kind, work) {
     draw();
   }
 }
+const drawTrials = () => { drawBursts(); drawLevels(); drawPulls(); };
 /** The heading of such a section, with its button, and the answer if there is one: {head, r, old, run}. */
 function trialHead(kind, title, ask) {
   const e = ed, r = tried.get(e)?.[kind], run = trying?.e === e && trying.kind === kind && trying, old = !!r && r.key !== flat(pack(e.model)) + e.lag, can = !trouble(e.model) && !e.error;
   return {r, old, run, head: h('div', {class: 'row spread'}, h('h2', {}, title), h('div', {class: 'row'}, run
-    ? [h('span', {class: 'dim num', 'aria-live': 'polite'}, run.all ? T('{0} of {1}', run.done, run.all) : ''), h('button', {type: 'button', onclick: () => { trying = null; drawBursts(); drawLevels(); }}, T('Stop'))]
+    ? [h('span', {class: 'dim num', 'aria-live': 'polite'}, run.all ? T('{0} of {1}', run.done, run.all) : ''), h('button', {type: 'button', onclick: () => { trying = null; drawTrials(); }}, T('Stop'))]
     : (!r || old) && h('button', {id: `ed-${kind}-go`, type: 'button', disabled: !can || !!trying, onclick: guard(ask)}, icon('sort'), r ? T('Calculate again') : T('Calculate'))))};
 }
 const staleNote = x => x.old && !x.run && h('p', {class: 'warn small'}, T('The team has changed since: these numbers are for the earlier version.'));
@@ -136,4 +137,60 @@ function drawLevels() {
     y.levels.map(z => { const name = GEAR_LEVELS.find(([l]) => l === z.l)[1], put = z.free.map((n, i) => n && `${stat(meta.subs[i])} ${n}`).filter(Boolean).join(', '); return h('span', {class: 'try' + (at === name ? ' best' : ''), title: T('Free rolls') + ': ' + put}, h('span', {}, T(name)), gainText(z.gain)); }), h('span', {class: 'dim small'}, at ? T('yours: {0}', T(at)) : T('yours are below Casual'))); };
   box.replaceChildren(...[x.head, !x.r && !x.run && empty(T('What the team would gain or lose if a character had casual, good or great artifacts with the same sets and main stats. Good ones are what the teams of the Base wear.')), staleNote(x),
     x.r && h('div', {class: 'tries' + (x.old ? ' old' : '')}, x.r.rows.map(row)), x.r && h('p', {class: 'dim small'}, T('Two average rolls in every substat and {0} more in the most useful ones.', GEAR_LEVELS.map(([l]) => l).join(' / ')))].filter(Boolean));
+}
+
+// ---------------------------------------------------------------------------------------------
+// What to pull for
+
+const PULLS = 6; // five-star copies to spend
+/** What one copy after another does for one character, the best of each number of copies: {i, n, cons, weapon, refine}. */
+function pullsOf(x, i) {
+  const out = [], rare5 = k => arms[k]?.rarity === 5;
+  if (hero(x.key).rarity === 5) for (let n = 1; x.cons + n <= 6; n++) out.push({i, n, cons: x.cons + n});
+  if (rare5(x.weapon)) for (let n = 1; x.refine + n <= 5; n++) out.push({i, n, weapon: x.weapon, refine: x.refine + n});
+  for (const w of meta.weapons.filter(w => w.class === pick[x.key].class && rare5(w.key) && w.key !== x.weapon && !bestArm(w.key))) out.push({i, n: 1, weapon: w.key, refine: 1});
+  return out;
+}
+/** Put purchases into a model. */
+const bought = (m, list) => ({...m, heroes: m.heroes.map((x, i) => {
+  const mine1 = list.filter(p => p.i === i);
+  if (!mine1.length) return x;
+  const y = clone(x);
+  for (const p of mine1) if (p.weapon) { Object.assign(y, {weapon: p.weapon, refine: p.refine}); if (p.weapon !== x.weapon) { y.params = clone(pick[p.weapon].params); delete y.arm; } } else y.cons = p.cons;
+  return y;
+})});
+const tryPulls = () => tryOut('pulls', async (run, going, step) => {
+  const m = pack(ed.model), lag = ed.lag, all = m.heroes.flatMap(pullsOf), ASK = 3;
+  run.all = all.length + PULLS * ASK;
+  const was = await playOne(m, lag);
+  if (was.error) throw new Error(explain(was.error));
+  const alone = await playMany(all.map(p => bought(m, [p])), lag, going, step);
+  if (!going()) return;
+  all.forEach((p, j) => { p.gain = alone[j] && versus(alone[j].each, was.each)[0]; });
+  // every character takes at most one step up of each kind; the sum of separate gains tells which sets are worth playing together
+  const kinds = m.heroes.flatMap((_, i) => [p => p.i === i && !p.weapon, p => p.i === i && p.weapon]).map(f => all.filter(p => f(p) && p.gain > 0));
+  let sets = [{n: 0, list: [], hope: 0}];
+  for (const kind of kinds) {
+    const next = sets.flatMap(s => [s, ...kind.filter(p => s.n + p.n <= PULLS).map(p => ({n: s.n + p.n, list: [...s.list, p], hope: s.hope + Math.log1p(p.gain)}))]);
+    sets = Array.from({length: PULLS + 1}, (_, n) => next.filter(s => s.n === n).sort((a, b) => b.hope - a.hope).slice(0, 12)).flat();
+  }
+  const list = Array.from({length: PULLS}, (_, n) => sets.filter(s => s.n === n + 1).slice(0, ASK)).flat();
+  run.all = all.length + list.length;
+  const got = await playMany(list.map(s => bought(m, s.list)), lag, going, step), rows = list.map((s, j) => ({...s, gain: got[j] && versus(got[j].each, was.each)})).filter(s => s.gain);
+  return {rows: Array.from({length: PULLS}, (_, n) => rows.filter(s => s.n === n + 1).sort((a, b) => b.gain[0] - a.gain[0])).filter(v => v.length), lost: all.filter(p => p.gain == null).length};
+});
+let openPulls = 0;
+function drawPulls() {
+  const box = $('ed-pulls');
+  if (!box) return;
+  box.hidden = tabNow() !== '' || !ed.model.heroes.length;
+  if (box.hidden) return;
+  const x = trialHead('pulls', T('What to pull for'), tryPulls), e = ed, top = Math.max(.001, ...(x.r?.rows || []).map(v => v[0].gain[0]));
+  const what = p => { const y = e.model.heroes[p.i]; return y && h('span', {class: 'pull'}, face(y.key, 'round'), p.weapon ? [h('span', {class: 'cut'}, weapon(p.weapon).name), h('span', {class: 'dim num'}, `R${p.refine}`)] : h('b', {}, T('C{0}', p.cons))); };
+  const take = s => { if (ed === e) change(m => { const next = bought(m, s.list); m.heroes.forEach((y, i) => { if (next.heroes[i] !== y) m.heroes[i] = next.heroes[i]; }); }); };
+  const line = (s, n, more) => h('div', {class: 'pull-row' + (more ? ' runner' : '')}, h('span', {class: 'num dim'}, more ? '' : n), h('span', {class: 'row'}, s.list.map(what)), gainText(s.gain), tool('check', T('Try it in this team'), () => take(s), {disabled: x.old}), !more && h('i', {class: 'bar', style: `width:${Math.max(0, s.gain[0] / top) * 100}%`}));
+  box.replaceChildren(...[x.head, !x.r && !x.run && empty(T('The best use of one to six five-star copies: constellations, weapons you do not have and their refinements. The best sets are played together.')), staleNote(x),
+    x.r && (x.r.rows.length ? h('div', {class: 'pulls' + (x.old ? ' old' : '')}, x.r.rows.flatMap(v => [line(v[0], v[0].n), ...openPulls ? v.slice(1).map(s => line(s, s.n, true)) : []])) : empty(T('Nothing here gives a noticeable gain.'))),
+    x.r?.rows.some(v => v.length > 1) && h('button', {type: 'button', class: 'quiet', onclick: () => { openPulls = !openPulls; drawPulls(); }}, openPulls ? T('Only the best') : T('Show the runners-up')),
+    x.r?.lost > 0 && h('p', {class: 'dim small'}, T('Not counted, the simulator lacks them: {0}', x.r.lost))].filter(Boolean));
 }
