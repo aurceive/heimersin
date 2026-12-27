@@ -198,7 +198,7 @@ function play() {
 function pickEdited(who) {
   const e = ed;
   if (who) picking.who = [who];
-  pickDialog({m: pack(e.model), lag: e.lag, detail: e.result?.detail, use: list => { if (ed === e) change(m => { for (const x of list) Object.assign(m.heroes.find(y => y.key === x.key), {own: x.own, sets: x.sets}); }); }});
+  pickDialog({m: pack(e.model), lag: e.lag, detail: e.result?.detail, use: list => { if (ed === e) change(m => { for (const x of list) { const y = m.heroes.find(y => y.key === x.key); Object.assign(y, {own: x.own, sets: x.sets, weapon: x.weapon, refine: x.refine, params: clone(x.params)}); setLevel(y, 'arm', x.arm || [90, 90]); } }); }});
 }
 /** Search from the team as it is now. Without a playable rotation the found one goes right into it. */
 function searchEdited() {
