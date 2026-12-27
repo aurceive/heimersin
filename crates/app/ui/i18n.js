@@ -702,6 +702,11 @@ const RU = {
   'The characters on display in your game profile, up to twelve. The UID goes to Enka.Network through this site; the site keeps nothing.': 'Герои с витрины вашего профиля в игре, до двенадцати. UID уходит на Enka.Network через этот сайт, сам сайт ничего не хранит.',
   'Team card': 'Картинка отряда',
   'Team card: {0}': 'Картинка отряда: {0}',
+  'What to pull for': 'Куда вложить молитвы',
+  'Try it in this team': 'Примерить в этом отряде',
+  'Show the runners-up': 'Показать следующие варианты',
+  'Not counted, the simulator lacks them: {0}': 'Не посчитано, этого ещё нет в симуляторе: {0}',
+  'The best use of one to six five-star copies: constellations, weapons you do not have and their refinements. The best sets are played together.': 'Лучшее применение от одной до шести пятизвёздочных копий: созвездия, оружие, которого у вас нет, и его пробуждения. Лучшие наборы проигрываются вместе.',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {
