@@ -37,3 +37,4 @@ pub mod zhongli;
 pub mod lauma;
 pub mod illuga;
 pub mod linnea;
+pub mod zibai;

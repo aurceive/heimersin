@@ -179,3 +179,15 @@
  
  const (
  	c1EnergyKey      = "illuga-c1-energy"
+--- a/internal/characters/zibai/skill.go
++++ b/internal/characters/zibai/skill.go
+@@ -233,6 +233,9 @@ func (c *char) skillInit() {
+ 		if !c.StatusIsActive(skillKey) {
+ 			return
+ 		}
++		if c.Core.Player.GetMoonsignLevel() < 2 {
++			return
++		}
+ 		if c.StatusIsActive(radianceLCrICDKey) {
+ 			return
+ 		}

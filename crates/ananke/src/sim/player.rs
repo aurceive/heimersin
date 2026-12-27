@@ -309,8 +309,10 @@ impl Sim {
     }
 
     pub fn reset_all_normal_counter(&mut self) {
-        for c in self.chars.iter_mut() {
-            c.reset_normal_counter();
+        for c in 0..self.chars.len() {
+            if !self.chars[c].kit.keeps_series(self, c) {
+                self.chars[c].reset_normal_counter();
+            }
         }
     }
 
