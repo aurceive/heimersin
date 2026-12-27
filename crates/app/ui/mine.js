@@ -54,7 +54,9 @@ function importMine() {
     const f = input.files[0];
     if (!f) return;
     try {
-      const {data, odd} = readGood(await f.text());
+      const text = await f.text(), head = (() => { try { return JSON.parse(text); } catch { return null; } })();
+      if (head?.format === BACKUP) return box.replaceChildren(...backupStep(head).filter(Boolean));
+      const {data, odd} = readGood(text);
       box.replaceChildren(...[h('p', {}, h('b', {}, T('In the file: {0}.', counts(data)))),
         hasMine() && empty(T('It replaces what is saved now: {0}. Sections missing from the file stay.', counts(mine))),
         odd.length > 0 && empty(T('Not in the catalog yet, kept but not shown: {0}.', odd.slice(0, 12).join(', ') + (odd.length > 12 ? '…' : ''))),
@@ -62,7 +64,7 @@ function importMine() {
     } catch (e) { box.replaceChildren(h('div', {class: 'note'}, e.message)); }
   }});
   dialog(dialogHead(T('Import from the game')),
-    empty(T('Choose a GOOD file. Inventory scanners and Genshin Optimizer export this format.')), empty(T('The data stays in this browser and is not sent anywhere.')), input, box);
+    empty(T('Choose a GOOD file. Inventory scanners and Genshin Optimizer export this format. A backup of this site will do too.')), empty(T('The data stays in this browser and is not sent anywhere.')), input, box);
 }
 /** Hand the user a file. */
 function saveFile(text, name) {
