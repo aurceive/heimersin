@@ -123,7 +123,8 @@ fn add_stele(sim: &mut Sim, c: usize, dur: i32) {
 }
 
 fn stele_tick(sim: &mut Sim, c: usize, src: i32) {
-    let Some(me) = sim.constructs.iter().find(|x| x.src == src).cloned() else { return };
+    // moondrifts can appear in the same frame
+    let Some(me) = sim.constructs.iter().find(|x| x.typ == ConstructTyp::Zhongli && x.src == src).cloned() else { return };
     let (ai, snap) = sim.kit_state_ref::<State>(c).stele.clone().expect("set with the stele");
     let others = sim.constructs.iter().filter(|x| x.typ != ConstructTyp::Zhongli && x.pos.sub(me.pos).mag2() <= STELE_REACH * STELE_REACH);
     let from: Vec<_> = std::iter::once(&me).chain(others).map(|x| geom::offset_point(x.pos, pt(0.0, -4.0), x.dir)).collect();

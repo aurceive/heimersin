@@ -114,7 +114,8 @@ pub fn special(names: &[String], c: usize) -> (Vec<&'static str>, Vec<Vec<&'stat
             }
             (vec!["skill", "skill[hold=1]"], v)
         }
-        "mitya" | "kaedeharakazuha" | "zhongli" | "lauma" => (vec!["skill", "skill[hold=1]"], vec![vec![]]),
+        "mitya" | "kaedeharakazuha" | "zhongli" | "lauma" | "illuga" => (vec!["skill", "skill[hold=1]"], vec![vec![]]),
+        "linnea" => (vec!["skill", acts::CRUSH], vec![vec![]]),
         _ => (vec!["skill"], vec![vec![]]),
     }
 }
@@ -122,7 +123,7 @@ pub fn special(names: &[String], c: usize) -> (Vec<&'static str>, Vec<Vec<&'stat
 impl Squad {
     pub fn cast(&self, c: usize, what: &str, wait: bool) -> String {
         let n = &self.names[c];
-        let kind = what.split('[').next().unwrap();
+        let kind = what.split(['[', ',']).next().unwrap();
         let what = acts::then(n, what).map_or(what.to_string(), |t| format!("{what}, {t}"));
         if wait { format!("{n} {what}; ") } else { format!("if .{n}.{kind}.ready {{ {n} {what}; }} ") }
     }

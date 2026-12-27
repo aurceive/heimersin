@@ -35,3 +35,5 @@ pub mod kuki;
 pub mod albedo;
 pub mod zhongli;
 pub mod lauma;
+pub mod illuga;
+pub mod linnea;

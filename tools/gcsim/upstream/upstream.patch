@@ -155,3 +155,27 @@
  
  	return stats, debugDetails
  }
+--- a/internal/characters/illuga/asc.go
++++ b/internal/characters/illuga/asc.go
+@@ -44,6 +44,10 @@ func (c *char) a1Init() {
+ 			return
+ 		}
+ 
++		if !c.Core.Player.Chars()[atk.Info.ActorIndex].StatusIsActive("illuga-a1-crit") {
++			return
++		}
++
+ 		atk.Snapshot.Stats[attributes.CR] += a1CR + c.c6CR()
+ 		atk.Snapshot.Stats[attributes.CD] += a1CD + c.c6CD()
+ 	}, "illuga-a1-lunarcrystallize")
+--- a/internal/characters/illuga/cons.go
++++ b/internal/characters/illuga/cons.go
+@@ -10,7 +10,7 @@ import (
+ 	"github.com/genshinsim/gcsim/pkg/modifier"
+ )
+ 
+-var geoReactionEvents = []event.Event{event.OnCrystallizeCryo, event.OnCrystallizeElectro, event.OnCrystallizeHydro, event.OnCrystallizeElectro, event.OnLunarCrystallize}
++var geoReactionEvents = []event.Event{event.OnCrystallizeCryo, event.OnCrystallizeElectro, event.OnCrystallizeHydro, event.OnCrystallizePyro, event.OnLunarCrystallize}
+ 
+ const (
+ 	c1EnergyKey      = "illuga-c1-energy"

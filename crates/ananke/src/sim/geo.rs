@@ -145,16 +145,10 @@ impl Sim {
             }
         } else if self.harmony.reactions >= HARMONY_COST && self.status_duration(HARMONY_KEY) == 0 {
             self.harmony.reactions -= HARMONY_COST;
-            self.add_global_status(HARMONY_KEY, HARMONY_STRIKES[2]);
             let who = std::mem::take(&mut self.harmony.who);
-            for d in HARMONY_STRIKES {
-                self.strike_harmony(t, a.info.actor, who, d);
-                if let Some(&p) = self.custom.get(LUNAR_EXTRA_KEY)
-                    && self.roll("lunar-crystallize-extra", p)
-                {
-                    self.strike_harmony(t, a.info.actor, who, d);
-                }
-            }
+            self.emit(Ev::MoondriftHarmony, &mut Args::Hit { target: t, atk: a });
+            self.add_global_status(HARMONY_KEY, HARMONY_STRIKES[2]);
+            self.strike_harmony(t, a.info.actor, who);
             let me = self.combat.player.pos();
             for x in self.constructs.iter_mut().filter(|x| x.typ == ConstructTyp::Moondrift && x.pos.sub(me).mag2() <= MOONDRIFT_REACH.powi(2)) {
                 x.expires = f + MOONDRIFT_LIFE;
@@ -164,7 +158,19 @@ impl Sim {
         Self::spend(a, used);
     }
 
-    fn strike_harmony(&mut self, t: TargetRef, owner: usize, who: [bool; MAX_CHARS], delay: i32) {
+    /// Three strikes of the moondrifts, shared by the heroes of `who`.
+    pub(super) fn strike_harmony(&mut self, t: TargetRef, owner: usize, who: [bool; MAX_CHARS]) {
+        for d in HARMONY_STRIKES {
+            self.strike_once(t, owner, who, d);
+            if let Some(&p) = self.custom.get(LUNAR_EXTRA_KEY)
+                && self.roll("lunar-crystallize-extra", p)
+            {
+                self.strike_once(t, owner, who, d);
+            }
+        }
+    }
+
+    fn strike_once(&mut self, t: TargetRef, owner: usize, who: [bool; MAX_CHARS], delay: i32) {
         let ai = AttackInfo {
             actor: owner,
             damage_src: self.combat.key_of(t),
@@ -195,7 +201,7 @@ impl Sim {
         );
     }
 
-    fn moondrifts_within(&self, r: f64) -> usize {
+    pub(super) fn moondrifts_within(&self, r: f64) -> usize {
         let me = self.combat.player.pos();
         self.constructs.iter().filter(|x| x.typ == ConstructTyp::Moondrift && x.pos.sub(me).mag2() < r * r).count()
     }
