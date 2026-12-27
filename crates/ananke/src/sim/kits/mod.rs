@@ -14,9 +14,11 @@ pub mod hutao;
 pub mod ineffa;
 pub mod kaeya;
 pub mod kazuha;
+pub mod kuki;
 pub mod luminecryo;
 pub mod mitya;
 pub mod mizuki;
+pub mod nahida;
 pub mod nicole;
 pub mod odette;
 pub mod prune;
@@ -43,10 +45,10 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 28] = [
+pub const HEROES: [&str; 30] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
-    "kaeya", "raidenshogun", "furina", "hutao",
+    "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu",
 ];
 
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
@@ -79,6 +81,8 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "raidenshogun" => &raiden::Raiden,
         "furina" => &furina::Furina,
         "hutao" => &hutao::HuTao,
+        "nahida" => &nahida::Nahida,
+        "kukishinobu" => &kuki::Kuki,
         _ => return None,
     })
 }
@@ -86,8 +90,8 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "danica" | "varka" | "sandrone" => WeaponClass::Claymore,
-        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" => WeaponClass::Catalyst,
-        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" => WeaponClass::Sword,
+        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" => WeaponClass::Catalyst,
+        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" => WeaponClass::Sword,
         "anastasya" | "faruzan" | "fischl" => WeaponClass::Bow,
         "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" => WeaponClass::Spear,
         _ => return None,
@@ -126,15 +130,17 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "raidenshogun" => raiden::new(sim, c, params),
         "furina" => furina::new(sim, c, params),
         "hutao" => hutao::new(sim, c, params),
+        "nahida" => nahida::new(sim, c, params),
+        "kukishinobu" => kuki::new(sim, c, params),
         _ => Err(format!("character {key} is not implemented yet")),
     }
 }
 
 pub(crate) fn body(key: &str) -> Body {
     match key {
-        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" => Body::Girl,
+        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" => Body::Girl,
         "varka" | "flins" | "valeriy" | "kaeya" => Body::Male,
-        "prune" => Body::Loli,
+        "prune" | "nahida" => Body::Loli,
         "durin" | "mitya" | "alyosha" | "bennett" | "xingqiu" | "kaedeharakazuha" => Body::Boy,
         _ => Body::Lady,
     }

@@ -222,6 +222,9 @@ impl Kit for Columbina {
                 }
             });
         }
+        if sim.chars.iter().any(|x| x.element == Element::Dendro) {
+            return Err("columbina with a dendro character is not supported yet: they would trigger Lunar-Bloom".into());
+        }
         // the strike of C1 comes without any reaction, and only its Lunar-Charged kind is supported
         if sim.chars[c].cons >= 1 && !sim.chars.iter().any(|x| x.element == Element::Electro) {
             return Err("columbina with constellations needs an electro character: other lunar reactions are not supported".into());

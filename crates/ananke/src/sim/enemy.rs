@@ -183,7 +183,10 @@ impl Sim {
         if atk.info.durability > 0.0 {
             atk.info.durability *= self.will_apply_ele(t, atk.info.icd_tag, atk.info.icd_group, atk.info.actor);
             if atk.info.icd_tag == icd::TAG_BURNING_DAMAGE {
-                unimplemented!("burning icd");
+                // burning has one ICD for the whole party
+                for c in (0..self.chars.len()).filter(|&c| c != atk.info.actor) {
+                    atk.info.durability *= self.will_apply_ele(t, atk.info.icd_tag, atk.info.icd_group, c);
+                }
             }
             if atk.info.durability > 0.0 && atk.info.element != Element::Physical {
                 self.react(t, atk);
