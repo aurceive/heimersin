@@ -669,6 +669,21 @@ const RU = {
   'Restore': 'Восстановить',
   'Back up everything': 'Сохранить всё в файл',
   'Choose a GOOD file. Inventory scanners and Genshin Optimizer export this format. A backup of this site will do too.': 'Выберите файл GOOD: в него сохраняют сканеры инвентаря и Genshin Optimizer. Подойдёт и резервная копия этого сайта.',
+  'How often to burst': 'Как часто взрываться',
+  'Every round': 'Каждый круг',
+  'Every 2nd': 'Через круг',
+  'Every 3rd': 'Раз в 3 круга',
+  'Never': 'Никогда',
+  'A press rewrites the rounds. The energy is counted, so a rarer burst also needs less energy recharge.': 'Нажатие переписывает круги. Энергия считается, поэтому для редкого взрыва нужно меньше восстановления энергии.',
+  'How good the artifacts are': 'Насколько хороши артефакты',
+  'Casual': 'Обычные',
+  'Good': 'Хорошие',
+  'Great': 'Отличные',
+  'yours: {0}': 'ваши: {0}',
+  'yours are below Casual': 'ваши ниже обычных',
+  'What the team would gain or lose if a character had casual, good or great artifacts with the same sets and main stats. Good ones are what the teams of the Base wear.': 'Что получит или потеряет отряд, если у героя будут обычные, хорошие или отличные артефакты с теми же наборами и главными статами. Хорошие носят отряды Базы.',
+  'Two average rolls in every substat and {0} more in the most useful ones.': 'По два средних ролла в каждом сабстате и ещё {0} в самых полезных.',
+  'Cannot be played: not enough energy or something the simulator lacks.': 'Сыграть нельзя: не хватает энергии или чего-то нет в симуляторе.',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {

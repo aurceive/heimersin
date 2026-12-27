@@ -1,0 +1,139 @@
+'use strict';
+// What if: how often each character should burst, and the damage with artifacts of other levels. After the burst scenarios and
+// the artifact benchmarks of Stellar Optimizer (docs/interface.md). Every number is played in the same 300 fights.
+// Loaded before base.js and uses its pieces when called.
+
+const tried = new WeakMap(); // by team: {bursts, levels}
+let trying = null; // {e, kind, done, all}
+
+/** Run one question at a time for the open team; `work(run, going, step)` gives the answer that is kept with the team's key. */
+async function tryOut(kind, work) {
+  const e = ed, key = flat(pack(e.model)) + e.lag, run = trying = {e, kind, done: 0, all: 0}, going = () => trying === run, draw = () => { drawBursts(); drawLevels(); };
+  try {
+    draw();
+    const got = await work(run, going, () => { run.done++; draw(); });
+    if (going()) tried.set(e, {...tried.get(e), [kind]: {key, ...got}});
+  } finally {
+    if (going()) trying = null;
+    draw();
+  }
+}
+/** The heading of such a section, with its button, and the answer if there is one: {head, r, old, run}. */
+function trialHead(kind, title, ask) {
+  const e = ed, r = tried.get(e)?.[kind], run = trying?.e === e && trying.kind === kind && trying, old = !!r && r.key !== flat(pack(e.model)) + e.lag, can = !trouble(e.model) && !e.error;
+  return {r, old, run, head: h('div', {class: 'row spread'}, h('h2', {}, title), h('div', {class: 'row'}, run
+    ? [h('span', {class: 'dim num', 'aria-live': 'polite'}, run.all ? T('{0} of {1}', run.done, run.all) : ''), h('button', {type: 'button', onclick: () => { trying = null; drawBursts(); drawLevels(); }}, T('Stop'))]
+    : (!r || old) && h('button', {id: `ed-${kind}-go`, type: 'button', disabled: !can || !!trying, onclick: guard(ask)}, icon('sort'), r ? T('Calculate again') : T('Calculate'))))};
+}
+const staleNote = x => x.old && !x.run && h('p', {class: 'warn small'}, T('The team has changed since: these numbers are for the earlier version.'));
+/** A gain against now: coloured only when it is larger than its error. */
+const gainText = g => g ? h('b', {class: 'num ' + (Math.abs(g[0]) < .0005 ? 'dim' : g[0] > g[1] ? 'good' : g[0] < -g[1] ? 'bad' : 'dim'), title: `± ${pct(g[1])}`}, (g[0] > 0 ? '+' : '') + pct(g[0])) : h('span', {class: 'dim', title: T('Cannot be played: not enough energy or something the simulator lacks.')}, '—');
+
+// ---------------------------------------------------------------------------------------------
+// How often to burst
+
+const OFTEN = [[1, 'Every round'], [2, 'Every 2nd'], [3, 'Every 3rd'], [0, 'Never']];
+const isBurst = a => partsOf(a)?.w === 'burst', casts = (c, k) => turns(c).some(t => t.who === k && t.acts.some(isBurst));
+/** Rounds in which the character bursts when it is every `n`th, from the first one. */
+const burstRounds = n => Array.from({length: 6}, (_, i) => n > 0 && i % n === 0);
+/** The same rotation with the bursts of `k` only in the marked rounds. A missing one is put where another round has it. */
+function burstsIn(circles, k, marks) {
+  const from = circles.findLast(c => casts(c, k)), sample = from ? turns(from) : [], at = sample.findIndex(t => t.who === k && t.acts.some(isBurst)), nth = sample.slice(0, at).filter(t => t.who === k).length;
+  return circles.map((c, i) => {
+    if (casts(c, k) === marks[i]) return c;
+    const v = turns(c);
+    if (marks[i]) {
+      const act = sample[at].acts.find(isBurst), spot = sample[at].acts.findIndex(isBurst), turn = v.filter(t => t.who === k)[nth];
+      if (turn) turn.acts.splice(spot, 0, act); else v.splice(Math.min(at, v.length), 0, {who: k, acts: [act]});
+      return write(v);
+    }
+    for (const t of v) if (t.who === k) t.acts = t.acts.filter(a => !isBurst(a));
+    // every round needs a skill or a burst of everyone
+    if (!v.some(t => t.who === k && t.acts.some(a => partsOf(a)?.w === 'skill'))) v.find(t => t.who === k)?.acts.unshift('skill');
+    return write(v.filter(t => t.who !== k || t.acts.length));
+  });
+}
+const bursters = m => m.circles.every(plain) ? m.heroes.map(x => x.key).filter(k => m.circles.some(c => casts(c, k))) : [];
+
+const tryBursts = () => tryOut('bursts', async (run, going, step) => {
+  const m = pack(ed.model), lag = ed.lag, list = [];
+  for (const k of bursters(ed.model)) for (const [n] of OFTEN) {
+    const circles = burstsIn(ed.model.circles, k, burstRounds(n));
+    if (circles.join('|') !== ed.model.circles.join('|')) list.push({k, n, circles, model: pack({...ed.model, circles})});
+  }
+  run.all = list.length;
+  const was = await playOne(m, lag);
+  if (was.error) throw new Error(explain(was.error));
+  const got = await playMany(list.map(x => x.model), lag, going, step);
+  return {rows: list.map((x, i) => ({k: x.k, n: x.n, circles: x.circles, gain: got[i] && versus(got[i].each, was.each)}))};
+});
+function drawBursts() {
+  const box = $('ed-bursts');
+  if (!box) return;
+  const who = bursters(ed.model), x = trialHead('bursts', T('How often to burst'), tryBursts), best = Math.max(0, ...(x.r?.rows || []).filter(y => y.gain && y.gain[0] > y.gain[1]).map(y => y.gain[0]));
+  box.hidden = !who.length;
+  const cell = (k, [n, name]) => {
+    const circles = burstsIn(ed.model.circles, k, burstRounds(n)), now = circles.join('|') === ed.model.circles.join('|'), y = x.r?.rows.find(y => y.k === k && y.n === n);
+    return h('button', {type: 'button', class: 'try' + (y?.gain && y.gain[0] === best && best && !x.old ? ' best' : ''), 'aria-pressed': String(now), onclick: () => { if (!now) change(m => { m.circles = burstsIn(m.circles, k, burstRounds(n)); }); }}, h('span', {}, T(name)), now ? h('span', {class: 'dim'}, T('now')) : x.r && gainText(y?.gain));
+  };
+  box.replaceChildren(...[x.head, h('p', {class: 'dim small'}, T('A press rewrites the rounds. The energy is counted, so a rarer burst also needs less energy recharge.')), staleNote(x),
+    h('div', {class: 'tries' + (x.old ? ' old' : '')}, who.map(k => h('div', {class: 'try-row', style: tint(k)}, h('span', {class: 'try-who'}, face(k, 'round'), h('b', {class: 'cut'}, hero(k).name)), OFTEN.map(o => cell(k, o)))))].filter(Boolean));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Artifacts of other levels
+
+/** Average rolls to place freely, on top of two in every substat. The middle one is what the teams of the Base wear. */
+const GEAR_LEVELS = [[10, 'Casual'], [20, 'Good'], [30, 'Great']], ROLL_STEP = 5;
+/** How many free rolls one stat may hold: at 20 in all it is two for every artifact, as in the Base. */
+const roomAt = (x, i, all) => Math.round(room(x, i) * Math.max(1, all / ROLLS));
+
+const tryLevels = () => tryOut('levels', async (run, going, step) => {
+  const m = pack(ed.model), lag = ed.lag, base = {...m, heroes: m.heroes.map(x => ({...x, own: x.own || asSums(x)}))}, who = m.heroes.map((x, i) => i).filter(i => m.heroes[i].own);
+  const wearing = (i, free) => { const y = clone(m.heroes[i]); y.own = asSums({...y, free}); return {...base, heroes: base.heroes.map((z, n) => n === i ? y : z)}; };
+  const most = GEAR_LEVELS.at(-1)[0], steps = most / ROLL_STEP, picks = STEP_STATS.map(s => meta.subs.indexOf(s)), rolls = who.map(() => Array(meta.subs.length).fill(0)), kept = who.map(() => ({0: Array(meta.subs.length).fill(0)})), useful = who.map(() => picks);
+  run.all = who.length * (steps * picks.length + GEAR_LEVELS.length) + 1;
+  const was = await playOne(base, lag);
+  step();
+  if (was.error) throw new Error(explain(was.error));
+  const mean = r => r ? r.each.reduce((a, b) => a + b, 0) : -1;
+  // five rolls at a time go where they add the most
+  for (let n = 1; n <= steps && going(); n++) {
+    const list = who.flatMap((i, w) => useful[w].filter(s => rolls[w][s] < roomAt(m.heroes[i], s, n * ROLL_STEP)).map(s => { const free = [...rolls[w]]; free[s] += Math.max(0, Math.min(ROLL_STEP, roomAt(m.heroes[i], s, n * ROLL_STEP) - free[s])); return {i, w, s, free}; }));
+    run.all = run.done + list.length + (steps - n) * useful.reduce((a, v) => a + v.length, 0) + 3 * who.length * GEAR_LEVELS.length;
+    const got = await playMany(list.map(x => wearing(x.i, x.free)), lag, going, step);
+    if (!going()) return;
+    who.forEach((_, w) => {
+      const order = list.map((x, j) => ({...x, v: mean(got[j])})).filter(x => x.w === w).sort((a, b) => b.v - a.v);
+      // a stat that adds little beside the others is not tried again; energy recharge comes in jumps, so it is always tried and
+      // the others are not measured by it
+      const rest = order.filter(x => meta.subs[x.s] !== 'er').map(x => x.v), low = Math.min(...rest), top = Math.max(...rest);
+      if (n === 1) useful[w] = order.filter(x => meta.subs[x.s] === 'er' || top <= low || x.v - low >= .2 * (top - low)).map(x => x.s);
+      let left = n * ROLL_STEP - rolls[w].reduce((a, b) => a + b);
+      // what the best stat has no room for goes to the next one
+      for (const x of order) for (const s of picks) { const add = Math.min(left, x.free[s] - rolls[w][s]); if (add > 0) { rolls[w][s] += add; left -= add; } }
+      kept[w][n * ROLL_STEP] = [...rolls[w]];
+    });
+  }
+  if (!going()) return;
+  // a burst every round may need more recharge than one step gives, so each level is also played with one and two steps of it first
+  const er = meta.subs.indexOf('er'), charged = (w, l, more) => { const free = [...kept[w][l - more]]; free[er] += more; return free; };
+  const last = who.flatMap((i, w) => GEAR_LEVELS.flatMap(([l]) => [0, ROLL_STEP, 2 * ROLL_STEP].map(more => ({i, l, free: charged(w, l, more)})).filter(x => x.free[er] <= roomAt(m.heroes[i], er, l))));
+  run.all = run.done + last.length;
+  const got = await playMany(last.map(x => wearing(x.i, x.free)), lag, going, step);
+  return {rows: who.map(i => ({k: m.heroes[i].key, levels: GEAR_LEVELS.map(([l]) => last.map((x, j) => ({...x, gain: got[j] && versus(got[j].each, was.each)})).filter(x => x.i === i && x.l === l).sort((a, b) => (b.gain?.[0] ?? -1) - (a.gain?.[0] ?? -1))[0])}))};
+});
+function drawLevels() {
+  const box = $('ed-levels');
+  if (!box) return;
+  const who = ed.model.heroes.filter(x => x.own);
+  box.hidden = tabNow() !== '' || !who.length;
+  if (box.hidden) return;
+  const x = trialHead('levels', T('How good the artifacts are'), tryLevels);
+  /** The highest level the worn artifacts are not worse than. */
+  const reached = v => GEAR_LEVELS.findLast(([l]) => { const g = v.find(y => y.l === l)?.gain; return g && g[0] <= g[1]; })?.[1];
+  const row = y => { const at = reached(y.levels); return h('div', {class: 'try-row', style: tint(y.k)}, h('a', {class: 'try-who', href: deskLink(ed.id, y.k)}, face(y.k, 'round'), h('b', {class: 'cut'}, hero(y.k).name)),
+    y.levels.map(z => { const name = GEAR_LEVELS.find(([l]) => l === z.l)[1], put = z.free.map((n, i) => n && `${stat(meta.subs[i])} ${n}`).filter(Boolean).join(', '); return h('span', {class: 'try' + (at === name ? ' best' : ''), title: T('Free rolls') + ': ' + put}, h('span', {}, T(name)), gainText(z.gain)); }), h('span', {class: 'dim small'}, at ? T('yours: {0}', T(at)) : T('yours are below Casual'))); };
+  box.replaceChildren(...[x.head, !x.r && !x.run && empty(T('What the team would gain or lose if a character had casual, good or great artifacts with the same sets and main stats. Good ones are what the teams of the Base wear.')), staleNote(x),
+    x.r && h('div', {class: 'tries' + (x.old ? ' old' : '')}, x.r.rows.map(row)), x.r && h('p', {class: 'dim small'}, T('Two average rolls in every substat and {0} more in the most useful ones.', GEAR_LEVELS.map(([l]) => l).join(' / ')))].filter(Boolean));
+}
