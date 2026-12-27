@@ -95,31 +95,35 @@ function stepsUp(m) {
   });
   return {base, out};
 }
-/** Play every step in the same 300 fights, a few steps a worker. */
+/** 300 fights of one model; they are the same for every model. */
+const playOne = async (model, lag) => (await engineAsk({eval: {items: [model], lag, rolls: 300, detail: false}}, 120))[0];
+/** Play the models a few at a time while `going()`: the fights of each, or nothing for one the simulator cannot play. */
+async function playMany(models, lag, going, step) {
+  const out = [], left = models.map((_, n) => n);
+  pool ||= makePool();
+  await Promise.all(Array.from({length: Math.min(pool.n, left.length)}, async () => {
+    while (left.length && going()) {
+      const n = left.shift();
+      let r;
+      try { r = await playOne(models[n], lag); } catch { /* such as a constellation it lacks */ }
+      out[n] = r && !r.error && 2 * r.whole >= r.each.length ? r : null;
+      step();
+    }
+  }));
+  return out;
+}
 async function raise() {
-  const e = ed, m = pack(e.model), key = flat(m) + e.lag, run = raising = {done: 0, all: 0, e}, ask = items => engineAsk({eval: {items, lag: e.lag, rolls: 300, detail: false}}, 120);
+  const e = ed, m = pack(e.model), key = flat(m) + e.lag, run = raising = {done: 0, all: 0, e}, going = () => raising === run;
   try {
-    const {base, out} = stepsUp(m), rows = [];
+    const {base, out} = stepsUp(m);
     run.all = out.length;
     drawRaise();
-    const [was] = await ask([base]);
+    const was = await playOne(base, e.lag);
     if (was.error) throw new Error(explain(was.error));
-    const left = [...out];
-    pool ||= makePool();
-    await Promise.all(Array.from({length: Math.min(pool.n, left.length)}, async () => {
-      while (left.length && raising === run) {
-        const s = left.shift();
-        let r;
-        // a step the simulator cannot play, such as a constellation it lacks, is left out
-        try { [r] = await ask([s.model]); } catch { /* the same */ }
-        run.done++;
-        if (r && !r.error && 2 * r.whole >= r.each.length) rows.push({...s, model: null, gain: versus(r.each, was.each)});
-        drawRaise();
-      }
-    }));
-    if (raising === run) raised.set(e, {key, rows: rows.sort((a, b) => b.gain[0] - a.gain[0])});
+    const got = await playMany(out.map(s => s.model), e.lag, going, () => { run.done++; drawRaise(); });
+    if (going()) raised.set(e, {key, rows: out.map((s, n) => got[n] && {...s, model: null, gain: versus(got[n].each, was.each)}).filter(Boolean).sort((a, b) => b.gain[0] - a.gain[0])});
   } finally {
-    if (raising === run) raising = null;
+    if (going()) raising = null;
     drawRaise();
   }
 }

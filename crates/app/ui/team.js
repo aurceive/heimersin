@@ -142,6 +142,7 @@ function buildTeam() {
 /** A copy under a new name; it opens at once. */
 async function copyOwn(x) {
   const {id} = await call('/api/save', {id: null, name: x.name + T(', copy'), model: x.model, rating: x.rating});
+  putNote(id, notes()[x.id]);
   await loadOwn();
   go(deskLink(id));
   say(T('The copy is saved.'));
@@ -150,12 +151,15 @@ async function copyOwn(x) {
 async function drop(x) {
   if (ed?.id === x.id) ed = null;
   await writing;
+  const note = notes()[x.id];
   await call('/api/remove', {id: x.id});
+  putNote(x.id, '');
   localStorage.removeItem(draftKey(x.id));
   await loadOwn();
   if (at().path.length > 1) go('#own'); else await route();
   say(T('Deleted: {0}', x.name), T('Undo'), guard(async () => {
-    await call('/api/save', {id: null, name: x.name, model: x.model, rating: x.rating});
+    const {id} = await call('/api/save', {id: null, name: x.name, model: x.model, rating: x.rating});
+    putNote(id, note);
     await loadOwn();
     await route();
   }));
@@ -178,14 +182,14 @@ function renameOwn(x) {
 const finished = x => x.model.circles.length > 0 && x.model.heroes.every(y => y.weapon);
 const ownMenu = (x, button) => openMenu(button, [{icon: 'pencil', text: T('Rename'), on: () => renameOwn(x)}, {icon: 'copy', text: T('Duplicate'), on: guard(() => copyOwn(x))}, null, ...shareItems(x), null, {icon: 'bin', text: T('Delete'), bad: true, on: guard(() => drop(x))}], {label: T('Actions')});
 function pageOwn(id, variant) {
-  const all = stacks(), s = all.find(x => x.id === id), create = [act('download', T('Import a team'), importTeam), act('plus', T('Build a team'), buildTeam, 'main')];
+  const all = stacks(), s = all.find(x => x.id === id), create = [own.length > 1 && act('rows', T('Compare'), () => compareDialog([])), act('download', T('Import a team'), importTeam), act('plus', T('Build a team'), buildTeam, 'main')];
   if (id === undefined || !s) {
     if (!all.length) return [pageHead(T('My teams'), 0, ...create), blank('team', T('No teams of your own yet'), T('Copy a team from the Base and change it however you like, or build one from scratch. Characters and weapons you do not own in the game are fine too.') + (site ? ' ' + T('Teams are saved in this browser only.') : ''), h('a', {class: 'btn main', href: '#squads'}, icon('base'), T('Open the Base')), act('plus', T('Build from scratch'), buildTeam))];
     const v = ownList, box = h('div'), newest = s => Math.max(...s.v.map(x => x.time)), mean = s => s.v[0].rating?.mean || 0;
     const by = {time: (a, b) => newest(a) - newest(b), dps: (a, b) => mean(a) - mean(b), name: (a, b) => -a.v[0].name.localeCompare(b.v[0].name, lang)};
     const fill = () => {
       const list = all.filter(s => teamFits(v, s.v[0].heroes, s.v.map(x => x.name).join(' '))).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](a, b) || newest(b) - newest(a));
-      box.replaceChildren(list.length ? teamList(list.map(({id, v: [x, ...rest]}) => teamCard({cls: rest.length ? 'pile' : '', href: deskLink(x.id), to: k => deskLink(x.id, k), name: x.name, title: x.name, heroes: x.model.heroes, dps: x.rating?.mean ?? null, foot: [rest.length > 0 && many(rest.length + 1, 'variant', 'variants')],
+      box.replaceChildren(list.length ? teamList(list.map(({id, v: [x, ...rest]}) => teamCard({cls: rest.length ? 'pile' : '', href: deskLink(x.id), to: k => deskLink(x.id, k), name: x.name, title: x.name, heroes: x.model.heroes, dps: x.rating?.mean ?? null, foot: [notes()[x.id] && h('span', {class: 'cut note-line', title: notes()[x.id]}, notes()[x.id]), notes()[x.id] && rest.length > 0 && ' · ', rest.length > 0 && many(rest.length + 1, 'variant', 'variants')],
         acts: [tool('dots', T('Actions'), e => ownMenu(x, e.currentTarget), {'aria-haspopup': 'true'})]}))) : nothing(() => { Object.assign(v, listState(v.sort, v.up)); route(); }));
       bar.count(list.length, all.length);
     };

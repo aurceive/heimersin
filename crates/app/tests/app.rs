@@ -187,7 +187,7 @@ fn the_server_serves_only_its_page() {
     let s = Server::new();
     assert_eq!(s.get("/").0, 200);
     assert!(s.get("/search.js").1.len() > 1000);
-    for f in ["pick", "lists", "gear", "team", "rotation", "desk", "builds", "share", "improve", "card", "icons", "stats"] {
+    for f in ["pick", "lists", "gear", "team", "rotation", "desk", "builds", "share", "improve", "card", "rank", "icons", "stats"] {
         assert!(s.get(&format!("/{f}.js")).1.len() > 1000, "{f}");
     }
     assert_eq!(s.get("/../Cargo.toml").0, 404);

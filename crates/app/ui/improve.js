@@ -25,27 +25,16 @@ async function improve(k) {
   const e = ed, m = pack(e.model), i = m.heroes.findIndex(x => x.key === k), x = m.heroes[i], list = piecesOf(e.model.heroes[i])?.list;
   if (!list) return;
   const run = improving = {done: 0, all: 0, e, k}, base = {...m, heroes: m.heroes.map(y => ({...y, own: y.own || asSums(y)}))}, key = flat(m) + e.lag;
-  const ask = async model => { const [r] = await engineAsk({eval: {items: [model], lag: e.lag, rolls: 300, detail: false}}, 120); return r; };
   const dressed = next => { const y = clone(x); wearArtifacts(y, next); return {...base, heroes: base.heroes.map((z, n) => n === i ? y : z)}; };
   const instead = (old, piece) => [...list.filter(y => y !== old), piece];
   try {
     drawImprove();
-    const was = await ask(base);
+    const was = await playOne(base, e.lag);
     if (was.error) throw new Error(explain(was.error));
-    /** Play the models a few at a time: the gain of each, or nothing if it cannot be played. */
+    /** The gain of each model, or nothing if it cannot be played. */
     const all = async models => {
-      const out = [], left = models.map((_, n) => n);
       run.all += models.length;
-      pool ||= makePool();
-      await Promise.all(Array.from({length: Math.min(pool.n, left.length)}, async () => {
-        while (left.length && improving === run) {
-          const n = left.shift(), r = await ask(models[n]);
-          out[n] = r.error || 2 * r.whole < r.each.length ? null : versus(r.each, was.each);
-          run.done++;
-          drawImprove();
-        }
-      }));
-      return out;
+      return (await playMany(models, e.lag, () => improving === run, () => { run.done++; drawImprove(); })).map(r => r && versus(r.each, was.each));
     };
     const stats = [...TRY_STATS, ...DAMAGE.filter(d => list.some(y => y.mainStatKey === d)).map(d => GOOD_STAT[d])], size = s => HALF * (ROLL[GOOD_OF[s]] || 5.83);
     const rolls = await all(stats.map(s => { const y = clone(x), n = size(s); y.own[s] = (y.own[s] || 0) + (GOOD_OF[s].endsWith('_') ? n / 100 : n); return {...base, heroes: base.heroes.map((z, j) => j === i ? y : z)}; }));
