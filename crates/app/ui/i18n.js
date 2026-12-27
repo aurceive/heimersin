@@ -700,6 +700,8 @@ const RU = {
   'By UID': 'По UID',
   'From a file': 'Из файла',
   'The characters on display in your game profile, up to twelve. The UID goes to Enka.Network through this site; the site keeps nothing.': 'Герои с витрины вашего профиля в игре, до двенадцати. UID уходит на Enka.Network через этот сайт, сам сайт ничего не хранит.',
+  'Team card': 'Картинка отряда',
+  'Team card: {0}': 'Картинка отряда: {0}',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {
