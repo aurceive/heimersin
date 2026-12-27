@@ -24,7 +24,7 @@ fn records() -> Vec<(String, String)> {
 #[test]
 fn records_survive_the_round_trip() {
     let all = records();
-    assert_eq!(all.len(), 14);
+    assert_eq!(all.len(), 16);
     for (p, src) in all {
         let m = Model::parse(&src).unwrap_or_else(|e| panic!("{p}: {e}"));
         let text = m.text().unwrap();
@@ -275,7 +275,7 @@ fn the_base_is_served_and_can_be_taken() {
     let get = |p: &str| serde_json::from_str::<Value>(&s.get(p).1).unwrap();
     assert!(s.get("/").1.contains("/base.js") && s.get("/old").1.contains("/base.js"));
     let all = get("/api/squads");
-    assert_eq!(all.as_array().unwrap().len(), 8);
+    assert_eq!(all.as_array().unwrap().len(), 10);
     // the Traveler in a team has no twin named
     assert!(all.as_array().unwrap().iter().any(|x| x["heroes"].as_array().unwrap().contains(&json!("travelercryo"))));
     let best = |x: &Value| x["best"].as_array().unwrap().iter().find(|b| b["energy"] == "usual").unwrap()["mean"].as_f64().unwrap();
