@@ -713,6 +713,16 @@ const RU = {
   'The simulator knows {0} of your {1} weapons; the rest are skipped.': 'Симулятор знает {0} из вашего оружия ({1}), остальное пропускается.',
   'Energy of {0}: {1} at the start of the round, {2} at the end, {3} to burst': 'Энергия, {0}: {1} в начале круга, {2} в конце, для взрыва нужно {3}',
   'energy': 'энергия',
+  'Who else could play': 'Кто ещё мог бы играть',
+  'Stay:': 'Остаются:',
+  'Only mine': 'Только мои',
+  'As a new team': 'Новым отрядом',
+  'Nobody could play these turns.': 'Никто не смог сыграть эти ходы.',
+  'Could not play: {0}.': 'Не смогли сыграть: {0}.',
+  'There is nobody to try.': 'Некого попробовать.',
+  'Leave at least one character to replace.': 'Оставьте хотя бы одного героя на замену.',
+  'Every character the simulator knows takes the place and the turns of a teammate, with their best build from the Base; the best are also tried in pairs.': 'Каждый герой, которого знает симулятор, встаёт на место и в ходы участника со своей лучшей сборкой из Базы; лучшие пробуются и парами.',
+  'The turns are borrowed, so these numbers are a lower bound: a rotation found for the new team can be much better.': 'Ходы чужие, поэтому это нижняя оценка: найденная для нового отряда ротация может быть намного лучше.',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {

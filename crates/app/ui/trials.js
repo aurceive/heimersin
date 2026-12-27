@@ -1,6 +1,7 @@
 'use strict';
-// What if: how often each character should burst, the damage with artifacts of other levels, and what to pull for. After the
-// burst scenarios, the artifact benchmarks and the investment comparison of Stellar Optimizer (docs/interface.md). Every number is played in the same 300 fights.
+// What if: how often each character should burst, the damage with artifacts of other levels, what to pull for, and who else
+// could play in the team. After the burst scenarios, the artifact benchmarks, the investment comparison and the generated
+// combinations of Stellar Optimizer (docs/interface.md). Every number is played in the same 300 fights.
 // Loaded before base.js and uses its pieces when called.
 
 const tried = new WeakMap(); // by team: {bursts, levels}
@@ -18,7 +19,7 @@ async function tryOut(kind, work) {
     draw();
   }
 }
-const drawTrials = () => { drawBursts(); drawLevels(); drawPulls(); };
+const drawTrials = () => { drawBursts(); drawLevels(); drawPulls(); drawMates(); };
 /** The heading of such a section, with its button, and the answer if there is one: {head, r, old, run}. */
 function trialHead(kind, title, ask) {
   const e = ed, r = tried.get(e)?.[kind], run = trying?.e === e && trying.kind === kind && trying, old = !!r && r.key !== flat(pack(e.model)) + e.lag, can = !trouble(e.model) && !e.error;
@@ -193,4 +194,54 @@ function drawPulls() {
     x.r && (x.r.rows.length ? h('div', {class: 'pulls' + (x.old ? ' old' : '')}, x.r.rows.flatMap(v => [line(v[0], v[0].n), ...openPulls ? v.slice(1).map(s => line(s, s.n, true)) : []])) : empty(T('Nothing here gives a noticeable gain.'))),
     x.r?.rows.some(v => v.length > 1) && h('button', {type: 'button', class: 'quiet', onclick: () => { openPulls = !openPulls; drawPulls(); }}, openPulls ? T('Only the best') : T('Show the runners-up')),
     x.r?.lost > 0 && h('p', {class: 'dim small'}, T('Not counted, the simulator lacks them: {0}', x.r.lost))].filter(Boolean));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Who else could play
+
+const staying = new WeakMap(); // by team: characters who are not replaced, by default the one who leads
+const stays = e => staying.get(e) || staying.set(e, new Set([e.model.heroes[0]?.key])).get(e);
+/** The team with other characters: `list` is [[who leaves, the build of who comes]]. The newcomer takes over the turns. */
+function withMates(m, list) {
+  const next = clone(m);
+  for (const [out, x] of list) { next.heroes[next.heroes.findIndex(y => y.key === out)] = clone(x); handOver(next, out, x.key); }
+  return next;
+}
+let onlyMates = false;
+const tryMates = () => tryOut('mates', async (run, going, step) => {
+  const e = ed, m = clone(e.model), lag = e.lag, here = new Set(m.heroes.map(x => inSquad(x.key))), out = m.heroes.map(x => x.key).filter(k => !stays(e).has(k));
+  if (!out.length) throw new Error(T('Leave at least one character to replace.'));
+  const come = meta.heroes.map(x => x.key).filter(k => !here.has(inSquad(k)) && (!onlyMates || mineHero(k)));
+  if (!come.length) throw new Error(T('There is nobody to try.'));
+  const gear = new Map(await Promise.all(come.map(async k => [k, await gearFor(k)]))), PAIRS = 12;
+  const make = list => ({list, model: withMates(m, list)}), singles = out.flatMap(o => come.map(k => make([[o, gear.get(k)]]))).filter(s => !trouble(s.model));
+  run.all = singles.length + (out.length > 1 ? PAIRS : 0);
+  const was = await playOne(pack(m), lag);
+  if (was.error) throw new Error(explain(was.error));
+  const play = async some => { const got = await playMany(some.map(s => pack(s.model)), lag, going, step); some.forEach((s, i) => { s.gain = got[i] && versus(got[i].each, was.each); }); return some.filter(s => s.gain); };
+  const one = await play(singles);
+  if (!going()) return;
+  // pairs of the replacements that did best alone
+  const best = [...one].sort((a, b) => b.gain[0] - a.gain[0]).slice(0, 24), pairs = best.flatMap((a, i) => best.slice(i + 1).filter(b => a.list[0][0] !== b.list[0][0] && inSquad(a.list[0][1].key) !== inSquad(b.list[0][1].key)).map(b => ({hope: a.gain[0] + b.gain[0], list: [...a.list, ...b.list]})))
+    .sort((a, b) => b.hope - a.hope).slice(0, PAIRS).map(p => make(p.list)).filter(s => !trouble(s.model));
+  run.all = singles.length + pairs.length;
+  const two = await play(pairs);
+  return {rows: [...one, ...two].sort((a, b) => b.gain[0] - a.gain[0]), lost: singles.length + pairs.length - one.length - two.length};
+});
+let allMates = false;
+function drawMates() {
+  const box = $('ed-mates');
+  if (!box) return;
+  const e = ed, m = e.model;
+  box.hidden = tabNow() !== '' || m.heroes.length < 2;
+  if (box.hidden) return;
+  const x = trialHead('mates', T('Who else could play'), tryMates), rows = x.r?.rows || [], shown = allMates ? rows : rows.slice(0, 8), locked = stays(e);
+  const who = h('div', {class: 'row'}, h('span', {class: 'dim small'}, T('Stay:')), m.heroes.map(y => h('button', {type: 'button', class: 'press', 'aria-pressed': String(locked.has(y.key)), disabled: !!x.run, onclick: () => { if (!locked.delete(y.key)) locked.add(y.key); drawMates(); }}, face(y.key, 'round'), hero(y.key).name)),
+    mine.characters.length > 0 && h('label', {class: 'check'}, h('input', {type: 'checkbox', checked: onlyMates, disabled: !!x.run, onchange: v => { onlyMates = v.target.checked; }}), T('Only mine')));
+  const keep = s => guard(async () => { const name = `${nameOf(e)}: ${s.list.map(([, y]) => hero(y.key).name).join(', ')}`; await keepNow(e); await keepTeam({model: pack(s.model), lag: e.lag}, name); })();
+  const line = s => h('div', {class: 'pull-row mate-row'}, h('span', {class: 'row'}, s.list.map(([o, y]) => h('span', {class: 'pull'}, face(o, 'round'), icon('next'), face(y.key, 'round'), h('b', {class: 'cut'}, hero(y.key).name)))), gainText(s.gain), act('plus', T('As a new team'), () => keep(s), 'quiet'));
+  box.replaceChildren(...[x.head, who, !x.r && !x.run && empty(T('Every character the simulator knows takes the place and the turns of a teammate, with their best build from the Base; the best are also tried in pairs.')), staleNote(x),
+    x.r && (rows.length ? h('div', {class: 'pulls' + (x.old ? ' old' : '')}, shown.map(line)) : empty(T('Nobody could play these turns.'))),
+    rows.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { allMates = !allMates; drawMates(); }}, allMates ? T('Only the best') : T('Show all: {0}', rows.length)),
+    x.r && h('p', {class: 'dim small'}, T('The turns are borrowed, so these numbers are a lower bound: a rotation found for the new team can be much better.'), x.r.lost > 0 && ' ' + T('Could not play: {0}.', x.r.lost))].filter(Boolean));
 }
