@@ -101,6 +101,10 @@ pub trait Kit: Send + Sync {
     fn action_ready(&self, sim: &mut Sim, c: usize, a: Action, p: &Params) -> (bool, Failure) {
         sim.default_action_ready(c, a, p)
     }
+    /// The series of normal attacks doesn't start anew after another action.
+    fn keeps_series(&self, _sim: &Sim, _c: usize) -> bool {
+        false
+    }
     fn next_queue_item_is_valid(&self, sim: &Sim, c: usize, _k: usize, a: Action, _p: &Params) -> KResult<()> {
         sim.default_next_queue_item_is_valid(c, a)
     }

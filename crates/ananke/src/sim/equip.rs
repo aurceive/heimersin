@@ -14,7 +14,7 @@ use super::types::{Action, Element, Stats, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 50] = [
+pub const WEAPONS: [&str; 51] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
@@ -22,6 +22,7 @@ pub const WEAPONS: [&str; 50] = [
     "thecatch", "thestringless", "xiphosmoonlight", "engulfinglightning", "staffofhoma", "dragonsbane", "whitetassel",
     "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman", "magicguide", "mappamare", "fruitoffulfillment", "ironsting", "cinnabarspindle",
     "blackmarrowlantern", "footprintoftherainbow", "songofthevigil", "balladofthefjords", "covenantoffrostandsnow",
+    "fluteofezpitzal",
 ];
 
 /// Все сеты.
@@ -45,7 +46,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         | "staffofhoma" | "dragonsbane" | "whitetassel" | "footprintoftherainbow" | "songofthevigil" | "balladofthefjords" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
         "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" | "primordialjadecutter" | "dullblade" | "xiphosmoonlight"
-        | "splendoroftranquilwaters" | "festeringdesire" | "fleuvecendreferryman" | "ironsting" | "cinnabarspindle" => WeaponClass::Sword,
+        | "splendoroftranquilwaters" | "festeringdesire" | "fleuvecendreferryman" | "ironsting" | "cinnabarspindle" | "fluteofezpitzal" => WeaponClass::Sword,
         _ => return None,
     })
 }
@@ -175,15 +176,15 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 atk.info.flat_dmg += sim.char_total_def(c, false) * share;
             });
         }
-        "footprintoftherainbow" | "covenantoffrostandsnow" => {
-            let (name, dur, stat, v) = if key == "footprintoftherainbow" {
-                ("footprint-def", 15 * 60, st::DEFP, 0.12 + 0.04 * r)
-            } else {
-                ("covenant-of-frost-and-snow-em", 12 * 60, st::EM, 90.0 + 30.0 * r)
-            };
-            sim.subscribe(Ev::Skill, &format!("{name}-{ck}"), (c, dur, stat, v), |sim, _, &(c, dur, stat, v)| {
+        "footprintoftherainbow" | "fluteofezpitzal" | "covenantoffrostandsnow" => {
+            /// The key of the bonus, how long it lasts and the stat.
+            const BUFFS: [(&str, i32, usize); 3] =
+                [("footprint-def", 900, st::DEFP), ("flute-of-ezpitzal-def-boost", 900, st::DEFP), ("covenant-of-frost-and-snow-em", 720, st::EM)];
+            let which = ["footprintoftherainbow", "fluteofezpitzal", "covenantoffrostandsnow"].into_iter().position(|k| k == key).expect("one of these");
+            let v = if which == 2 { 90.0 + 30.0 * r } else { 0.12 + 0.04 * r };
+            sim.subscribe(Ev::Skill, &format!("{}-{ck}", BUFFS[which].0), (c, which, v), |sim, _, &(c, which, v)| {
                 if sim.player.active == c {
-                    let name = if stat == st::DEFP { "footprint-def" } else { "covenant-of-frost-and-snow-em" };
+                    let (name, dur, stat) = BUFFS[which];
                     sim.add_stat_mod(c, Mod::stat_const(name, dur, Some(stat), one_stat(stat, v)).hitlag());
                 }
             });

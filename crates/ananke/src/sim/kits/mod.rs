@@ -36,6 +36,7 @@ pub mod xiangling;
 pub mod xingqiu;
 pub mod yaemiko;
 pub mod zhongli;
+pub mod zibai;
 
 use crate::num::{Real, num};
 use std::collections::BTreeMap;
@@ -50,10 +51,10 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 35] = [
+pub const HEROES: [&str; 36] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
-    "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea",
+    "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai",
 ];
 
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
@@ -93,6 +94,7 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "lauma" => &lauma::Lauma,
         "illuga" => &illuga::Illuga,
         "linnea" => &linnea::Linnea,
+        "zibai" => &zibai::Zibai,
         _ => return None,
     })
 }
@@ -101,7 +103,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "danica" | "varka" | "sandrone" => WeaponClass::Claymore,
         "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" => WeaponClass::Catalyst,
-        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" => WeaponClass::Sword,
+        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" => WeaponClass::Sword,
         "anastasya" | "faruzan" | "fischl" | "linnea" => WeaponClass::Bow,
         "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" => WeaponClass::Spear,
         _ => return None,
@@ -147,6 +149,7 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "lauma" => lauma::new(sim, c, params),
         "illuga" => illuga::new(sim, c, params),
         "linnea" => linnea::new(sim, c, params),
+        "zibai" => zibai::new(sim, c, params),
         _ => Err(format!("character {key} is not implemented yet")),
     }
 }
