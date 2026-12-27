@@ -1,6 +1,6 @@
-//! Ауры на целях и реакции: нанесение и распад аур, пар, таяние, перегрузка, заряд (обычный и лунный),
-//! заморозка и раскол, сверхпроводник, звёздная проводимость с полем Полярной звезды, рассеивание, реакции
-//! дендро (стимуляция, горение; бутонизация и ядра — в bloom.rs). Реакций гео ещё нет: удар гео по ауре падает.
+//! Auras on the targets and reactions: applying and decay of auras, vaporize, melt, overload, electro-charged and
+//! Lunar-Charged, freeze and shatter, superconduct, Stellar-Conduct with the Polestar Field, swirl, quicken with
+//! aggravate and spread, burning. Bloom and its cores are in bloom.rs. There are no geo reactions yet: a geo hit fails.
 
 use crate::num::{Num, Real, num, pick_lt};
 use super::data::At;
