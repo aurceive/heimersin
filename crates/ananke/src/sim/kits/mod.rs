@@ -5,6 +5,7 @@ pub mod alyosha;
 pub mod anastasya;
 pub mod arlecchino;
 pub mod bennett;
+pub mod citlali;
 pub mod columbina;
 pub mod danica;
 pub mod durin;
@@ -53,11 +54,12 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 38] = [
+pub const HEROES: [&str; 39] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
     "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai", "yelan",
     "arlecchino",
+    "citlali",
 ];
 
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
@@ -85,6 +87,7 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "xiangling" => &xiangling::Xiangling,
         "xingqiu" => &xingqiu::Xingqiu,
         "arlecchino" => &arlecchino::Arlecchino,
+        "citlali" => &citlali::Citlali,
         "yelan" => &yelan::Yelan,
         "fischl" => &fischl::Fischl,
         "kaedeharakazuha" => &kazuha::Kazuha,
@@ -107,12 +110,17 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "danica" | "varka" | "sandrone" => WeaponClass::Claymore,
-        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" => WeaponClass::Catalyst,
+        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" | "citlali" => WeaponClass::Catalyst,
         "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" => WeaponClass::Sword,
         "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" => WeaponClass::Bow,
         "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" => WeaponClass::Spear,
         _ => return None,
     })
+}
+
+/// Heroes of Natlan: they set off Nightsoul Bursts.
+pub fn from_natlan(key: &str) -> bool {
+    matches!(key, "citlali")
 }
 
 /// Создание персонажа: энергия, число ударов обычной атаки, созвездия талантов, состояние.
@@ -142,6 +150,7 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "xiangling" => xiangling::new(sim, c, params),
         "xingqiu" => xingqiu::new(sim, c, params),
         "arlecchino" => arlecchino::new(sim, c, params),
+        "citlali" => citlali::new(sim, c, params),
         "yelan" => yelan::new(sim, c, params),
         "fischl" => fischl::new(sim, c, params),
         "kaedeharakazuha" => kazuha::new(sim, c, params),
@@ -163,7 +172,7 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
 
 pub(crate) fn body(key: &str) -> Body {
     match key {
-        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" => Body::Girl,
+        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" | "citlali" => Body::Girl,
         "varka" | "flins" | "valeriy" | "kaeya" | "zhongli" => Body::Male,
         "prune" | "nahida" => Body::Loli,
         "durin" | "mitya" | "alyosha" | "bennett" | "xingqiu" | "kaedeharakazuha" | "albedo" | "illuga" => Body::Boy,

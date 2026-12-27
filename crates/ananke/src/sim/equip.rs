@@ -11,11 +11,11 @@ use super::react::{POLESTAR_FIELD_KEY, STELLAR_CONDUCT_SHRED_KEY, SUPERCONDUCT_S
 use super::combat::{AttackInfo, Pos};
 use super::kits::hit;
 use super::data::{At, Data};
-use super::types::{Action, Element, Stats, TargetRef, st, tag, zero_stats};
+use super::types::{Action, Element, Stats, TargetKind, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 54] = [
+pub const WEAPONS: [&str; 55] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
@@ -23,16 +23,16 @@ pub const WEAPONS: [&str; 54] = [
     "thecatch", "thestringless", "xiphosmoonlight", "engulfinglightning", "staffofhoma", "dragonsbane", "whitetassel",
     "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman", "magicguide", "mappamare", "fruitoffulfillment", "ironsting", "cinnabarspindle",
     "blackmarrowlantern", "footprintoftherainbow", "songofthevigil", "balladofthefjords", "covenantoffrostandsnow",
-    "fluteofezpitzal", "sequenceofsolitude", "missivewindspear", "crimsonmoonssemblance",
+    "fluteofezpitzal", "sequenceofsolitude", "missivewindspear", "crimsonmoonssemblance", "starcallerswatch",
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 27] = [
+pub const SETS: [&str; 29] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
     "wandererstroupe", "scarletproof", "instructor", "emblemofseveredfate", "goldentroupe", "crimsonwitchofflames",
     "marechausseehunter", "shimenawasreminiscence", "deepwoodmemories", "gildeddreams", "flowerofparadiselost", "archaicpetra",
-    "huskofopulentdreams", "heartofdepth", "gladiatorsfinale", "fragmentofharmonicwhimsy",
+    "huskofopulentdreams", "heartofdepth", "gladiatorsfinale", "fragmentofharmonicwhimsy", "scrolloftheheroofcindercity", "obsidiancodex",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
@@ -42,7 +42,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         "jadevista" | "favoniuswarbow" | "thestringless" | "covenantoffrostandsnow" | "sequenceofsolitude" => WeaponClass::Bow,
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
         | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" | "dawningfrost" | "thewidsith" | "nocturnescurtaincall" | "apprenticesnotes"
-        | "magicguide" | "mappamare" | "fruitoffulfillment" | "blackmarrowlantern" => WeaponClass::Catalyst,
+        | "magicguide" | "mappamare" | "fruitoffulfillment" | "blackmarrowlantern" | "starcallerswatch" => WeaponClass::Catalyst,
         "deathmatch" | "favoniuslance" | "prospectorsshovel" | "primordialjadewingedspear" | "fracturedhalo" | "thecatch" | "engulfinglightning"
         | "staffofhoma" | "dragonsbane" | "whitetassel" | "footprintoftherainbow" | "songofthevigil" | "balladofthefjords" | "missivewindspear" | "crimsonmoonssemblance" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
@@ -190,6 +190,31 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 Some(one_stat(st::DMGP, some + if debt >= 0.3 { 0.16 + 0.08 * r } else { 0.0 }))
             });
             sim.add_mod(c, m.hitlag());
+        }
+        "starcallerswatch" => {
+            const BUFF: &str = "starcallerswatch-buff";
+            sim.add_mod(c, Mod::stat_const("starcallerswatch-em", -1, None, one_stat(st::EM, 75.0 + 25.0 * r)));
+            sim.subscribe(Ev::Shielded, &format!("starcallerswatch-onshielded-{ck}"), (c, 0.21 + 0.07 * r), |sim, a, &(c, bonus)| {
+                const ICD: &str = "starcallerswatch-icd";
+                if !matches!(a, Args::Shield(s) if s.owner == c) || sim.player.active != c || sim.status_active(c, ICD) {
+                    return;
+                }
+                sim.add_status(c, ICD, 14 * 60, true);
+                let from = sim.f;
+                sim.ext::<Watch>(c).from = from;
+                let end = |sim: &mut Sim, &(c, At(from)): &(usize, At)| {
+                    if sim.ext::<Watch>(c).from == from {
+                        (0..sim.chars.len()).for_each(|i| sim.delete_mod(i, BUFF));
+                    }
+                };
+                sim.queue_char_task(c, (c, At(from)), end, 15 * 60);
+                for i in 0..sim.chars.len() {
+                    let m = Mod::attack(BUFF, -1, (i, bonus), |sim, _, _, &(i, bonus)| {
+                        (sim.player.active == i).then(|| one_stat(st::DMGP, bonus))
+                    });
+                    sim.add_mod(i, m);
+                }
+            });
         }
         "ironsting" => {
             const KEY: &str = "ironsting";
@@ -775,6 +800,70 @@ fn reacted_by(a: &Args<'_>, c: usize) -> bool {
     matches!(a, Args::Hit { atk, .. } if atk.info.actor == c)
 }
 
+/// Obsidian Codex: nightsoul points spent since the last buff.
+#[derive(Clone, Default)]
+struct Codex {
+    spent: f64,
+}
+crate::canon_struct!(Codex { spent });
+
+/// Starcaller's Watch: when the buff began.
+#[derive(Clone, Default)]
+struct Watch {
+    from: i32,
+}
+crate::canon_struct!(Watch {} time { from });
+
+/// The elements that every reaction joins, for the Scroll of the Hero of Cinder City.
+const SCROLL_REACTIONS: [(Ev, [Option<Element>; 2]); 26] = {
+    use Element::*;
+    const fn two(a: Element, b: Element) -> [Option<Element>; 2] {
+        [Some(a), Some(b)]
+    }
+    [
+        (Ev::Overload, two(Electro, Pyro)),
+        (Ev::Superconduct, two(Electro, Cryo)),
+        (Ev::StellarConduct, two(Electro, Cryo)),
+        (Ev::Melt, two(Pyro, Cryo)),
+        (Ev::Vaporize, two(Pyro, Hydro)),
+        (Ev::Frozen, two(Cryo, Hydro)),
+        (Ev::ElectroCharged, two(Electro, Hydro)),
+        (Ev::LunarCharged, two(Electro, Hydro)),
+        (Ev::SwirlHydro, two(Anemo, Hydro)),
+        (Ev::SwirlCryo, two(Anemo, Cryo)),
+        (Ev::StellarSwirl, two(Anemo, Cryo)),
+        (Ev::SwirlElectro, two(Anemo, Electro)),
+        (Ev::SwirlPyro, two(Anemo, Pyro)),
+        (Ev::CrystallizeHydro, two(Geo, Hydro)),
+        (Ev::LunarCrystallize, two(Geo, Hydro)),
+        (Ev::CrystallizeCryo, two(Geo, Cryo)),
+        (Ev::CrystallizeElectro, two(Geo, Electro)),
+        (Ev::CrystallizePyro, two(Geo, Pyro)),
+        (Ev::Aggravate, two(Dendro, Electro)),
+        (Ev::Spread, [Some(Dendro), Option::None]),
+        (Ev::Quicken, two(Dendro, Electro)),
+        (Ev::Bloom, two(Dendro, Hydro)),
+        (Ev::LunarBloom, two(Dendro, Hydro)),
+        (Ev::Hyperbloom, two(Dendro, Electro)),
+        (Ev::Burgeon, two(Dendro, Pyro)),
+        (Ev::Burning, two(Dendro, Pyro)),
+    ]
+};
+
+/// The party's bonus to the elements of the reaction; the larger part needs the wearer's blessing.
+fn scroll_buffs(sim: &mut Sim, c: usize, pair: [Option<Element>; 2]) {
+    let blessed = sim.blessed(c);
+    for i in 0..sim.chars.len() {
+        for ele in pair.into_iter().flatten() {
+            let stat = ele.dmg_stat().expect("a reaction joins elements");
+            sim.add_mod(i, Mod::stat_const(&format!("scroll-4pc-{}", ele.name()), 900, Some(stat), one_stat(stat, 0.12)).hitlag());
+            if blessed {
+                sim.add_mod(i, Mod::stat_const(&format!("scroll-4pc-nightsoul-{}", ele.name()), 1200, Some(stat), one_stat(stat, 0.28)).hitlag());
+            }
+        }
+    }
+}
+
 /// Fruit of Fulfillment: stacks and the frame of the last one gained.
 #[derive(Clone, Default)]
 struct Fruit {
@@ -1244,6 +1333,52 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
             if count >= 4 && !matches!(sim.chars[c].weapon.class, WeaponClass::Catalyst | WeaponClass::Bow) {
                 let m = Mod::attack("glad-4pc", -1, (), |_, atk, _, _| (atk.info.attack_tag == tag::NORMAL).then(|| one_stat(st::DMGP, 0.35)));
                 sim.add_mod(c, m);
+            }
+        }
+        "scrolloftheheroofcindercity" => {
+            if count >= 2 {
+                sim.subscribe(Ev::NightsoulBurst, &format!("scroll-2pc-{ck}"), c, |sim, _, &c| sim.add_energy(c, "scroll-2pc", 6.0));
+            }
+            if count >= 4 {
+                let own = sim.chars[c].element;
+                for (ev, pair) in SCROLL_REACTIONS {
+                    if !pair.contains(&Some(own)) {
+                        continue;
+                    }
+                    let on_core = matches!(ev, Ev::Hyperbloom | Ev::Burgeon);
+                    sim.subscribe(ev, &format!("scroll-4pc-{ck}"), (c, pair, on_core), |sim, a, &(c, pair, on_core)| {
+                        let Args::Hit { target, .. } = *a else { return };
+                        let kind = if on_core { TargetKind::Gadget } else { TargetKind::Enemy };
+                        if target.kind() == kind && reacted_by(a, c) {
+                            scroll_buffs(sim, c, pair);
+                        }
+                    });
+                }
+            }
+        }
+        "obsidiancodex" => {
+            if count >= 2 {
+                let m = Mod::stat("obsidiancodex-2pc", -1, None, c, |sim, &c| {
+                    (sim.blessed(c) && sim.player.active == c).then(|| one_stat(st::DMGP, 0.15))
+                });
+                sim.add_mod(c, m);
+            }
+            if count >= 4 {
+                sim.subscribe(Ev::NightsoulConsume, &format!("obsidiancodex-4pc-{ck}"), c, |sim, a, &c| {
+                    const ICD: &str = "obsidiancodex-4pc-icd";
+                    let Args::Nightsoul { char, amount } = *a else { return };
+                    if char != c || sim.player.active != c || sim.status_active(c, ICD) {
+                        return;
+                    }
+                    let spent = &mut sim.ext::<Codex>(c).spent;
+                    *spent += amount;
+                    if *spent < 1.0 {
+                        return;
+                    }
+                    *spent = 0.0;
+                    sim.add_status(c, ICD, 60, true);
+                    sim.add_mod(c, Mod::stat_const("obsidiancodex-4pc", 360, None, one_stat(st::CR, 0.4)).hitlag());
+                });
             }
         }
         "fragmentofharmonicwhimsy" => {
