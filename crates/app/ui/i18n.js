@@ -723,6 +723,7 @@ const RU = {
   'Leave at least one character to replace.': 'Оставьте хотя бы одного героя на замену.',
   'Every character the simulator knows takes the place and the turns of a teammate, with their best build from the Base; the best are also tried in pairs.': 'Каждый герой, которого знает симулятор, встаёт на место и в ходы участника со своей лучшей сборкой из Базы; лучшие пробуются и парами.',
   'The turns are borrowed, so these numbers are a lower bound: a rotation found for the new team can be much better.': 'Ходы чужие, поэтому это нижняя оценка: найденная для нового отряда ротация может быть намного лучше.',
+  'The team or the choice has changed since: these numbers are for the earlier one.': 'Отряд или выбор с тех пор изменился: эти числа для прежнего.',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {
