@@ -89,3 +89,48 @@ async function pageTake(code) {
   return [pageHead(name, null, act('plus', T('Copy to My teams'), guard(() => keepTeam(v, name)), 'main')), h('p', {class: 'dim'}, T('Somebody has shared this team with you. Its damage appears once it is in My teams.')), members(v.model.heroes), h('div', {class: 'row'}, resonanceLine(keys, true)),
     ...v.model.circles.some(Boolean) ? [h('section', {class: 'card'}, h('h2', {}, T('Rotation')), v.model.circles.filter((c, i, a) => i < 2 || c !== a[i - 1]).map(c => h('p', {class: 'mono'}, c)))] : []];
 }
+
+// ---------------------------------------------------------------------------------------------
+// Everything of the user in one file
+
+const BACKUP = 'heimersin-backup';
+function backUp() {
+  const n = notes();
+  saveFile(JSON.stringify({format: BACKUP, version: 1, made: new Date().toISOString(), inventory: mine, favorites: [...favs], builds: savedBuilds(), teams: own.map(x => ({...parcel(x), rating: x.rating, note: n[x.id]}))}), `heimersin-${new Date().toISOString().slice(0, 10)}.backup.json`);
+  localStorage.removeItem('mine:copy');
+  drawFrame();
+}
+/** What a backup would bring: {inventory, builds, teams, favorites}. Teams and builds that are here already are left out. */
+function readBackup(v) {
+  const teams = [], builds = [], have = new Set(own.map(x => x.name + flat(x.model))), kept = savedBuilds(), old = new Set(kept.map(b => b.hero + b.name + buildKey(b.gear)));
+  let bad = 0;
+  for (const x of Array.isArray(v.teams) ? v.teams : []) try {
+    const model = cleanModel(x.model), name = String(x.name || T('New team')).slice(0, 120), r = x.rating;
+    if (!have.has(name + flat(model))) teams.push({name, model, note: String(x.note || '').slice(0, 500), rating: r && [r.mean, r.se].every(Number.isFinite) && LAGS.some(l => l + '' === r.lag + '') ? {mean: r.mean, se: r.se, lag: r.lag} : null});
+  } catch { bad++; }
+  for (const b of Array.isArray(v.builds) ? v.builds : []) try {
+    const gear = gearOf(cleanModel({heroes: [{key: b.hero, ...b.gear}], circles: []}).heroes[0]), name = String(b.name).slice(0, 120);
+    if (!old.has(b.hero + name + buildKey(gear))) builds.push({id: Date.now().toString(36) + builds.length, hero: b.hero, name, gear});
+  } catch { bad++; }
+  const some = PARTS.some(p => v.inventory?.[p]?.length);
+  return {inventory: some ? readGood(JSON.stringify(v.inventory)).data : null, teams, builds, favorites: (Array.isArray(v.favorites) ? v.favorites : []).filter(k => everyone[k]), bad};
+}
+/** The answer to the chosen file in the import window. */
+function backupStep(v) {
+  const b = readBackup(v), take = {inventory: !!b.inventory && !hasMine()}, line = (on, put, text) => h('label', {class: 'check'}, h('input', {type: 'checkbox', checked: on, onchange: e => put(e.target.checked)}), text);
+  return [h('p', {}, h('b', {}, T('A backup of this site.'))),
+    b.inventory && line(take.inventory, on => { take.inventory = on; }, T('Inventory: {0}.', counts(b.inventory)) + (hasMine() ? ' ' + T('It replaces what is saved now: {0}.', counts(mine)) : '')),
+    h('p', {}, T('New teams: {0}, new builds: {1}. They are added to what is here.', b.teams.length, b.builds.length)), b.bad > 0 && h('p', {class: 'warn'}, T('Could not be read: {0}', b.bad)),
+    h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: guard(async () => {
+      if (take.inventory) keepMine({...mine, ...b.inventory});
+      if (b.builds.length) storeBuilds([...savedBuilds(), ...b.builds]);
+      for (const k of b.favorites) favs.add(k);
+      localStorage.setItem('fav', JSON.stringify([...favs]));
+      // the first of the list is the latest one here too
+      for (const x of [...b.teams].reverse()) { const {id} = await call('/api/save', {id: null, name: x.name, model: x.model, rating: x.rating}); if (x.note) putNote(id, x.note); }
+      if (b.teams.length) await loadOwn();
+      shut();
+      say(T('Restored.'));
+      await route();
+    })}, T('Restore')))];
+}

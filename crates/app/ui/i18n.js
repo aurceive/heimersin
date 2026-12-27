@@ -330,7 +330,6 @@ const RU = {
   'It replaces what is saved now: {0}. Sections missing from the file stay.': 'Он заменит сохранённое: {0}. Чего в файле нет совсем, то останется.',
   'Not in the catalog yet, kept but not shown: {0}.': 'Ещё нет в каталоге, сохранится, но не будет видно: {0}.',
   'Import from the game': 'Загрузить из игры',
-  'Choose a GOOD file. Inventory scanners and Genshin Optimizer export this format.': 'Выберите файл GOOD. Его выгружают сканеры инвентаря и Genshin Optimizer.',
   'The data stays in this browser and is not sent anywhere.': 'Данные остаются в этом браузере и никуда не отправляются.',
   'Kept in this browser only. There are changes since the last file: export a copy.': 'Хранится только в этом браузере. С последнего файла были изменения: выгрузите копию.',
   'Import': 'Загрузить',
@@ -659,6 +658,17 @@ const RU = {
   'Second': 'Секунда',
   'Hit': 'Удар',
   'Damage': 'Урон',
+  'Level to 90': 'Поднять до 90',
+  'Now at level 90: {0}': 'Теперь 90 уровня: {0}',
+  'A backup of this site.': 'Резервная копия этого сайта.',
+  'Inventory: {0}.': 'Инвентарь: {0}.',
+  'It replaces what is saved now: {0}.': 'Заменит то, что сохранено сейчас: {0}.',
+  'New teams: {0}, new builds: {1}. They are added to what is here.': 'Новых отрядов: {0}, новых сборок: {1}. Они добавятся к тому, что есть.',
+  'Could not be read: {0}': 'Не удалось прочитать: {0}',
+  'Restored.': 'Восстановлено.',
+  'Restore': 'Восстановить',
+  'Back up everything': 'Сохранить всё в файл',
+  'Choose a GOOD file. Inventory scanners and Genshin Optimizer export this format. A backup of this site will do too.': 'Выберите файл GOOD: в него сохраняют сканеры инвентаря и Genshin Optimizer. Подойдёт и резервная копия этого сайта.',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {

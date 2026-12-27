@@ -245,7 +245,7 @@ function bulkButton(part, shown, done) {
     const list = shown(), of = f => list.filter(i => f(mine[part][i])), worn = of(x => x.location), open = of(x => !x.lock), locked = of(x => x.lock);
     const row = (icon, text, some, f, said, bad) => some.length > 0 && {icon, text, bad, note: int(some.length), on: () => putMine(m => f(m, new Set(some)), done, T(said, int(some.length)))};
     openMenu(e.currentTarget, [T('For everything the filters leave: {0}', int(list.length)),
-      row('close', T('Unequip'), worn, (m, s) => { for (const i of s) m[part][i].location = ''; }, 'Unequipped: {0}'), row('lock', T('Lock them'), open, (m, s) => { for (const i of s) m[part][i].lock = true; }, 'Locked now: {0}'), row('unlock', T('Unlock them'), locked, (m, s) => { for (const i of s) m[part][i].lock = false; }, 'Unlocked now: {0}'),
+      part === 'weapons' && row('up', T('Level to 90'), of(x => x.level < 90), (m, s) => { for (const i of s) Object.assign(m[part][i], {level: 90, ascension: 6}); }, 'Now at level 90: {0}'), row('close', T('Unequip'), worn, (m, s) => { for (const i of s) m[part][i].location = ''; }, 'Unequipped: {0}'), row('lock', T('Lock them'), open, (m, s) => { for (const i of s) m[part][i].lock = true; }, 'Locked now: {0}'), row('unlock', T('Unlock them'), locked, (m, s) => { for (const i of s) m[part][i].lock = false; }, 'Unlocked now: {0}'),
       open.length > 0 && null, row('bin', T('Delete the unlocked'), open, (m, s) => { m[part] = m[part].filter((_, i) => !s.has(i)); }, 'Deleted: {0}', true)].filter(x => x !== false), {label: T('Actions')});
   }}, T('Actions'), icon('down'));
 }
