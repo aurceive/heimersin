@@ -98,6 +98,17 @@ impl Sim {
             });
             sim.trace_emit("energy", m.as_object().unwrap().clone());
         });
+        for ev in [Ev::PlayerHpDrain, Ev::Heal] {
+            self.subscribe(ev, k, (), |sim, a, _| {
+                let c = match a {
+                    Args::Drain { char, .. } => *char,
+                    Args::Heal { to, gained, .. } if gained.val() > super::health::ROUNDING => *to,
+                    _ => return,
+                };
+                let m = json!({"char": sim.chars[c].key, "ratio": hex(sim.hp_ratio(c).val())});
+                sim.trace_emit("hp", m.as_object().unwrap().clone());
+            });
+        }
         self.subscribe(Ev::ParticleReceived, k, (), |sim, a, _| {
             let Args::Particle(p) = a else { return };
             let m = json!({"src": p.source, "num": hex(p.num), "ele": ele(p.ele)});

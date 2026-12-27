@@ -1,4 +1,4 @@
-// Prints every hit and every energy change of one fight: `ref config.txt`.
+// Prints every hit, every energy change and the share of HP left after every loss and gain of one fight: `ref config.txt`.
 // Lives in cmd/ref of a gcsim checkout with upstream.patch applied; see compare.py.
 package main
 
@@ -40,6 +40,18 @@ func main() {
 	c.Events.Subscribe(event.OnEnergyChange, func(args ...any) {
 		ch := args[0].(*character.CharWrapper)
 		fmt.Printf("%d energy %s %.6f\n", c.F, ch.Base.Key.String(), args[2].(float64))
+	}, "ref")
+	hp := func(char int) {
+		ch := c.Player.ByIndex(char)
+		fmt.Printf("%d hp %s %.9f\n", c.F, ch.Base.Key.String(), ch.CurrentHPRatio())
+	}
+	c.Events.Subscribe(event.OnPlayerHPDrain, func(args ...any) {
+		hp(args[0].(*info.DrainInfo).ActorIndex)
+	}, "ref")
+	c.Events.Subscribe(event.OnHeal, func(args ...any) {
+		if args[2].(float64)-args[3].(float64) > 1e-8 {
+			hp(args[1].(int))
+		}
 	}, "ref")
 	r, err := s.Run()
 	must(err)

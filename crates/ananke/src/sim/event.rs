@@ -151,6 +151,11 @@ pub enum Args<'a> {
     Target(TargetRef),
     Vortex { char: usize, pattern: &'a AttackPattern },
     Shield(&'a super::shield::Shield),
+    /// Healing in shares of the target's max HP: all of it and what was not above the max. `all` — the whole
+    /// party is being healed at once.
+    Heal { by: usize, to: usize, all: bool, healed: Num, gained: Num },
+    /// HP lost by a hero, in shares of the max.
+    Drain { char: usize, share: &'a mut Num },
 }
 
 crate::fn_kind!(

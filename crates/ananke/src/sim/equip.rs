@@ -12,19 +12,21 @@ use super::types::{Action, Element, Stats, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 33] = [
+pub const WEAPONS: [&str; 40] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
     "newbough", "primordialjadecutter", "primordialjadewingedspear", "fracturedhalo", "nocturnescurtaincall", "dullblade", "apprenticesnotes",
-    "thecatch", "thestringless", "xiphosmoonlight",
+    "thecatch", "thestringless", "xiphosmoonlight", "engulfinglightning", "staffofhoma", "dragonsbane", "whitetassel",
+    "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman",
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 17] = [
+pub const SETS: [&str; 19] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
     "wandererstroupe", "scarletproof", "instructor", "emblemofseveredfate", "goldentroupe", "crimsonwitchofflames",
+    "marechausseehunter", "shimenawasreminiscence",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
@@ -34,9 +36,11 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         "jadevista" | "favoniuswarbow" | "thestringless" => WeaponClass::Bow,
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
         | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" | "dawningfrost" | "thewidsith" | "nocturnescurtaincall" | "apprenticesnotes" => WeaponClass::Catalyst,
-        "deathmatch" | "favoniuslance" | "prospectorsshovel" | "primordialjadewingedspear" | "fracturedhalo" | "thecatch" => WeaponClass::Spear,
+        "deathmatch" | "favoniuslance" | "prospectorsshovel" | "primordialjadewingedspear" | "fracturedhalo" | "thecatch" | "engulfinglightning"
+        | "staffofhoma" | "dragonsbane" | "whitetassel" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
-        "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" | "primordialjadecutter" | "dullblade" | "xiphosmoonlight" => WeaponClass::Sword,
+        "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" | "primordialjadecutter" | "dullblade" | "xiphosmoonlight"
+        | "splendoroftranquilwaters" | "festeringdesire" | "fleuvecendreferryman" => WeaponClass::Sword,
         _ => return None,
     })
 }
@@ -56,6 +60,79 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
             let m = one_stat(st::DMGP, 0.18 + 0.06 * r);
             let on = Mod::attack("stringless", -1, m, |_, atk, _, &m| (is_skill(atk.info.attack_tag) || atk.info.attack_tag == tag::ELEMENTAL_BURST).then_some(m));
             sim.add_mod(c, on);
+        }
+        "engulfinglightning" => {
+            let m = Mod::stat("engulfing-lightning", -1, Some(st::ATKP), (c, 0.21 + 0.07 * r, 0.7 + 0.1 * r), |sim, &(c, k, max)| {
+                Some(one_stat(st::ATKP, ((sim.non_extra_stat(c, st::ER) - 1.0).max(0.0) * k).min(max)))
+            });
+            sim.add_stat_mod(c, m);
+            let er = one_stat(st::ER, 0.25 + 0.05 * r);
+            sim.subscribe(Ev::Burst, &format!("engulfing-{ck}"), (c, er), |sim, _, &(c, er)| {
+                if sim.player.active == c {
+                    sim.add_stat_mod(c, Mod::stat_const("engulfing-er", 720, Some(st::ER), er).hitlag());
+                }
+            });
+        }
+        "staffofhoma" => {
+            sim.add_stat_mod(c, Mod::stat_const("homa-hp", -1, Some(st::HPP), one_stat(st::HPP, 0.15 + 0.05 * r)));
+            // more attack at half HP and below
+            let amount = stat_fn((c, 0.006 + 0.002 * r, 0.008 + 0.002 * r), |sim, &(c, k, low)| {
+                let k = if sim.hp_ratio(c) <= 0.5 { k + low } else { k };
+                Some(one_stat(st::ATK, sim.char_max_hp(c) * k))
+            });
+            sim.add_mod(c, Mod::new("homa-atk-buff", -1, Kind::Stat { stat: Some(st::ATK), extra: true, amount }));
+        }
+        "dragonsbane" => {
+            let m = one_stat(st::DMGP, 0.16 + 0.04 * r);
+            let on = Mod::attack("dragonbane", -1, m, |sim, _, t, &m| {
+                (matches!(t, TargetRef::Enemy(_)) && (sim.aura_contains(t, Element::Hydro) || sim.aura_contains(t, Element::Pyro))).then_some(m)
+            });
+            sim.add_mod(c, on);
+        }
+        "whitetassel" => {
+            let m = one_stat(st::DMGP, 0.18 + 0.06 * r);
+            sim.add_mod(c, Mod::attack("whitetassel", -1, m, |_, atk, _, &m| (atk.info.attack_tag == tag::NORMAL).then_some(m)));
+        }
+        "festeringdesire" => {
+            let mut m = one_stat(st::DMGP, 0.12 + 0.04 * r);
+            m[st::CR] = num(0.045 + 0.015 * r);
+            sim.add_mod(c, Mod::attack("festering", -1, m, |_, atk, _, &m| is_skill(atk.info.attack_tag).then_some(m)));
+        }
+        "fleuvecendreferryman" => {
+            let m = one_stat(st::CR, 0.06 + 0.02 * r);
+            sim.add_mod(c, Mod::attack("fleuvecendreferryman-cr", -1, m, |_, atk, _, &m| is_skill(atk.info.attack_tag).then_some(m)));
+            let er = one_stat(st::ER, 0.12 + 0.04 * r);
+            sim.subscribe(Ev::Skill, &format!("fleuvecendreferryman-{ck}"), (c, er), |sim, _, &(c, er)| {
+                if sim.player.active == c {
+                    sim.add_stat_mod(c, Mod::stat_const("fleuvecendreferryman-er", 300, Some(st::ER), er).hitlag());
+                }
+            });
+        }
+        "splendoroftranquilwaters" => {
+            // the holder's HP changes strengthen the skill, those of the others — max HP
+            const SKILL: &str = "splendoroftranquilwaters-skill-buff";
+            const HP: &str = "splendoroftranquilwaters-hp-buff";
+            for ev in [Ev::PlayerHpDrain, Ev::Heal] {
+                sim.subscribe(ev, &format!("splendoroftranquilwaters-{ck}"), (c, r), |sim, a, &(c, r)| {
+                    let Some(who) = whose_hp_changed(a) else { return };
+                    let (buff, icd, max) = if who == c { (SKILL, "splendoroftranquilwaters-skill-buff-icd", 3) } else { (HP, "splendoroftranquilwaters-hp-icd", 2) };
+                    if sim.status_active(c, icd) {
+                        return;
+                    }
+                    let on = sim.status_active(c, buff);
+                    let s = sim.ext::<Splendor>(c);
+                    let n = if who == c { &mut s.skill } else { &mut s.hp };
+                    *n = if on { (*n + 1).min(max) } else { 1 };
+                    let n = *n as f64;
+                    sim.add_status(c, icd, 12, true);
+                    if who == c {
+                        let m = one_stat(st::DMGP, (0.06 + 0.02 * r) * n);
+                        sim.add_mod(c, Mod::attack(buff, 360, m, |_, atk, _, &m| is_skill(atk.info.attack_tag).then_some(m)).hitlag());
+                    } else {
+                        sim.add_stat_mod(c, Mod::stat_const(buff, 360, Some(st::HPP), one_stat(st::HPP, (0.105 + 0.035 * r) * n)).hitlag());
+                    }
+                });
+            }
         }
         "echoesoftheheart" => {
             let mut em = zero_stats();
@@ -576,6 +653,21 @@ struct Troupe {
 }
 crate::canon_struct!(Troupe { away } time { came });
 
+/// Marechaussee Hunter: HP changes in a row.
+#[derive(Clone, Default)]
+struct Hunter {
+    stacks: i32,
+}
+crate::canon_struct!(Hunter { stacks });
+
+/// Stacks of `splendoroftranquilwaters`.
+#[derive(Clone, Default)]
+struct Splendor {
+    skill: i32,
+    hp: i32,
+}
+crate::canon_struct!(Splendor { skill, hp });
+
 /// Crimson Witch: skills used in a row.
 #[derive(Clone, Default)]
 struct Witch {
@@ -863,6 +955,46 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 sim.add_mod(c, skill);
             }
         }
+        "marechausseehunter" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::attack("mh-2pc", -1, (), |_, atk, _, _| matches!(atk.info.attack_tag, tag::NORMAL | tag::EXTRA).then(|| one_stat(st::DMGP, 0.15))));
+            }
+            if count >= 4 {
+                const KEY: &str = "mh-4pc";
+                for ev in [Ev::PlayerHpDrain, Ev::Heal] {
+                    sim.subscribe(ev, &format!("{KEY}-{ck}"), c, |sim, a, &c| {
+                        if whose_hp_changed(a) != Some(c) || sim.player.active != c {
+                            return;
+                        }
+                        let on = sim.status_active(c, KEY);
+                        let n = &mut sim.ext::<Hunter>(c).stacks;
+                        *n = if on { (*n + 1).min(3) } else { 1 };
+                        let cr = 0.12 * *n as f64;
+                        sim.add_stat_mod(c, Mod::stat_const(KEY, 300, Some(st::CR), one_stat(st::CR, cr)).hitlag());
+                    });
+                }
+            }
+        }
+        "shimenawasreminiscence" => {
+            if count >= 2 {
+                sim.add_stat_mod(c, Mod::stat_const("shim-2pc", -1, Some(st::ATKP), one_stat(st::ATKP, 0.18)));
+            }
+            if count >= 4 {
+                // a skill at 15 energy and more spends it on normal, charged and plunge damage
+                sim.subscribe(Ev::Skill, &format!("shim-4pc-{ck}"), c, |sim, _, &c| {
+                    const ICD: &str = "shim-4pc-icd";
+                    if sim.player.active != c || sim.chars[c].energy < 15.0 || sim.status_active(c, ICD) {
+                        return;
+                    }
+                    sim.add_status(c, ICD, 600, true);
+                    sim.add_task(c, |sim, &c| sim.add_energy(c, "shim-4pc", -15.0), 10);
+                    let m = Mod::attack("shim-4pc", 600, (), |_, atk, _, _| {
+                        matches!(atk.info.attack_tag, tag::NORMAL | tag::EXTRA | tag::PLUNGE).then(|| one_stat(st::DMGP, 0.5))
+                    });
+                    sim.add_mod(c, m.hitlag());
+                });
+            }
+        }
         "crimsonwitchofflames" => {
             if count >= 2 {
                 sim.add_mod(c, Mod::stat_const("crimson-2pc", -1, Some(st::PYROP), one_stat(st::PYROP, 0.15)));
@@ -1054,6 +1186,15 @@ pub fn init_sets(sim: &mut Sim, c: usize) -> SimResult<()> {
 }
 
 /// A bonus to one stat.
+/// The hero whose HP has really changed: healing at full HP does not count.
+fn whose_hp_changed(a: &Args<'_>) -> Option<usize> {
+    match *a {
+        Args::Drain { char, .. } => Some(char),
+        Args::Heal { to, gained, .. } if gained > crate::sim::health::ROUNDING => Some(to),
+        _ => None,
+    }
+}
+
 pub fn one_stat(k: usize, v: impl Into<crate::num::Num>) -> Stats {
     let mut m = zero_stats();
     m[k] = v.into();

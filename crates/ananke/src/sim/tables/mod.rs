@@ -27,3 +27,6 @@ pub mod xingqiu;
 pub mod fischl;
 pub mod kazuha;
 pub mod kaeya;
+pub mod furina;
+pub mod hutao;
+pub mod raiden;

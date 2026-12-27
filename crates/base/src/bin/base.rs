@@ -177,7 +177,7 @@ fn fill(args: &[String]) {
             }
             let bad = rules::problems(&m);
             assert!(bad.is_empty(), "{}: {bad:?}", p.display());
-            let r = Rotation::new(&m, AUTHOR, "2026-12-26");
+            let r = Rotation::new(&m, AUTHOR, "2026-12-27");
             b.add_rotation(r.clone());
             // своя сборка в обоих условиях; у Яэ — ещё и без созвездия
             let mut own = vec![m.clone(), Model { dry: !m.dry, ..m.clone() }];

@@ -17,6 +17,7 @@ pub mod explore;
 pub mod event;
 pub mod tables;
 pub mod geom;
+pub mod health;
 pub mod kits;
 pub mod mods;
 pub mod pieces;
@@ -426,9 +427,12 @@ impl Sim {
             if let Some(&e) = c.params.get("start_energy") {
                 ch.energy = lit((e as f64).min(ch.energy_max));
             }
-            if c.params.contains_key("start_hp") || c.params.contains_key("start_hp%") {
-                return Err("start_hp is not supported yet".into());
+            if c.params.contains_key("start_hp") {
+                return Err("start_hp is not supported yet, use start_hp%".into());
             }
+            let hp = c.params.get("start_hp%").filter(|&&p| p > 0).map_or(1.0, |&p| (p as f64 / 100.0).min(1.0));
+            ch.hp_ratio = lit(hp);
+            ch.hurt = hp < 1.0;
             equip::new_weapon(self, i, &c.weapon.key)?;
             let mut total = 0;
             for (k, &n) in c.sets.iter() {
@@ -457,7 +461,6 @@ impl Sim {
             kit.init(self, i)?;
             equip::init_weapon(self, i)?;
             equip::init_sets(self, i)?;
-            self.chars[i].hp_ratio = 1.0;
         }
         Ok(())
     }
