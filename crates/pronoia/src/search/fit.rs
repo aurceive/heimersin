@@ -72,6 +72,20 @@ impl<'a> Scorer<'a> {
         if let Some(j) = self.known.lock().unwrap().get(&k) {
             return Some(j.clone());
         }
+        self.record(arts, k)
+    }
+
+    /// Records the fights of `arts` anew where the formulas no longer hold for them. A squad whose fight depends on HP
+    /// (Furina, Hu Tao) leaves the recorded course after a few steps, and without this every later build would be fought.
+    fn renew(&self, arts: &[Art]) {
+        let k = self.course(arts);
+        let Some(j) = self.known.lock().unwrap().get(&k).cloned() else { return };
+        if j.each(&self.stats(arts)).iter().any(Option::is_none) {
+            self.record(arts, k);
+        }
+    }
+
+    fn record(&self, arts: &[Art], k: Course) -> Option<Arc<Journal>> {
         let old: Vec<Arc<Journal>> = self.known.lock().unwrap().values().cloned().collect();
         let j = Arc::new(Journal::reusing(self.m, &self.squad.text(arts), &old).ok()?);
         let mut all = self.known.lock().unwrap();
@@ -140,6 +154,7 @@ pub fn climb(s: &Scorer, arts: &mut Vec<Art>, er: &[Option<u8>], say: &mut dyn F
             .collect();
         let (same, other): (Vec<_>, Vec<_>) = all.into_iter().partition(|&m| s.course(&with(arts, m)) == here);
         // что обещают производные
+        s.renew(arts);
         let mut g = vec![0.0; s.bare.len()];
         s.score(arts, Some(&mut g));
         let mut rated: Vec<(f64, (usize, Art))> = same
