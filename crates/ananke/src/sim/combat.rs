@@ -209,6 +209,10 @@ pub struct Gadget {
     pub since_last_think: i32,
     /// Своё состояние гаджета (форма поля и т. п.).
     pub area: Option<AttackPattern>,
+    /// Element on the gadget. It does not decay: the kit puts it on and takes it off.
+    pub aura: Option<Box<super::react::Reactable>>,
+    /// A hit landed on the gadget; without it hits pass through.
+    pub on_hit: Option<GadgetHitFn>,
 }
 
 crate::fn_kind!(
@@ -216,11 +220,14 @@ crate::fn_kind!(
     GadgetObj, GadgetFn, gadget_fn, fn(sim: &mut Sim, key: i32)
 );
 
+crate::fn_kind!(GadgetHitObj, GadgetHitFn, gadget_hit_fn, fn(sim: &mut Sim, key: i32, atk: &mut AttackEvent));
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GadgetTyp {
     PolestarField,
     StellarVortex,
     YumemiSnack,
+    Guoba,
 }
 
 impl Gadget {
@@ -238,11 +245,13 @@ impl Gadget {
             duration: 0,
             since_last_think: 0,
             area: None,
+            aura: None,
+            on_hit: None,
         }
     }
     pub fn limit(typ: GadgetTyp) -> usize {
         match typ {
-            GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::YumemiSnack => 0,
+            GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::YumemiSnack | GadgetTyp::Guoba => 0,
         }
     }
 }
@@ -250,6 +259,8 @@ impl Gadget {
 #[derive(Clone)]
 pub struct Combat {
     pub player: TargetBase,
+    /// Element on the player (self infusion).
+    pub player_aura: super::react::Reactable,
     pub enemies: Vec<super::enemy::Enemy>,
     pub gadgets: Vec<Option<Gadget>>,
     pub default_target: i32,
@@ -262,6 +273,7 @@ impl Combat {
     pub fn new(player_pos: Point, r: f64) -> Combat {
         Combat {
             player: TargetBase::new(player_pos, r),
+            player_aura: Default::default(),
             enemies: Vec::new(),
             gadgets: Vec::new(),
             default_target: 0,
@@ -488,7 +500,15 @@ impl Sim {
                 landed = true;
             }
         }
-        // гаджеты на поле (поле Полярной звезды) урон не принимают
+        if !a.pattern.skips(TargetKind::Gadget) {
+            for i in 0..self.combat.gadgets.len() {
+                let Some(g) = &self.combat.gadgets[i] else { continue };
+                if let Some(f) = g.on_hit.clone().filter(|_| g.base.will_land(&a.pattern)) {
+                    let key = g.base.key;
+                    f.call(self, key, &mut a.clone());
+                }
+            }
+        }
         if self.flags.enable_hitlag && landed && !a.info.is_deployable {
             let mut dur = a.info.hitlag_halt_frames;
             if self.flags.def_halt && a.info.can_be_defense_halted {
@@ -567,6 +587,9 @@ impl Sim {
                     f.call(self, key);
                 }
             }
+        }
+        if self.combat.player_aura.any() {
+            self.react_tick(TargetRef::Player);
         }
         for i in 0..self.combat.enemies.len() {
             self.enemy_tick(i);
@@ -676,6 +699,17 @@ impl Sim {
         self.add_task(p, |sim, p| sim.distribute_particle(p), delay);
     }
 
+    /// The first of pyro, hydro, electro and cryo found on something in the area: enemies first, then
+    /// gadgets, then the player.
+    pub fn absorb_check(&self, area: &AttackPattern) -> Option<Element> {
+        let c = &self.combat;
+        [Element::Pyro, Element::Hydro, Element::Electro, Element::Cryo].into_iter().find(|&e| {
+            c.enemies.iter().any(|x| x.base.will_land(area) && x.aura.aura_contains(e))
+                || c.gadgets.iter().flatten().any(|g| g.aura.as_ref().is_some_and(|a| a.aura_contains(e)) && g.base.will_land(area))
+                || c.player_aura.aura_contains(e) && c.player.will_land(area)
+        })
+    }
+
     pub fn set_player_pos(&mut self, p: Point) {
         self.combat.player.hitbox.set_pos(p);
     }
@@ -755,13 +789,13 @@ crate::canon_struct!(TargetBase {
     icd_dmg_counter,
 });
 crate::canon_enum!(GadgetTyp);
-crate::canon_struct!(Gadget { base, typ, on_kill, on_expiry, on_think, on_touch, think_interval, duration, since_last_think, area } time { src, touch_from });
+crate::canon_struct!(Gadget { base, typ, on_kill, on_expiry, on_think, on_touch, think_interval, duration, since_last_think, area, aura, on_hit } time { src, touch_from });
 /// Пустые места в списке объектов и счётчик их уборки на ход боя не влияют (объект ищется по
 /// ключу, порядок живых тот же), поэтому в вид не входят.
 impl crate::sim::data::Canon for Combat {
     fn canon(&self, w: &mut crate::sim::data::Words) {
-        let Combat { player, enemies, gadgets, default_target, total_damage, gccount: _, keycount } = self;
-        (player, enemies).canon(w);
+        let Combat { player, player_aura, enemies, gadgets, default_target, total_damage, gccount: _, keycount } = self;
+        (player, player_aura, enemies).canon(w);
         let live: Vec<&Gadget> = gadgets.iter().flatten().collect();
         live.canon(w);
         (default_target, total_damage, keycount).canon(w);

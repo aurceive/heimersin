@@ -97,11 +97,11 @@ const plain = c => !c.includes('{');
 const rewrite = (m, f) => { m.circles = m.circles.map(c => plain(c) ? write(turns(c).map(f).filter(Boolean)) : c); };
 
 /** Actions another character can take over: no parameters, and only what they are able to do. */
-const OTHER = {danica: /^(charge|dash|jump|walk)/, anastasya: /^charge/, faruzan: /^charge/};
+const OTHER = {danica: /^(charge|dash|jump|walk)/, anastasya: /^charge/, faruzan: /^charge/, fischl: /^charge/};
 function handOver(m, from, to) {
   rewrite(m, e => {
     if (e.who !== from) return {...e, acts: e.acts.map(a => a.replace('unseal=' + from, 'unseal=' + to))};
-    const acts = e.acts.filter(a => !a.includes('unseal=') && !a.startsWith('aim') && !OTHER[to]?.test(a)).map(a => a.replace(/\[.*?\]/, '')).map(a => a === 'burst' ? 'burst?' : a);
+    const acts = e.acts.filter(a => !a.includes('unseal=') && !/^(aim|high_plunge)/.test(a) && !OTHER[to]?.test(a)).map(a => a.replace(/\[.*?\]/, '')).map(a => a === 'burst' ? 'burst?' : a);
     return acts.length && {who: to, acts};
   });
 }
@@ -119,18 +119,10 @@ function sign(a) {
 // ---------------------------------------------------------------------------------------------
 // What is wrong with the team
 
-const REACTION = {pyrocryo: 'Melt', pyrohydro: 'Vaporize', pyroelectro: 'Overloaded', cryohydro: 'Frozen'};
-/** A reaction the simulator does not support, if these characters would trigger one. */
-function clash(keys) {
-  const of = e => keys.find(k => hero(k).element === e), c = meta.clashes.find(([a, b]) => of(a) && of(b));
-  return c && T('The simulator does not support {0} yet, so {1} and {2} cannot be calculated together.', T(REACTION[c[0] + c[1]]), hero(of(c[0])).name, hero(of(c[1])).name);
-}
 /** What is wrong with the team itself, whatever the rotation: {text, fixes}, or nothing. */
 function unfit(m) {
   const keys = m.heroes.map(x => x.key);
   if (!keys.length) return {text: T('Choose one to four characters.'), fixes: []};
-  const no = clash(keys);
-  if (no) return {text: no, fixes: []};
   const over = m.heroes.find(x => !x.own && x.free.reduce((a, b) => a + b) !== ROLLS);
   if (over) return {text: T('{0}: {1} free rolls instead of 20.', hero(over.key).name, over.free.reduce((a, b) => a + b)), fixes: []};
 }
@@ -283,7 +275,7 @@ const room = (x, i) => 2 * ['hp', 'atk', x.sands, x.goblet, x.circlet].filter(k 
 function chooseHero(n) {
   const keys = ed.model.heroes.map(x => x.key), now = keys[n], rest = keys.filter(k => k !== now), e = ed;
   heroGrid(now ? T('Replace {0}', hero(now).name) : T('Add a character'), {now, mineFirst: true, note: now ? T('The new character takes over the turns. Their gear is their best build in the Base.') : T('The gear is their best build in the Base; you can change it.'),
-    list: meta.heroes.map(x => ({...hero(x.key), key: x.key, name: hero(x.key).name + twin(x.key)})), off: k => rest.includes(k) ? T('already on the team') : !clash(rest) && clash([...rest, k]) ? T('unsupported reaction') : '',
+    list: meta.heroes.map(x => ({...hero(x.key), key: x.key, name: hero(x.key).name + twin(x.key)})), off: k => rest.includes(k) ? T('already on the team') : '',
     on: guard(async k => {
       shut();
       if (k === now) return;
@@ -310,7 +302,7 @@ function importHere() {
 function chooseTeam() {
   const e = ed, was = e.model.heroes.map(x => x.key), got = [...was];
   heroGrid(T('Choose the team'), {mineFirst: true, team: got, note: T('Up to four characters. Their gear is their best build in the Base; you can change it.'), list: meta.heroes.map(x => ({...hero(x.key), key: x.key, name: hero(x.key).name + twin(x.key)})),
-    off: k => got.includes(k) ? '' : got.length >= SLOTS ? T('the team is full') : got.some(y => inSquad(y) === inSquad(k)) ? T('already on the team') : !clash(got) && clash([...got, k]) ? T('unsupported reaction') : '',
+    off: k => got.includes(k) ? '' : got.length >= SLOTS ? T('the team is full') : got.some(y => inSquad(y) === inSquad(k)) ? T('already on the team') : '',
     on: guard(async keys => {
       const come = keys.filter(k => !was.includes(k)), gone = was.filter(k => !keys.includes(k)), gear = new Map(await Promise.all(come.map(async k => [k, await gearFor(k)])));
       if (ed === e) change(m => { m.heroes = keys.map(k => m.heroes.find(x => x.key === k) || gear.get(k)); gone.forEach((k, i) => { if (come[i]) handOver(m, k, come[i]); }); });

@@ -158,7 +158,9 @@ impl Sim {
                     sim.char_damage.resize(who + 1, lit(0.0));
                 }
                 sim.char_damage[who] += actual;
-                sim.count_hit(who, &atk.info.abil);
+                if !atk.info.source_is_sim {
+                    sim.count_hit(who, &atk.info.abil);
+                }
                 sim.hits.push(Hit { enemy: i, crit, damage: actual });
                 sim.emit(Ev::EnemyDamage, &mut Args::Damage { target: t, atk, amount: actual });
                 let cbr = AttackCb { target: t, atk, damage: actual };
@@ -177,10 +179,7 @@ impl Sim {
         if self.combat.enemies[i].aura.aura_dur(AuraMod::Frozen) > ZERO_DUR {
             atk.info.no_impulse = true;
         }
-        // пробивание стойки и раскол: нужны только замороженным целям
-        if self.combat.enemies[i].aura.aura_dur(AuraMod::Frozen) > ZERO_DUR {
-            unimplemented!("shatter");
-        }
+        self.try_shatter(t, atk);
         if atk.info.durability > 0.0 {
             atk.info.durability *= self.will_apply_ele(t, atk.info.icd_tag, atk.info.icd_group, atk.info.actor);
             if atk.info.icd_tag == icd::TAG_BURNING_DAMAGE {

@@ -1,0 +1,36 @@
+# Рекорд до исправления Мидзуки и Мити, пара «ротация + сборка» valeriy: без энергии: пусто на старте, враги её не дают; шесть кругов, со второго по шестой одинаковые; случайные энергия и задержка 0–10 кадров перед каждым действием (docs/theory/rotation.md). Строка — круг.
+# score -rot 6 — 136 629 ± 97 DPS. По версии 3 симулятора было 147 415 ± 99.
+mitya char lvl=90/90 cons=0 talent=10,10,10 +params=[start_energy=0];
+mitya add weapon="dawningfrost" refine=1 lvl=90/90;
+mitya add set="deepshadow" count=4;
+mitya add stats hp=4780 atk=311 em=186.5 em=186.5 em=186.5;
+mitya add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*6 er=0.0551*2 cr=0.0331*12 cd=0.0662*8;
+
+odette char lvl=90/90 cons=0 talent=10,10,10 +params=[start_energy=0];
+odette add weapon="exaiphanesblade" refine=5 lvl=90/90;
+odette add set="heartofthefurnace" count=4;
+odette add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cd=0.622;
+odette add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*8 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*2 cr=0.0331*12 cd=0.0662*6;
+
+valeriy char lvl=90/90 cons=6 talent=10,10,10 +params=[start_energy=0];
+valeriy add weapon="sacrificialsword" refine=5 lvl=90/90;
+valeriy add set="adaycarvedfromrisingwinds" count=4;
+valeriy add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 atk%=0.466;
+valeriy add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*10 atk%=0.0496*6 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*4 cr=0.0331*7 cd=0.0662*3;
+
+sucrose char lvl=90/90 cons=6 talent=10,10,10 +params=[start_energy=0];
+sucrose add weapon="wanderingevenstar" refine=1 lvl=90/90;
+sucrose add set="vv" count=4;
+sucrose add stats hp=4780 atk=311 em=186.5 em=186.5 em=186.5;
+sucrose add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*6 er=0.0551*2 cr=0.0331*12 cd=0.0662*8;
+
+options swap_delay=12 iteration=1000;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+
+active odette;
+odette skill, skill; sucrose skill, dash; valeriy skill, charge; mitya skill[hold=1], charge, charge, charge; sucrose skill;
+odette skill, skill; mitya attack:1, charge; valeriy burst, skill, charge; sucrose skill, dash; if .sucrose.burst.ready { sucrose burst; } mitya charge, skill[hold=1], attack:1, charge;
+odette skill, skill; mitya attack:1, charge; valeriy burst, skill, charge; sucrose skill, dash; if .sucrose.burst.ready { sucrose burst; } mitya charge, skill[hold=1], attack:1, charge;
+odette skill, skill; mitya attack:1, charge; valeriy burst, skill, charge; sucrose skill, dash; if .sucrose.burst.ready { sucrose burst; } mitya charge, skill[hold=1], attack:1, charge;
+odette skill, skill; mitya attack:1, charge; valeriy burst, skill, charge; sucrose skill, dash; if .sucrose.burst.ready { sucrose burst; } mitya charge, skill[hold=1], attack:1, charge;
+odette skill, skill; mitya attack:1, charge; valeriy burst, skill, charge; sucrose skill, dash; if .sucrose.burst.ready { sucrose burst; } mitya charge, skill[hold=1], attack:1, charge;

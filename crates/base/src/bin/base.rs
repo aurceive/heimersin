@@ -2,6 +2,9 @@
 //!
 //! - `base fill [-own] [отряд …]` — собрать `base/base.json` из `rotations`: ротации, их расчёты и ростеры (`-own` —
 //!   без ростеров);
+//! - `base more [squad …]` — calculate what the best baseline build of each squad has not been tried with yet, one weapon or set at a
+//!   time: needed after ananke learns new gear;
+//! - `base best squad [-dry]` — print the config of the best baseline calculation of the squad (`-dry` — without energy);
 //! - `base merge` — перенести досчитанное на странице (`base/added.json`) в общую базу, повторив каждый расчёт;
 //! - `base recount` — пересчитать теми же сборками расчёты прежних версий ананке;
 //! - `base check` — повторить все расчёты и сверить до бита;
@@ -11,7 +14,8 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use base::count::{calc, count, measure, repeat};
-use base::data::{Base, Rotation};
+use base::data::{Base, Calc, Rotation};
+use base::plan::{Job, next, run};
 use base::model::Model;
 use base::rules;
 use pronoia::search::measure::{Measure, SEARCH_SEED};
@@ -22,13 +26,15 @@ use rayon::prelude::*;
 const FILE: &str = "base/base.json";
 /// Ротации, найденные поиском.
 const AUTHOR: &str = "Пронойя";
-const SQUADS: [&str; 8] = ["user", "varka", "flins", "sandrone", "mitya", "mizuki", "asya", "valeriy"];
+const SQUADS: [&str; 9] = ["national", "user", "varka", "flins", "sandrone", "mitya", "mizuki", "asya", "valeriy"];
 
 fn main() {
     ananke::init_threads();
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("fill") => fill(&args[1..]),
+        Some("more") => more(&args[1..]),
+        Some("best") => best(&args[1..]),
         Some("check") => check(),
         Some("recount") => recount(),
         Some("merge") => merge(),
@@ -56,6 +62,47 @@ fn recount() {
         b.add_calc(c);
     });
     b.write(path).expect("write");
+}
+
+/// One-item swaps missing around the best build of every squad at the baseline, for both kinds of energy. A swap that wins becomes the
+/// next starting point.
+fn more(only: &[String]) {
+    let path = Path::new(FILE);
+    let mut b = Base::read(path).expect("base");
+    let t = Instant::now();
+    let squads: Vec<String> = b.squads().iter().map(|s| s.to_string()).filter(|s| only.is_empty() || only.contains(s)).collect();
+    for squad in squads {
+        let mut kinds: Vec<_> = b.calcs.iter().filter(|c| b.rotations.iter().any(|r| r.id == c.rotation && r.squad == squad)).map(|c| (c.energy, c.level.clone())).collect();
+        kinds.sort();
+        kinds.dedup();
+        // the other levels are left to whoever needs them: the page can calculate the same swaps
+        for (energy, level) in kinds.into_iter().filter(|k| k.1.is_empty()) {
+            loop {
+                let of = |c: &&Calc| (c.energy, &c.level) == (energy, &level) && c.plays() && b.rotations.iter().any(|r| r.id == c.rotation && r.squad == squad);
+                let Some(best) = b.calcs.iter().filter(of).max_by(|x, y| x.mean.total_cmp(&y.mean)) else { break };
+                let r = b.rotations.iter().find(|r| r.id == best.rotation).expect("rotation").clone();
+                let known: Vec<&Calc> = b.calcs.iter().filter(|c| c.rotation == r.id).collect();
+                let jobs: Vec<Job> = next(&known, energy, &level, usize::MAX).into_iter().filter(|j| j.hope == 0.0).collect();
+                println!("{squad} {energy:?} {level:?}: {:.0}, swaps to try {}, {:.0} s", best.mean, jobs.len(), t.elapsed().as_secs_f64());
+                if jobs.is_empty() {
+                    break;
+                }
+                let made: Vec<_> = jobs.par_iter().map(|j| run(&r, j, AUTHOR)).collect();
+                made.into_iter().for_each(|c| {
+                    b.add_calc(c.expect("calc"));
+                });
+                b.write(path).expect("write");
+            }
+        }
+    }
+}
+
+fn best(args: &[String]) {
+    let b = Base::read(Path::new(FILE)).expect("base").squad(&args[0]);
+    let energy = if args.iter().any(|a| a == "-dry") { rules::Energy::None } else { rules::Energy::Usual };
+    let c = b.calcs.iter().filter(|c| c.energy == energy && c.level.is_empty() && c.plays()).max_by(|x, y| x.mean.total_cmp(&y.mean)).expect("no calculations");
+    let r = b.rotations.iter().find(|r| r.id == c.rotation).expect("rotation");
+    print!("{}", r.with(&c.heroes, c.energy).text().expect("config"));
 }
 
 fn merge() {

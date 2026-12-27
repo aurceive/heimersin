@@ -3,6 +3,9 @@
 // (docs/interface.md). The text of a round stays the only thing that is stored. Loaded before edit.js, whose model it changes.
 
 const KEYBOARD = [['skill', 'E', 'KeyE'], ['skill[hold=1]', 'E↓', ''], ['burst', 'Q', 'KeyQ'], ['burst?', 'Q?', ''], ['attack', 'N', 'KeyN'], ['charge', 'C', 'KeyC'], ['dash', 'D', 'KeyD'], ['jump', 'J', 'KeyJ'], ['walk', 'W', 'KeyW']];
+// Only for those who can: the plunge of Kazuha after his skill
+const ONLY = {kaedeharakazuha: [['high_plunge', 'P', 'KeyP']]};
+const keyboard = who => [...KEYBOARD, ...who.flatMap(k => ONLY[k] || [])];
 let asText = localStorage.getItem('rotation') === 'text';
 const spots = {}; // the turn that new actions go to, by field; the last one if there is none
 
@@ -58,14 +61,14 @@ function roundField(from, to) {
   show();
   const press = e => {
     if (e.target.matches('textarea,select,input') || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('.menu') || !plain(code())) return;
-    const key = KEYBOARD.find(k => k[2] && k[2] === e.code), n = /^Digit([1-4])$/.exec(e.code)?.[1];
+    const key = keyboard(keys).find(k => k[2] && k[2] === e.code), n = /^Digit([1-4])$/.exec(e.code)?.[1];
     if (key) addAct(e.shiftKey && key[0] === 'skill' ? 'skill[hold=1]' : e.shiftKey && key[0] === 'burst' ? 'burst?' : key[0]); else if (n && keys[n - 1]) addTurn(keys[n - 1]); else if (e.key === 'Backspace') back(); else return;
     e.preventDefault();
   };
   return h('section', {class: 'card round', id: id + '-box', tabindex: '0', 'aria-label': from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1), onkeydown: press}, h('div', {class: 'row spread'}, h('h3', {}, from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1), ' ', mark),
     h('div', {class: 'row'}, code().trim() && plain(code()) && tool('bin', T('Clear the round'), () => { spots[id] = null; put(v => v.splice(0)); }, {id: id + '-clear', class: 'risky'}), from === to && from < 5 && act('copy', T('Copy to the rounds below'), () => change(m => { for (let i = from + 1; i < 6; i++) m.circles[i] = m.circles[from]; }), 'quiet'))), box, area,
   simple && h('div', {class: 'keys', role: 'group', 'aria-label': T('Add to the round')}, h('div', {class: 'key-heroes'}, keys.map((k, i) => h('button', {type: 'button', id: `${id}-k${i}`, title: T('A turn of {0}, key {1}', hero(k).name, i + 1), 'aria-label': T('A turn of {0}, key {1}', hero(k).name, i + 1), style: tint(k, keys), onclick: () => addTurn(k)}, face(k, 'round'), icon('plus')))),
-    KEYBOARD.map(([a, t], i) => h('button', {type: 'button', id: `${id}-p${i}`, class: 'key', title: sign(a)[1], 'aria-label': sign(a)[1], onclick: () => addAct(a)}, t.length === 1 ? T(t) : t)), tool('undo', T('Remove the last action'), back, {id: id + '-back'})));
+    keyboard(keys).map(([a, t], i) => h('button', {type: 'button', id: `${id}-p${i}`, class: 'key', title: sign(a)[1], 'aria-label': sign(a)[1], onclick: () => addAct(a)}, t.length === 1 ? T(t) : t)), tool('undo', T('Remove the last action'), back, {id: id + '-back'})));
 }
 
 // ---------------------------------------------------------------------------------------------

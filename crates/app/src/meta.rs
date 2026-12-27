@@ -34,7 +34,7 @@ pub fn source_en(id: &str) -> Option<String> {
 }
 
 fn named(id: &str, en: bool) -> Option<String> {
-    const FROM: [(&str, &str); 57] = [
+    const FROM: [(&str, &str); 71] = [
         ("alyosha", "alyosha"), ("alyohsa", "alyosha"), ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
         ("ineffa", "ineffa"), ("travelercryo", "luminecryo"), ("traveler-story", "luminecryo"), ("mitya", "mitya"), ("mizuki", "yumemizukimizuki"),
         ("nicole", "nicole"), ("grace-of-kenosis", "nicole"), ("guidance-of-theosis", "nicole"), ("odette", "odette"), ("prune", "prune"),
@@ -42,11 +42,14 @@ fn named(id: &str, en: bool) -> Option<String> {
         ("jade-vista", "jadevista"), ("echoes-of-the-heart", "echoesoftheheart"), ("winters-heavy", "wintersheavyheart"), ("oathsworn", "oathsworneye"),
         ("ttds", "thrillingtalesofdragonslayers"), ("sacrificial-jade", "sacrificialjade"), ("wanderingevenstar", "wanderingevenstar"),
         ("dawning-frost", "dawningfrost"), ("widsith", "thewidsith"), ("deathmatch", "deathmatch"), ("blade-of-atonement", "bladeofatonement"),
-        ("prospectors-shovel", "prospectorsshovel"), ("epochal", "epochaladvent"), ("winters-", "wintersheavyheart"), ("spine", "serpentspine"), ("mailed", "mailedflower"), ("exaiphanes", "exaiphanesblade"), ("wolf", "wolffang"), ("new-bough", "newbough"),
+        ("prospectors-shovel", "prospectorsshovel"), ("epochal", "epochaladvent"), ("winters-", "wintersheavyheart"), ("spine", "serpentspine"), ("mailed", "mailedflower"), ("exaiphanes", "exaiphanesblade"), ("wolf", "wolffang"), ("newbough", "newbough"),
         ("disenchantment", "disenchantmentindeepshadow"), ("a-day-carved", "adaycarvedfromrisingwinds"), ("blessing-of-pastoral", "adaycarvedfromrisingwinds"),
         ("resolve-of-pastoral", "adaycarvedfromrisingwinds"), ("nob-", "noblesseoblige"), ("vv-", "viridescentvenerer"), ("celestial", "celestialgift"),
         ("skys-unveiling", "nightoftheskysunveiling"), ("gleaming-moon-intent", "nightoftheskysunveiling"), ("aubade", "aubadeofmorningstarandmoon"),
         ("gleaming-moon-devotion", "silkenmoonsserenade"), ("silken-moon", "silkenmoonsserenade"), ("tom-", "tenacityofthemillelith"), ("furnace", "heartofthefurnace"),
+        ("bennett", "bennett"), ("xiangling", "xiangling"), ("xingqiu", "xingqiu"), ("kazuha", "kaedeharakazuha"), ("fischl", "fischl"), ("kaeya", "kaeya"),
+        ("the-catch", "thecatch"), ("stringless", "thestringless"), ("xiphos", "xiphosmoonlight"), ("wt-", "wandererstroupe"), ("scarlet-proof", "scarletproof"),
+        ("emblem", "emblemofseveredfate"), ("troupe", "goldentroupe"), ("crimson", "crimsonwitchofflames"),
     ];
     let c = &*CATALOG;
     if let Some(e) = id.strip_suffix("-res") {
@@ -87,9 +90,6 @@ fn named(id: &str, en: bool) -> Option<String> {
     })
 }
 
-/// Reactions ananke does not support: a fight with such a pair of elements breaks off.
-pub const CLASHES: [(&str, &str, &str); 4] = [("pyro", "cryo", "таяние"), ("pyro", "hydro", "пар"), ("pyro", "electro", "перегрузка"), ("cryo", "hydro", "заморозка")];
-
 pub fn meta() -> Value {
     let c = &*CATALOG;
     let en = |m: &'static HashMap<String, Item>, k: &'static str| m.get(k).map_or(k, |x| x.en.as_str());
@@ -113,7 +113,6 @@ pub fn meta() -> Value {
         "everyone": everyone(),
         // how many allowed weapons of each class ananke does not support yet (five-star ones are not allowed in theory)
         "unknown": unknown(),
-        "clashes": CLASHES,
         "sands": SANDS, "goblet": GOBLET, "circlet": CIRCLET,
         "subs": SUBS.iter().map(|s| s.0).collect::<Vec<_>>(),
     })
