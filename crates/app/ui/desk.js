@@ -153,6 +153,7 @@ function drawResult() {
   $('result').replaceChildren(...r && r.detail ? [h('section', {class: 'card'}, h('h2', {class: 'unseen'}, T('Round timeline')), timeline(r.model, r.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation'))] : []);
   drawShare();
   drawRaise();
+  drawImprove();
 }
 
 /** What this character adds to the damage and with what; it follows the calculation, so it is drawn apart from the gear. */
@@ -183,7 +184,7 @@ function dragged(e, i, swap) {
   e.addEventListener('drop', y => { if (!y.dataTransfer.types.includes('text/member')) return; y.preventDefault(); const from = +y.dataTransfer.getData('text/member'); if (from !== i) swap(from, i); });
   return e;
 }
-const heroMenu = (x, i, swap) => tool('dots', T('Actions'), b => openMenu(b.currentTarget, [{icon: 'swap', text: T('Replace'), on: () => chooseHero(i)}, ...tabNow() === x.key ? [] : [{icon: 'tune', text: T('Levels and gear'), on: () => go(deskLink(ed.id, x.key))}], ...mineHero(x.key) ? [{icon: 'user', text: T('Use my build'), on: () => wearReal(x.key)}, {icon: 'bag', text: T('Open in my inventory'), on: () => ownHero(inSquad(x.key))}] : [], ...i > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => swap(i, i - 1)}] : [], ...i < ed.model.heroes.length - 1 ? [{icon: 'next', text: T('Move later'), on: () => swap(i, i + 1)}] : [], null, {icon: 'bin', text: T('Remove {0}', hero(x.key).name), bad: true, on: () => change(m => { m.heroes.splice(i, 1); })}], {label: T('Actions')}), {id: `ed-${x.key}-more`, 'aria-haspopup': 'true'});
+const heroMenu = (x, i, swap) => tool('dots', T('Actions'), b => openMenu(b.currentTarget, [{icon: 'swap', text: T('Replace'), on: () => chooseHero(i)}, {icon: 'image', text: T('Build card'), on: () => teamCardOf(x)}, ...tabNow() === x.key ? [] : [{icon: 'tune', text: T('Levels and gear'), on: () => go(deskLink(ed.id, x.key))}], ...mineHero(x.key) ? [{icon: 'user', text: T('Use my build'), on: () => wearReal(x.key)}, {icon: 'bag', text: T('Open in my inventory'), on: () => ownHero(inSquad(x.key))}] : [], ...i > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => swap(i, i - 1)}] : [], ...i < ed.model.heroes.length - 1 ? [{icon: 'next', text: T('Move later'), on: () => swap(i, i + 1)}] : [], null, {icon: 'bin', text: T('Remove {0}', hero(x.key).name), bad: true, on: () => change(m => { m.heroes.splice(i, 1); })}], {label: T('Actions')}), {id: `ed-${x.key}-more`, 'aria-haspopup': 'true'});
 
 /** One character of the team, laid out like their window in the inventory. */
 function heroDesk(x) {
@@ -193,7 +194,7 @@ function heroDesk(x) {
   const level = {level: (x.level || [90, 90])[0], ascension: x.level ? CAPS.indexOf(x.level[1]) : 6};
   if (level.ascension < 0) level.ascension = 6;
   const left = h('div', {class: 'stack'}, h('div', {class: 'hero-art', style: tint(x.key)}, cardPicture(k), picture('heroes', twinKey(x.key)) || h('b', {class: 'letter'}, hero(x.key).name[0]),
-      h('h2', {}, icon(hero(x.key).element), hero(x.key).name + twin(x.key)), h('div', {class: 'row member-more'}, tool('swap', T('Replace'), () => chooseHero(i), {id: id('swap')}), heroMenu(x, i, (a, b) => change(m => moved(m.heroes, a, b))))),
+      h('h2', {}, icon(hero(x.key).element), hero(x.key).name + twin(x.key)), h('div', {class: 'row member-more'}, tool('image', T('Build card'), () => teamCardOf(x), {id: id('card')}), tool('swap', T('Replace'), () => chooseHero(i), {id: id('swap')}), heroMenu(x, i, (a, b) => change(m => moved(m.heroes, a, b))))),
     levelField(level, 100, () => set(y => setLevel(y, 'level', levelOf(level)), id('level'))), steps(T('Constellation'), range(0, 6, n => T('C{0}', n)), x.cons, n => set(y => { y.cons = n; }), 'c'),
     Object.entries(TALENTS).map(([t, kind], n) => h('div', {class: 'talent', title: T('Talent levels without the constellation bonus.')}, h('span', {class: 'badge-icon'}, t === 'auto' ? icon(hero(x.key).weapon) : picture('talents', `${k}_${t}`) || icon('star')), h('span', {}, h('b', {}, names[n]?.[lang === 'ru' ? 1 : 0] || T(kind)), h('span', {class: 'dim small'}, T(kind))), sel('t' + n, T('{0}, level', T(kind)), range(1, 10, l => T('Lv.') + ' ' + l), x.talents[n], (y, l) => { y.talents[n] = +l; }))),
     h('div', {title: T('Without passives and four-piece bonuses.')}, v ? sheet(v) : empty(T('No numbers for this character yet.'))));
@@ -224,7 +225,7 @@ function heroDesk(x) {
         mineHero(x.key) && h('button', {id: id('mine'), type: 'button', title: T('Level, constellation, talents, weapon and artifacts from the game, with their real stats.'), onclick: () => wearReal(x.key)}, icon('user'), T('Use my build')), mine.artifacts.length > 0 && !trouble(ed.model) && !ed.error && h('button', {id: 'ed-pick', type: 'button', onclick: () => pickEdited(x.key)}, icon('flower'), T('Pick my artifacts')))),
     real && !five?.worn && h('div', {class: 'note calm'}, h('span', {}, five ? T('These artifacts are picked for this team, the character wears others.') : T('These artifacts are no longer in the inventory as they were, so only their sum is known.')), h('span', {class: 'row'}, five && h('button', {id: id('put'), type: 'button', onclick: () => putOnDialog([x.key])}, icon('check'), T('Put these on')), worn.length > 0 && h('button', {id: id('worn'), type: 'button', onclick: () => set(y => unknownSets(wearArtifacts(y, worn)))}, T('Take what is worn')))),
     h('div', {class: 'gear-six'}, weaponCard, real ? five ? Object.keys(SLOT).map(slot) : h('section', {class: 'card sum'}, h('h3', {}, T('Stats from artifacts')), kv(ownStats(x.own))) : Object.keys(SLOT).map(plain)),
-    h('div', {class: 'facts'}, !real && rolls, h('section', {class: 'card'}, h('h3', {}, T('Damage of the character')), h('div', {id: 'ed-share', class: 'stack'}))));
+    h('div', {class: 'facts'}, !real && rolls, h('section', {class: 'card'}, h('h3', {}, T('Damage of the character')), h('div', {id: 'ed-share', class: 'stack'}))), real && five && h('section', {id: 'ed-improve', class: 'card'}));
   return [h('div', {class: 'hero-window hero-desk'}, left, right)];
 }
 

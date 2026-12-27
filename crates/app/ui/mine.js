@@ -66,7 +66,7 @@ function importMine() {
 }
 /** Hand the user a file. */
 function saveFile(text, name) {
-  const a = h('a', {href: URL.createObjectURL(new Blob([text], {type: 'application/json'})), download: name});
+  const a = h('a', {href: URL.createObjectURL(text instanceof Blob ? text : new Blob([text], {type: 'application/json'})), download: name});
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
