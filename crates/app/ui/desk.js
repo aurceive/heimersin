@@ -83,7 +83,7 @@ function pageEdit(id) {
   if (id !== 'new' && !own.some(x => x.id === id)) return [h('h1', {}, T('No such team')), h('a', {href: '#own'}, T('My teams'))];
   openEditor(id);
   if (!ed.result && !ed.busy) { clearTimeout(waiting); waiting = setTimeout(play, 0); }
-  return [h('div', {class: 'desk-top'}, h('div', {id: 'desk-head', class: 'desk-head'}), h('div', {id: 'status', class: 'desk-bar'})), h('div', {id: 'notes', class: 'stack'}), h('div', {id: 'editor', class: 'stack'}), h('div', {id: 'result'}), h('section', {id: 'ed-raise', class: 'card stack', hidden: true})];
+  return [h('div', {class: 'desk-top'}, h('div', {id: 'desk-head', class: 'desk-head'}), h('div', {id: 'status', class: 'desk-bar'})), h('div', {id: 'notes', class: 'stack'}), h('div', {id: 'editor', class: 'stack'}), h('div', {id: 'result'}), h('section', {id: 'ed-raise', class: 'card stack', hidden: true}), h('section', {id: 'ed-levels', class: 'card stack', hidden: true})];
 }
 /** The open tab: a character, 'rotation' or '' for the team. A replaced character hands their tab over. */
 function tabNow() {
@@ -155,6 +155,8 @@ function drawResult() {
   drawRaise();
   drawImprove();
   drawRanks();
+  drawBursts();
+  drawLevels();
 }
 
 /** What this character adds to the damage and with what; it follows the calculation, so it is drawn apart from the gear. */
@@ -243,7 +245,7 @@ function rotationDesk() {
     !begin && h('div', {class: 'row'}, h('button', {id: 'ed-find', type: 'button', onclick: searchEdited}, icon('search'), T('Find a better rotation')), h('button', {id: 'ed-text', type: 'button', class: 'press', 'aria-pressed': String(asText), onclick: () => { asText = !asText; localStorage.setItem('rotation', asText ? 'text' : 'keys'); drawEditor(); }}, icon('pencil'), T('As text')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rounds')},
       mode(T('First and the rest'), twin, () => { apart = false; change(m => { for (let i = 2; i < 6; i++) m.circles[i] = m.circles[1]; }); drawEditor(); }), mode(T('All six'), !twin, () => { apart = true; drawEditor(); }))));
   return [bar, begin ? beginRotation() : [h('div', {class: 'rounds'}, twin ? [roundField(0, 0), roundField(1, 5)] : m.circles.map((_, i) => roundField(i, i))),
-    h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q waits for the burst to be ready. Backspace takes the last action back. Turns can be dragged.')),
+    h('section', {id: 'ed-bursts', class: 'card stack', hidden: true}), h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q waits for the burst to be ready. Backspace takes the last action back. Turns can be dragged.')),
       h('p', {}, T('In text, turns are separated by semicolons, actions of one turn by commas: '), h('code', {}, 'yaemiko skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst')),
       h('p', {}, h('code', {}, 'burst?'), T(' is a burst only if it is ready, '), h('code', {}, 'attack:5'), T(' five normal attacks, '), h('code', {}, 'wait(20)'), T(' a pause of 20 frames.')),
       h('p', {}, T('In every round each character must use a skill or a burst at least once.')))]].flat();
