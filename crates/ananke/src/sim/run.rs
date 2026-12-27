@@ -145,6 +145,7 @@ impl Sim {
     fn next_frame(&mut self) -> SimResult<bool> {
         self.f += 1;
         self.combat_tick();
+        self.constructs_tick();
         self.player_tick();
         let drops = self.dist_drops();
         // при частицах противника в точках — сколько задач кадра уже выполнено, по кадру задачи

@@ -1,5 +1,6 @@
 //! Наборы умений персонажей. Факты (кадры, множители, правила) — из gcsim; код свой.
 
+pub mod albedo;
 pub mod alyosha;
 pub mod anastasya;
 pub mod bennett;
@@ -31,6 +32,7 @@ pub mod watcher;
 pub mod xiangling;
 pub mod xingqiu;
 pub mod yaemiko;
+pub mod zhongli;
 
 use crate::num::{Real, num};
 use std::collections::BTreeMap;
@@ -45,10 +47,10 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 30] = [
+pub const HEROES: [&str; 32] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
-    "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu",
+    "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli",
 ];
 
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
@@ -83,6 +85,8 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "hutao" => &hutao::HuTao,
         "nahida" => &nahida::Nahida,
         "kukishinobu" => &kuki::Kuki,
+        "albedo" => &albedo::Albedo,
+        "zhongli" => &zhongli::Zhongli,
         _ => return None,
     })
 }
@@ -91,9 +95,9 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "danica" | "varka" | "sandrone" => WeaponClass::Claymore,
         "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" => WeaponClass::Catalyst,
-        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" => WeaponClass::Sword,
+        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" => WeaponClass::Sword,
         "anastasya" | "faruzan" | "fischl" => WeaponClass::Bow,
-        "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" => WeaponClass::Spear,
+        "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" => WeaponClass::Spear,
         _ => return None,
     })
 }
@@ -132,6 +136,8 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "hutao" => hutao::new(sim, c, params),
         "nahida" => nahida::new(sim, c, params),
         "kukishinobu" => kuki::new(sim, c, params),
+        "albedo" => albedo::new(sim, c, params),
+        "zhongli" => zhongli::new(sim, c, params),
         _ => Err(format!("character {key} is not implemented yet")),
     }
 }
@@ -139,9 +145,9 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
 pub(crate) fn body(key: &str) -> Body {
     match key {
         "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" => Body::Girl,
-        "varka" | "flins" | "valeriy" | "kaeya" => Body::Male,
+        "varka" | "flins" | "valeriy" | "kaeya" | "zhongli" => Body::Male,
         "prune" | "nahida" => Body::Loli,
-        "durin" | "mitya" | "alyosha" | "bennett" | "xingqiu" | "kaedeharakazuha" => Body::Boy,
+        "durin" | "mitya" | "alyosha" | "bennett" | "xingqiu" | "kaedeharakazuha" | "albedo" => Body::Boy,
         _ => Body::Lady,
     }
 }

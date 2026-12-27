@@ -1,14 +1,16 @@
 //! Щиты на игроке: тот же тип на ту же цель заменяет старый; срок истёк — щит снимается.
-//! Урон по игроку (и по щитам) этапу 1 не нужен.
+//! The only damage to them comes from reactions that hurt the active hero too.
 
 use super::event::{Args, Ev};
 use super::types::Element;
 use super::Sim;
+use crate::num::Num;
 
 /// Тип щита (по нему щит заменяется); номера — как в gcsim.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ShieldType {
     Crystallize = 0,
+    ZhongliJadeShield = 1,
     IneffaSkill = 23,
     NicoleSkill = 25,
     ValeriySkill = 26,
@@ -24,7 +26,9 @@ pub struct Shield {
     pub name: &'static str,
     pub src: i32,
     pub ele: Element,
-    pub hp: f64,
+    pub hp: Num,
+    /// What the mastery of the owner adds to the strength (crystallize).
+    pub em_bonus: Num,
     pub expires: i32,
 }
 
@@ -48,6 +52,9 @@ impl Sim {
         let active = self.player.active;
         self.shields.list.iter().any(|v| (v.target == -1 && c == active) || v.target == c as i32)
     }
+    pub fn has_shield(&self, typ: ShieldType) -> bool {
+        self.shields.list.iter().any(|v| v.typ == typ)
+    }
     pub fn add_shield_bonus(&mut self, key: &str, dur: i32, amount: f64) {
         let e = if dur < 0 { -1 } else { self.f + dur };
         let b = &mut self.shields.bonus;
@@ -55,6 +62,32 @@ impl Sim {
             Some(i) => b[i] = (key.to_string(), e, amount),
             None => b.push((key.to_string(), e, amount)),
         }
+    }
+    /// Every shield of the active hero takes the whole damage; what the best of them let through is left.
+    pub(super) fn damage_shields(&mut self, damage: Num, ele: Element) -> Num {
+        let (f, active) = (self.f, self.player.active);
+        let bonus: f64 = self.shields.bonus.iter().filter(|m| m.1 > f || m.1 == -1).map(|m| m.2).sum();
+        let (mut left, mut broken) = (damage, Vec::new());
+        for mut s in std::mem::take(&mut self.shields.list) {
+            if s.target == -1 || s.target == active as i32 {
+                let same = if ele == Element::Geo { 1.5 } else if ele == s.ele { 2.5 } else { 1.0 };
+                let strength = same * (1.0 + bonus + s.em_bonus);
+                left = left.min((damage - s.hp * strength).max(0.0));
+                s.hp = (s.hp - damage / strength).max(0.0);
+                if s.typ == ShieldType::ZhongliJadeShield {
+                    super::kits::zhongli::shield_hit(self, s.owner, damage);
+                }
+                if s.hp <= 0.0 {
+                    broken.push(s);
+                    continue;
+                }
+            }
+            self.shields.list.push(s);
+        }
+        for s in broken {
+            self.emit(Ev::ShieldBreak, &mut Args::Shield(&s));
+        }
+        left
     }
     pub(super) fn shields_tick(&mut self) {
         let f = self.f;
@@ -74,7 +107,7 @@ impl Sim {
 }
 
 crate::canon_enum!(ShieldType);
-crate::canon_struct!(Shield { owner, target, typ, name, ele, hp } time { src } until { expires });
+crate::canon_struct!(Shield { owner, target, typ, name, ele, hp, em_bonus } time { src } until { expires });
 impl crate::sim::data::Canon for Shields {
     fn canon(&self, w: &mut crate::sim::data::Words) {
         let Shields { list, bonus } = self;

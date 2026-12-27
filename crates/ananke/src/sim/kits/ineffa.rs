@@ -1,7 +1,7 @@
 //! Инеффа (электро, копьё): навык со щитом и «Биргиттой», которая бьёт раз в две секунды и под облаком
 //! лунного заряда — ещё раз им; взрыв вызывает её заново. Созвездия не сделаны.
 
-use crate::num::{Real, num};
+use crate::num::{lit, num};
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info, normal_cancel, pt, set, table};
@@ -195,7 +195,8 @@ impl Kit for Ineffa {
                     src: f,
                     ele: Element::Electro,
                     // щит урона не меняет
-                    hp: hp.val(),
+                    hp,
+                    em_bonus: lit(0.0),
                     expires: f + 20 * 60,
                 });
             },

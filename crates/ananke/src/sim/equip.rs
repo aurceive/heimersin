@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use super::types::WeaponClass;
 use super::event::{Args, Ev, REACTION_EVENTS};
 use super::mods::{Kind, Mod, stat_fn};
+use super::shield::ShieldType;
 use super::react::{POLESTAR_FIELD_KEY, STELLAR_CONDUCT_SHRED_KEY, SUPERCONDUCT_SHRED_KEY};
 use super::combat::AttackInfo;
 use super::data::{At, Data};
@@ -13,21 +14,22 @@ use super::types::{Action, Element, Stats, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 44] = [
+pub const WEAPONS: [&str; 45] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
     "newbough", "primordialjadecutter", "primordialjadewingedspear", "fracturedhalo", "nocturnescurtaincall", "dullblade", "apprenticesnotes",
     "thecatch", "thestringless", "xiphosmoonlight", "engulfinglightning", "staffofhoma", "dragonsbane", "whitetassel",
-    "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman", "magicguide", "mappamare", "fruitoffulfillment", "ironsting",
+    "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman", "magicguide", "mappamare", "fruitoffulfillment", "ironsting", "cinnabarspindle",
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 22] = [
+pub const SETS: [&str; 24] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
     "wandererstroupe", "scarletproof", "instructor", "emblemofseveredfate", "goldentroupe", "crimsonwitchofflames",
-    "marechausseehunter", "shimenawasreminiscence", "deepwoodmemories", "gildeddreams", "flowerofparadiselost",
+    "marechausseehunter", "shimenawasreminiscence", "deepwoodmemories", "gildeddreams", "flowerofparadiselost", "archaicpetra",
+    "huskofopulentdreams",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
@@ -42,7 +44,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         | "staffofhoma" | "dragonsbane" | "whitetassel" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
         "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" | "primordialjadecutter" | "dullblade" | "xiphosmoonlight"
-        | "splendoroftranquilwaters" | "festeringdesire" | "fleuvecendreferryman" | "ironsting" => WeaponClass::Sword,
+        | "splendoroftranquilwaters" | "festeringdesire" | "fleuvecendreferryman" | "ironsting" | "cinnabarspindle" => WeaponClass::Sword,
         _ => return None,
     })
 }
@@ -144,6 +146,22 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 sim.add_status(c, ICD, 60, true);
                 let stacks = if sim.status_active(c, KEY) { 2.0 } else { 1.0 };
                 sim.add_mod(c, Mod::stat_const(KEY, 360, None, one_stat(st::DMGP, bonus * stacks)).hitlag());
+            });
+        }
+        "cinnabarspindle" => {
+            sim.subscribe(Ev::EnemyHit, &format!("cinnabar-{ck}"), (c, 0.3 + 0.1 * r), |sim, a, &(c, share)| {
+                const ICD: &str = "cinnabar-icd";
+                const ON: &str = "cinnabar-buff-active";
+                let Args::Hit { atk, .. } = a else { return };
+                if atk.info.actor != c || !is_skill(atk.info.attack_tag) || sim.status_active(c, ICD) {
+                    return;
+                }
+                // everything that hits within a tenth of a second gets the bonus
+                if !sim.status_active(c, ON) {
+                    sim.queue_char_task(c, c, |sim, &c| sim.add_status(c, ICD, 90, false), 6);
+                    sim.add_status(c, ON, 6, false);
+                }
+                atk.info.flat_dmg += sim.char_total_def(c, false) * share;
             });
         }
         "whitetassel" => {
@@ -694,6 +712,56 @@ fn fruit_loses(sim: &mut Sim, c: usize, src: i32) {
     );
 }
 
+/// Husk of Opulent Dreams: stacks, the frame of the last one gained and of the last leave.
+#[derive(Clone, Default)]
+struct Husk {
+    stacks: i32,
+    last: i32,
+    last_swap: i32,
+}
+crate::canon_struct!(Husk { stacks } time { last, last_swap });
+
+fn husk_gains(sim: &mut Sim, c: usize) {
+    let f = sim.f;
+    let s = sim.ext::<Husk>(c);
+    s.stacks = (s.stacks + 1).min(4);
+    s.last = f;
+    husk_loses(sim, c, f);
+}
+
+/// Every six seconds without a new stack take one away.
+fn husk_loses(sim: &mut Sim, c: usize, src: i32) {
+    sim.queue_char_task(
+        c,
+        (c, At(src)),
+        |sim, &(c, At(src))| {
+            let s = sim.ext::<Husk>(c);
+            if s.last != src {
+                return;
+            }
+            s.stacks -= 1;
+            if s.stacks > 0 {
+                husk_loses(sim, c, src);
+            }
+        },
+        360,
+    );
+}
+
+/// Off the field a stack comes every three seconds.
+fn husk_waits(sim: &mut Sim, c: usize, src: i32) {
+    sim.add_task(
+        (c, At(src)),
+        |sim, &(c, At(src))| {
+            if sim.player.active != c && sim.ext::<Husk>(c).last_swap == src {
+                husk_waits(sim, c, src);
+                husk_gains(sim, c);
+            }
+        },
+        180,
+    );
+}
+
 /// «Жертвенный нефрит»: прибавка действует; кадр последнего выхода или ухода.
 #[derive(Clone, Default)]
 struct Jade {
@@ -1073,6 +1141,53 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 }
             }
         }
+        "archaicpetra" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("archaic-2pc", -1, Some(st::GEOP), one_stat(st::GEOP, 0.15)));
+            }
+            if count >= 4 {
+                sim.subscribe(Ev::Shielded, &format!("archaic-4pc-{ck}"), c, |sim, a, &c| {
+                    let Args::Shield(s) = a else { return };
+                    let Some(stat) = s.ele.dmg_stat().filter(|_| sim.player.active == c && s.typ == ShieldType::Crystallize) else { return };
+                    for i in 0..sim.chars.len() {
+                        sim.add_mod(i, Mod::stat_const("archaic-4pc", 600, None, one_stat(stat, 0.35)).hitlag());
+                    }
+                });
+            }
+        }
+        "huskofopulentdreams" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("husk-2pc", -1, Some(st::DEFP), one_stat(st::DEFP, 0.30)));
+            }
+            if count >= 4 {
+                sim.ext::<Husk>(c).last_swap = -1;
+                sim.subscribe(Ev::CharacterSwap, &format!("husk-4pc-off-field-gain-{ck}"), c, |sim, a, &c| {
+                    if matches!(a, Args::Swap { prev, .. } if *prev == c) {
+                        let f = sim.f;
+                        sim.ext::<Husk>(c).last_swap = f;
+                        husk_waits(sim, c, f);
+                    }
+                });
+                sim.subscribe(Ev::EnemyDamage, &format!("husk-4pc-{ck}"), c, |sim, a, &c| {
+                    const ICD: &str = "husk-4pc-stack-gain-icd";
+                    let Args::Damage { atk, .. } = a else { return };
+                    if sim.player.active != c || atk.info.actor != c || atk.info.element != Element::Geo || sim.status_active(c, ICD) {
+                        return;
+                    }
+                    sim.add_status(c, ICD, 18, true);
+                    husk_gains(sim, c);
+                });
+                sim.add_mod(
+                    c,
+                    Mod::stat("husk-4pc", -1, None, c, |sim, &c| {
+                        let bonus = 0.06 * sim.ext_ref::<Husk>(c).map_or(0, |s| s.stacks) as f64;
+                        let mut m = one_stat(st::DEFP, bonus);
+                        m[st::GEOP] = num(bonus);
+                        Some(m)
+                    }),
+                );
+            }
+        }
         "emblemofseveredfate" => {
             if count >= 2 {
                 sim.add_mod(c, Mod::stat_const("emblem-2pc", -1, Some(st::ER), one_stat(st::ER, 0.2)));
@@ -1338,6 +1453,7 @@ pub fn init_sets(sim: &mut Sim, c: usize) -> SimResult<()> {
                 let away = sim.player.active != c;
                 sim.ext::<Troupe>(c).away = away;
             }
+            "huskofopulentdreams" if n >= 4 && sim.player.active != c => husk_waits(sim, c, -1),
             _ => {}
         }
     }

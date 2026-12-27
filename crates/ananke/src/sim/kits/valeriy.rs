@@ -1,7 +1,7 @@
 //! Валерий (электро, меч): навык со щитом копит порыв, особая заряженная атака его тратит и усиливает электро-
 //! удары того, кто на поле; взрыв — электро-удары вокруг. Созвездия — все; щит с2 урона не меняет и не сделан.
 
-use crate::num::{Real, num};
+use crate::num::{lit, num};
 use std::collections::BTreeMap;
 
 use super::{abil, abil_info, attack_info, normal_cancel, pt, set, table};
@@ -304,7 +304,8 @@ impl Kit for Valeriy {
                     src: f,
                     ele: Element::Electro,
                     // щит урона не меняет
-                    hp: hp.val(),
+                    hp,
+                    em_bonus: lit(0.0),
                     expires: f + 18 * 60,
                 });
             },

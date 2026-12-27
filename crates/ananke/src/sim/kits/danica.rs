@@ -1,7 +1,7 @@
 //! Даника (электро, двуручный меч): навык с защитой и боем горничной, координированные удары,
 //! вход с навыком при смене, взрыв с прибавкой к атаке отряда в поле Полярной звезды.
 
-use crate::num::{Real, num};
+use crate::num::{lit, num};
 use std::collections::BTreeMap;
 
 use super::{abil, abil_info, attack_info, normal_cancel, pt, set};
@@ -153,7 +153,8 @@ fn entry_skill(sim: &mut Sim, c: usize) -> ActionInfo {
         src: f,
         ele: Element::Electro,
         // щит урона не меняет
-        hp: hp.val(),
+        hp,
+        em_bonus: lit(0.0),
         expires: f + 25 * 60,
     });
     st_of(sim, c).do_entry_skill = false;

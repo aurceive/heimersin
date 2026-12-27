@@ -1,7 +1,7 @@
 //! Николь (пиро, катализатор): навык со щитом и атакой отряду, взрыв с проекциями от ударов активного
 //! героя. Созвездия не сделаны.
 
-use crate::num::{Num, Real, num};
+use crate::num::{Num, lit, num};
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info_windup, normal_cancel, pt, set, table};
@@ -235,7 +235,8 @@ impl Kit for Nicole {
                     src: f,
                     ele: Element::Pyro,
                     // щит урона не меняет
-                    hp: hp.val(),
+                    hp,
+                    em_bonus: lit(0.0),
                     expires: f + 20 * 60,
                 });
                 let atk = total_atk(&sim.select_stat(c, true, &[st::BASE_ATK, st::ATKP, st::ATK]));

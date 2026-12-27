@@ -523,16 +523,20 @@ impl Sim {
         total
     }
 
-    /// A hit on the player: only the party's own reactions do it, and nothing but their flat damage counts. Any
-    /// shield takes the whole hit: they are far smaller than shields.
+    /// A hit on the player: only the party's own reactions do it, and nothing but their flat damage counts.
     fn player_handle_attack(&mut self, atk: &mut AttackEvent) {
         self.emit(Ev::PlayerHit, &mut Args::Hit { target: TargetRef::Player, atk });
         assert!(atk.info.mult == 0.0 && atk.info.ignore_def_percent >= 1.0, "only reactions may hit the player");
         let c = self.player.active;
         let grp = self.group_tag_damage_mult(TargetRef::Player, atk.info.icd_tag, atk.info.icd_group, atk.info.actor);
-        if grp > 0.0 && !self.char_is_shielded(c) {
-            let share = atk.info.flat_dmg * grp / self.char_max_hp(c);
-            self.drain(c, share);
+        if grp > 0.0 {
+            let mut damage = atk.info.flat_dmg * grp;
+            if self.char_is_shielded(c) {
+                damage = self.damage_shields(damage, atk.info.element);
+            }
+            if damage > 0.0 {
+                self.drain(c, damage / self.char_max_hp(c));
+            }
         }
         self.apply_attack_mods(atk.info.actor, atk, TargetRef::Player);
     }

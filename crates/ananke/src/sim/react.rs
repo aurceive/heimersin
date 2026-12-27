@@ -75,6 +75,7 @@ pub struct Reactable {
     shatter_gcd: i32,
     /// Рассеивание: электро, пиро, гидро, крио.
     swirl_gcd: [i32; 4],
+    pub(super) crystallize_gcd: i32,
     /// Кто последним вызвал лунный заряд.
     lc_owner: usize,
 }
@@ -93,6 +94,7 @@ impl Reactable {
             overload_gcd: -1,
             shatter_gcd: -1,
             swirl_gcd: [-1; 4],
+            crystallize_gcd: -1,
             lc_owner: 0,
         };
         r.decay_rate[AuraMod::Frozen as usize] = FRZ_DECAY_CAP;
@@ -362,7 +364,7 @@ impl Sim {
                 self.try_burning(t, a);
                 self.try_bloom(t, a);
             }
-            Element::Geo => unimplemented!("reactions of geo"),
+            Element::Geo => self.try_crystallize(t, a),
             _ => {}
         }
     }
@@ -471,7 +473,7 @@ impl Sim {
     }
 
     /// The fire was put out by a reaction with its pyro: no more ticks and no fuel.
-    fn check_burning(&mut self, t: TargetRef) {
+    pub(super) fn check_burning(&mut self, t: TargetRef) {
         if self.aura_dur(t, AuraMod::Burning) < ZERO_DUR && self.aura_dur(t, AuraMod::BurningFuel) > ZERO_DUR {
             self.rx(t).burning_tick_src = -1;
             self.remove_mod(t, AuraMod::BurningFuel);
@@ -664,7 +666,7 @@ impl Sim {
         self.add_task((t, At(src)), |sim, &(t, src)| sim.ec_tick(t, src.0), 60);
     }
 
-    fn check_ec(&mut self, t: TargetRef) {
+    pub(super) fn check_ec(&mut self, t: TargetRef) {
         if !self.has_ec(t) {
             self.rx(t).ec_tick_src = -1;
             let key = self.ec_key(t);
@@ -743,7 +745,7 @@ impl Sim {
     }
 
     /// The ice is gone: an empty hit tells the kits about it, as in gcsim.
-    fn check_freeze(&mut self, t: TargetRef) {
+    pub(super) fn check_freeze(&mut self, t: TargetRef) {
         if self.aura_dur(t, AuraMod::Frozen) > ZERO_DUR {
             return;
         }
@@ -1268,4 +1270,4 @@ impl Sim {
     }
 }
 
-crate::canon_struct!(Reactable { durability, decay_rate, freeze_resist, lc_owner, ec_atk, burning_atk } time { ec_tick_src, burning_tick_src } until { superconduct_gcd, overload_gcd, shatter_gcd, swirl_gcd });
+crate::canon_struct!(Reactable { durability, decay_rate, freeze_resist, lc_owner, ec_atk, burning_atk } time { ec_tick_src, burning_tick_src } until { superconduct_gcd, overload_gcd, shatter_gcd, swirl_gcd, crystallize_gcd });
