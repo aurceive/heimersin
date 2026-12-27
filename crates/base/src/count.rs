@@ -38,10 +38,19 @@ pub fn calc(r: &Rotation, m: &Model, s: &Stats, by: &str) -> Calc {
 
 /// Сыграть и записать; `Err` — боя не вышло: ананке не знает героя, созвездия или реакции.
 pub fn count(r: &Rotation, m: &Model, by: &str) -> Result<Calc, String> {
+    if measure().crowded(&m.text()?)? {
+        return Err("в одной строке ротации больше одного круга: каждый герой делает каст дважды".into());
+    }
+    play(r, m, by)
+}
+
+/// The same for a build of a known rotation. With other gear a line may hold more than one circle: then the build does
+/// not play this rotation, and that is an answer too.
+pub fn play(r: &Rotation, m: &Model, by: &str) -> Result<Calc, String> {
     let k = measure();
     let text = m.text()?;
     if k.crowded(&text)? {
-        return Err("в одной строке ротации больше одного круга: каждый герой делает каст дважды".into());
+        return Ok(calc(r, m, &Stats { mean: 0.0, se: 0.0, min: 0.0, each: vec![0.0; ROLLS as usize], whole: 0 }, by));
     }
     let s = k.stats(&k.fight(&text)?);
     // не ротация на шесть кругов, если их нет хотя бы в половине раскладов: это тоже ответ, «не играется»
@@ -54,5 +63,5 @@ pub fn repeat(r: &Rotation, c: &Calc) -> Result<bool, String> {
     if (c.engine.as_str(), c.version) != (ENGINE, ananke::VERSION) {
         return Err(format!("посчитано {} версии {}, а здесь {ENGINE} версии {}", c.engine, c.version, ananke::VERSION));
     }
-    Ok(count(r, &r.with(&c.heroes, c.energy), &c.by)?.exact == c.exact)
+    Ok(play(r, &r.with(&c.heroes, c.energy), &c.by)?.exact == c.exact)
 }

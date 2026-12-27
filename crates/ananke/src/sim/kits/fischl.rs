@@ -184,10 +184,10 @@ fn hex_bonus(sim: &Sim, c: usize, stat: usize) -> f64 {
     if sim.chars[c].cons >= 6 && sim.status_active(c, C6_HEX_KEY) { base * 2.0 } else { base }
 }
 
-fn a4_hook(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
+fn a4_hook(sim: &mut Sim, a: &mut Args<'_>, &(c, on_core): &(usize, bool)) {
     let Args::Hit { target, atk } = a else { return };
     let active = sim.player.active;
-    if target.kind() != TargetKind::Enemy
+    if target.kind() != TargetKind::Enemy && !on_core
         || atk.info.actor != active
         || !sim.status_active(c, OZ_KEY)
         || sim.status_active(active, A4_ICD_KEY)
@@ -206,9 +206,9 @@ impl Kit for Fischl {
         if sim.chars[c].ascension >= 4 {
             for ev in [
                 Ev::Overload, Ev::ElectroCharged, Ev::LunarCharged, Ev::Superconduct, Ev::StellarConduct, Ev::SwirlElectro,
-                Ev::CrystallizeElectro, Ev::Quicken, Ev::Aggravate,
+                Ev::CrystallizeElectro, Ev::Quicken, Ev::Aggravate, Ev::Hyperbloom,
             ] {
-                sim.subscribe(ev, "fischl-a4", c, a4_hook);
+                sim.subscribe(ev, "fischl-a4", (c, ev == Ev::Hyperbloom), a4_hook);
             }
         }
         if hexed(sim, c) {

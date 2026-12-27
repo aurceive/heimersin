@@ -34,7 +34,7 @@ engine = os.path.join(a.gcsim, "engine", "internal")
 found = (re.match(r"(\w+): (\[.*\])", l) for l in open(a.sources, encoding="utf8"))
 sources = {m[1]: json.loads(m[2]) for m in found if m}
 ROLL = {"hp": 253.94, "hp%": 0.0496, "atk": 16.54, "atk%": 0.0496, "def": 19.68, "def%": 0.062, "em": 19.82, "er": 0.0551, "cr": 0.0331, "cd": 0.0662}
-MAIN = {"hp%": 0.466, "atk%": 0.466, "def%": 0.583, "em": 186.5, "er": 0.518, "cr": 0.311, "cd": 0.622, "electro%": 0.466, "cryo%": 0.466, "pyro%": 0.466, "hydro%": 0.466, "anemo%": 0.466, "phys%": 0.583}
+MAIN = {"hp%": 0.466, "atk%": 0.466, "def%": 0.583, "em": 186.5, "er": 0.518, "cr": 0.311, "cd": 0.622, "electro%": 0.466, "cryo%": 0.466, "pyro%": 0.466, "hydro%": 0.466, "anemo%": 0.466, "geo%": 0.466, "dendro%": 0.466, "phys%": 0.583}
 
 
 def keys(folder):
@@ -147,7 +147,7 @@ def used(t):
     return ["atk", "atk%", "em", "cr", "cd", *hp, *flat], [["atk%", "em", *hp], ["atk%", "em", *hp, *ele], ["cr", "cd", "atk%", "em", *hp]]
 
 
-ELEMENT = {"bennett": "pyro%", "xiangling": "pyro%", "xingqiu": "hydro%", "fischl": "electro%", "kaedeharakazuha": "anemo%", "kaeya": "cryo%", "raidenshogun": "electro%", "furina": "hydro%", "hutao": "pyro%", "flins": "electro%", "ineffa": "electro%", "columbina": "hydro%", "sucrose": "anemo%", "varka": "anemo%", "prune": "anemo%", "nicole": "pyro%", "durin": "pyro%", "tsaritsa": "cryo%", "yae": "electro%", "danica": "cryo%", "odette": "cryo%", "sandrone": "cryo%", "mitya": "electro%", "valeriy": "electro%", "mizuki": "anemo%", "faruzan": "anemo%", "luminecryo": "cryo%"}
+ELEMENT = {"bennett": "pyro%", "xiangling": "pyro%", "xingqiu": "hydro%", "fischl": "electro%", "kaedeharakazuha": "anemo%", "kaeya": "cryo%", "raidenshogun": "electro%", "furina": "hydro%", "hutao": "pyro%", "nahida": "dendro%", "kukishinobu": "electro%", "albedo": "geo%", "zhongli": "geo%", "flins": "electro%", "ineffa": "electro%", "columbina": "hydro%", "sucrose": "anemo%", "varka": "anemo%", "prune": "anemo%", "nicole": "pyro%", "durin": "pyro%", "tsaritsa": "cryo%", "yae": "electro%", "danica": "cryo%", "odette": "cryo%", "sandrone": "cryo%", "mitya": "electro%", "valeriy": "electro%", "mizuki": "anemo%", "faruzan": "anemo%", "luminecryo": "cryo%"}
 base = re.sub(r"energy every interval=\d+,\d+", "energy every interval=480,720", open(a.rotation, encoding="utf8").read())
 USE, OPTIONS = used(base)
 SHORT = {"ttds": "thrillingtalesofdragonslayers", "sacjade": "sacrificialjade", "evenstar": "wanderingevenstar"}

@@ -30,3 +30,7 @@ pub mod kaeya;
 pub mod furina;
 pub mod hutao;
 pub mod raiden;
+pub mod nahida;
+pub mod kuki;
+pub mod albedo;
+pub mod zhongli;

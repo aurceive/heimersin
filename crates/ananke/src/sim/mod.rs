@@ -7,6 +7,7 @@
 pub mod action;
 pub mod character;
 pub mod choose;
+pub mod bloom;
 pub mod combat;
 pub mod data;
 pub mod enemy;
@@ -16,6 +17,7 @@ pub mod eval;
 pub mod explore;
 pub mod event;
 pub mod tables;
+pub mod geo;
 pub mod geom;
 pub mod health;
 pub mod kits;
@@ -138,6 +140,9 @@ pub struct Sim {
     pub chars: Vec<Char>,
     pub combat: Combat,
     pub shields: shield::Shields,
+    /// Shards of crystallize, the oldest first.
+    pub shards: Vec<geo::Shard>,
+    pub constructs: Vec<geo::Construct>,
     pub run: RunState,
     pub duration: f64,
     pub energy: crate::gcsl::config::Energy,
@@ -311,6 +316,8 @@ impl Sim {
             chars: Vec::new(),
             combat: Combat::new(pt(p[0], p[1]), p[2]),
             shields: shield::Shields::default(),
+            shards: Vec::new(),
+            constructs: Vec::new(),
             run: RunState::default(),
             duration: cfg.settings.duration,
             energy: cfg.energy.clone(),
@@ -507,9 +514,9 @@ impl Sim {
                     }
                 }
                 Element::Electro => {
-                    let recover = |sim: &mut Sim, args: &mut event::Args<'_>, _: &()| {
+                    let recover = |sim: &mut Sim, args: &mut event::Args<'_>, &on_core: &bool| {
                         let event::Args::Hit { target, .. } = args else { return };
-                        if target.kind() != types::TargetKind::Enemy {
+                        if target.kind() != types::TargetKind::Enemy && !on_core {
                             return;
                         }
                         let last = sim.vars.get("electro-res-last").copied().unwrap_or(0.0) as i32;
@@ -528,10 +535,10 @@ impl Sim {
                         Ev::LunarCharged,
                         Ev::Quicken,
                         Ev::Aggravate,
+                        Ev::Hyperbloom,
                     ] {
-                        self.subscribe(e, "electro-res", (), recover);
+                        self.subscribe(e, "electro-res", e == Ev::Hyperbloom, recover);
                     }
-                    self.subscribe(Ev::Hyperbloom, "electro-res", (), |_sim, _args, _| unimplemented!("hyperbloom"));
                 }
                 Element::Pyro => {
                     for c in 0..n {
@@ -547,8 +554,28 @@ impl Sim {
                         self.add_mod(c, mods::Mod::new("anemo-res-cd", -1, k));
                     }
                 }
+                Element::Dendro => {
+                    let give = |sim: &mut Sim, args: &mut event::Args<'_>, &(on_core, key, em): &(bool, &'static str, f64)| {
+                        let event::Args::Hit { target, .. } = args else { return };
+                        if target.kind() != types::TargetKind::Enemy && !on_core {
+                            return;
+                        }
+                        for c in 0..sim.chars.len() {
+                            sim.add_mod(c, mods::Mod::stat_const(key, 6 * 60, Some(st::EM), equip::one_stat(st::EM, em)).hitlag());
+                        }
+                    };
+                    for c in 0..n {
+                        self.add_mod(c, mods::Mod::stat_const("dendro-res-50", -1, Some(st::EM), equip::one_stat(st::EM, 50.0)));
+                    }
+                    for e in [Ev::Burning, Ev::Bloom, Ev::Quicken] {
+                        self.subscribe(e, "dendro-res", (false, "dendro-res-30", 30.0), give);
+                    }
+                    for e in [Ev::Aggravate, Ev::Spread, Ev::Hyperbloom, Ev::Burgeon] {
+                        self.subscribe(e, "dendro-res", (matches!(e, Ev::Hyperbloom | Ev::Burgeon), "dendro-res-20", 20.0), give);
+                    }
+                }
+                Element::Geo => self.setup_geo_resonance(),
                 Element::None | Element::Physical | Element::Frozen | Element::Quicken => {}
-                _ => unimplemented!("resonance of {}", k.name()),
             }
         }
     }
@@ -636,6 +663,8 @@ impl data::Canon for Sim {
             chars,
             combat,
             shields,
+            shards,
+            constructs,
             run,
             duration,
             energy,
@@ -667,6 +696,7 @@ impl data::Canon for Sim {
             k.canon(w);
             w.until(*t as i64);
         }
+        (shards, constructs).canon(w);
         (player, chars, combat, shields, run, duration, energy).canon(w);
         // часы энергии противника важны, только пока она идёт
         if energy.active {

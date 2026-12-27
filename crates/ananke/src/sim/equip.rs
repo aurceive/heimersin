@@ -1,32 +1,35 @@
 //! Оружие и сеты артефактов.
 
-use crate::num::num;
+use crate::num::{Num, num};
 use std::collections::BTreeMap;
 
 use super::types::WeaponClass;
 use super::event::{Args, Ev, REACTION_EVENTS};
 use super::mods::{Kind, Mod, stat_fn};
+use super::shield::ShieldType;
 use super::react::{POLESTAR_FIELD_KEY, STELLAR_CONDUCT_SHRED_KEY, SUPERCONDUCT_SHRED_KEY};
+use super::combat::AttackInfo;
 use super::data::{At, Data};
 use super::types::{Action, Element, Stats, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 40] = [
+pub const WEAPONS: [&str; 45] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
     "newbough", "primordialjadecutter", "primordialjadewingedspear", "fracturedhalo", "nocturnescurtaincall", "dullblade", "apprenticesnotes",
     "thecatch", "thestringless", "xiphosmoonlight", "engulfinglightning", "staffofhoma", "dragonsbane", "whitetassel",
-    "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman",
+    "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman", "magicguide", "mappamare", "fruitoffulfillment", "ironsting", "cinnabarspindle",
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 19] = [
+pub const SETS: [&str; 24] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
     "wandererstroupe", "scarletproof", "instructor", "emblemofseveredfate", "goldentroupe", "crimsonwitchofflames",
-    "marechausseehunter", "shimenawasreminiscence",
+    "marechausseehunter", "shimenawasreminiscence", "deepwoodmemories", "gildeddreams", "flowerofparadiselost", "archaicpetra",
+    "huskofopulentdreams",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
@@ -35,12 +38,13 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "jadevista" | "favoniuswarbow" | "thestringless" => WeaponClass::Bow,
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
-        | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" | "dawningfrost" | "thewidsith" | "nocturnescurtaincall" | "apprenticesnotes" => WeaponClass::Catalyst,
+        | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" | "dawningfrost" | "thewidsith" | "nocturnescurtaincall" | "apprenticesnotes"
+        | "magicguide" | "mappamare" | "fruitoffulfillment" => WeaponClass::Catalyst,
         "deathmatch" | "favoniuslance" | "prospectorsshovel" | "primordialjadewingedspear" | "fracturedhalo" | "thecatch" | "engulfinglightning"
         | "staffofhoma" | "dragonsbane" | "whitetassel" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
         "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" | "primordialjadecutter" | "dullblade" | "xiphosmoonlight"
-        | "splendoroftranquilwaters" | "festeringdesire" | "fleuvecendreferryman" => WeaponClass::Sword,
+        | "splendoroftranquilwaters" | "festeringdesire" | "fleuvecendreferryman" | "ironsting" | "cinnabarspindle" => WeaponClass::Sword,
         _ => return None,
     })
 }
@@ -88,6 +92,77 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 (matches!(t, TargetRef::Enemy(_)) && (sim.aura_contains(t, Element::Hydro) || sim.aura_contains(t, Element::Pyro))).then_some(m)
             });
             sim.add_mod(c, on);
+        }
+        "magicguide" => {
+            let m = one_stat(st::DMGP, 0.09 + 0.03 * r);
+            let on = Mod::attack("magic-guide", -1, m, |sim, _, t, &m| {
+                let wet = matches!(t, TargetRef::Enemy(_)) && [Element::Hydro, Element::Electro, Element::Cryo].into_iter().any(|e| sim.aura_contains(t, e));
+                wet.then_some(m)
+            });
+            sim.add_mod(c, on);
+        }
+        "mappamare" => {
+            const KEY: &str = "mappa-mare";
+            subscribe_reactions(sim, &format!("{KEY}-{ck}"), (c, 0.06 + 0.02 * r), |sim, a, &(c, bonus)| {
+                if !reacted_by(a, c) || sim.player.active != c {
+                    return;
+                }
+                let stacks = if sim.status_active(c, KEY) { 2.0 } else { 1.0 };
+                let mut m = zero_stats();
+                for s in [st::PYROP, st::HYDROP, st::CRYOP, st::ELECTROP, st::ANEMOP, st::GEOP, st::DENDROP] {
+                    m[s] = num(bonus * stacks);
+                }
+                sim.add_mod(c, Mod::stat_const(KEY, 600, None, m).hitlag());
+            });
+        }
+        "fruitoffulfillment" => {
+            let buff = Mod::stat("fruitoffulfillment", -1, None, (c, 21.0 + 3.0 * r), |sim, &(c, em)| {
+                let n = sim.ext_ref::<Fruit>(c).map_or(0, |s| s.stacks) as f64;
+                let mut m = one_stat(st::EM, em * n);
+                m[st::ATKP] = num(-0.05 * n);
+                Some(m)
+            });
+            sim.add_mod(c, buff);
+            subscribe_reactions(sim, &format!("fruitoffulfillment-{ck}"), c, |sim, a, &c| {
+                const ICD: &str = "fruitoffulfillment-icd";
+                if !reacted_by(a, c) || sim.status_active(c, ICD) {
+                    return;
+                }
+                sim.add_status(c, ICD, 18, true);
+                let src = sim.f;
+                let s = sim.ext::<Fruit>(c);
+                (s.stacks, s.last) = ((s.stacks + 1).min(5), src);
+                fruit_loses(sim, c, src);
+            });
+        }
+        "ironsting" => {
+            const KEY: &str = "ironsting";
+            sim.subscribe(Ev::EnemyDamage, &format!("{KEY}-{ck}"), (c, 0.045 + 0.015 * r), |sim, a, &(c, bonus)| {
+                const ICD: &str = "ironsting-icd";
+                let Args::Damage { atk, .. } = a else { return };
+                if atk.info.actor != c || sim.player.active != c || atk.info.element == Element::Physical || sim.status_active(c, ICD) {
+                    return;
+                }
+                sim.add_status(c, ICD, 60, true);
+                let stacks = if sim.status_active(c, KEY) { 2.0 } else { 1.0 };
+                sim.add_mod(c, Mod::stat_const(KEY, 360, None, one_stat(st::DMGP, bonus * stacks)).hitlag());
+            });
+        }
+        "cinnabarspindle" => {
+            sim.subscribe(Ev::EnemyHit, &format!("cinnabar-{ck}"), (c, 0.3 + 0.1 * r), |sim, a, &(c, share)| {
+                const ICD: &str = "cinnabar-icd";
+                const ON: &str = "cinnabar-buff-active";
+                let Args::Hit { atk, .. } = a else { return };
+                if atk.info.actor != c || !is_skill(atk.info.attack_tag) || sim.status_active(c, ICD) {
+                    return;
+                }
+                // everything that hits within a tenth of a second gets the bonus
+                if !sim.status_active(c, ON) {
+                    sim.queue_char_task(c, c, |sim, &c| sim.add_status(c, ICD, 90, false), 6);
+                    sim.add_status(c, ON, 6, false);
+                }
+                atk.info.flat_dmg += sim.char_total_def(c, false) * share;
+            });
         }
         "whitetassel" => {
             let m = one_stat(st::DMGP, 0.18 + 0.06 * r);
@@ -605,6 +680,88 @@ fn subscribe_reactions<D: Data>(sim: &mut Sim, key: &str, d: D, f: fn(&mut Sim, 
     }
 }
 
+/// Whether hero `c` triggered the reaction.
+fn reacted_by(a: &Args<'_>, c: usize) -> bool {
+    matches!(a, Args::Hit { atk, .. } if atk.info.actor == c)
+}
+
+/// Fruit of Fulfillment: stacks and the frame of the last one gained.
+#[derive(Clone, Default)]
+struct Fruit {
+    stacks: i32,
+    last: i32,
+}
+crate::canon_struct!(Fruit { stacks } time { last });
+
+/// Every six seconds without a new stack take one away.
+fn fruit_loses(sim: &mut Sim, c: usize, src: i32) {
+    sim.queue_char_task(
+        c,
+        (c, At(src)),
+        |sim, &(c, At(src))| {
+            let s = sim.ext::<Fruit>(c);
+            if s.last != src {
+                return;
+            }
+            s.stacks -= 1;
+            if s.stacks > 0 {
+                fruit_loses(sim, c, src);
+            }
+        },
+        360,
+    );
+}
+
+/// Husk of Opulent Dreams: stacks, the frame of the last one gained and of the last leave.
+#[derive(Clone, Default)]
+struct Husk {
+    stacks: i32,
+    last: i32,
+    last_swap: i32,
+}
+crate::canon_struct!(Husk { stacks } time { last, last_swap });
+
+fn husk_gains(sim: &mut Sim, c: usize) {
+    let f = sim.f;
+    let s = sim.ext::<Husk>(c);
+    s.stacks = (s.stacks + 1).min(4);
+    s.last = f;
+    husk_loses(sim, c, f);
+}
+
+/// Every six seconds without a new stack take one away.
+fn husk_loses(sim: &mut Sim, c: usize, src: i32) {
+    sim.queue_char_task(
+        c,
+        (c, At(src)),
+        |sim, &(c, At(src))| {
+            let s = sim.ext::<Husk>(c);
+            if s.last != src {
+                return;
+            }
+            s.stacks -= 1;
+            if s.stacks > 0 {
+                husk_loses(sim, c, src);
+            }
+        },
+        360,
+    );
+}
+
+/// Off the field a stack comes every three seconds.
+fn husk_waits(sim: &mut Sim, c: usize, src: i32) {
+    sim.add_task(
+        (c, At(src)),
+        |sim, &(c, At(src))| {
+            if sim.player.active != c && sim.ext::<Husk>(c).last_swap == src {
+                husk_waits(sim, c, src);
+                husk_gains(sim, c);
+            }
+        },
+        180,
+    );
+}
+
 /// «Жертвенный нефрит»: прибавка действует; кадр последнего выхода или ухода.
 #[derive(Clone, Default)]
 struct Jade {
@@ -667,6 +824,13 @@ struct Splendor {
     hp: i32,
 }
 crate::canon_struct!(Splendor { skill, hp });
+
+/// Flower of Paradise Lost: cores in a row.
+#[derive(Clone, Default)]
+struct Flower {
+    stacks: i32,
+}
+crate::canon_struct!(Flower { stacks } time {});
 
 /// Crimson Witch: skills used in a row.
 #[derive(Clone, Default)]
@@ -914,6 +1078,116 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 );
             }
         }
+        "deepwoodmemories" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("dm-2pc", -1, Some(st::DENDROP), one_stat(st::DENDROP, 0.15)));
+            }
+            if count >= 4 {
+                sim.subscribe(Ev::EnemyDamage, &format!("dm-4pc-{ck}"), c, |sim, a, &c| {
+                    let Args::Damage { target: TargetRef::Enemy(i), atk, .. } = a else { return };
+                    if atk.info.actor == c && (is_skill(atk.info.attack_tag) || atk.info.attack_tag == tag::ELEMENTAL_BURST) {
+                        sim.enemy_add_resist_mod(*i, "dm-4pc", 8 * 60, true, Element::Dendro, -0.3);
+                    }
+                });
+            }
+        }
+        "gildeddreams" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("gd-2pc", -1, Some(st::EM), one_stat(st::EM, 80.0)));
+            }
+            if count >= 4 {
+                subscribe_reactions(sim, &format!("gd-4pc-{ck}"), c, |sim, a, &c| {
+                    const ICD: &str = "gd-4pc-icd";
+                    if !reacted_by(a, c) || sim.status_active(c, ICD) {
+                        return;
+                    }
+                    sim.add_status(c, ICD, 8 * 60, true);
+                    let same = sim.chars.iter().filter(|x| x.element == sim.chars[c].element).count() - 1;
+                    let other = sim.chars.len() - 1 - same;
+                    let mut m = one_stat(st::EM, 50.0 * other as f64);
+                    m[st::ATKP] = num(0.14 * same as f64);
+                    sim.add_mod(c, Mod::stat_const("gd-4pc", 8 * 60, None, m).hitlag());
+                });
+            }
+        }
+        "flowerofparadiselost" => {
+            /// Bonus to the damage of cores, by a quarter with every stack.
+            fn bonus(ai: &AttackInfo, k: f64) -> Num {
+                match ai.attack_tag {
+                    tag::BLOOM | tag::HYPERBLOOM | tag::BURGEON => num(0.4 * k),
+                    tag::DIRECT_LUNAR_BLOOM => num(0.1 * k),
+                    _ => num(0.0),
+                }
+            }
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("flower-2pc", -1, Some(st::EM), one_stat(st::EM, 80.0)));
+            }
+            if count >= 4 {
+                sim.add_mod(c, Mod::react("flower-4pc", -1, (), |_, ai, _| bonus(ai, 1.0)));
+                for ev in [Ev::Bloom, Ev::Hyperbloom, Ev::Burgeon, Ev::LunarBloom] {
+                    sim.subscribe(ev, &format!("flower-4pc-{ck}"), c, |sim, a, &c| {
+                        const ICD: &str = "flower-4pc-icd";
+                        const BUFF: &str = "flower-4pc-buff";
+                        if !reacted_by(a, c) || sim.status_active(c, ICD) {
+                            return;
+                        }
+                        sim.add_status(c, ICD, 60, true);
+                        let on = sim.status_active(c, BUFF);
+                        let s = sim.ext::<Flower>(c);
+                        s.stacks = if on { (s.stacks + 1).min(4) } else { 1 };
+                        let k = s.stacks as f64 * 0.25;
+                        sim.add_mod(c, Mod::react(BUFF, 10 * 60, k, |_, ai, &k| bonus(ai, k)).hitlag());
+                    });
+                }
+            }
+        }
+        "archaicpetra" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("archaic-2pc", -1, Some(st::GEOP), one_stat(st::GEOP, 0.15)));
+            }
+            if count >= 4 {
+                sim.subscribe(Ev::Shielded, &format!("archaic-4pc-{ck}"), c, |sim, a, &c| {
+                    let Args::Shield(s) = a else { return };
+                    let Some(stat) = s.ele.dmg_stat().filter(|_| sim.player.active == c && s.typ == ShieldType::Crystallize) else { return };
+                    for i in 0..sim.chars.len() {
+                        sim.add_mod(i, Mod::stat_const("archaic-4pc", 600, None, one_stat(stat, 0.35)).hitlag());
+                    }
+                });
+            }
+        }
+        "huskofopulentdreams" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("husk-2pc", -1, Some(st::DEFP), one_stat(st::DEFP, 0.30)));
+            }
+            if count >= 4 {
+                sim.ext::<Husk>(c).last_swap = -1;
+                sim.subscribe(Ev::CharacterSwap, &format!("husk-4pc-off-field-gain-{ck}"), c, |sim, a, &c| {
+                    if matches!(a, Args::Swap { prev, .. } if *prev == c) {
+                        let f = sim.f;
+                        sim.ext::<Husk>(c).last_swap = f;
+                        husk_waits(sim, c, f);
+                    }
+                });
+                sim.subscribe(Ev::EnemyDamage, &format!("husk-4pc-{ck}"), c, |sim, a, &c| {
+                    const ICD: &str = "husk-4pc-stack-gain-icd";
+                    let Args::Damage { atk, .. } = a else { return };
+                    if sim.player.active != c || atk.info.actor != c || atk.info.element != Element::Geo || sim.status_active(c, ICD) {
+                        return;
+                    }
+                    sim.add_status(c, ICD, 18, true);
+                    husk_gains(sim, c);
+                });
+                sim.add_mod(
+                    c,
+                    Mod::stat("husk-4pc", -1, None, c, |sim, &c| {
+                        let bonus = 0.06 * sim.ext_ref::<Husk>(c).map_or(0, |s| s.stacks) as f64;
+                        let mut m = one_stat(st::DEFP, bonus);
+                        m[st::GEOP] = num(bonus);
+                        Some(m)
+                    }),
+                );
+            }
+        }
         "emblemofseveredfate" => {
             if count >= 2 {
                 sim.add_mod(c, Mod::stat_const("emblem-2pc", -1, Some(st::ER), one_stat(st::ER, 0.2)));
@@ -1012,7 +1286,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                     sim.add_mod(c, Mod::stat_const(STACKS, 10 * 60, Some(st::PYROP), m).hitlag());
                 });
                 let react = Mod::react("crimson-4pc", -1, (), |_, ai, _| match ai.attack_tag {
-                    tag::OVERLOAD => num(0.4),
+                    tag::OVERLOAD | tag::BURNING | tag::BURGEON => num(0.4),
                     _ => num(if ai.amped { 0.15 } else { 0.0 }),
                 });
                 sim.add_mod(c, react);
@@ -1179,6 +1453,7 @@ pub fn init_sets(sim: &mut Sim, c: usize) -> SimResult<()> {
                 let away = sim.player.active != c;
                 sim.ext::<Troupe>(c).away = away;
             }
+            "huskofopulentdreams" if n >= 4 && sim.player.active != c => husk_waits(sim, c, -1),
             _ => {}
         }
     }

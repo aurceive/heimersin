@@ -10,7 +10,7 @@ use pronoia::search::fit::{Scorer, climb};
 use pronoia::search::measure::{Measure, SEARCH_SEED};
 use serde::{Deserialize, Serialize};
 
-use crate::count::{calc, count, measure};
+use crate::count::{measure, play};
 use crate::data::{Calc, Rotation};
 use crate::model::{Hero, Model, Piece};
 use crate::rules::{Energy, Level, problems};
@@ -133,7 +133,7 @@ pub fn run(r: &Rotation, j: &Job, by: &str) -> Result<Calc, String> {
     if let Some(p) = problems(&m).first() {
         return Err(p.clone());
     }
-    let was = count(r, &m, by)?;
+    let was = play(r, &m, by)?;
     let text = m.text()?;
     let fit = Measure::new(measure().d, 6).energy(480, 720, 32, SEARCH_SEED);
     let (squad, mut arts) = Squad::parse(&text)?;
@@ -141,11 +141,8 @@ pub fn run(r: &Rotation, j: &Job, by: &str) -> Result<Calc, String> {
     if !v.is_finite() {
         return Ok(was);
     }
-    let x = Model::parse(&squad.text(&arts))?;
-    let k = measure();
-    let s = k.stats(&k.fight(&x.text()?)?);
-    let good = s.mean.is_finite() && 2 * s.whole >= s.each.len() && s.mean > was.mean;
-    Ok(if good { calc(r, &x, &s, by) } else { was })
+    let now = play(r, &Model::parse(&squad.text(&arts))?, by)?;
+    Ok(if now.plays() && now.mean > was.mean { now } else { was })
 }
 
 #[cfg(test)]

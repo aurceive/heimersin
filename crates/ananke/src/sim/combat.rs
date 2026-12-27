@@ -228,6 +228,7 @@ pub enum GadgetTyp {
     StellarVortex,
     YumemiSnack,
     Guoba,
+    DendroCore,
 }
 
 impl Gadget {
@@ -252,6 +253,7 @@ impl Gadget {
     pub fn limit(typ: GadgetTyp) -> usize {
         match typ {
             GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::YumemiSnack | GadgetTyp::Guoba => 0,
+            GadgetTyp::DendroCore => 5,
         }
     }
 }
@@ -521,16 +523,22 @@ impl Sim {
         total
     }
 
-    /// Удар по игроку: урона по персонажам ananke пока не считает (щиты и лечение не нужны
-    /// для отряда этапа 1), но счётчики ICD и события — как в gcsim.
+    /// A hit on the player: only the party's own reactions do it, and nothing but their flat damage counts.
     fn player_handle_attack(&mut self, atk: &mut AttackEvent) {
-        let active = self.player.active;
-        let _ = active;
         self.emit(Ev::PlayerHit, &mut Args::Hit { target: TargetRef::Player, atk });
-        if !atk.info.source_is_sim {
-            self.apply_attack_mods(atk.info.actor, atk, TargetRef::Player);
-            self.group_tag_damage_mult(TargetRef::Player, atk.info.icd_tag, atk.info.icd_group, atk.info.actor);
+        assert!(atk.info.mult == 0.0 && atk.info.ignore_def_percent >= 1.0, "only reactions may hit the player");
+        let c = self.player.active;
+        let grp = self.group_tag_damage_mult(TargetRef::Player, atk.info.icd_tag, atk.info.icd_group, atk.info.actor);
+        if grp > 0.0 {
+            let mut damage = atk.info.flat_dmg * grp;
+            if self.char_is_shielded(c) {
+                damage = self.damage_shields(damage, atk.info.element);
+            }
+            if damage > 0.0 {
+                self.drain(c, damage / self.char_max_hp(c));
+            }
         }
+        self.apply_attack_mods(atk.info.actor, atk, TargetRef::Player);
     }
 
     pub fn add_gadget(&mut self, mut g: Gadget) -> i32 {

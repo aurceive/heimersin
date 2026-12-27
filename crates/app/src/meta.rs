@@ -34,7 +34,7 @@ pub fn source_en(id: &str) -> Option<String> {
 }
 
 fn named(id: &str, en: bool) -> Option<String> {
-    const FROM: [(&str, &str); 83] = [
+    const FROM: [(&str, &str); 97] = [
         ("alyosha", "alyosha"), ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
         ("ineffa", "ineffa"), ("travelercryo", "luminecryo"), ("traveler-story", "luminecryo"), ("mitya", "mitya"), ("mizuki", "yumemizukimizuki"),
         ("nicole", "nicole"), ("grace-of-kenosis", "nicole"), ("guidance-of-theosis", "nicole"), ("odette", "odette"), ("prune", "prune"),
@@ -52,13 +52,14 @@ fn named(id: &str, en: bool) -> Option<String> {
         ("emblem", "emblemofseveredfate"), ("troupe", "goldentroupe"), ("crimson", "crimsonwitchofflames"),
         ("raiden", "raidenshogun"), ("furina", "furina"), ("hutao", "hutao"), ("paramita", "hutao"), ("engulfing", "engulfinglightning"), ("homa", "staffofhoma"), ("dragonbane", "dragonsbane"),
         ("whitetassel", "whitetassel"), ("festering", "festeringdesire"), ("fleuvecendreferryman", "fleuvecendreferryman"), ("splendoroftranquilwaters", "splendoroftranquilwaters"), ("mh-", "marechausseehunter"), ("shim-", "shimenawasreminiscence"),
+        ("nahida", "nahida"), ("kuki", "kukishinobu"), ("magic-guide", "magicguide"), ("mappa-mare", "mappamare"), ("fruitoffulfillment", "fruitoffulfillment"), ("ironsting", "ironsting"),
+        ("dm-", "deepwoodmemories"), ("gd-", "gildeddreams"), ("flower-", "flowerofparadiselost"),
+        ("albedo", "albedo"), ("zhongli", "zhongli"), ("cinnabar", "cinnabarspindle"), ("archaic", "archaicpetra"), ("husk", "huskofopulentdreams"),
     ];
     let c = &*CATALOG;
-    if let Some(e) = id.strip_suffix("-res") {
-        if en {
-            return Some(format!("{}{} Resonance", e[..1].to_uppercase(), &e[1..]));
-        }
-        return Some(format!("Резонанс {}", match e { "cryo" => "Крио", "pyro" => "Пиро", "electro" => "Электро", "hydro" => "Гидро", "anemo" => "Анемо", _ => return None }));
+    if let Some((e, "" | "-hpp" | "-50" | "-30" | "-20")) = id.split_once("-res") {
+        let ru = match e { "cryo" => "Крио", "pyro" => "Пиро", "electro" => "Электро", "hydro" => "Гидро", "anemo" => "Анемо", "dendro" => "Дендро", "geo" => "Гео", _ => return None };
+        return Some(if en { format!("{}{} Resonance", e[..1].to_uppercase(), &e[1..]) } else { format!("Резонанс {ru}") });
     }
     if id.starts_with("polestar-field") {
         return Some(if en { "Polestar Field" } else { "Поле Полярной звезды" }.into());

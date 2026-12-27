@@ -1,0 +1,51 @@
+# Gear of geo heroes: Cinnabar Spindle, Husk of Opulent Dreams and Archaic Petra
+albedo char lvl=90/90 cons=0 talent=9,9,9;
+albedo add weapon="cinnabarspindle" refine=5 lvl=90/90;
+albedo add set="huskofopulentdreams" count=4;
+albedo add stats hp=4780 atk=311 def%=0.583 geo%=0.466 cr=0.311;
+albedo add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+zhongli char lvl=90/90 cons=6 talent=9,9,9;
+zhongli add weapon="favoniuslance" refine=5 lvl=90/90;
+zhongli add set="archaicpetra" count=4;
+zhongli add stats hp=4780 atk=311 hp%=0.466 geo%=0.466 cr=0.311;
+zhongli add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+fischl char lvl=90/90 cons=6 talent=9,9,9;
+fischl add weapon="favoniuswarbow" refine=5 lvl=90/90;
+fischl add set="goldentroupe" count=4;
+fischl add stats hp=4780 atk=311 em=187 er=0.518 cr=0.311;
+fischl add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xingqiu char lvl=90/90 cons=6 talent=9,9,9;
+xingqiu add weapon="sacrificialsword" refine=5 lvl=90/90;
+xingqiu add set="noblesseoblige" count=4;
+xingqiu add stats hp=4780 atk=311 em=187 er=0.518 cr=0.311;
+xingqiu add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=2,1.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active fischl;
+fischl skill, attack:4;
+albedo skill, attack:5;
+xingqiu skill, skill, burst, attack:3;
+zhongli skill[hold=1], attack:4;
+pick_up_crystallize("electro");
+zhongli burst, attack:3;
+albedo skill, burst, attack:4;
+pick_up_crystallize("any");
+fischl attack:5, burst;
+zhongli attack:3;
+pick_up_crystallize("hydro");
+wait(400);
+albedo skill, attack:4;
+wait(500);
+xingqiu skill, burst, attack:4;
+zhongli skill[hold=1], attack:5;
+pick_up_crystallize("any");
+fischl skill, attack:4;
+albedo skill, burst, attack:3;

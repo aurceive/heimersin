@@ -114,7 +114,7 @@ pub fn special(names: &[String], c: usize) -> (Vec<&'static str>, Vec<Vec<&'stat
             }
             (vec!["skill", "skill[hold=1]"], v)
         }
-        "mitya" | "kaedeharakazuha" => (vec!["skill", "skill[hold=1]"], vec![vec![]]),
+        "mitya" | "kaedeharakazuha" | "zhongli" => (vec!["skill", "skill[hold=1]"], vec![vec![]]),
         _ => (vec!["skill"], vec![vec![]]),
     }
 }

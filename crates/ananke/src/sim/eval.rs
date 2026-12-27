@@ -18,7 +18,7 @@ use super::event::{Args, Ev};
 use super::geom::pt;
 use super::mods::{self, Kind};
 use super::run::{ActionEval, Step};
-use super::types::{Action, AuraMod, Params, TargetRef, ZERO_DUR};
+use super::types::{Action, AuraMod, Element, Params, TargetRef, ZERO_DUR};
 use super::{Sim, SimResult};
 use crate::gcsl::ast::{BinOp, Block, Expr, Func, Stmt, Type, UnOp};
 use crate::gcsl::names::{self, STATS, TABLES};
@@ -149,6 +149,7 @@ fn bif_types(b: Bif) -> &'static [&'static str] {
         Bif::SetPlayerPos => &["number", "number"],
         Bif::SetTargetPos => &["number", "number", "number"],
         Bif::SetParticleDelay => &["string", "number"],
+        Bif::PickUpCrystallize => &["string"],
         _ => &[],
     }
 }
@@ -1074,7 +1075,6 @@ impl Vm {
                         }
                         return Err("kill_target and is_target_dead are not supported yet".into());
                     }
-                    Bif::PickUpCrystallize => return Err("pick_up_crystallize is not supported yet".into()),
                     Bif::SetStartingVerdantDew => return Err("set_starting_verdant_dew is not supported yet".into()),
                     Bif::SetOnTick => return Err("set_on_tick is not supported yet".into()),
                     Bif::Print => {}
@@ -1272,6 +1272,14 @@ impl Vm {
                 };
                 sim.chars[c].particle_delay = delay as i32;
                 Val::Null
+            }
+            Bif::PickUpCrystallize => {
+                let Val::Str(name) = &a[0] else { unreachable!() };
+                let ele = match &**name {
+                    "any" => None,
+                    n => Some(names::Element::from_name(n).map(Element::from_gcsl).ok_or_else(|| format!("pick_up_crystallize argument element {n} is not a valid element"))?),
+                };
+                Val::Num(bton(sim.pick_up_shard(ele)))
             }
             Bif::SetSwapIcd => {
                 let f = num(&a[0]).to_i();

@@ -96,3 +96,17 @@
  
  	// this limits the offset to [-7, 7]
  	randOffset = min(randOffset, 7)
+--- a/internal/template/dendrocore/dendrocore.go
++++ b/internal/template/dendrocore/dendrocore.go
+@@ -36,9 +36,9 @@
+ 		panic("rectangle target hurtbox is not supported for dendro core spawning")
+ 	}
+ 
+-	// for simplicity, seeds spawn randomly at radius + 0.5
++	// always behind the enemy, as in ananke
+ 	r := circ.Radius() + 0.5
+-	s.Gadget = gadget.New(c, info.CalcRandomPointFromCenter(circ.Pos(), r, r, c.Rand), 2, info.GadgetTypDendroCore)
++	s.Gadget = gadget.New(c, info.Point{X: circ.Pos().X, Y: circ.Pos().Y + r}, 2, info.GadgetTypDendroCore)
+ 	s.Duration = 300 // ??
+ 
+ 	char := s.Core.Player.ByIndex(a.Info.ActorIndex)

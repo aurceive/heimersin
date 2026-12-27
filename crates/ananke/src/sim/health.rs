@@ -1,7 +1,7 @@
 //! Health of the heroes: draining and healing. Everything is counted in shares of the hero's max HP: what
 //! drains or heals by a share then never depends on the build, and the damage formula has less to check.
 //! Until a hero loses HP, healing changes nothing but still tells who listens to it. Nobody attacks the
-//! heroes, so HP is lost only to their own abilities.
+//! heroes, so HP is lost only to their own abilities and reactions.
 
 use super::Sim;
 use super::event::{Args, Ev};
