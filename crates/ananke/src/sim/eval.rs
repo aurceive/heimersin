@@ -1632,9 +1632,9 @@ fn char_field(sim: &mut Sim, key: &str, f: &[String]) -> R<Value> {
     Ok(match typ {
         "cons" => Value::Int(ch.cons),
         "energymax" => Value::Float(ch.energy_max),
-        "hp" => Value::Float(ch.hp_ratio * sim.char_max_hp(c).pin()),
+        "hp" => Value::Float((ch.hp_ratio * sim.char_max_hp(c)).pin()),
         "hpmax" => Value::Float(sim.char_max_hp(c).pin()),
-        "hpratio" => Value::Float(ch.hp_ratio),
+        "hpratio" => Value::Float(ch.hp_ratio.pin()),
         "normal" => Value::Int(ch.next_normal_counter()),
         "onfield" => Value::Bool(sim.player.active == c),
         "status" | "mods" => Value::Int(ch.status_duration(need3()?, sim.f) as i64),

@@ -1,11 +1,12 @@
-//! Bennett (pyro, sword): the burst field raises the attack of the hero standing in it. Nobody loses HP
-//! here, so the field does not heal and the parts that need low HP (C2) are left out.
+//! Bennett (pyro, sword): the burst field heals the hero standing in it below 70% HP and raises the attack
+//! above that (with C1 always).
 
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, queue_own_hit, set, table};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
+use crate::num::Num;
 use crate::sim::combat::{CbFn, cb};
 use crate::sim::mods::Mod;
 use crate::sim::tables::{bennett as t, icd};
@@ -59,7 +60,7 @@ fn skill_cd(sim: &Sim, c: usize, cd: i32) -> i32 {
     if asc < 4 || !sim.status_active(c, FIELD_KEY) { cd } else { (cd as f64 * 0.5) as i32 }
 }
 
-fn field_tick(sim: &mut Sim, c: usize) {
+fn field_tick(sim: &mut Sim, c: usize, heals: bool, healing: Num) {
     let cons = sim.chars[c].cons;
     let share = t::BURSTATK[sim.chars[c].talent_burst() as usize] + if cons >= 1 { 0.2 } else { 0.0 };
     let mut m = one_stat(st::ATK, share * sim.char_stat(c, st::BASE_ATK));
@@ -68,6 +69,14 @@ fn field_tick(sim: &mut Sim, c: usize) {
     }
     sim.self_infusion(Element::Pyro, 25.0, FIELD_DUR);
     let a = sim.player.active;
+    if heals && sim.hp_ratio(a) < 0.7 {
+        let lvl = sim.chars[c].talent_burst() as usize;
+        let hp = sim.char_max_hp(c) * t::BURSTHPP[lvl] + t::BURSTHP[lvl];
+        sim.heal_with(c, a, hp, healing);
+    }
+    if sim.hp_ratio(a) <= if cons >= 1 { 0.0 } else { 0.7 } {
+        return;
+    }
     if cons >= 6 && matches!(sim.chars[a].weapon.class, WeaponClass::Claymore | WeaponClass::Spear | WeaponClass::Sword) {
         sim.infuse_weapon(a, "bennett-fire-weapon", Element::Pyro, FIELD_DUR, &[tag::NORMAL, tag::EXTRA, tag::PLUNGE]);
     }
@@ -123,6 +132,14 @@ fn skill_hold(sim: &mut Sim, c: usize, level: usize, c4: bool) -> ActionInfo {
 }
 
 impl Kit for Bennett {
+    fn init(&self, sim: &mut Sim, c: usize) -> KResult<()> {
+        if sim.chars[c].cons >= 2 {
+            let m = Mod::stat("bennett-c2", -1, Some(st::ER), c, |sim, &c| (sim.hp_ratio(c) < 0.7).then(|| one_stat(st::ER, 0.3)));
+            sim.add_stat_mod(c, m);
+        }
+        Ok(())
+    }
+
     fn attack(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
         let n = sim.chars[c].normal_counter as usize;
         let ai = melee_hit(c, n, StrikeType::Slash, t::ATTACK[n][sim.chars[c].talent_attack() as usize], ATTACK_HALT[n]);
@@ -184,12 +201,13 @@ impl Kit for Bennett {
         ai.durability = 50.0;
         let area = sim.combat.circle_on_target(PLAYER, Some(pt(0.0, 0.5)), 6.0);
         sim.queue_attack(ai, area.clone(), 37, 37, vec![]);
+        let healing = sim.char_stat(c, st::HEAL);
         for i in 0..=12 {
             sim.add_task(
-                (c, area.clone()),
-                |sim, (c, area)| {
+                (c, area.clone(), i > 0, healing),
+                |sim, (c, area, heals, healing)| {
                     if sim.combat.player.within(area) {
-                        field_tick(sim, *c);
+                        field_tick(sim, *c, *heals, *healing);
                     }
                 },
                 i * 60 + BURST_START,

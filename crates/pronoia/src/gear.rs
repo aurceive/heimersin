@@ -2,7 +2,7 @@
 //! что ананке умеет.
 
 /// Оружие: ключ, пробуждение, одно ли оно на отряд.
-pub const WEAPONS: [(&str, i64, bool); 27] = [
+pub const WEAPONS: [(&str, i64, bool); 31] = [
     ("jadevista", 1, false),
     ("favoniuswarbow", 5, false),
     ("echoesoftheheart", 5, false),
@@ -30,10 +30,14 @@ pub const WEAPONS: [(&str, i64, bool); 27] = [
     ("thecatch", 5, false),
     ("thestringless", 5, false),
     ("xiphosmoonlight", 1, false),
+    ("dragonsbane", 5, false),
+    ("whitetassel", 5, false),
+    ("festeringdesire", 5, true),
+    ("fleuvecendreferryman", 5, false),
 ];
 
 /// Сеты, у которых ананке знает четыре предмета.
-pub const SETS: [&str; 16] = [
+pub const SETS: [&str; 18] = [
     "disenchantmentindeepshadow",
     "epochaladvent",
     "adaycarvedfromrisingwinds",
@@ -50,6 +54,8 @@ pub const SETS: [&str; 16] = [
     "emblemofseveredfate",
     "goldentroupe",
     "crimsonwitchofflames",
+    "marechausseehunter",
+    "shimenawasreminiscence",
 ];
 
 /// Пробуждение по базовой линии; `None` — оружия нет в списке.

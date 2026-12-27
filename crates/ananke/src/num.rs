@@ -55,3 +55,18 @@ pub use crate::journal::tape::{Num, input, lit, pick_lt};
 pub fn num(x: impl Into<Num>) -> Num {
     x.into()
 }
+
+/// `x` rounded to a whole number. Unlike [`Real::pin`], the journal stays valid while the whole number is the same.
+pub fn round(x: Num) -> f64 {
+    let k = x.val().round();
+    // the journal keeps the outcome of the comparisons
+    let _ = x >= k - 0.5 && x < k + 0.5;
+    k
+}
+
+/// `x` rounded down, in the same way.
+pub fn floor(x: Num) -> f64 {
+    let k = x.val().floor();
+    let _ = x >= k && x < k + 1.0;
+    k
+}

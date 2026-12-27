@@ -1,6 +1,6 @@
 //! Алёша (электро, древковое): навык и последний удар серии метят врага, следующий меткий удар меняет метку на усиление
 //! того, кто на поле, — атака, а в поле звезды и звёздная проводимость. Взрыв — удары вокруг раз в две секунды.
-//! Лечение (а1, с4) не сделано: здоровье героев ананке не считает.
+//! Удары Тугарина лечат активного героя (а1) и того, у кого меньше всего здоровья (с4).
 
 use crate::num::num;
 use std::collections::BTreeMap;
@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use super::{abil, abil_info, attack_info, normal_cancel, pt, set, table};
 use crate::sim::action::Frames;
 use crate::sim::character::{KResult, Kit};
-use crate::sim::combat::{AttackInfo, CbFn, cb};
+use crate::sim::combat::{AttackInfo, AttackPattern, CbFn, cb};
 use crate::sim::data::At;
 use crate::sim::event::{Args, Ev};
 use crate::sim::mods::Mod;
@@ -28,23 +28,24 @@ struct State {
 crate::canon_struct!(State { stacks } time { burst_src });
 
 const PARTICLE_ICD_KEY: &str = "alyosha-particle-icd";
-const MARK_KEY: &str = "alyohsa-hunters-mark";
-const BUFF_KEY: &str = "alyohsa-hunters-precision";
+const MARK_KEY: &str = "alyosha-hunters-mark";
+const BUFF_KEY: &str = "alyosha-hunters-precision";
 const BURST_KEY: &str = "alyosha-burst";
 const C1_ICD_KEY: &str = "alyosha-c1-icd";
 
-const ATTACK_HITMARKS: [&[i32]; 4] = [&[13], &[14], &[17, 32], &[18]];
-const ATTACK_HALT: [&[f64]; 4] = [&[0.04], &[0.04], &[0.0, 0.04], &[0.04]];
-const ATTACK_DEF: [&[bool]; 4] = [&[false], &[true], &[false, true], &[true]];
+const ATTACK_HITMARKS: [&[i32]; 4] = [&[13], &[14], &[17, 32], &[17]];
+const ATTACK_HALT: [&[f64]; 4] = [&[3.6], &[3.6], &[0.0, 0.0], &[0.0]];
+const ATTACK_DEF: [&[bool]; 4] = [&[true], &[true], &[false, false], &[false]];
+const MARK_DUR: i32 = 902;
 const CHARGE_HITMARK: i32 = 24;
 
 fn attack_frames() -> [Frames; 4] {
     use Action::*;
     [
         set(set(normal_cancel(13, 34), Attack, 18), Charge, 24),
-        set(set(normal_cancel(14, 38), Attack, 22), Charge, 26),
+        set(set(normal_cancel(14, 38), Attack, 23), Charge, 26),
         set(set(normal_cancel(32, 65), Attack, 53), Charge, 54),
-        set(normal_cancel(18, 62), Attack, 56),
+        set(normal_cancel(17, 62), Attack, 56),
     ]
 }
 
@@ -54,7 +55,6 @@ pub fn new(sim: &mut Sim, c: usize, _p: &BTreeMap<String, i64>) -> SimResult<()>
     ch.normal_hit_num = 4;
     ch.skill_con = 3;
     ch.burst_con = 5;
-    ch.moonsign = 1;
     ch.body = super::body("alyosha");
     ch.state = Box::new(State::default());
     Ok(())
@@ -79,40 +79,69 @@ fn particle_cb(c: usize) -> Option<CbFn> {
     })
 }
 
-/// Метка на враге превращается в усиление; без метки `apply` её ставит.
+/// Метка на враге превращается в усиление; без метки `apply` её ставит. И то и другое — через 6 кадров после удара.
 fn mark_cb(c: usize, apply: bool) -> Option<CbFn> {
     cb((c, apply), |sim, a, &(c, apply)| {
         let TargetRef::Enemy(e) = a.target else { return };
-        if sim.combat.enemies[e].status_active(MARK_KEY, sim.f) {
-            sim.enemy_delete_status(e, MARK_KEY);
-            let kept = if sim.status_active(c, BUFF_KEY) { stacks(sim, c) } else { 0 };
-            let max = if sim.chars[c].cons >= 6 { 2 } else { 1 };
-            sim.kit_state::<State>(c).stacks = (kept + 1).min(max);
-            sim.add_status(c, BUFF_KEY, 15 * 60, true);
-        } else if apply {
-            sim.enemy_add_status(e, MARK_KEY, 15 * 60, true);
-        }
+        sim.add_task((c, apply, e), |sim, &(c, apply, e)| mark(sim, c, apply, e), 6);
     })
 }
 
-fn burst_ticker(sim: &mut Sim, c: usize, src: i32) {
-    if sim.kit_state_ref::<State>(c).burst_src != src || !sim.status_active(c, BURST_KEY) {
+fn mark(sim: &mut Sim, c: usize, apply: bool, e: usize) {
+    if sim.combat.enemies[e].status_active(MARK_KEY, sim.f) {
+        sim.enemy_delete_status(e, MARK_KEY);
+        let kept = if sim.status_active(c, BUFF_KEY) { stacks(sim, c) } else { 0 };
+        let max = if sim.chars[c].cons >= 6 { 2 } else { 1 };
+        sim.kit_state::<State>(c).stacks = (kept + 1).min(max);
+        sim.add_status(c, BUFF_KEY, MARK_DUR, true);
+    } else if apply {
+        sim.enemy_add_status(e, MARK_KEY, MARK_DUR, true);
+    }
+}
+
+fn tugarin_heals(sim: &mut Sim, c: usize) {
+    if sim.chars[c].ascension >= 1 {
+        let hp = sim.char_total_atk(c) * 1.2;
+        sim.heal(c, sim.player.active, hp);
+    }
+    if sim.chars[c].cons >= 4 {
+        let mut to = c;
+        for i in 0..sim.chars.len() {
+            if sim.hp_ratio(i) < sim.hp_ratio(to) {
+                to = i;
+            }
+        }
+        let hp = sim.char_total_atk(c) * 0.6;
+        sim.heal(c, to, hp);
+    }
+}
+
+/// Поле бьёт там, где стоял враг при взрыве; Тугарин — того, кто сейчас ближе. С2 ставит метку ударом поля.
+fn burst_ticker(sim: &mut Sim, (c, src, field): &(usize, At, AttackPattern)) {
+    let c = *c;
+    if sim.kit_state_ref::<State>(c).burst_src != src.0 || !sim.status_active(c, BURST_KEY) {
         return;
     }
+    let burst = |abil, mult| electro(c, abil, tag::ELEMENTAL_BURST, icd::TAG_ELEMENTAL_BURST, icd::GROUP_ALYOSHA_BURST, mult);
     let lvl = sim.chars[c].talent_burst() as usize;
-    let apply = sim.chars[c].cons >= 2;
-    for (abil, mult, delay) in [("Burst", t::BURST[lvl], 0), ("Tugarin", t::BURST_TICK[lvl], 39)] {
-        let ai = electro(c, abil, tag::ELEMENTAL_BURST, icd::TAG_ELEMENTAL_BURST, icd::GROUP_ALYOSHA_BURST, mult);
-        let ap = sim.circle_on_player(None, 5.0);
-        sim.queue_attack(ai, ap, delay, delay, vec![mark_cb(c, apply)]);
+    sim.queue_attack(burst("Fulgurite Hunting Field", t::BURST[lvl]), field.clone(), 0, 0, vec![]);
+    if let (true, TargetRef::Enemy(e)) = (sim.chars[c].cons >= 2, sim.combat.primary_target()) {
+        sim.enemy_add_status(e, MARK_KEY, MARK_DUR, true);
     }
-    sim.add_task((c, At(src)), |sim, &(c, At(src))| burst_ticker(sim, c, src), 119);
+    let dog = burst("Tugarin", t::BURST_TICK[lvl]);
+    let bite = |sim: &mut Sim, (c, dog): &(usize, AttackInfo)| {
+        let ap = sim.combat.circle_on_target(sim.primary(), None, 1.0);
+        sim.queue_attack(dog.clone(), ap, 0, 0, vec![mark_cb(*c, false)]);
+        tugarin_heals(sim, *c);
+    };
+    sim.add_task((c, dog), bite, 39);
+    sim.add_task((c, *src, field.clone()), burst_ticker, 118);
 }
 
 impl Kit for Alyosha {
     fn init(&self, sim: &mut Sim, c: usize) -> KResult<()> {
         for i in 0..sim.chars.len() {
-            sim.add_mod(i, Mod::stat("alyohsa-hunters-precision-atkp", -1, Some(st::ATKP), (c, i), |sim, &(c, i)| {
+            sim.add_mod(i, Mod::stat("alyosha-hunters-precision-atkp", -1, Some(st::ATKP), (c, i), |sim, &(c, i)| {
                 if !sim.status_active(c, BUFF_KEY) || sim.player.active != i {
                     return None;
                 }
@@ -180,7 +209,7 @@ impl Kit for Alyosha {
                 attack_tag: tag::NORMAL,
                 icd_tag: icd::TAG_NORMAL_ATTACK,
                 icd_group: icd::GROUP_DEFAULT,
-                strike_type: if n == 2 { StrikeType::Spear } else { StrikeType::Slash },
+                strike_type: if n == 1 || n == 3 || (n, i) == (2, 1) { StrikeType::Spear } else { StrikeType::Slash },
                 element: Element::Physical,
                 durability: 25.0,
                 mult: num(t::ATTACK[n][i][lvl]),
@@ -190,12 +219,13 @@ impl Kit for Alyosha {
                 ..Default::default()
             };
             let ap = match n {
-                0 => sim.combat.circle_on_target_fan(super::PLAYER, Some(pt(0.0, 0.5)), 1.8, 270.0),
-                1 => sim.box_on_player(Some(pt(0.0, -0.2)), 1.8, 2.7),
-                2 => sim.box_on_player(None, 2.2, 3.6),
-                _ => sim.combat.circle_on_target_fan(super::PLAYER, Some(pt(0.0, 1.0)), 2.3, 360.0),
+                0 => sim.circle_on_player(Some(pt(0.0, 0.6)), 2.0),
+                1 => sim.box_on_player(Some(pt(0.2, 0.0)), 2.0, 4.0),
+                2 if i == 0 => sim.circle_on_player(Some(pt(0.0, 0.8)), 1.8),
+                2 => sim.box_on_player(Some(pt(0.0, -0.5)), 2.0, 4.0),
+                _ => sim.box_on_player(Some(pt(0.0, 0.5)), 2.4, 6.0),
             };
-            sim.queue_attack(ai, ap, hit, hit, vec![if n == 3 { mark_cb(c, true) } else { None }]);
+            super::queue_own_hit(sim, c, ai, ap, hit, vec![if n == 3 { mark_cb(c, true) } else { None }]);
         }
         let fr = attack_frames();
         let info = attack_info(sim, c, &fr, fr[n][Action::Invalid as usize], *ATTACK_HITMARKS[n].last().unwrap());
@@ -231,7 +261,7 @@ impl Kit for Alyosha {
         let hold = p.get("hold").is_some_and(|&h| h > 0);
         let (abil_name, mult, hit, cd) = if hold { ("Skill (Hold)", t::SKILL_HOLD[lvl], 113, 111) } else { ("Skill", t::SKILL_TAP[lvl], 18, 16) };
         let ai = electro(c, abil_name, tag::ELEMENTAL_ART, icd::TAG_NONE, icd::GROUP_DEFAULT, mult);
-        let ap = sim.box_on_player(None, 4.0, 4.1);
+        let ap = if hold { sim.combat.circle_on_target_fan(super::PLAYER, None, 15.0, 150.0) } else { sim.box_on_player(None, 2.5, 10.0) };
         sim.queue_attack(ai, ap, hit, hit, vec![particle_cb(c), mark_cb(c, true)]);
         sim.set_cd_with_delay(c, Action::Skill, 15 * 60, cd);
         use Action::*;
@@ -239,18 +269,19 @@ impl Kit for Alyosha {
             let fr = table(142, &[(Attack, 138), (Burst, 138), (Dash, 138), (Jump, 138), (Swap, 137)]);
             abil_info(fr, 137, AnimState::Skill)
         } else {
-            let fr = table(31, &[(Attack, 30), (Burst, 30), (Dash, 28), (Swap, 30)]);
-            abil_info(fr, 28, AnimState::Skill)
+            let fr = table(31, &[(Attack, 30), (Burst, 30), (Dash, 30), (Walk, 30), (Swap, 29)]);
+            abil_info(fr, 29, AnimState::Skill)
         })
     }
 
     fn burst(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
         let src = sim.f;
         sim.kit_state::<State>(c).burst_src = src;
-        sim.add_task((c, At(src)), |sim, &(c, At(src))| burst_ticker(sim, c, src), 79);
+        let field = sim.combat.circle_on_target(sim.primary(), None, 6.0);
+        sim.add_task((c, At(src), field), burst_ticker, 79);
         let longer = if sim.chars[c].cons >= 2 { 6 * 60 } else { 0 };
         sim.add_status(c, BURST_KEY, 14 * 60 + longer, true);
-        sim.set_cd(c, Action::Burst, 18 * 60);
+        sim.set_cd_with_delay(c, Action::Burst, 18 * 60, 1);
         sim.consume_energy(c, 7);
         use Action::*;
         let fr = set(set(set(set(abil(55), Attack, 54), Skill, 53), Walk, 54), Swap, 52);

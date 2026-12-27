@@ -1,5 +1,5 @@
-//! Xingqiu (hydro, sword): rain swords strike along with normal attacks of the active hero. Nobody loses
-//! HP here, so the healing of A1 is left out.
+//! Xingqiu (hydro, sword): rain swords strike along with normal attacks of the active hero. As in
+//! gcsim, A1 (rain swords heal the hero when they run out) is left out.
 
 use std::collections::BTreeMap;
 

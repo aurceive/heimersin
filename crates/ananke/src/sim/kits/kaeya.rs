@@ -1,16 +1,16 @@
-//! Kaeya (cryo, sword): icicles circle the active hero. Enemies here never die and nobody loses HP, so C2, C4
-//! and the healing of A1 are left out.
+//! Kaeya (cryo, sword): icicles circle the active hero. Enemies here never die and
+//! nobody attacks the heroes, so C2 and C4 (a shield below 20% HP) are left out.
 
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, set, table};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
-use crate::sim::combat::{AttackInfo, CbFn, Snapshot, cb};
+use crate::sim::combat::{AttackInfo, CbFn, Snapshot, cb, cb_fn};
 use crate::sim::data::At;
 use crate::sim::mods::Mod;
 use crate::sim::tables::{icd, kaeya as t};
-use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, st, tag};
+use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, st, tag, total_atk};
 use crate::sim::{Sim, SimResult};
 
 pub struct Kaeya;
@@ -142,7 +142,16 @@ impl Kit for Kaeya {
         ai.durability = 50.0;
         let ap = sim.combat.box_on_target(PLAYER, Some(pt(0.0, -0.2)), 4.0, 8.0);
         let extra = frozen_cb(sim, c);
-        sim.queue_attack(ai, ap, 0, 28, vec![particle_cb(c), extra]);
+        // A1
+        let heal = (sim.chars[c].ascension >= 1).then(|| {
+            cb_fn(c, |sim, a, &c| {
+                if a.target.kind() == TargetKind::Enemy {
+                    let hp = total_atk(&a.atk.snapshot.stats) * 0.15;
+                    sim.heal(c, sim.player.active, hp);
+                }
+            })
+        });
+        sim.queue_attack(ai, ap, 0, 28, vec![heal, particle_cb(c), extra]);
         sim.set_cd_with_delay(c, Action::Skill, 360, 25);
         use Action::*;
         Ok(abil_info(table(53, &[(Burst, 52), (Dash, 25), (Jump, 26), (Swap, 49)]), 25, AnimState::Skill))

@@ -178,7 +178,10 @@ pub struct Char {
     cd_queue: [Vec<i32>; END_ACTION],
     charges: [i32; END_ACTION],
     extra_charges: [i32; END_ACTION],
-    pub hp_ratio: f64,
+    /// HP as a share of the max.
+    pub hp_ratio: Num,
+    /// Not at full HP.
+    pub hurt: bool,
     pub hp_debt: f64,
     pub kit: &'static dyn Kit,
     pub state: Box<dyn KitState>,
@@ -235,7 +238,8 @@ impl Char {
             cd_queue: Default::default(),
             charges: [1; END_ACTION],
             extra_charges: [0; END_ACTION],
-            hp_ratio: 0.0,
+            hp_ratio: lit(0.0),
+            hurt: false,
             hp_debt: 0.0,
             kit,
             state: Box::new(()),
@@ -913,6 +917,7 @@ impl super::data::Canon for Char {
             charges,
             extra_charges,
             hp_ratio,
+            hurt,
             hp_debt,
             kit,
             state,
@@ -934,7 +939,7 @@ impl super::data::Canon for Char {
             }
         }
         (frozen_frames, queue, cd_gen, cd_queue, charges, extra_charges).canon(w);
-        (hp_ratio, hp_debt, state, ext).canon(w);
+        (hp_ratio, hurt, hp_debt, state, ext).canon(w);
         w.word(*kit as *const dyn Kit as *const () as usize as u64);
     }
 }

@@ -236,9 +236,33 @@ fn snack(sim: &mut Sim, c: usize) {
     g.duration = 4 * 60;
     g.touch_from = sim.f + 18;
     g.on_touch = Some(gadget_fn((ai, snap), |sim, key, (ai, snap)| {
-        let ap = sim.combat.circle_on_target(sim.primary(), None, 4.0);
-        sim.queue_attack_with_snap(ai.clone(), snap.clone(), ap, 0, vec![]);
+        // a healthy hero makes the snack explode, a hurt one eats it; with C4 both happen
         let c = ai.actor;
+        let a = sim.player.active;
+        let healthy = sim.hp_ratio(a) > 0.7;
+        let c4 = sim.chars[c].cons >= 4;
+        if c4 && state(sim, c).revelation {
+            let mut to = None;
+            for i in (0..sim.chars.len()).filter(|&i| i != c) {
+                if sim.hp_ratio(i) > 0.0 && to.is_none_or(|t| sim.hp_ratio(i) < sim.hp_ratio(t)) {
+                    to = Some(i);
+                }
+            }
+            if let Some(to) = to {
+                let hp = sim.char_stat(c, st::EM) * 2.66;
+                sim.heal(c, to, hp);
+            }
+        }
+        if healthy || c4 {
+            let ap = sim.combat.circle_on_target(sim.primary(), None, 4.0);
+            sim.queue_attack_with_snap(ai.clone(), snap.clone(), ap, 0, vec![]);
+        }
+        if !healthy || c4 {
+            let lvl = sim.chars[c].talent_burst() as usize;
+            let hp = sim.char_stat(c, st::EM) * t::SNACK_HEAL_E_M[lvl] + t::SNACK_HEAL_FLAT[lvl];
+            let bonus = sim.char_stat(c, st::HEAL) + if a == c { 1.0 } else { 0.0 };
+            sim.heal_with(c, a, hp, bonus);
+        }
         if sim.chars[c].cons >= 4 && state(sim, c).c4_energy > 0 {
             st_of(sim, c).c4_energy -= 1;
             sim.add_energy(c, "mizuki-c4", 5.0);

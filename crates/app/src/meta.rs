@@ -34,8 +34,8 @@ pub fn source_en(id: &str) -> Option<String> {
 }
 
 fn named(id: &str, en: bool) -> Option<String> {
-    const FROM: [(&str, &str); 71] = [
-        ("alyosha", "alyosha"), ("alyohsa", "alyosha"), ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
+    const FROM: [(&str, &str); 83] = [
+        ("alyosha", "alyosha"), ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
         ("ineffa", "ineffa"), ("travelercryo", "luminecryo"), ("traveler-story", "luminecryo"), ("mitya", "mitya"), ("mizuki", "yumemizukimizuki"),
         ("nicole", "nicole"), ("grace-of-kenosis", "nicole"), ("guidance-of-theosis", "nicole"), ("odette", "odette"), ("prune", "prune"),
         ("sandrone", "sandrone"), ("sucrose", "sucrose"), ("valeriy", "valeriy"), ("varka", "varka"), ("yaemiko", "yaemiko"), ("yae", "yaemiko"),
@@ -50,6 +50,8 @@ fn named(id: &str, en: bool) -> Option<String> {
         ("bennett", "bennett"), ("xiangling", "xiangling"), ("xingqiu", "xingqiu"), ("kazuha", "kaedeharakazuha"), ("fischl", "fischl"), ("kaeya", "kaeya"),
         ("the-catch", "thecatch"), ("stringless", "thestringless"), ("xiphos", "xiphosmoonlight"), ("wt-", "wandererstroupe"), ("scarlet-proof", "scarletproof"),
         ("emblem", "emblemofseveredfate"), ("troupe", "goldentroupe"), ("crimson", "crimsonwitchofflames"),
+        ("raiden", "raidenshogun"), ("furina", "furina"), ("hutao", "hutao"), ("paramita", "hutao"), ("engulfing", "engulfinglightning"), ("homa", "staffofhoma"), ("dragonbane", "dragonsbane"),
+        ("whitetassel", "whitetassel"), ("festering", "festeringdesire"), ("fleuvecendreferryman", "fleuvecendreferryman"), ("splendoroftranquilwaters", "splendoroftranquilwaters"), ("mh-", "marechausseehunter"), ("shim-", "shimenawasreminiscence"),
     ];
     let c = &*CATALOG;
     if let Some(e) = id.strip_suffix("-res") {

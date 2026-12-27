@@ -1,8 +1,10 @@
-//! Сверка журнала урона с боем: `journal конфиг.txt [-builds 300] [-rolls 8] [-near] [-seed n]`.
+//! Сверка журнала урона с боем: `journal конфиг.txt [-builds 300] [-rolls 8] [-near | -close] [-seed n]`.
 //!
 //! Бой конфига записывается формулой, потом для случайных сборок всего отряда урон по формуле сравнивается с настоящим
 //! боем. Где формула говорит «ход боя тот же», урон и длина боя обязаны совпасть до бита. `-near` — сборки, у которых
-//! ход боя, скорее всего, тот же: ВЭ как в конфиге, а у носителя «Фавония» — ещё и крит. шанс.
+//! ход боя, скорее всего, тот же: ВЭ как в конфиге, а у носителя «Фавония» — ещё и крит. шанс. `-close` is for squads
+//! whose fight depends on HP (Furina, Hu Tao): the build of the config with a few rolls moved between attack, elemental
+//! mastery and crits.
 
 use std::time::Instant;
 
@@ -12,9 +14,28 @@ use pronoia::search::journal::{Journal, build, stat_name};
 use pronoia::search::measure::{CHECK_SEED, Measure};
 use rayon::prelude::*;
 
+/// `own` with four rolls moved, where possible, between the stats `free`.
+fn moved(own: &Art, free: &[usize], seed: u64) -> Art {
+    let mut a = *own;
+    let mut x = seed;
+    let mut any = || {
+        x = x.wrapping_add(1).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        x ^= x >> 29;
+        free[(x >> 7) as usize % free.len()]
+    };
+    for _ in 0..4 {
+        let (i, j) = (any(), any());
+        if i != j && a.free[i] > 0 && a.free[j] < a.cap(j) {
+            a.free[i] -= 1;
+            a.free[j] += 1;
+        }
+    }
+    a
+}
+
 fn main() {
     ananke::init_threads();
-    let (mut builds, mut rolls, mut near, mut seed) = (300u64, 8u32, false, 1u64);
+    let (mut builds, mut rolls, mut near, mut close, mut seed) = (300u64, 8u32, false, false, 1u64);
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -24,10 +45,12 @@ fn main() {
             "-rolls" => rolls = n("-rolls") as u32,
             "-seed" => seed = n("-seed"),
             "-near" => near = true,
+            "-close" => close = true,
             _ => files.push(a),
         }
     }
     let (er, cr) = (sub("er").expect("er"), sub("cr").expect("cr"));
+    let free = ["cr", "atk", "atk%", "em", "cd"].map(|k| sub(k).expect("substat"));
     let mut bad = 0;
     for p in files {
         let src = std::fs::read_to_string(&p).expect("read config");
@@ -42,6 +65,9 @@ fn main() {
         let arts = |i: u64| -> Vec<Art> {
             own.iter().enumerate().map(|(c, own)| {
                 let mut k = seed.wrapping_mul(1 << 40).wrapping_add(i * 1000 + c as u64);
+                if close {
+                    return moved(own, &free[favonius[c] as usize..], k);
+                }
                 loop {
                     let a = Art::random(k);
                     let a = if near { a.with_er(own.free[er], SANDS[own.sands as usize] == "er") } else { a };

@@ -4,7 +4,8 @@
 //! Конфиги — tests/fight/*.txt, эталоны `*-gcsim.jsonl` строит tests/fight/make.sh.
 //!
 //! `*-ananke.jsonl` are ananke's own traces, only to notice a change: gcsim has no Mitya, and the fork that these fights
-//! first matched treats his prisms differently from the game (docs/registry.md, Г11). `ANANKE_RAND=ROLL trace` writes
+//! first matched treats his prisms differently from the game (docs/registry.md, Г11), and for
+//! Sandrone and Alyosha ananke follows the original gcsim, not the fork (tests/upstream). `ANANKE_RAND=ROLL trace` writes
 //! them.
 
 use ananke::sim::Flags;
@@ -114,11 +115,12 @@ fn no_energy_and_favonius() {
     compare("favonius 0.05", trace_config_rand(a, 0.05), include_str!("fight/varka-favonius-rand0.05-gcsim.jsonl"));
 }
 
-/// Сандроне: луч заряженной атаки меняет длину на ходу, навык тратит расшифровку.
+/// Sandrone with Danica, whom the original gcsim lacks: ananke's own traces. The fork had other numbers for Sandrone than the
+/// original, and ananke follows the original (tests/upstream).
 #[test]
 fn sandrone_squad() {
-    check("sandrone", include_str!("fight/sandrone.txt"), include_str!("fight/sandrone-gcsim.jsonl"));
-    check("sandrone-moves", include_str!("fight/sandrone-moves.txt"), include_str!("fight/sandrone-moves-gcsim.jsonl"));
+    check("sandrone", include_str!("fight/sandrone.txt"), include_str!("fight/sandrone-ananke.jsonl"));
+    check("sandrone-moves", include_str!("fight/sandrone-moves.txt"), include_str!("fight/sandrone-moves-ananke.jsonl"));
 }
 
 /// Митя, Одетта, Валерий, Сахароза: звёздная проводимость и звёздное рассеивание с вихрем, призмы Мити, порыв

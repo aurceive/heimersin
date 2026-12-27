@@ -41,6 +41,8 @@ def ananke(lines):
             yield d['f'], 'damage', d['char'] + '|' + d['abil'], number(d['dmg'])
         elif d['ev'] == 'energy':
             yield d['f'], 'energy', d['char'], number(d['change'])
+        elif d['ev'] == 'hp':
+            yield d['f'], 'hp', d['char'], number(d['ratio'])
 
 
 def main():

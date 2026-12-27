@@ -85,3 +85,14 @@
  	}
  
  	if e.Core.Flags.LogDebug {
+--- a/internal/characters/furina/skill.go
++++ b/internal/characters/furina/skill.go
+@@ -52,7 +52,7 @@
+ func (c *char) calcSalonTick(tickNum int, initialTick, interval float64) int {
+ 	// the distribution is left skewed. We approxiamated with boxcox with lambda 0.728
+ 	// then used the transformation to convert from norm dist to the experimental distribution
+-	randOffset := math.Pow(max(c.Core.Rand.NormFloat64()*1.0403+4.073023273, 0.0), (1/0.728)) - 7
++	randOffset := [8]float64{-3.5236, -2.1637, -1.2688, -0.4937, 0.266, 1.0905, 2.1125, 3.8401}[int(c.Core.Rand.Float64()*8)]
+ 
+ 	// this limits the offset to [-7, 7]
+ 	randOffset = min(randOffset, 7)

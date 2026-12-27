@@ -1,5 +1,5 @@
 //! Fischl (electro, bow): Oz shoots from off the field and answers the active hero's electro reactions.
-//! A1 (a charged shot through Oz) is not in gcsim, and nobody loses HP here, so C4 does not heal.
+//! A1 (a charged shot through Oz) is not in gcsim.
 
 use std::collections::BTreeMap;
 
@@ -153,6 +153,13 @@ fn burst_oz(sim: &mut Sim, c: usize, src: i32, spawn: i32, first_tick: i32) {
         sim.add_task((c, first_tick), |sim, &(c, first)| spawn_oz(sim, c, "Burst", first), spawn);
     } else {
         spawn_oz(sim, c, "Burst", first_tick);
+    }
+    if sim.chars[c].cons >= 4 {
+        let heal = |sim: &mut Sim, &c: &usize| {
+            let hp = sim.char_max_hp(c) * 0.2;
+            sim.heal(c, c, hp);
+        };
+        sim.add_task(c, heal, spawn + 1);
     }
 }
 

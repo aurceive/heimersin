@@ -1,5 +1,5 @@
 //! Сандроне (крио): заряженная атака-луч, пока копится расшифровка; навык её тратит; взрыв — залп и луч.
-//! Созвездия не перенесены.
+//! Decoding is kept in tenths, as in gcsim.
 
 use crate::num::{Num, num};
 use std::collections::BTreeMap;
@@ -30,19 +30,25 @@ enum Fagio {
 
 #[derive(Clone, Default)]
 struct State {
-    decode: f64,
+    /// In tenths: 1000 is full.
+    decode: i32,
     tick: usize,
     ca_length: i32,
-    to_max: bool,
+    /// The attack ends after `beams` beams, not after a given number of frames.
+    to_beams: bool,
+    beams: i32,
     fagio: Fagio,
-    decreased: f64,
+    /// Decoding lost since the last stack of tactics, in tenths.
+    decreased: i32,
     tactics: i32,
+    c2: i32,
+    c6: i32,
     ca_src: i32,
     reduce_src: i32,
 }
 
 crate::canon_enum!(Fagio);
-crate::canon_struct!(State { decode, tick, ca_length, to_max, fagio, decreased, tactics } time { ca_src, reduce_src });
+crate::canon_struct!(State { decode, tick, ca_length, to_beams, beams, fagio, decreased, tactics, c2, c6 } time { ca_src, reduce_src });
 
 #[derive(Clone, Copy, PartialEq)]
 enum Radiance {
@@ -51,7 +57,13 @@ enum Radiance {
     Swirl,
 }
 
-const MAX_DECODE: f64 = 100.0;
+const MAX_DECODE: i32 = 1000;
+/// Decoding gained by an attack of so many beams.
+const DECODE_FOR_BEAMS: [i32; 7] = [0, 128, 458, 788, 1118, 1448, 1778];
+const C2_CD: [f64; 4] = [0.4, 0.6, 0.8, 1.0];
+const C4_ICD_KEY: &str = "sandrone-c4-icd";
+/// The game says "above 50"; gcsim compares tenths with 50, that is, asks for more than 5 (registry, Г16).
+const A1_DECODE: i32 = 500;
 const PARTICLE_ICD_KEY: &str = "sandrone-particle-icd";
 const BONUS_KEY: &str = "sandrone-stellar-bonus";
 const A4_KEY: &str = "sandrone-a4";
@@ -59,24 +71,24 @@ const FIRST_TICK: i32 = 18;
 const OVERDRIVE_FIRST_TICK: i32 = 21;
 const SWEEP_RATE: [i32; 24] = [24, 18, 25, 15, 18, 24, 18, 18, 22, 18, 18, 24, 18, 18, 24, 18, 18, 24, 18, 18, 24, 18, 18, 24];
 const ATTACK_HITMARKS: [i32; 3] = [24, 25, 49];
-const ATTACK_POISE: [f64; 3] = [93.33, 92.72, 143.17];
-const ATTACK_HALT: [f64; 3] = [0.09, 0.10, 0.12];
+const ATTACK_POISE: [f64; 3] = [102.0, 89.9, 137.5];
+const ATTACK_HALT: [f64; 3] = [0.1, 0.1, 0.12];
 const BURST_HITMARKS: [i32; 3] = [123, 123 + 12, 123 + 24];
 const RAY_HITMARK: i32 = 123 + 24 + 30;
 
 fn attack_frames() -> [Frames; 3] {
-    let mk = |h, n, a| set(set(normal_cancel(h, n), Action::Attack, a), Action::Charge, h);
-    [mk(24, 38, 30), mk(25, 46, 31), mk(49, 79, 69)]
+    let mk = |h, n, a, w| set(set(normal_cancel(h, n), Action::Attack, a), Action::Walk, w);
+    [mk(24, 53, 30, 38), mk(25, 46, 31, 46), mk(49, 87, 69, 79)]
 }
 
 fn charge_end() -> Frames {
     use Action::*;
-    table(20, &[(Attack, 2), (Charge, 28), (Skill, 0), (Burst, 0), (Dash, 0), (Jump, 0), (Swap, 1)])
+    table(20, &[(Attack, 2), (Charge, 28), (Skill, 0), (Burst, 0), (Dash, 0), (Jump, 0), (Walk, 16), (Swap, 1)])
 }
 
 fn skill_frames() -> Frames {
     use Action::*;
-    table(600, &[(Attack, 10), (Charge, 46), (Skill, 46), (Burst, 6), (Dash, 26), (Swap, 28)])
+    table(46, &[(Attack, 10), (Burst, 6), (Dash, 26), (Swap, 27)])
 }
 
 fn burst_frames() -> Frames {
@@ -86,9 +98,6 @@ fn burst_frames() -> Frames {
 
 pub fn new(sim: &mut Sim, c: usize, _p: &BTreeMap<String, i64>) -> SimResult<()> {
     let ch = &mut sim.chars[c];
-    if ch.cons > 0 {
-        return Err("sandrone c1+ is not implemented yet".into());
-    }
     ch.energy_max = 60.0;
     ch.normal_hit_num = 3;
     ch.burst_con = 5;
@@ -163,17 +172,31 @@ fn alive(sim: &Sim, c: usize, src: i32, fagio: Fagio) -> bool {
     s.ca_src == src && s.fagio == fagio
 }
 
-fn exit_ca(sim: &mut Sim, c: usize) {
+/// The first shot of a charged attack; it gives the frame that names this attack.
+fn start_ca(sim: &mut Sim, c: usize) -> i32 {
     let src = sim.f;
     let s = st_of(sim, c);
-    s.fagio = match s.fagio {
-        Fagio::Decoding => Fagio::Idle,
-        Fagio::OverdriveCharge => Fagio::OverdriveIdle,
-        x => x,
-    };
-    s.ca_src = -1;
-    s.reduce_src = src;
-    sim.add_task((c, At(src)), |sim, &(c, At(src))| reduce_ticker(sim, c, src), 30);
+    (s.ca_src, s.reduce_src) = (src, -1);
+    src
+}
+
+/// The attack ends on the next frame, so that the next action does not start on the frame of a hit.
+fn exit_ca(sim: &mut Sim, c: usize) {
+    sim.add_task(c, |sim, &c| {
+            let src = sim.f;
+            let s = st_of(sim, c);
+            s.fagio = match s.fagio {
+                Fagio::Decoding => Fagio::Idle,
+                Fagio::OverdriveCharge => Fagio::OverdriveIdle,
+                x => x,
+            };
+            s.ca_length = 0;
+            s.ca_src = -1;
+            s.reduce_src = src;
+            sim.add_task((c, At(src)), |sim, &(c, At(src))| reduce_ticker(sim, c, src), 30);
+        },
+        1,
+    );
 }
 
 fn sweep_ticker(sim: &mut Sim, c: usize, src: i32) {
@@ -196,10 +219,9 @@ fn overdrive_ticker(sim: &mut Sim, c: usize, src: i32) {
     }
     let lvl = sim.chars[c].talent_attack() as usize;
     let ai = hit(c, "Power Overdrive", tag::EXTRA, icd::TAG_SANDRONE_EXTRA_ATTACK_SWEEPING_FIRE, icd::GROUP_SANDRONE_SWEEPING_FIRE, t::CHARGE_OVERDRIVE[lvl]);
-    let ap = sim.combat.circle_on_target(sim.primary(), None, 0.5);
+    let ap = sim.box_on_player(Some(pt(0.0, -7.5)), 3.0, 15.0);
     sim.queue_attack(ai, ap, 0, 10, vec![]);
-    // в gcsim дальше ставится обычный обстрел, а он в перегрузке не идёт
-    sim.add_task((c, At(src)), |sim, &(c, At(src))| sweep_ticker(sim, c, src), 24);
+    sim.add_task((c, At(src)), |sim, &(c, At(src))| overdrive_ticker(sim, c, src), 24);
 }
 
 fn beam_ticker(sim: &mut Sim, c: usize, src: i32) {
@@ -209,16 +231,41 @@ fn beam_ticker(sim: &mut Sim, c: usize, src: i32) {
     let lvl = sim.chars[c].talent_attack() as usize;
     let mut ai = hit(c, "Condensed Beam", tag::EXTRA, icd::TAG_SANDRONE_EXTRA_ATTACK_LASER, icd::GROUP_DEFAULT, t::CHARGE_BEAM[lvl]);
     ai.additional_tags = vec![tag::SANDRONE_BEAM];
-    if to_stellar(sim, c, &mut ai, t::CHARGE_BEAM_S_S_C[lvl], t::CHARGE_BEAM_S_SW[lvl]) {
-        ai.icd_tag = icd::TAG_NONE;
-    }
+    ai.strike_type = StrikeType::Blunt;
+    ai.poise_dmg = 45.0;
+    to_stellar(sim, c, &mut ai, t::CHARGE_BEAM_S_S_C[lvl], t::CHARGE_BEAM_S_SW[lvl]);
     let ap = sim.box_on_player(Some(pt(0.0, -7.5)), 3.0, 15.0);
+    let cons = sim.chars[c].cons;
+    let s = st_of(sim, c);
+    // the stacks come before the beam hits
+    if cons >= 2 {
+        s.c2 = (s.c2 + 1).min(3);
+    }
+    s.c6 += 1;
+    if cons >= 6 && s.c6 >= 3 {
+        cluster_beam(sim, c);
+    }
     sim.queue_attack(ai, ap, 0, 0, vec![particle_cb(c)]);
-    add_decode(sim, c, 17.0);
-    if state(sim, c).fagio != Fagio::Decoding {
+    add_decode(sim, c, 170);
+    let s = st_of(sim, c);
+    if s.fagio != Fagio::Decoding {
         return;
     }
+    s.beams -= 1;
+    if s.beams <= 0 {
+        return exit_ca(sim, c);
+    }
     sim.add_task((c, At(src)), |sim, &(c, At(src))| beam_ticker(sim, c, src), 60);
+}
+
+/// C6: one more hit with every beam from the third on.
+fn cluster_beam(sim: &mut Sim, c: usize) {
+    let mut ai = hit(c, "Condensed Cluster Beam (C6)", tag::EXTRA, icd::TAG_SANDRONE_EXTRA_ATTACK_LASER, icd::GROUP_DEFAULT, 1.0);
+    ai.additional_tags = vec![tag::SANDRONE_BEAM];
+    ai.strike_type = StrikeType::Blunt;
+    ai.poise_dmg = if to_stellar(sim, c, &mut ai, 0.8, 1.2) { 45.0 } else { 30.0 };
+    let ap = sim.box_on_player(Some(pt(0.0, -7.5)), 3.0, 15.0);
+    sim.queue_attack(ai, ap, 3, 3, vec![]);
 }
 
 /// Расшифровка убывает: 2,5 за полсекунды, вне поля — втрое быстрее.
@@ -227,29 +274,37 @@ fn reduce_ticker(sim: &mut Sim, c: usize, src: i32) {
     if s.reduce_src != src || !matches!(s.fagio, Fagio::Idle | Fagio::OverdriveIdle) {
         return;
     }
-    let amt = if sim.player.active != c { 2.5 * 3.0 } else { 2.5 };
+    let amt = if sim.player.active != c { 75 } else { 25 };
     reduce_decode(sim, c, amt);
-    sim.add_task((c, At(src)), |sim, &(c, At(src))| reduce_ticker(sim, c, src), 30);
+    if state(sim, c).decode > 0 {
+        sim.add_task((c, At(src)), |sim, &(c, At(src))| reduce_ticker(sim, c, src), 30);
+    }
 }
 
 fn gain_ticker(sim: &mut Sim, c: usize, src: i32) {
     if !alive(sim, c, src, Fagio::Decoding) {
         return;
     }
-    add_decode(sim, c, 3.2);
+    add_decode(sim, c, 32);
     let f = sim.f;
     let s = st_of(sim, c);
     if s.fagio != Fagio::Decoding {
         return;
     }
     let delay = 12;
-    if s.to_max {
+    if s.to_beams {
         s.ca_length = f - s.ca_src + delay;
     }
     sim.add_task((c, At(src)), |sim, &(c, At(src))| gain_ticker(sim, c, src), delay);
 }
 
-fn add_decode(sim: &mut Sim, c: usize, amt: f64) {
+/// C1: decoding grows at half the rate.
+fn slower(sim: &Sim, c: usize) -> i32 {
+    if sim.chars[c].cons >= 1 { 2 } else { 1 }
+}
+
+fn add_decode(sim: &mut Sim, c: usize, amt: i32) {
+    let amt = amt / slower(sim, c);
     let s = st_of(sim, c);
     s.decode += amt;
     if s.decode < MAX_DECODE {
@@ -257,9 +312,13 @@ fn add_decode(sim: &mut Sim, c: usize, amt: f64) {
     }
     s.decode = MAX_DECODE;
     sim.add_task(c, |sim, &c| {
-            if state(sim, c).fagio == Fagio::Decoding {
-                st_of(sim, c).fagio = Fagio::OverdriveCharge;
-                if state(sim, c).to_max {
+            let s = st_of(sim, c);
+            if s.decode < MAX_DECODE {
+                return;
+            }
+            if s.fagio == Fagio::Decoding {
+                s.fagio = Fagio::OverdriveCharge;
+                if s.to_beams {
                     exit_ca(sim, c);
                 } else {
                     sim.add_task(c, |sim, &c| {
@@ -279,28 +338,95 @@ fn add_decode(sim: &mut Sim, c: usize, amt: f64) {
     );
 }
 
-fn reduce_decode(sim: &mut Sim, c: usize, amt: f64) {
+fn reduce_decode(sim: &mut Sim, c: usize, amt: i32) {
     let a1 = sim.chars[c].ascension >= 1;
     let s = st_of(sim, c);
+    if s.decode <= 0 {
+        return;
+    }
     let start = s.decode;
     s.decode -= amt;
-    if s.decode < 50.0 {
+    if s.decode < 500 {
         s.fagio = Fagio::Idle;
     }
-    s.decode = s.decode.max(0.0);
+    s.decode = s.decode.max(0);
     if a1 {
         s.decreased += start - s.decode;
-        s.tactics = (s.tactics + (s.decreased / 10.0) as i32).min(10);
-        s.decreased %= 10.0;
+        s.tactics = (s.tactics + s.decreased / 100).min(10);
+        s.decreased %= 100;
     }
 }
 
-fn a1_burst(sim: &Sim, c: usize) -> f64 {
-    if sim.chars[c].ascension < 1 { 1.0 } else { 1.0 + state(sim, c).tactics as f64 * 0.1 }
+/// A1: the ray takes all stacks of tactics.
+fn a1_ray(sim: &mut Sim, c: usize) -> f64 {
+    if sim.chars[c].ascension < 1 || radiance(sim, c) == Radiance::None {
+        return 1.0;
+    }
+    1.0 + std::mem::take(&mut st_of(sim, c).tactics) as f64 * 0.1
+}
+
+/// C4: a shot after stellar damage of her own, once every 4 s.
+fn c4_init(sim: &mut Sim, c: usize) {
+    sim.subscribe(Ev::EnemyDamage, "sandrone-c4", c, |sim, a, &c| {
+        let Args::Damage { target, atk, .. } = a else { return };
+        if atk.info.actor != c {
+            return;
+        }
+        let (mult, kind) = match atk.info.attack_tag {
+            tag::DIRECT_STELLAR_CONDUCT => (1.25, tag::DIRECT_STELLAR_CONDUCT),
+            tag::DIRECT_STELLAR_SWIRL | tag::REACTION_STELLAR_SWIRL => (1.875, tag::DIRECT_STELLAR_SWIRL),
+            _ => return,
+        };
+        if sim.status_active(c, C4_ICD_KEY) {
+            return;
+        }
+        sim.add_status(c, C4_ICD_KEY, 4 * 60, true);
+        let ai = AttackInfo { durability: 0.0, ignore_def_percent: 1.0, ..hit(c, "Prismatic Resonance Cannon (C4)", kind, icd::TAG_NONE, icd::GROUP_DEFAULT, mult) };
+        let ap = sim.combat.single_target(sim.combat.key_of(*target));
+        sim.queue_attack(ai, ap, 15, 15, vec![]);
+    });
+}
+
+fn cons_init(sim: &mut Sim, c: usize) {
+    let cons = sim.chars[c].cons;
+    if cons >= 1 {
+        for i in 0..sim.chars.len() {
+            sim.add_mod(i, Mod::react("sandrone-c1", -1, c, |sim, ai, &c| {
+                if tag::is_stellar(ai.attack_tag) && state(sim, c).fagio == Fagio::Decoding { num(0.3) } else { num(0.0) }
+            }));
+        }
+    }
+    if cons >= 2 {
+        sim.add_mod(c, Mod::attack("sandrone-c2", -1, c, |sim, atk, _, &c| {
+            if !atk.info.additional_tags.contains(&tag::SANDRONE_BEAM) || radiance(sim, c) == Radiance::None {
+                return None;
+            }
+            let mut m = zero_stats();
+            m[st::CD] = num(C2_CD[state(sim, c).c2 as usize]);
+            Some(m)
+        }));
+    }
+    if cons >= 4 {
+        c4_init(sim, c);
+    }
+    if cons >= 6 {
+        sim.subscribe(Ev::ApplyAttack, "sandrone-c6", c, |sim, a, &c| {
+            let Args::Attack(atk) = a else { return };
+            if tag::is_stellar_direct(atk.info.attack_tag) && atk.info.actor == c && radiance(sim, c) != Radiance::None {
+                atk.info.elevation += 0.2;
+            }
+        });
+        sim.subscribe(Ev::SpecialReactionAttack, "sandrone-c6-stellar-atk", c, |sim, a, &c| {
+            let Args::Hit { atk, .. } = a else { return };
+            if tag::is_stellar_react(atk.info.attack_tag) && atk.info.actor == c && radiance(sim, c) != Radiance::None {
+                atk.info.elevation += 0.2;
+            }
+        });
+    }
 }
 
 fn stellar_bonus(sim: &mut Sim, c: usize) -> Num {
-    (sim.char_total_atk(c) / 100.0 * 0.0035).min(0.07)
+    (sim.char_total_atk(c) / 100.0 * 0.007).min(0.14)
 }
 
 impl Kit for Sandrone {
@@ -321,12 +447,19 @@ impl Kit for Sandrone {
                 atk.info.base_dmg_bonus += stellar_bonus(sim, c);
             }
         });
+        sim.subscribe(Ev::SpecialReactionAttack, &format!("{BONUS_KEY}-reaction"), c, |sim, a, &c| {
+            let Args::Hit { atk, .. } = a else { return };
+            if tag::is_stellar_react(atk.info.attack_tag) {
+                atk.info.base_dmg_bonus += stellar_bonus(sim, c);
+            }
+        });
+        cons_init(sim, c);
         Ok(())
     }
 
     fn next_queue_item_is_valid(&self, sim: &Sim, c: usize, _k: usize, a: Action, _p: &Params) -> KResult<()> {
-        if a == Action::Jump && sim.player.last_action.typ == Action::Skill {
-            return Err("cannot jump during skill".into());
+        if matches!(a, Action::Jump | Action::Walk) && sim.current_state() == AnimState::Skill {
+            return Err("sandrone cannot jump or walk during her skill".into());
         }
         sim.default_next_queue_item_is_valid(c, a)
     }
@@ -344,9 +477,9 @@ impl Kit for Sandrone {
             ..hit(c, &format!("Normal {n}"), tag::NORMAL, icd::TAG_NORMAL_ATTACK, icd::GROUP_DEFAULT, t::ATTACK[n][lvl])
         };
         let ap = match n {
-            0 => sim.circle_on_player(Some(pt(0.0, 0.5)), 2.2),
-            1 => sim.box_on_player(Some(pt(0.0, -1.3)), 2.3, 4.3),
-            _ => sim.box_on_player(Some(pt(0.0, -0.8)), 3.0, 4.3),
+            0 => sim.box_on_player(Some(pt(0.0, 0.5)), 4.3, 2.5),
+            1 => sim.circle_on_player(Some(pt(0.0, 0.15)), 2.7),
+            _ => sim.circle_on_player(Some(pt(0.0, 2.0)), 2.5),
         };
         sim.queue_attack(ai, ap, ATTACK_HITMARKS[n], ATTACK_HITMARKS[n], vec![]);
         let fr = attack_frames();
@@ -357,30 +490,42 @@ impl Kit for Sandrone {
 
     fn charge(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
         let windup = if matches!(sim.current_state(), AnimState::Idle | AnimState::Jump | AnimState::Dash | AnimState::Swap) { 25 } else { 0 };
-        let frames = p.get("frames").copied();
+        let (frames, beams) = (p.get("frames").copied(), p.get("beams").copied());
+        if frames.is_some() && beams.is_some() {
+            return Err("sandrone's charge takes either 'beams' or 'frames'".into());
+        }
+        let max = if sim.chars[c].cons >= 1 { 6 } else { 3 };
+        let beams = beams.unwrap_or(max);
+        if frames.is_none() {
+            if !(0..=max).contains(&beams) {
+                return Err(format!("sandrone cannot fire {beams} beams, at most {max}").into());
+            }
+            let most = MAX_DECODE - DECODE_FOR_BEAMS[beams as usize] / slower(sim, c);
+            if state(sim, c).decode > most {
+                return Err(format!("sandrone's decoding is too high for {beams} beams").into());
+            }
+        }
         let s = st_of(sim, c);
         s.tick = 0;
-        s.to_max = frames.is_none();
+        s.to_beams = frames.is_none();
+        s.ca_length = frames.unwrap_or(0) as i32;
+        s.beams = if frames.is_some() { i32::MAX } else { beams as i32 };
+        (s.c2, s.c6) = (0, 0);
         if let Some(n) = frames {
-            s.ca_length = (n as i32).min(735 - 26 - FIRST_TICK);
-            let end = windup + FIRST_TICK + s.ca_length;
-            sim.add_task(c, |sim, &c| exit_ca(sim, c), end);
+            sim.add_task(c, |sim, &c| exit_ca(sim, c), windup + FIRST_TICK + n as i32);
         }
-        if state(sim, c).fagio == Fagio::OverdriveCharge {
-            sim.queue_char_task(c, c, |sim, &c| {
-                    let src = sim.f;
-                    let s = st_of(sim, c);
-                    (s.ca_src, s.reduce_src) = (src, -1);
+        if state(sim, c).fagio == Fagio::OverdriveIdle {
+            st_of(sim, c).fagio = Fagio::OverdriveCharge;
+            sim.add_task(c, |sim, &c| {
+                    let src = start_ca(sim, c);
                     overdrive_ticker(sim, c, src);
                 },
-                windup + FIRST_TICK,
+                windup + OVERDRIVE_FIRST_TICK,
             );
         } else {
             st_of(sim, c).fagio = Fagio::Decoding;
-            sim.queue_char_task(c, c, |sim, &c| {
-                    let src = sim.f;
-                    let s = st_of(sim, c);
-                    (s.ca_src, s.reduce_src) = (src, -1);
+            sim.add_task(c, |sim, &c| {
+                    let src = start_ca(sim, c);
                     gain_ticker(sim, c, src);
                     sweep_ticker(sim, c, src);
                     sim.add_task((c, At(src)), |sim, &(c, At(src))| beam_ticker(sim, c, src), 60);
@@ -395,20 +540,31 @@ impl Kit for Sandrone {
 
     fn skill(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
         let travel = p.get("travel").copied().unwrap_or(10) as i32;
-        sim.queue_char_task(c, (c, travel), |sim, &(c, travel)| {
+        // A1 looks at the decoding before the skill lowers it
+        let strong = sim.chars[c].ascension >= 1 && state(sim, c).decode > A1_DECODE && radiance(sim, c) != Radiance::None;
+        sim.queue_char_task(c, (c, travel, strong), |sim, &(c, travel, strong)| {
                 let lvl = sim.chars[c].talent_skill() as usize;
                 let mut ai = hit(c, "Prism Shot", tag::ELEMENTAL_ART, icd::TAG_NONE, icd::GROUP_DEFAULT, t::SKILL[lvl]);
                 let ap = sim.combat.circle_on_target(sim.primary(), None, 0.5);
                 sim.queue_attack(ai.clone(), ap.clone(), 5, 5 + travel, vec![particle_cb(c)]);
                 to_stellar(sim, c, &mut ai, t::SKILL_S_S_C[lvl], t::SKILL_S_SW[lvl]);
-                if sim.chars[c].ascension >= 1 && state(sim, c).decode > 50.0 {
+                if strong {
                     ai.mult *= 4.0;
                 }
                 sim.queue_attack(ai, ap, 5, 5 + travel, vec![particle_cb(c)]);
-                reduce_decode(sim, c, 100.0);
             },
-            15,
+            19,
         );
+        reduce_decode(sim, c, 700);
+        for i in 1..=3 {
+            sim.queue_char_task(c, c, |sim, &c| {
+                    if sim.current_state() == AnimState::Skill {
+                        reduce_decode(sim, c, 100);
+                    }
+                },
+                6 * i,
+            );
+        }
         sim.set_cd(c, Action::Skill, 4 * 60);
         let fr = skill_frames();
         Ok(abil_info(fr, fr[Action::Burst as usize], AnimState::Skill))
@@ -417,18 +573,18 @@ impl Kit for Sandrone {
     fn burst(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
         let lvl = sim.chars[c].talent_burst() as usize;
         let ai = hit(c, "Bombardment", tag::ELEMENTAL_BURST, icd::TAG_ELEMENTAL_BURST, icd::GROUP_DEFAULT, t::BURST[lvl]);
-        let ap = sim.box_on_player(Some(pt(0.0, -5.0)), 14.0, 12.0);
+        let ap = sim.combat.circle_on_target(sim.primary(), None, 7.3);
         for delay in BURST_HITMARKS {
             sim.queue_char_task(c, (ai.clone(), ap.clone()), |sim, (ai, ap)| sim.queue_attack(ai.clone(), ap.clone(), 0, 0, vec![]), delay);
         }
-        sim.queue_char_task(c, (c, ap), |sim, (c, ap)| {
-                let c = *c;
-                // множители луча в gcsim берутся по уровню навыка
-                let lvl = sim.chars[c].talent_skill() as usize;
+        sim.queue_char_task(c, c, |sim, &c| {
+                let lvl = sim.chars[c].talent_burst() as usize;
                 let mut ai = hit(c, "Convective Inhibition Ray", tag::ELEMENTAL_BURST, icd::TAG_ELEMENTAL_BURST, icd::GROUP_DEFAULT, t::BURST_RAY[lvl]);
-                let k = a1_burst(sim, c);
-                to_stellar(sim, c, &mut ai, t::BURST_RAY_S_S_C[lvl] * k, t::BURST_RAY_S_SW[lvl] * k);
-                sim.queue_attack(ai, ap.clone(), 0, 0, vec![]);
+                ai.strike_type = StrikeType::Blunt;
+                let k = a1_ray(sim, c);
+                ai.poise_dmg = if to_stellar(sim, c, &mut ai, t::BURST_RAY_S_S_C[lvl] * k, t::BURST_RAY_S_SW[lvl] * k) { 100.0 } else { 70.0 };
+                let ap = sim.combat.circle_on_target(sim.primary(), None, 7.5);
+                sim.queue_attack(ai, ap, 0, 0, vec![]);
             },
             RAY_HITMARK,
         );
