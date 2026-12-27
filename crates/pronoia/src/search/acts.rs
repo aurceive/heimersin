@@ -47,7 +47,7 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         // луч: длина в кадрах, удар раз в секунду; без длины — пока не кончится расшифровка
         "sandrone" => v.extend(BEAMS.map(|b| (b, false))),
         "mitya" => v.extend([("skill[hold=1]", true), ("skill[recast=1]", false), ("charge", false)]),
-        "faruzan" => v.push(("aim", false)),
+        "faruzan" | "yelan" => v.push(("aim", false)),
         "linnea" => v.push((CRUSH, true)),
         "alyosha" | "zhongli" | "lauma" | "illuga" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),
@@ -69,7 +69,7 @@ pub fn then(key: &str, what: &str) -> Option<&'static str> {
 /// 15, реестр А20): стоит то же число, что и до следующей атаки (у
 /// Мити в режиме удержания — одно число до любого действия), а шаг ещё и сбрасывает серию — «выстрел, шаг, выстрел» выходит быстрее, чем в игре. Искать с ним нечестно.
 pub fn walks(key: &str) -> bool {
-    !["anastasya", "faruzan", "mitya"].contains(&key)
+    !["anastasya", "faruzan", "mitya", "yelan"].contains(&key)
 }
 
 pub fn code(p: &str) -> Arc<Code> {
