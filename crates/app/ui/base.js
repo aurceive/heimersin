@@ -137,15 +137,17 @@ async function pageSquad(id, tab) {
   const tabs = [['', T('Team')], ...s.heroes.map(k => [k, hero(k).name, k]), ['calc', T('Calculations')]];
   const now = tabs.some(t => t[0] === tab) ? tab : '';
   const choose = (name, label, list, value) => h('label', {}, label, h('select', {onchange: e => go(here({[name]: e.target.value}))}, list.map(([k, n]) => h('option', {value: k, selected: k === value}, n))));
+  const c = v.cur.c;
   return [
-    h('div', {class: 'page-head'}, h('div', {class: 'row named'}, h('a', {class: 'btn tool', href: link('squads', {r: null, l: null, e: null}), 'aria-label': T('Back to the Base'), title: T('Back to the Base')}, icon('back')), h('h1', {}, team(s.heroes)), h('span', {class: 'chip'}, T('Base'))),
-      v.cur.c && h('div', {class: 'row icons'}, act('search', T('Find a better rotation'), () => searchDialog({model: model(v.cur), name: T('{0}, Base No. {1}', hero(v.cur.r.order[0]).name, v.cur.n)})), act('download', T('Copy config'), guard(() => copyConfig(v.cur))), act('copy', T('Copy to My teams'), guard(() => take(v.cur)), 'main'))),
-    h('nav', {class: 'tabs', 'aria-label': T('Team tabs')}, tabs.map(([k, n, who]) => h('a', {class: who && 'who', href: link(`squad/${id}${k && '/' + k}`), 'aria-current': k === now && 'page', 'aria-label': n}, who ? face(who, 'round') : icon(k ? 'tune' : 'team'), h('span', {}, n)))),
+    h('div', {class: 'desk-top'}, h('div', {class: 'desk-head'}, h('a', {class: 'btn tool', href: link('squads', {r: null, l: null, e: null}), 'aria-label': T('Back to the Base'), title: T('Back to the Base')}, icon('back')), h('h1', {}, team(s.heroes)), h('span', {class: 'chip'}, T('Base'))),
+    h('div', {class: 'desk-bar'}, h('nav', {class: 'tabs', 'aria-label': T('Team tabs')}, tabs.map(([k, n, who]) => h('a', {class: who && 'who', href: link(`squad/${id}${k && '/' + k}`), 'aria-current': k === now && 'page', 'aria-label': n}, who ? face(who, 'round') : icon(k ? 'tune' : 'team'), h('span', {}, n)))),
+      h('div', {class: 'row desk-dps'}, h('b', {class: 'dps'}, dps(c)), c && plays(c) && h('span', {class: 'dim num small'}, `± ${int(c.se)} DPS`)))),
     h('div', {class: 'row strip'},
       choose('r', T('Rotation'), v.rows.map(x => [x.r.id, T('No. {0}, {1}', x.n, dps(x.c))]), v.cur.r.id),
       choose('e', T('Energy'), [['', T('normal')], ['none', T('ignored')]], v.energy === 'none' ? 'none' : ''),
-      v.levels.length > 1 && choose('l', T('Constellations'), v.levels.map(l => [l, levelName(l)]), v.level)),
-    now === '' && saved.length > 0 && h('div', {class: 'shared'}, h('span', {}, T('You have this team: '), h('b', {}, saved.map(x => x.name).join(', '))), h('a', {class: 'btn', href: deskLink(saved[0].id)}, T('Open mine'))),
+      v.levels.length > 1 && choose('l', T('Constellations'), v.levels.map(l => [l, levelName(l)]), v.level),
+      resonanceLine(s.heroes), h('div', {class: 'row strip-end'}, saved.length > 0 && h('a', {class: 'btn', href: deskLink(saved[0].id), title: saved.map(x => x.name).join(', ')}, icon('team'), T('Open mine')),
+        c && [tool('search', T('Find a better rotation'), () => searchDialog({model: model(v.cur), name: T('{0}, Base No. {1}', hero(v.cur.r.order[0]).name, v.cur.n)})), tool('link', T('Share'), b => openMenu(b.currentTarget, shareItems({name: T('{0}, Base No. {1}', hero(v.cur.r.order[0]).name, v.cur.n), model: model(v.cur)}), {label: T('Share')}), {'aria-haspopup': 'true'}), act('copy', T('Copy to My teams'), guard(() => take(v.cur)), 'main')])),
     ...(now === '' ? tabTeam(s, v) : now === 'calc' ? tabCalc(s, d, v) : tabHero(s, v, now)),
   ];
 }
@@ -163,7 +165,7 @@ function fight(m, lag = [0, 10]) {
   }
   return fights.get(key);
 }
-const KEYS = {skill: ['E', 'Skill'], burst: ['Q', 'Burst'], attack: ['N', 'Normal attacks'], charge: ['C', 'Charged attack'], dash: ['D', 'Dash'], jump: ['J', 'Jump'], walk: ['W', 'Walk']};
+const KEYS = {skill: ['E', 'Skill'], burst: ['Q', 'Burst'], attack: ['N', 'Normal attacks'], charge: ['C', 'Charged attack'], dash: ['D', 'Dash'], jump: ['J', 'Jump'], walk: ['W', 'Walk'], high_plunge: ['P', 'Plunge'], aim: ['A', 'Aimed shot']};
 function keyName(e) {
   const p = e.params || {}, [t, n] = (KEYS[e.action] || [e.action, e.action]).map(x => T(x));
   return e.action !== 'skill' ? [t, n] : p.unseal ? [t + p.unseal, T('Skill, seal {0}', p.unseal)] : p.hold ? ['E↓', T('Hold skill')] : [t, n];
@@ -226,10 +228,10 @@ const setsName = x => (x.sets || []).map(p => setName(p.key) + (p.count < 4 ? ` 
 function tabTeam(s, v) {
   const c = v.cur.c;
   return [
-    h('div', {class: 'split'}, h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, T('Rotation No. {0}', v.cur.n), h('span', {class: 'dim'}, T(' by {0}', author(v.cur.r.author)))), h('span', {}, h('b', {class: 'dps'}, dps(c)), c && plays(c) && h('span', {class: 'dim num'}, ` ± ${int(c.se)} DPS`))),
+    c && members(c.heroes, x => ({href: link(`squad/${s.id}/${inSquad(x.key)}`), ...wearsOwn(x)})),
+    h('div', {class: 'split'}, h('section', {class: 'card'}, h('h2', {}, T('Rotation No. {0}', v.cur.n), h('span', {class: 'dim'}, T(' by {0}', author(v.cur.r.author)))),
       c ? score(model(v.cur), plays(c) ? c.mean : null, k => link(`squad/${s.id}/${inSquad(k)}`)) : empty(T('This rotation has not been calculated under these conditions yet.'))),
     h('section', {class: 'card list'}, h('div', {class: 'row spread head'}, h('h2', {}, T('Team rotations')), h('span', {class: 'dim small'}, T('Best build calculated so far'))), v.rows.map(x => rotation(x, v)))),
-    c && h('div', {class: 'row'}, h('h2', {}, T('Members')), resonanceLine(s.heroes, true)), c && members(c.heroes, x => ({href: link(`squad/${s.id}/${inSquad(x.key)}`), ...wearsOwn(x)})),
   ];
 }
 function rotation(x, v) {
@@ -358,7 +360,7 @@ async function route() {
   drawFrame();
   let v;
   try {
-    v = page === 'squad' ? await pageSquad(path[1], path[2] || '') : page === 'heroes' ? pageHeroes() : page === 'weapons' ? pageArms() : page === 'artifacts' ? pageArtifacts() : page === 'own' ? pageOwn(path[1], path[2]) : page === 'edit' ? pageEdit(path[1]) : page === 'search' ? pageSearch() : pageSquads();
+    v = page === 'squad' ? await pageSquad(path[1], path[2] || '') : page === 'heroes' ? pageHeroes() : page === 'weapons' ? pageArms() : page === 'artifacts' ? pageArtifacts() : page === 'own' ? pageOwn(path[1], path[2]) : page === 'edit' ? pageEdit(path[1]) : page === 'take' ? await pageTake(path[1] || '') : page === 'search' ? pageSearch() : pageSquads();
   } catch (e) {
     v = [h('h1', {}, T('Something went wrong')), h('p', {}, e.message)];
   }

@@ -12,30 +12,31 @@ use super::types::{Action, Element, Stats, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 30] = [
+pub const WEAPONS: [&str; 33] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
     "newbough", "primordialjadecutter", "primordialjadewingedspear", "fracturedhalo", "nocturnescurtaincall", "dullblade", "apprenticesnotes",
+    "thecatch", "thestringless", "xiphosmoonlight",
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 14] = [
+pub const SETS: [&str; 17] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
-    "wandererstroupe", "scarletproof", "instructor",
+    "wandererstroupe", "scarletproof", "instructor", "emblemofseveredfate", "goldentroupe", "crimsonwitchofflames",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
 /// мера поиска ([`super::measure`]).
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
-        "jadevista" | "favoniuswarbow" => WeaponClass::Bow,
+        "jadevista" | "favoniuswarbow" | "thestringless" => WeaponClass::Bow,
         "echoesoftheheart" | "wintersheavyheart" | "oathsworneye" | "thrillingtalesofdragonslayers" | "sacrificialjade"
         | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" | "dawningfrost" | "thewidsith" | "nocturnescurtaincall" | "apprenticesnotes" => WeaponClass::Catalyst,
-        "deathmatch" | "favoniuslance" | "prospectorsshovel" | "primordialjadewingedspear" | "fracturedhalo" => WeaponClass::Spear,
+        "deathmatch" | "favoniuslance" | "prospectorsshovel" | "primordialjadewingedspear" | "fracturedhalo" | "thecatch" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
-        "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" | "primordialjadecutter" | "dullblade" => WeaponClass::Sword,
+        "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" | "primordialjadecutter" | "dullblade" | "xiphosmoonlight" => WeaponClass::Sword,
         _ => return None,
     })
 }
@@ -45,7 +46,17 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
     let ck = sim.chars[c].key.clone();
     match key {
         // всё в Init
-        "jadevista" => {}
+        "jadevista" | "xiphosmoonlight" => {}
+        "thecatch" => {
+            let mut m = one_stat(st::DMGP, 0.12 + 0.04 * r);
+            m[st::CR] = num(0.045 + 0.015 * r);
+            sim.add_mod(c, Mod::attack("the-catch", -1, m, |_, atk, _, &m| (atk.info.attack_tag == tag::ELEMENTAL_BURST).then_some(m)));
+        }
+        "thestringless" => {
+            let m = one_stat(st::DMGP, 0.18 + 0.06 * r);
+            let on = Mod::attack("stringless", -1, m, |_, atk, _, &m| (is_skill(atk.info.attack_tag) || atk.info.attack_tag == tag::ELEMENTAL_BURST).then_some(m));
+            sim.add_mod(c, on);
+        }
         "echoesoftheheart" => {
             let mut em = zero_stats();
             em[st::EM] = num(45.0 + r * 15.0);
@@ -149,44 +160,43 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
         }
         // до трёх побегов за удары в течение 12 с после навыка; в звёздном отблеске каждый даёт больше
         "newbough" => {
-            const STACKS: [&str; 3] = ["new-bough-verdant-1", "new-bough-verdant-2", "new-bough-verdant-3"];
-            const WINDOW: &str = "new-bough-skill-window";
-            const ICD: &str = "new-bough-stack-icd";
-            fn stacks(sim: &Sim, c: usize) -> f64 {
-                STACKS.iter().filter(|k| sim.mod_duration(c, k) > 0).count() as f64
-            }
+            const BUFF: &str = "newbough-verdant";
+            const WINDOW: &str = "newbough-skill";
+            const ICD: &str = "newbough-icd";
             fn glimmer(sim: &Sim, c: usize) -> bool {
                 sim.status_active(c, POLESTAR_FIELD_KEY) || sim.status_active(c, "stellar-swirl")
             }
-            let atk = Mod::stat("new-bough-atk", -1, Some(st::ATKP), (c, r), |sim, &(c, r)| {
-                let mut m = zero_stats();
-                m[st::ATKP] = num(if glimmer(sim, c) { 0.045 + 0.015 * r } else { 0.03 + 0.01 * r } * stacks(sim, c));
-                (m[st::ATKP] != 0.0).then_some(m)
-            });
-            sim.add_mod(c, atk);
-            let em = Mod::stat("new-bough-em", -1, Some(st::EM), (c, r), |sim, &(c, r)| {
-                let mut m = zero_stats();
-                m[st::EM] = num(if glimmer(sim, c) { 0.0 } else { 15.0 + 5.0 * r } * stacks(sim, c));
-                (m[st::EM] != 0.0).then_some(m)
-            });
-            sim.add_mod(c, em);
-            let stellar = Mod::react("new-bough-stellar", -1, (c, r), |sim, ai, &(c, r)| {
-                if tag::is_stellar(ai.attack_tag) && glimmer(sim, c) { num((0.06 + 0.02 * r) * stacks(sim, c)) } else { num(0.0) }
-            });
-            sim.add_mod(c, stellar);
-            sim.subscribe(Ev::Skill, &format!("new-bough-skill-{ck}"), c, |sim, _, &c| {
+            sim.subscribe(Ev::Skill, &format!("newbough-skill-{ck}"), c, |sim, _, &c| {
                 if sim.player.active == c {
                     sim.add_status(c, WINDOW, 720, true);
                 }
             });
-            sim.subscribe(Ev::EnemyDamage, &format!("new-bough-hit-{ck}"), c, |sim, a, &c| {
-                let Args::Damage { atk, .. } = a else { return };
-                if atk.info.actor != c || sim.mod_duration(c, WINDOW) == 0 || sim.mod_duration(c, ICD) > 0 {
+            // a hit that adds a stack already gets it, and refreshes all of them
+            sim.subscribe(Ev::EnemyHit, &format!("newbough-verdant-{ck}"), (c, r), |sim, a, &(c, r)| {
+                let Args::Hit { atk, .. } = a else { return };
+                if atk.info.actor != c || !sim.status_active(c, WINDOW) || sim.status_active(c, ICD) {
                     return;
                 }
-                // свободное место или то, что кончится раньше
-                let slot = (0..3).min_by_key(|&i| (sim.mod_duration(c, STACKS[i]), i)).unwrap();
-                sim.add_status(c, STACKS[slot], 360, true);
+                let fresh = !sim.status_active(c, BUFF);
+                let b = sim.ext::<Bough>(c);
+                b.stacks = if fresh { 1.0 } else { (b.stacks + 1.0).min(3.0) };
+                let stats = Mod::stat(BUFF, 360, None, (c, r), |sim, &(c, r)| {
+                    let n = sim.ext_ref::<Bough>(c).map_or(0.0, |b| b.stacks);
+                    let mut m = zero_stats();
+                    if glimmer(sim, c) {
+                        m[st::ATKP] = num((0.045 + 0.015 * r) * n);
+                    } else {
+                        m[st::ATKP] = num((0.03 + 0.01 * r) * n);
+                        m[st::EM] = num((15.0 + 5.0 * r) * n);
+                    }
+                    Some(m)
+                });
+                sim.add_mod(c, stats.hitlag());
+                let stellar = Mod::react("newbough-verdant-stellar", 360, (c, r), |sim, ai, &(c, r)| {
+                    let n = sim.ext_ref::<Bough>(c).map_or(0.0, |b| b.stacks);
+                    if tag::is_stellar(ai.attack_tag) && glimmer(sim, c) { num((0.06 + 0.02 * r) * n) } else { num(0.0) }
+                });
+                sim.add_mod(c, stellar.hitlag());
                 sim.add_status(c, ICD, 60, true);
             });
         }
@@ -541,20 +551,15 @@ fn jade_wait(sim: &mut Sim, c: usize, off_field: bool) {
     );
 }
 
-/// «Скитающаяся звезда»: раз в 10 с атака от мастерства — себе и, меньше, остальным.
-fn evenstar(sim: &mut Sim, c: usize) {
-    let r = sim.chars[c].weapon.refine as f64;
-    let v = (0.18 + r * 0.06) * sim.non_extra_stat(c, st::EM);
+/// Every ten seconds: a share of the owner's mastery as another stat for 12 s, three tenths of it to the others.
+fn mastery_share(sim: &mut Sim, c: usize, key: &'static str, stat: usize, share: f64) {
+    let v = share * sim.non_extra_stat(c, st::EM);
     for i in std::iter::once(c).chain((0..sim.chars.len()).filter(|&i| i != c)).collect::<Vec<_>>() {
-        let (key, v) = if i == c { ("wanderingevenstar".to_string(), v) } else { (format!("wanderingevenstar-{}", sim.chars[c].key), v * 0.3) };
-        let amount = stat_fn(v, |_, &v| {
-            let mut m = zero_stats();
-            m[st::ATK] = v;
-            Some(m)
-        });
-        sim.add_mod(i, Mod::new(&key, 12 * 60, Kind::Stat { stat: Some(st::ATK), extra: true, amount }).hitlag());
+        let (key, v) = if i == c { (key.to_string(), v) } else { (format!("{key}-{}", sim.chars[c].key), v * 0.3) };
+        let amount = stat_fn((stat, v), |_, &(stat, v)| Some(one_stat(stat, v)));
+        sim.add_mod(i, Mod::new(&key, 12 * 60, Kind::Stat { stat: Some(stat), extra: true, amount }).hitlag());
     }
-    sim.queue_char_task(c, c, |sim, &c| evenstar(sim, c), 10 * 60);
+    sim.queue_char_task(c, (c, key, stat, share), |sim, &(c, key, stat, share)| mastery_share(sim, c, key, stat, share), 10 * 60);
 }
 
 #[derive(Clone, Default)]
@@ -563,9 +568,28 @@ struct JadeSpear {
 }
 crate::canon_struct!(JadeSpear { stacks } time {});
 
+/// Golden Troupe: whether the off-field bonus is on, and when the wearer came back.
+#[derive(Clone, Default)]
+struct Troupe {
+    away: bool,
+    came: i32,
+}
+crate::canon_struct!(Troupe { away } time { came });
+
+/// Crimson Witch: skills used in a row.
+#[derive(Clone, Default)]
+struct Witch {
+    stacks: i64,
+}
+crate::canon_struct!(Witch { stacks } time {});
+
 #[derive(Clone, Default)]
 struct Spine {
     stacks: i64,
+}
+#[derive(Clone, Default)]
+struct Bough {
+    stacks: f64,
 }
 /// Стаки «Волчьего клыка»: за навык и за взрыв.
 #[derive(Clone, Default)]
@@ -573,6 +597,7 @@ struct WolfFang {
     stacks: [i64; 2],
 }
 crate::canon_struct!(Spine { stacks });
+crate::canon_struct!(Bough { stacks });
 crate::canon_struct!(WolfFang { stacks });
 
 fn fang_tag(t: u8, burst: bool) -> bool {
@@ -797,6 +822,70 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 );
             }
         }
+        "emblemofseveredfate" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("emblem-2pc", -1, Some(st::ER), one_stat(st::ER, 0.2)));
+            }
+            if count >= 4 {
+                let burst = Mod::attack("emblem-4pc", -1, c, |sim, atk, _, &c| {
+                    (atk.info.attack_tag == tag::ELEMENTAL_BURST).then(|| one_stat(st::DMGP, (0.25 * sim.non_extra_stat(c, st::ER)).min(num(0.75))))
+                });
+                sim.add_mod(c, burst);
+            }
+        }
+        "goldentroupe" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::attack("troupe-2pc", -1, (), |_, atk, _, _| is_skill(atk.info.attack_tag).then(|| one_stat(st::DMGP, 0.2))));
+            }
+            if count >= 4 {
+                // twice as strong off the field and for two seconds after coming back
+                sim.subscribe(Ev::CharacterSwap, &format!("troupe-4pc-{ck}"), c, |sim, a, &c| {
+                    let Args::Swap { prev, next } = a else { return };
+                    let f = sim.f;
+                    let s = sim.ext::<Troupe>(c);
+                    if *prev == c {
+                        s.came = -1;
+                        s.away = true;
+                    } else if *next == c {
+                        s.came = f;
+                        let fade = |sim: &mut Sim, &(c, src): &(usize, At)| {
+                            if sim.ext::<Troupe>(c).came == src.0 && sim.player.active == c {
+                                sim.ext::<Troupe>(c).away = false;
+                            }
+                        };
+                        sim.add_task((c, At(f)), fade, 120);
+                    }
+                });
+                let skill = Mod::attack("troupe-4pc", -1, c, |sim, atk, _, &c| {
+                    let away = sim.ext_ref::<Troupe>(c).is_some_and(|s| s.away);
+                    is_skill(atk.info.attack_tag).then(|| one_stat(st::DMGP, if away { 0.5 } else { 0.25 }))
+                });
+                sim.add_mod(c, skill);
+            }
+        }
+        "crimsonwitchofflames" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("crimson-2pc", -1, Some(st::PYROP), one_stat(st::PYROP, 0.15)));
+            }
+            if count >= 4 {
+                const STACKS: &str = "crimson-4pc-stacks";
+                sim.subscribe(Ev::Skill, &format!("{ck}-cw-4pc"), c, |sim, _, &c| {
+                    if sim.player.active != c {
+                        return;
+                    }
+                    let on = sim.status_active(c, STACKS);
+                    let s = sim.ext::<Witch>(c);
+                    s.stacks = if on { (s.stacks + 1).min(3) } else { 1 };
+                    let m = one_stat(st::PYROP, 0.15 * 0.5 * s.stacks as f64);
+                    sim.add_mod(c, Mod::stat_const(STACKS, 10 * 60, Some(st::PYROP), m).hitlag());
+                });
+                let react = Mod::react("crimson-4pc", -1, (), |_, ai, _| match ai.attack_tag {
+                    tag::OVERLOAD => num(0.4),
+                    _ => num(if ai.amped { 0.15 } else { 0.0 }),
+                });
+                sim.add_mod(c, react);
+            }
+        }
         "scarletproof" => {
             if count >= 2 {
                 sim.add_mod(c, Mod::stat_const("scarlet-proof-2pc", -1, Some(st::ATKP), one_stat(st::ATKP, 0.18)));
@@ -909,7 +998,8 @@ fn shredded(sim: &Sim, e: usize) -> bool {
 pub fn init_weapon(sim: &mut Sim, c: usize) -> SimResult<()> {
     match sim.chars[c].weapon.key.as_str() {
         "sacrificialjade" if sim.player.active != c => jade_wait(sim, c, true),
-        "wanderingevenstar" => evenstar(sim, c),
+        "wanderingevenstar" => mastery_share(sim, c, "wanderingevenstar", st::ATK, 0.18 + 0.06 * sim.chars[c].weapon.refine as f64),
+        "xiphosmoonlight" => mastery_share(sim, c, "xiphos", st::ER, 0.00027 + 0.00009 * sim.chars[c].weapon.refine as f64),
         "fracturedhalo" => {
             let k = 0.3 + 0.1 * sim.chars[c].weapon.refine as f64;
             for i in 0..sim.chars.len() {
@@ -953,16 +1043,25 @@ pub fn init_sets(sim: &mut Sim, c: usize) -> SimResult<()> {
             "nightoftheskysunveiling" => init_night(sim, c, n),
             "aubadeofmorningstarandmoon" => init_aubade(sim, c, n),
             "silkenmoonsserenade" => init_silken_moon(sim, c, n),
+            "goldentroupe" if n >= 4 => {
+                let away = sim.player.active != c;
+                sim.ext::<Troupe>(c).away = away;
+            }
             _ => {}
         }
     }
     Ok(())
 }
 
-fn one_stat(k: usize, v: f64) -> Stats {
+/// A bonus to one stat.
+pub fn one_stat(k: usize, v: impl Into<crate::num::Num>) -> Stats {
     let mut m = zero_stats();
-    m[k] = num(v);
+    m[k] = v.into();
     m
+}
+
+fn is_skill(t: u8) -> bool {
+    t == tag::ELEMENTAL_ART || t == tag::ELEMENTAL_ART_HOLD
 }
 
 /// Лунные реакции отряда сильнее на 10 %, пока у кого-то действует `key`.
@@ -1229,7 +1328,7 @@ mod tests {
 
     #[test]
     fn scarlet_proof_starts_with_the_wearers_stellar_swirl() {
-        let mut f = with_set(include_str!("../../tests/fight/mizuki.txt"), "mizuki", "scarletproof");
+        let mut f = with_set(include_str!("../../tests/upstream/mizuki.txt"), "mizuki", "scarletproof");
         let (c, other) = (find(&f, "yumemizukimizuki"), find(&f, "faruzan"));
         let ai = |t| AttackInfo { actor: c, attack_tag: t, ..Default::default() };
         let (mut on, mut off) = (0, 0);

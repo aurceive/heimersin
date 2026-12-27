@@ -498,6 +498,11 @@ impl Sim {
                         }
                     });
                 }
+                Element::Hydro => {
+                    for c in 0..n {
+                        self.add_mod(c, mods::Mod::stat_const("hydro-res-hpp", -1, Some(st::HPP), equip::one_stat(st::HPP, 0.25)));
+                    }
+                }
                 Element::Electro => {
                     let recover = |sim: &mut Sim, args: &mut event::Args<'_>, _: &()| {
                         let event::Args::Hit { target, .. } = args else { return };

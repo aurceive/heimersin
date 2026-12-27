@@ -191,17 +191,20 @@ function pageHeroes() {
 /** Import and export: the same pair on every page of own things. */
 const fileButtons = () => [act('upload', T('Import'), importMine, 'file'), hasMine() && h('button', {type: 'button', class: 'file', onclick: exportMine, title: localStorage.getItem('mine:copy') ? T('Kept in this browser only. There are changes since the last file: export a copy.') : T('A copy of everything you own as a GOOD file')}, icon('download'), T('Export'), localStorage.getItem('mine:copy') && h('i', {class: 'dot'}))];
 
-/** Characters in small squares, the way the game's own lists are. `on(key)` gets the choice, `off(key)` tells why one cannot be chosen. */
-function heroGrid(title, {on, off = () => '', list, now, note, mineFirst}) {
+/** Characters in small squares, the way the game's own lists are. `on(key)` gets the choice, `off(key)` tells why one cannot be chosen.
+    With `team`, a list of keys, several are chosen: they stand below in their places and `on` gets the list. */
+function heroGrid(title, {on, off = () => '', list, now, note, mineFirst, team: got}) {
   const v = {q: '', el: new Set(), kind: new Set(), star: new Set()}, box = h('div', {class: 'stack'}), all = (list || Object.values(everyone)).sort((a, b) => a.name.localeCompare(b.name, lang)), fav = k => favs.has(inSquad(k));
-  const one = x => { const why = off(x.key); return h('button', {type: 'button', class: 'hero-square', title: x.name + (why && ': ' + why), 'aria-pressed': now !== undefined && String(x.key === now), disabled: !!why, style: tint(x.key), onclick: () => on(x.key)}, h('span', {class: 'tile r' + x.rarity}, picture('heroes', twinKey(x.key)) || h('b', {class: 'letter'}, x.name[0]), icon(x.element, 'corner'), fav(x.key) && icon('heart', 'liked')), h('span', {}, x.name)); };
+  const one = x => { const why = off(x.key); return h('button', {type: 'button', class: 'hero-square', title: x.name + (why && ': ' + why), 'aria-pressed': got ? String(got.includes(x.key)) : now !== undefined && String(x.key === now), disabled: !!why, 'data-key': x.key, style: tint(x.key), onclick: () => got ? flip(x.key) : on(x.key)}, h('span', {class: 'tile r' + x.rarity}, picture('heroes', twinKey(x.key)) || h('b', {class: 'letter'}, x.name[0]), icon(x.element, 'corner'), fav(x.key) && icon('heart', 'liked')), h('span', {}, x.name)); };
+  const places = got && h('div', {class: 'row places'}), flip = k => { if (got.includes(k)) got.splice(got.indexOf(k), 1); else if (got.length < SLOTS) got.push(k); fill(); box.querySelector(`[data-key="${k}"]`)?.focus({preventScroll: true}); };
   const fill = () => {
+    places?.replaceChildren(...range(1, SLOTS, n => n).map(([n]) => { const k = got[n - 1]; return k ? h('button', {type: 'button', class: 'place', title: T('Remove {0}', hero(k).name), 'aria-label': T('Remove {0}', hero(k).name), onclick: () => flip(k)}, face(k), icon('close')) : h('span', {class: 'place dim'}, n); }), h('button', {id: 'done', type: 'button', class: 'main', disabled: !got.length, onclick: () => { shut(); on(got); }}, icon('check'), T('Done')));
     const some = all.filter(x => called(x, v.q) && (!v.el.size || v.el.has(x.element)) && (!v.kind.size || v.kind.has(x.weapon)) && (!v.star.size || v.star.has(x.rarity))), own = some.filter(x => mineHero(x.key)).sort((a, b) => fav(b.key) - fav(a.key)), rest = some.filter(x => !mineHero(x.key));
     const part = (name, v) => v.length > 0 && [name && h('h3', {class: 'dim'}, name, ' · ', v.length), h('div', {class: 'squares'}, v.map(one))];
     box.replaceChildren(...[...mineFirst ? [part(own.length && T('Mine'), own), part(own.length && T('Others'), rest)] : [part('', rest), part(T('Already yours'), own)], !some.length && empty(T('Nothing found.'))].flat().filter(Boolean));
   };
   fill();
-  dialog(dialogHead(title), note && empty(note), h('div', {class: 'list-bar'}, searchField(T('Search characters'), '', q => { v.q = q; fill(); }), elementToggles(v.el, fill), classToggles(v.kind, fill), starToggles([5, 4], v.star, fill)), box);
+  dialog(dialogHead(title), note && empty(note), h('div', {class: 'list-bar'}, searchField(T('Search characters'), '', q => { v.q = q; fill(); }), elementToggles(v.el, fill), classToggles(v.kind, fill), starToggles([5, 4], v.star, fill)), box, got && h('div', {class: 'foot'}, places));
   $('dialog')?.classList.add('wide-dialog');
 }
 const addHero = () => heroGrid(T('Add character'), {on: k => { if (!mineHero(k)) putMine(m => m.characters.push(newHero(k)), () => { behind = true; }); ownHero(k); }});

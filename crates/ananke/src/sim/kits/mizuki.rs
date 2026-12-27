@@ -1,5 +1,5 @@
 //! Мидзуки (анемо, катализатор): навык — полёт во сне, пока он идёт, бьют облака, а рассеивание отряда сильнее;
-//! взрыв раскладывает закуски. Первое и второе созвездия; дальше не перенесено.
+//! взрыв раскладывает закуски. Созвездия — все шесть.
 
 use crate::num::{Num, num};
 use std::collections::BTreeMap;
@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use super::{PLAYER, abil_info, abil_info_offset, attack_info, table};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
-use crate::sim::combat::{AttackInfo, Gadget, GadgetTyp, Pos, Snapshot, cb, gadget_fn};
+use crate::sim::combat::{AttackInfo, Gadget, GadgetTyp, Snapshot, cb, gadget_fn};
 use crate::sim::data::At;
 use crate::sim::event::{Args, Ev};
 use crate::sim::mods::{Kind, Mod, stat_fn};
@@ -25,12 +25,17 @@ struct State {
     extensions: i32,
     c1_em: Num,
     c2_bonus: Num,
+    /// EM she shares with the team while dreaming, refreshed twice a second.
+    shared_em: Num,
+    c4_energy: i32,
+    /// C6: her own CRIT Rate and CRIT DMG from EM above 500.
+    c6_crit: (Num, Num),
     cloud: Option<(AttackInfo, Snapshot)>,
     cloud_src: i32,
     c2_src: i32,
 }
 
-crate::canon_struct!(State { revelation, particles, extensions, c1_em, c2_bonus, cloud } time { cloud_src, c2_src });
+crate::canon_struct!(State { revelation, particles, extensions, c1_em, c2_bonus, shared_em, c4_energy, c6_crit, cloud } time { cloud_src, c2_src });
 
 const DREAM_KEY: &str = "dreamdrifter-state";
 const PARTICLE_ICD_KEY: &str = "mizuki-particle-icd";
@@ -42,6 +47,7 @@ const REVELATION_KEY: &str = "mizuki-revelation";
 const REVELATION_ICD_KEY: &str = "mizuki-revelation-icd";
 const C1_KEY: &str = "mizuki-c1";
 const C2_KEY: &str = "mizuki-c2";
+const C6_KEY: &str = "mizuki-c6";
 const BURST_KEY: &str = "mizuki-burst";
 const CLOUD_INTERVAL: i32 = 44;
 const ATTACK_HITMARKS: [i32; 3] = [7, 19, 37];
@@ -79,16 +85,25 @@ fn burst_frames() -> Frames {
 
 pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> {
     let ch = &mut sim.chars[c];
-    if ch.cons > 2 {
-        return Err("mizuki c3+ is not implemented yet".into());
-    }
     ch.energy_max = 60.0;
     ch.normal_hit_num = 3;
     ch.burst_con = 5;
     ch.skill_con = 3;
     ch.body = super::body("yumemizukimizuki");
     let revelation = p.get("revelation").copied().unwrap_or(1) > 0;
-    ch.state = Box::new(State { revelation, particles: 0, extensions: 0, c1_em: num(0.0), c2_bonus: num(0.0), cloud: None, cloud_src: 0, c2_src: 0 });
+    ch.state = Box::new(State {
+        revelation,
+        particles: 0,
+        extensions: 0,
+        c1_em: num(0.0),
+        c2_bonus: num(0.0),
+        shared_em: num(0.0),
+        c4_energy: 0,
+        c6_crit: (num(0.0), num(0.0)),
+        cloud: None,
+        cloud_src: 0,
+        c2_src: 0,
+    });
     Ok(())
 }
 
@@ -105,7 +120,7 @@ fn dream(sim: &Sim, c: usize) -> bool {
 }
 
 fn glimmer(sim: &Sim, c: usize) -> bool {
-    state(sim, c).revelation && sim.status_active(c, STELLAR_SWIRL_KEY)
+    sim.status_active(c, STELLAR_SWIRL_KEY)
 }
 
 fn hit(c: usize, abil: &str, attack_tag: u8, icd_tag: u16, mult: f64) -> AttackInfo {
@@ -139,12 +154,6 @@ fn particle_cb(c: usize) -> Option<crate::sim::combat::CbFn> {
 fn wake(sim: &mut Sim, c: usize) {
     sim.delete_mod(c, DREAM_KEY);
     st_of(sim, c).cloud_src = -1;
-    if state(sim, c).revelation {
-        sim.delete_mod(c, REVELATION_KEY);
-        if sim.chars[c].cons >= 2 {
-            st_of(sim, c).c2_src = -1;
-        }
-    }
 }
 
 fn cloud_task(sim: &mut Sim, c: usize, travel: i32, src: i32, delay: i32) {
@@ -152,31 +161,29 @@ fn cloud_task(sim: &mut Sim, c: usize, travel: i32, src: i32, delay: i32) {
             if state(sim, c).cloud_src != src || !dream(sim, c) {
                 return;
             }
-            let Some((mut ai, snap)) = state(sim, c).cloud.clone() else { return };
-            // откровение: после рассеивания следующее облако сильнее, а в звёздном отблеске ещё и бьёт отдельно
-            let mut extra = None;
-            if state(sim, c).revelation && sim.status_active(c, REVELATION_KEY) {
-                sim.delete_mod(c, REVELATION_KEY);
-                ai.flat_dmg = sim.char_stat(c, st::EM) * 10.0;
-                extra = cb(c, |sim, a, &c| {
-                    if a.target.kind() != TargetKind::Enemy || !glimmer(sim, c) {
-                        return;
-                    }
-                    let mut ai = hit(c, "Mizuki Revelation: Radiance (Stellar Swirl)", tag::DIRECT_STELLAR_SWIRL, icd::TAG_NONE, 10.0);
-                    ai.durability = 0.0;
-                    ai.hitlag_factor = 0.0;
-                    ai.use_em = true;
-                    ai.ignore_def_percent = 1.0;
-                    let ap = sim.combat.circle_on_target(Pos::Target(a.target), None, 5.5);
-                    sim.queue_attack(ai, ap, 2, 2, vec![]);
-                });
-            }
+            let Some((ai, snap)) = state(sim, c).cloud.clone() else { return };
             let ap = sim.combat.circle_on_target(sim.primary(), None, 4.0);
-            sim.queue_attack_with_snap(ai, snap, ap, travel, vec![particle_cb(c), extra]);
+            sim.queue_attack_with_snap(ai, snap, ap, travel, vec![particle_cb(c)]);
             cloud_task(sim, c, travel, src, CLOUD_INTERVAL);
         },
         delay,
     );
+}
+
+/// Every half a second of the dream the team's share is taken from her EM again.
+fn share_em(sim: &mut Sim, c: usize, src: i32) {
+    if !state(sim, c).revelation || state(sim, c).cloud_src != src || !dream(sim, c) {
+        return;
+    }
+    let em = sim.non_extra_stat(c, st::EM) * 0.1;
+    st_of(sim, c).shared_em = em;
+    sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| share_em(sim, c, src), 30);
+}
+
+fn c6_update(sim: &mut Sim, c: usize) {
+    let over = (sim.non_extra_stat(c, st::EM) - 500.0).max(0.0);
+    st_of(sim, c).c6_crit = ((over * 0.0004).min(0.2), (over * 0.0016).min(0.8));
+    sim.queue_char_task(c, c, |sim, &c| c6_update(sim, c), 30);
 }
 
 fn c1_task(sim: &mut Sim, c: usize, src: i32, delay: i32) {
@@ -210,13 +217,13 @@ fn c2_ticker(sim: &mut Sim, c: usize, src: i32) {
     if !dream(sim, c) || state(sim, c).c2_src != src {
         return;
     }
-    let area = sim.circle_on_player(None, 10.0);
+    let area = sim.circle_on_player(None, 20.0);
     for e in sim.combat.enemies_within(&area) {
         for ele in [Element::Pyro, Element::Hydro, Element::Electro, Element::Cryo, Element::Anemo] {
             sim.enemy_add_resist_mod(e, &format!("{C2_KEY}-{}", ele.name()), 60, true, ele, -0.20);
         }
     }
-    sim.add_task((c, At(src)), |sim, &(c, At(src))| c2_ticker(sim, c, src), 18);
+    sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| c2_ticker(sim, c, src), 42);
 }
 
 /// Закуска: статы — на момент появления; лежит у ног, поэтому её подбирают, как только можно, — через 18 кадров.
@@ -231,6 +238,11 @@ fn snack(sim: &mut Sim, c: usize) {
     g.on_touch = Some(gadget_fn((ai, snap), |sim, key, (ai, snap)| {
         let ap = sim.combat.circle_on_target(sim.primary(), None, 4.0);
         sim.queue_attack_with_snap(ai.clone(), snap.clone(), ap, 0, vec![]);
+        let c = ai.actor;
+        if sim.chars[c].cons >= 4 && state(sim, c).c4_energy > 0 {
+            st_of(sim, c).c4_energy -= 1;
+            sim.add_energy(c, "mizuki-c4", 5.0);
+        }
         sim.kill_gadget(key);
     }));
     sim.add_gadget(g);
@@ -238,6 +250,49 @@ fn snack(sim: &mut Sim, c: usize) {
 
 impl Kit for Mizuki {
     fn init(&self, sim: &mut Sim, c: usize) -> KResult<()> {
+        if state(sim, c).revelation {
+            // her swirl strengthens the next skill hit, and in Radiance adds a stellar hit to it
+            for (ev, _) in SWIRLS {
+                sim.subscribe(ev, "mizuki-swirl", c, |sim, a, &c| {
+                    let Args::Hit { target: TargetRef::Enemy(_), atk } = a else { return };
+                    if atk.info.actor != c || sim.status_active(c, REVELATION_ICD_KEY) || sim.status_active(c, REVELATION_KEY) {
+                        return;
+                    }
+                    sim.add_status(c, REVELATION_ICD_KEY, 150, true);
+                    sim.queue_char_task(c, c, |sim, &c| sim.add_status(c, REVELATION_KEY, -1, false), 15);
+                });
+            }
+            sim.subscribe(Ev::EnemyHit, "mizuki-on-skill-hit", c, |sim, a, &c| {
+                let Args::Hit { target, atk } = a else { return };
+                if atk.info.attack_tag != tag::ELEMENTAL_ART || atk.info.actor != c || !sim.status_active(c, REVELATION_KEY) {
+                    return;
+                }
+                sim.queue_char_task(c, c, |sim, &c| sim.delete_mod(c, REVELATION_KEY), 15);
+                atk.info.flat_dmg += sim.char_stat(c, st::EM) * 10.0;
+                if !glimmer(sim, c) {
+                    return;
+                }
+                let mut ai = hit(c, "Dreamdrifter (Stellar Swirl)", tag::DIRECT_STELLAR_SWIRL, icd::TAG_NONE, 10.0);
+                ai.durability = 0.0;
+                ai.poise_dmg = 30.0;
+                ai.hitlag_factor = 0.0;
+                ai.use_em = true;
+                ai.ignore_def_percent = 1.0;
+                let ap = sim.combat.single_target(sim.combat.key_of(*target));
+                sim.queue_attack(ai, ap, 12, 12, vec![]);
+            });
+            for i in 0..sim.chars.len() {
+                let amount = stat_fn(c, |sim, &c| {
+                    if !dream(sim, c) {
+                        return None;
+                    }
+                    let mut m = zero_stats();
+                    m[st::EM] = state(sim, c).shared_em;
+                    Some(m)
+                });
+                sim.add_mod(i, Mod::new("mizuki-revelation-share-em", -1, Kind::Stat { stat: None, extra: true, amount }));
+            }
+        }
         for i in 0..sim.chars.len() {
             let m = Mod::react(SWIRL_BUFF_KEY, -1, c, |sim, ai, &c| {
                 if !dream(sim, c) || ai.amped || ai.catalyzed {
@@ -259,29 +314,6 @@ impl Kit for Mizuki {
                 wake(sim, c);
             }
         });
-        if state(sim, c).revelation {
-            for (ev, _) in SWIRLS {
-                sim.subscribe(ev, REVELATION_KEY, c, |sim, a, &c| {
-                    let Args::Hit { target: TargetRef::Enemy(_), atk } = a else { return };
-                    if atk.info.actor != c || sim.player.active != c || !dream(sim, c) || sim.status_active(c, REVELATION_ICD_KEY) {
-                        return;
-                    }
-                    sim.add_status(c, REVELATION_ICD_KEY, 150, true);
-                    sim.add_status(c, REVELATION_KEY, -1, false);
-                });
-            }
-            for i in 0..sim.chars.len() {
-                let amount = stat_fn(c, |sim, &c| {
-                    let mut m = zero_stats();
-                    if !dream(sim, c) {
-                        return None;
-                    }
-                    m[st::EM] = sim.non_extra_stat(c, st::EM) * 0.1;
-                    Some(m)
-                });
-                sim.add_mod(i, Mod::new("mizuki-revelation-em", -1, Kind::Stat { stat: Some(st::EM), extra: true, amount }));
-            }
-        }
         if sim.chars[c].ascension >= 1 {
             for (ev, name) in SWIRLS {
                 sim.subscribe(ev, &format!("mizuki-a1-swirl-{name}"), c, |sim, a, &c| {
@@ -314,31 +346,29 @@ impl Kit for Mizuki {
                 let Args::Hit { target: TargetRef::Enemy(e), atk } = a else { return };
                 let e = *e;
                 use tag::*;
-                if !sim.combat.enemies[e].status_active(C1_KEY, sim.f)
-                    || !matches!(atk.info.attack_tag, SWIRL_CRYO | SWIRL_ELECTRO | SWIRL_HYDRO | SWIRL_PYRO | REACTION_STELLAR_SWIRL)
-                    || atk.info.flat_dmg == 0.0
-                {
+                let k = match atk.info.attack_tag {
+                    SWIRL_CRYO | SWIRL_ELECTRO | SWIRL_HYDRO | SWIRL_PYRO => 11.0,
+                    REACTION_STELLAR_SWIRL if atk.info.element == Element::Anemo => 5.5,
+                    _ => return,
+                };
+                if !sim.combat.enemies[e].status_active(C1_KEY, sim.f) || atk.info.flat_dmg == 0.0 {
                     return;
                 }
-                atk.info.flat_dmg += 11.0 * state(sim, c).c1_em;
+                atk.info.flat_dmg += k * state(sim, c).c1_em;
                 atk.info.abil += " (Mizuki C1)";
                 sim.enemy_delete_status(e, C1_KEY);
-                if !state(sim, c).revelation {
-                    return;
-                }
-                let mult = if atk.info.attack_tag == REACTION_STELLAR_SWIRL { 5.5 } else { 11.0 };
-                let mut ai = hit(c, "Mizuki C1", NONE, icd::TAG_NONE, mult);
+                let mut ai = hit(c, "Mizuki C1 (Anemo)", NONE, icd::TAG_NONE, 10.0);
                 ai.hitlag_factor = 0.0;
                 ai.use_em = true;
                 if glimmer(sim, c) {
-                    ai.abil += " (Stellar Swirl)";
+                    ai.abil = "Mizuki C1 (Stellar Swirl)".into();
                     ai.attack_tag = DIRECT_STELLAR_SWIRL;
                     ai.mult = num(4.0);
                     ai.ignore_def_percent = 1.0;
                     ai.durability = 0.0;
                 }
-                let ap = sim.combat.circle_on_target(Pos::Target(TargetRef::Enemy(e)), None, 5.5);
-                sim.queue_attack(ai, ap, 3, 3, vec![]);
+                let ap = sim.combat.single_target(sim.combat.key_of(TargetRef::Enemy(e)));
+                sim.queue_attack(ai, ap, 0, 0, vec![]);
             });
         }
         if sim.chars[c].cons >= 2 {
@@ -357,6 +387,41 @@ impl Kit for Mizuki {
                 sim.add_mod(i, m);
             }
         }
+        if sim.chars[c].cons >= 6 {
+            sim.subscribe(Ev::EnemyHit, C6_KEY, c, |sim, a, &c| {
+                let Args::Hit { target: TargetRef::Enemy(_), atk } = a else { return };
+                use tag::*;
+                if dream(sim, c) && matches!(atk.info.attack_tag, SWIRL_CRYO | SWIRL_ELECTRO | SWIRL_HYDRO | SWIRL_PYRO) {
+                    atk.snapshot.stats[st::CR] = num(0.3);
+                    atk.snapshot.stats[st::CD] = num(1.0);
+                }
+            });
+            sim.subscribe(Ev::SpecialReactionAttack, "mizuki-c6-stellarswirl", c, |sim, a, &c| {
+                let Args::Hit { atk, .. } = a else { return };
+                if dream(sim, c) && atk.info.attack_tag == tag::REACTION_STELLAR_SWIRL {
+                    atk.snapshot.stats[st::CR] += 0.1;
+                    atk.snapshot.stats[st::CD] += 0.2;
+                }
+            });
+            for i in 0..sim.chars.len() {
+                let m = Mod::attack(C6_KEY, -1, (), |_, atk, _, _| {
+                    let mut m = zero_stats();
+                    m[st::CR] = num(0.1);
+                    m[st::CD] = num(0.2);
+                    (atk.info.attack_tag == tag::DIRECT_STELLAR_SWIRL).then_some(m)
+                });
+                sim.add_mod(i, m);
+            }
+            if state(sim, c).revelation {
+                c6_update(sim, c);
+                let amount = stat_fn(c, |sim, &c| {
+                    let mut m = zero_stats();
+                    (m[st::CR], m[st::CD]) = state(sim, c).c6_crit;
+                    Some(m)
+                });
+                sim.add_mod(c, Mod::new("mizuki-c6-revelation", -1, Kind::Stat { stat: None, extra: true, amount }));
+            }
+        }
         Ok(())
     }
 
@@ -366,7 +431,7 @@ impl Kit for Mizuki {
             if a == Action::Skill {
                 return (true, Failure::None);
             }
-            if !matches!(a, Action::Dash | Action::Swap | Action::Burst) {
+            if !matches!(a, Action::Dash | Action::Swap | Action::Burst | Action::Walk) {
                 return (false, Failure::None);
             }
         }
@@ -426,6 +491,7 @@ impl Kit for Mizuki {
         s.cloud = Some((ai, snap));
         s.cloud_src = src;
         cloud_task(sim, c, p.get("travel").copied().unwrap_or(30) as i32, src, 18);
+        share_em(sim, c, src);
         if sim.chars[c].cons >= 1 {
             c1_task(sim, c, src, 4);
         }
@@ -445,6 +511,7 @@ impl Kit for Mizuki {
         let ap = sim.combat.circle_on_target(sim.primary(), None, 8.0);
         sim.queue_attack(ai, ap, BURST_HITMARK, BURST_HITMARK, vec![]);
         sim.add_status(c, BURST_KEY, 12 * 60, false);
+        st_of(sim, c).c4_energy = 4;
         for i in (90..=12 * 60).step_by(90) {
             sim.add_task(c, |sim, &c| snack(sim, c), BURST_HITMARK + i);
         }

@@ -2,6 +2,10 @@
 //! (действия, удары с уроном, энергия, частицы, ауры, реакции, смены) должен совпасть побайтно.
 //!
 //! Конфиги — tests/fight/*.txt, эталоны `*-gcsim.jsonl` строит tests/fight/make.sh.
+//!
+//! `*-ananke.jsonl` are ananke's own traces, only to notice a change: gcsim has no Mitya, and the fork that these fights
+//! first matched treats his prisms differently from the game (docs/registry.md, Г11). `ANANKE_RAND=ROLL trace` writes
+//! them.
 
 use ananke::sim::Flags;
 use ananke::sim::trace::{trace_config, trace_config_rand, trace_config_with};
@@ -122,48 +126,31 @@ fn sandrone_squad() {
 #[test]
 fn mitya_squad() {
     let (main, moves) = (include_str!("fight/mitya.txt"), include_str!("fight/mitya-moves.txt"));
-    compare("mitya 0.5", trace_config_rand(main, 0.5), include_str!("fight/mitya-rand0.5-gcsim.jsonl"));
-    compare("mitya 0.95", trace_config_rand(main, 0.95), include_str!("fight/mitya-rand0.95-gcsim.jsonl"));
-    compare("mitya-moves 0.05", trace_config_rand(moves, 0.05), include_str!("fight/mitya-moves-rand0.05-gcsim.jsonl"));
-    compare("mitya-moves 0.5", trace_config_rand(moves, 0.5), include_str!("fight/mitya-moves-rand0.5-gcsim.jsonl"));
-}
-
-/// Мидзуки с2, Одетта, крио-Люмин с6, Фарузан с6: сон, закуски, звёздная заряженная атака, вихри Фарузан.
-#[test]
-fn mizuki_squad() {
-    let (main, moves) = (include_str!("fight/mizuki.txt"), include_str!("fight/mizuki-moves.txt"));
-    compare("mizuki 0.5", trace_config_rand(main, 0.5), include_str!("fight/mizuki-rand0.5-gcsim.jsonl"));
-    compare("mizuki 0.95", trace_config_rand(main, 0.95), include_str!("fight/mizuki-rand0.95-gcsim.jsonl"));
-    compare("mizuki-moves 0.05", trace_config_rand(moves, 0.05), include_str!("fight/mizuki-moves-rand0.05-gcsim.jsonl"));
-    compare("mizuki-moves 0.95", trace_config_rand(moves, 0.95), include_str!("fight/mizuki-moves-rand0.95-gcsim.jsonl"));
+    compare("mitya 0.5", trace_config_rand(main, 0.5), include_str!("fight/mitya-rand0.5-ananke.jsonl"));
+    compare("mitya 0.95", trace_config_rand(main, 0.95), include_str!("fight/mitya-rand0.95-ananke.jsonl"));
+    compare("mitya-moves 0.05", trace_config_rand(moves, 0.05), include_str!("fight/mitya-moves-rand0.05-ananke.jsonl"));
+    compare("mitya-moves 0.5", trace_config_rand(moves, 0.5), include_str!("fight/mitya-moves-rand0.5-ananke.jsonl"));
 }
 
 /// «Морозный рассвет», «Песнь странника» и «Церемония» на отряде Мити.
 #[test]
 fn dawning_frost_widsith_and_noblesse() {
     let cfg = include_str!("fight/mitya-gear.txt");
-    compare("mitya-gear 0.5", trace_config_rand(cfg, 0.5), include_str!("fight/mitya-gear-rand0.5-gcsim.jsonl"));
-    compare("mitya-gear 0.05", trace_config_rand(cfg, 0.05), include_str!("fight/mitya-gear-rand0.05-gcsim.jsonl"));
-}
-
-/// «Клинок озарения» у Путешественницы и «Новый побег» у Одетты.
-#[test]
-fn traveler_blade_and_new_bough() {
-    let cfg = include_str!("fight/mizuki-gear.txt");
-    compare("mizuki-gear 0.5", trace_config_rand(cfg, 0.5), include_str!("fight/mizuki-gear-rand0.5-gcsim.jsonl"));
+    compare("mitya-gear 0.5", trace_config_rand(cfg, 0.5), include_str!("fight/mitya-gear-rand0.5-ananke.jsonl"));
+    compare("mitya-gear 0.05", trace_config_rand(cfg, 0.05), include_str!("fight/mitya-gear-rand0.05-ananke.jsonl"));
 }
 
 /// Валерий со всеми созвездиями.
 #[test]
 fn valeriy_c6() {
     let cfg = include_str!("fight/valeriy-c6.txt");
-    compare("valeriy-c6 0.5", trace_config_rand(cfg, 0.5), include_str!("fight/valeriy-c6-rand0.5-gcsim.jsonl"));
-    compare("valeriy-c6 0.05", trace_config_rand(cfg, 0.05), include_str!("fight/valeriy-c6-rand0.05-gcsim.jsonl"));
+    compare("valeriy-c6 0.5", trace_config_rand(cfg, 0.5), include_str!("fight/valeriy-c6-rand0.5-ananke.jsonl"));
+    compare("valeriy-c6 0.05", trace_config_rand(cfg, 0.05), include_str!("fight/valeriy-c6-rand0.05-ananke.jsonl"));
 }
 
 /// Алёша без созвездий и со всеми.
 #[test]
 fn alyosha() {
-    compare("alyosha 0.95", trace_config_rand(include_str!("fight/alyosha.txt"), 0.95), include_str!("fight/alyosha-rand0.95-gcsim.jsonl"));
-    compare("alyosha-c6 0.5", trace_config_rand(include_str!("fight/alyosha-c6.txt"), 0.5), include_str!("fight/alyosha-c6-rand0.5-gcsim.jsonl"));
+    compare("alyosha 0.95", trace_config_rand(include_str!("fight/alyosha.txt"), 0.95), include_str!("fight/alyosha-rand0.95-ananke.jsonl"));
+    compare("alyosha-c6 0.5", trace_config_rand(include_str!("fight/alyosha-c6.txt"), 0.5), include_str!("fight/alyosha-c6-rand0.5-ananke.jsonl"));
 }

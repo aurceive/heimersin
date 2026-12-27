@@ -29,7 +29,7 @@ pub const BEAMS: [&str; 8] = [
 
 /// Рывок, прыжок, шаг и заряженная — только у того, кто уже на поле.
 pub fn stays(what: &str) -> bool {
-    matches!(what.split('[').next(), Some("dash" | "jump" | "walk" | "charge"))
+    matches!(what.split('[').next(), Some("dash" | "jump" | "walk" | "charge" | "high_plunge"))
 }
 
 /// Действия героя. Новому герою — своя строка; без неё — общий набор.
@@ -47,9 +47,18 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "faruzan" => v.push(("aim", false)),
         "alyosha" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),
+        // the plunge is only possible right after the skill, and nothing else is until then
+        "kaedeharakazuha" => v.extend([("skill[hold=1]", true), ("high_plunge", false), ("charge", false)]),
+        // recasting the skill moves Oz
+        "fischl" => v.extend([("skill[recast=1]", false), ("aim", false)]),
         _ => v.push(("charge", false)),
     }
     v
+}
+
+/// What must follow this action at once: Kazuha is in the air after his skill.
+pub fn then(key: &str, what: &str) -> Option<&'static str> {
+    (key == "kaedeharakazuha" && what.starts_with("skill")).then_some("high_plunge")
 }
 
 /// Измерен ли в gcsim шаг после обычной атаки. У этих героев нет (у Анастасии в игре «н1, шаг, н1» — 45–52 кадра, а не

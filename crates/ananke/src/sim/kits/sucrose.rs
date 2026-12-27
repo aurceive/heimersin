@@ -11,7 +11,7 @@ use crate::sim::combat::{AttackInfo, AttackPattern, CbFn, cb};
 use crate::sim::event::{Args, Ev};
 use crate::sim::mods::{Kind, Mod, stat_fn};
 use crate::sim::tables::{icd, sucrose as t};
-use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, TargetRef, st, tag, zero_stats};
+use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, st, tag, zero_stats};
 use crate::sim::{Sim, SimResult};
 
 pub struct Sucrose;
@@ -136,10 +136,7 @@ fn absorb_check(sim: &mut Sim, c: usize, count: i32, max: i32) {
         return;
     }
     let area = sim.kit_state_ref::<State>(c).area.clone().expect("burst area");
-    let found = [Element::Pyro, Element::Hydro, Element::Electro, Element::Cryo].into_iter().find(|&e| {
-        (0..sim.combat.enemies.len()).any(|i| sim.combat.enemies[i].base.will_land(&area) && sim.aura_contains(TargetRef::Enemy(i), e))
-    });
-    let Some(e) = found else {
+    let Some(e) = sim.absorb_check(&area) else {
         sim.add_task((c, count + 1, max), |sim, &(c, count, max)| absorb_check(sim, c, count, max), 18);
         return;
     };

@@ -49,6 +49,8 @@ const SHAPES = {
   heartless: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20 4.7 12.7a4.6 4.6 0 0 1 6.5-6.500l.8.8.8-.8a4.6 4.6 0 0 1 6.5 6.500L12 20Z"/>',
   twins: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 9h11v11H9V9Zm-3 6H4V4h11v2"/>',
   next: '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m10 7 5 5-5 5"/>',
+  link: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9.5 14.5 5-5M11 7l2.200-2.200a4.200 4.200 0 0 1 6 6L17 13M13 17l-2.200 2.200a4.200 4.200 0 0 1-6-6L7 11"/>',
+  image: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M4 5h16v14H4V5Zm0 11 4.500-4.500 4 4 2.500-2.500 5 5M15.500 9.200h.010"/>',
   copy: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 9h11v11H9V9ZM6 15H4V4h11v2"/>',
   pencil: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m4 20 .8-4.200L16.500 4.100l3.400 3.400L8.200 19.200 4 20Zm10.500-13.900 3.400 3.400"/>',
   dots: '<path d="M12 7.500a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600Zm0 6.300a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600Zm0 6.300a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600Z"/>',
