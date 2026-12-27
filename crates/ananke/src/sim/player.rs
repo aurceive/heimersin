@@ -59,6 +59,7 @@ pub struct Player {
     pub dash_stam_mods: Vec<(String, i32, f64)>,
     /// Weapon infusion of each hero.
     pub infusion: [Option<Infusion>; super::react::MAX_CHARS],
+    pub dew: super::bloom::Dew,
 }
 
 /// Weapon infusion: attacks with these tags take the element.
@@ -99,6 +100,7 @@ impl Player {
             stam_mods: Vec::new(),
             dash_stam_mods: Vec::new(),
             infusion: Default::default(),
+            dew: Default::default(),
         }
     }
 }
@@ -365,6 +367,7 @@ impl Sim {
         }
         self.shields_tick();
         self.animation_tick();
+        self.player.dew.tick(self.f);
         for c in 0..self.chars.len() {
             self.char_tick(c);
         }
@@ -459,6 +462,7 @@ impl crate::sim::data::Canon for Player {
             stam_mods,
             dash_stam_mods,
             infusion,
+            dew,
         } = self;
         (active, stam, airborne, swap_cd, swap_icd, dash_lockout, last_action).canon(w);
         (swap_delay, ani).canon(w);
@@ -467,5 +471,6 @@ impl crate::sim::data::Canon for Player {
         crate::sim::data::canon_expiring(stam_mods, w);
         crate::sim::data::canon_expiring(dash_stam_mods, w);
         infusion.iter().for_each(|i| i.canon(w));
+        dew.canon(w);
     }
 }

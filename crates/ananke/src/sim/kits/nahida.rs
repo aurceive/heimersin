@@ -165,7 +165,7 @@ fn shrine(sim: &mut Sim, c: usize, src: i32, area: &AttackPattern) {
     }
 }
 
-/// C2: reactions of dendro crit on the marked, and quicken lowers their defense.
+/// C2: reactions of dendro crit on the marked, Lunar-Bloom crits harder, and quicken lowers their defense.
 fn c2(sim: &mut Sim, c: usize) {
     sim.subscribe(Ev::EnemyHit, "nahida-c2-reaction-dmg-buff", (), |sim, a, _| {
         let Args::Hit { target, atk } = a else { return };
@@ -174,6 +174,16 @@ fn c2(sim: &mut Sim, c: usize) {
             atk.snapshot.stats[st::CD] = num(1.0);
         }
     });
+    for i in 0..sim.chars.len() {
+        let m = Mod::attack("nahida-c2-lunarbloom", -1, (), |sim, atk, t, _| {
+            (atk.info.attack_tag == tag::DIRECT_LUNAR_BLOOM && is_marked(sim, t)).then(|| {
+                let mut m = zero_stats();
+                (m[st::CR], m[st::CD]) = (num(0.1), num(0.2));
+                m
+            })
+        });
+        sim.add_mod(i, m);
+    }
     for ev in [Ev::Quicken, Ev::Aggravate, Ev::Spread] {
         sim.subscribe(ev, "nahida-c2-def-shred", c, |sim, a, _| {
             let Args::Hit { target, .. } = a else { return };

@@ -567,7 +567,7 @@ impl Sim {
                     for c in 0..n {
                         self.add_mod(c, mods::Mod::stat_const("dendro-res-50", -1, Some(st::EM), equip::one_stat(st::EM, 50.0)));
                     }
-                    for e in [Ev::Burning, Ev::Bloom, Ev::Quicken] {
+                    for e in [Ev::Burning, Ev::Bloom, Ev::LunarBloom, Ev::Quicken] {
                         self.subscribe(e, "dendro-res", (false, "dendro-res-30", 30.0), give);
                     }
                     for e in [Ev::Aggravate, Ev::Spread, Ev::Hyperbloom, Ev::Burgeon] {

@@ -144,7 +144,7 @@ const BIFS: [(&str, Bif); 25] = [
 /// Типы аргументов встроенной функции с проверкой каждого аргумента.
 fn bif_types(b: Bif) -> &'static [&'static str] {
     match b {
-        Bif::Wait | Bif::Delay | Bif::SetSwapIcd | Bif::SetDefaultTarget | Bif::Movement | Bif::IsEven => &["number"],
+        Bif::Wait | Bif::Delay | Bif::SetSwapIcd | Bif::SetStartingVerdantDew | Bif::SetDefaultTarget | Bif::Movement | Bif::IsEven => &["number"],
         Bif::Sin | Bif::Cos | Bif::Asin | Bif::Acos => &["number"],
         Bif::SetPlayerPos => &["number", "number"],
         Bif::SetTargetPos => &["number", "number", "number"],
@@ -1075,7 +1075,6 @@ impl Vm {
                         }
                         return Err("kill_target and is_target_dead are not supported yet".into());
                     }
-                    Bif::SetStartingVerdantDew => return Err("set_starting_verdant_dew is not supported yet".into()),
                     Bif::SetOnTick => return Err("set_on_tick is not supported yet".into()),
                     Bif::Print => {}
                     Bif::Type => {
@@ -1280,6 +1279,17 @@ impl Vm {
                     n => Some(names::Element::from_name(n).map(Element::from_gcsl).ok_or_else(|| format!("pick_up_crystallize argument element {n} is not a valid element"))?),
                 };
                 Val::Num(bton(sim.pick_up_shard(ele)))
+            }
+            Bif::SetStartingVerdantDew => {
+                let n = num(&a[0]).to_i();
+                if !(0..=3).contains(&n) {
+                    return Err(format!("invald value for set_starting_verdant_dew, expected integer between 0-3, got {n}"));
+                }
+                if sim.f > 1 {
+                    return Err(format!("cannot call set_starting_verdant_dew after frame 1, got frame {}", sim.f));
+                }
+                sim.player.dew.verdant = n;
+                Val::Null
             }
             Bif::SetSwapIcd => {
                 let f = num(&a[0]).to_i();
@@ -1562,7 +1572,10 @@ fn field(sim: &mut Sim, f: &[String]) -> R<Value> {
         }
         "previous-action" => Value::Int(sim.player.last_action.typ as i64),
         "airborne" => Value::Bool(sim.player.airborne != super::player::Airborne::Grounded),
-        "construct" | "gadgets" | "dew" | "verdant-dew" | "moonridge-dew" | "keys" | "previous-char" => {
+        "dew" => Value::Int(sim.player.dew.total()),
+        "verdant-dew" => Value::Int(sim.player.dew.verdant),
+        "moonridge-dew" => Value::Int(sim.player.dew.moonridge),
+        "construct" | "gadgets" | "keys" | "previous-char" => {
             return Err(format!("condition .{} is not supported yet", f[0]));
         }
         name => match char_key(name) {

@@ -2,7 +2,7 @@
 //! что ананке умеет.
 
 /// Оружие: ключ, пробуждение, одно ли оно на отряд.
-pub const WEAPONS: [(&str, i64, bool); 36] = [
+pub const WEAPONS: [(&str, i64, bool); 37] = [
     ("jadevista", 1, false),
     ("favoniuswarbow", 5, false),
     ("echoesoftheheart", 5, false),
@@ -39,6 +39,7 @@ pub const WEAPONS: [(&str, i64, bool); 36] = [
     ("fruitoffulfillment", 5, false),
     ("ironsting", 5, false),
     ("cinnabarspindle", 5, true),
+    ("blackmarrowlantern", 5, false),
 ];
 
 /// Сеты, у которых ананке знает четыре предмета.

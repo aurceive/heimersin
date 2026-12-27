@@ -16,6 +16,7 @@ pub mod ineffa;
 pub mod kaeya;
 pub mod kazuha;
 pub mod kuki;
+pub mod lauma;
 pub mod luminecryo;
 pub mod mitya;
 pub mod mizuki;
@@ -47,10 +48,10 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 32] = [
+pub const HEROES: [&str; 33] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
-    "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli",
+    "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma",
 ];
 
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
@@ -87,6 +88,7 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "kukishinobu" => &kuki::Kuki,
         "albedo" => &albedo::Albedo,
         "zhongli" => &zhongli::Zhongli,
+        "lauma" => &lauma::Lauma,
         _ => return None,
     })
 }
@@ -94,7 +96,7 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "danica" | "varka" | "sandrone" => WeaponClass::Claymore,
-        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" => WeaponClass::Catalyst,
+        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" => WeaponClass::Catalyst,
         "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" => WeaponClass::Sword,
         "anastasya" | "faruzan" | "fischl" => WeaponClass::Bow,
         "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" => WeaponClass::Spear,
@@ -138,6 +140,7 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "kukishinobu" => kuki::new(sim, c, params),
         "albedo" => albedo::new(sim, c, params),
         "zhongli" => zhongli::new(sim, c, params),
+        "lauma" => lauma::new(sim, c, params),
         _ => Err(format!("character {key} is not implemented yet")),
     }
 }
