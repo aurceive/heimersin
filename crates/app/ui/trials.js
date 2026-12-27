@@ -7,9 +7,11 @@
 const tried = new WeakMap(); // by team: {bursts, levels}
 let trying = null; // {e, kind, done, all}
 
+/** What an answer depends on: the team and, for some questions, what was chosen beside the button. */
+const trialKey = (e, kind) => flat(pack(e.model)) + e.lag + (kind === 'mates' ? matesKey(e) : '');
 /** Run one question at a time for the open team; `work(run, going, step)` gives the answer that is kept with the team's key. */
 async function tryOut(kind, work) {
-  const e = ed, key = flat(pack(e.model)) + e.lag, run = trying = {e, kind, done: 0, all: 0}, going = () => trying === run, draw = drawTrials;
+  const e = ed, key = trialKey(e, kind), run = trying = {e, kind, done: 0, all: 0}, going = () => trying === run, draw = drawTrials;
   try {
     draw();
     const got = await work(run, going, () => { run.done++; draw(); });
@@ -22,7 +24,7 @@ async function tryOut(kind, work) {
 const drawTrials = () => { drawBursts(); drawLevels(); drawPulls(); drawMates(); };
 /** The heading of such a section, with its button, and the answer if there is one: {head, r, old, run}. */
 function trialHead(kind, title, ask) {
-  const e = ed, r = tried.get(e)?.[kind], run = trying?.e === e && trying.kind === kind && trying, old = !!r && r.key !== flat(pack(e.model)) + e.lag, can = !trouble(e.model) && !e.error;
+  const e = ed, r = tried.get(e)?.[kind], run = trying?.e === e && trying.kind === kind && trying, old = !!r && r.key !== trialKey(e, kind), can = !trouble(e.model) && !e.error;
   return {r, old, run, head: h('div', {class: 'row spread'}, h('h2', {}, title), h('div', {class: 'row'}, run
     ? [h('span', {class: 'dim num', 'aria-live': 'polite'}, run.all ? T('{0} of {1}', run.done, run.all) : ''), h('button', {type: 'button', onclick: () => { trying = null; drawTrials(); }}, T('Stop'))]
     : (!r || old) && h('button', {id: `ed-${kind}-go`, type: 'button', disabled: !can || !!trying, onclick: guard(ask)}, icon('sort'), r ? T('Calculate again') : T('Calculate'))))};
@@ -208,10 +210,13 @@ function withMates(m, list) {
   return next;
 }
 let onlyMates = false;
+const matesKey = e => [onlyMates, ...e.model.heroes.map(x => x.key).filter(k => stays(e).has(k))].join();
+/** An owned Traveler can take any element, whichever one the inventory names. */
+const ownedMate = k => mineHero(k) || wearer(inSquad(k)) === 'traveler' && mine.characters.some(x => wearer(x.key) === 'traveler');
 const tryMates = () => tryOut('mates', async (run, going, step) => {
   const e = ed, m = clone(e.model), lag = e.lag, here = new Set(m.heroes.map(x => inSquad(x.key))), out = m.heroes.map(x => x.key).filter(k => !stays(e).has(k));
   if (!out.length) throw new Error(T('Leave at least one character to replace.'));
-  const come = meta.heroes.map(x => x.key).filter(k => !here.has(inSquad(k)) && (!onlyMates || mineHero(k)));
+  const come = meta.heroes.map(x => x.key).filter(k => !here.has(inSquad(k)) && (!onlyMates || ownedMate(k)));
   if (!come.length) throw new Error(T('There is nobody to try.'));
   const gear = new Map(await Promise.all(come.map(async k => [k, await gearFor(k)]))), PAIRS = 12;
   const make = list => ({list, model: withMates(m, list)}), singles = out.flatMap(o => come.map(k => make([[o, gear.get(k)]]))).filter(s => !trouble(s.model));
@@ -237,10 +242,10 @@ function drawMates() {
   if (box.hidden) return;
   const x = trialHead('mates', T('Who else could play'), tryMates), rows = x.r?.rows || [], shown = allMates ? rows : rows.slice(0, 8), locked = stays(e);
   const who = h('div', {class: 'row'}, h('span', {class: 'dim small'}, T('Stay:')), m.heroes.map(y => h('button', {type: 'button', class: 'press', 'aria-pressed': String(locked.has(y.key)), disabled: !!x.run, onclick: () => { if (!locked.delete(y.key)) locked.add(y.key); drawMates(); }}, face(y.key, 'round'), hero(y.key).name)),
-    mine.characters.length > 0 && h('label', {class: 'check'}, h('input', {type: 'checkbox', checked: onlyMates, disabled: !!x.run, onchange: v => { onlyMates = v.target.checked; }}), T('Only mine')));
+    mine.characters.length > 0 && h('label', {class: 'check'}, h('input', {type: 'checkbox', checked: onlyMates, disabled: !!x.run, onchange: v => { onlyMates = v.target.checked; drawMates(); }}), T('Only mine')));
   const keep = s => guard(async () => { const name = `${nameOf(e)}: ${s.list.map(([, y]) => hero(y.key).name).join(', ')}`; await keepNow(e); await keepTeam({model: pack(s.model), lag: e.lag}, name); })();
   const line = s => h('div', {class: 'pull-row mate-row'}, h('span', {class: 'row'}, s.list.map(([o, y]) => h('span', {class: 'pull'}, face(o, 'round'), icon('next'), face(y.key, 'round'), h('b', {class: 'cut'}, hero(y.key).name)))), gainText(s.gain), act('plus', T('As a new team'), () => keep(s), 'quiet'));
-  box.replaceChildren(...[x.head, who, !x.r && !x.run && empty(T('Every character the simulator knows takes the place and the turns of a teammate, with their best build from the Base; the best are also tried in pairs.')), staleNote(x),
+  box.replaceChildren(...[x.head, who, !x.r && !x.run && empty(T('Every character the simulator knows takes the place and the turns of a teammate, with their best build from the Base; the best are also tried in pairs.')), x.old && !x.run && h('p', {class: 'warn small'}, T('The team or the choice has changed since: these numbers are for the earlier one.')),
     x.r && (rows.length ? h('div', {class: 'pulls' + (x.old ? ' old' : '')}, shown.map(line)) : empty(T('Nobody could play these turns.'))),
     rows.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { allMates = !allMates; drawMates(); }}, allMates ? T('Only the best') : T('Show all: {0}', rows.length)),
     x.r && h('p', {class: 'dim small'}, T('The turns are borrowed, so these numbers are a lower bound: a rotation found for the new team can be much better.'), x.r.lost > 0 && ' ' + T('Could not play: {0}.', x.r.lost))].filter(Boolean));
