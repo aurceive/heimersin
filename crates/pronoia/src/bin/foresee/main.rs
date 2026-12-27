@@ -9,6 +9,9 @@
 //! finds in `-s` seconds. With `-spoil k` they are swept by the real rules instead ([`Table::sweep`]), after `k` changes to the
 //! inherited filling at most, and compared with a climb of the same length.
 //!
+//! `foresee rotation.txt -screen carry [-s seconds] [-seed z]` — a search that plays one fight for each of many orders of casts
+//! and climbs only from the best, against the shakes of `solve` ([`screens`]).
+//!
 //! `foresee rotation.txt -o out.jsonl [-from edits] [-steps n] [-pack n] [-truth n] [-seed z]`
 //!
 //! - `-from` — walk this many random edits away from the rotation first, so there is something to improve;
@@ -31,7 +34,8 @@ use ananke::sim::eval::{Code, Fight};
 use pronoia::search::acts::{self, code};
 use pronoia::search::beam::{Team, lines, mean};
 use pronoia::search::measure::Measure;
-use pronoia::search::polish::{Polish, Rot, surer};
+use pronoia::search::polish::{Kick, Polish, Rot, surer};
+use pronoia::search::worker::{Done, Job, Seed, Task, Worker};
 use rayon::prelude::*;
 
 use groups::{Kinds, Prices};
@@ -675,11 +679,191 @@ fn sweeps(team: &Team, calm: &Table, start: &Rot, frames: usize, secs: f64, spoi
     }
 }
 
+/// How the time of a search is spent on screening the orders of casts.
+struct Screen {
+    /// Frames played on each round, one fight each, and how many of them are climbed from.
+    frames: usize,
+    tops: usize,
+    /// Seconds of a climb from each of the best frames.
+    short: f64,
+}
+const SCREEN: Screen = Screen { frames: 600, tops: 6, short: 0.5 };
+
+/// Two searches from the same built starts, one thread and the same time each. Both begin with a climb without randomness
+/// and a climb on four rolls. Then one shakes the rotation the way `solve` does, and the other plays one fight for each of
+/// many orders of casts around it, with the inherited filling, and climbs only from the best of them.
+fn screens(src: &str, carry: &str, plain: &Measure, secs: f64, seed: u64) {
+    let mut task = Task::new(src);
+    task.carry = Some(carry.into());
+    let w = Worker::new(&task).expect("a worker");
+    let build = |s: &Seed| match Worker::new(&task).expect("a worker").run(&Job::Build(s.clone()), &|| false) {
+        Done::Found { rot, .. } => Some(rot),
+        _ => None,
+    };
+    let starts: Vec<Rot> = w.seeds().par_iter().with_max_len(1).filter_map(build).collect();
+    let team = w.team.clone();
+    let k = Kinds::new(&team);
+    let search = plain.clone().energy(480, 720, 200, pronoia::search::measure::SEARCH_SEED);
+    let sure = Measure { rolls: search.rolls[100..100 + TRUTH].to_vec(), ..search.clone() };
+    let other = plain.check(200);
+    let casts: Vec<u8> = (0..team.list.len() as u8).filter(|&a| k.cast[a as usize]).collect();
+    let run = |i: usize, screen: bool| -> (f64, usize, usize) {
+        let t = Instant::now();
+        let left = |x: f64| move || t.elapsed().as_secs_f64() > x;
+        let late = left(secs);
+        let mut s = mix(seed ^ (i as u64) << 8);
+        let mut roll = move |n: usize| {
+            s = mix(s ^ 0x5eed);
+            (s % n.max(1) as u64) as usize
+        };
+        let quiet = |_: &str, _: f64| ();
+        let mut calm = Polish::new(plain, &team, &[(0, 1.0)]);
+        calm.drop = 0.005;
+        let mix_of = |from: usize, n: usize| (from..from + n).map(|x| ((x + i * 7) % 100, 1.0 / n as f64)).collect::<Vec<_>>();
+        let mut few = Polish::new(&search, &team, &mix_of(0, FEW)).judge(&mix_of(FEW, 48));
+        few.drop = 0.005;
+        let judge = Table::new(&sure, &team);
+        let end = |r: &Rot| judge_mean(&Table::new(&other, &team), &team, r);
+        let Some((_, mut cur, _)) = calm.resume(&starts[i], &mut false, seed, false, 0, &left(secs * 0.15), &quiet) else { return (0.0, 0, 0) };
+        if let Some(x) = few.resume(&cur, &mut false, seed, false, 0, &left(secs * 0.4), &quiet) {
+            cur = x.1;
+        }
+        if !screen {
+            // as the worker does
+            let kinds = [Kick { edits: (2, 4), loss: (0.0, 0.03) }, Kick { edits: (1, 1), loss: (0.02, 0.1) }];
+            let mut turn = 0;
+            while !late() {
+                // stops early when the rotation does not play on its rolls or has no edits near: other rolls then
+                turn += 1;
+                if let Some(x) = few.shake(&cur, &[], &kinds, false, seed + turn, &late, &quiet) {
+                    cur = x.1;
+                }
+                few = Polish::new(&search, &team, &mix_of(FEW * turn as usize, FEW)).judge(&mix_of(FEW * turn as usize + FEW, 48));
+                few.drop = 0.005;
+            }
+            return (end(&cur), 0, 0);
+        }
+        let (mut rounds, mut wins) = (0, 0);
+        let mut known: std::collections::HashSet<Vec<u8>> = std::collections::HashSet::from([k.frame(&cur[1])]);
+        let mut was = judge.dps(&team, &cur);
+        while !late() {
+            rounds += 1;
+            let Some(base) = calm.value(&cur) else { break };
+            let mut v: Vec<(Rot, ())> = vec![];
+            for _ in 0..SCREEN.frames * 20 {
+                if v.len() == SCREEN.frames {
+                    break;
+                }
+                let mut c = cur[1].clone();
+                for _ in 0..1 + roll(3) {
+                    shift(&mut c, &k, &casts, &mut roll);
+                }
+                let r = five(&cur[0], &c);
+                if !c.is_empty() && legal(&team, &r) && known.insert(k.frame(&c)) {
+                    v.push((r, ()));
+                }
+            }
+            // a representative may be far worse than what its group is worth
+            calm.drop = 0.1;
+            let mut got = calm.play(&cur, base, v);
+            calm.drop = 0.005;
+            got.sort_by(|a, b| b.0.total_cmp(&a.0));
+            let mut best: Vec<(f64, Rot)> = vec![];
+            for (_, r, _) in got.into_iter().take(SCREEN.tops) {
+                if late() {
+                    break;
+                }
+                let stop = t.elapsed().as_secs_f64() + SCREEN.short;
+                if let Some((_, r, _)) = calm.resume(&r, &mut false, seed + rounds as u64, false, 0, &left(stop.min(secs)), &quiet) {
+                    if let Some(d) = few.value(&r) {
+                        best.push((d, r));
+                    }
+                }
+            }
+            best.sort_by(|a, b| b.0.total_cmp(&a.0));
+            let Some((_, r)) = best.into_iter().next() else { continue };
+            let stop = t.elapsed().as_secs_f64() + SCREEN.short * 4.0;
+            let r = few.resume(&r, &mut false, seed + rounds as u64, false, 0, &left(stop.min(secs)), &quiet).map_or(r, |x| x.1);
+            let now = judge.dps(&team, &r);
+            if let (Some(a), Some(b)) = (&now, &was) && surer(a, b) {
+                (cur, was) = (r, now);
+                wins += 1;
+            }
+        }
+        (end(&cur), rounds, wins)
+    };
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let spent = [std::sync::atomic::AtomicUsize::new(0), std::sync::atomic::AtomicUsize::new(0)];
+    let done = std::sync::Mutex::new(vec![[(0.0, 0, 0); 2]; starts.len()]);
+    std::thread::scope(|s| {
+        for _ in 0..std::thread::available_parallelism().map_or(1, |n| n.get()) {
+            s.spawn(|| {
+                let pool = rayon::ThreadPoolBuilder::new().num_threads(1).build().expect("a pool");
+                loop {
+                    let n = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    if n >= 2 * starts.len() {
+                        break;
+                    }
+                    let t = Instant::now();
+                    let x = pool.install(|| run(n / 2, n % 2 == 1));
+                    spent[n % 2].fetch_add(t.elapsed().as_millis() as usize, std::sync::atomic::Ordering::Relaxed);
+                    done.lock().unwrap()[n / 2][n % 2] = x;
+                }
+            });
+        }
+    });
+    let v: Vec<_> = done.into_inner().unwrap().into_iter().filter(|x| x[0].0 > 0.0 && x[1].0 > 0.0).collect();
+    let d: Vec<f64> = v.iter().map(|x| (x[1].0 / x[0].0 - 1.0) * 100.0).collect();
+    let se = (d.iter().map(|x| (x - mean(&d)).powi(2)).sum::<f64>() / (d.len() * (d.len() - 1)) as f64).sqrt();
+    let col = |j: usize| v.iter().map(|x| x[j].0).collect::<Vec<f64>>();
+    let top = |v: Vec<f64>| v.into_iter().fold(0.0, f64::max);
+    let time = spent.map(|x| x.into_inner() as f64 / 1e3 / starts.len() as f64);
+    v.iter().for_each(|x| print!("{:.0}/{:.0} ", x[0].0, x[1].0));
+    println!("\nseconds on average, with the check: shakes {:.1}, screening {:.1}", time[0], time[1]);
+    println!("{carry}: starts {} of {}; shakes {:.0}, best {:.0}; screening {:.0}, best {:.0}; {:+.2} ± {se:.2} %, better in {}; rounds {:.1}, successful {:.1}", v.len(), starts.len(), mean(&col(0)), top(col(0)), mean(&col(1)), top(col(1)), mean(&d), d.iter().filter(|x| **x > 0.0).count(), mean(&v.iter().map(|x| x[1].1 as f64).collect::<Vec<_>>()), mean(&v.iter().map(|x| x[1].2 as f64).collect::<Vec<_>>()));
+}
+
+fn judge_mean(t: &Table, team: &Team, r: &Rot) -> f64 {
+    let v: Vec<f64> = (0..t.roots[0].len()).map(|i| t.one(team, r, i).map_or(0.0, |p| p.dps)).collect();
+    mean(&v)
+}
+
+/// Moves, removes or adds a cast, or moves a whole exit; the fillers stay where they were.
+fn shift(c: &mut Vec<u8>, k: &Kinds, casts: &[u8], roll: &mut impl FnMut(usize) -> usize) {
+    let at: Vec<usize> = (0..c.len()).filter(|&i| k.cast[c[i] as usize]).collect();
+    if at.is_empty() {
+        return;
+    }
+    let i = at[roll(at.len())];
+    match roll(4) {
+        0 => {
+            let a = c.remove(i);
+            c.insert(roll(c.len() + 1), a);
+        }
+        1 => drop(c.remove(i)),
+        2 => c.insert(roll(c.len() + 1), casts[roll(casts.len())]),
+        _ => {
+            let w = |x: usize| k.who[c[x] as usize];
+            let (mut from, mut to) = (i, i + 1);
+            while from > 0 && w(from - 1) == w(i) {
+                from -= 1;
+            }
+            while to < c.len() && w(to) == w(i) {
+                to += 1;
+            }
+            let part: Vec<u8> = c.drain(from..to).collect();
+            let p = roll(c.len() + 1);
+            c.splice(p..p, part);
+        }
+    }
+}
+
 fn main() {
     ananke::init_threads();
     let (mut file, mut out, mut from, mut steps, mut pack, mut truth, mut seed) = (String::new(), String::new(), 0usize, 12usize, 1500usize, 200usize, 1u64);
     let mut jump = 0usize;
     let mut spoil = 0usize;
+    let mut screen = None::<String>;
     let (mut frames, mut rounds, mut secs) = (0usize, 10usize, 2.0f64);
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -692,6 +876,7 @@ fn main() {
             "-truth" => truth = val().parse().expect("-truth"),
             "-seed" => seed = val().parse().expect("-seed"),
             "-groups" => frames = val().parse().expect("-groups"),
+            "-screen" => screen = Some(val()),
             "-spoil" => spoil = val().parse().expect("-spoil"),
             "-rounds" => rounds = val().parse().expect("-rounds"),
             "-s" => secs = val().parse().expect("-s"),
@@ -701,6 +886,10 @@ fn main() {
     }
     let src = std::fs::read_to_string(&file).expect("read the rotation");
     let plain = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32);
+    if let Some(c) = screen {
+        screens(&src, &c, &plain, secs, seed);
+        return;
+    }
     let few = plain.clone().energy(480, 720, FEW as u32, pronoia::search::measure::SEARCH_SEED);
     let other = plain.check(TRUTH as u32);
     let (team, _) = Team::new(&plain, &src, ROUNDS, false, true);
