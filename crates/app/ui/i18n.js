@@ -276,11 +276,11 @@ const RU = {
   'Pick my artifacts': 'Подобрать мои артефакты',
   'No artifacts in the inventory let {0} play this rotation.': 'С артефактами из инвентаря эта ротация не играется: {0}.',
   'The inventory has no pieces of these sets for {0} that let the rotation play.': 'В инвентаре нет предметов этих сетов, с которыми ротация играется: {0}.',
-  'Finds the best artifacts from your inventory for this rotation. Weapons, levels and the rotation itself stay the same.': 'Находит в вашем инвентаре лучшие артефакты под эту ротацию. Оружие, уровни и сама ротация остаются прежними.',
+  'Finds the best artifacts from your inventory for this rotation. Levels and the rotation itself stay the same.': 'Находит в вашем инвентаре лучшие артефакты для этой ротации. Уровни и сама ротация не меняются.',
   'For whom': 'Кому',
   'try all sets': 'перебрать все сеты',
   'keep the sets of the team': 'оставить сеты отряда',
-  'Also take artifacts worn by characters outside the team': 'Брать и артефакты, надетые на героев вне отряда',
+  'Also take what characters outside the team wear': 'Брать и то, что надето на героях вне отряда',
   'Pick': 'Подобрать',
   'Choose at least one character.': 'Выберите хотя бы одного героя.',
   'Checking in 300 fights…': 'Проверка на 300 боях…',
@@ -707,6 +707,9 @@ const RU = {
   'Show the runners-up': 'Показать следующие варианты',
   'Not counted, the simulator lacks them: {0}': 'Не посчитано, этого ещё нет в симуляторе: {0}',
   'The best use of one to six five-star copies: constellations, weapons you do not have and their refinements. The best sets are played together.': 'Лучшее применение от одной до шести пятизвёздочных копий: созвездия, оружие, которого у вас нет, и его пробуждения. Лучшие наборы проигрываются вместе.',
+  'Pick weapons too, from the ones you have': 'Подбирать и оружие, из вашего',
+  'Nothing pressed allows everything.': 'Если ничего не нажато, подходит любая.',
+  'The simulator knows {0} of your {1} weapons; the rest are skipped.': 'Симулятор знает {0} из вашего оружия ({1}), остальное пропускается.',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {
