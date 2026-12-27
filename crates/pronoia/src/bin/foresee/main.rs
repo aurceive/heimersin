@@ -4,6 +4,11 @@
 //! `foresee rotation.txt -jump rounds [-from edits] [-seed z]` — several edits at once: how well their joint gain is guessed,
 //! and whether a rotation put together by the guess alone beats random mixes of good edits, fight for fight.
 //!
+//! `foresee rotation.txt -groups n [-rounds n] [-s seconds]` — a group is every circle with the same casts in the same order.
+//! `n` groups around the rotation are scored whole by learned prices ([`groups`]) and compared with the best filling a climb
+//! finds in `-s` seconds. With `-spoil k` they are swept by the real rules instead ([`Table::sweep`]), after `k` changes to the
+//! inherited filling at most, and compared with a climb of the same length.
+//!
 //! `foresee rotation.txt -o out.jsonl [-from edits] [-steps n] [-pack n] [-truth n] [-seed z]`
 //!
 //! - `-from` — walk this many random edits away from the rotation first, so there is something to improve;
@@ -14,7 +19,6 @@
 //! randomness, DPS on the four rolls, `[damage, frame]` at the end of each circle averaged over the rolls, and the DPS on
 //! the other rolls or `null`. The first variant of a step is the rotation the step starts from.
 
-mod clock;
 mod groups;
 mod guess;
 
@@ -30,7 +34,6 @@ use pronoia::search::measure::Measure;
 use pronoia::search::polish::{Polish, Rot, surer};
 use rayon::prelude::*;
 
-use clock::{Beat, Clock};
 use groups::{Kinds, Prices};
 use guess::Guess;
 
@@ -239,28 +242,6 @@ fn five(first: &[u8], c: &[u8]) -> Rot {
     std::iter::once(first).chain(std::iter::repeat_n(c, ROUNDS - 1)).map(<[u8]>::to_vec).collect()
 }
 
-impl Table<'_> {
-    /// One fight without randomness with a note at the start of every action.
-    fn beats(&self, team: &Team, r: &Rot) -> Option<(f64, Vec<Beat>)> {
-        let mut g = self.roots[team.list[*r[0].first()? as usize].who].first()?.clone();
-        let mut v = vec![];
-        for &a in r.iter().flatten() {
-            let more = g.extend(self.codes[a as usize].clone(), self.m.d).ok()?;
-            if g.sim.dropped > 0 {
-                return None;
-            }
-            v.push((a, g.sim.f, g.sim.combat.total_damage));
-            if !more {
-                break;
-            }
-        }
-        g.extend(self.empty.clone(), self.m.d).ok()?;
-        self.m.play(&mut g).ok()?;
-        let x = self.m.value(&g);
-        (g.sim.dropped == 0 && (x.whole || !g.sim.run.ended)).then_some((x.value, v))
-    }
-}
-
 /// How well groups are ordered without playing them: `frames` random frames around the rotation, their real best fillings
 /// found by a climb, against the price of the best filling. Prices are learned from other frames only.
 fn groups(team: &Team, calm: &Table, start: &Rot, frames: usize, rounds: usize, secs: f64, seed: u64) {
@@ -357,7 +338,6 @@ fn groups(team: &Team, calm: &Table, start: &Rot, frames: usize, rounds: usize, 
             v.into_iter().map(|c| (value(&c) / base, c)).filter(|x| x.0 > 0.0).map(|(d, c)| (c, d)).collect()
         })
         .collect();
-    let note = |c: &[u8]| calm.beats(team, &six(c)).map(|x| x.1);
     let known: std::collections::HashSet<Vec<u8>> = train.iter().filter_map(|v| v.first()).map(|x| k.frame(&x.0)).collect();
     let data: Vec<(Vec<u8>, f64)> = train.into_iter().flatten().collect();
     let played = t.elapsed().as_secs_f64();
@@ -365,46 +345,6 @@ fn groups(team: &Team, calm: &Table, start: &Rot, frames: usize, rounds: usize, 
     let mut p = Prices::new(0.0);
     p.learn(&k, &data);
     println!("learned from {} fights of {} frames: fights {played:.1} s, learning {:.2} s", data.len(), known.len(), t.elapsed().as_secs_f64());
-    let t = Instant::now();
-    let mut notes: Vec<Vec<Beat>> = data.par_iter().filter_map(|x| note(&x.0)).collect();
-    let mut clock = Clock::new(team, &k);
-    clock.learn(&notes, base);
-    let guessed: Vec<f64> = data.par_iter().map(|x| clock.circle(&x.0)).collect();
-    println!("the clock: {:.1} s; order of the circles it learned from {:.2}", t.elapsed().as_secs_f64(), spearman(&guessed, &data.iter().map(|x| x.1).collect::<Vec<_>>()));
-    let half: Vec<(f64, f64, f64, f64, f64)> = data.par_iter().filter_map(|x| {
-        let v = note(&x.0)?;
-        let n = x.0.len();
-        let m = first.len();
-        let (a, b) = (v.get(m + n)?, v.get(m + 4 * n)?);
-        let (f, d) = clock.both(&x.0);
-        Some((f, (b.1 - a.1) as f64 / 3.0, d, (b.2 - a.2) / 3.0 / base, x.1))
-    }).collect();
-    let c = |f: &dyn Fn(&(f64, f64, f64, f64, f64)) -> f64| half.iter().map(f).collect::<Vec<f64>>();
-    println!("CHECK n {} frames order {:.2} ratio {:.3}; damage order {:.2} ratio {:.3}; true D/T vs dps {:.2}; guessed D over true T {:.2}; true D over guessed T {:.2}", half.len(), spearman(&c(&|x| x.0), &c(&|x| x.1)), mean(&c(&|x| x.0 / x.1)), spearman(&c(&|x| x.2), &c(&|x| x.3)), mean(&c(&|x| x.2 / x.3)), spearman(&c(&|x| x.3 / x.1), &c(&|x| x.4)), spearman(&c(&|x| x.2 / x.1), &c(&|x| x.4)), spearman(&c(&|x| x.3 / x.0), &c(&|x| x.4)));
-    {
-        let v = note(start).unwrap();
-        let (m, n) = (first.len(), start.len());
-        let g = clock.frames(start);
-        for i in 0..n { let r = v[m + 2 * n + i].1 - v[m + 2 * n - 1].1; print!("{}:{}/{} ", team.list[start[i] as usize].what, g[i], r); }
-        println!();
-    }
-    let mut miss: std::collections::HashMap<String, (f64, usize)> = Default::default();
-    for x in &data {
-        let Some(v) = note(&x.0) else { continue };
-        let (m, n) = (first.len(), x.0.len());
-        if v.len() < m + 3 * n { continue; }
-        let g = clock.frames(&x.0);
-        for i in 0..n {
-            let r = v[m + 2 * n + i].1 - v[m + 2 * n + i - 1].1;
-            let q = if i == 0 { g[0] } else { g[i] - g[i - 1] };
-            let e = miss.entry(format!("{} {}", team.names[team.list[x.0[i] as usize].who], team.list[x.0[i] as usize].what)).or_default();
-            e.0 += (r - q) as f64; e.1 += 1;
-        }
-    }
-    let mut miss: Vec<_> = miss.into_iter().collect();
-    miss.sort_by(|a, b| b.1.0.abs().total_cmp(&a.1.0.abs()));
-    for (k, (e, n)) in miss.iter().take(9) { println!("  miss {k}: total {e:.0} frames, {:.0} each of {n}", e / *n as f64); }
-    if rounds == 0 { return; }
     // then from its own mistakes: what it takes for the best filling is played, on frames of the training half
     let frames_seen: Vec<Vec<u8>> = data.iter().map(|x| k.frame(&x.0)).collect::<std::collections::BTreeSet<_>>().into_iter().collect();
     for round in 0..rounds {
@@ -424,25 +364,7 @@ fn groups(team: &Team, calm: &Table, start: &Rot, frames: usize, rounds: usize, 
             .collect();
         let first = mean(&got.iter().map(|v| v[0].1).collect::<Vec<_>>());
         p.learn(&k, &got.concat());
-        let took = t.elapsed().as_secs_f64();
-        let t = Instant::now();
-        let mine: Vec<(f64, f64, Vec<Vec<Beat>>)> = frames_seen
-            .par_iter()
-            .enumerate()
-            .map(|(i, f)| {
-                let mut s = mix(seed ^ (round as u64) << 40 ^ (i as u64) << 8 ^ 0xC1);
-                let (d, c) = clock.best(&k, f);
-                let v = (0..2).map(|_| refill(&mut s, &c, 4)).filter(|c| k.fits(c)).chain([c.clone()]).filter_map(|c| note(&c)).collect();
-                (d, value(&c) / base, v)
-            })
-            .collect();
-        let of = |f: &dyn Fn(&(f64, f64, Vec<Vec<Beat>>)) -> f64| mean(&mine.iter().map(f).collect::<Vec<_>>()) * 100.0;
-        println!("round {round}: suggested by prices {:.1} % of the start, {took:.1} s; by the clock {:.1} % (promised {:.1} %)", first * 100.0, of(&|x| x.1), of(&|x| x.0));
-        notes.extend(mine.into_iter().flat_map(|x| x.2));
-        clock.learn(&notes, base);
-        if round + 1 == rounds {
-            println!("the last round of the clock {:.1} s", t.elapsed().as_secs_f64());
-        }
+        println!("round {round}: suggested fillings give {:.1} % of the start, {:.1} s", first * 100.0, t.elapsed().as_secs_f64());
     }
     let mut s = mix(!seed);
     let mut v: Vec<Vec<u8>> = vec![];
@@ -462,8 +384,6 @@ fn groups(team: &Team, calm: &Table, start: &Rot, frames: usize, rounds: usize, 
         first: f64,
         after: f64,
         size: f64,
-        /// The clock: the inherited filling, the group, a fight with its suggestion, a climb from it.
-        clock: [f64; 4],
     }
     let t = Instant::now();
     let looks: Vec<Look> = v
@@ -485,11 +405,8 @@ fn groups(team: &Team, calm: &Table, start: &Rot, frames: usize, rounds: usize, 
                     size = n;
                 }
             }
-            let (d, y) = clock.best(&k, &f);
-            let up = climb(&y, s, secs).0;
-            let clock = [clock.circle(c), d, value(&y), up];
             let few = (0..8).map(|_| value(&refill(&mut s, c, 6))).fold(0.0, f64::max);
-            Look { real: climb(c, s, secs).0.max(after).max(up), one: value(c), few, own: p.circle(&k, c), dp, first, after, size, clock }
+            Look { real: climb(c, s, secs).0.max(after), one: value(c), few, own: p.circle(&k, c), dp, first, after, size }
         })
         .collect();
     let of = |f: &dyn Fn(&Look) -> f64| looks.iter().map(f).collect::<Vec<f64>>();
@@ -513,25 +430,256 @@ fn groups(team: &Team, calm: &Table, start: &Rot, frames: usize, rounds: usize, 
         show(&format!("the whole group, doubt {d}"), of(&|x| x.dp[i]));
     }
     show("a fight with the filling the group suggests", of(&|x| x.first));
-    show("the clock: the inherited filling", of(&|x| x.clock[0]));
-    show("the clock: the whole group", of(&|x| x.clock[1]));
-    show("the clock: a fight with its filling", of(&|x| x.clock[2]));
-    println!("the clock's filling: to the real best {:.1} %, better than inherited in {}, after a climb {:.1} %", mean(&of(&|x| x.clock[2] / x.real * 100.0)), looks.iter().filter(|x| x.clock[2] > x.one).count(), mean(&of(&|x| x.clock[3] / x.real * 100.0)));
     let won = looks.iter().filter(|x| x.first > x.one).count();
     println!("the suggested filling against the inherited one: {:+.1} %, better in {won}; to the real best {:.1} %, inherited {:.1} %", mean(&of(&|x| (x.first / x.one - 1.0) * 100.0)), mean(&of(&|x| x.first / x.real * 100.0)), mean(&of(&|x| x.one / x.real * 100.0)));
     println!("a climb from the suggested filling gets to {:.1} % of the best known", mean(&of(&|x| x.after / x.real * 100.0)));
     let t = Instant::now();
     v.iter().for_each(|c| assert!(p.best(&k, &k.frame(c)).2 > 0.0));
-    print!("one group takes {:.2} ms", t.elapsed().as_secs_f64() / v.len() as f64 * 1e3);
-    let t = Instant::now();
-    v.iter().for_each(|c| assert!(!clock.best(&k, &k.frame(c)).1.is_empty()));
-    println!(", by the clock {:.2} ms", t.elapsed().as_secs_f64() / v.len() as f64 * 1e3);
+    println!("one group takes {:.2} ms", t.elapsed().as_secs_f64() / v.len() as f64 * 1e3);
+}
+
+/// How the ways through a frame are merged ([`Table::sweep`]).
+#[derive(Clone, Copy)]
+struct Sweep {
+    /// Ways kept after every action.
+    width: usize,
+    /// Ways to the same action closer than this many frames are one.
+    bin: i32,
+    /// A gap stops growing when it falls behind by this share of a circle's damage.
+    room: f64,
+}
+
+impl Table<'_> {
+    /// The best filling of the frame of `like`, by the real rules: the circle is played action by action after two circles
+    /// of `like`, every way of filling the gaps at once. Ways that come to the same action at about the same time are
+    /// merged into the best of them, damage minus the price of time. Returns the best few circles and the fights spent, in
+    /// actions played.
+    fn sweep(&self, team: &Team, k: &Kinds, first: &[u8], like: &[u8], dps: f64, o: Sweep) -> Option<(Vec<Vec<u8>>, usize)> {
+        struct Way {
+            fight: Fight,
+            path: Vec<u8>,
+            worth: f64,
+            combo: usize,
+        }
+        let mut spent = 0;
+        let mut root = self.roots[team.list[first[0] as usize].who].first()?.clone();
+        for &a in first.iter().chain(like) {
+            root.extend(self.codes[a as usize].clone(), self.m.d).ok()?;
+            spent += 1;
+        }
+        if root.sim.dropped > 0 {
+            return None;
+        }
+        let lam = dps / 60.0;
+        let (d0, f0) = (root.sim.combat.total_damage, root.sim.f);
+        let circle = d0 / 2.0;
+        let mut go = |w: &Way, a: u8| -> Option<Way> {
+            let mut g = w.fight.clone();
+            spent += 1;
+            let more = g.extend(self.codes[a as usize].clone(), self.m.d).ok()?;
+            if !more || g.sim.dropped > 0 {
+                return None;
+            }
+            let worth = g.sim.combat.total_damage - d0 - lam * (g.sim.f - f0) as f64;
+            let mut path = w.path.clone();
+            path.push(a);
+            let combo = if w.path.last() == Some(&a) { w.combo + 1 } else { 1 };
+            Some(Way { fight: g, path, worth, combo })
+        };
+        let thin = |mut v: Vec<Way>, width: usize| -> Vec<Way> {
+            v.sort_by(|a, b| b.worth.total_cmp(&a.worth));
+            let mut seen = std::collections::HashSet::new();
+            v.retain(|w| seen.insert((w.path.last().copied(), w.combo, w.fight.sim.f / o.bin)));
+            v.truncate(width);
+            v
+        };
+        let f = k.frame(like);
+        let who = |i: usize| k.who[f[i] as usize];
+        let mut at = vec![Way { fight: root, path: vec![], worth: 0.0, combo: 0 }];
+        for g in 0..=f.len() {
+            for after in 0..2 {
+                let w = match after {
+                    0 if g > 0 => who(g - 1),
+                    1 if g < f.len() && (g == 0 || who(g) != who(g - 1)) => who(g),
+                    _ => continue,
+                };
+                let mut now: Vec<Way> = vec![];
+                let mut out: Vec<Way> = vec![];
+                std::mem::swap(&mut now, &mut at);
+                let mut top = now.iter().map(|w| w.worth).fold(f64::NEG_INFINITY, f64::max);
+                for n in 0..groups::LONG {
+                    let mut next = vec![];
+                    for x in &now {
+                        next.extend(k.fill[w].iter().filter(|&&a| n > 0 || after == 0 || k.opens[a as usize]).filter_map(|&a| go(x, a)));
+                    }
+                    out.extend(std::mem::replace(&mut now, thin(next, o.width)));
+                    let best = now.iter().map(|w| w.worth).fold(f64::NEG_INFINITY, f64::max);
+                    top = top.max(best);
+                    now.retain(|w| w.worth > top - o.room * circle);
+                    if now.is_empty() {
+                        break;
+                    }
+                }
+                out.extend(now);
+                // the last action has not paid yet, so more ways are kept until the next cast
+                at = thin(out, o.width * 3);
+            }
+            if g < f.len() {
+                at = thin(at.iter().filter_map(|x| go(x, f[g])).collect(), o.width);
+            }
+        }
+        at = {
+            // the first cast of the next circle settles what the last actions were worth
+            let mut v: Vec<Way> = at.iter().filter_map(|x| go(x, f[0]).map(|mut y| { y.path.pop(); y })).collect();
+            v.sort_by(|a, b| b.worth.total_cmp(&a.worth));
+            v
+        };
+        at.truncate(4);
+        Some((at.into_iter().map(|w| w.path).collect(), spent))
+    }
+}
+
+/// Groups swept by the real rules against a climb of the same length, fight for fight.
+fn sweeps(team: &Team, calm: &Table, start: &Rot, frames: usize, secs: f64, spoil: usize, seed: u64) {
+    let k = Kinds::new(team);
+    let (first, start) = (&start[0], &start[1][..]);
+    let six = |c: &[u8]| five(first, c);
+    let value = |c: &[u8]| -> f64 { if k.fits(c) && legal(team, &six(c)) { calm.one(team, &six(c), 0).map_or(0.0, |x| x.dps) } else { 0.0 } };
+    let base = value(start);
+    println!("start {base:.0}");
+    let roll = |s: &mut u64, n: usize| {
+        *s = mix(*s ^ 0x5eed);
+        (*s % n.max(1) as u64) as usize
+    };
+    let casts: Vec<u8> = (0..team.list.len() as u8).filter(|&a| k.cast[a as usize]).collect();
+    // one to three casts moved, removed, added or replaced; their fillers stay where they were
+    let other = |s: &mut u64, c: &[u8]| -> Vec<u8> {
+        loop {
+            let mut c = c.to_vec();
+            for _ in 0..1 + roll(s, 3) {
+                let at: Vec<usize> = (0..c.len()).filter(|&i| k.cast[c[i] as usize]).collect();
+                if at.is_empty() {
+                    break;
+                }
+                let i = at[roll(s, at.len())];
+                match roll(s, 4) {
+                    0 => {
+                        let a = c.remove(i);
+                        c.insert(roll(s, c.len() + 1), a);
+                    }
+                    1 => drop(c.remove(i)),
+                    2 => c.insert(roll(s, c.len() + 1), casts[roll(s, casts.len())]),
+                    _ => {
+                        // a whole exit goes elsewhere
+                        let w = |x: usize| k.who[c[x] as usize];
+                        let (mut from, mut to) = (i, i + 1);
+                        while from > 0 && w(from - 1) == w(i) {
+                            from -= 1;
+                        }
+                        while to < c.len() && w(to) == w(i) {
+                            to += 1;
+                        }
+                        let part: Vec<u8> = c.drain(from..to).collect();
+                        let p = roll(s, c.len() + 1);
+                        c.splice(p..p, part);
+                    }
+                }
+            }
+            if k.fits(&c) && legal(team, &six(&c)) && value(&c) > 0.0 {
+                return c;
+            }
+        }
+    };
+    // one to three fillers changed
+    let refill = |s: &mut u64, c: &[u8], most: usize| -> Vec<u8> {
+        let mut c = c.to_vec();
+        for _ in 0..1 + roll(s, most) {
+            let i = roll(s, c.len());
+            let filler = !k.cast[c[i] as usize];
+            let mine = &k.fill[k.who[c[i] as usize]];
+            let a = mine[roll(s, mine.len())];
+            match roll(s, 4) {
+                0 if filler => drop(c.remove(i)),
+                1 if filler => c[i] = a,
+                2 if filler => {
+                    let a = c.remove(i);
+                    c.insert(roll(s, c.len() + 1), a);
+                }
+                _ => c.insert(i + roll(s, 2), a),
+            }
+        }
+        c
+    };
+    let climb = |c: &[u8], s: u64, secs: f64| -> (f64, Vec<u8>) {
+        let (mut s, mut c, t) = (s, c.to_vec(), Instant::now());
+        let mut best = value(&c);
+        while t.elapsed().as_secs_f64() < secs {
+            let x = refill(&mut s, &c, 2);
+            let d = value(&x);
+            if d > best {
+                (best, c) = (d, x);
+            }
+        }
+        (best, c)
+    };
+    let mut s = mix(!seed);
+    let mut v: Vec<Vec<u8>> = vec![];
+    while v.len() < frames {
+        let c = other(&mut s, start);
+        if !v.iter().any(|x| k.frame(x) == k.frame(&c)) {
+            v.push(refill(&mut s, &c, spoil).into_iter().collect());
+            if value(v.last().unwrap()) == 0.0 {
+                v.pop();
+            }
+        }
+    }
+    let ways = [Sweep { width: 2, bin: 30, room: 0.02 }, Sweep { width: 4, bin: 20, room: 0.03 }, Sweep { width: 10, bin: 15, room: 0.04 }];
+    let len = start.len() * ROUNDS;
+    // per way: DPS of the sweep, DPS of a climb in the same time, seconds, cost in whole fights
+    let looks: Vec<(f64, f64, Vec<[f64; 4]>, f64)> = v
+        .par_iter()
+        .with_max_len(1)
+        .map(|c| {
+            let sd = mix(seed ^ mix(c.iter().fold(7, |h, &a| mix(h ^ a as u64))));
+            let one = value(c);
+            let mut best = climb(c, sd, secs).0;
+            let r: Vec<[f64; 4]> = ways
+                .iter()
+                .map(|&o| {
+                    let t = Instant::now();
+                    let (got, spent) = calm.sweep(team, &k, first, c, one, o).unwrap_or_default();
+                    let d = got.iter().map(|x| value(x)).fold(one, f64::max);
+                    let took = t.elapsed().as_secs_f64();
+                    let same = climb(c, !sd, took).0;
+                    best = best.max(d).max(same);
+                    [d, same, took, spent as f64 / len as f64 + got.len() as f64]
+                })
+                .collect();
+            // the same frame with nothing between the casts: a climb that does not know the inherited filling
+            let bare = climb(&k.frame(c), !sd, secs).0;
+            (one, best, r, bare)
+        })
+        .collect();
+    let real: Vec<f64> = looks.iter().map(|x| x.1).collect();
+    let one: Vec<f64> = looks.iter().map(|x| x.0).collect();
+    let share = |v: &[f64]| mean(&v.iter().zip(&real).map(|(a, b)| a / b * 100.0).collect::<Vec<_>>());
+    println!("one fight: order {:.2}, {:.1} % of the best known", spearman(&one, &real), share(&one));
+    let (a, b): (Vec<f64>, Vec<f64>) = looks.iter().filter(|x| x.3 > 0.0).map(|x| (x.0, x.3)).unzip();
+    println!("climbs from bare frames, {} of {}: order against one fight {:.2}, against the best known {:.2}; they reach {:.1} %", a.len(), looks.len(), spearman(&a, &b), spearman(&b, &looks.iter().filter(|x| x.3 > 0.0).map(|x| x.1).collect::<Vec<_>>()), mean(&looks.iter().filter(|x| x.3 > 0.0).map(|x| x.3 / x.1 * 100.0).collect::<Vec<_>>()));
+    for (i, o) in ways.iter().enumerate() {
+        let col = |j: usize| looks.iter().map(|x| x.2[i][j]).collect::<Vec<f64>>();
+        let (a, b) = (col(0), col(1));
+        let diff: Vec<f64> = a.iter().zip(&b).map(|(x, y)| (x / y - 1.0) * 100.0).collect();
+        let se = (diff.iter().map(|x| (x - mean(&diff)).powi(2)).sum::<f64>() / (diff.len() * (diff.len() - 1)) as f64).sqrt();
+        println!("width {:2}: {:.0} ms, as {:.0} fights; sweep: order {:.2}, {:.1} %; climb in the same time: order {:.2}, {:.1} %; sweep to climb {:+.1} ± {se:.1} %, better in {} of {}", o.width, mean(&col(2)) * 1e3, mean(&col(3)), spearman(&a, &real), share(&a), spearman(&b, &real), share(&b), mean(&diff), diff.iter().filter(|x| **x > 0.0).count(), diff.len());
+    }
 }
 
 fn main() {
     ananke::init_threads();
     let (mut file, mut out, mut from, mut steps, mut pack, mut truth, mut seed) = (String::new(), String::new(), 0usize, 12usize, 1500usize, 200usize, 1u64);
     let mut jump = 0usize;
+    let mut spoil = 0usize;
     let (mut frames, mut rounds, mut secs) = (0usize, 10usize, 2.0f64);
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -544,6 +692,7 @@ fn main() {
             "-truth" => truth = val().parse().expect("-truth"),
             "-seed" => seed = val().parse().expect("-seed"),
             "-groups" => frames = val().parse().expect("-groups"),
+            "-spoil" => spoil = val().parse().expect("-spoil"),
             "-rounds" => rounds = val().parse().expect("-rounds"),
             "-s" => secs = val().parse().expect("-s"),
             "-jump" => jump = val().parse().expect("-jump"),
@@ -563,6 +712,10 @@ fn main() {
     p.drop = 0.005;
     let mut cur = p.read(&lines(&src)).expect("an unknown action");
 
+    if spoil > 0 {
+        sweeps(&team, &calm, &cur, frames, secs, spoil, seed);
+        return;
+    }
     if frames > 0 {
         groups(&team, &calm, &cur, frames, rounds, secs, seed);
         return;
