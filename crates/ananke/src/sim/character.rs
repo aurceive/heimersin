@@ -105,6 +105,10 @@ pub trait Kit: Send + Sync {
     fn keeps_series(&self, _sim: &Sim, _c: usize) -> bool {
         false
     }
+    /// Others can heal the hero.
+    fn takes_healing(&self) -> bool {
+        true
+    }
     fn next_queue_item_is_valid(&self, sim: &Sim, c: usize, _k: usize, a: Action, _p: &Params) -> KResult<()> {
         sim.default_next_queue_item_is_valid(c, a)
     }
@@ -186,7 +190,8 @@ pub struct Char {
     pub hp_ratio: Num,
     /// Not at full HP.
     pub hurt: bool,
-    pub hp_debt: f64,
+    /// Bond of Life as a share of the max HP: healing clears it before it restores HP.
+    pub hp_debt: Num,
     pub kit: &'static dyn Kit,
     pub state: Box<dyn KitState>,
     /// Состояния оружия и сетов.
@@ -244,7 +249,7 @@ impl Char {
             extra_charges: [0; END_ACTION],
             hp_ratio: lit(0.0),
             hurt: false,
-            hp_debt: 0.0,
+            hp_debt: lit(0.0),
             kit,
             state: Box::new(()),
             ext: Vec::new(),

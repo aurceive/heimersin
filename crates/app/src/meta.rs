@@ -34,7 +34,7 @@ pub fn source_en(id: &str) -> Option<String> {
 }
 
 fn named(id: &str, en: bool) -> Option<String> {
-    const FROM: [(&str, &str); 112] = [
+    const FROM: [(&str, &str); 118] = [
         ("alyosha", "alyosha"), ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
         ("ineffa", "ineffa"), ("travelercryo", "luminecryo"), ("traveler-story", "luminecryo"), ("mitya", "mitya"), ("mizuki", "yumemizukimizuki"),
         ("nicole", "nicole"), ("grace-of-kenosis", "nicole"), ("guidance-of-theosis", "nicole"), ("odette", "odette"), ("prune", "prune"),
@@ -59,6 +59,8 @@ fn named(id: &str, en: bool) -> Option<String> {
         ("illuga", "illuga"), ("haunted-night-oriole-song", "illuga"), ("linnea", "linnea"), ("footprint", "footprintoftherainbow"),
         ("song-of-the-vigil", "songofthevigil"), ("balladofthefjords", "balladofthefjords"), ("covenant-of-frost-and-snow", "covenantoffrostandsnow"),
         ("zibai", "zibai"), ("flute-of-ezpitzal", "fluteofezpitzal"), ("yelan", "yelan"), ("sequence-of-solitude", "sequenceofsolitude"), ("hod-", "heartofdepth"),
+        ("arlecchino", "arlecchino"), ("masque-of-the-red-death", "arlecchino"), ("missive", "missivewindspear"), ("crimsonmoonssemblance", "crimsonmoonssemblance"),
+        ("glad-", "gladiatorsfinale"), ("fragmentofharmonicwhimsy", "fragmentofharmonicwhimsy"),
     ];
     let c = &*CATALOG;
     if let Some((e, "" | "-hpp" | "-50" | "-30" | "-20")) = id.split_once("-res") {

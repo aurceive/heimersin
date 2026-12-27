@@ -38,28 +38,58 @@ impl Sim {
     /// The same with a given healing bonus.
     pub fn heal_with(&mut self, by: usize, to: usize, amount: Num, bonus: Num) {
         let share = amount / self.char_max_hp(to);
-        self.restore(by, to, false, share, bonus);
+        self.restore(by, to, false, share, bonus, self.chars[to].kit.takes_healing());
     }
 
     /// Everyone restores a share of their own max HP.
     pub fn heal_all_by_share(&mut self, by: usize, share: f64) {
         for to in 0..self.chars.len() {
             let bonus = self.char_stat(by, st::HEAL);
-            self.restore(by, to, true, num(share), bonus);
+            self.restore(by, to, true, num(share), bonus, self.chars[to].kit.takes_healing());
         }
     }
 
-    fn restore(&mut self, by: usize, to: usize, all: bool, share: Num, bonus: Num) {
+    /// The hero heals themselves by a share of their max HP even if nobody else can.
+    pub fn heal_self_through(&mut self, c: usize, share: Num) {
+        let bonus = self.char_stat(c, st::HEAL);
+        self.restore(c, c, false, share, bonus, true);
+    }
+
+    /// Changes the Bond of Life by a share of the max HP. It is never above two max HP.
+    pub fn change_debt(&mut self, c: usize, by: Num) {
+        let was = self.chars[c].hp_debt;
+        let debt = (was + by).max(0.0).min(2.0);
+        self.chars[c].hp_debt = debt;
+        self.emit(Ev::HpDebt, &mut Args::Debt { char: c, changed: debt != was });
+    }
+
+    /// The part of the healing that is left after the Bond of Life.
+    fn pay_debt(&mut self, c: usize, healed: Num) -> Num {
+        let debt = self.chars[c].hp_debt;
+        if debt <= 0.0 {
+            return healed;
+        }
+        if healed < debt {
+            self.change_debt(c, -healed);
+            return lit(0.0);
+        }
+        self.chars[c].hp_debt = lit(0.0);
+        self.emit(Ev::HpDebt, &mut Args::Debt { char: c, changed: true });
+        healed - debt
+    }
+
+    fn restore(&mut self, by: usize, to: usize, all: bool, share: Num, bonus: Num, takes: bool) {
         let healed = share * (self.incoming_healing(to) + bonus + 1.0);
+        let left = if takes { self.pay_debt(to, healed) } else { lit(0.0) };
         let before = self.chars[to].hp_ratio;
-        let gained = if self.chars[to].hurt {
+        let gained = if self.chars[to].hurt && takes {
             // `min` and not `if`: how much of the healing is lost does not change the fight by itself
-            self.chars[to].hp_ratio = (before + healed).min(1.0);
-            healed.min(lit(1.0) - before)
+            self.chars[to].hp_ratio = (before + left).min(1.0);
+            left.min(lit(1.0) - before)
         } else {
             lit(0.0)
         };
-        self.emit(Ev::Heal, &mut Args::Heal { by, to, all, healed, gained });
+        self.emit(Ev::Heal, &mut Args::Heal { by, to, all, healed: left, gained });
     }
 
     /// The hero loses a share of their max HP. Subscribers of `PlayerPreHpDrain` may change it.

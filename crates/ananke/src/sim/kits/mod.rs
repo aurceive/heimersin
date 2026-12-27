@@ -3,6 +3,7 @@
 pub mod albedo;
 pub mod alyosha;
 pub mod anastasya;
+pub mod arlecchino;
 pub mod bennett;
 pub mod columbina;
 pub mod danica;
@@ -52,10 +53,11 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 37] = [
+pub const HEROES: [&str; 38] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
     "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai", "yelan",
+    "arlecchino",
 ];
 
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
@@ -82,6 +84,7 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "bennett" => &bennett::Bennett,
         "xiangling" => &xiangling::Xiangling,
         "xingqiu" => &xingqiu::Xingqiu,
+        "arlecchino" => &arlecchino::Arlecchino,
         "yelan" => &yelan::Yelan,
         "fischl" => &fischl::Fischl,
         "kaedeharakazuha" => &kazuha::Kazuha,
@@ -107,7 +110,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" => WeaponClass::Catalyst,
         "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" => WeaponClass::Sword,
         "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" => WeaponClass::Bow,
-        "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" => WeaponClass::Spear,
+        "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" => WeaponClass::Spear,
         _ => return None,
     })
 }
@@ -138,6 +141,7 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "bennett" => bennett::new(sim, c, params),
         "xiangling" => xiangling::new(sim, c, params),
         "xingqiu" => xingqiu::new(sim, c, params),
+        "arlecchino" => arlecchino::new(sim, c, params),
         "yelan" => yelan::new(sim, c, params),
         "fischl" => fischl::new(sim, c, params),
         "kaedeharakazuha" => kazuha::new(sim, c, params),

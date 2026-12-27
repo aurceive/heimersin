@@ -1671,8 +1671,8 @@ fn char_field(sim: &mut Sim, key: &str, f: &[String]) -> R<Value> {
             };
             Value::Float(sim.char_stat(c, i).pin())
         }
-        "bol" => Value::Float(ch.hp_debt),
-        "bolratio" => Value::Float(ch.hp_debt / sim.char_max_hp(c).pin()),
+        "bol" => Value::Float((ch.hp_debt * sim.char_max_hp(c)).pin()),
+        "bolratio" => Value::Float(ch.hp_debt.pin()),
         "sets" => {
             let s = need3()?;
             let Some(set) = TABLES.sets.get(s) else {

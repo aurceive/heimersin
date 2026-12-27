@@ -48,6 +48,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "sandrone" => v.extend(BEAMS.map(|b| (b, false))),
         "mitya" => v.extend([("skill[hold=1]", true), ("skill[recast=1]", false), ("charge", false)]),
         "faruzan" | "yelan" => v.push(("aim", false)),
+        // the early charge only takes the debt, and a dash must follow it
+        "arlecchino" => v.extend([("charge", false), (EARLY_CHARGE, false)]),
         "linnea" => v.push((CRUSH, true)),
         "alyosha" | "zhongli" | "lauma" | "illuga" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),
@@ -60,9 +62,16 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
     v
 }
 
-/// What must follow this action at once: Kazuha is in the air after his skill.
+/// Arlecchino's charged attack cut short as soon as it has taken the directives.
+const EARLY_CHARGE: &str = "charge[early_cancel=1]";
+
+/// What must follow this action at once: Kazuha is in the air after his skill, and Arlecchino can only dash after an early charge.
 pub fn then(key: &str, what: &str) -> Option<&'static str> {
-    (key == "kaedeharakazuha" && what.starts_with("skill")).then_some("high_plunge")
+    match key {
+        "kaedeharakazuha" if what.starts_with("skill") => Some("high_plunge"),
+        "arlecchino" if what == EARLY_CHARGE => Some("dash"),
+        _ => None,
+    }
 }
 
 /// Измерен ли в gcsim шаг после обычной атаки. У этих героев нет (у Анастасии в игре «н1, шаг, н1» — 45–52 кадра, а не

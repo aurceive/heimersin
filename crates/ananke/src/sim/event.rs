@@ -151,11 +151,14 @@ pub enum Args<'a> {
     Target(TargetRef),
     Vortex { char: usize, pattern: &'a AttackPattern },
     Shield(&'a super::shield::Shield),
-    /// Healing in shares of the target's max HP: all of it and what was not above the max. `all` — the whole
+    /// Healing in shares of the target's max HP: what the hero took after the Bond of Life, and the part of it
+    /// that was not above the max. `all` — the whole
     /// party is being healed at once.
     Heal { by: usize, to: usize, all: bool, healed: Num, gained: Num },
     /// HP lost by a hero, in shares of the max.
     Drain { char: usize, share: &'a mut Num },
+    /// The Bond of Life of a hero has changed or could not change any more; in shares of the max.
+    Debt { char: usize, changed: bool },
 }
 
 crate::fn_kind!(
