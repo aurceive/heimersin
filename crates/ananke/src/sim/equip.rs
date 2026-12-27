@@ -15,7 +15,7 @@ use super::types::{Action, Element, Stats, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 52] = [
+pub const WEAPONS: [&str; 54] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
@@ -23,16 +23,16 @@ pub const WEAPONS: [&str; 52] = [
     "thecatch", "thestringless", "xiphosmoonlight", "engulfinglightning", "staffofhoma", "dragonsbane", "whitetassel",
     "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman", "magicguide", "mappamare", "fruitoffulfillment", "ironsting", "cinnabarspindle",
     "blackmarrowlantern", "footprintoftherainbow", "songofthevigil", "balladofthefjords", "covenantoffrostandsnow",
-    "fluteofezpitzal", "sequenceofsolitude",
+    "fluteofezpitzal", "sequenceofsolitude", "missivewindspear", "crimsonmoonssemblance",
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 25] = [
+pub const SETS: [&str; 27] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
     "wandererstroupe", "scarletproof", "instructor", "emblemofseveredfate", "goldentroupe", "crimsonwitchofflames",
     "marechausseehunter", "shimenawasreminiscence", "deepwoodmemories", "gildeddreams", "flowerofparadiselost", "archaicpetra",
-    "huskofopulentdreams", "heartofdepth",
+    "huskofopulentdreams", "heartofdepth", "gladiatorsfinale", "fragmentofharmonicwhimsy",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
@@ -44,7 +44,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         | "wanderingevenstar" | "favoniuscodex" | "sacrificialfragments" | "dawningfrost" | "thewidsith" | "nocturnescurtaincall" | "apprenticesnotes"
         | "magicguide" | "mappamare" | "fruitoffulfillment" | "blackmarrowlantern" => WeaponClass::Catalyst,
         "deathmatch" | "favoniuslance" | "prospectorsshovel" | "primordialjadewingedspear" | "fracturedhalo" | "thecatch" | "engulfinglightning"
-        | "staffofhoma" | "dragonsbane" | "whitetassel" | "footprintoftherainbow" | "songofthevigil" | "balladofthefjords" => WeaponClass::Spear,
+        | "staffofhoma" | "dragonsbane" | "whitetassel" | "footprintoftherainbow" | "songofthevigil" | "balladofthefjords" | "missivewindspear" | "crimsonmoonssemblance" => WeaponClass::Spear,
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
         "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" | "primordialjadecutter" | "dullblade" | "xiphosmoonlight"
         | "splendoroftranquilwaters" | "festeringdesire" | "fleuvecendreferryman" | "ironsting" | "cinnabarspindle" | "fluteofezpitzal" => WeaponClass::Sword,
@@ -162,6 +162,34 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 let ap = sim.combat.circle_on_target(Pos::Target(*target), None, 3.0);
                 sim.queue_attack(ai, ap, 0, 1, vec![]);
             });
+        }
+        "missivewindspear" => {
+            for (ev, _) in REACTION_EVENTS {
+                sim.subscribe(ev, &format!("missive-{ck}"), (c, r), |sim, a, &(c, r)| {
+                    if matches!(a, Args::Hit { atk, .. } if atk.info.actor == c) && sim.player.active == c {
+                        let mut m = one_stat(st::ATKP, 0.09 + 0.03 * r);
+                        m[st::EM] = num(36.0 + 12.0 * r);
+                        sim.add_mod(c, Mod::stat_const("missive", 600, None, m).hitlag());
+                    }
+                });
+            }
+        }
+        "crimsonmoonssemblance" => {
+            // as in gcsim, a charged attack of whoever is on the field while it is the wielder
+            sim.subscribe(Ev::EnemyHit, &format!("crimsonmoonssemblance-{ck}"), c, |sim, a, &c| {
+                const ICD: &str = "crimsonmoonssemblance-icd";
+                let Args::Hit { atk, .. } = a else { return };
+                if atk.info.attack_tag == tag::EXTRA && sim.player.active == c && !sim.status_active(c, ICD) {
+                    sim.add_status(c, ICD, 14 * 60, true);
+                    sim.change_debt(c, num(0.25));
+                }
+            });
+            let m = Mod::stat("crimsonmoonssemblance-bonus", -1, Some(st::DMGP), (c, r), |sim, &(c, r)| {
+                let debt = sim.chars[c].hp_debt;
+                let some = if debt > 0.0 { 0.08 + 0.04 * r } else { 0.0 };
+                Some(one_stat(st::DMGP, some + if debt >= 0.3 { 0.16 + 0.08 * r } else { 0.0 }))
+            });
+            sim.add_mod(c, m.hitlag());
         }
         "ironsting" => {
             const KEY: &str = "ironsting";
@@ -901,6 +929,12 @@ struct Witch {
 }
 crate::canon_struct!(Witch { stacks } time {});
 
+/// Stacks of Fragment of Harmonic Whimsy.
+#[derive(Clone, Default)]
+struct Whimsy {
+    stacks: i64,
+}
+crate::canon_struct!(Whimsy { stacks });
 #[derive(Clone, Default)]
 struct Spine {
     stacks: i64,
@@ -1201,6 +1235,33 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                         sim.add_mod(c, Mod::react(BUFF, 10 * 60, k, |_, ai, &k| bonus(ai, k)).hitlag());
                     });
                 }
+            }
+        }
+        "gladiatorsfinale" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("glad-2pc", -1, Some(st::ATKP), one_stat(st::ATKP, 0.18)));
+            }
+            if count >= 4 && !matches!(sim.chars[c].weapon.class, WeaponClass::Catalyst | WeaponClass::Bow) {
+                let m = Mod::attack("glad-4pc", -1, (), |_, atk, _, _| (atk.info.attack_tag == tag::NORMAL).then(|| one_stat(st::DMGP, 0.35)));
+                sim.add_mod(c, m);
+            }
+        }
+        "fragmentofharmonicwhimsy" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("fragmentofharmonicwhimsy-2pc", -1, Some(st::ATKP), one_stat(st::ATKP, 0.18)));
+            }
+            if count >= 4 {
+                sim.subscribe(Ev::HpDebt, &format!("fragmentofharmonicwhimsy-{ck}"), c, |sim, a, &c| {
+                    const BUFF: &str = "fragmentofharmonicwhimsy-4pc";
+                    if !matches!(a, Args::Debt { char, changed: true } if *char == c) {
+                        return;
+                    }
+                    let on = sim.status_active(c, BUFF);
+                    let s = sim.ext::<Whimsy>(c);
+                    s.stacks = if on { (s.stacks + 1).min(3) } else { 1 };
+                    let m = one_stat(st::DMGP, 0.18 * s.stacks as f64);
+                    sim.add_mod(c, Mod::stat_const(BUFF, 360, None, m).hitlag());
+                });
             }
         }
         "heartofdepth" => {
