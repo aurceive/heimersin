@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, abil_info_offset, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, set, table};
+use crate::num::num;
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit, Value};
 use crate::sim::combat::{AttackCb, AttackInfo, Snapshot, cb};
@@ -90,7 +91,7 @@ fn gain(sim: &mut Sim, c: usize, count: i32) {
         for _ in 0..extra {
             if !sim.extend_status(c, C6_KEY, 360) {
                 let mut m = zero_stats();
-                (m[st::CR], m[st::CD]) = (0.1, 0.7);
+                (m[st::CR], m[st::CD]) = (num(0.1), num(0.7));
                 sim.add_mod(c, Mod::stat_const(C6_KEY, 360, None, m).hitlag());
             }
         }

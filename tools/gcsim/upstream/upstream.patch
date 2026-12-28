@@ -666,3 +666,26 @@
  	c.a4Bonus[attributes.ATKP] = 0.1 + float64(c.a1Stacks)*0.01
  	for _, x := range c.Core.Player.Chars() {
  		if x.Index() == c.Index() {
+--- a/internal/characters/clorinde/clorinde.go
++++ b/internal/characters/clorinde/clorinde.go
+@@ -1,6 +1,7 @@
+ package clorinde
+ 
+ import (
++	"github.com/genshinsim/gcsim/pkg/core/event"
+ 	tmpl "github.com/genshinsim/gcsim/internal/template/character"
+ 	"github.com/genshinsim/gcsim/pkg/core"
+ 	"github.com/genshinsim/gcsim/pkg/core/action"
+@@ -41,6 +42,12 @@
+ 	c.a4Init()
+ 	c.c1()
+ 	c.c4()
++	// the Night Vigil ends when she leaves the field
++	c.Core.Events.Subscribe(event.OnCharacterSwap, func(args ...any) {
++		if args[0].(int) == c.Index() {
++			c.DeleteStatus(skillStateKey)
++		}
++	}, "clorinde-exit")
+ 	return nil
+ }
+ 

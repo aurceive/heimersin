@@ -61,3 +61,4 @@ pub mod mualani;
 pub mod ganyu;
 pub mod alhaitham;
 pub mod yoimiya;
+pub mod clorinde;
