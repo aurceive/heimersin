@@ -32,6 +32,9 @@ A small fix needs only the checklist items it touches.
 
 A light habit, not a procedure:
 
+- A remark is a strong hint about a real problem, not proof of the solution. If it contradicts a
+  measurement, another principle or what users need, say so before writing it down.
+- "Decided" in a document ("Решено") means chosen at that time. It can be reopened when there is a reason.
 - When a remark would also apply to other screens, add it to [design.md](design.md) as a principle
   with its reason, or sharpen the line that is already there. A remark about one place is just fixed.
 - When a large visual choice is really open, two or three different variants can be shown first.

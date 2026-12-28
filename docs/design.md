@@ -23,7 +23,8 @@ These are directions, not hard rules:
 - A color never carries meaning alone: pair it with an icon, text or position.
 - Numbers that are compared line up.
 - Show a picture wherever a game item is mentioned.
-- Both themes and both languages are equal: a screen is not ready if it works in one of them.
+- A screen is ready when it works in both themes and in English and Russian. Other languages
+  may come later, so do not rely on a label being short.
 
 ## Layout
 
