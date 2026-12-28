@@ -194,7 +194,7 @@ mod tests {
         for k in kits::HEROES {
             let x = of("characters", k);
             assert_eq!((x["element"].as_str().unwrap(), x["weapon"].as_str().unwrap()), (TABLES.char_elements[k].name(), kind(kits::weapon_class(k))), "{k}");
-            assert!(hero_name(k).chars().next().unwrap() >= 'А', "{k}: no Russian name");
+            assert!(hero_name(k).chars().next().unwrap() >= 'Ё', "{k}: no Russian name");
         }
         for k in equip::WEAPONS {
             assert_eq!(of("weapons", k)["weapon"], kind(equip::weapon_class(k)), "{k}");
