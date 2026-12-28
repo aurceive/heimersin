@@ -131,3 +131,33 @@
 - калькулятор восстановления энергии: энергия уже считается в каждом бою.
 
 Всё подходящее из графа перенесено. Нижние границы характеристик не нужны: у Stellar они заменяют энергию, а у нас она считается в самом бою.
+
+## User tasks compared
+
+Measured on 2026-12-28 at 1440×900 with a mouse, on the site built from `ba498e2` and on Stellar
+Optimizer 1.126.2, run from source. Both had the same made-up inventory: 23 characters, 37 weapons,
+260 artifacts. The team was Flins C0, Ineffa C1, Columbina C0, Sucrose C2. The tasks are those of
+[scenarios.md](scenarios.md). "Read" means the controls were seen but the task was not clicked to the end.
+
+| # | Task | heimersin | Stellar |
+|---|---|---|---|
+| 1 | Load an inventory file | 4: Settings, Import, choose the file, Save | not measured (Settings, Database, Upload, file or paste, Update database) |
+| 2 | Make a team of four owned characters | 7: My teams, Build from scratch, four characters, Done | 7: Teams, Create team, four characters, Done |
+| 3 | See team DPS with a ready rotation | 2: Rotation, a rotation from the Base | 3: Team optimize, a template, Use this rotation |
+| 4 | See team DPS with **your own** gear | 2: the same as task 3, the gear worn in the inventory is used (was 11) | 3: the same as task 3, equipped gear is used |
+| 5 | Pick the best artifacts and put them on | 4: More, Pick my artifacts, Pick, Put into the team | 3: Optimize gear, Start, Equip |
+| 6 | Change a character's weapon | 2: the weapon, the new one (read after the first) | 3: the character's tab, the weapon, the new one (read after the second) |
+| 7 | Show artifacts of one set | 2: Set, the set | 2: the set field, the set (read) |
+| 8 | Narrow them by main stat | 2: Filters, the stat (read after the first) | 3: Filters, Main stats, the stat (read after the first) |
+| 9 | Share a team | 2: the link button, Copy a link to the team | 2: Export team, Copy to clipboard |
+| 10 | Find the best known team with a character | 3: Base, Characters in the team, the character | no rotation base |
+
+Task 4 was counted again after own gear became the default.
+
+- **Slower here:** one artifact search took about 92 s against 5.6 s. The engines and conditions
+  differ, so this is a rough guide, and #51 has changed the search since: measure again.
+- **Less visible here:** the result of that search shows one character at a time, Stellar shows all four
+  with gear and roll quality.
+- **Less usable here:** 18 of the 23 owned characters were offered for a team, and the search knew
+  7 of the 37 weapons.
+- **Better here:** a ready rotation is one action shorter, and the Base has no counterpart.

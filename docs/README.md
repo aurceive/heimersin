@@ -11,8 +11,9 @@
 | [base.md](base.md) | **База ротаций**: что записано, проверка условий, повтор расчётов |
 | [pages.md](pages.md) | **Граф страниц**: три варианта каркаса, где лежат данные |
 | [interface.md](interface.md) | **Интерфейс рядом с оптимизаторами**: чем экраны отличались, что сделано, что дальше |
-| [design.md](design.md) | **Правила интерфейса** (на английском): токены, компоненты, поведение, проверка экрана |
-| [scenarios.md](scenarios.md) | **Сценарии пользователя** (на английском): сколько действий занимает задача у нас и в Stellar |
+| [workflow.md](workflow.md) | **How work is organized**: where a rule lives, the reviewer, the skills |
+| [design.md](design.md) | **Interface design**: principles, states, screen checklist |
+| [scenarios.md](scenarios.md) | **User scenarios**: the tasks and how many actions each takes |
 | [stellar-pages.md](stellar-pages.md) | **Граф страниц Stellar Optimizer**: все страницы, окна и кнопки, расположение блоков |
 | [stellar-optimizer.md](stellar-optimizer.md) | Разбор похожей программы: как она устроена и что из неё пригодится |
 | [app.md](app.md) | **Приложение в браузере**: запуск, что умеет, где лежат свои варианты |
