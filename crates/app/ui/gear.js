@@ -185,7 +185,7 @@ function suitPicker(v, list, fill) {
   if (!n[v.set]) v.set = '';
   const sets = Object.keys(n).sort((a, b) => suitName(a).localeCompare(suitName(b), lang)), shown = h('span'), draw = () => shown.replaceChildren(...v.set ? [suitFace(v.set), h('span', {class: 'cut'}, suitName(v.set))] : [icon('flower'), h('span', {class: 'dim'}, T('All sets'))]), put = k => { v.set = k; draw(); fill(); };
   draw();
-  return h('button', {type: 'button', class: 'choose', 'aria-haspopup': 'true', 'aria-label': T('Set'), onclick: e => openMenu(e.currentTarget, [{icon: 'flower', text: T('All sets'), now: !v.set, on: () => put('')}, ...sets.map(k => ({face: suitFace(k), text: suitName(k), note: String(n[k]), now: v.set === k, on: () => put(k)}))], {label: T('Set'), search: T('Search artifact sets')})}, shown, icon('down'));
+  return tileButton(T('Set'), shown, () => ({search: T('Search artifact sets'), list: [{key: '', face: iconTile(icon('flower')), text: T('All sets'), note: String(list.length), now: !v.set}, ...sets.map(k => ({key: k, face: setTile(k), text: suitName(k), words: suitWords(k), note: String(n[k]), now: v.set === k}))], on: put}));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -202,7 +202,9 @@ function editPiece(i, {slot = 'flower', who = '', done, back}) {
     if (back) back(); else shut();
     putMine(m => { if (i === null) m.artifacts.push(x); const n = i ?? m.artifacts.length - 1; m.artifacts[n] = {...x, location: i === null ? '' : was}; if (to !== (i === null ? '' : was)) giveTo(m, 'artifacts', n, to); }, done);
   }}, i === null ? T('Add artifact') : T('Save'));
-  const pickOne = (label, list, now, on, f) => { const s = picker(label, list, now, on); s.querySelector('select').dataset.f = f; return s; };
+  const field = (label, button) => h('div', {class: 'field'}, h('span', {class: 'dim'}, label), button);
+  /** Everyone the piece can be on, by their names in the file. */
+  const wearers = () => [...new Set([...mine.characters.filter(c => everyone[low(c.key)]).map(c => wearer(c.key) === 'traveler' ? 'Traveler' : c.key), ...x.location && !mine.characters.some(c => wearer(c.key) === wearer(x.location)) ? [x.location] : []])].sort((a, b) => hero(whose({location: a})).name.localeCompare(hero(whose({location: b})).name, lang));
   // typing and roll buttons only update what is on the screen: replacing it in the middle of a change would lose the focus and the click
   let parts = [], chip, main, levels, foot, chosen = x.level;
   /** The piece without values that cannot be: they say nothing about its rolls. */
@@ -212,7 +214,7 @@ function editPiece(i, {slot = 'flower', who = '', done, back}) {
   /** The level after one more roll in a line: a piece from the inventory that has all its rolls can only get another by leveling up. */
   const leveled = s => i !== null && s.value && rollsOf(sound()).reduce((a, y) => a + y.rolls.length, 0) >= x.rarity - 2 + Math.floor(x.level / 4) ? 4 * Math.floor(x.level / 4) + 4 : 0;
   /** The control that had the focus is gone or disabled: go to the nearest one that works, not to a field, which would open the keyboard of a phone. */
-  const land = row => { if (!document.activeElement || document.activeElement === document.body || document.activeElement.disabled) (row.querySelector('.near button') || row.querySelector('.adds button:not(:disabled)') || row.nextElementSibling?.querySelector('select') || row.querySelector('select')).focus(); };
+  const land = row => { if (!document.activeElement || document.activeElement === document.body || document.activeElement.disabled) (row.querySelector('.near button') || row.querySelector('.adds button:not(:disabled)') || row.nextElementSibling?.querySelector('.choose') || row.querySelector('.choose')).focus(); };
   const line = (s, n) => {
     const taken = [x.mainStatKey, ...x.substats.filter(y => y !== s).map(y => y.key)], note = h('div', {class: 'sub-note small dim', id: 'sub-note' + n, 'aria-live': 'polite'});
     const input = h('input', {type: 'text', inputmode: 'decimal', autocomplete: 'off', disabled: !s.key, 'data-f': 'v' + n, 'aria-label': T('Value of substat {0}', n + 1), 'aria-describedby': note.id, onchange: () => { const v = typed(s.key, input.value); if (Number.isNaN(v)) sync(); else put(s, v); setTimeout(() => row.isConnected && land(row)); }});
@@ -227,7 +229,7 @@ function editPiece(i, {slot = 'flower', who = '', done, back}) {
         : shown ? [h('span', {class: tone(shown.rolls.length) + ' rolled'}, many(shown.rolls.length, 'roll', 'rolls'), h('span', {class: 'bars'}, shown.rolls.map(b => h('i', {class: 'b' + b}))), past.at(-1)?.[2] === s.value && h('button', {type: 'button', class: 'back', 'aria-label': T('Undo the last roll of substat {0}', n + 1), onclick: () => { const [v, l] = past.pop(); s.value = v; x.level = Math.max(l, Math.min(top(), leastLevel(sound()))); sync(); land(row); }}, T('Undo'))), h('b', {class: 'num'}, percent(shown.sum))]
         : [h('span', {}, s.key ? T('Type the value from the game or press a roll.') : T('Empty line'))]);
     });
-    const row = h('div', {class: 'sub-line'}, h('select', {'data-f': 'k' + n, 'aria-label': T('Substat {0}', n + 1), onchange: e => { s.key = e.target.value; s.value = 0; draw(); }}, [['', '—'], ...SUBS.filter(k => !taken.includes(k)).map(k => [k, stat(GOOD_STAT[k])])].map(([v, t]) => h('option', {value: v, selected: v === s.key}, t))), input, h('div', {class: 'adds'}, adds), note);
+    const row = h('div', {class: 'sub-line'}, tileButton(T('Substat {0}', n + 1), s.key ? [statIcon(GOOD_STAT[s.key]), h('span', {class: 'cut'}, stat(GOOD_STAT[s.key]))] : h('span', {class: 'dim'}, '—'), () => ({list: [...SUBS.filter(k => !taken.includes(k)).map(k => ({...statOption(k), now: k === s.key})), {key: '', face: iconTile(icon('close')), text: T('Empty line'), now: !s.key}], on: k => { if (k !== s.key) { s.key = k; s.value = 0; } draw(); }}), {'data-f': 'k' + n}), input, h('div', {class: 'adds'}, adds), note);
     return row;
   };
   const facts = () => JSON.stringify([x.rarity, x.level, x.substats]), before = facts();
@@ -251,12 +253,12 @@ function editPiece(i, {slot = 'flower', who = '', done, back}) {
     // rolls come every four levels, so a level in between is only offered when the piece came with it
     levels = steps(T('Level'), [...new Set([...Array.from({length: x.rarity + 1}, (_, n) => 4 * n), x.level])].sort((a, b) => a - b).map(n => [n, '+' + n]), x.level, n => { x.level = chosen = n; sync(); }, 'l');
     box.replaceChildren(h('div', {class: 'stack'},
-      h('div', {class: 'piece-top'}, h('div', {class: 'pic r' + x.rarity}, setPicture(x), chip), h('div', {class: 'stack'}, h('button', {type: 'button', class: 'choose', 'aria-haspopup': 'true', 'data-f': 'set', onclick: e => openMenu(e.currentTarget, Object.values(suits).sort((a, b) => a.name.localeCompare(b.name, lang)).map(s => ({face: suitFace(s.key), text: s.name, now: low(x.setKey) === s.key, on: () => { x.setKey = goodKey(s.en); draw(); }})), {label: T('Set'), search: T('Search artifact sets')})}, h('span', {}, x.setKey ? [suitFace(low(x.setKey)), h('span', {class: 'cut'}, suitName(x.setKey))] : h('span', {class: 'dim'}, T('Choose a set'))), icon('down')),
+      h('div', {class: 'piece-top'}, h('div', {class: 'pic r' + x.rarity}, setPicture(x), chip), h('div', {class: 'stack'}, tileButton(T('Set'), x.setKey ? [suitFace(low(x.setKey)), h('span', {class: 'cut'}, suitName(x.setKey))] : h('span', {class: 'dim'}, T('Choose a set')), () => ({search: T('Search artifact sets'), list: Object.values(suits).sort((a, b) => a.name.localeCompare(b.name, lang)).map(s => ({key: s.key, face: setTile(s.key), text: s.name, words: suitWords(s.key), now: low(x.setKey) === s.key})), on: k => { x.setKey = goodKey(suits[k].en); draw(); }}), {'data-f': 'set'}),
         toggleOne(T('Slot'), Object.entries(SLOT).map(([s, n]) => [s, icon(s), T(n)]), x.slotKey, s => { x.slotKey = s; if (!MAINS[s].includes(x.mainStatKey)) x.mainStatKey = MAINS[s][0]; x.substats = x.substats.map(y => y.key === x.mainStatKey ? {key: '', value: 0} : y); draw(); }))),
-      h('div', {class: 'fields two'}, pickOne(T('Main stat'), MAINS[x.slotKey].map(m => [m, stat(GOOD_STAT[m])]), x.mainStatKey, m => { x.mainStatKey = m; x.substats = x.substats.map(y => y.key === m ? {key: '', value: 0} : y); draw(); }, 'main'), main),
+      h('div', {class: 'fields two'}, field(T('Main stat'), tileButton(T('Main stat'), [statIcon(GOOD_STAT[x.mainStatKey]), h('span', {class: 'cut'}, stat(GOOD_STAT[x.mainStatKey]))], () => ({list: MAINS[x.slotKey].map(k => ({...statOption(k), now: k === x.mainStatKey})), on: k => { x.mainStatKey = k; x.substats = x.substats.map(y => y.key === k ? {key: '', value: 0} : y); draw(); }}), {'data-f': 'main', disabled: MAINS[x.slotKey].length < 2})), main),
       h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Rarity')), steps(T('Rarity'), stars.map(n => [n, n + '★']), x.rarity, n => { x.rarity = n; x.level = chosen = Math.min(x.level, top()); draw(); }, 'r')),
       h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Level')), levels),
-      pickOne(T('Who wears it'), [['', T('Inventory')], ...mine.characters.filter(c => everyone[low(c.key)]).map(c => [wearer(c.key) === 'traveler' ? 'Traveler' : c.key, hero(low(c.key)).name]).filter((y, n, a) => a.findIndex(z => z[0] === y[0]) === n).sort((a, b) => a[1].localeCompare(b[1], lang)), ...x.location && !mine.characters.some(c => wearer(c.key) === wearer(x.location)) ? [[x.location, hero(whose(x)).name]] : []], x.location, v => { x.location = v; }, 'who')),
+      field(T('Who wears it'), tileButton(T('Who wears it'), x.location ? [face(whose(x), 'round'), h('span', {class: 'cut'}, hero(whose(x)).name)] : [icon('bag'), h('span', {class: 'dim'}, T('Inventory'))], () => ({search: mine.characters.length > 8 && T('Name'), list: [{key: '', face: iconTile(icon('bag')), text: T('Inventory'), now: !x.location}, ...wearers().map(k => ({...heroOption(whose({location: k})), key: k, now: !!x.location && wearer(k) === wearer(x.location)}))], on: k => { x.location = k; draw(); }}), {'data-f': 'who'}))),
     h('div', {class: 'stack'}, x.substats.map(line), foot));
     sync();
     if (f) box.querySelector(`[data-f="${f}"]`)?.focus();

@@ -63,6 +63,45 @@ function openMenu(button, items, {label, search} = {}) {
   addEventListener('resize', close);
   addEventListener('hashchange', close);
 }
+/** A window of tiles to choose one from: {key, face, text, note, now, words}. It opens over another window and leaves it as it was. */
+function tilePick({title, list, search, on}) {
+  const box = h('div', {class: 'squares'}), d = h('dialog', {class: 'pick-window' + (list.length > 24 ? ' many' : ''), 'aria-label': title});
+  const take = x => { d.close(); on(x.key); };
+  const fill = (q = '') => {
+    const some = list.filter(x => q.toLowerCase().split(/\s+/).filter(Boolean).every(w => `${x.text} ${x.words || ''}`.toLowerCase().includes(w)));
+    box.replaceChildren(...some.map(x => h('button', {type: 'button', class: 'hero-square', title: x.text, 'aria-pressed': String(!!x.now), onclick: () => take(x)}, x.face, h('span', {}, x.text), x.note && h('span', {class: 'dim small num'}, x.note))), ...some.length ? [] : [empty(T('Nothing found.'))]);
+  };
+  const field = search && searchField(search, '', fill), close = tool('close', T('Close'), () => d.close());
+  d.append(h('div', {class: 'dialog-head'}, h('h2', {}, title), close), ...field ? [field] : [], box);
+  const beyond = e => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
+  let outside = false;
+  d.addEventListener('pointerdown', e => { outside = beyond(e); });
+  d.addEventListener('click', e => { if (outside && beyond(e)) d.close(); });
+  d.addEventListener('keydown', e => {
+    const all = [...box.querySelectorAll('button')], i = all.indexOf(document.activeElement), across = all.filter(b => b.offsetTop === all[0].offsetTop).length;
+    if (e.key === 'Enter' && field?.contains(e.target) && all.length) { e.preventDefault(); all[0].click(); return; }
+    const to = i < 0 ? e.key === 'ArrowDown' ? 0 : -1 : {ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + across, ArrowUp: i - across}[e.key] ?? -1;
+    if (all[to]) { e.preventDefault(); all[to].focus(); }
+  });
+  const leave = () => d.close();
+  addEventListener('hashchange', leave);
+  d.addEventListener('close', () => { removeEventListener('hashchange', leave); d.remove(); });
+  fill();
+  document.body.append(d);
+  d.showModal();
+  const now = box.querySelector('[aria-pressed=true]');
+  now?.scrollIntoView({block: 'center'});
+  // on a phone the field would bring up the keyboard over the tiles
+  (field && matchMedia('(hover:hover)').matches ? field.querySelector('input') : now || box.querySelector('button') || close).focus({preventScroll: true});
+}
+/** The button that shows the choice and opens the tiles: `look` is its content (a bare span is kept, to be redrawn later), `pick()` gives the options of the window. */
+const tileButton = (label, look, pick, attrs = {}) => h('button', {type: 'button', class: 'choose', 'aria-haspopup': 'dialog', 'aria-label': label, ...attrs, onclick: () => tilePick({title: label, ...pick()})}, look instanceof Node && !look.className ? look : h('span', {}, look), icon('down'));
+const iconTile = (ic, cls = '') => h('span', {class: 'tile icon-tile ' + cls}, ic);
+const setTile = k => h('span', {class: 'tile'}, picture('sets', k + '_flower') || picture('sets', k + '_circlet') || icon('flower'));
+const suitWords = k => `${suits[k]?.ru || ''} ${suits[k]?.en || ''}`;
+const heroTile = k => h('span', {class: 'tile r' + (everyone[k]?.rarity || 5), style: tint(k)}, picture('heroes', twinKey(k)) || h('b', {class: 'letter'}, hero(k).name[0]), icon(hero(k).element, 'corner'));
+const heroOption = k => ({key: k, face: heroTile(k), text: hero(k).name, words: `${hero(k).ru} ${hero(k).en}`});
+const statOption = k => ({key: k, face: iconTile(statIcon(GOOD_STAT[k])), text: stat(GOOD_STAT[k])});
 /** What a list is sorted by, and which way. `state` holds `sort` and `up`. */
 function sorter(list, state, redraw) {
   const name = h('span'), way = tool('arrow', '', () => { state.up = !state.up; draw(); redraw(); });
@@ -134,9 +173,9 @@ function giveTo(m, part, i, who) {
 /** Who wears it: a button with their face, and a list to choose another. */
 function wearerButton(part, i, done) {
   const x = mine[part][i], cls = part === 'weapons' && arms[low(x.key)]?.class;
-  return h('button', {type: 'button', class: 'who-wears', 'aria-haspopup': 'true', onclick: e => {
+  return h('button', {type: 'button', class: 'who-wears', 'aria-haspopup': 'true', onclick: () => {
     const own = mine.characters.map(c => ({c, k: low(c.key)})).filter(({k}) => everyone[k] && (!cls || everyone[k].weapon === cls)).sort((a, b) => hero(a.k).name.localeCompare(hero(b.k).name, lang));
-    openMenu(e.currentTarget, [{icon: 'bag', text: T('Inventory'), now: !x.location, on: () => putMine(m => giveTo(m, part, i, ''), done)}, ...own.map(({c, k}) => ({face: face(k, 'round'), text: hero(k).name, now: !!x.location && whose(x) === k, on: () => putMine(m => giveTo(m, part, i, wearer(c.key) === 'traveler' ? 'Traveler' : c.key), done)}))], {label: T('Who wears it'), search: own.length > 8 && T('Name')});
+    tilePick({title: T('Who wears it'), search: own.length > 8 && T('Name'), list: [{key: '', face: iconTile(icon('bag')), text: T('Inventory'), now: !x.location}, ...own.map(({c, k}) => ({...heroOption(k), key: wearer(c.key) === 'traveler' ? 'Traveler' : c.key, now: !!x.location && whose(x) === k}))], on: to => putMine(m => giveTo(m, part, i, to), done)});
   }}, x.location ? [face(whose(x), 'round'), h('span', {}, hero(whose(x)).name)] : [h('span', {class: 'badge-icon'}, icon('bag')), h('span', {class: 'dim'}, T('Inventory'))], icon('down'));
 }
 const lockButton = (part, i, done) => tool(mine[part][i].lock ? 'lock' : 'unlock', mine[part][i].lock ? T('Locked') : T('Unlocked'), () => putMine(m => { m[part][i].lock = !m[part][i].lock; }, done), {class: 'lock', 'aria-pressed': String(!!mine[part][i].lock)});
@@ -353,6 +392,11 @@ function pageArtifacts() {
   const card = i => pieceCard(i, {count: v.count, done: fill, open: {name: T('{0}: edit', label(mine.artifacts[i].setKey)), on: () => edit(i)}, more: h('div', {class: 'gear-bar'}, wearerButton('artifacts', i, fill), deleteButton('artifacts', i, label(mine.artifacts[i].setKey), fill))});
   const by = {crit: (a, b) => critOf(a) - critOf(b), worth: (a, b) => worth(a, v.count.size ? v.count : null) - worth(b, v.count.size ? v.count : null), level: (a, b) => a.level - b.level, star: (a, b) => a.rarity - b.rarity || a.level - b.level, set: (a, b) => -label(a.setKey).localeCompare(label(b.setKey), lang)};
   const reset = () => { Object.assign(v, {set: '', slot: new Set(), main: new Set(), sub: new Set(), star: new Set(), lock: new Set(), worn: new Set(), count: new Set(), who: '', from: 0, to: 20, twins: false}); route(); };
+  const wornBySomeone = () => {
+    const shown = h('span'), look = () => shown.replaceChildren(...v.who ? [face(v.who, 'round'), h('span', {class: 'cut'}, hero(v.who).name)] : [icon('people'), h('span', {class: 'dim'}, T('anyone'))]);
+    look();
+    return h('div', {class: 'field'}, h('span', {class: 'dim'}, T('Who wears it')), tileButton(T('Who wears it'), shown, () => ({search: T('Name'), list: [{key: '', face: iconTile(icon('people')), text: T('anyone'), now: !v.who}, ...some(x => x.location && whose(x), k => hero(k).name).map(([k]) => ({...heroOption(k), now: k === v.who}))], on: k => { v.who = k; look(); fill(); }})));
+  };
   const groups = {}, fits = (x, skip) => (!v.set || low(x.setKey) === v.set) && (skip === 'slot' || !v.slot.size || v.slot.has(x.slotKey)) && (skip === 'main' || !v.main.size || v.main.has(x.mainStatKey)) && [...v.sub].every(k => x.substats.some(s => s.key === k)) && (skip === 'star' || !v.star.size || v.star.has(x.rarity)) && (!v.lock.size || v.lock.has(!!x.lock)) && (!v.worn.size || v.worn.has(!!x.location)) && (!v.who || x.location && whose(x) === v.who) && x.level >= v.from && x.level <= v.to;
   const fill = () => {
     const all = mine.artifacts;
@@ -375,7 +419,7 @@ function pageArtifacts() {
   const levels = () => { const one = (key, name) => h('input', {type: 'number', min: 0, max: 20, value: v[key], 'aria-label': name, onchange: e => { v[key] = Math.max(0, Math.min(20, Math.round(+e.target.value) || 0)); e.target.value = v[key]; fill(); }}); return h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Level')), one('from', T('Lowest level')), '–', one('to', T('Highest level'))); };
   const filters = filterPanel(v, () => [
     h('div', {class: 'filter'}, h('h3', {}, T('Artifact')), h('div', {class: 'row'}, levels(), groups.star = starToggles([5, 4, 3], v.star, fill)), h('h3', {}, T('Main stat')), groups.main = toggles(order.filter(k => mine.artifacts.some(x => x.mainStatKey === k)).map(chip), v.main, fill, T('Main stat'))),
-    h('div', {class: 'filter'}, h('h3', {}, T('Inventory')), usedToggles('artifacts', v, fill), picker(T('Who wears it'), [['', T('anyone')], ...some(x => x.location && whose(x), k => hero(k).name)], v.who, k => { v.who = k; fill(); })),
+    h('div', {class: 'filter'}, h('h3', {}, T('Inventory')), usedToggles('artifacts', v, fill), wornBySomeone()),
     h('div', {class: 'filter'}, h('h3', {}, T('Has all these substats')), groups.sub = toggles(SUBS.map(chip), v.sub, fill, T('Has all these substats'))),
     h('div', {class: 'filter'}, h('h3', {title: T('Roll value: the sum of all substat rolls, 100% is one best roll')}, T('Substats in the roll value')), toggles(SUBS.map(chip), v.count, fill, T('Substats in the roll value')))], () => tallies());
   const bar = listBar([suitPicker(v, mine.artifacts, fill), groups.slot = toggles(Object.entries(SLOT).map(([k, n]) => [k, icon(k), T(n)]), v.slot, fill, T('Slot')), filters.button], sorter([['crit', T('CRIT value')], ['worth', T('Roll value')], ['level', T('Level')], ['star', T('Rarity')], ['set', T('Set')]], v, fill), reset, bulkButton('artifacts', () => shown, fill));

@@ -38,6 +38,8 @@ These are directions, not hard rules:
 - A number is never passed off as exact when something was replaced or left out: show it and say
   beside it what is different.
 - A state worth sharing or returning to is in the address.
+- One of many things that have a picture (a set, a stat, a character) is chosen in a window of tiles, not in
+  a long list: a picture is found faster than a line of text. Short menus of actions stay menus.
 - A choice shows what it leads to before it is made, for example how many items a filter leaves.
 
 ## States
