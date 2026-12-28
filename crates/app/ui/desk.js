@@ -73,6 +73,24 @@ function wearReal(k) {
   else unknownSets(left.sets);
 }
 
+/** The whole team at once: what they wear in the inventory, or their best builds in the Base. The rest of the team stays. */
+function allMine() {
+  change(m => { for (const x of m.heroes) if (geared(x.key)) wearMine(x); });
+  // the pressed button is gone, and the one that takes it back is in its place
+  $('ed-all-base')?.focus();
+}
+async function allBase() {
+  const e = ed, gear = new Map(await Promise.all(e.model.heroes.map(x => x.key).filter(geared).map(async k => [k, await gearFor(k)])));
+  if (ed === e) change(m => { m.heroes = m.heroes.map(x => gear.get(x.key) || x); });
+  $('ed-all-mine')?.focus();
+}
+/** What of the user's own gear is not counted as it is. It stands beside the number on every tab. */
+function gapsNote() {
+  const list = ed.model.heroes.filter(x => geared(x.key)).map(x => ({k: x.key, gaps: besideMine(x).gaps || []})).filter(x => x.gaps.length);
+  return list.length > 0 && h('details', {class: 'note calm gaps', open: !!ed.gaps, ontoggle: e => { ed.gaps = e.target.open; }}, h('summary', {id: 'ed-gaps'}, T('Not all of your gear is counted as it is: {0}', team(list.map(x => x.k)))),
+    h('ul', {}, list.map(x => h('li', {}, h('b', {}, hero(x.k).name), ': ', x.gaps.join('; ')))));
+}
+
 // ---------------------------------------------------------------------------------------------
 // The page
 
@@ -136,7 +154,7 @@ function drawStatus() {
   if (scroll) $('status').querySelector('.tabs').scrollLeft = scroll;
   $('notes').replaceChildren(...[
     no && !no.quiet && !(tab === 'rotation' && no.begin) && keys.length > 0 && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), no.begin ? h('a', {class: 'btn main', href: deskLink(e.id, 'rotation')}, T('Write a rotation')) : !unfit(e.model) && h('button', {id: 'ed-search', onclick: searchEdited}, T('Search for a rotation')))),
-    !no && e.error && h('div', {class: 'note'}, h('span', {}, e.error), e.limit && e.model.heroes.some(x => x.key === e.limit[0] && x.cons > e.limit[1]) && h('button', {id: 'ed-fix0', onclick: () => edit1(e.limit[0], x => { x.cons = e.limit[1]; })}, T('Calculate with C{0}', e.limit[1]))), ...notes.map(t => h('div', {class: 'note'}, t))].filter(Boolean));
+    !no && e.error && h('div', {class: 'note'}, h('span', {}, e.error), e.limit && e.model.heroes.some(x => x.key === e.limit[0] && x.cons > e.limit[1]) && h('button', {id: 'ed-fix0', onclick: () => edit1(e.limit[0], x => { x.cons = e.limit[1]; })}, T('Calculate with C{0}', e.limit[1]))), ...notes.map(t => h('div', {class: 'note'}, t)), gapsNote()].filter(Boolean));
   if (was?.startsWith('ed-') && document.activeElement?.id !== was) $(was)?.focus();
 }
 /** Everything as it was when the team was opened. Undo brings the changes back. */
@@ -173,10 +191,12 @@ function drawShare() {
 function teamDesk() {
   const m = ed.model, keys = m.heroes.map(x => x.key), shared = squads.find(s => s.id === squadId(keys));
   const swap = (i, n) => change(m => moved(m.heroes, i, n)), card = (x, i) => memberCard(x, {href: deskLink(ed.id, x.key), pieces: piecesOf(x)?.list, more: heroMenu(x, i, swap)});
-  if (!keys.length) return [blank('team', T('Who is on the team?'), T('Any characters of the game, owned or not. Their gear is their best build in the Base; you can change it.'), act('people', T('Choose the team'), chooseTeam, 'main'), act('download', T('Import a team'), importHere))];
+  if (!keys.length) return [blank('team', T('Who is on the team?'), T('Any characters of the game, owned or not.') + ' ' + gearWords(), act('people', T('Choose the team'), chooseTeam, 'main'), act('download', T('Import a team'), importHere))];
+  const beside = m.heroes.filter(x => geared(x.key)).map(besideMine);
   return [
     h('div', {class: 'members desk-members'}, m.heroes.map((x, i) => dragged(card(x, i), i, swap)), keys.length < SLOTS && h('button', {id: 'ed-add', class: 'card add', onclick: () => chooseHero(keys.length)}, h('b', {}, '+'), T('Add a character'))),
-    h('div', {class: 'row spread'}, h('div', {class: 'row'}, resonanceLine(keys, true)), noteField(ed.id), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#squad/' + shared.id}, T('Open in the Base'))))];
+    h('div', {class: 'row spread'}, h('div', {class: 'row'}, beside.some(b => !b.same) && h('button', {id: 'ed-all-mine', type: 'button', title: T('Level, constellation, talents, weapon and artifacts from the game, with their real stats.'), onclick: allMine}, icon('user'), T('Use my builds')),
+      beside.some(b => b.gaps) && h('button', {id: 'ed-all-base', type: 'button', onclick: guard(allBase)}, icon('base'), T('Use builds from the Base')), resonanceLine(keys, true)), noteField(ed.id), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#squad/' + shared.id}, T('Open in the Base'))))];
 }
 /** The user's own words about the team. They stay in this browser, beside the team and not in it. */
 const notes = () => { try { return JSON.parse(localStorage.getItem('notes')) || {}; } catch { return {}; } };
