@@ -73,6 +73,11 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "varka" => v.extend([("charge", false), ("walk", false)]),
         // the plunge is only possible right after the skill, and nothing else is until then
         "kaedeharakazuha" => v.extend([("skill[hold=1]", true), ("high_plunge", false), ("charge", false)]),
+        // two seconds of her dash leave a phantom; there is no jump out of it
+        "mona" => {
+            v.retain(|a| a.0 != "jump");
+            v.extend([("charge", false), ("dash[f=101]", false)]);
+        }
         // recasting the skill moves Oz
         "fischl" => v.extend([("skill[recast=1]", false), ("aim", false)]),
         _ => v.push(("charge", false)),

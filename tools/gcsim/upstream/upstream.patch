@@ -1124,3 +1124,25 @@
  
  			// buff tick
  			if !c.Core.Combat.Player().IsWithinArea(burstArea) {
+--- a/internal/characters/mona/cons.go
++++ b/internal/characters/mona/cons.go
+@@ -117,7 +117,7 @@
+ 		if atk.Info.AttackTag != attacks.AttackTagNormal {
+ 			return
+ 		}
+-		if !c.StatusIsActive(c2HexereiPostBurstCAKey) && c.Core.Rand.Float64() > .2 {
++		if !c.StatusIsActive(c2HexereiPostBurstCAKey) && c.Core.Rand.Float64() >= .2 {
+ 			return
+ 		}
+ 		if c.StatusIsActive(c2icdkey) {
+--- a/internal/characters/mona/mona.go
++++ b/internal/characters/mona/mona.go
+@@ -27,7 +27,7 @@
+ }
+ 
+ func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
+-	c := char{}
++	c := char{c6Src: -1}
+ 	c.Character = tmpl.NewWithWrapper(s, w)
+ 
+ 	c.EnergyMax = 60
