@@ -99,5 +99,5 @@ function beginRotation() {
     way('first', [line(0, 84), line(1, 64), line(2, 48)], T('Find a rotation'), T('The search plays thousands of rotations in this browser and keeps the best.'), searchEdited),
     h('div', {class: 'ways'}, way('tall-way', h('span', {class: 'turns'}, few.map((k, i) => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), (i ? [T('N') + 2, T('C')] : [T('E'), 'Q']).map(t => h('span', {class: 'act'}, t))))), T('Write it myself'), T('Characters and keys, press by press.'), () => { e.writing = true; drawEditor(); $('ed-round0-box')?.focus(); }),
       way('tall-way', h('span', {class: 'turns'}, keys.map(k => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), h('span', {class: 'act'}, T('E')), h('span', {class: 'act'}, 'Q' + '?')))), T('Everyone uses skill and burst'), T('A simple start to change later.'), () => change(m => { m.circles = m.circles.map(() => write(keys.map(k => ({who: k, acts: ['skill', 'burst?']})))); }))),
-    way('', icon('download'), T('Paste a gcsim config'), T('The team and the rotation are taken from its text.'), importConfig), box));
+    way('', icon('download'), T('Paste a gcsim config'), T('The team and the rotation are taken from its text.'), importHere), box));
 }

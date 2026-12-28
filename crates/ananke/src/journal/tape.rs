@@ -136,10 +136,10 @@ pub struct Mark {
 }
 
 impl Tape {
-    fn new() -> Tape {
+    pub(super) fn new() -> Tape {
         Tape { nodes: vec![Node { op: Op::Const, a: 0, b: 0 }], guards: vec![], index: Index { at: vec![0; 1 << 14] }, seen: Map::default() }
     }
-    fn put(&mut self, n: Node) -> u32 {
+    pub(super) fn put(&mut self, n: Node) -> u32 {
         let i = self.index.slot(n, &self.nodes);
         if self.index.at[i] != 0 {
             return self.index.at[i];

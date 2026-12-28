@@ -7,6 +7,7 @@
 //!
 //! Есть только в крейте `ananke-journal` (возможность `journal`): обычная сборка ананке за журнал не платит.
 
+mod table;
 pub mod tape;
 
 use crate::num::Real;
@@ -56,6 +57,19 @@ const MUL: u32 = Op::Mul as u32;
 const DIV: u32 = Op::Div as u32;
 const MIN: u32 = Op::Min as u32;
 const MAX: u32 = Op::Max as u32;
+
+/// The result of an action on two numbers; a pick is not one.
+#[inline(always)]
+fn act(op: u32, x: f64, y: f64) -> f64 {
+    match op {
+        ADD => x + y,
+        SUB => x - y,
+        MUL => x * y,
+        DIV => x / y,
+        MIN => x.min(y),
+        _ => x.max(y),
+    }
+}
 
 /// Урон одного боя как формула от сборки.
 #[derive(Clone, Debug)]
@@ -143,6 +157,13 @@ fn compile(nodes: &[Node], guards: &[Guard], out: u32, frames: i32) -> Formula {
 }
 
 impl Formula {
+    /// The sum of `k · damage` over `parts` as one short formula ([`table`]): equal to theirs but for rounding, and holds
+    /// for a build exactly when all of them do. It is good only for builds whose stats are the numbers in `still` where there
+    /// is one. `None` if it would not be `gain` times shorter than all of them together.
+    pub fn collapse(parts: &[(&Formula, f64)], still: &[Option<f64>], gain: usize) -> Option<Formula> {
+        table::collapse(parts, still, gain)
+    }
+
     /// Урон боя для сборки. `None` — охрана нарушена: ход боя мог измениться, нужен новый бой.
     /// `buf` — место под промежуточные числа, чтобы не выделять его каждый раз.
     pub fn damage(&self, b: &Build, buf: &mut Vec<f64>) -> Option<f64> {
@@ -164,15 +185,7 @@ impl Formula {
         for s in &self.steps {
             let (p, q) = s.at();
             let (x, y) = (v[p], v[q]);
-            v.push(match s.op() {
-                ADD => x + y,
-                SUB => x - y,
-                MUL => x * y,
-                DIV => x / y,
-                MIN => x.min(y),
-                MAX => x.max(y),
-                _ => v[self.picked(p, v)],
-            });
+            v.push(if s.op() == Op::Pick as u32 { v[self.picked(p, v)] } else { act(s.op(), x, y) });
         }
     }
 
