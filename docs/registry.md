@@ -150,6 +150,7 @@
 | Г56 | **Jean is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Her normal attacks heal the whole party half the time, with one roll per attack. Her field heals and swirls the element on the hero who stands in it; by default the enemy crosses its edge twice (`enter`). |
 | Г57 | **Ayato is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. A drop of his burst with no free enemy falls at a random point in gcsim; here and in the reference every enemy is hit with the chance of that point to reach it, as with Ganyu's shards. |
 | Г58 | **Mona is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Astral glow goes to the first of several enemies hit by one vaporize, as in gcsim. Two slips of gcsim are fixed in both: the clock of her sixth constellation stood still until the end of her first dash, and a roll of exactly 0.2 counted for the second one. She cannot jump out of her dash (gcsim gives it 500 frames). |
+| Г59 | **Xiao is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. He plunges only from the high jump of his burst; the plunges of Xianyun are not here because she is not. The drain of his burst takes a share of his current HP every second. |
 
 ## Д. giplest и т1
 

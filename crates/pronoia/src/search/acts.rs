@@ -32,7 +32,7 @@ pub const CRUSH: &str = "skill, skill, skill, skill, skill";
 
 /// Рывок, прыжок, шаг и заряженная — только у того, кто уже на поле.
 pub fn stays(what: &str) -> bool {
-    matches!(what.split('[').next(), Some("dash" | "jump" | "walk" | "charge" | "high_plunge"))
+    what.starts_with("jump,") || matches!(what.split('[').next(), Some("dash" | "jump" | "walk" | "charge" | "high_plunge"))
 }
 
 /// Действия героя. Новому герою — своя строка; без неё — общий набор.
@@ -78,6 +78,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
             v.retain(|a| a.0 != "jump");
             v.extend([("charge", false), ("dash[f=101]", false)]);
         }
+        // he only plunges from the high jump of his burst
+        "xiao" => v.extend([("jump, high_plunge", false), ("charge", false)]),
         // recasting the skill moves Oz
         "fischl" => v.extend([("skill[recast=1]", false), ("aim", false)]),
         _ => v.push(("charge", false)),
