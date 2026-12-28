@@ -26,12 +26,15 @@ pub struct Dew {
     pub verdant: i64,
     /// Comes from Columbina's A4.
     pub moonridge: i64,
+    /// In quarters of a frame.
     gathered: i32,
+    /// Nefer's C4 gathers it a quarter faster.
+    pub(super) faster: bool,
     /// Last frame of gathering.
     until: i32,
 }
 
-crate::canon_struct!(Dew { verdant, moonridge, gathered } time {} until { until });
+crate::canon_struct!(Dew { verdant, moonridge, gathered, faster } time {} until { until });
 
 impl Dew {
     pub fn total(&self) -> i64 {
@@ -55,8 +58,8 @@ impl Dew {
         if self.verdant >= MAX_DEW || self.until < f {
             return;
         }
-        self.gathered += 1;
-        if self.gathered >= DEW_FRAMES {
+        self.gathered += if self.faster { 5 } else { 4 };
+        if self.gathered >= 4 * DEW_FRAMES {
             self.gathered = 0;
             self.verdant += 1;
         }
@@ -126,6 +129,11 @@ impl Sim {
         g.on_hit = Some(gadget_hit_fn(pos, |sim, key, atk, &pos| sim.hit_core(key, atk, pos)));
         let key = self.add_gadget(g);
         self.emit(Ev::DendroCore, &mut Args::Hit { target: TargetRef::Gadget(key), atk: a });
+    }
+
+    /// Keys of the cores that lie on the ground.
+    pub(super) fn dendro_cores(&self) -> Vec<i32> {
+        self.combat.gadgets.iter().flatten().filter(|g| g.typ == GadgetTyp::DendroCore).map(|g| g.base.key).collect()
     }
 
     /// Nilou's core instead of this one that has just appeared: it bursts by itself in 24 frames, wider, and nothing sets it off.

@@ -59,6 +59,8 @@ pub enum Ev {
     StamUse,
     Shielded,
     ShieldBreak,
+    /// The shield that a new one of the same kind takes the place of.
+    ShieldReplaced,
     ConstructSpawned,
     CharacterSwap,
     ParticleReceived,

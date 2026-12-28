@@ -83,6 +83,7 @@ pub enum ConstructTyp {
     Zhongli,
     Albedo,
     Ningguang,
+    Kachina,
     /// Does not count towards the three.
     Moondrift,
 }

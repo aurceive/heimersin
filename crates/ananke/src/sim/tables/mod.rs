@@ -109,3 +109,5 @@ pub mod kaveh;
 pub mod luminedendro;
 pub mod luminehydro;
 pub mod luminepyro;
+pub mod kachina;
+pub mod nefer;

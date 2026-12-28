@@ -61,7 +61,10 @@ impl Sim {
     pub fn add_shield(&mut self, s: Shield) {
         let l = &mut self.shields.list;
         match l.iter().rposition(|v| v.typ == s.typ && v.target == s.target) {
-            Some(i) => l[i] = s.clone(),
+            Some(i) => {
+                let old = std::mem::replace(&mut l[i], s.clone());
+                self.emit(Ev::ShieldReplaced, &mut Args::Shield(&old));
+            }
             None => l.push(s.clone()),
         }
         self.emit(Ev::Shielded, &mut Args::Shield(&s));
