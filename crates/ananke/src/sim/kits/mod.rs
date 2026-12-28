@@ -9,6 +9,7 @@ pub mod citlali;
 pub mod columbina;
 pub mod danica;
 pub mod durin;
+pub mod escoffier;
 pub mod faruzan;
 pub mod fischl;
 pub mod flins;
@@ -31,6 +32,7 @@ pub mod odette;
 pub mod prune;
 pub mod raiden;
 pub mod sandrone;
+pub mod skirk;
 pub mod sucrose;
 pub mod valeriy;
 pub mod varka;
@@ -57,7 +59,7 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 42] = [
+pub const HEROES: [&str; 44] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
     "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai", "yelan",
@@ -66,6 +68,8 @@ pub const HEROES: [&str; 42] = [
     "xilonen",
     "mavuika",
     "neuvillette",
+    "escoffier",
+    "skirk",
 ];
 
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
@@ -97,6 +101,8 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "xilonen" => &xilonen::Xilonen,
         "mavuika" => &mavuika::Mavuika,
         "neuvillette" => &neuvillette::Neuvillette,
+        "escoffier" => &escoffier::Escoffier,
+        "skirk" => &skirk::Skirk,
         "yelan" => &yelan::Yelan,
         "fischl" => &fischl::Fischl,
         "kaedeharakazuha" => &kazuha::Kazuha,
@@ -120,9 +126,9 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "danica" | "varka" | "sandrone" | "mavuika" => WeaponClass::Claymore,
         "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" | "citlali" | "neuvillette" => WeaponClass::Catalyst,
-        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" | "xilonen" => WeaponClass::Sword,
+        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" | "xilonen" | "skirk" => WeaponClass::Sword,
         "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" => WeaponClass::Bow,
-        "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" => WeaponClass::Spear,
+        "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" | "escoffier" => WeaponClass::Spear,
         _ => return None,
     })
 }
@@ -163,6 +169,8 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "xilonen" => xilonen::new(sim, c, params),
         "mavuika" => mavuika::new(sim, c, params),
         "neuvillette" => neuvillette::new(sim, c, params),
+        "escoffier" => escoffier::new(sim, c, params),
+        "skirk" => skirk::new(sim, c, params),
         "yelan" => yelan::new(sim, c, params),
         "fischl" => fischl::new(sim, c, params),
         "kaedeharakazuha" => kazuha::new(sim, c, params),
@@ -184,7 +192,7 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
 
 pub(crate) fn body(key: &str) -> Body {
     match key {
-        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" | "citlali" => Body::Girl,
+        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" | "citlali" | "skirk" | "escoffier" => Body::Girl,
         "varka" | "flins" | "valeriy" | "kaeya" | "zhongli" | "neuvillette" => Body::Male,
         "prune" | "nahida" => Body::Loli,
         "durin" | "mitya" | "alyosha" | "bennett" | "xingqiu" | "kaedeharakazuha" | "albedo" | "illuga" => Body::Boy,

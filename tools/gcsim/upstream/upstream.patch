@@ -296,3 +296,61 @@
  					info.CalcOffsetPoint(
  						player.Pos(),
  						info.Point{X: skillDropletOffsets[i][j][0], Y: skillDropletOffsets[i][j][1]},
+--- a/internal/characters/skirk/attack.go
++++ b/internal/characters/skirk/attack.go
+@@ -131,7 +131,7 @@ func (c *char) Attack(p map[string]int) (action.Info, error) {
+ 		}
+ 		c.QueueCharTask(func() {
+ 			c.Core.QueueAttack(ai, ap, 0, 0)
+-		}, attackHitmarks[c.NormalCounter][i]-windup)
++		}, attackHitmarks[c.NormalCounter][i]-windupRemove)
+ 	}
+ 
+ 	c.prevNASkillState = false
+--- a/pkg/core/player/character/mods.go
++++ b/pkg/core/player/character/mods.go
+@@ -1,6 +1,7 @@
+ package character
+ 
+ import (
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 
+@@ -273,12 +274,10 @@ func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any
+ 		logDetails = make([]any, 0, len(c.mods))
+ 	}
+ 
+-	n := 0
+-	for _, v := range c.mods {
++	// over a copy: Amount may add mods (an ICD of the bonus itself), and they must stay
++	for _, v := range slices.Clone(c.mods) {
+ 		m, ok := v.(*AttackMod)
+ 		if !ok {
+-			c.mods[n] = v
+-			n++
+ 			continue
+ 		}
+ 		if m.Expiry() <= *c.f && m.Expiry() != -1 {
+@@ -290,9 +289,6 @@ func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any
+ 		for k, v := range amt {
+ 			a.Snapshot.Stats[k] += v
+ 		}
+-		c.mods[n] = v
+-		n++
+-
+ 		if !c.debug {
+ 			continue
+ 		}
+@@ -318,7 +314,10 @@ func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any
+ 		logDetails = append(logDetails, sb.String(), modStatus)
+ 		sb.Reset()
+ 	}
+-	c.mods = c.mods[:n]
++	c.mods = slices.DeleteFunc(c.mods, func(v modifier.Mod) bool {
++		m, ok := v.(*AttackMod)
++		return ok && m.Expiry() <= *c.f && m.Expiry() != -1
++	})
+ 	return logDetails
+ }
+ 
