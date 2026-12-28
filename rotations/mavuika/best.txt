@@ -1,0 +1,38 @@
+# The best "rotation + gear" pair of the mavuika team so far (Mavuika, Xilonen, Furina at C0, Bennett at C6): six rounds, the second to the sixth are the same; energy and a delay of 0 to 10 frames before every action are random (docs/theory/rotation.md). A line is a round.
+# score -rot 6: 117 597 ± 148 DPS. The rotation was found from scratch, the gear by one-item swaps.
+# Against gcsim: identical at the roll 0.8. At 0.2 and 0.5 Bennett's HP lands exactly on the 50 % limit of Furina's salon, and rounding makes gcsim drain him once more; the total damage differs by less than 0.001 %.
+mavuika char lvl=90/90 cons=0 talent=10,10,10;
+mavuika add weapon="serpentspine" refine=1 lvl=90/90 +params=[stacks=5];
+mavuika add set="obsidiancodex" count=4;
+mavuika add stats hp=4780 atk=311 em=186.5 pyro%=0.466 cd=0.622;
+mavuika add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*5 def=19.68*2 def%=0.062*2 em=19.82*5 er=0.0551*2 cr=0.0331*8 cd=0.0662*10;
+
+xilonen char lvl=90/90 cons=0 talent=10,10,10;
+xilonen add weapon="favoniussword" refine=5 lvl=90/90;
+xilonen add set="scrolloftheheroofcindercity" count=4;
+xilonen add stats hp=4780 atk=311 def%=0.583 geo%=0.466 cr=0.311;
+xilonen add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*9 em=19.82*2 er=0.0551*2 cr=0.0331*10 cd=0.0662*7;
+
+furina char lvl=90/90 cons=0 talent=10,10,10;
+furina add weapon="favoniussword" refine=5 lvl=90/90;
+furina add set="tenacityofthemillelith" count=4;
+furina add stats hp=4780 atk=311 hp%=0.466 hydro%=0.466 cr=0.311;
+furina add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*8 cr=0.0331*5 cd=0.0662*11;
+
+bennett char lvl=90/90 cons=6 talent=10,10,10;
+bennett add weapon="exaiphanesblade" refine=5 lvl=90/90;
+bennett add set="noblesseoblige" count=4;
+bennett add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cd=0.622;
+bennett add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*12 cd=0.0662*8;
+
+options swap_delay=12 iteration=1000;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+energy every interval=600,601 amount=1;
+
+active furina;
+furina skill, walk, walk, burst; bennett burst, skill, dash, attack:1; xilonen skill, attack:2, skill; mavuika attack:1, burst, charge, dash, attack:1, charge, dash[charge_cancel=1], charge, attack:1, dash[charge_cancel=1], charge, dash[charge_cancel=1], charge, dash, attack:1, skill, dash; xilonen skill, burst;
+furina skill, dash, burst, attack:1; if .xilonen.burst.ready { xilonen burst; } bennett burst, skill; mavuika attack:1; xilonen skill, attack:1; if .furina.skill.ready { furina skill; } xilonen attack:1; mavuika burst, charge, dash, charge, dash[charge_cancel=1], charge; if .bennett.burst.ready { bennett burst; } if .mavuika.burst.ready { mavuika burst; } mavuika dash[charge_cancel=1], charge, dash[charge_cancel=1], charge, charge[final=1], skill, charge; if .mavuika.burst.ready { mavuika burst; } mavuika dash, attack:1, dash; xilonen skill, burst;
+furina skill, dash, burst, attack:1; if .xilonen.burst.ready { xilonen burst; } bennett burst, skill; mavuika attack:1; xilonen skill, attack:1; if .furina.skill.ready { furina skill; } xilonen attack:1; mavuika burst, charge, dash, charge, dash[charge_cancel=1], charge; if .bennett.burst.ready { bennett burst; } if .mavuika.burst.ready { mavuika burst; } mavuika dash[charge_cancel=1], charge, dash[charge_cancel=1], charge, charge[final=1], skill, charge; if .mavuika.burst.ready { mavuika burst; } mavuika dash, attack:1, dash; xilonen skill, burst;
+furina skill, dash, burst, attack:1; if .xilonen.burst.ready { xilonen burst; } bennett burst, skill; mavuika attack:1; xilonen skill, attack:1; if .furina.skill.ready { furina skill; } xilonen attack:1; mavuika burst, charge, dash, charge, dash[charge_cancel=1], charge; if .bennett.burst.ready { bennett burst; } if .mavuika.burst.ready { mavuika burst; } mavuika dash[charge_cancel=1], charge, dash[charge_cancel=1], charge, charge[final=1], skill, charge; if .mavuika.burst.ready { mavuika burst; } mavuika dash, attack:1, dash; xilonen skill, burst;
+furina skill, dash, burst, attack:1; if .xilonen.burst.ready { xilonen burst; } bennett burst, skill; mavuika attack:1; xilonen skill, attack:1; if .furina.skill.ready { furina skill; } xilonen attack:1; mavuika burst, charge, dash, charge, dash[charge_cancel=1], charge; if .bennett.burst.ready { bennett burst; } if .mavuika.burst.ready { mavuika burst; } mavuika dash[charge_cancel=1], charge, dash[charge_cancel=1], charge, charge[final=1], skill, charge; if .mavuika.burst.ready { mavuika burst; } mavuika dash, attack:1, dash; xilonen skill, burst;
+furina skill, dash, burst, attack:1; if .xilonen.burst.ready { xilonen burst; } bennett burst, skill; mavuika attack:1; xilonen skill, attack:1; if .furina.skill.ready { furina skill; } xilonen attack:1; mavuika burst, charge, dash, charge, dash[charge_cancel=1], charge; if .bennett.burst.ready { bennett burst; } if .mavuika.burst.ready { mavuika burst; } mavuika dash[charge_cancel=1], charge, dash[charge_cancel=1], charge, charge[final=1], skill, charge; if .mavuika.burst.ready { mavuika burst; } mavuika dash, attack:1, dash; xilonen skill, burst;

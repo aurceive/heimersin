@@ -191,7 +191,9 @@ impl<'a> Polish<'a> {
 
     /// Доиграть бой действиями `rest`; DPS или `None`, если что-то невозможно, кругов меньше или бой кончился раньше, чем
     /// началось действие `last` — первое в последнем круге: значит, в одной записи кругов больше одного.
-    fn finish<'b>(&self, v: &[Fight], rest: impl Iterator<Item = &'b u8> + Clone, last: usize, pace: Option<&Pace>) -> Option<f64> {
+    /// The same if all the circles are already closed by then and only the swap that ends the fight is still to come. `None`
+    /// if the last circle has already begun.
+    fn finish<'b>(&self, v: &[Fight], rest: impl Iterator<Item = &'b u8> + Clone, last: Option<usize>, pace: Option<&Pace>) -> Option<f64> {
         let mut sum = 0.0;
         // отставание от исходной на уже сыгранных раскладах, с весами
         let (mut behind, mut played) = (0.0, 0.0);
@@ -199,12 +201,15 @@ impl<'a> Polish<'a> {
             let mut g = f.clone();
             let mut closed = f.sim.rotations.closed.len();
             for (k, &a) in rest.clone().enumerate() {
+                if last == Some(k) && self.m.rot > 0 && g.sim.rotation_count() >= self.m.rot {
+                    return None;
+                }
                 let ended = !g.extend(self.acts[a as usize].clone(), self.m.d).ok()?;
                 if g.sim.dropped > 0 {
                     return None;
                 }
                 if ended {
-                    if k < last {
+                    if last.is_some_and(|l| k < l) {
                         return None;
                     }
                     break;
@@ -240,7 +245,7 @@ impl<'a> Polish<'a> {
 
     pub fn value(&self, r: &Rot) -> Option<f64> {
         let first = self.who(*r[0].first()?);
-        self.legal(r).then(|| self.finish(&self.roots[first], r.iter().flatten(), start(r), None))?
+        self.legal(r).then(|| self.finish(&self.roots[first], r.iter().flatten(), Some(start(r)), None))?
     }
 
     /// Makes the circles of any rotation the same: repeats the one that gives the most DPS, after the original first circle
@@ -387,7 +392,7 @@ impl<'a> Polish<'a> {
             let new: Vec<u8> = x.iter().flatten().copied().collect();
             let same = old.iter().zip(&new).take_while(|(a, b)| a == b).count().min(old.len() - 1);
             let from = if same == 0 { &self.roots[self.who(new[0])] } else { &marks[same] };
-            let d = self.finish(from, new[same..].iter(), start(&x).saturating_sub(same), Some(&pace));
+            let d = self.finish(from, new[same..].iter(), start(&x).checked_sub(same), Some(&pace));
             Some((d?, x, t))
         };
         v.into_par_iter().with_max_len(4).filter_map(one).collect()

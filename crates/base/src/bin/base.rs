@@ -6,7 +6,8 @@
 //!   time: needed after ananke learns new gear;
 //! - `base best squad [-dry]` — print the config of the best baseline calculation of the squad (`-dry` — without energy);
 //! - `base merge` — перенести досчитанное на странице (`base/added.json`) в общую базу, повторив каждый расчёт;
-//! - `base recount` — пересчитать теми же сборками расчёты прежних версий ананке;
+//! - `base recount [squad …]` — count the calculations of earlier versions of ananke again with the same builds; with squads (ids like
+//!   `escoffier-furina-skirk-xingqiu`) — all their calculations;
 //! - `base check` — повторить все расчёты и сверить до бита;
 //! - `base rules конфиг.txt …` — подходит ли конфиг под условия теоретических отрядов.
 
@@ -26,7 +27,7 @@ use rayon::prelude::*;
 const FILE: &str = "base/base.json";
 /// Ротации, найденные поиском.
 const AUTHOR: &str = "Пронойя";
-const SQUADS: [&str; 20] = ["national", "raiden", "hutao", "nahida", "zhongli", "lauma", "linnea", "zibai", "yelan", "arlecchino", "citlali", "xilonen", "user", "varka", "flins", "sandrone", "mitya", "mizuki", "asya", "valeriy"];
+const SQUADS: [&str; 24] = ["national", "raiden", "hutao", "nahida", "zhongli", "lauma", "linnea", "zibai", "yelan", "arlecchino", "citlali", "xilonen", "mavuika", "nilou", "skirk", "neuvillette", "user", "varka", "flins", "sandrone", "mitya", "mizuki", "asya", "valeriy"];
 
 fn main() {
     ananke::init_threads();
@@ -36,7 +37,7 @@ fn main() {
         Some("more") => more(&args[1..]),
         Some("best") => best(&args[1..]),
         Some("check") => check(),
-        Some("recount") => recount(),
+        Some("recount") => recount(&args[1..]),
         Some("merge") => merge(),
         Some("rules") => args[1..].iter().for_each(|p| match rules::check(&std::fs::read_to_string(p).expect("read")) {
             Ok(m) => println!("{p}: подходит; созвездия не как на базовой линии: {:?}", rules::level(&m)),
@@ -46,10 +47,11 @@ fn main() {
     }
 }
 
-fn recount() {
+fn recount(squads: &[String]) {
     let path = Path::new(FILE);
     let mut b = Base::read(path).expect("base");
-    let old: Vec<_> = b.calcs.extract_if(.., |c| c.version != ananke::VERSION).collect();
+    let of: std::collections::BTreeSet<_> = b.rotations.iter().filter(|r| squads.contains(&r.squad.to_string())).map(|r| r.id.clone()).collect();
+    let old: Vec<_> = b.calcs.extract_if(.., |c| if squads.is_empty() { c.version != ananke::VERSION } else { of.contains(&c.rotation) }).collect();
     let t = Instant::now();
     let new: Vec<_> = old.par_iter().map(|c| {
         let r = b.rotations.iter().find(|r| r.id == c.rotation).expect("rotation");

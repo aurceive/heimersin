@@ -375,9 +375,10 @@ fn swing(sim: &mut Sim, c: usize, flash: bool) -> ActionInfo {
     }
     st_of(sim, c).flashed = flash;
     sim.chars[c].advance_normal_index();
-    let spd = sim.char_stat(c, st::ATKSPD).pin();
     let len = frames[Action::Invalid as usize] - skipped;
-    ActionInfo::new((frames, spd, skipped), |_, a, (f, spd, skipped)| atk_spd_adjust(f[a as usize], *spd) - skipped, len, last, AnimState::NormalAttack)
+    // attack speed that comes during the attack already counts
+    let cancel = |sim: &Sim, a: Action, (c, f, skipped): &(usize, Frames, i32)| atk_spd_adjust(f[a as usize], sim.char_stat(*c, st::ATKSPD).pin()) - skipped;
+    ActionInfo::new((c, frames, skipped), cancel, len, last, AnimState::NormalAttack)
 }
 
 impl Kit for Skirk {

@@ -1,0 +1,53 @@
+# The feather, the thunder and the attack bonus: Kujou Sara C6, flins, ineffa, xingqiu
+kujousara char lvl=90/90 cons=6 talent=9,9,9;
+kujousara add weapon="favoniuswarbow" refine=5 lvl=90/90;
+kujousara add set="noblesseoblige" count=4;
+kujousara add stats hp=4780 atk=311 er=0.518 electro%=0.466 cr=0.311;
+kujousara add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+flins char lvl=90/90 cons=0 talent=9,9,9;
+flins add weapon="favoniuslance" refine=5 lvl=90/90;
+flins add set="gladiatorsfinale" count=4;
+flins add stats hp=4780 atk=311 atk%=0.466 electro%=0.466 cr=0.311;
+flins add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+ineffa char lvl=90/90 cons=0 talent=9,9,9;
+ineffa add weapon="favoniuslance" refine=5 lvl=90/90;
+ineffa add set="noblesseoblige" count=4;
+ineffa add stats hp=4780 atk=311 atk%=0.466 electro%=0.466 cr=0.311;
+ineffa add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xingqiu char lvl=90/90 cons=6 talent=9,9,9;
+xingqiu add weapon="favoniussword" refine=5 lvl=90/90;
+xingqiu add set="noblesseoblige" count=4;
+xingqiu add stats hp=4780 atk=311 er=0.518 hydro%=0.466 cr=0.311;
+xingqiu add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=-5,4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active kujousara;
+kujousara skill, aim;
+flins skill, attack:2;
+ineffa skill, burst;
+xingqiu skill, attack;
+kujousara burst, attack:5, attack:3;
+flins burst, attack:4;
+wait(300);
+kujousara skill, burst;
+flins attack:4, skill, attack:3;
+ineffa attack:4;
+kujousara aim[hold=0], aim, aim[weakspot=1], attack:2;
+xingqiu burst, skill, attack:3;
+wait(400);
+kujousara skill, aim, skill, aim[travel=20];
+ineffa skill, burst, attack:4;
+flins burst, skill, attack:5;
+wait(500);
+kujousara skill, burst, attack, aim;
+flins attack:5, skill;
+xingqiu attack:4;

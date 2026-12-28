@@ -839,3 +839,196 @@
  	)
  
  	defer c.AdvanceNormalIndex()
+--- a/internal/characters/aino/burst.go
++++ b/internal/characters/aino/burst.go
+@@ -1,6 +1,8 @@
+ package aino
+ 
+ import (
++	"math"
++
+ 	"github.com/genshinsim/gcsim/internal/frames"
+ 	"github.com/genshinsim/gcsim/pkg/core/action"
+ 	"github.com/genshinsim/gcsim/pkg/core/attacks"
+@@ -17,6 +19,21 @@
+ 	burstMarkKey = "aino-burst-mark"
+ )
+ 
++func ballShare(at info.Point, e info.Target, radius float64) float64 {
++	const n = 400
++	near := 0
++	reach := radius + e.Shape().(*info.Circle).Radius()
++	for k := range n {
++		r := math.Sqrt(2.25 + (float64(k)+0.5)/n*(81-2.25))
++		a := float64(k) * 2.399963229728653
++		x, y := at.X+r*math.Cos(a)-e.Pos().X, at.Y+r*math.Sin(a)-e.Pos().Y
++		if x*x+y*y <= reach*reach {
++			near++
++		}
++	}
++	return float64(near) / n
++}
++
+ func init() {
+ 	burstFrames = frames.InitAbilSlice(60) // Q -> W
+ 	burstFrames[action.ActionAttack] = 55  // Q -> N1
+@@ -57,7 +74,14 @@
+ 				pos = enemy.Pos()
+ 				enemy.AddStatus(burstMarkKey, 0.8*60, true) // same enemy can't be targeted again for 0.8s
+ 			} else {
+-				pos = info.CalcRandomPointFromCenter(burstArea.Shape.Pos(), 1.5, 9, c.Core.Rand)
++				// instead of a random point: every enemy with the chance of a ball to reach it
++				ai.FlatDmg = c.a4Dmg()
++				for _, e := range c.Core.Combat.Enemies() {
++					if c.Core.Rand.Float64() < ballShare(burstArea.Shape.Pos(), e, radius) {
++						c.Core.QueueAttack(ai, combat.NewSingleTargetHit(e.Key()), 0, 10)
++					}
++				}
++				return
+ 			}
+ 			ai.FlatDmg = c.a4Dmg()
+ 			// TODO: Aino burst travel time
+--- a/internal/characters/aino/skill.go
++++ b/internal/characters/aino/skill.go
+@@ -53,10 +53,10 @@
+ 			skillHitboxes[i],
+ 		)
+ 		if i == 1 {
+-			ai.StrikeType = attacks.StrikeTypeBlunt
+-			ai.PoiseDMG = 60
+-			ai.HitlagHaltFrames = 0.03 * 60
+-			ai.HitlagFactor = 0.01
++			ax.StrikeType = attacks.StrikeTypeBlunt
++			ax.PoiseDMG = 60
++			ax.HitlagHaltFrames = 0.03 * 60
++			ax.HitlagFactor = 0.01
+ 			ap = combat.NewCircleHitOnTarget(
+ 				c.Core.Combat.Player(),
+ 				info.Point{Y: skillOffsets[i]},
+--- a/internal/characters/tighnari/cons.go
++++ b/internal/characters/tighnari/cons.go
+@@ -32,7 +32,8 @@
+ 	m[attributes.DendroP] = .2
+ 	for i := 0; i < 8*60; i += 30 {
+ 		c.Core.Tasks.Add(func() {
+-			if !c.Core.Combat.Player().IsWithinArea(c.skillArea) {
++			// the field asks for an enemy in it, not for the player
++			if c.Core.Combat.EnemiesWithinArea(c.skillArea, nil) == nil {
+ 				return
+ 			}
+ 			c.AddStatMod(character.StatMod{
+--- a/internal/characters/chasca/attack.go
++++ b/internal/characters/chasca/attack.go
+@@ -73,7 +73,7 @@
+ 		Mult:       attack[c.NormalCounter][c.TalentLvlAttack()],
+ 	}
+ 
+-	for hitmark := range attackHitmarks[c.NormalCounter] {
++	for _, hitmark := range attackHitmarks[c.NormalCounter] {
+ 		c.Core.QueueAttack(
+ 			ai,
+ 			combat.NewBoxHit(
+@@ -101,7 +101,7 @@
+ func (c *char) attackSkillTap(_ map[string]int) action.Info {
+ 	ai := info.AttackInfo{
+ 		ActorIndex:     c.Index(),
+-		Abil:           fmt.Sprintf("Normal %v", c.NormalCounter),
++		Abil:           "Multitarget Fire Tap",
+ 		AttackTag:      attacks.AttackTagNormal,
+ 		AdditionalTags: []attacks.AttackTag{attacks.AttackTagNightsoul},
+ 		ICDTag:         attacks.ICDTagChascaTap,
+@@ -109,7 +109,7 @@
+ 		StrikeType:     attacks.StrikeTypeDefault,
+ 		Element:        attributes.Anemo,
+ 		Durability:     25,
+-		Mult:           attack[c.NormalCounter][c.TalentLvlAttack()],
++		Mult:           skillNA[c.TalentLvlSkill()],
+ 	}
+ 
+ 	windup := 7
+--- a/internal/characters/chasca/burst.go
++++ b/internal/characters/chasca/burst.go
+@@ -69,9 +69,11 @@
+ 	burstBullets := make([]attributes.Element, 0, 6)
+ 	burstBullets = append(burstBullets, c.partyPHECTypes...)
+ 	burstBullets = append(burstBullets, c.partyPHECTypes...)
+-	c.Core.Rand.Shuffle(len(burstBullets), func(i, j int) {
++	// rand.Shuffle would never end with the constant dice of the reference
++	for i := len(burstBullets) - 1; i > 0; i-- {
++		j := c.Core.Rand.Intn(i + 1)
+ 		burstBullets[i], burstBullets[j] = burstBullets[j], burstBullets[i]
+-	})
++	}
+ 	burstFrame := c.Core.F
+ 	for i := range 6 {
+ 		switch {
+@@ -96,8 +98,10 @@
+ 	c.SetCD(action.ActionBurst, 15*60)
+ 	c.ConsumeEnergy(3)
+ 
++	inAir := c.nightsoulState.HasBlessing()
+ 	c.QueueCharTask(func() {
+-		if c.nightsoulState.HasBlessing() {
++		// a burst on the ground does not end with a fall
++		if !inAir || c.nightsoulState.HasBlessing() {
+ 			return
+ 		}
+ 		c.Core.Log.NewEvent("nightsoul ended, falling", glog.LogCharacterEvent, c.Index())
+--- a/internal/characters/jahoda/jahoda.go
++++ b/internal/characters/jahoda/jahoda.go
+@@ -56,6 +56,7 @@
+ 
+ func (c *char) Init() error {
+ 	c.a1HealMult = 1.0
++	c.a1DmgMult = 1.0
+ 	c.a1Init()
+ 	c.a4Init()
+ 	c.c6Init()
+--- a/internal/characters/dahlia/asc.go
++++ b/internal/characters/dahlia/asc.go
+@@ -98,6 +98,9 @@
+ 		if c.Core.Player.Active() != src {
+ 			return
+ 		}
++		if !c.StatusIsActive(burstFavonianFavor) {
++			return
++		}
+ 
+ 		// Calcuate Attack Speed buff (max 20%)
+ 		// If C6, add another 10% Attack Speed
+--- a/internal/characters/dahlia/burst.go
++++ b/internal/characters/dahlia/burst.go
+@@ -77,7 +77,10 @@
+ 		// (team members should technically get it but only he can extend it with hitlag)
+ 		c.AddStatus(burstFavonianFavor, favonianFavorDuration, true)
+ 		c.QueueCharTask(func() {
+-			c.removeShield()
++			// the next burst may have prolonged it already
++			if !c.StatusIsActive(burstFavonianFavor) {
++				c.removeShield()
++			}
+ 		}, favonianFavorDuration)
+ 
+ 		// Create shield
+--- a/internal/characters/dahlia/charge.go
++++ b/internal/characters/dahlia/charge.go
+@@ -28,7 +28,7 @@
+ func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
+ 	ai := info.AttackInfo{
+ 		ActorIndex: c.Index(),
+-		AttackTag:  attacks.AttackTagNormal,
++		AttackTag:  attacks.AttackTagExtra,
+ 		ICDTag:     attacks.ICDTagNormalAttack,
+ 		ICDGroup:   attacks.ICDGroupDefault,
+ 		StrikeType: attacks.StrikeTypeSlash,
+--- a/internal/characters/ifa/cons.go
++++ b/internal/characters/ifa/cons.go
+@@ -66,7 +66,7 @@
+ 		return 0
+ 	}
+ 
+-	if c.Core.Rand.Float64() > 0.5 {
++	if c.Core.Rand.Float64() >= 0.5 {
+ 		return 0
+ 	}
+ 
