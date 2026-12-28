@@ -77,9 +77,6 @@ fn a4_cb(c: usize) -> Option<CbFn> {
         if a.target.kind() != TargetKind::Enemy || sim.chars[c].ascension < 4 {
             return;
         }
-        if sim.combat.enemies.len() > 1 {
-            unimplemented!("sucrose a4 with several enemies: once per attack");
-        }
         let v = sim.non_extra_stat(c, st::EM) * 0.20;
         st_of(sim, c).a4_buff = v;
         for i in (0..sim.chars.len()).filter(|&i| i != c) {
