@@ -59,3 +59,4 @@ pub mod ayaka;
 pub mod varesa;
 pub mod mualani;
 pub mod ganyu;
+pub mod alhaitham;

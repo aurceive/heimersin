@@ -58,6 +58,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "varesa" => v.push(("charge, high_plunge", false)),
         // on the board momentum comes with movement, once in 42 frames: 43 frames of walking are two touches and 85 are three
         "mualani" => v.extend([("walk[f=43]", false), ("walk[f=85]", false), ("charge", false)]),
+        // the held skill ends in the air, and the plunge from there is his cheapest way to a mirror
+        "alhaitham" => v.extend([("skill[hold=1], low_plunge", true), ("charge", false)]),
         "linnea" => v.push((CRUSH, true)),
         "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),
