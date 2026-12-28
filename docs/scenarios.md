@@ -40,7 +40,8 @@ Not measured: what to farm for a character, and comparing two variants of one te
    until the user presses "Calculate with C0".
 3. **Picking artifacts is slow** (task 5). One search took about 92 s here and 5.6 s in Stellar.
    The engines and the conditions differ, so the DPS found is not comparable, and the times are only
-   a rough guide.
+   a rough guide. #51, which changes this search, was merged while these
+   measurements were being taken, so measure the time again.
 4. **The result of the search shows one character at a time** (task 5). Stellar shows all four, with
    the gear and the roll quality, on one screen.
 5. **The inventory is only partly usable.** 18 of the 23 owned characters are offered for a team, and
