@@ -131,7 +131,19 @@ pub fn actions(list: &[Act], names: &[String], text: &str) -> Option<Vec<u8>> {
             x => x,
         };
         let who = names.iter().position(|n| n == who)?;
-        for x in rest.split(',').map(str::trim) {
+        let mut rest: Vec<&str> = rest.split(',').map(str::trim).collect();
+        while !rest.is_empty() {
+            // an action of several commands, like a charged attack that ends in a plunge
+            let whole = |a: &Act| {
+                let n = a.what.split(", ").count();
+                (a.who == who && n > 1 && a.what.split(", ").eq(rest.iter().take(n).copied())).then_some(n)
+            };
+            if let Some((a, n)) = list.iter().enumerate().find_map(|(i, a)| Some((i as u8, whole(a)?))) {
+                out.push(a);
+                rest.drain(..n);
+                continue;
+            }
+            let x = rest.remove(0);
             let (what, k) = x.split_once(':').map_or((x, 1), |(w, k)| (w, k.parse().unwrap_or(1)));
             let what = if what == "attack" { "attack:1" } else { what };
             out.extend(std::iter::repeat_n(find(who, what)?, k));

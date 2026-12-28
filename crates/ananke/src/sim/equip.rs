@@ -1290,7 +1290,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 sim.add_mod(c, burst);
             }
             if count >= 4 {
-                // у некоторых героев (из перенесённых — крио-Путешественница) свой взрыв бафф не получает: кадр задержки
+                // the burst of some heroes does not get the bonus it calls: gcsim gives it to them a frame later
                 sim.subscribe(Ev::Burst, &format!("nob-4pc-{ck}"), c, |sim, _, &c| {
                     if sim.player.active != c {
                         return;
@@ -1298,7 +1298,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                     let mut m = zero_stats();
                     m[st::ATKP] = num(0.2);
                     for i in 0..sim.chars.len() {
-                        let late = (i == c && sim.chars[c].key == "luminecryo") as i32;
+                        let late = (i == c && matches!(sim.chars[c].key.as_str(), "luminecryo" | "ganyu" | "beidou")) as i32;
                         sim.queue_char_task(i, (i, m), |sim, &(i, m)| sim.add_mod(i, Mod::stat_const("nob-4pc", 720, Some(st::ATKP), m).hitlag()), late);
                     }
                 });

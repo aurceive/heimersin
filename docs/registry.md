@@ -145,6 +145,8 @@
 | Г51 | **Thoma is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. In gcsim the shield strength of his first ascension never applied: it waited for a tag that nothing sets. It applies in both, and a full stack is refreshed. The first constellation always shortens the cooldowns, as gcsim does. |
 | Г52 | **Lan Yan is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Whom a ring strikes next among several enemies is rolled, as in gcsim. |
 | Г53 | **Lyney is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. His stacks from the start of the fight (`c2_stacks`) are not taken: gcsim reads the parameter and forgets it. |
+| Г54 | **Keqing is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. The second press of the skill, or a charged attack while the stiletto lies there, finds it at the enemy it was thrown at. |
+| Г55 | **Beidou is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Nobody attacks the heroes, so the skill counts the hits it takes only when the rotation says so (`skill[counter=2]`). Noblesse Oblige now reaches the burst of its own holder a frame late for her and for Ganyu too, as gcsim has it: before this Ganyu's own burst was cast with the bonus. |
 
 ## Д. giplest и т1
 
