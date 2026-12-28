@@ -107,7 +107,12 @@ pub fn meta() -> Value {
     let rarity = |m: &HashMap<String, Item>, k: &str| m.get(k).map_or(0, |x| x.rarity);
     let hero = |k: &&'static str| json!({"key": k, "name": hero_name(k), "en": en(&c.heroes, k), "element": c.heroes.get(*k).map_or("", |x| x.element.as_str()), "class": class(kits::weapon_class(k)), "rarity": rarity(&c.heroes, k)});
     let weapon = |k: &&'static str| {
-        let params = if *k == "serpentspine" { json!({"stacks": 5}) } else { json!({}) };
+        let params = match *k {
+            "serpentspine" => json!({"stacks": 5}),
+            // the leaf that carries the passive is picked up a second after it drops
+            "forestregalia" | "moonpiercer" | "sapwoodblade" => json!({"pickup_delay": 60}),
+            _ => json!({}),
+        };
         json!({"key": k, "name": name(&c.weapons, k), "en": en(&c.weapons, k), "class": class(equip::weapon_class(k)), "rarity": rarity(&c.weapons, k), "refine": gear::refine(k).unwrap_or(1), "params": params})
     };
     json!({
@@ -121,7 +126,7 @@ pub fn meta() -> Value {
         "alias": TABLES.chars.iter().filter(|x| kits::HEROES.contains(&x.1.as_str())).collect::<std::collections::BTreeMap<_, _>>(),
         // every character in the game: searchable even without teams yet
         "everyone": everyone(),
-        // how many allowed weapons of each class ananke does not support yet (five-star ones are not allowed in theory)
+        // how many 3-4 star weapons of each class the team calculations do not try (five-star ones are not allowed in theory)
         "unknown": unknown(),
         "sands": SANDS, "goblet": GOBLET, "circlet": CIRCLET,
         "subs": SUBS.iter().map(|s| s.0).collect::<Vec<_>>(),

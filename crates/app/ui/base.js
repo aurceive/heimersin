@@ -284,7 +284,7 @@ function tabHero(s, v, k) {
     now ? memberCard(now, wearsOwn(now)) : h('section', {class: 'card'}, h('h2', {}, hero(k).name), empty(T('Nothing calculated with this rotation yet.'))),
     h('div', {class: 'row spread'}, h('h2', {}, T('What else was tried')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rotation used for ranking')}, [[T('Best rotation'), true], [T('Selected rotation'), false]].map(([n, e]) => h('button', {'aria-pressed': String(every === e), onclick: () => { every = e; route(); }}, n)))),
     h('div', {class: 'two three', style: tint(k)}, h('div', {class: 'stack'}, table(T('Weapon'), x => x.weapon, x => [arm(x.weapon), `${weapon(x.weapon).name}, R${x.refine}`]),
-      rest > 0 && empty(T('The simulator does not support {0} of this class yet.', many(rest, 'more weapon', 'more weapons')))),
+      rest > 0 && empty(T('Not tried yet: {0} of this class.', many(rest, 'more weapon', 'more weapons')))),
     h('div', {class: 'stack'}, table(T('Artifacts'), x => x.sets.map(p => p.key + p.count).join(), setsName)), h('div', {class: 'stack'},
       h('section', {class: 'card'}, h('h2', {}, T('Who can replace them')), swaps.length ? swaps.map(x => { const n = x.heroes.find(y => !s.heroes.includes(y)); return h('a', {class: 'swap', href: link(`squad/${x.id}/${n}`, {r: null, l: null})}, face(n, 'round'), h('span', {}, h('b', {}, hero(n).name), h('span', {class: 'dim small'}, T('same other three, {0}', int(peak(x).mean))))); }) : empty(T('No teams with the same other three characters yet.'))))),
     empty(T('Team stats are refitted after every swap. These are the best results so far, not a ceiling.'))];

@@ -43,7 +43,7 @@ const RU = {
   '{0}, Base No. {1}': '{0}, из базы №{1}',
   '{0} calculated': 'Посчитано {0}',
   ' No. {0}': ' №{0}',
-  'The simulator does not support {0} of this class yet.': 'Ещё {0} этого класса симулятор пока не умеет.',
+  'Not tried yet: {0} of this class.': 'Пока не пробовали: ещё {0} этого класса.',
   'same other three, {0}': 'те же трое, {0}',
   '{0}, No. {1}': '{0}, №{1}',
   'you': 'вы',

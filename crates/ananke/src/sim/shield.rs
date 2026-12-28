@@ -17,6 +17,7 @@ pub enum ShieldType {
     NicoleSkill = 25,
     ValeriySkill = 26,
     DanicaSkill = 27,
+    Bell = 99,
 }
 
 #[derive(Debug, Clone)]
