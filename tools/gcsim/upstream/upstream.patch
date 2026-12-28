@@ -1032,3 +1032,38 @@
  		return 0
  	}
  
+--- a/internal/characters/collei/burst.go
++++ b/internal/characters/collei/burst.go
+@@ -38,6 +38,7 @@
+ 		Mult:       burstExplosion[c.TalentLvlBurst()],
+ 	}
+ 	c.burstPos = c.Core.Combat.Player().Pos()
++	c.Core.Tasks.Add(func() { c.burstExtendCount = 0 }, explosionHitmark)
+ 	// TODO: this should have its own position
+ 	c.Core.QueueAttack(
+ 		ai,
+--- a/internal/characters/thoma/asc.go
++++ b/internal/characters/thoma/asc.go
+@@ -12,9 +12,6 @@
+ 		return
+ 	}
+ 	c.Core.Player.Shields.AddShieldBonusMod("thoma-a1", -1, func() (float64, bool) {
+-		if c.Tags["shielded"] == 0 {
+-			return 0, false
+-		}
+ 		if !c.StatusIsActive("thoma-a1") {
+ 			return 0, false
+ 		}
+--- a/internal/characters/thoma/shield.go
++++ b/internal/characters/thoma/shield.go
+@@ -10,8 +10,8 @@
+ )
+ 
+ func (c *char) genShield(src string, shieldamt float64, shouldStack bool) {
+-	if !c.StatusIsActive("thoma-a1-icd") && c.a1Stack < 5 {
+-		c.a1Stack++
++	if !c.StatusIsActive("thoma-a1-icd") {
++		c.a1Stack = min(c.a1Stack+1, 5)
+ 		c.AddStatus("thoma-a1-icd", 18, true) // 0.3s * 60
+ 		c.AddStatus("thoma-a1", 360, true)    // 6s * 60
+ 	}

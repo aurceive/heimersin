@@ -72,3 +72,5 @@ pub mod chasca;
 pub mod jahoda;
 pub mod dahlia;
 pub mod ifa;
+pub mod collei;
+pub mod thoma;

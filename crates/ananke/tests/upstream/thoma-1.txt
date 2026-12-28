@@ -1,0 +1,53 @@
+# The shield and the collapses of the burst: Thoma C1, yoimiya, yelan, kaedeharakazuha
+thoma char lvl=90/90 cons=1 talent=9,9,9;
+thoma add weapon="favoniuslance" refine=5 lvl=90/90;
+thoma add set="noblesseoblige" count=4;
+thoma add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;
+thoma add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+yoimiya char lvl=90/90 cons=0 talent=9,9,9;
+yoimiya add weapon="favoniuswarbow" refine=5 lvl=90/90;
+yoimiya add set="shimenawasreminiscence" count=4;
+yoimiya add stats hp=4780 atk=311 atk%=0.466 pyro%=0.466 cr=0.311;
+yoimiya add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+yelan char lvl=90/90 cons=0 talent=9,9,9;
+yelan add weapon="favoniuswarbow" refine=5 lvl=90/90;
+yelan add set="emblemofseveredfate" count=4;
+yelan add stats hp=4780 atk=311 hp%=0.466 hydro%=0.466 cr=0.311;
+yelan add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+kaedeharakazuha char lvl=90/90 cons=0 talent=9,9,9;
+kaedeharakazuha add weapon="favoniussword" refine=5 lvl=90/90;
+kaedeharakazuha add set="viridescentvenerer" count=4;
+kaedeharakazuha add stats hp=4780 atk=311 em=187 em=187 cr=0.311;
+kaedeharakazuha add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active thoma;
+thoma skill, burst, attack:4;
+yoimiya skill, attack:4;
+yelan skill, burst, attack:3;
+kaedeharakazuha attack:4;
+thoma attack:3, charge, dash;
+wait(400);
+thoma skill, attack:2, charge;
+kaedeharakazuha skill, burst, attack:4;
+yoimiya burst, attack:4;
+wait(300);
+thoma skill, burst;
+yelan attack:4, skill;
+yoimiya skill, attack:5;
+wait(300);
+kaedeharakazuha attack:4, skill;
+thoma attack:4, skill;
+yelan burst, attack:4;
+wait(300);
+thoma burst, attack:2, skill;
+yoimiya skill, attack:5, burst;
+kaedeharakazuha attack:4;

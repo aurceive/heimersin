@@ -11,6 +11,7 @@ use crate::num::Num;
 pub enum ShieldType {
     Crystallize = 0,
     ZhongliJadeShield = 1,
+    ThomaSkill = 13,
     BaizhuBurst = 16,
     CitlaliSkill = 21,
     DahliaBurst = 22,

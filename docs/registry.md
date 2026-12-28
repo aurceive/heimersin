@@ -141,6 +141,8 @@
 | Г47 | **Jahoda is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Fixed in gcsim: without heroes of pyro the robots of her burst dealt no damage at all, because the multiplier of the first passive started from zero. |
 | Г48 | **Dahlia is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Fixed in gcsim: his charged attack counted as a normal one; the shield of a prolonged burst went away with the end of the previous one. The revival of his sixth constellation is not ported: nobody falls in these fights. Skirk now takes attack speed that comes in the middle of her attack, as in gcsim. |
 | Г49 | **Ifa is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Like gcsim, he cannot jump in the air. |
+| Г50 | **Collei is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. gcsim never gave back the three extensions of her burst after the first one ran out; every burst has its own three in both. The heroes are taken to stand where the cat was thrown. |
+| Г51 | **Thoma is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. In gcsim the shield strength of his first ascension never applied: it waited for a tag that nothing sets. It applies in both, and a full stack is refreshed. The first constellation always shortens the cooldowns, as gcsim does. |
 
 ## Д. giplest и т1
 

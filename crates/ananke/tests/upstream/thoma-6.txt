@@ -1,0 +1,54 @@
+# The shield and the collapses of the burst: Thoma C6, hutao, xingqiu, raidenshogun
+thoma char lvl=90/90 cons=6 talent=9,9,9;
+thoma add weapon="favoniuslance" refine=5 lvl=90/90;
+thoma add set="noblesseoblige" count=4;
+thoma add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;
+thoma add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+hutao char lvl=90/90 cons=0 talent=9,9,9;
+hutao add weapon="favoniuslance" refine=5 lvl=90/90;
+hutao add set="crimsonwitchofflames" count=4;
+hutao add stats hp=4780 atk=311 hp%=0.466 pyro%=0.466 cr=0.311;
+hutao add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xingqiu char lvl=90/90 cons=6 talent=9,9,9;
+xingqiu add weapon="favoniussword" refine=5 lvl=90/90;
+xingqiu add set="noblesseoblige" count=4;
+xingqiu add stats hp=4780 atk=311 er=0.518 hydro%=0.466 cr=0.311;
+xingqiu add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+raidenshogun char lvl=90/90 cons=0 talent=9,9,9;
+raidenshogun add weapon="favoniuslance" refine=5 lvl=90/90;
+raidenshogun add set="emblemofseveredfate" count=4;
+raidenshogun add stats hp=4780 atk=311 er=0.518 electro%=0.466 cr=0.311;
+raidenshogun add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=-5,4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active thoma;
+thoma skill, burst, attack:4;
+hutao skill, attack:4;
+xingqiu skill, burst, attack:3;
+raidenshogun attack:4;
+thoma attack:3, charge, dash;
+wait(400);
+thoma skill, attack:2, charge;
+raidenshogun skill, burst, attack:4;
+hutao burst, attack:4;
+wait(300);
+thoma skill, burst;
+xingqiu attack:4, skill;
+hutao skill, attack:5;
+wait(300);
+raidenshogun attack:4, skill;
+thoma attack:4, skill;
+xingqiu burst, attack:4;
+wait(300);
+thoma burst, attack:2, skill;
+hutao skill, attack:5, burst;
+raidenshogun attack:4;
