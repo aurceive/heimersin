@@ -54,13 +54,14 @@ pub const WEAPONS: [&str; 253] = [
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 31] = [
+pub const SETS: [&str; 32] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
     "wandererstroupe", "scarletproof", "instructor", "emblemofseveredfate", "goldentroupe", "crimsonwitchofflames",
     "marechausseehunter", "shimenawasreminiscence", "deepwoodmemories", "gildeddreams", "flowerofparadiselost", "archaicpetra",
     "huskofopulentdreams", "heartofdepth", "gladiatorsfinale", "fragmentofharmonicwhimsy", "scrolloftheheroofcindercity", "obsidiancodex",
     "finaleofthedeepgalleries", "unfinishedreverie",
+    "blizzardstrayer",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
@@ -929,6 +930,15 @@ fn scroll_buffs(sim: &mut Sim, c: usize, pair: [Option<Element>; 2]) {
     }
 }
 
+/// Blizzard Strayer: CRIT Rate against a frozen enemy and against one under cryo.
+fn cold_crit(sim: &Sim, t: TargetRef) -> Option<f64> {
+    if t == TargetRef::Player {
+        return None;
+    }
+    let on = |e| sim.aura_contains(t, e);
+    if on(Element::Frozen) { Some(0.4) } else { on(Element::Cryo).then_some(0.2) }
+}
+
 /// Unfinished Reverie: tenths of the damage bonus, when a burning enemy was seen last, and when the number may change again.
 #[derive(Clone, Default)]
 struct Reverie {
@@ -1471,6 +1481,21 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                         tag::NORMAL if atk.info.actor == c => sim.add_status(c, NO_BURST, 360, true),
                         tag::ELEMENTAL_BURST if atk.info.actor == c => sim.add_status(c, NO_NORMAL, 360, true),
                         _ => {}
+                    }
+                });
+            }
+        }
+        "blizzardstrayer" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("bs-2pc", -1, Some(st::CRYOP), one_stat(st::CRYOP, 0.15)));
+            }
+            if count >= 4 {
+                sim.add_mod(c, Mod::attack("bs-4pc", -1, (), |sim, _, t, _| cold_crit(sim, t).map(|cr| one_stat(st::CR, cr))));
+                // the special reactions do not ask for the bonuses of an attack
+                sim.subscribe(Ev::SpecialReactionAttack, &format!("bs-4pc-lunarcharge-{}", sim.chars[c].key), c, |sim, a, &c| {
+                    let Args::Hit { target: t @ TargetRef::Enemy(_), atk } = a else { return };
+                    if atk.info.actor == c {
+                        atk.snapshot.stats[st::CR] += cold_crit(sim, *t).unwrap_or(0.0);
                     }
                 });
             }

@@ -55,7 +55,7 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         // on the rope he goes towards the blind spot; there is nothing else to choose
         "kinich" => v = vec![("attack[direction=0]", false), ("dash", false), ("jump", false), ("skill", true), ("burst", true)],
         "linnea" => v.push((CRUSH, true)),
-        "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),
         // the plunge is only possible right after the skill, and nothing else is until then
         "kaedeharakazuha" => v.extend([("skill[hold=1]", true), ("high_plunge", false), ("charge", false)]),

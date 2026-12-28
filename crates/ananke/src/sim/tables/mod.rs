@@ -54,3 +54,5 @@ pub mod emilie;
 pub mod kinich;
 pub mod ororon;
 pub mod baizhu;
+pub mod shenhe;
+pub mod ayaka;

@@ -455,3 +455,25 @@
  }
  
  func (c *char) a4Init() {
+--- a/internal/artifacts/blizzard/blizzard.go
++++ b/internal/artifacts/blizzard/blizzard.go
+@@ -71,6 +71,9 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
+ 		if !ok {
+ 			return
+ 		}
++		if ae.Info.ActorIndex != char.Index() {
++			return
++		}
+ 
+ 		// Frozen check first so we don't mistaken coexisting cryo
+ 		if r.AuraContains(attributes.Frozen) {
+--- a/internal/characters/shenhe/skill.go
++++ b/internal/characters/shenhe/skill.go
+@@ -113,6 +113,7 @@ func (c *char) makePressParticleCB() info.AttackCBFunc {
+ 		if done {
+ 			return
+ 		}
++		done = true
+ 		// Skill actually moves you in game - actual catch is anywhere from 90-110 frames, take 100 as an average
+ 		c.Core.QueueParticle(c.Base.Key.String(), 3, attributes.Cryo, c.ParticleDelay)
+ 	}
