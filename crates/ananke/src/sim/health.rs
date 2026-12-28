@@ -48,21 +48,21 @@ impl Sim {
         for to in 0..self.chars.len() {
             let bonus = self.char_stat(by, st::HEAL);
             let share = amount / self.char_max_hp(to);
-            self.restore(by, to, true, share, bonus, self.chars[to].kit.takes_healing());
+            self.restore_by(by, to, true, share, bonus);
         }
     }
 
     /// The same with a given healing bonus.
     pub fn heal_with(&mut self, by: usize, to: usize, amount: Num, bonus: Num) {
         let share = amount / self.char_max_hp(to);
-        self.restore(by, to, false, share, bonus, self.chars[to].kit.takes_healing());
+        self.restore_by(by, to, false, share, bonus);
     }
 
     /// Everyone restores a share of their own max HP.
     pub fn heal_all_by_share(&mut self, by: usize, share: f64) {
         for to in 0..self.chars.len() {
             let bonus = self.char_stat(by, st::HEAL);
-            self.restore(by, to, true, num(share), bonus, self.chars[to].kit.takes_healing());
+            self.restore_by(by, to, true, num(share), bonus);
         }
     }
 
@@ -97,6 +97,16 @@ impl Sim {
         self.chars[c].hp_debt = lit(0.0);
         self.emit(Ev::HpDebt, &mut Args::Debt { char: c, changed: true, change: -debt });
         healed - debt
+    }
+
+    /// Healing that the hero may refuse or turn into a Bond of Life.
+    fn restore_by(&mut self, by: usize, to: usize, all: bool, share: Num, bonus: Num) {
+        let kit = self.chars[to].kit;
+        let Some(part) = kit.heals_into_debt(self, to) else {
+            return self.restore(by, to, all, share, bonus, kit.takes_healing());
+        };
+        self.change_debt(to, share * (self.incoming_healing(to) + bonus + 1.0) * part);
+        self.emit(Ev::Heal, &mut Args::Heal { by, to, all, healed: lit(0.0), gained: lit(0.0) });
     }
 
     fn restore(&mut self, by: usize, to: usize, all: bool, share: Num, bonus: Num, takes: bool) {

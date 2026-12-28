@@ -34,7 +34,7 @@ pub fn source_en(id: &str) -> Option<String> {
 }
 
 fn named(id: &str, en: bool) -> Option<String> {
-    const FROM: [(&str, &str); 143] = [
+    const FROM: [(&str, &str); 165] = [
         ("alyosha", "alyosha"), ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
         ("ineffa", "ineffa"), ("travelercryo", "luminecryo"), ("traveler-story", "luminecryo"), ("mitya", "mitya"), ("mizuki", "yumemizukimizuki"),
         ("nicole", "nicole"), ("grace-of-kenosis", "nicole"), ("guidance-of-theosis", "nicole"), ("odette", "odette"), ("prune", "prune"),
@@ -61,7 +61,7 @@ fn named(id: &str, en: bool) -> Option<String> {
         ("zibai", "zibai"), ("flute-of-ezpitzal", "fluteofezpitzal"), ("yelan", "yelan"), ("sequence-of-solitude", "sequenceofsolitude"), ("hod-", "heartofdepth"),
         ("arlecchino", "arlecchino"), ("masque-of-the-red-death", "arlecchino"), ("missive", "missivewindspear"), ("crimsonmoonssemblance", "crimsonmoonssemblance"),
         ("glad-", "gladiatorsfinale"), ("fragmentofharmonicwhimsy", "fragmentofharmonicwhimsy"),
-        ("citlali", "citlali"), ("starcallerswatch", "starcallerswatch"), ("scroll-", "scrolloftheheroofcindercity"), ("obsidiancodex", "obsidiancodex"), ("xilonen", "xilonen"), ("peakpatrolsong", "peakpatrolsong"), ("mavuika", "mavuika"), ("neuvillette", "neuvillette"), ("escoffier", "escoffier"), ("skirk", "skirk"), ("finale-of-the-deep-galleries", "finaleofthedeepgalleries"), ("iansan", "iansan"), ("precise-movement", "iansan"), ("warming-up", "iansan"), ("chevreuse", "chevreuse"), ("chev-", "chevreuse"), ("nilou", "nilou"), ("lunarprayer", "nilou"), ("kokomi", "sangonomiyakokomi"), ("emilie", "emilie"), ("kinich", "kinich"), ("ajaw", "kinich"), ("hunters-experience", "kinich"), ("desolation", "kinich"), ("unfinishedreverie", "unfinishedreverie"),
+        ("citlali", "citlali"), ("starcallerswatch", "starcallerswatch"), ("scroll-", "scrolloftheheroofcindercity"), ("obsidiancodex", "obsidiancodex"), ("xilonen", "xilonen"), ("peakpatrolsong", "peakpatrolsong"), ("mavuika", "mavuika"), ("neuvillette", "neuvillette"), ("escoffier", "escoffier"), ("skirk", "skirk"), ("finale-of-the-deep-galleries", "finaleofthedeepgalleries"), ("iansan", "iansan"), ("precise-movement", "iansan"), ("warming-up", "iansan"), ("chevreuse", "chevreuse"), ("chev-", "chevreuse"), ("nilou", "nilou"), ("lunarprayer", "nilou"), ("kokomi", "sangonomiyakokomi"), ("emilie", "emilie"), ("kinich", "kinich"), ("ajaw", "kinich"), ("hunters-experience", "kinich"), ("desolation", "kinich"), ("unfinishedreverie", "unfinishedreverie"), ("ororon", "ororon"), ("supersonic-oculus", "ororon"), ("hypersense", "ororon"), ("baizhu", "baizhu"), ("shenhe", "shenhe"), ("ayaka", "kamisatoayaka"), ("bs-", "blizzardstrayer"), ("varesa", "varesa"), ("apex-drive", "varesa"), ("rainbow-crash", "varesa"), ("follow-up", "varesa"), ("diligent-refinement", "varesa"), ("longnightsoath", "longnightsoath"), ("mualani", "mualani"), ("marked-as-prey", "mualani"), ("ganyu", "ganyu"), ("alhaitham", "alhaitham"), ("yoimiya", "yoimiya"), ("clorinde", "clorinde"), ("navia", "navia"), ("wriothesley", "wriothesley"), ("aurous-blaze", "yoimiya"),
     ];
     let c = &*CATALOG;
     if let Some((e, "" | "-hpp" | "-50" | "-30" | "-20")) = id.split_once("-res") {
@@ -194,7 +194,7 @@ mod tests {
         for k in kits::HEROES {
             let x = of("characters", k);
             assert_eq!((x["element"].as_str().unwrap(), x["weapon"].as_str().unwrap()), (TABLES.char_elements[k].name(), kind(kits::weapon_class(k))), "{k}");
-            assert!(hero_name(k).chars().next().unwrap() >= 'А', "{k}: no Russian name");
+            assert!(hero_name(k).chars().next().unwrap() >= 'Ё', "{k}: no Russian name");
         }
         for k in equip::WEAPONS {
             assert_eq!(of("weapons", k)["weapon"], kind(equip::weapon_class(k)), "{k}");

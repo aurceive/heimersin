@@ -1,0 +1,48 @@
+# Quills, the field and the storm: Kamisato Ayaka C6, Shenhe C6, nahida, sangonomiyakokomi
+kamisatoayaka char lvl=90/90 cons=6 talent=9,9,9;
+kamisatoayaka add weapon="favoniussword" refine=5 lvl=90/90;
+kamisatoayaka add set="blizzardstrayer" count=4;
+kamisatoayaka add stats hp=4780 atk=311 atk%=0.466 cryo%=0.466 cr=0.311;
+kamisatoayaka add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+shenhe char lvl=90/90 cons=6 talent=9,9,9;
+shenhe add weapon="favoniuslance" refine=5 lvl=90/90;
+shenhe add set="noblesseoblige" count=4;
+shenhe add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+shenhe add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+nahida char lvl=90/90 cons=0 talent=9,9,9;
+nahida add weapon="favoniuscodex" refine=5 lvl=90/90;
+nahida add set="deepwoodmemories" count=4;
+nahida add stats hp=4780 atk=311 em=187 dendro%=0.466 cr=0.311;
+nahida add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+sangonomiyakokomi char lvl=90/90 cons=0 talent=9,9,9;
+sangonomiyakokomi add weapon="thrillingtalesofdragonslayers" refine=5 lvl=90/90;
+sangonomiyakokomi add set="tenacityofthemillelith" count=4;
+sangonomiyakokomi add stats hp=4780 atk=311 hp%=0.466 hydro%=0.466 cr=0.311;
+sangonomiyakokomi add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=2,1.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active shenhe;
+shenhe attack:3, skill[hold=1], burst;
+nahida skill, burst;
+kamisatoayaka dash, attack:2, charge, skill, burst, attack:4, charge, dash, attack:5;
+sangonomiyakokomi skill, attack:2;
+shenhe skill, attack:5, dash, skill;
+kamisatoayaka dash[f=70], attack:3, charge, dash, dash, attack:1, charge, jump, attack:1;
+wait(300);
+shenhe skill, burst, attack:4, charge;
+kamisatoayaka skill, dash, burst, attack:3, charge, attack:2, charge, attack:2, charge;
+nahida skill, burst;
+sangonomiyakokomi burst, attack:3;
+shenhe skill, jump, attack:2, charge, walk, skill[hold=1];
+kamisatoayaka dash, skill, attack:5, attack:3, charge, dash, attack:1, charge;
+wait(700);
+shenhe burst, skill;
+kamisatoayaka dash, burst, skill, attack:4, charge, attack:2, charge;

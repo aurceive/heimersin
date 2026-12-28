@@ -1,0 +1,54 @@
+# Blazing arrows, kindling arrows and Aurous Blaze: Yoimiya C6, yelan, xingqiu, kaedeharakazuha
+yoimiya char lvl=90/90 cons=6 talent=9,9,9;
+yoimiya add weapon="favoniuswarbow" refine=5 lvl=90/90;
+yoimiya add set="shimenawasreminiscence" count=4;
+yoimiya add stats hp=4780 atk=311 atk%=0.466 pyro%=0.466 cr=0.311;
+yoimiya add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+yelan char lvl=90/90 cons=0 talent=9,9,9;
+yelan add weapon="favoniuswarbow" refine=5 lvl=90/90;
+yelan add set="emblemofseveredfate" count=4;
+yelan add stats hp=4780 atk=311 hp%=0.466 hydro%=0.466 cr=0.311;
+yelan add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xingqiu char lvl=90/90 cons=6 talent=9,9,9;
+xingqiu add weapon="favoniussword" refine=5 lvl=90/90;
+xingqiu add set="noblesseoblige" count=4;
+xingqiu add stats hp=4780 atk=311 er=0.518 hydro%=0.466 cr=0.311;
+xingqiu add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+kaedeharakazuha char lvl=90/90 cons=0 talent=9,9,9;
+kaedeharakazuha add weapon="favoniussword" refine=5 lvl=90/90;
+kaedeharakazuha add set="viridescentvenerer" count=4;
+kaedeharakazuha add stats hp=4780 atk=311 em=187 em=187 cr=0.311;
+kaedeharakazuha add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=-5,4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active yelan;
+yelan skill, burst;
+xingqiu skill, burst;
+kaedeharakazuha skill, attack;
+yoimiya attack:3, skill, attack:7, aim[hold=3], attack:4;
+xingqiu skill, attack:2;
+yoimiya burst;
+yelan attack:3, skill;
+xingqiu attack:3;
+kaedeharakazuha burst, skill;
+wait(200);
+yoimiya aim[hold=0], aim, aim[hold=4,kindling_travel=20], skill, attack:12, dash, attack:4, burst;
+kaedeharakazuha attack:4;
+yelan burst, skill;
+wait(300);
+yoimiya attack:5, aim[hold=2,travel=20], burst, skill, attack:8, jump, attack:6;
+xingqiu burst, attack:4;
+yoimiya skill, attack:9;
+kaedeharakazuha skill, attack:3;
+wait(700);
+yoimiya skill, attack:6, burst, attack:3;
+yelan burst, attack:5;

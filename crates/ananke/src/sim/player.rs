@@ -125,6 +125,9 @@ impl Sim {
         let kit = self.chars[c].kit;
         r * kit.action_stam(self, c, a, p)
     }
+    pub fn restore_stam(&mut self, amount: f64) {
+        self.player.stam = (self.player.stam + amount).min(MAX_STAM);
+    }
     pub fn use_stam(&mut self, amount: f64, a: Action) {
         self.player.stam -= amount;
         if self.player.stam < 0.0 {

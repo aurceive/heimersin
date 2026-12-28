@@ -259,6 +259,9 @@ pub mod tag {
     pub const REACTION_STELLAR_SWIRL: u8 = 34;
     pub const DIRECT_STELLAR_CONDUCT: u8 = 35;
     pub const DIRECT_STELLAR_SWIRL: u8 = 36;
+    /// Additional tags: Wriothesley's fifth punch and his Luster as Stellar-Conduct.
+    pub const WRIO_SSC_N5: u8 = 37;
+    pub const WRIO_SSC_CA: u8 = 38;
 
     pub fn is_reaction(t: u8) -> bool {
         t >= NONE_STAT

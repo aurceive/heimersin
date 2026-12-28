@@ -1,0 +1,54 @@
+# Shark bites with and without momentum, puffers and the burst: Mualani C2, xilonen, mavuika, citlali
+mualani char lvl=90/90 cons=2 talent=9,9,9;
+mualani add weapon="favoniuscodex" refine=5 lvl=90/90;
+mualani add set="obsidiancodex" count=4;
+mualani add stats hp=4780 atk=311 hp%=0.466 hydro%=0.466 cr=0.311;
+mualani add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xilonen char lvl=90/90 cons=0 talent=9,9,9;
+xilonen add weapon="favoniussword" refine=5 lvl=90/90;
+xilonen add set="scrolloftheheroofcindercity" count=4;
+xilonen add stats hp=4780 atk=311 def%=0.583 def%=0.583 cr=0.311;
+xilonen add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+mavuika char lvl=90/90 cons=0 talent=9,9,9;
+mavuika add weapon="favoniusgreatsword" refine=5 lvl=90/90;
+mavuika add set="obsidiancodex" count=4;
+mavuika add stats hp=4780 atk=311 atk%=0.466 pyro%=0.466 cr=0.311;
+mavuika add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+citlali char lvl=90/90 cons=0 talent=9,9,9;
+citlali add weapon="favoniuscodex" refine=5 lvl=90/90;
+citlali add set="scrolloftheheroofcindercity" count=4;
+citlali add stats hp=4780 atk=311 em=187 em=187 cr=0.311;
+citlali add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=1.2,1.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=-1,1.2 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=0.3,2.6 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active xilonen;
+xilonen skill, burst;
+mavuika skill, attack:2;
+citlali skill, burst;
+mualani attack:3, charge, attack:1, skill, dash, attack, dash, jump, attack, walk[f=60], attack, dash, dash, attack, skill, burst;
+xilonen attack:2, skill;
+mualani jump, charge, skill, walk[f=20], burst, dash, attack[travel=20], walk[f=45], jump, attack, skill, attack:2;
+citlali attack:2;
+mavuika burst, attack:3;
+mualani walk[f=30], skill, walk[f=70], dash, attack, dash, walk[f=50], attack, dash;
+xilonen skill, attack:3;
+wait(260);
+mavuika skill, burst;
+citlali skill;
+mualani skill, dash, jump, dash, dash, dash, dash, dash, attack, burst[travel=40], attack:3;
+wait(500);
+xilonen burst, skill;
+mualani walk[f=10], skill, walk[f=100], attack, walk[f=100], attack, walk[f=60], attack, dash, skill, charge:2;
+citlali burst, attack:2;
+wait(700);
+mualani burst, skill, dash, attack, walk[f=60], attack, skill, attack:4;
