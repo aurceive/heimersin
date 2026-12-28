@@ -56,3 +56,4 @@ pub mod ororon;
 pub mod baizhu;
 pub mod shenhe;
 pub mod ayaka;
+pub mod varesa;

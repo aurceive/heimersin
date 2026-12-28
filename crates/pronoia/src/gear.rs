@@ -50,7 +50,7 @@ pub const WEAPONS: [(&str, i64, bool); 44] = [
 ];
 
 /// Сеты, у которых ананке знает четыре предмета.
-pub const SETS: [&str; 31] = [
+pub const SETS: [&str; 32] = [
     "disenchantmentindeepshadow",
     "epochaladvent",
     "adaycarvedfromrisingwinds",
@@ -81,6 +81,7 @@ pub const SETS: [&str; 31] = [
     "finaleofthedeepgalleries",
     "unfinishedreverie",
     "blizzardstrayer",
+    "longnightsoath",
     "huskofopulentdreams",
 ];
 

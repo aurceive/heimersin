@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info, hit, normal_cancel, one_stat, pt, set, table};
+use super::{PLAYER, abil_info, add_stack, attack_info, hit, normal_cancel, one_stat, pt, set, stacks, table};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit, Value};
 use crate::sim::combat::{AttackPattern, CbFn, Pos, cb};
@@ -28,12 +28,11 @@ struct State {
     /// The burst that runs now, by the frame it began (−1 — none), and where it is.
     burst: i32,
     area: Option<AttackPattern>,
-    /// C2: hits of the burst. C6: the frames when the stacks were gained (−1 — none).
+    /// C2: hits of the burst.
     c2: i32,
-    c6: [i32; 3],
 }
 
-crate::canon_struct!(State { particles, gained, restored, area, c2 } time { burst, c6 });
+crate::canon_struct!(State { particles, gained, restored, area, c2 } time { burst });
 
 const A1_KEY: &str = "ororon-a1";
 const A1_GAIN_ICD_KEY: &str = "ororon-a1-gain-icd";
@@ -42,6 +41,7 @@ const A4_KEY: &str = "ororon-a4";
 const A4_ICD_KEY: &str = "ororon-a4-icd";
 const BURST_KEY: &str = "supersonic-oculus";
 const C1_KEY: &str = "ororon-c1";
+const C6_KEY: &str = "ororon-c6";
 const HYPERSENSE: &str = "Hypersense";
 
 const MAX_POINTS: f64 = 80.0;
@@ -61,7 +61,7 @@ pub fn new(sim: &mut Sim, c: usize, _: &BTreeMap<String, i64>) -> SimResult<()> 
     ch.burst_con = 3;
     ch.skill_con = 5;
     ch.body = super::body("ororon");
-    ch.state = Box::new(State { burst: -1, c6: [-1; 3], ..Default::default() });
+    ch.state = Box::new(State { burst: -1, ..Default::default() });
     Ok(())
 }
 
@@ -113,22 +113,11 @@ fn hypersense(sim: &mut Sim, c: usize, abil: &str, mult: f64, at: Point) {
     }
 }
 
-/// C6: a stack takes a free place or the place of the oldest one.
 fn c6_stack(sim: &mut Sim, c: usize) {
-    let f = sim.f;
-    let stacks = &mut st_of(sim, c).c6;
-    let i = (0..3).min_by_key(|&i| stacks[i]).expect("three places");
-    stacks[i] = f;
-    let wear_off = |sim: &mut Sim, &(c, i, At(src)): &(usize, usize, At)| {
-        let s = st_of(sim, c);
-        if s.c6[i] == src {
-            s.c6[i] = -1;
-        }
-    };
-    sim.queue_char_task(c, (c, i, At(f)), wear_off, 540);
+    add_stack(sim, c, C6_KEY, 3, 540);
     for i in 0..sim.chars.len() {
-        let m = Mod::stat("ororon-c6", 540, None, (c, i), |sim, &(c, i)| {
-            let n = state(sim, c).c6.iter().filter(|&&f| f >= 0).count();
+        let m = Mod::stat(C6_KEY, 540, None, (c, i), |sim, &(c, i)| {
+            let n = stacks(sim, c, C6_KEY);
             (sim.player.active == i).then(|| one_stat(st::ATKP, 0.1 * n as f64))
         });
         sim.add_mod(i, m.hitlag());

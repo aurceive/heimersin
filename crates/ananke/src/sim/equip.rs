@@ -9,7 +9,7 @@ use super::mods::{Kind, Mod, stat_fn};
 use super::shield::ShieldType;
 use super::react::{POLESTAR_FIELD_KEY, STELLAR_CONDUCT_SHRED_KEY, SUPERCONDUCT_SHRED_KEY};
 use super::combat::{AttackInfo, Pos};
-use super::kits::hit;
+use super::kits::{add_stack, hit, stacks};
 use super::data::{At, Data};
 use super::types::{Action, Element, Stats, TargetKind, TargetRef, st, tag, zero_stats};
 use super::{Sim, SimResult, weapons};
@@ -54,7 +54,7 @@ pub const WEAPONS: [&str; 253] = [
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 32] = [
+pub const SETS: [&str; 33] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
     "wandererstroupe", "scarletproof", "instructor", "emblemofseveredfate", "goldentroupe", "crimsonwitchofflames",
@@ -62,6 +62,7 @@ pub const SETS: [&str; 32] = [
     "huskofopulentdreams", "heartofdepth", "gladiatorsfinale", "fragmentofharmonicwhimsy", "scrolloftheheroofcindercity", "obsidiancodex",
     "finaleofthedeepgalleries", "unfinishedreverie",
     "blizzardstrayer",
+    "longnightsoath",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
@@ -930,6 +931,8 @@ fn scroll_buffs(sim: &mut Sim, c: usize, pair: [Option<Element>; 2]) {
     }
 }
 
+const OATH_KEY: &str = "longnightsoath-4pc";
+
 /// Blizzard Strayer: CRIT Rate against a frozen enemy and against one under cryo.
 fn cold_crit(sim: &Sim, t: TargetRef) -> Option<f64> {
     if t == TargetRef::Player {
@@ -1483,6 +1486,34 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                         _ => {}
                     }
                 });
+            }
+        }
+        "longnightsoath" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::attack("longnightsoath-2pc", -1, (), |_, ae, _, _| (ae.info.attack_tag == tag::PLUNGE).then(|| one_stat(st::DMGP, 0.25))));
+            }
+            if count >= 4 {
+                sim.subscribe(Ev::EnemyDamage, &format!("longnightsoath-4pc-{}", sim.chars[c].key), c, |sim, a, &c| {
+                    let Args::Damage { atk, .. } = a else { return };
+                    if atk.info.actor != c || sim.player.active != c {
+                        return;
+                    }
+                    let (icd, n) = match atk.info.attack_tag {
+                        tag::PLUNGE => ("longnightsoath-icd-plunge", 1),
+                        tag::EXTRA => ("longnightsoath-icd-charge", 2),
+                        tag::ELEMENTAL_ART | tag::ELEMENTAL_ART_HOLD => ("longnightsoath-icd-skill", 2),
+                        _ => return,
+                    };
+                    if sim.status_active(c, icd) {
+                        return;
+                    }
+                    sim.add_status(c, icd, 60, true);
+                    (0..n).for_each(|_| add_stack(sim, c, OATH_KEY, 5, 360));
+                });
+                let m = Mod::attack(OATH_KEY, -1, c, |sim, ae, _, &c| {
+                    (ae.info.attack_tag == tag::PLUNGE).then(|| one_stat(st::DMGP, 0.15 * stacks(sim, c, OATH_KEY) as f64))
+                });
+                sim.add_mod(c, m);
             }
         }
         "blizzardstrayer" => {

@@ -45,6 +45,7 @@ pub mod shenhe;
 pub mod skirk;
 pub mod sucrose;
 pub mod valeriy;
+pub mod varesa;
 pub mod varka;
 pub mod watcher;
 pub mod xiangling;
@@ -62,6 +63,7 @@ use std::collections::BTreeMap;
 use super::action::{ActionInfo, Frames, frames_all};
 use super::character::{Body, Kit};
 use super::combat::{AttackInfo, AttackPattern, CbFn, Pos};
+use super::data::At;
 use super::geom::Point;
 use super::tables::icd;
 use super::types::{Action, AnimState, Element, StrikeType, TargetRef, WeaponClass, st, tag};
@@ -69,7 +71,7 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 54] = [
+pub const HEROES: [&str; 55] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
     "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai", "yelan",
@@ -88,6 +90,7 @@ pub const HEROES: [&str; 54] = [
     "baizhu",
     "shenhe",
     "kamisatoayaka",
+    "varesa",
     "emilie",
     "kinich",
 ];
@@ -133,6 +136,7 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "baizhu" => &baizhu::Baizhu,
         "shenhe" => &shenhe::Shenhe,
         "kamisatoayaka" => &ayaka::Ayaka,
+        "varesa" => &varesa::Varesa,
         "yelan" => &yelan::Yelan,
         "fischl" => &fischl::Fischl,
         "kaedeharakazuha" => &kazuha::Kazuha,
@@ -155,7 +159,7 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
         "danica" | "varka" | "sandrone" | "mavuika" | "kinich" => WeaponClass::Claymore,
-        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" | "citlali" | "neuvillette" | "sangonomiyakokomi" | "baizhu" => WeaponClass::Catalyst,
+        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" | "citlali" | "neuvillette" | "sangonomiyakokomi" | "baizhu" | "varesa" => WeaponClass::Catalyst,
         "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" | "xilonen" | "skirk" | "nilou" | "kamisatoayaka" => WeaponClass::Sword,
         "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" | "ororon" => WeaponClass::Bow,
         "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" | "escoffier" | "iansan" | "chevreuse" | "emilie" | "shenhe" => WeaponClass::Spear,
@@ -165,7 +169,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
 
 /// Heroes of Natlan: they set off Nightsoul Bursts.
 pub fn from_natlan(key: &str) -> bool {
-    matches!(key, "citlali" | "xilonen" | "mavuika" | "iansan" | "kinich" | "ororon")
+    matches!(key, "citlali" | "xilonen" | "mavuika" | "iansan" | "kinich" | "ororon" | "varesa")
 }
 
 /// Создание персонажа: энергия, число ударов обычной атаки, созвездия талантов, состояние.
@@ -211,6 +215,7 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "baizhu" => baizhu::new(sim, c, params),
         "shenhe" => shenhe::new(sim, c, params),
         "kamisatoayaka" => ayaka::new(sim, c, params),
+        "varesa" => varesa::new(sim, c, params),
         "yelan" => yelan::new(sim, c, params),
         "fischl" => fischl::new(sim, c, params),
         "kaedeharakazuha" => kazuha::new(sim, c, params),
@@ -232,12 +237,45 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
 
 pub(crate) fn body(key: &str) -> Body {
     match key {
-        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" | "citlali" | "skirk" | "escoffier" | "chevreuse" | "nilou" | "sangonomiyakokomi" | "emilie" | "kamisatoayaka" => Body::Girl,
+        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" | "citlali" | "skirk" | "escoffier" | "chevreuse" | "nilou" | "sangonomiyakokomi" | "emilie" | "kamisatoayaka" | "varesa" => Body::Girl,
         "varka" | "flins" | "valeriy" | "kaeya" | "zhongli" | "neuvillette" | "ororon" | "baizhu" => Body::Male,
         "prune" | "nahida" | "iansan" => Body::Loli,
         "durin" | "mitya" | "alyosha" | "bennett" | "xingqiu" | "kaedeharakazuha" | "albedo" | "illuga" | "kinich" => Body::Boy,
         _ => Body::Lady,
     }
+}
+
+// --- stacks that run out one by one ---
+
+/// Stacks of a hero: whose they are and when each was gained.
+#[derive(Clone, Default)]
+struct Stacks {
+    gained: Vec<(&'static str, At)>,
+}
+
+crate::canon_struct!(Stacks { gained });
+
+/// One more stack: with `max` of them it takes the place of the oldest.
+pub fn add_stack(sim: &mut Sim, c: usize, key: &'static str, max: usize, dur: i32) {
+    let f = sim.f;
+    let all = &mut sim.ext::<Stacks>(c).gained;
+    if all.iter().filter(|s| s.0 == key).count() >= max {
+        let oldest = all.iter().position(|s| s.0 == key).expect("a stack");
+        all.remove(oldest);
+    }
+    all.push((key, At(f)));
+    let run_out = |sim: &mut Sim, &(c, key, At(f)): &(usize, &'static str, At)| {
+        let all = &mut sim.ext::<Stacks>(c).gained;
+        if let Some(i) = all.iter().position(|s| s.0 == key && s.1.0 == f) {
+            all.remove(i);
+        }
+    };
+    sim.queue_char_task(c, (c, key, At(f)), run_out, dur);
+}
+
+/// How many stacks there are now.
+pub fn stacks(sim: &Sim, c: usize, key: &str) -> usize {
+    sim.ext_ref::<Stacks>(c).map_or(0, |s| s.gained.iter().filter(|s| s.0 == key).count())
 }
 
 // --- кадры ---
