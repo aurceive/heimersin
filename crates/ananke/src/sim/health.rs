@@ -18,6 +18,12 @@ impl Sim {
         self.chars[c].hp_ratio
     }
 
+    /// Whether HP is above a threshold of a talent or a set. Shares are added and subtracted, so a hero
+    /// left with exactly half can read a hair above it: that hair does not count.
+    pub fn hp_above(&self, c: usize, share: f64) -> bool {
+        self.hp_ratio(c) > share + ROUNDING
+    }
+
     /// Bonus to healing the hero receives.
     pub fn incoming_healing(&self, c: usize) -> Num {
         let mut out = lit(0.0);
@@ -33,6 +39,17 @@ impl Sim {
     pub fn heal(&mut self, by: usize, to: usize, amount: Num) {
         let bonus = self.char_stat(by, st::HEAL);
         self.heal_with(by, to, amount, bonus);
+    }
+
+    /// One healing of the whole party. It differs from healing them one by one: who listens sees a
+    /// healing of everyone, whoever is on the field (Furina's A1 answers only to that one or to the
+    /// active hero's).
+    pub fn heal_all(&mut self, by: usize, amount: Num) {
+        for to in 0..self.chars.len() {
+            let bonus = self.char_stat(by, st::HEAL);
+            let share = amount / self.char_max_hp(to);
+            self.restore(by, to, true, share, bonus, self.chars[to].kit.takes_healing());
+        }
     }
 
     /// The same with a given healing bonus.

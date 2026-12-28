@@ -112,7 +112,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
             sim.add_stat_mod(c, Mod::stat_const("homa-hp", -1, Some(st::HPP), one_stat(st::HPP, 0.15 + 0.05 * r)));
             // more attack at half HP and below
             let amount = stat_fn((c, 0.006 + 0.002 * r, 0.008 + 0.002 * r), |sim, &(c, k, low)| {
-                let k = if sim.hp_ratio(c) <= 0.5 { k + low } else { k };
+                let k = if !sim.hp_above(c, 0.5) { k + low } else { k };
                 Some(one_stat(st::ATK, sim.char_max_hp(c) * k))
             });
             sim.add_mod(c, Mod::new("homa-atk-buff", -1, Kind::Stat { stat: Some(st::ATK), extra: true, amount }));
