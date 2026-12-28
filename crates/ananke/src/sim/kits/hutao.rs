@@ -10,7 +10,7 @@ use crate::sim::action::{ActionInfo, Frames, normalized_fn, removed_fn};
 use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackInfo, CbFn, Snapshot, cb};
 use crate::sim::data::At;
-use crate::sim::event::Ev;
+use crate::sim::event::{Args, Ev};
 use crate::sim::mods::{Kind, Mod, stat_fn};
 use crate::sim::tables::{hutao as t, icd};
 use crate::sim::task::{TaskFn, task};
@@ -168,7 +168,11 @@ impl Kit for HuTao {
             sim.add_stat_mod(c, m);
         }
         if sim.chars[c].cons >= 6 {
-            sim.subscribe(Ev::PlayerHpDrain, "hutao-c6", c, |sim, _, &c| c6(sim, c));
+            sim.subscribe(Ev::PlayerHpDrain, "hutao-c6", c, |sim, a, &c| {
+                if matches!(a, Args::Drain { share, .. } if **share > 0.0) {
+                    c6(sim, c);
+                }
+            });
         }
         Ok(())
     }

@@ -1941,7 +1941,7 @@ pub fn init_sets(sim: &mut Sim, c: usize) -> SimResult<()> {
 /// The hero whose HP has really changed: healing at full HP does not count.
 fn whose_hp_changed(a: &Args<'_>) -> Option<usize> {
     match *a {
-        Args::Drain { char, .. } => Some(char),
+        Args::Drain { char, ref share, .. } if **share > 0.0 => Some(char),
         Args::Heal { to, gained, .. } if gained > crate::sim::health::ROUNDING => Some(to),
         _ => None,
     }

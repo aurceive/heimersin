@@ -91,9 +91,7 @@ fn shield(sim: &mut Sim, _: &AttackCb<'_>, &(c, i, hp, At(src)): &(usize, usize,
     };
     s.expires = s.expires.min(f + 5 * dur);
     if sim.chars[c].ascension >= 1 {
-        let all = &mut sim.player.stam_mods;
-        all.retain(|m| m.0 != A1_KEY);
-        all.push((A1_KEY.into(), s.expires, -0.1));
+        sim.set_stam_mod(A1_KEY, s.expires, -0.1);
     }
     sim.add_shield(s);
 }

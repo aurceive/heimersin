@@ -90,3 +90,5 @@ pub mod gorou;
 pub mod layla;
 pub mod yanfei;
 pub mod sethos;
+pub mod barbara;
+pub mod dori;
