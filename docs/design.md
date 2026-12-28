@@ -59,6 +59,10 @@ Build with the existing pieces instead of new ones.
 ## Behavior
 
 - Delete at once and offer Undo in the message; do not ask "are you sure".
+- What the user owns comes first: a character who wears gear in the inventory joins a team in it, any
+  other one in their best build of the Base. The other choice is one press away for the whole team.
+- A number is never hidden or passed off as exact when a part of the user's gear is not supported:
+  count with the nearest supported thing and say beside the number what was replaced.
 - Edits take effect at once; there is no Save button on a team.
 - Settings live in one menu in the header.
 - Pictures wherever an item is mentioned; the item's card appears on hover, and on click on touch.
