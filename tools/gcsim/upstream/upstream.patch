@@ -689,3 +689,48 @@
  	return nil
  }
  
+--- a/internal/characters/navia/burst.go
++++ b/internal/characters/navia/burst.go
+@@ -129,7 +129,7 @@
+ 
+ 	// enemy found: choose random point between 0 and 1.2m from their pos
+ 	if enemy != nil {
+-		return info.CalcRandomPointFromCenter(enemy.Pos(), 0, 1.2, c.Core.Rand)
++		return enemy.Pos()
+ 	}
+ 
+ 	// no enemy: targeting is randomly between 1m and 6m from player pos + Y: 4
+--- a/internal/characters/navia/cons.go
++++ b/internal/characters/navia/cons.go
+@@ -58,7 +58,7 @@
+ 		}
+ 		c.Core.QueueAttack(
+ 			ai,
+-			combat.NewCircleHitOnTarget(info.CalcRandomPointFromCenter(e.Pos(), 0, 1.2, c.Core.Rand), nil, 3),
++			combat.NewCircleHitOnTarget(e.Pos(), nil, 3),
+ 			0,
+ 			30, // somewhere between 28-31
+ 			c.burstCB(),
+--- a/internal/characters/navia/skill.go
++++ b/internal/characters/navia/skill.go
+@@ -180,6 +180,9 @@
+ 					}
+ 				}
+ 				c.Core.Log.NewEvent(fmt.Sprintf("target %v hit %v times", t.Key(), hits), glog.LogCharacterEvent, c.Index())
++				if hits == 0 {
++					continue
++				}
+ 				// Applies damage based on the hits
+ 				ai.Mult = skillshotgun[c.TalentLvlSkill()] * skillMultiplier[hits]
+ 				c.Core.QueueAttackWithSnap(
+@@ -350,8 +353,8 @@
+ 			}
+ 
+ 			// approximate sucking in as 0.4m per frame (~8m distance took 20f to arrive at gorou)
+-			distance := cs.Pos().Distance(c.Core.Combat.Player().Pos())
+-			travel := int(math.Ceil(distance / 0.4))
++			// a shard lies 2.5 m away on average, not at a random point
++			travel := int(math.Ceil(2.5 / 0.4))
+ 			// if the crystal won't arrive before the shot is fired, skip
+ 			if c.Core.F+travel >= firingTimeF {
+ 				continue

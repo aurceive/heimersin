@@ -71,6 +71,13 @@ pub struct Shard {
     pub expires: i32,
 }
 
+impl Shard {
+    /// Can be picked up at this frame.
+    pub fn is_ready(&self, f: i32) -> bool {
+        self.ready <= f
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ConstructTyp {
     Zhongli,
@@ -235,9 +242,15 @@ impl Sim {
     /// The active hero picks up the oldest shard of the element, or of any; `false` when none is ready.
     pub fn pick_up_shard(&mut self, ele: Option<Element>) -> bool {
         let f = self.f;
-        let fits = |s: &Shard| ele.is_none_or(|e| s.ele == e) && s.ready <= f;
+        let fits = |s: &Shard| ele.is_none_or(|e| s.ele == e) && s.is_ready(f);
         let Some(i) = self.shards.iter().position(fits) else { return false };
         let s = self.shards.remove(i);
+        self.shield_of_shard(&s);
+        true
+    }
+
+    /// The shard has reached the active hero.
+    pub fn shield_of_shard(&mut self, s: &Shard) {
         self.add_shield(Shield {
             owner: s.owner,
             target: -1,
@@ -247,9 +260,8 @@ impl Sim {
             ele: s.ele,
             hp: s.hp,
             em_bonus: s.em_bonus,
-            expires: f + SHIELD_LIFE,
+            expires: self.f + SHIELD_LIFE,
         });
-        true
     }
 
     /// Geo resonance: a hero under a shield deals more damage and lowers geo resistance.
