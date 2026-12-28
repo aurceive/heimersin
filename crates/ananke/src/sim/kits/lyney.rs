@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info, hit, normal_cancel, one_stat, pt, set, table};
+use super::{PLAYER, abil_info, arrow, attack_info, hit, normal_cancel, one_stat, pt, set, table};
 use crate::num::Num;
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit, Value};
@@ -70,10 +70,6 @@ pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> 
 
 fn st_of(sim: &mut Sim, c: usize) -> &mut State {
     sim.kit_state::<State>(c)
-}
-
-fn arrow(sim: &Sim) -> AttackPattern {
-    sim.combat.box_hit(PLAYER, sim.primary(), Some(pt(0.0, -0.5)), 0.1, 1.0)
 }
 
 fn aimed_hit(c: usize, abil: &str, ele: Element, mult: f64, p: &Params) -> AttackInfo {

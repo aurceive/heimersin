@@ -1,5 +1,6 @@
 // Сгенерировано tools/gcsim/gen_gcsim.py из данных gcsim; не править руками.
 
+pub mod amber;
 pub mod icd;
 pub mod anastasya;
 pub mod yaemiko;
@@ -100,3 +101,11 @@ pub mod dehya;
 pub mod lisa;
 pub mod gaming;
 pub mod sayu;
+pub mod razor;
+pub mod qiqi;
+pub mod yaoyao;
+pub mod kirara;
+pub mod kaveh;
+pub mod luminedendro;
+pub mod luminehydro;
+pub mod luminepyro;

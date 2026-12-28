@@ -330,6 +330,11 @@ impl Sim {
     /// Реакции удара со стихией по цели с аурой.
     pub fn react(&mut self, t: TargetRef, a: &mut AttackEvent) {
         self.emit(Ev::ElementApplied, &mut Args::Hit { target: t, atk: a });
+        self.react_quietly(t, a);
+    }
+
+    /// The same, but nobody is told that an element was applied: in gcsim the gadgets of heroes do not count.
+    pub(super) fn react_quietly(&mut self, t: TargetRef, a: &mut AttackEvent) {
         match a.info.element {
             Element::Electro => {
                 self.try_catalyze(t, a);
@@ -371,6 +376,28 @@ impl Sim {
             }
             Element::Geo => self.try_crystallize(t, a),
             _ => {}
+        }
+    }
+
+    /// A hit of the party on a gadget of a hero that reacts as an enemy does. Of what is put on it, only cryo stays.
+    pub(super) fn hit_reacting_gadget(&mut self, key: i32, atk: &mut AttackEvent) {
+        let me = TargetRef::Gadget(key);
+        self.emit(Ev::GadgetHit, &mut Args::Hit { target: me, atk });
+        self.try_shatter(me, atk);
+        if atk.info.durability <= 0.0 {
+            return;
+        }
+        atk.info.durability *= self.will_apply_ele(me, atk.info.icd_tag, atk.info.icd_group, atk.info.actor);
+        if atk.info.durability > 0.0 && atk.info.element != Element::Physical {
+            self.react_quietly(me, atk);
+        }
+        if atk.info.element == Element::Cryo && atk.info.durability >= ZERO_DUR && !atk.reacted {
+            let hold = |sim: &mut Sim, (me, atk): &(TargetRef, AttackEvent)| {
+                if sim.combat.base(*me).is_some() {
+                    sim.attach_or_refill(*me, atk);
+                }
+            };
+            self.add_task((me, atk.clone()), hold, 0);
         }
     }
 

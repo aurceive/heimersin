@@ -411,6 +411,17 @@ impl Sim {
         self.dist_split(|p| p.e[c] < v)
     }
 
+    /// How probable it is that the hero has less energy than this: 0 or 1 when the energy is known. Does not branch.
+    pub fn energy_below_share(&self, c: usize, v: f64) -> f64 {
+        match &self.edist {
+            None => f64::from(self.chars[c].energy < v),
+            Some(d) => {
+                let total: f64 = d.pts.iter().map(|p| p.p).sum();
+                d.pts.iter().filter(|p| p.e[c] < v).map(|p| p.p).sum::<f64>() / total
+            }
+        }
+    }
+
     /// The energy of the hero, but no more than `cap`: what is above it makes no difference.
     pub fn energy_up_to(&mut self, c: usize, cap: f64) -> f64 {
         if self.edist.is_none() {

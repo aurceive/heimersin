@@ -62,6 +62,14 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         }
         // a longer roll takes the field for too long; no charged attack in gcsim either
         "sayu" => v.push(("skill[short_hold=1]", true)),
+        // a shot at the bunny blows it up three times as strong
+        "amber" => v.extend([("aim", false), ("aim[bunny=1]", false)]),
+        // gcsim has no charged attack of his
+        "kaveh" => {}
+        // a longer ride takes the field for too long
+        "kirara" => v.extend([("skill[short_hold=1]", true), ("charge", false)]),
+        // the held skill turns sigils into energy; no charged attack in gcsim
+        "razor" => v.push(("skill[hold=1]", true)),
         "yunjin" => v.extend([("skill[hold=1]", true), ("skill[hold=2]", true), ("charge", false)]),
         // a held photo marks for twelve seconds instead of six
         "charlotte" => v.extend([("skill[hold=1]", true), ("charge", false)]),
@@ -84,6 +92,9 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         // a full charge, or one with three kindling arrows
         "yoimiya" => v.extend([("aim", false), ("aim[hold=4]", false)]),
         // a long shot pulls the shards of crystallize to her
+        // the held skill leaves droplets, a dash takes them
+        "luminehydro" => v.extend([("skill[hold=1]", true), ("dash[pickup_droplets=4]", false), ("charge", false)]),
+        "luminepyro" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "navia" => v.push(("skill[hold=1]", false)),
         "linnea" => v.push((CRUSH, true)),
         "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" => v.extend([("skill[hold=1]", true), ("charge", false)]),

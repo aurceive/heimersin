@@ -1323,3 +1323,107 @@
  			return
  		}
  
+--- a/internal/characters/razor/asc.go
++++ b/internal/characters/razor/asc.go
+@@ -56,6 +56,10 @@
+ 		return
+ 	}
+ 
++	// only the wolf of the burst calls the lightning
++	if !c.StatusIsActive(burstBuffKey) {
++		return
++	}
+ 	if c.StatusIsActive(hexereiICDKey) {
+ 		return
+ 	}
+--- a/internal/characters/razor/attack.go
++++ b/internal/characters/razor/attack.go
+@@ -45,7 +45,7 @@
+ 		Element:            attributes.Physical,
+ 		Durability:         25,
+ 		HitlagFactor:       attackHitlagFactor[c.NormalCounter],
+-		HitlagHaltFrames:   attackHitlagHaltFrame[c.NormalCounter],
++		HitlagHaltFrames:   attackHitlagHaltFrame[c.NormalCounter] * 60,
+ 		CanBeDefenseHalted: true,
+ 	}
+ 	ap := combat.NewCircleHitOnTarget(
+--- a/internal/characters/razor/cons.go
++++ b/internal/characters/razor/cons.go
+@@ -134,7 +134,7 @@
+ }
+ 
+ func (c *char) c6HexereiMod() {
+-	if !c.IsHexerei {
++	if !c.IsHexerei || c.Base.Cons < 6 {
+ 		return
+ 	}
+ 	m := make([]float64, attributes.EndStatType)
+--- a/internal/characters/qiqi/asc.go
++++ b/internal/characters/qiqi/asc.go
+@@ -93,7 +93,7 @@
+ 
+ 		chance, cd := c.revelationA4()
+ 
+-		if c.Core.Rand.Float64() > chance {
++		if c.Core.Rand.Float64() >= chance {
+ 			return
+ 		}
+ 
+--- a/internal/characters/kirara/asc.go
++++ b/internal/characters/kirara/asc.go
+@@ -33,6 +33,7 @@
+ 
+ func (c *char) a1() {
+ 	shieldamt := c.shieldHP() * 0.2 * float64(c.a1Stacks)
++	c.a1Stacks = 0
+ 	c.genShield("Shield of Safe Transport", shieldamt)
+ }
+ 
+--- a/internal/characters/kirara/kirara.go
++++ b/internal/characters/kirara/kirara.go
+@@ -46,7 +46,6 @@
+ 		c.c6Buff[attributes.ElectroP] = 0.12
+ 		c.c6Buff[attributes.AnemoP] = 0.12
+ 		c.c6Buff[attributes.GeoP] = 0.12
+-		c.c6Buff[attributes.PhyP] = 0.12
+ 		c.c6Buff[attributes.DendroP] = 0.12
+ 	}
+ 
+--- a/internal/characters/traveler/common/hydro/asc.go
++++ b/internal/characters/traveler/common/hydro/asc.go
+@@ -28,8 +28,8 @@
+ 		}
+ 
+ 		count++
+-		droplet := c.newDroplet()
+-		c.Core.Combat.AddGadget(droplet)
++		// sourcewaterdroplet.New has already put it on the field
++		c.newDroplet()
+ 		c.AddStatus(a1ICDKey, 60, true)
+ 	}
+ }
+--- a/internal/characters/traveler/common/hydro/skill.go
++++ b/internal/characters/traveler/common/hydro/skill.go
+@@ -282,13 +282,16 @@
+ 		Mult:       skillPress[c.TalentLvlSkill()],
+ 	}
+ 
+-	if c.Base.Ascension >= 4 {
+-		ai.FlatDmg += c.a4Bonus
+-		c.a4Bonus = 0
+-	}
+-
+ 	hitbox := combat.NewBoxHitOnTarget(c.Core.Combat.Player(), nil, 1.2, 15)
+-	c.Core.QueueAttack(ai, hitbox, hitmark, hitmark, c.skillParticleCB)
++	// the bonus is for the HP that this very skill has spent
++	c.a4Bonus = 0
++	surge := ai
++	c.Core.Tasks.Add(func() {
++		if c.Base.Ascension >= 4 {
++			surge.FlatDmg += c.a4Bonus
++		}
++		c.Core.QueueAttack(surge, hitbox, 0, 0, c.skillParticleCB)
++	}, hitmark)
+ 
+ 	if !c.StatusIsActive(spiritbreathThornICDKey) {
+ 		ai = info.AttackInfo{

@@ -231,6 +231,9 @@ pub enum GadgetTyp {
     DendroCore,
     SourcewaterDroplet,
     GrinMalkinHat,
+    Yuegui,
+    BaronBunny,
+    LeaLotus,
 }
 
 impl Gadget {
@@ -254,7 +257,8 @@ impl Gadget {
     }
     pub fn limit(typ: GadgetTyp) -> usize {
         match typ {
-            GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::YumemiSnack | GadgetTyp::Guoba | GadgetTyp::GrinMalkinHat => 0,
+            GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::YumemiSnack | GadgetTyp::Guoba | GadgetTyp::GrinMalkinHat | GadgetTyp::Yuegui | GadgetTyp::BaronBunny => 0,
+            GadgetTyp::LeaLotus => 1,
             GadgetTyp::DendroCore => 5,
             GadgetTyp::SourcewaterDroplet => 12,
         }

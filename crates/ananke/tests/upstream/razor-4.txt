@@ -1,0 +1,48 @@
+# The wolf and the sigils: Razor C4, fischl, yunjin, kaeya
+razor char lvl=90/90 cons=4 talent=9,9,9;
+razor add weapon="favoniusgreatsword" refine=5 lvl=90/90;
+razor add set="noblesseoblige" count=4;
+razor add stats hp=4780 atk=311 atk%=0.466 electro%=0.466 cr=0.311;
+razor add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+fischl char lvl=90/90 cons=6 talent=9,9,9;
+fischl add weapon="favoniuswarbow" refine=5 lvl=90/90;
+fischl add set="goldentroupe" count=4;
+fischl add stats hp=4780 atk=311 atk%=0.466 electro%=0.466 cr=0.311;
+fischl add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+yunjin char lvl=90/90 cons=6 talent=9,9,9;
+yunjin add weapon="favoniuslance" refine=5 lvl=90/90;
+yunjin add set="noblesseoblige" count=4;
+yunjin add stats hp=4780 atk=311 def%=0.583 geo%=0.466 cr=0.311;
+yunjin add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+kaeya char lvl=90/90 cons=6 talent=9,9,9;
+kaeya add weapon="favoniussword" refine=5 lvl=90/90;
+kaeya add set="noblesseoblige" count=4;
+kaeya add stats hp=4780 atk=311 atk%=0.466 cryo%=0.466 cr=0.311;
+kaeya add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=-5,4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active razor;
+razor attack:5, skill, attack:4, dash, attack:2;
+fischl skill, burst, attack:3;
+yunjin skill, burst, attack:3;
+razor burst, attack:4, skill, attack:4, skill[hold=1], attack:6, dash, attack:4, jump, skill, attack:7;
+kaeya skill, attack:4, burst;
+razor skill, attack:2, skill, attack:3, skill, attack:4, skill[hold=1], attack:2;
+fischl skill, attack:3, burst;
+yunjin skill, attack:5;
+razor skill, attack, burst, attack:8, skill, attack:4, skill, attack:2, skill, attack:2;
+kaeya skill, burst, attack:4;
+razor attack:3, skill, attack:4;
+yunjin burst, attack:3;
+wait(700);
+fischl attack:3;
+razor skill, skill, attack:2;
