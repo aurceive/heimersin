@@ -734,3 +734,108 @@
  			// if the crystal won't arrive before the shot is fired, skip
  			if c.Core.F+travel >= firingTimeF {
  				continue
+--- a/internal/characters/wriothesley/asc.go
++++ b/internal/characters/wriothesley/asc.go
+@@ -118,15 +118,19 @@
+ 	}, "wriothesley-a4-heal")
+ }
+ 
+-func (c *char) applyA4(dur int) {
++func (c *char) applyA4() {
+ 	if c.Base.Ascension < 4 {
+ 		return
+ 	}
+ 	m := make([]float64, attributes.EndStatType)
+ 	c.AddStatMod(character.StatMod{
+-		Base:         modifier.NewBaseWithHitlag("wriothesley-a4", dur),
++		Base:         modifier.NewBase("wriothesley-a4", -1),
+ 		AffectedStat: attributes.ATKP,
+ 		Amount: func() []float64 {
++			// the Edict belongs to the Chilling Penalty and ends with it
++			if !c.StatusIsActive(skillKey) {
++				return nil
++			}
+ 			m[attributes.ATKP] = float64(c.a4Stack) * 0.06
+ 			return m
+ 		},
+--- a/internal/characters/wriothesley/cons.go
++++ b/internal/characters/wriothesley/cons.go
+@@ -433,9 +433,7 @@
+ 	if c.Base.Cons < 6 {
+ 		return
+ 	}
+-	if !c.skillBuffActiveNa() {
+-		return
+-	}
++	// the punch itself may have taken his HP below 50%
+ 	if ai.AttackTag != attacks.AttackTagDirectStellarConduct {
+ 		return
+ 	}
+--- a/internal/characters/wriothesley/skill.go
++++ b/internal/characters/wriothesley/skill.go
+@@ -42,7 +42,7 @@
+ 	c.resetC1SkillExtension()
+ 
+ 	c.AddStatus(skillKey, 10*60+skillCDDelay, true)
+-	c.applyA4(10*60 + skillCDDelay)
++	c.applyA4()
+ 	c.SetCDWithDelay(action.ActionSkill, 16*60, skillCDDelay)
+ 
+ 	return action.Info{
+--- a/internal/characters/furina/attack.go
++++ b/internal/characters/furina/attack.go
+@@ -84,18 +84,19 @@
+ }
+ 
+ func (c *char) Attack(p map[string]int) (action.Info, error) {
++	n := c.NormalCounter // the counter has moved on by the time of the hit
+ 	ai := info.AttackInfo{
+ 		ActorIndex:         c.Index(),
+-		Abil:               fmt.Sprintf("Normal %v", c.NormalCounter),
++		Abil:               fmt.Sprintf("Normal %v", n),
+ 		AttackTag:          attacks.AttackTagNormal,
+ 		ICDTag:             attacks.ICDTagNormalAttack,
+ 		ICDGroup:           attacks.ICDGroupDefault,
+-		StrikeType:         attackStrikeType[c.NormalCounter],
++		StrikeType:         attackStrikeType[n],
+ 		Element:            attributes.Physical,
+ 		Durability:         25,
+-		Mult:               attack[c.NormalCounter][c.TalentLvlAttack()],
++		Mult:               attack[n][c.TalentLvlAttack()],
+ 		HitlagFactor:       0.01,
+-		HitlagHaltFrames:   attackHitlagHaltFrame[c.NormalCounter] * 60,
++		HitlagHaltFrames:   attackHitlagHaltFrame[n] * 60,
+ 		CanBeDefenseHalted: true,
+ 	}
+ 
+@@ -113,23 +114,23 @@
+ 				ai.FlatDmg = c.c6BonusDMG()
+ 				c6cb = c.c6cb
+ 			}
+-			switch c.NormalCounter {
++			switch n {
+ 			case 0, 3:
+ 				ap = combat.NewBoxHitOnTarget(
+ 					c.Core.Combat.Player(),
+-					info.Point{Y: attackOffsets[c6Index][c.NormalCounter]},
+-					attackHitboxes[c6Index][c.NormalCounter][0],
+-					attackHitboxes[c6Index][c.NormalCounter][1],
++					info.Point{Y: attackOffsets[c6Index][n]},
++					attackHitboxes[c6Index][n][0],
++					attackHitboxes[c6Index][n][1],
+ 				)
+ 			case 1, 2:
+ 				ap = combat.NewCircleHitOnTarget(
+ 					c.Core.Combat.Player(),
+-					info.Point{Y: attackOffsets[c6Index][c.NormalCounter]},
+-					attackHitboxes[c6Index][c.NormalCounter][0],
++					info.Point{Y: attackOffsets[c6Index][n]},
++					attackHitboxes[c6Index][n][0],
+ 				)
+ 			}
+ 			c.Core.QueueAttack(ai, ap, 0, 0, c.arkheCB, c6cb)
+-		}, attackHitmarks[c.NormalCounter],
++		}, attackHitmarks[n],
+ 	)
+ 
+ 	defer c.AdvanceNormalIndex()

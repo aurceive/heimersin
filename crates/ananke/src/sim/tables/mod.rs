@@ -63,3 +63,4 @@ pub mod alhaitham;
 pub mod yoimiya;
 pub mod clorinde;
 pub mod navia;
+pub mod wriothesley;
