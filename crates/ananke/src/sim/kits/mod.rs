@@ -32,6 +32,7 @@ pub mod navia;
 pub mod wriothesley;
 pub mod sara;
 pub mod aino;
+pub mod chasca;
 pub mod chiori;
 pub mod tighnari;
 pub mod mualani;
@@ -82,7 +83,7 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 66] = [
+pub const HEROES: [&str; 67] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
     "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai", "yelan",
@@ -113,6 +114,7 @@ pub const HEROES: [&str; 66] = [
     "aino",
     "tighnari",
     "chiori",
+    "chasca",
     "emilie",
     "kinich",
 ];
@@ -170,6 +172,7 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "aino" => &aino::Aino,
         "tighnari" => &tighnari::Tighnari,
         "chiori" => &chiori::Chiori,
+        "chasca" => &chasca::Chasca,
         "yelan" => &yelan::Yelan,
         "fischl" => &fischl::Fischl,
         "kaedeharakazuha" => &kazuha::Kazuha,
@@ -194,7 +197,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         "danica" | "varka" | "sandrone" | "mavuika" | "kinich" | "navia" | "aino" => WeaponClass::Claymore,
         "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" | "citlali" | "neuvillette" | "sangonomiyakokomi" | "baizhu" | "varesa" | "mualani" | "wriothesley" => WeaponClass::Catalyst,
         "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" | "xilonen" | "skirk" | "nilou" | "kamisatoayaka" | "alhaitham" | "clorinde" | "chiori" => WeaponClass::Sword,
-        "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" | "ororon" | "ganyu" | "yoimiya" | "kujousara" | "tighnari" => WeaponClass::Bow,
+        "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" | "ororon" | "ganyu" | "yoimiya" | "kujousara" | "tighnari" | "chasca" => WeaponClass::Bow,
         "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" | "escoffier" | "iansan" | "chevreuse" | "emilie" | "shenhe" => WeaponClass::Spear,
         _ => return None,
     })
@@ -202,7 +205,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
 
 /// Heroes of Natlan: they set off Nightsoul Bursts.
 pub fn from_natlan(key: &str) -> bool {
-    matches!(key, "citlali" | "xilonen" | "mavuika" | "iansan" | "kinich" | "ororon" | "varesa" | "mualani")
+    matches!(key, "citlali" | "xilonen" | "mavuika" | "iansan" | "kinich" | "ororon" | "varesa" | "mualani" | "chasca")
 }
 
 /// Создание персонажа: энергия, число ударов обычной атаки, созвездия талантов, состояние.
@@ -260,6 +263,7 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "aino" => aino::new(sim, c, params),
         "tighnari" => tighnari::new(sim, c, params),
         "chiori" => chiori::new(sim, c, params),
+        "chasca" => chasca::new(sim, c, params),
         "yelan" => yelan::new(sim, c, params),
         "fischl" => fischl::new(sim, c, params),
         "kaedeharakazuha" => kazuha::new(sim, c, params),

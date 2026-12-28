@@ -917,3 +917,60 @@
  				return
  			}
  			c.AddStatMod(character.StatMod{
+--- a/internal/characters/chasca/attack.go
++++ b/internal/characters/chasca/attack.go
+@@ -73,7 +73,7 @@
+ 		Mult:       attack[c.NormalCounter][c.TalentLvlAttack()],
+ 	}
+ 
+-	for hitmark := range attackHitmarks[c.NormalCounter] {
++	for _, hitmark := range attackHitmarks[c.NormalCounter] {
+ 		c.Core.QueueAttack(
+ 			ai,
+ 			combat.NewBoxHit(
+@@ -101,7 +101,7 @@
+ func (c *char) attackSkillTap(_ map[string]int) action.Info {
+ 	ai := info.AttackInfo{
+ 		ActorIndex:     c.Index(),
+-		Abil:           fmt.Sprintf("Normal %v", c.NormalCounter),
++		Abil:           "Multitarget Fire Tap",
+ 		AttackTag:      attacks.AttackTagNormal,
+ 		AdditionalTags: []attacks.AttackTag{attacks.AttackTagNightsoul},
+ 		ICDTag:         attacks.ICDTagChascaTap,
+@@ -109,7 +109,7 @@
+ 		StrikeType:     attacks.StrikeTypeDefault,
+ 		Element:        attributes.Anemo,
+ 		Durability:     25,
+-		Mult:           attack[c.NormalCounter][c.TalentLvlAttack()],
++		Mult:           skillNA[c.TalentLvlSkill()],
+ 	}
+ 
+ 	windup := 7
+--- a/internal/characters/chasca/burst.go
++++ b/internal/characters/chasca/burst.go
+@@ -69,9 +69,11 @@
+ 	burstBullets := make([]attributes.Element, 0, 6)
+ 	burstBullets = append(burstBullets, c.partyPHECTypes...)
+ 	burstBullets = append(burstBullets, c.partyPHECTypes...)
+-	c.Core.Rand.Shuffle(len(burstBullets), func(i, j int) {
++	// rand.Shuffle would never end with the constant dice of the reference
++	for i := len(burstBullets) - 1; i > 0; i-- {
++		j := c.Core.Rand.Intn(i + 1)
+ 		burstBullets[i], burstBullets[j] = burstBullets[j], burstBullets[i]
+-	})
++	}
+ 	burstFrame := c.Core.F
+ 	for i := range 6 {
+ 		switch {
+@@ -96,8 +98,10 @@
+ 	c.SetCD(action.ActionBurst, 15*60)
+ 	c.ConsumeEnergy(3)
+ 
++	inAir := c.nightsoulState.HasBlessing()
+ 	c.QueueCharTask(func() {
+-		if c.nightsoulState.HasBlessing() {
++		// a burst on the ground does not end with a fall
++		if !inAir || c.nightsoulState.HasBlessing() {
+ 			return
+ 		}
+ 		c.Core.Log.NewEvent("nightsoul ended, falling", glog.LogCharacterEvent, c.Index())

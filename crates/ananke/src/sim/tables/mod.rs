@@ -68,3 +68,4 @@ pub mod aino;
 pub mod sara;
 pub mod tighnari;
 pub mod chiori;
+pub mod chasca;

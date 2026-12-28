@@ -137,6 +137,7 @@
 | Г43 | **Kujou Sara and Aino are here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Fixed in gcsim: the second hit of Aino's skill had lost its blunt strike and hitlag. When every enemy is marked, a ball of her burst falls on a random place; here it reaches each enemy with the chance equal to the share of that area. |
 | Г44 | **Tighnari is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Fixed in gcsim: the second constellation asked for Tighnari in the field of the skill, the game asks for an enemy in it. |
 | Г45 | **Chiori is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. The simplified dolls stand at the player instead of a random place near them: their reach is ten times the difference. |
+| Г46 | **Chasca is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Fixed in gcsim: the tap in the air took the multipliers of the ordinary bow attack instead of the Multitarget Fire Tap; arrows of the ordinary attack left on the first frames of it instead of their hitmarks; after a burst on the ground she could plunge. The elements of her shells are drawn at random, as in the game. Like gcsim, she cannot jump in the air. The Nightsoul Burst and the Ascendant Gleam now listen after the heroes, as in gcsim: it changed who gets a bonus first when Ororon and Chasca answer to the same hit. |
 
 ## Д. giplest и т1
 

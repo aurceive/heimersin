@@ -350,10 +350,11 @@ impl Sim {
         sim.setup_resonance();
         sim.setup_misc();
         sim.setup_hit_energy();
-        sim.setup_nightsoul_burst();
-        sim.setup_ascendant_gleam();
         sim.initialize_team()?;
         sim.emit0(Ev::Initialize);
+        // these two listen after the heroes, their weapons and sets
+        sim.setup_nightsoul_burst();
+        sim.setup_ascendant_gleam();
         Ok(sim)
     }
 
