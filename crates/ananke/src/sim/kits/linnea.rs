@@ -405,9 +405,7 @@ impl Kit for Linnea {
             |sim, &c| {
                 let lvl = sim.chars[c].talent_burst() as usize;
                 let amount = lit(t::BURST_INITIAL_FLAT[lvl]) + sim.char_total_def(c, false) * t::BURST_INITIAL_DEF[lvl];
-                for i in 0..sim.chars.len() {
-                    sim.heal(c, i, amount);
-                }
+                sim.heal_all(c, amount);
             },
             HEAL,
         );

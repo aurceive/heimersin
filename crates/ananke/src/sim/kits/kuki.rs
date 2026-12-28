@@ -115,7 +115,7 @@ impl Kit for Kuki {
         }
         if cons >= 6 {
             sim.subscribe(Ev::PlayerHpDrain, "kuki-c6", c, |sim, _, &c| {
-                if sim.status_active(c, C6_ICD_KEY) || sim.hp_ratio(c) > 0.25 {
+                if sim.status_active(c, C6_ICD_KEY) || sim.hp_above(c, 0.25) {
                     return;
                 }
                 if sim.hp_ratio(c) <= 0.0 {
@@ -195,7 +195,7 @@ impl Kit for Kuki {
         ai.icd_tag = icd::TAG_ELEMENTAL_BURST;
         ai.flat_dmg = sim.char_max_hp(c) * t::BURST[sim.chars[c].talent_burst() as usize];
         let snap = sim.snapshot(c, &mut ai);
-        let strikes = if sim.hp_ratio(c) <= 0.5 { 12 } else { 7 };
+        let strikes = if !sim.hp_above(c, 0.5) { 12 } else { 7 };
         let r = if sim.chars[c].cons >= 1 { 6.0 } else { 4.0 };
         for i in 0..strikes {
             let ap = sim.combat.circle_on_target(sim.primary(), None, r);

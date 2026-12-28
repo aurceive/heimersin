@@ -238,7 +238,7 @@ fn pay(sim: &mut Sim, c: usize, src: i32) {
     if s.beam != src || sim.f > src + s.beam_len {
         return;
     }
-    if sim.hp_ratio(c) > 0.5 {
+    if sim.hp_above(c, 0.5) {
         sim.drain(c, 0.08);
     }
     sim.queue_char_task(c, (c, At(src)), |sim, &(c, At(src))| pay(sim, c, src), 30);

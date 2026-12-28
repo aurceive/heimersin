@@ -118,7 +118,7 @@ fn c6_heal(sim: &mut Sim, &c: &usize) {
     st_of(sim, c).c6_waits = false;
     (0..sim.chars.len()).for_each(|i| c6_stack(sim, c, i));
     let amount = sim.char_max_hp(c) * 0.1;
-    (0..sim.chars.len()).for_each(|i| sim.heal(c, i, amount));
+    sim.heal_all(c, amount);
 }
 
 fn c6_stack(sim: &mut Sim, c: usize, to: usize) {

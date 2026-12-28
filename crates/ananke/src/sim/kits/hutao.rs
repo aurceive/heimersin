@@ -118,7 +118,7 @@ fn blossom_tick(c: usize, e: usize, src: At) -> TaskFn {
 
 /// C6: HP at a quarter or below after a loss.
 fn c6(sim: &mut Sim, c: usize) {
-    if sim.status_active(c, C6_ICD_KEY) || sim.hp_ratio(c) > 0.25 {
+    if sim.status_active(c, C6_ICD_KEY) || sim.hp_above(c, 0.25) {
         return;
     }
     sim.add_stat_mod(c, Mod::stat_const("hutao-c6", 600, Some(st::CR), one_stat(st::CR, 1.0)).hitlag());
@@ -164,7 +164,7 @@ impl Kit for HuTao {
             }
         });
         if sim.chars[c].ascension >= 4 {
-            let m = Mod::stat("hutao-a4", -1, Some(st::PYROP), c, |sim, &c| (sim.hp_ratio(c) <= 0.5).then(|| one_stat(st::PYROP, 0.33)));
+            let m = Mod::stat("hutao-a4", -1, Some(st::PYROP), c, |sim, &c| (!sim.hp_above(c, 0.5)).then(|| one_stat(st::PYROP, 0.33)));
             sim.add_stat_mod(c, m);
         }
         if sim.chars[c].cons >= 6 {
@@ -244,7 +244,7 @@ impl Kit for HuTao {
 
     fn burst(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
         let lvl = sim.chars[c].talent_burst() as usize;
-        let (abil, mult, regen) = if sim.hp_ratio(c) <= 0.5 {
+        let (abil, mult, regen) = if !sim.hp_above(c, 0.5) {
             ("Spirit Soother (Low HP)", t::BURST_LOW[lvl], t::REGEN_LOW[lvl])
         } else {
             ("Spirit Soother", t::BURST[lvl], t::REGEN[lvl])

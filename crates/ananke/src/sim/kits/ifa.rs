@@ -123,9 +123,7 @@ fn heal(sim: &mut Sim, _: &AttackCb<'_>, &(c, hold): &(usize, bool)) {
     sim.add_status(c, key, 6, true);
     let lvl = sim.chars[c].talent_skill() as usize;
     let amount = sim.char_stat(c, st::EM) * t::SKILL_HEAL[lvl] + t::SKILL_HEAL_FLAT[lvl];
-    for to in 0..sim.chars.len() {
-        sim.heal(c, to, amount);
-    }
+    sim.heal_all(c, amount);
 }
 
 fn c1(sim: &mut Sim, _: &AttackCb<'_>, &c: &usize) {

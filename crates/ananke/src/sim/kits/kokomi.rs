@@ -73,7 +73,7 @@ fn bonus(sim: &Sim, c: usize, by: &[f64]) -> Num {
 
 /// C2 heals those at half of their HP or less by one more share.
 fn c2(sim: &Sim, c: usize, to: usize, share: f64) -> f64 {
-    if sim.chars[c].cons >= 2 && sim.hp_ratio(to) <= 0.5 { share } else { 0.0 }
+    if sim.chars[c].cons >= 2 && !sim.hp_above(to, 0.5) { share } else { 0.0 }
 }
 
 // --- the jellyfish ---

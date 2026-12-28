@@ -269,7 +269,7 @@ fn heal(sim: &mut Sim, &(c, At(src)): &(usize, At)) {
     let lvl = sim.chars[c].talent_burst() as usize;
     let share = if robots(sim, c).kind { 1.2 } else { 1.0 };
     let active = sim.player.active;
-    if sim.hp_ratio(active) > 0.7 {
+    if sim.hp_above(active, 0.7) {
         if sim.chars[c].ascension >= 4 {
             sim.add_mod(active, Mod::stat_const("jahoda-a4", 360, Some(st::EM), one_stat(st::EM, 100.0)).hitlag());
         }
