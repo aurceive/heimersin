@@ -74,3 +74,5 @@ pub mod dahlia;
 pub mod ifa;
 pub mod collei;
 pub mod thoma;
+pub mod lanyan;
+pub mod sigewinne;
