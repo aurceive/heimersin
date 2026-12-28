@@ -18,6 +18,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 8 | Narrow them by main stat | Artifacts | 2: Filters, the stat |
 | 9 | Share a team | the team page | 2: the link button, Copy a link to the team |
 | 10 | Find the best known team with a character | any page | 3: Base, Characters in the team, the character |
+| 11 | Record an artifact leveled by +4 in the game | Artifacts | 3: the artifact, the new value, Save |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

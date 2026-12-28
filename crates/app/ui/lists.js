@@ -306,13 +306,32 @@ const ROLL = {hp: 298.75, atk: 19.45, def: 23.15, hp_: 5.83, atk_: 5.83, def_: 7
 const rollOf = (k, rarity) => ROLL[k] * (['hp', 'atk', 'def'].includes(k) ? [.1, .24, .48, .8, 1] : [.25, .4, .6, .8, 1])[rarity - 1];
 /** How each substat was rolled: {key, value, sum, rolls}. The sum is in best rolls; how it splits is restored from the level where the value allows several ways. */
 function rollsOf(x) {
-  const v = x.substats.filter(s => s.key && s.value && ROLL[s.key]).map(s => { const sum = s.value / rollOf(s.key, x.rarity), t = Math.round(sum * 10); return {...s, sum, t, n: Math.max(1, Math.ceil(t / 10 - .05)), most: Math.max(1, Math.floor(t / 7 + .05))}; });
+  const v = x.substats.filter(s => s.key && s.value && ROLL[s.key]).map(s => { const sum = s.value / rollOf(s.key, x.rarity), t = Math.round(sum * 10); return {...s, sum, t, n: Math.max(1, Math.ceil(t / 10 - .05)), most: Math.max(1, Math.min(1 + Math.floor(x.level / 4), Math.floor(t / 7 + .05)))}; });
   // a piece starts with one line fewer than it can hold, or with all, and gains a roll every four levels
   let less = Math.max(0, x.rarity - 2) + Math.floor(x.level / 4) - v.reduce((a, s) => a + s.n, 0);
   for (const s of v) { const add = Math.max(0, Math.min(less, s.most - s.n)); s.n += add; less -= add; }
   for (const s of v) { let left = Math.max(7 * s.n, Math.min(10 * s.n, s.t)); s.rolls = Array.from({length: s.n}, (_, i) => { const r = Math.ceil(left / (s.n - i)); left -= r; return r; }).sort((a, b) => a - b); s.sum = s.rolls.reduce((a, b) => a + b) / 10; }
   return v;
 }
+// What the editor accepts. A substat is a whole number of tenths of its best roll: 7 to 10 in one roll, 14 to 20 in two, anything from 21 on
+const tenths = (s, rarity) => Math.round(s.value / rollOf(s.key, rarity) * 10);
+const valueOf = (k, rarity, t) => +(rollOf(k, rarity) * t / 10).toFixed(k.endsWith('_') ? 1 : 0);
+const sumFits = (t, rarity) => t > 6 && (t < 11 || t > 13) && t <= 10 * (rarity + 1);
+/** Our rolls are rounded, so a long sum may differ from the game by the last digit. One and two stars roll differently and are not checked. */
+const possible = (s, rarity) => { const t = tenths(s, rarity); return rarity < 3 || sumFits(t, rarity) && Math.abs(rollOf(s.key, rarity) * t / 10 - s.value) < (s.key.endsWith('_') ? .09 : .6); };
+/** The possible values on both sides of an impossible one. */
+const nearest = (s, rarity) => { const v = Array.from({length: 10 * (rarity + 1) + 1}, (_, t) => t).filter(t => sumFits(t, rarity)).map(t => valueOf(s.key, rarity, t)); return [v.filter(y => y < s.value).at(-1), v.find(y => y > s.value)].filter(y => y !== undefined); };
+/** The fewest rolls a line can consist of, or the most. */
+const leastRolls = (s, rarity, most) => !s.key || !s.value ? 0 : Math.max(1, most ? Math.floor(tenths(s, rarity) / 7) : Math.ceil(tenths(s, rarity) / 10));
+const rollCount = (x, most) => x.substats.reduce((a, s) => a + leastRolls(s, x.rarity, most), 0);
+/** The lowest level with this many rolls: a piece starts with up to `rarity - 1` lines and gains a roll every four levels. */
+const leastLevel = x => 4 * Math.max(0, rollCount(x) - Math.max(0, x.rarity - 1), ...x.substats.map(s => leastRolls(s, x.rarity) - 1));
+/** A number as typed from the game, where the comma is a decimal point in some languages and splits thousands in others. */
+const typed = (k, text) => {
+  let t = text.replace(/[\s%+]/g, '');
+  if (!k.endsWith('_')) t = t.replace(/[.,](?=\d{3}$)/, '');
+  return t === '' ? 0 : /^\d*[.,]?\d*$/.test(t) && /\d/.test(t) ? +(+t.replace(',', '.')).toFixed(k.endsWith('_') ? 1 : 0) : NaN;
+};
 const worth = (x, count) => rollsOf(x).reduce((a, s) => a + (!count || count.has(s.key) ? s.sum : 0), 0);
 const tone = n => 'q' + Math.max(1, Math.min(6, Math.floor(n)));
 const percent = n => Math.round(n * 100) + '%';
