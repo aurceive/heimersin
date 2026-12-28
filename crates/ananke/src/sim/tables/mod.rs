@@ -96,3 +96,5 @@ pub mod yunjin;
 pub mod charlotte;
 pub mod noelle;
 pub mod candace;
+pub mod dehya;
+pub mod lisa;

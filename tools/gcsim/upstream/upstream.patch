@@ -1276,3 +1276,30 @@
  
  	c.SetCDWithDelay(action.ActionSkill, 24*60, 6)
  
+--- a/internal/characters/dehya/asc.go
++++ b/internal/characters/dehya/asc.go
+@@ -71,7 +71,7 @@
+ 		})
+ 		// 6% every 2s for 10s part (5 times)
+ 		c.QueueCharTask(c.a4DotHeal(0), a4DoTHealInterval)
+-	}, "hutao-c6")
++	}, "dehya-a4")
+ }
+ 
+ // don't need source because it is impossible for multiple a4s to be up at the same time
+--- a/internal/characters/lisa/burst.go
++++ b/internal/characters/lisa/burst.go
+@@ -128,11 +128,8 @@
+ 					} else {
+ 						dischargeCount = 2
+ 					}
+-					c.previousDischargeCount = dischargeCount
+-					if dischargeCount == 0 {
+-						return
+-					}
+-					return
++					// the first arc falls too
++					break
+ 				}
+ 				rand := c.Core.Rand.Float64()
+ 				switch c.previousDischargeCount {

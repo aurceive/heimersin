@@ -79,13 +79,13 @@ impl Sim {
             None => b.push((key.to_string(), e, amount)),
         }
     }
-    /// Every shield of the active hero takes the whole damage; what the best of them let through is left.
-    pub(super) fn damage_shields(&mut self, damage: Num, ele: Element) -> Num {
+    /// Every shield of the hero takes the whole damage; what the best of them let through is left.
+    pub(super) fn damage_shields(&mut self, c: usize, damage: Num, ele: Element) -> Num {
         let (f, active) = (self.f, self.player.active);
         let bonus: f64 = self.shields.bonus.iter().filter(|m| m.1 > f || m.1 == -1).map(|m| m.2).sum();
         let mut left = damage;
         for mut s in std::mem::take(&mut self.shields.list) {
-            if s.target == -1 || s.target == active as i32 {
+            if s.target == -1 && c == active || s.target == c as i32 {
                 let same = if ele == Element::Geo { 1.5 } else if ele == s.ele { 2.5 } else { 1.0 };
                 let strength = same * (1.0 + bonus + s.em_bonus);
                 left = left.min((damage - s.hp * strength).max(0.0));

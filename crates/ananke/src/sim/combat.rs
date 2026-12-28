@@ -535,7 +535,7 @@ impl Sim {
         if grp > 0.0 {
             let mut damage = atk.info.flat_dmg * grp;
             if self.char_is_shielded(c) {
-                damage = self.damage_shields(damage, atk.info.element);
+                damage = self.damage_shields(c, damage, atk.info.element);
             }
             if damage > 0.0 {
                 self.drain_by_damage(c, damage / self.char_max_hp(c));
