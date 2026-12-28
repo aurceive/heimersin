@@ -208,7 +208,7 @@ function turnDown(back) {
   };
   const only = h('button', {type: 'button', class: 'press', 'aria-pressed': String(v.only), onclick: () => { v.only = !v.only; only.setAttribute('aria-pressed', String(v.only)); fill(); }}, T('Only the turned down'));
   fill();
-  dialog(dialogHead(T('Artifacts never to take')), h('div', {class: 'stack'}, empty(T('Press an artifact to keep it out of the pick; press again to allow it.')), h('div', {class: 'list-bar'}, suitPicker(v, mine.artifacts, fill), toggles(Object.entries(SLOT).map(([s, n]) => [s, icon(s), T(n)]), v.slot, fill, T('Slot')), only)), box);
+  dialog(dialogHead(T('Artifacts never to take')), h('div', {class: 'stack'}, empty(T('Press an artifact to keep it out of the pick; press again to allow it.')), h('div', {class: 'list-bar'}, suitPicker(v, () => mine.artifacts, fill), toggles(Object.entries(SLOT).map(([s, n]) => [s, icon(s), T(n)]), v.slot, fill, T('Slot')), only)), box);
   $('dialog').classList.add('wide-dialog', 'tall');
   $('dialog').back = back;
 }

@@ -231,11 +231,11 @@ function dialog(...kids) {
     let outside = false;
     d.addEventListener('pointerdown', e => { outside = beyond(e); });
     d.addEventListener('click', e => { if (outside && beyond(e)) shut(); });
-    addEventListener('hashchange', () => { d.back = null; d.close(); });
+    addEventListener('hashchange', () => { d.back = null; shut(); });
     d.addEventListener('cancel', e => { if (e.target === d) { e.preventDefault(); shut(); } });
     d.addEventListener('close', () => { document.body.append($('tip')); d.about = null; if (behind) { behind = false; route(); } });
   }
-  Object.assign(d, {className: '', back: null, about: null});
+  Object.assign(d, {className: '', back: null, about: null, leave: null});
   // the message stays within reach: everything outside an open dialog cannot be pressed
   const tip = $('tip');
   $('hint')?.remove();
@@ -244,8 +244,9 @@ function dialog(...kids) {
 }
 /** The page behind the dialog is out of date and is redrawn when it closes. */
 let behind = false;
-/** Close the dialog, or go back to the one it was opened from: `back` is set by whoever opened it. */
-const shut = () => { const d = $('dialog'), back = d.back; d.back = null; if (back) back(); else d.close(); };
+/** Close the dialog, or go back to the one it was opened from: `back` is set by whoever opened it. So is `leave`: it is asked
+    first and may return what to do once the dialog is gone, such as offering the unsaved changes back. */
+const shut = () => { const d = $('dialog'), back = d.back, after = d.leave?.(); d.back = d.leave = null; if (back) back(); else d.close(); after?.(); };
 const dialogHead = title => h('div', {class: 'dialog-head'}, h('h2', {}, title), tool('close', T('Close'), shut));
 /** Choose from a list: {key, name, words, node, note, off}. One is taken at a press, several with a button. */
 function choose({title, note, list, chosen = [], most = 1, elements, done}) {

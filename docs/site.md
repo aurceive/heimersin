@@ -20,6 +20,7 @@ Clearing the browser's site data deletes the visitor's teams and calculations. C
 
 - `tools/site.sh` builds the module and calls `tools/site.mjs`, which puts everything in `target/site`. It installs Rust if there is none.
 - `crates/app/ui/site.js` is added to the page only there. It answers the `/api/…` addresses that the app's server answers. **A page feature that uses a new address needs an answer in `site.js` too.**
+- A new file of the page is listed in three places: `crates/app/ui/index.html`, `crates/app/src/api.rs` and `tools/site.mjs`.
 - In `base.js`, `site` is true on the site. It only changes wording: nothing on the pages needs the server.
 
 ## The server code

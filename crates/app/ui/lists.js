@@ -63,6 +63,45 @@ function openMenu(button, items, {label, search} = {}) {
   addEventListener('resize', close);
   addEventListener('hashchange', close);
 }
+/** A window of tiles to choose one from: {key, face, text, note, now, words}. It opens over another window and leaves it as it was. */
+function tilePick({title, list, search, on}) {
+  const box = h('div', {class: 'squares'}), d = h('dialog', {class: 'pick-window' + (list.length > 24 ? ' many' : ''), 'aria-label': title});
+  const take = x => { d.close(); on(x.key); };
+  const fill = (q = '') => {
+    const some = list.filter(x => q.toLowerCase().split(/\s+/).filter(Boolean).every(w => `${x.text} ${x.words || ''}`.toLowerCase().includes(w)));
+    box.replaceChildren(...some.map(x => h('button', {type: 'button', class: 'hero-square', title: x.text, 'aria-pressed': String(!!x.now), onclick: () => take(x)}, x.face, h('span', {}, x.text), x.note && h('span', {class: 'dim small num'}, x.note))), ...some.length ? [] : [empty(T('Nothing found.'))]);
+  };
+  const field = search && searchField(search, '', fill), close = tool('close', T('Close'), () => d.close());
+  d.append(h('div', {class: 'dialog-head'}, h('h2', {}, title), close), ...field ? [field] : [], box);
+  const beyond = e => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
+  let outside = false;
+  d.addEventListener('pointerdown', e => { outside = beyond(e); });
+  d.addEventListener('click', e => { if (outside && beyond(e)) d.close(); });
+  d.addEventListener('keydown', e => {
+    const all = [...box.querySelectorAll('button')], i = all.indexOf(document.activeElement), across = all.filter(b => b.offsetTop === all[0].offsetTop).length;
+    if (e.key === 'Enter' && field?.contains(e.target) && all.length) { e.preventDefault(); all[0].click(); return; }
+    const to = i < 0 ? e.key === 'ArrowDown' ? 0 : -1 : {ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + across, ArrowUp: i - across}[e.key] ?? -1;
+    if (all[to]) { e.preventDefault(); all[to].focus(); }
+  });
+  const leave = () => d.close();
+  addEventListener('hashchange', leave);
+  d.addEventListener('close', () => { removeEventListener('hashchange', leave); d.remove(); });
+  fill();
+  document.body.append(d);
+  d.showModal();
+  const now = box.querySelector('[aria-pressed=true]');
+  now?.scrollIntoView({block: 'center'});
+  // on a phone the field would bring up the keyboard over the tiles
+  (field && matchMedia('(hover:hover)').matches ? field.querySelector('input') : now || box.querySelector('button') || close).focus({preventScroll: true});
+}
+/** The button that shows the choice and opens the tiles: `look` is its content (a bare span is kept, to be redrawn later), `pick()` gives the options of the window. */
+const tileButton = (label, look, pick, attrs = {}) => h('button', {type: 'button', class: 'choose', 'aria-haspopup': 'dialog', 'aria-label': label, ...attrs, onclick: () => tilePick({title: label, ...pick()})}, look instanceof Node && !look.className ? look : h('span', {}, look), icon('down'));
+const iconTile = (ic, cls = '') => h('span', {class: 'tile icon-tile ' + cls}, ic);
+const setTile = k => h('span', {class: 'tile'}, picture('sets', k + '_flower') || picture('sets', k + '_circlet') || icon('flower'));
+const suitWords = k => `${suits[k]?.ru || ''} ${suits[k]?.en || ''}`;
+const heroTile = k => h('span', {class: 'tile r' + (everyone[k]?.rarity || 5), style: tint(k)}, picture('heroes', twinKey(k)) || h('b', {class: 'letter'}, hero(k).name[0]), icon(hero(k).element, 'corner'));
+const heroOption = k => ({key: k, face: heroTile(k), text: hero(k).name, words: `${hero(k).ru} ${hero(k).en}`});
+const statOption = k => ({key: k, face: iconTile(statIcon(GOOD_STAT[k])), text: stat(GOOD_STAT[k])});
 /** What a list is sorted by, and which way. `state` holds `sort` and `up`. */
 function sorter(list, state, redraw) {
   const name = h('span'), way = tool('arrow', '', () => { state.up = !state.up; draw(); redraw(); });
@@ -134,9 +173,9 @@ function giveTo(m, part, i, who) {
 /** Who wears it: a button with their face, and a list to choose another. */
 function wearerButton(part, i, done) {
   const x = mine[part][i], cls = part === 'weapons' && arms[low(x.key)]?.class;
-  return h('button', {type: 'button', class: 'who-wears', 'aria-haspopup': 'true', onclick: e => {
+  return h('button', {type: 'button', class: 'who-wears', 'aria-haspopup': 'true', onclick: () => {
     const own = mine.characters.map(c => ({c, k: low(c.key)})).filter(({k}) => everyone[k] && (!cls || everyone[k].weapon === cls)).sort((a, b) => hero(a.k).name.localeCompare(hero(b.k).name, lang));
-    openMenu(e.currentTarget, [{icon: 'bag', text: T('Inventory'), now: !x.location, on: () => putMine(m => giveTo(m, part, i, ''), done)}, ...own.map(({c, k}) => ({face: face(k, 'round'), text: hero(k).name, now: !!x.location && whose(x) === k, on: () => putMine(m => giveTo(m, part, i, wearer(c.key) === 'traveler' ? 'Traveler' : c.key), done)}))], {label: T('Who wears it'), search: own.length > 8 && T('Name')});
+    tilePick({title: T('Who wears it'), search: own.length > 8 && T('Name'), list: [{key: '', face: iconTile(icon('bag')), text: T('Inventory'), now: !x.location}, ...own.map(({c, k}) => ({...heroOption(k), key: wearer(c.key) === 'traveler' ? 'Traveler' : c.key, now: !!x.location && whose(x) === k}))], on: to => putMine(m => giveTo(m, part, i, to), done)});
   }}, x.location ? [face(whose(x), 'round'), h('span', {}, hero(whose(x)).name)] : [h('span', {class: 'badge-icon'}, icon('bag')), h('span', {class: 'dim'}, T('Inventory'))], icon('down'));
 }
 const lockButton = (part, i, done) => tool(mine[part][i].lock ? 'lock' : 'unlock', mine[part][i].lock ? T('Locked') : T('Unlocked'), () => putMine(m => { m[part][i].lock = !m[part][i].lock; }, done), {class: 'lock', 'aria-pressed': String(!!mine[part][i].lock)});
@@ -246,6 +285,7 @@ function pageArms() {
     if (!mine.weapons.length) return route();
     const list = mine.weapons.map((x, i) => i).filter(i => fits(mine.weapons[i])).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](mine.weapons[a], mine.weapons[b]) || of(mine.weapons[a]).name.localeCompare(of(mine.weapons[b]).name, lang));
     shown = list;
+    head.querySelector('h1 .num').textContent = int(mine.weapons.length);
     bar.count(list.length, mine.weapons.length);
     if (list.length) grow(box, list, card); else box.replaceChildren(nothing(reset));
     filters.count([v.star, v.worn, v.lock].filter(s => s.size).length);
@@ -254,8 +294,9 @@ function pageArms() {
   const tallies = () => { for (const [k, f] of [['kind', x => of(x).class], ['star', x => of(x).rarity]]) if (groups[k]) tally(groups[k], mine.weapons.filter(x => fits(x, k)), x => [f(x)]); };
   const filters = filterPanel(v, () => [h('div', {class: 'filter'}, h('h3', {}, T('Rarity')), groups.star = starToggles([5, 4, 3, 2, 1], v.star, fill)), h('div', {class: 'filter'}, h('h3', {}, T('Inventory')), usedToggles('weapons', v, fill))], () => tallies());
   const bar = listBar([searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), groups.kind = classToggles(v.kind, fill), filters.button], sorter([['level', T('Level')], ['star', T('Rarity')], ['refine', T('Refinement')], ['atk', T('Base ATK')], ['name', T('Name')]], v, fill), reset, bulkButton('weapons', () => shown, fill));
+  const head = pageHead(T('Weapons'), n, fileButtons(), act('plus', T('Add weapon'), add, 'main'));
   fill();
-  return [pageHead(T('Weapons'), n, fileButtons(), act('plus', T('Add weapon'), add, 'main')), bar.row, filters.panel, box];
+  return [head, bar.row, filters.panel, box];
 }
 const goodKey = en => en.replace(/[^A-Za-z0-9 -]/g, '').split(/[ -]/).map(w => w && w[0].toUpperCase() + w.slice(1)).join('');
 /** Locked or not, worn or not, with how many there are of each. */
@@ -306,13 +347,32 @@ const ROLL = {hp: 298.75, atk: 19.45, def: 23.15, hp_: 5.83, atk_: 5.83, def_: 7
 const rollOf = (k, rarity) => ROLL[k] * (['hp', 'atk', 'def'].includes(k) ? [.1, .24, .48, .8, 1] : [.25, .4, .6, .8, 1])[rarity - 1];
 /** How each substat was rolled: {key, value, sum, rolls}. The sum is in best rolls; how it splits is restored from the level where the value allows several ways. */
 function rollsOf(x) {
-  const v = x.substats.filter(s => s.key && s.value && ROLL[s.key]).map(s => { const sum = s.value / rollOf(s.key, x.rarity), t = Math.round(sum * 10); return {...s, sum, t, n: Math.max(1, Math.ceil(t / 10 - .05)), most: Math.max(1, Math.floor(t / 7 + .05))}; });
+  const v = x.substats.filter(s => s.key && s.value && ROLL[s.key]).map(s => { const sum = s.value / rollOf(s.key, x.rarity), t = Math.round(sum * 10); return {...s, sum, t, n: Math.max(1, Math.ceil(t / 10 - .05)), most: Math.max(1, Math.min(1 + Math.floor(x.level / 4), Math.floor(t / 7 + .05)))}; });
   // a piece starts with one line fewer than it can hold, or with all, and gains a roll every four levels
   let less = Math.max(0, x.rarity - 2) + Math.floor(x.level / 4) - v.reduce((a, s) => a + s.n, 0);
   for (const s of v) { const add = Math.max(0, Math.min(less, s.most - s.n)); s.n += add; less -= add; }
   for (const s of v) { let left = Math.max(7 * s.n, Math.min(10 * s.n, s.t)); s.rolls = Array.from({length: s.n}, (_, i) => { const r = Math.ceil(left / (s.n - i)); left -= r; return r; }).sort((a, b) => a - b); s.sum = s.rolls.reduce((a, b) => a + b) / 10; }
   return v;
 }
+// What the editor accepts. A substat is a whole number of tenths of its best roll: 7 to 10 in one roll, 14 to 20 in two, anything from 21 on
+const tenths = (s, rarity) => Math.round(s.value / rollOf(s.key, rarity) * 10);
+const valueOf = (k, rarity, t) => +(rollOf(k, rarity) * t / 10).toFixed(k.endsWith('_') ? 1 : 0);
+const sumFits = (t, rarity) => t > 6 && (t < 11 || t > 13) && t <= 10 * (rarity + 1);
+/** Our rolls are rounded, so a long sum may differ from the game by the last digit. One and two stars roll differently and are not checked. */
+const possible = (s, rarity) => { const t = tenths(s, rarity); return rarity < 3 || sumFits(t, rarity) && Math.abs(rollOf(s.key, rarity) * t / 10 - s.value) < (s.key.endsWith('_') ? .09 : .6); };
+/** The possible values on both sides of an impossible one. */
+const nearest = (s, rarity) => { const v = Array.from({length: 10 * (rarity + 1) + 1}, (_, t) => t).filter(t => sumFits(t, rarity)).map(t => valueOf(s.key, rarity, t)); return [v.filter(y => y < s.value).at(-1), v.find(y => y > s.value)].filter(y => y !== undefined); };
+/** The fewest rolls a line can consist of, or the most. */
+const leastRolls = (s, rarity, most) => !s.key || !s.value ? 0 : Math.max(1, most ? Math.floor(tenths(s, rarity) / 7) : Math.ceil(tenths(s, rarity) / 10));
+const rollCount = (x, most) => x.substats.reduce((a, s) => a + leastRolls(s, x.rarity, most), 0);
+/** The lowest level with this many rolls: a piece starts with up to `rarity - 1` lines and gains a roll every four levels. */
+const leastLevel = x => 4 * Math.max(0, rollCount(x) - Math.max(0, x.rarity - 1), ...x.substats.map(s => leastRolls(s, x.rarity) - 1));
+/** A number as typed from the game, where the comma is a decimal point in some languages and splits thousands in others. */
+const typed = (k, text) => {
+  let t = text.replace(/[\s%+]/g, '');
+  if (!k.endsWith('_')) t = t.replace(/[.,](?=\d{3}$)/, '');
+  return t === '' ? 0 : /^\d*[.,]?\d*$/.test(t) && /\d/.test(t) ? +(+t.replace(',', '.')).toFixed(k.endsWith('_') ? 1 : 0) : NaN;
+};
 const worth = (x, count) => rollsOf(x).reduce((a, s) => a + (!count || count.has(s.key) ? s.sum : 0), 0);
 const tone = n => 'q' + Math.max(1, Math.min(6, Math.floor(n)));
 const percent = n => Math.round(n * 100) + '%';
@@ -334,10 +394,16 @@ function pageArtifacts() {
   const card = i => pieceCard(i, {count: v.count, done: fill, open: {name: T('{0}: edit', label(mine.artifacts[i].setKey)), on: () => edit(i)}, more: h('div', {class: 'gear-bar'}, wearerButton('artifacts', i, fill), deleteButton('artifacts', i, label(mine.artifacts[i].setKey), fill))});
   const by = {crit: (a, b) => critOf(a) - critOf(b), worth: (a, b) => worth(a, v.count.size ? v.count : null) - worth(b, v.count.size ? v.count : null), level: (a, b) => a.level - b.level, star: (a, b) => a.rarity - b.rarity || a.level - b.level, set: (a, b) => -label(a.setKey).localeCompare(label(b.setKey), lang)};
   const reset = () => { Object.assign(v, {set: '', slot: new Set(), main: new Set(), sub: new Set(), star: new Set(), lock: new Set(), worn: new Set(), count: new Set(), who: '', from: 0, to: 20, twins: false}); route(); };
+  const wornBySomeone = () => {
+    const shown = h('span'), look = () => shown.replaceChildren(...v.who ? [face(v.who, 'round'), h('span', {class: 'cut'}, hero(v.who).name)] : [icon('people'), h('span', {class: 'dim'}, T('anyone'))]);
+    look();
+    return h('div', {class: 'field'}, h('span', {class: 'dim'}, T('Who wears it')), tileButton(T('Who wears it'), shown, () => ({search: T('Name'), list: [{key: '', face: iconTile(icon('people')), text: T('anyone'), now: !v.who}, ...some(x => x.location && whose(x), k => hero(k).name).map(([k]) => ({...heroOption(k), now: k === v.who}))], on: k => { v.who = k; look(); fill(); }})));
+  };
   const groups = {}, fits = (x, skip) => (!v.set || low(x.setKey) === v.set) && (skip === 'slot' || !v.slot.size || v.slot.has(x.slotKey)) && (skip === 'main' || !v.main.size || v.main.has(x.mainStatKey)) && [...v.sub].every(k => x.substats.some(s => s.key === k)) && (skip === 'star' || !v.star.size || v.star.has(x.rarity)) && (!v.lock.size || v.lock.has(!!x.lock)) && (!v.worn.size || v.worn.has(!!x.location)) && (!v.who || x.location && whose(x) === v.who) && x.level >= v.from && x.level <= v.to;
   const fill = () => {
     const all = mine.artifacts;
     if (!all.length) return route();
+    head.querySelector('h1 .num').textContent = int(all.length);
     if (v.twins) twins = duplicates(all);
     const list = all.map((x, i) => i).filter(i => fits(all[i]) && (!v.twins || twins.has(i))), f = by[v.sort];
     // the keys are counted once each: an inventory holds thousands
@@ -356,12 +422,13 @@ function pageArtifacts() {
   const levels = () => { const one = (key, name) => h('input', {type: 'number', min: 0, max: 20, value: v[key], 'aria-label': name, onchange: e => { v[key] = Math.max(0, Math.min(20, Math.round(+e.target.value) || 0)); e.target.value = v[key]; fill(); }}); return h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Level')), one('from', T('Lowest level')), '–', one('to', T('Highest level'))); };
   const filters = filterPanel(v, () => [
     h('div', {class: 'filter'}, h('h3', {}, T('Artifact')), h('div', {class: 'row'}, levels(), groups.star = starToggles([5, 4, 3], v.star, fill)), h('h3', {}, T('Main stat')), groups.main = toggles(order.filter(k => mine.artifacts.some(x => x.mainStatKey === k)).map(chip), v.main, fill, T('Main stat'))),
-    h('div', {class: 'filter'}, h('h3', {}, T('Inventory')), usedToggles('artifacts', v, fill), picker(T('Who wears it'), [['', T('anyone')], ...some(x => x.location && whose(x), k => hero(k).name)], v.who, k => { v.who = k; fill(); })),
+    h('div', {class: 'filter'}, h('h3', {}, T('Inventory')), usedToggles('artifacts', v, fill), wornBySomeone()),
     h('div', {class: 'filter'}, h('h3', {}, T('Has all these substats')), groups.sub = toggles(SUBS.map(chip), v.sub, fill, T('Has all these substats'))),
     h('div', {class: 'filter'}, h('h3', {title: T('Roll value: the sum of all substat rolls, 100% is one best roll')}, T('Substats in the roll value')), toggles(SUBS.map(chip), v.count, fill, T('Substats in the roll value')))], () => tallies());
-  const bar = listBar([suitPicker(v, mine.artifacts, fill), groups.slot = toggles(Object.entries(SLOT).map(([k, n]) => [k, icon(k), T(n)]), v.slot, fill, T('Slot')), filters.button], sorter([['crit', T('CRIT value')], ['worth', T('Roll value')], ['level', T('Level')], ['star', T('Rarity')], ['set', T('Set')]], v, fill), reset, bulkButton('artifacts', () => shown, fill));
-  fill();
+  const bar = listBar([suitPicker(v, () => mine.artifacts, fill), groups.slot = toggles(Object.entries(SLOT).map(([k, n]) => [k, icon(k), T(n)]), v.slot, fill, T('Slot')), filters.button], sorter([['crit', T('CRIT value')], ['worth', T('Roll value')], ['level', T('Level')], ['star', T('Rarity')], ['set', T('Set')]], v, fill), reset, bulkButton('artifacts', () => shown, fill));
   const pairs = act('twins', T('Duplicates'), () => { v.twins = !v.twins; if (v.twins && !duplicates(mine.artifacts).size) { v.twins = false; say(T('No duplicates found.')); } else route(); }, 'press');
   pairs.setAttribute('aria-pressed', String(!!v.twins));
-  return [pageHead(T('Artifacts'), n, fileButtons(), pairs, act('plus', T('Add artifact'), add, 'main')), bar.row, v.twins && empty(T('Pieces that may be one and the same: a second scan, or the piece before it was leveled. They stand side by side.')), filters.panel, box];
+  const head = pageHead(T('Artifacts'), n, fileButtons(), pairs, act('plus', T('Add artifact'), add, 'main'));
+  fill();
+  return [head, bar.row, v.twins && empty(T('Pieces that may be one and the same: a second scan, or the piece before it was leveled. They stand side by side.')), filters.panel, box];
 }

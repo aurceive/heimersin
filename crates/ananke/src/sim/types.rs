@@ -233,6 +233,7 @@ pub mod tag {
     pub const WEAPON_SKILL: u8 = 8;
     pub const MONA_BUBBLE_BREAK: u8 = 9;
     pub const NIGHTSOUL: u8 = 10;
+    pub const KINICH_CANNON: u8 = 11;
     pub const VARKA_SPECIAL: u8 = 12;
     pub const SANDRONE_BEAM: u8 = 13;
     pub const VALERIY_SPECIAL: u8 = 14;
