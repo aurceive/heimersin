@@ -7,11 +7,14 @@
 //! Итог — местный оптимум: ни один ход его не улучшает на тех же раскладах. Это не доказательство лучшей сборки.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
+use ananke::gcsl::names::Stat;
+use ananke::stats::FULL_STATS;
 use rayon::prelude::*;
 
-use super::journal::{Build, Journal, build};
+use super::journal::{Build, Journal, Look, SURE, build};
 use super::measure::{FAILED, Measure, Outcome};
 use crate::build::{Art, Squad};
 use crate::kqms::{CIRCLET, SANDS, sub};
@@ -24,6 +27,10 @@ pub struct Scorer<'a> {
     pub m: &'a Measure,
     pub squad: &'a Squad,
     favonius: Vec<bool>,
+    /// Stats that are the same in all builds with one course of the fight.
+    still: Vec<bool>,
+    /// Whether the formulas of this rotation are worth collapsing, as far as is known.
+    worth: AtomicBool,
     /// Статы героев без артефактов.
     bare: Build,
     known: Mutex<HashMap<Course, Arc<Journal>>>,
@@ -38,14 +45,16 @@ impl<'a> Scorer<'a> {
     pub fn new(m: &'a Measure, squad: &'a Squad, arts: &[Art]) -> Result<Scorer<'a>, String> {
         let text = squad.text(arts);
         let f = m.fight(&text)?;
-        let favonius = f.sim.chars.iter().map(|c| c.weapon.key.starts_with("favonius")).collect();
+        let favonius: Vec<bool> = f.sim.chars.iter().map(|c| c.weapon.key.starts_with("favonius")).collect();
         let mut bare = build(&text)?;
         for (c, a) in arts.iter().enumerate() {
             for (s, v) in a.stats().iter().enumerate() {
-                bare[c * ananke::stats::FULL_STATS + s] -= v;
+                bare[c * FULL_STATS + s] -= v;
             }
         }
-        Ok(Scorer { m, squad, favonius, bare, known: Mutex::default(), made: Mutex::default() })
+        let at = |k: &str| Stat::from_name(k).expect("stat").0 as usize;
+        let still = (0..bare.len()).map(|i| i % FULL_STATS == at("er") || i % FULL_STATS == at("cr") && favonius[i / FULL_STATS]).collect();
+        Ok(Scorer { m, squad, favonius, still, worth: AtomicBool::new(true), bare, known: Mutex::default(), made: Mutex::default() })
     }
 
     fn course(&self, arts: &[Art]) -> Course {
@@ -60,7 +69,7 @@ impl<'a> Scorer<'a> {
         let mut b = self.bare.clone();
         for (c, a) in arts.iter().enumerate() {
             for (s, v) in a.stats().iter().enumerate() {
-                b[c * ananke::stats::FULL_STATS + s] += v;
+                b[c * FULL_STATS + s] += v;
             }
         }
         b
@@ -89,8 +98,7 @@ impl<'a> Scorer<'a> {
         let old: Vec<Arc<Journal>> = self.known.lock().unwrap().values().cloned().collect();
         let j = Arc::new(Journal::reusing(self.m, &self.squad.text(arts), &old).ok()?);
         let mut all = self.known.lock().unwrap();
-        let size = |j: &Journal| j.parts.iter().map(|f| f.bytes()).sum::<usize>();
-        if all.values().map(|j| size(j)).sum::<usize>() + size(&j) > KEEP {
+        if all.values().map(|j| j.bytes()).sum::<usize>() + j.bytes() > KEEP {
             all.clear();
         }
         all.insert(k, j.clone());
@@ -104,9 +112,9 @@ impl<'a> Scorer<'a> {
         self.made.lock().unwrap().1 += 1;
         let b = self.stats(arts);
         let (mut buf, mut adj) = (Vec::new(), Vec::new());
-        let mut roots = None;
+        let (mut roots, slow) = (None, grad.is_some());
         let n = j.parts.len() as f64;
-        Measure::mean(j.parts.iter().enumerate().map(|(i, f)| {
+        let v = Measure::mean(j.parts.iter().enumerate().map(|(i, f)| {
             let k = 60.0 / f.frames.max(1) as f64;
             let d = match grad.as_deref_mut() {
                 Some(g) => f.gradient(&b, k / n, g, &mut buf, &mut adj),
@@ -120,8 +128,60 @@ impl<'a> Scorer<'a> {
                     r.get(i).and_then(|f| self.m.outcome(f.clone()))
                 }
             }
-        }))
+        }));
+        if roots.is_none() && !slow && self.worth.load(Ordering::Relaxed) && !j.count(&b, &self.still) {
+            self.worth.store(false, Ordering::Relaxed);
+        }
+        v
     }
+
+    /// The score to within [`SURE`], fast if the formulas are collapsed already; and whether it is exact.
+    fn about(&self, arts: &[Art]) -> (f64, bool) {
+        let known = self.known.lock().unwrap().get(&self.course(arts)).cloned();
+        if let Some(Look::About(v)) = known.map(|j| j.look(&self.stats(arts), &mut Vec::new())) {
+            self.made.lock().unwrap().1 += 1;
+            return (v, false);
+        }
+        (self.score(arts, None), true)
+    }
+
+    /// The best of the moves `list` from `arts` if it is better than `cur`. What the table leaves undecided is counted by
+    /// the formulas, so the answer is the same as without the table.
+    fn best(&self, arts: &[Art], list: &[Move], cur: f64) -> Option<(f64, Move)> {
+        let mut all: Vec<(f64, bool, Move)> = list
+            .par_iter()
+            .map(|&x| {
+                let (v, exact) = self.about(&with(arts, x));
+                (v, exact, x)
+            })
+            .collect();
+        let top = all.iter().fold(cur * (1.0 + 1e-9), |a, x| a.max(x.0)) * (1.0 - SURE);
+        let exact = |x: &mut (f64, bool, Move)| {
+            let was = std::mem::replace(&mut x.0, self.score(&with(arts, x.2), None));
+            x.1 = true;
+            (x.0 / was - 1.0).abs() < SURE
+        };
+        let good = all.par_iter_mut().filter(|x| !x.1 && x.0 >= top).map(&exact).reduce(|| true, |a, b| a && b);
+        if !good {
+            // must not happen; the formulas are right in any case
+            all.par_iter_mut().filter(|x| !x.1).for_each(|x| _ = exact(x));
+        }
+        let (v, _, x) = all.into_iter().max_by(|a, b| a.0.total_cmp(&b.0).then(b.2.cmp(&a.2)))?;
+        better(v, cur).then_some((v, x))
+    }
+}
+
+/// A change of one hero's artifacts.
+type Move = (usize, Art);
+
+fn with(arts: &[Art], (c, a): Move) -> Vec<Art> {
+    let mut x = arts.to_vec();
+    x[c] = a;
+    x
+}
+
+fn better(v: f64, cur: f64) -> bool {
+    v > cur * (1.0 + 1e-9) || (cur == FAILED && v > cur)
 }
 
 /// Сколько ходов, обещанных производными, считать точно, прежде чем проверять все.
@@ -132,18 +192,9 @@ const PROMISING: usize = 16;
 pub fn climb(s: &Scorer, arts: &mut Vec<Art>, er: &[Option<u8>], say: &mut dyn FnMut(f64, usize, &Art)) -> f64 {
     let e = sub("er").expect("er");
     let mut cur = s.score(arts, None);
-    let with = |arts: &[Art], (c, a): (usize, Art)| {
-        let mut x = arts.to_vec();
-        x[c] = a;
-        x
-    };
-    let better = |v: f64, cur: f64| v > cur * (1.0 + 1e-9) || (cur == FAILED && v > cur);
-    let try_all = |arts: &[Art], list: &[(usize, Art)]| -> Option<(f64, (usize, Art))> {
-        list.par_iter().map(|&m| (s.score(&with(arts, m), None), m)).max_by(|a, b| a.0.total_cmp(&b.0).then(b.1.cmp(&a.1)))
-    };
     loop {
         let here = s.course(arts);
-        let all: Vec<(usize, Art)> = arts
+        let all: Vec<Move> = arts
             .iter()
             .enumerate()
             .flat_map(|(c, a)| {
@@ -157,7 +208,7 @@ pub fn climb(s: &Scorer, arts: &mut Vec<Art>, er: &[Option<u8>], say: &mut dyn F
         s.renew(arts);
         let mut g = vec![0.0; s.bare.len()];
         s.score(arts, Some(&mut g));
-        let mut rated: Vec<(f64, (usize, Art))> = same
+        let mut rated: Vec<(f64, Move)> = same
             .into_iter()
             .map(|(c, a)| {
                 let (x, y) = (a.stats(), arts[c].stats());
@@ -165,16 +216,14 @@ pub fn climb(s: &Scorer, arts: &mut Vec<Art>, er: &[Option<u8>], say: &mut dyn F
             })
             .collect();
         rated.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
-        let same: Vec<(usize, Art)> = rated.into_iter().map(|x| x.1).collect();
+        let same: Vec<Move> = rated.into_iter().map(|x| x.1).collect();
         let (first, rest) = same.split_at(PROMISING.min(same.len()));
-        let mut step = |list: &[(usize, Art)]| match try_all(arts, list) {
-            Some((v, (c, a))) if better(v, cur) => {
-                cur = v;
-                arts[c] = a;
-                say(v, c, &a);
-                true
-            }
-            _ => false,
+        let mut step = |list: &[Move]| {
+            let Some((v, (c, a))) = s.best(arts, list, cur) else { return false };
+            cur = v;
+            arts[c] = a;
+            say(v, c, &a);
+            true
         };
         // сначала дешёвые ходы, другой ход боя — когда они кончились
         if !step(first) && !step(rest) && !step(&other) {
