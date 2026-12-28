@@ -411,6 +411,14 @@ impl Sim {
         self.dist_split(|p| p.e[c] < v)
     }
 
+    /// The energy of the hero, but no more than `cap`: what is above it makes no difference.
+    pub fn energy_up_to(&mut self, c: usize, cap: f64) -> f64 {
+        if self.edist.is_none() {
+            return self.chars[c].energy.pin().min(cap);
+        }
+        f64::from_bits(self.dist_split(|p| p.e[c].min(cap).to_bits()))
+    }
+
     /// Полна ли энергия хотя бы в одной точке (без ветвления).
     pub fn energy_maybe_full(&self, c: usize) -> bool {
         let max = self.chars[c].energy_max;

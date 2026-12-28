@@ -1,0 +1,803 @@
+28 energy sethos -20.000000
+38 damage sethos|Shadowpiercing Shot 11392.809527
+38 energy sethos 20.000000
+52 damage sethos|Ancient Rite: Thunderous Roar of Sand 2503.320567
+52 damage sethos|Ancient Rite: Thunderous Roar of Sand 2254.072199
+104 energy sethos -20.000000
+114 damage sethos|Shadowpiercing Shot 11392.809527
+142 energy sethos -20.000000
+152 energy sethos 10.997591
+152 energy fischl 6.598554
+152 energy furina 2.199518
+152 energy xingqiu 2.821118
+152 damage sethos|Shadowpiercing Shot 11392.809527
+173 damage sethos|Normal 0 935.562069
+192 damage sethos|Normal 1 423.135287
+195 damage sethos|Normal 1 473.140795
+251 energy sethos 1.000000
+251 damage sethos|Normal 2 1315.603295
+257 energy sethos -10.000000
+267 damage sethos|Fully-Charged Aimed Shot 3843.293487
+301 energy sethos 21.995182
+301 energy fischl 13.197109
+301 energy furina 13.197109
+301 energy xingqiu 16.926709
+601 energy sethos 21.995182
+601 energy fischl 13.197109
+601 energy furina 13.197109
+601 energy xingqiu 16.926709
+671 damage sethos|Dusk Bolt 0 4626.760793
+690 damage sethos|Dusk Bolt 1 3542.465722
+693 damage sethos|Dusk Bolt 1 3648.277376
+749 damage sethos|Dusk Bolt 2 5430.928026
+783 damage sethos|Dusk Bolt 0 4626.760793
+802 energy sethos 1.000000
+802 damage sethos|Dusk Bolt 1 3542.465722
+805 damage sethos|Dusk Bolt 1 3648.277376
+861 damage sethos|Dusk Bolt 2 5430.928026
+864 damage sethos|Ancient Rite: Thunderous Roar of Sand 2735.683243
+864 damage sethos|Ancient Rite: Thunderous Roar of Sand 2463.299197
+899 damage sethos|Dusk Bolt 0 4298.776805
+901 energy sethos 21.995182
+901 energy fischl 13.197109
+901 energy furina 13.197109
+901 energy xingqiu 16.926709
+918 damage sethos|Dusk Bolt 1 3291.345751
+921 damage sethos|Dusk Bolt 1 3389.656579
+961 damage fischl|Oz (Summon) 10801.162871
+961 damage fischl|Oz (Summon) 9725.722412
+964 energy sethos 6.598554
+964 energy fischl 10.997591
+964 energy furina 2.199518
+964 energy xingqiu 2.821118
+976 damage fischl|Evernight Raven (C6) 752.030464
+991 damage fischl|Normal 0 938.059052
+1001 damage fischl|Evernight Raven (C6) 752.030464
+1012 damage fischl|Normal 1 994.744882
+1015 damage fischl|Oz (Skill) 4452.020344
+1023 damage fischl|Evernight Raven (C6) 752.030464
+1047 damage fischl|Normal 2 1236.116801
+1061 damage fischl|Evernight Raven (C6) 665.231010
+1074 damage fischl|Oz (Skill) 3938.167580
+1085 damage fischl|Her Pilgrimage of Bleak (C4) 3766.540757
+1085 damage fischl|Her Pilgrimage of Bleak (C4) 3391.517219
+1085 damage fischl|Her Pilgrimage of Bleak (C4) 3391.517219
+1087 damage fischl|Normal 3 1226.973926
+1095 damage fischl|Midnight Phantasmagoria 7058.022320
+1131 energy sethos 3.299277
+1131 energy fischl 3.299277
+1131 energy furina 1.832932
+1131 energy xingqiu 1.410559
+1131 damage furina|Salon Solitaire: Ousia Bubble 7658.902774
+1131 damage furina|Salon Solitaire: Ousia Bubble 6896.328039
+1131 damage furina|Salon Solitaire: Ousia Bubble 6896.328039
+1135 damage fischl|Thundering Retribution (A4) 2005.414569
+1141 damage furina|electrocharged 4193.130743
+1141 damage furina|electrocharged 3727.227327
+1141 damage furina|electrocharged 3727.227327
+1199 damage fischl|Oz (Burst) 4452.020344
+1201 energy sethos 13.197109
+1201 energy fischl 13.197109
+1201 energy furina 21.995182
+1201 energy xingqiu 16.926709
+1201 damage fischl|electrocharged 4193.130743
+1201 damage furina|electrocharged 3727.227327
+1201 damage furina|electrocharged 3727.227327
+1205 hp sethos 0.984000000
+1205 hp fischl 0.984000000
+1205 hp xingqiu 0.984000000
+1205 hp sethos 0.948000000
+1205 hp fischl 0.948000000
+1205 hp xingqiu 0.948000000
+1208 hp sethos 0.924000000
+1208 hp fischl 0.924000000
+1208 hp xingqiu 0.924000000
+1225 damage furina|Salon Member: Surintendante Chevalmarin 5132.615229
+1229 damage fischl|Thundering Retribution (A4) 2005.414569
+1231 energy sethos 6.598554
+1231 energy fischl 6.598554
+1231 energy furina 10.997591
+1231 energy xingqiu 8.463354
+1235 damage furina|electrocharged 4193.130743
+1246 damage furina|Salon Member: Mademoiselle Crabaletta 11500.004529
+1246 damage furina|Salon Member: Mademoiselle Crabaletta 10354.982433
+1248 damage furina|Salon Member: Gentilhomme Usher 8269.790902
+1248 damage furina|Salon Member: Gentilhomme Usher 7446.391808
+1256 damage furina|electrocharged 3727.227327
+1258 damage fischl|Oz (Burst) 4452.020344
+1265 damage furina|Let the People Rejoice 6534.662700
+1265 damage furina|Let the People Rejoice 5884.025288
+1265 damage furina|Let the People Rejoice 5884.025288
+1269 damage fischl|Thundering Retribution (A4) 2005.414569
+1275 damage furina|electrocharged 3727.227327
+1290 damage fischl|Evernight Raven (C6) 752.030464
+1295 damage furina|Normal 0 798.145210
+1295 damage fischl|electrocharged 4193.130743
+1303 hp sethos 0.908000000
+1303 hp fischl 0.908000000
+1303 hp furina 0.984000000
+1303 hp xingqiu 0.908000000
+1316 damage furina|electrocharged 3727.227327
+1317 damage fischl|Oz (Burst) 4482.275995
+1323 damage furina|Salon Member: Surintendante Chevalmarin 4522.715375
+1325 energy sethos 1.099759
+1325 energy fischl 1.099759
+1325 energy furina 5.498795
+1325 energy xingqiu 4.231677
+1325 damage furina|Spiritbreath Thorn (furina) 158.342729
+1326 damage fischl|Evernight Raven (C6) 757.141215
+1328 damage furina|Normal 1 731.946100
+1354 damage fischl|Evernight Raven (C6) 757.141215
+1355 damage fischl|electrocharged 4193.130743
+1365 damage furina|Normal 2 922.605141
+1376 damage fischl|Oz (Burst) 4482.275995
+1395 damage fischl|Evernight Raven (C6) 757.141215
+1401 hp sethos 0.892000000
+1401 hp fischl 0.892000000
+1401 hp furina 0.968000000
+1401 hp xingqiu 0.892000000
+1410 hp sethos 0.868000000
+1410 hp fischl 0.868000000
+1410 hp furina 0.944000000
+1410 hp xingqiu 0.868000000
+1412 energy furina 1.000000
+1412 damage furina|Normal 3 1244.665779
+1412 damage furina|Normal 3 1120.738017
+1421 damage furina|Salon Member: Surintendante Chevalmarin 4560.872999
+1425 damage fischl|Thundering Retribution (A4) 2032.671912
+1431 damage furina|electrocharged 4193.130743
+1435 damage fischl|Oz (Burst) 4512.531646
+1442 energy sethos 5.498795
+1442 energy fischl 3.299277
+1442 energy furina 1.099759
+1442 energy xingqiu 1.410559
+1442 energy sethos 12.000000
+1442 damage sethos|Ancient Rite: Thunderous Roar of Sand 2350.766724
+1442 damage sethos|Ancient Rite: Thunderous Roar of Sand 2116.707700
+1446 damage fischl|Thundering Retribution (A4) 2053.114920
+1450 damage furina|Salon Member: Gentilhomme Usher 9711.124632
+1450 damage furina|Salon Member: Gentilhomme Usher 8744.216119
+1452 damage sethos|electrocharged 9022.553497
+1491 damage fischl|electrocharged 4193.130743
+1494 energy sethos -20.000000
+1494 damage fischl|Oz (Burst) 4557.915122
+1498 hp sethos 0.852000000
+1498 hp fischl 0.852000000
+1498 hp furina 0.928000000
+1498 hp xingqiu 0.852000000
+1501 energy sethos 21.995182
+1501 energy fischl 13.197109
+1501 energy furina 13.197109
+1501 energy xingqiu 16.926709
+1504 damage sethos|Shadowpiercing Shot 12560.601479
+1504 energy sethos 20.000000
+1518 damage furina|Salon Member: Surintendante Chevalmarin 5304.324539
+1519 hp sethos 0.816000000
+1519 hp fischl 0.816000000
+1519 hp furina 0.892000000
+1519 hp xingqiu 0.816000000
+1521 energy sethos 1.832932
+1521 energy fischl 1.099759
+1521 energy furina 3.299277
+1521 energy xingqiu 4.231677
+1531 damage sethos|Aimed Shot 1104.528987
+1542 energy sethos 10.997591
+1542 energy fischl 6.598554
+1542 energy furina 2.199518
+1542 energy xingqiu 2.821118
+1553 damage fischl|Oz (Burst) 4656.245987
+1560 damage furina|Salon Member: Mademoiselle Crabaletta 13822.340704
+1560 damage furina|Salon Member: Mademoiselle Crabaletta 12446.090331
+1569 energy sethos -20.000000
+1570 damage furina|electrocharged 4193.130743
+1570 damage furina|electrocharged 3727.227327
+1579 damage sethos|Shadowpiercing Shot 12837.830374
+1583 damage fischl|Thundering Retribution (A4) 2097.408102
+1594 damage fischl|Evernight Raven (C6) 786.528038
+1596 hp sethos 0.800000000
+1596 hp fischl 0.800000000
+1596 hp furina 0.876000000
+1596 hp xingqiu 0.800000000
+1600 damage sethos|Normal 0 1028.519517
+1611 damage fischl|Evernight Raven (C6) 791.638790
+1612 hp sethos 0.776000000
+1612 hp fischl 0.776000000
+1612 hp furina 0.852000000
+1612 hp xingqiu 0.776000000
+1612 damage fischl|Oz (Burst) 4686.501637
+1616 damage furina|Salon Member: Surintendante Chevalmarin 5428.336818
+1619 damage sethos|Normal 1 471.406561
+1622 energy sethos 1.000000
+1622 damage sethos|Normal 1 527.116696
+1630 damage furina|electrocharged 4193.130743
+1641 energy sethos -10.000000
+1651 damage sethos|Fully-Charged Aimed Shot 5434.285114
+1652 damage furina|Salon Member: Gentilhomme Usher 10115.722957
+1652 damage furina|Salon Member: Gentilhomme Usher 9108.529762
+1655 damage fischl|Thundering Retribution (A4) 2131.479781
+1671 damage fischl|Oz (Burst) 4731.885113
+1674 damage xingqiu|Guhua Sword: Fatal Rainscreen 0 5338.275091
+1674 damage xingqiu|Guhua Sword: Fatal Rainscreen 0 4806.758523
+1678 damage fischl|Thundering Retribution (A4) 2131.479781
+1690 damage fischl|electrocharged 4193.130743
+1693 hp sethos 0.760000000
+1693 hp fischl 0.760000000
+1693 hp furina 0.836000000
+1693 hp xingqiu 0.760000000
+1698 damage xingqiu|Guhua Sword: Fatal Rainscreen 1 6075.465460
+1713 damage furina|Salon Member: Surintendante Chevalmarin 5523.730879
+1716 energy sethos 1.099759
+1716 energy fischl 1.099759
+1716 energy furina 3.299277
+1716 energy xingqiu 7.052795
+1716 damage xingqiu|Xingqiu Orbital 0.000000
+1720 damage fischl|Thundering Retribution (A4) 2145.108452
+1730 damage fischl|Oz (Burst) 4762.140764
+1749 damage xingqiu|Normal 0 868.869881
+1749 damage fischl|Evernight Raven (C6) 804.415670
+1750 damage fischl|electrocharged 4193.130743
+1751 energy sethos 6.598554
+1751 energy fischl 6.598554
+1751 energy furina 6.598554
+1751 energy xingqiu 14.105591
+1773 damage fischl|Evernight Raven (C6) 804.415670
+1774 energy sethos 5.498795
+1774 energy fischl 5.498795
+1774 energy furina 16.496386
+1774 energy xingqiu 35.263977
+1776 damage xingqiu|Normal 1 888.106853
+1789 damage fischl|Oz (Burst) 4762.140764
+1791 hp sethos 0.744000000
+1791 hp fischl 0.744000000
+1791 hp furina 0.820000000
+1791 hp xingqiu 0.744000000
+1801 energy sethos 13.197109
+1801 energy fischl 13.197109
+1801 energy furina 13.197109
+1801 energy xingqiu 28.211182
+1802 damage xingqiu|Normal 2 539.030123
+1803 energy sethos 3.299277
+1803 energy fischl 3.299277
+1803 energy furina 1.099759
+1803 energy xingqiu 2.350932
+1803 damage fischl|Evernight Raven (C6) 809.526421
+1810 damage fischl|electrocharged 4193.130743
+1811 damage furina|Salon Member: Surintendante Chevalmarin 5561.888503
+1814 hp sethos 0.720000000
+1814 hp fischl 0.720000000
+1814 hp furina 0.796000000
+1814 hp xingqiu 0.720000000
+1820 damage xingqiu|Normal 2 539.030123
+1832 hp sethos 0.684000000
+1832 hp fischl 0.684000000
+1832 hp furina 0.760000000
+1832 hp xingqiu 0.684000000
+1852 energy xingqiu 1.000000
+1852 damage xingqiu|Normal 3 1107.008416
+1854 damage furina|Salon Member: Gentilhomme Usher 10520.321281
+1854 damage furina|Salon Member: Gentilhomme Usher 9472.843405
+1870 damage furina|electrocharged 4193.130743
+1873 damage furina|Salon Member: Mademoiselle Crabaletta 14629.601138
+1873 damage furina|Salon Member: Mademoiselle Crabaletta 13172.974185
+1887 damage xingqiu|Xingqiu Orbital 0.000000
+1889 hp sethos 0.668000000
+1889 hp fischl 0.668000000
+1889 hp furina 0.744000000
+1889 hp xingqiu 0.668000000
+1909 damage furina|Salon Member: Surintendante Chevalmarin 5743.137219
+1911 energy sethos 1.832932
+1911 energy fischl 1.099759
+1911 energy furina 3.299277
+1911 energy xingqiu 4.231677
+1932 energy sethos 12.000000
+1932 damage sethos|Ancient Rite: Thunderous Roar of Sand 3100.523627
+1932 damage sethos|Ancient Rite: Thunderous Roar of Sand 2791.813482
+1942 damage sethos|electrocharged 10150.372684
+1942 damage sethos|electrocharged 9022.553497
+1984 energy sethos -20.000000
+1986 hp sethos 0.652000000
+1986 hp fischl 0.652000000
+1986 hp furina 0.728000000
+1986 hp xingqiu 0.652000000
+1994 damage sethos|Shadowpiercing Shot 8952.630782
+2002 damage sethos|electrocharged 10150.372684
+2002 damage sethos|electrocharged 9022.553497
+2006 damage furina|Salon Member: Surintendante Chevalmarin 5781.294843
+2016 hp sethos 0.628000000
+2016 hp fischl 0.628000000
+2016 hp furina 0.704000000
+2016 hp xingqiu 0.628000000
+2022 energy sethos -20.000000
+2022 damage xingqiu|Xingqiu Orbital 0.000000
+2032 energy sethos 10.997591
+2032 energy fischl 6.598554
+2032 energy furina 2.199518
+2032 energy xingqiu 2.821118
+2032 damage sethos|Shadowpiercing Shot 8008.442349
+2056 damage furina|Salon Member: Gentilhomme Usher 10766.598523
+2056 damage furina|Salon Member: Gentilhomme Usher 9694.599536
+2062 damage furina|electrocharged 4193.130743
+2084 hp sethos 0.612000000
+2084 hp fischl 0.612000000
+2084 hp furina 0.688000000
+2084 hp xingqiu 0.612000000
+2101 energy sethos 21.995182
+2101 energy fischl 13.197109
+2101 energy furina 13.197109
+2101 energy xingqiu 16.926709
+2104 damage furina|Salon Member: Surintendante Chevalmarin 5876.688904
+2106 energy sethos 1.832932
+2106 energy fischl 1.099759
+2106 energy furina 3.299277
+2106 energy xingqiu 4.231677
+2122 damage furina|electrocharged 4193.130743
+2146 hp sethos 0.576000000
+2146 hp fischl 0.576000000
+2146 hp furina 0.652000000
+2146 hp xingqiu 0.576000000
+2157 energy sethos 5.498795
+2157 energy fischl 3.299277
+2157 energy furina 1.099759
+2157 energy xingqiu 1.410559
+2157 damage xingqiu|Xingqiu Orbital 0.000000
+2167 damage xingqiu|electrocharged 4193.130743
+2181 hp sethos 0.560000000
+2181 hp fischl 0.560000000
+2181 hp furina 0.636000000
+2181 hp xingqiu 0.560000000
+2187 damage furina|Salon Member: Mademoiselle Crabaletta 15387.936696
+2187 damage furina|Salon Member: Mademoiselle Crabaletta 13855.804471
+2201 damage furina|Salon Member: Surintendante Chevalmarin 6000.701183
+2218 hp sethos 0.536000000
+2218 hp fischl 0.536000000
+2218 hp furina 0.612000000
+2218 hp xingqiu 0.536000000
+2227 damage furina|electrocharged 4193.130743
+2258 damage furina|Salon Member: Gentilhomme Usher 11171.196847
+2258 damage furina|Salon Member: Gentilhomme Usher 10058.913179
+2279 hp sethos 0.520000000
+2279 hp fischl 0.520000000
+2279 hp furina 0.596000000
+2279 hp xingqiu 0.520000000
+2287 energy sethos 1.832932
+2287 energy fischl 1.099759
+2287 energy furina 3.299277
+2287 energy xingqiu 4.231677
+2292 damage xingqiu|Xingqiu Orbital 0.000000
+2299 damage furina|Salon Member: Surintendante Chevalmarin 6096.095244
+2376 hp sethos 0.504000000
+2376 hp fischl 0.504000000
+2376 hp furina 0.580000000
+2376 hp xingqiu 0.504000000
+2396 damage furina|Salon Member: Surintendante Chevalmarin 5132.615229
+2401 energy sethos 21.995182
+2401 energy fischl 13.197109
+2401 energy furina 13.197109
+2401 energy xingqiu 16.926709
+2420 hp sethos 0.480000000
+2420 hp fischl 0.480000000
+2420 hp furina 0.556000000
+2420 hp xingqiu 0.480000000
+2422 energy sethos 12.000000
+2422 damage sethos|Ancient Rite: Thunderous Roar of Sand 2735.683243
+2422 damage sethos|Ancient Rite: Thunderous Roar of Sand 2463.299197
+2427 damage xingqiu|Xingqiu Orbital 0.000000
+2432 damage sethos|electrocharged 10150.372684
+2432 damage sethos|electrocharged 9022.553497
+2460 hp furina 0.520000000
+2460 energy sethos 5.498795
+2460 energy fischl 3.299277
+2460 energy furina 1.099759
+2460 energy xingqiu 1.410559
+2460 damage furina|Salon Member: Gentilhomme Usher 9464.847391
+2460 damage furina|Salon Member: Gentilhomme Usher 8522.459988
+2474 hp furina 0.504000000
+2492 damage furina|electrocharged 4193.130743
+2492 damage furina|electrocharged 3727.227327
+2494 damage furina|Salon Member: Surintendante Chevalmarin 4032.769109
+2496 energy sethos 1.832932
+2496 energy fischl 1.099759
+2496 energy furina 3.299277
+2496 energy xingqiu 4.231677
+2501 damage furina|Salon Member: Mademoiselle Crabaletta 10341.457417
+2501 damage furina|Salon Member: Mademoiselle Crabaletta 9311.788497
+2507 damage sethos|Dusk Bolt 0 4626.760793
+2517 damage sethos|electrocharged 10150.372684
+2522 energy sethos 10.997591
+2522 energy fischl 6.598554
+2522 energy furina 2.199518
+2522 energy xingqiu 2.821118
+2526 damage sethos|Dusk Bolt 1 3542.465722
+2529 damage sethos|Dusk Bolt 1 3648.277376
+2562 damage xingqiu|Xingqiu Orbital 0.000000
+2572 hp furina 0.488000000
+2577 damage xingqiu|electrocharged 4193.130743
+2585 damage sethos|Dusk Bolt 2 5430.928026
+2592 damage furina|Salon Member: Surintendante Chevalmarin 4032.769109
+2595 damage sethos|electrocharged 10150.372684
+2619 energy sethos 1.000000
+2619 damage sethos|Dusk Bolt 0 4626.760793
+2638 damage sethos|Dusk Bolt 1 3542.465722
+2641 damage sethos|Dusk Bolt 1 3648.277376
+2655 damage sethos|electrocharged 10150.372684
+2663 damage furina|Salon Member: Gentilhomme Usher 6760.605279
+2663 damage furina|Salon Member: Gentilhomme Usher 6087.471420
+2689 damage furina|Salon Member: Surintendante Chevalmarin 3666.153735
+2692 energy sethos 1.832932
+2692 energy fischl 1.099759
+2692 energy furina 3.299277
+2692 energy xingqiu 4.231677
+2697 damage sethos|Dusk Bolt 2 5430.928026
+2701 energy sethos 21.995182
+2701 energy fischl 13.197109
+2701 energy furina 13.197109
+2701 energy xingqiu 16.926709
+2731 damage sethos|Dusk Bolt 0 4626.760793
+2750 damage sethos|Dusk Bolt 1 3542.465722
+2753 damage sethos|Dusk Bolt 1 3648.277376
+2787 energy sethos 5.498795
+2787 energy fischl 3.299277
+2787 energy furina 1.099759
+2787 energy xingqiu 1.410559
+2787 damage furina|Salon Member: Surintendante Chevalmarin 3666.153735
+2797 damage furina|electrocharged 4193.130743
+2809 energy sethos 1.000000
+2809 damage sethos|Dusk Bolt 2 5430.928026
+2815 damage furina|Salon Member: Mademoiselle Crabaletta 9401.324925
+2815 damage furina|Salon Member: Mademoiselle Crabaletta 8465.262270
+2849 damage fischl|Oz (Summon) 10801.162871
+2849 damage fischl|Oz (Summon) 9725.722412
+2853 damage fischl|Thundering Retribution (A4) 2005.414569
+2857 damage fischl|electrocharged 4193.130743
+2859 damage fischl|electrocharged 3727.227327
+2864 damage fischl|Evernight Raven (C6) 752.030464
+2865 damage furina|Salon Member: Gentilhomme Usher 6760.605279
+2865 damage furina|Salon Member: Gentilhomme Usher 6087.471420
+2879 damage fischl|Normal 0 938.059052
+2887 energy sethos 1.099759
+2887 energy fischl 1.832932
+2887 energy furina 3.299277
+2887 energy xingqiu 4.231677
+2889 damage fischl|Evernight Raven (C6) 752.030464
+2900 damage fischl|Normal 1 994.744882
+2903 damage fischl|Oz (Skill) 4452.020344
+2911 damage fischl|Evernight Raven (C6) 752.030464
+2917 damage furina|electrocharged 4193.130743
+2919 damage furina|electrocharged 3727.227327
+2935 damage fischl|Normal 2 1236.116801
+2949 damage fischl|Evernight Raven (C6) 665.231010
+2953 damage fischl|Thundering Retribution (A4) 1773.949361
+2962 damage fischl|Oz (Skill) 3938.167580
+2975 damage fischl|Normal 3 1226.973926
+2977 damage fischl|electrocharged 4193.130743
+2996 damage xingqiu|Xingqiu Orbital 0.000000
+3000 damage fischl|Thundering Retribution (A4) 2005.414569
+3001 energy sethos 13.197109
+3001 energy fischl 13.197109
+3001 energy furina 13.197109
+3001 energy xingqiu 28.211182
+3006 damage xingqiu|electrocharged 4193.130743
+3020 damage xingqiu|Normal 0 835.983142
+3020 damage fischl|Evernight Raven (C6) 752.030464
+3021 damage fischl|Oz (Skill) 4452.020344
+3037 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3037 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3041 damage fischl|Thundering Retribution (A4) 2005.414569
+3044 damage fischl|Evernight Raven (C6) 752.030464
+3047 damage xingqiu|Normal 1 854.491994
+3066 damage fischl|electrocharged 4193.130743
+3073 damage xingqiu|Normal 2 512.078235
+3074 damage fischl|Evernight Raven (C6) 752.030464
+3080 damage fischl|Oz (Skill) 4452.020344
+3091 damage xingqiu|Normal 2 512.078235
+3121 damage fischl|Evernight Raven (C6) 752.030464
+3126 damage furina|Normal 0 898.419634
+3126 damage fischl|electrocharged 4193.130743
+3139 damage fischl|Oz (Skill) 4452.020344
+3144 energy sethos 3.299277
+3144 energy fischl 3.299277
+3144 energy furina 1.832932
+3144 energy xingqiu 1.410559
+3144 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3144 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3144 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3154 damage xingqiu|electrocharged 4193.130743
+3156 damage furina|Spiritbreath Thorn (furina) 200.046329
+3157 damage fischl|Evernight Raven (C6) 752.030464
+3159 damage furina|Normal 1 811.951715
+3159 damage xingqiu|Xingqiu Orbital 0.000000
+3185 damage fischl|Evernight Raven (C6) 752.030464
+3196 damage furina|Normal 2 1023.450807
+3198 damage fischl|Oz (Skill) 4452.020344
+3204 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3204 energy xingqiu 3.000000
+3204 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3204 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3204 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3204 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3214 damage xingqiu|electrocharged 4193.130743
+3219 damage furina|Salon Solitaire: Ousia Bubble 8722.639270
+3219 damage furina|Salon Solitaire: Ousia Bubble 6896.328039
+3219 damage furina|Salon Solitaire: Ousia Bubble 6896.328039
+3223 damage fischl|Thundering Retribution (A4) 2005.414569
+3226 energy sethos 6.598554
+3226 energy fischl 6.598554
+3226 energy furina 10.997591
+3226 energy xingqiu 8.463354
+3257 damage fischl|Oz (Skill) 4452.020344
+3274 damage fischl|electrocharged 4193.130743
+3294 damage xingqiu|Xingqiu Orbital 0.000000
+3301 energy sethos 13.197109
+3301 energy fischl 13.197109
+3301 energy furina 21.995182
+3301 energy xingqiu 16.926709
+3304 damage xingqiu|electrocharged 4193.130743
+3313 damage furina|Salon Member: Surintendante Chevalmarin 3648.152139
+3316 damage fischl|Oz (Skill) 4452.020344
+3334 damage furina|Salon Member: Mademoiselle Crabaletta 9355.162415
+3334 damage furina|Salon Member: Mademoiselle Crabaletta 7396.416024
+3336 damage furina|Salon Member: Gentilhomme Usher 6727.409265
+3336 damage furina|Salon Member: Gentilhomme Usher 5318.851291
+3353 damage furina|Let the People Rejoice 7442.254742
+3353 damage furina|Let the People Rejoice 5884.025288
+3353 damage furina|Let the People Rejoice 5884.025288
+3375 damage fischl|Oz (Skill) 4452.020344
+3385 damage fischl|electrocharged 4193.130743
+3391 energy sethos 12.000000
+3391 damage sethos|Ancient Rite: Thunderous Roar of Sand 2554.121247
+3391 damage sethos|Ancient Rite: Thunderous Roar of Sand 2299.814803
+3395 damage fischl|Thundering Retribution (A4) 2005.414569
+3401 damage sethos|electrocharged 9022.553497
+3411 damage furina|Salon Member: Surintendante Chevalmarin 4175.341754
+3413 energy sethos 1.832932
+3413 energy fischl 1.099759
+3413 energy furina 3.299277
+3413 energy xingqiu 4.231677
+3429 damage xingqiu|Xingqiu Orbital 0.000000
+3434 damage fischl|Oz (Skill) 4452.020344
+3443 energy sethos -20.000000
+3445 damage xingqiu|electrocharged 4193.130743
+3453 energy sethos 5.498795
+3453 energy fischl 3.299277
+3453 energy furina 1.099759
+3453 energy xingqiu 1.410559
+3453 damage sethos|Shadowpiercing Shot 12899.072788
+3453 energy sethos 20.000000
+3457 damage fischl|Thundering Retribution (A4) 2005.414569
+3461 damage sethos|electrocharged 9022.553497
+3481 energy sethos -20.000000
+3491 energy sethos 10.997591
+3491 energy fischl 6.598554
+3491 energy furina 2.199518
+3491 energy xingqiu 2.821118
+3491 damage sethos|Shadowpiercing Shot 12899.072788
+3493 damage fischl|Oz (Skill) 4452.020344
+3495 damage fischl|Thundering Retribution (A4) 2005.414569
+3505 damage fischl|electrocharged 4193.130743
+3509 damage furina|Salon Member: Surintendante Chevalmarin 3666.153735
+3519 energy sethos -20.000000
+3529 damage sethos|Shadowpiercing Shot 12899.072788
+3533 damage fischl|Thundering Retribution (A4) 2005.414569
+3538 damage furina|Salon Member: Gentilhomme Usher 6760.605279
+3538 damage furina|Salon Member: Gentilhomme Usher 6087.471420
+3552 damage fischl|Oz (Skill) 4452.020344
+3564 damage xingqiu|Xingqiu Orbital 0.000000
+3565 damage xingqiu|electrocharged 4193.130743
+3570 damage sethos|Normal 0 1052.216322
+3575 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3575 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3601 energy sethos 21.995182
+3601 energy fischl 13.197109
+3601 energy furina 13.197109
+3601 energy xingqiu 16.926709
+3606 damage furina|Salon Member: Surintendante Chevalmarin 4175.341754
+3609 energy sethos 1.832932
+3609 energy fischl 1.099759
+3609 energy furina 3.299277
+3609 energy xingqiu 4.231677
+3625 damage xingqiu|electrocharged 4193.130743
+3648 damage furina|Salon Member: Mademoiselle Crabaletta 10707.064498
+3648 damage furina|Salon Member: Mademoiselle Crabaletta 8465.262270
+3685 damage furina|electrocharged 4193.130743
+3699 damage xingqiu|Xingqiu Orbital 0.000000
+3704 damage furina|Salon Member: Surintendante Chevalmarin 4175.341754
+3740 damage furina|Salon Member: Gentilhomme Usher 7699.578234
+3740 damage furina|Salon Member: Gentilhomme Usher 6087.471420
+3745 damage furina|electrocharged 4193.130743
+3801 damage furina|Salon Member: Surintendante Chevalmarin 4175.341754
+3804 energy sethos 1.832932
+3804 energy fischl 1.099759
+3804 energy furina 3.299277
+3804 energy xingqiu 4.231677
+3834 damage xingqiu|Xingqiu Orbital 0.000000
+3899 damage furina|Salon Member: Surintendante Chevalmarin 3666.153735
+3901 energy sethos 21.995182
+3901 energy fischl 13.197109
+3901 energy furina 13.197109
+3901 energy xingqiu 16.926709
+3942 damage furina|Salon Member: Gentilhomme Usher 6760.605279
+3942 damage furina|Salon Member: Gentilhomme Usher 6087.471420
+3961 damage furina|Salon Member: Mademoiselle Crabaletta 9401.324925
+3961 damage furina|Salon Member: Mademoiselle Crabaletta 8465.262270
+3969 damage xingqiu|Xingqiu Orbital 0.000000
+3971 energy sethos 5.498795
+3971 energy fischl 3.299277
+3971 energy furina 1.099759
+3971 energy xingqiu 1.410559
+3971 damage sethos|Dusk Bolt 0 4626.760793
+3976 damage xingqiu|Guhua Sword: Raincutter 1785.606622
+3976 damage xingqiu|Guhua Sword: Raincutter 1785.606622
+3976 damage xingqiu|Guhua Sword: Raincutter 1785.606622
+3981 damage sethos|electrocharged 10150.372684
+3990 damage sethos|Dusk Bolt 1 3542.465722
+3993 energy sethos 1.000000
+3993 damage sethos|Dusk Bolt 1 3648.277376
+3997 damage furina|Salon Member: Surintendante Chevalmarin 4175.341754
+3999 energy sethos 1.832932
+3999 energy fischl 1.099759
+3999 energy furina 3.299277
+3999 energy xingqiu 4.231677
+4036 damage xingqiu|Guhua Sword: Raincutter 2033.607542
+4036 energy xingqiu 3.000000
+4036 damage xingqiu|Guhua Sword: Raincutter 2033.607542
+4036 damage xingqiu|Guhua Sword: Raincutter 2033.607542
+4036 damage xingqiu|Guhua Sword: Raincutter 2033.607542
+4036 damage xingqiu|Guhua Sword: Raincutter 2033.607542
+4041 damage xingqiu|electrocharged 4193.130743
+4049 damage sethos|Dusk Bolt 2 5430.928026
+4059 damage sethos|electrocharged 10150.372684
+4083 damage sethos|Dusk Bolt 0 4626.760793
+4094 damage furina|Salon Member: Surintendante Chevalmarin 4175.341754
+4104 damage furina|electrocharged 4193.130743
+4144 damage furina|Salon Member: Gentilhomme Usher 7699.578234
+4144 damage furina|Salon Member: Gentilhomme Usher 6087.471420
+4192 damage furina|Salon Member: Surintendante Chevalmarin 4175.341754
+4194 energy sethos 1.099759
+4194 energy fischl 1.832932
+4194 energy furina 3.299277
+4194 energy xingqiu 4.231677
+4201 energy sethos 13.197109
+4201 energy fischl 21.995182
+4201 energy furina 13.197109
+4201 energy xingqiu 16.926709
+4275 damage furina|Salon Member: Mademoiselle Crabaletta 10707.064498
+4275 damage furina|Salon Member: Mademoiselle Crabaletta 8465.262270
+4289 damage furina|Salon Member: Surintendante Chevalmarin 3666.153735
+4346 damage furina|Salon Member: Gentilhomme Usher 6760.605279
+4346 damage furina|Salon Member: Gentilhomme Usher 6087.471420
+4367 energy sethos 3.299277
+4367 energy fischl 5.498795
+4367 energy furina 1.099759
+4367 energy xingqiu 1.410559
+4367 damage fischl|Oz (Summon) 9554.491256
+4367 damage fischl|Oz (Summon) 8603.178274
+4371 damage fischl|Thundering Retribution (A4) 1773.949361
+4375 energy sethos 1.099759
+4375 energy fischl 1.832932
+4375 energy furina 3.299277
+4375 energy xingqiu 4.231677
+4377 damage fischl|electrocharged 4193.130743
+4377 damage fischl|electrocharged 3727.227327
+4380 damage fischl|Her Pilgrimage of Bleak (C4) 3766.540757
+4380 damage fischl|Her Pilgrimage of Bleak (C4) 3391.517219
+4380 damage fischl|Her Pilgrimage of Bleak (C4) 3391.517219
+4387 damage furina|Salon Member: Surintendante Chevalmarin 3666.153735
+4390 damage fischl|Midnight Phantasmagoria 7058.022320
+4421 damage fischl|Oz (Skill) 3938.167580
+4425 damage fischl|Thundering Retribution (A4) 1773.949361
+4437 damage fischl|electrocharged 4193.130743
+4437 damage fischl|electrocharged 3727.227327
+4480 damage fischl|Oz (Skill) 3938.167580
+4484 damage furina|Salon Member: Surintendante Chevalmarin 3666.153735
+4486 hp fischl 0.680000000
+4494 damage furina|electrocharged 4193.130743
+4501 energy sethos 13.197109
+4501 energy fischl 21.995182
+4501 energy furina 13.197109
+4501 energy xingqiu 16.926709
+4530 damage fischl|Evernight Raven (C6) 665.231010
+4545 damage fischl|Normal 0 938.059052
+4548 hp fischl 0.644000000
+4548 damage furina|Salon Member: Gentilhomme Usher 7436.665807
+4548 damage furina|Salon Member: Gentilhomme Usher 6696.218562
+4554 damage furina|electrocharged 4193.130743
+4555 damage fischl|Evernight Raven (C6) 665.231010
+4558 damage furina|electrocharged 3727.227327
+4562 hp fischl 0.628000000
+4564 damage fischl|Oz (Burst) 3938.167580
+4566 damage fischl|Normal 1 994.744882
+4568 damage fischl|Thundering Retribution (A4) 1773.949361
+4574 damage fischl|electrocharged 4193.130743
+4577 damage fischl|Evernight Raven (C6) 665.231010
+4582 damage furina|Salon Member: Surintendante Chevalmarin 4032.769109
+4584 energy sethos 1.099759
+4584 energy fischl 1.832932
+4584 energy furina 3.299277
+4584 energy xingqiu 4.231677
+4589 damage furina|Salon Member: Mademoiselle Crabaletta 10341.457417
+4589 damage furina|Salon Member: Mademoiselle Crabaletta 9311.788497
+4599 damage furina|electrocharged 4193.130743
+4601 damage fischl|Normal 2 1236.116801
+4616 energy sethos 12.000000
+4616 damage sethos|Ancient Rite: Thunderous Roar of Sand 2270.957890
+4616 damage sethos|Ancient Rite: Thunderous Roar of Sand 2044.845200
+4618 damage sethos|electrocharged 9022.553497
+4620 damage fischl|Thundering Retribution (A4) 2005.414569
+4623 damage fischl|Oz (Burst) 4452.020344
+4626 damage sethos|electrocharged 10150.372684
+4660 hp fischl 0.612000000
+4668 energy sethos -20.000000
+4678 damage sethos|electrocharged 9022.553497
+4678 damage sethos|Shadowpiercing Shot 12262.047284
+4678 energy sethos 20.000000
+4680 energy sethos 5.498795
+4680 energy fischl 3.299277
+4680 energy furina 1.099759
+4680 energy xingqiu 1.410559
+4680 damage furina|Salon Member: Surintendante Chevalmarin 4032.769109
+4682 damage fischl|Oz (Burst) 4452.020344
+4690 damage furina|electrocharged 4193.130743
+4706 energy sethos -20.000000
+4711 hp fischl 0.588000000
+4716 energy sethos 10.997591
+4716 energy fischl 6.598554
+4716 energy furina 2.199518
+4716 energy xingqiu 2.821118
+4716 damage sethos|Shadowpiercing Shot 12262.047284
+4720 damage fischl|Thundering Retribution (A4) 2005.414569
+4741 damage fischl|Oz (Burst) 4452.020344
+4744 energy sethos -20.000000
+4750 damage fischl|electrocharged 4193.130743
+4751 damage furina|Salon Member: Gentilhomme Usher 7436.665807
+4751 damage furina|Salon Member: Gentilhomme Usher 6696.218562
+4754 damage sethos|Shadowpiercing Shot 12262.047284
+4757 hp fischl 0.572000000
+4758 damage fischl|Thundering Retribution (A4) 2005.414569
+4777 damage furina|Salon Member: Surintendante Chevalmarin 4032.769109
+4780 energy sethos 1.832932
+4780 energy fischl 1.099759
+4780 energy furina 3.299277
+4780 energy xingqiu 4.231677
+4782 energy sethos -20.000000
+4792 damage sethos|Shadowpiercing Shot 12262.047284
+4800 damage fischl|Oz (Burst) 4452.020344
+4801 energy sethos 21.995182
+4801 energy fischl 13.197109
+4801 energy furina 13.197109
+4801 energy xingqiu 16.926709
+4855 hp fischl 0.556000000
+4859 damage fischl|Oz (Burst) 4452.020344
+4862 hp fischl 0.520000000
+4875 damage furina|Salon Member: Surintendante Chevalmarin 4032.769109
+4885 damage furina|electrocharged 4193.130743
+4903 damage furina|Salon Member: Mademoiselle Crabaletta 10341.457417
+4903 damage furina|Salon Member: Mademoiselle Crabaletta 9311.788497
+4913 hp fischl 0.496000000
+4918 damage fischl|Oz (Burst) 4452.020344
+4945 damage furina|electrocharged 4193.130743
+4953 damage furina|Salon Member: Gentilhomme Usher 7436.665807
+4953 damage furina|Salon Member: Gentilhomme Usher 6696.218562
+4975 energy sethos 1.832932
+4975 energy fischl 1.099759
+4975 energy furina 3.299277
+4975 energy xingqiu 4.231677
+4977 damage fischl|Oz (Burst) 4452.020344
+5005 damage fischl|electrocharged 4193.130743
+5036 damage fischl|Oz (Burst) 4452.020344
+5065 damage fischl|electrocharged 4193.130743
+5095 damage fischl|Oz (Burst) 4452.020344
+5101 energy sethos 21.995182
+5101 energy fischl 13.197109
+5101 energy furina 13.197109
+5101 energy xingqiu 16.926709
+5154 damage fischl|Oz (Burst) 4452.020344
+5213 damage fischl|Oz (Burst) 4452.020344
+5401 energy sethos 21.995182
+5401 energy fischl 13.197109
+5401 energy furina 13.197109
+5401 energy xingqiu 16.926709
+5519 damage fischl|Normal 0 938.059052
+5519 damage fischl|Gaze of the Deep (C1) 254.611730
+5540 damage fischl|Normal 1 994.744882
+5540 energy fischl 1.000000
+5540 damage fischl|Gaze of the Deep (C1) 254.611730

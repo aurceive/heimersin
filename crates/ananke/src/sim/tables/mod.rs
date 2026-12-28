@@ -88,3 +88,5 @@ pub mod chongyun;
 pub mod ningguang;
 pub mod gorou;
 pub mod layla;
+pub mod yanfei;
+pub mod sethos;

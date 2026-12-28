@@ -1,0 +1,679 @@
+28 energy sethos -20.000000
+38 damage sethos|Shadowpiercing Shot 11392.809527
+52 damage sethos|Ancient Rite: Thunderous Roar of Sand 2503.320567
+52 damage sethos|Ancient Rite: Thunderous Roar of Sand 2254.072199
+104 energy sethos -20.000000
+114 damage sethos|Shadowpiercing Shot 11392.809527
+138 energy sethos 10.997591
+138 energy fischl 6.598554
+138 energy bennett 9.423474
+138 energy kaedeharakazuha 6.598554
+142 energy sethos -20.000000
+152 energy sethos 10.997591
+152 energy fischl 6.598554
+152 energy bennett 3.141158
+152 energy kaedeharakazuha 2.199518
+152 damage sethos|Shadowpiercing Shot 11392.809527
+173 damage sethos|Normal 0 935.562069
+192 damage sethos|Normal 1 423.135287
+195 damage sethos|Normal 1 473.140795
+251 energy sethos 1.000000
+251 damage sethos|Normal 2 1315.603295
+257 energy sethos -10.000000
+267 damage sethos|Fully-Charged Aimed Shot 3843.293487
+301 energy sethos 21.995182
+301 energy fischl 13.197109
+301 energy bennett 18.846949
+301 energy kaedeharakazuha 13.197109
+601 energy sethos 21.995182
+601 energy fischl 13.197109
+601 energy bennett 18.846949
+601 energy kaedeharakazuha 13.197109
+901 energy sethos 21.995182
+901 energy fischl 13.197109
+901 energy bennett 18.846949
+901 energy kaedeharakazuha 13.197109
+971 damage sethos|Dusk Bolt 0 3929.857538
+990 damage sethos|Dusk Bolt 1 2922.426485
+993 damage sethos|Dusk Bolt 1 3020.737312
+1049 damage sethos|Dusk Bolt 2 4677.018588
+1071 energy sethos 10.997591
+1071 energy fischl 6.598554
+1071 energy bennett 9.423474
+1071 energy kaedeharakazuha 6.598554
+1083 damage sethos|Dusk Bolt 0 3929.857538
+1102 energy sethos 1.000000
+1102 damage sethos|Dusk Bolt 1 2922.426485
+1105 damage sethos|Dusk Bolt 1 3020.737312
+1161 damage sethos|Dusk Bolt 2 4677.018588
+1164 damage sethos|Ancient Rite: Thunderous Roar of Sand 2503.320567
+1164 damage sethos|Ancient Rite: Thunderous Roar of Sand 2254.072199
+1199 damage sethos|Dusk Bolt 0 3929.857538
+1201 energy sethos 21.995182
+1201 energy fischl 13.197109
+1201 energy bennett 18.846949
+1201 energy kaedeharakazuha 13.197109
+1218 damage sethos|Dusk Bolt 1 2922.426485
+1221 damage sethos|Dusk Bolt 1 3020.737312
+1261 damage fischl|Oz (Summon) 10801.162871
+1261 damage fischl|Oz (Summon) 9725.722412
+1264 energy sethos 6.598554
+1264 energy fischl 10.997591
+1264 energy bennett 3.141158
+1264 energy kaedeharakazuha 2.199518
+1276 damage fischl|Evernight Raven (C6) 752.030464
+1291 damage fischl|Normal 0 938.059052
+1301 damage fischl|Evernight Raven (C6) 752.030464
+1312 damage fischl|Normal 1 994.744882
+1315 damage fischl|Oz (Skill) 4452.020344
+1323 damage fischl|Evernight Raven (C6) 752.030464
+1347 damage fischl|Normal 2 1236.116801
+1361 energy sethos 6.598554
+1361 energy fischl 10.997591
+1361 energy bennett 9.423474
+1361 energy kaedeharakazuha 6.598554
+1361 damage fischl|Evernight Raven (C6) 665.231010
+1374 damage fischl|Oz (Skill) 3938.167580
+1385 damage fischl|Her Pilgrimage of Bleak (C4) 3766.540757
+1385 damage fischl|Her Pilgrimage of Bleak (C4) 3391.517219
+1385 damage fischl|Her Pilgrimage of Bleak (C4) 3391.517219
+1387 damage fischl|Normal 3 1226.973926
+1395 damage fischl|Midnight Phantasmagoria 7058.022320
+1415 energy sethos 3.299277
+1415 energy fischl 3.299277
+1415 energy bennett 2.617632
+1415 energy kaedeharakazuha 1.099759
+1429 energy sethos 3.299277
+1429 energy fischl 3.299277
+1429 energy bennett 2.617632
+1429 energy kaedeharakazuha 1.099759
+1429 damage bennett|Passion Overload (Press) 2090.537474
+1429 damage bennett|Passion Overload (Press) 1882.388721
+1430 damage bennett|overload 10312.972023
+1430 damage bennett|overload 9167.086242
+1430 damage bennett|overload 0.000000
+1430 damage bennett|overload 0.000000
+1433 damage fischl|Thundering Retribution (A4) 2005.414569
+1474 energy sethos 3.299277
+1474 energy fischl 3.299277
+1474 energy bennett 2.617632
+1474 energy kaedeharakazuha 1.099759
+1499 damage fischl|Oz (Burst) 4452.020344
+1501 energy sethos 13.197109
+1501 energy fischl 13.197109
+1501 energy bennett 31.411582
+1501 energy kaedeharakazuha 13.197109
+1501 damage bennett|Fantastic Voyage 9221.321820
+1501 damage bennett|Fantastic Voyage 8303.181552
+1501 damage bennett|Fantastic Voyage 8303.181552
+1502 damage bennett|overload 10312.972023
+1502 damage bennett|overload 9167.086242
+1502 damage bennett|overload 9167.086242
+1505 damage fischl|Thundering Retribution (A4) 2005.414569
+1509 energy sethos 6.598554
+1509 energy fischl 6.598554
+1509 energy bennett 15.705791
+1509 energy kaedeharakazuha 6.598554
+1509 energy sethos 3.299277
+1509 energy fischl 3.299277
+1509 energy bennett 23.558686
+1509 energy kaedeharakazuha 3.299277
+1527 damage fischl|Evernight Raven (C6) 752.030464
+1530 damage bennett|Normal 0 1380.801105
+1531 damage bennett|overload 10312.972023
+1531 damage bennett|overload 9167.086242
+1552 damage bennett|Normal 1 1324.822682
+1553 damage fischl|Evernight Raven (C6) 752.030464
+1558 damage fischl|Oz (Burst) 4452.020344
+1576 damage fischl|Evernight Raven (C6) 752.030464
+1579 damage bennett|Normal 2 1692.680891
+1599 energy sethos 3.299277
+1599 energy fischl 3.299277
+1599 energy bennett 2.617632
+1599 energy kaedeharakazuha 1.099759
+1617 damage fischl|Oz (Burst) 4452.020344
+1621 damage fischl|Evernight Raven (C6) 752.030464
+1636 damage bennett|Normal 3 1849.953604
+1637 damage bennett|overload 10312.972023
+1637 damage bennett|overload 9167.086242
+1640 damage fischl|Thundering Retribution (A4) 2005.414569
+1658 energy sethos 5.498795
+1658 energy fischl 3.299277
+1658 energy bennett 1.570579
+1658 energy kaedeharakazuha 1.099759
+1670 energy sethos 12.000000
+1670 damage sethos|Ancient Rite: Thunderous Roar of Sand 2554.121247
+1670 damage sethos|Ancient Rite: Thunderous Roar of Sand 2299.814803
+1671 damage sethos|overload 13956.762441
+1671 damage sethos|overload 12406.011058
+1674 damage fischl|Thundering Retribution (A4) 2005.414569
+1676 damage fischl|Oz (Burst) 4452.020344
+1717 energy sethos 5.498795
+1717 energy fischl 3.299277
+1717 energy bennett 1.570579
+1717 energy kaedeharakazuha 1.099759
+1722 energy sethos -20.000000
+1732 damage sethos|Shadowpiercing Shot 16880.725362
+1735 damage fischl|Oz (Burst) 4452.020344
+1759 damage sethos|Aimed Shot 2004.705890
+1770 energy sethos 10.997591
+1770 energy fischl 6.598554
+1770 energy bennett 9.423474
+1770 energy kaedeharakazuha 6.598554
+1770 energy sethos 10.997591
+1770 energy fischl 6.598554
+1770 energy bennett 3.141158
+1770 energy kaedeharakazuha 2.199518
+1776 energy sethos 5.498795
+1776 energy fischl 3.299277
+1776 energy bennett 1.570579
+1776 energy kaedeharakazuha 1.099759
+1794 damage fischl|Oz (Burst) 4452.020344
+1797 energy sethos -20.000000
+1801 energy sethos 21.995182
+1801 energy fischl 13.197109
+1801 energy bennett 18.846949
+1801 energy kaedeharakazuha 13.197109
+1807 damage sethos|Shadowpiercing Shot 16880.725362
+1822 damage fischl|Evernight Raven (C6) 752.030464
+1828 damage sethos|Normal 0 1781.349934
+1835 energy sethos 5.498795
+1835 energy fischl 3.299277
+1835 energy bennett 1.570579
+1835 energy kaedeharakazuha 1.099759
+1839 damage fischl|Evernight Raven (C6) 752.030464
+1847 damage sethos|Normal 1 805.667567
+1850 energy sethos 1.000000
+1850 damage sethos|Normal 1 900.880178
+1853 damage fischl|Oz (Burst) 4452.020344
+1869 energy sethos -10.000000
+1879 damage sethos|Fully-Charged Aimed Shot 9721.549215
+1894 energy sethos 3.299277
+1894 energy fischl 3.299277
+1894 energy bennett 1.570579
+1894 energy kaedeharakazuha 1.832932
+1900 damage kaedeharakazuha|Chihayaburu (Press) 3571.447664
+1900 damage kaedeharakazuha|Chihayaburu (Press) 3215.848979
+1900 damage kaedeharakazuha|Chihayaburu (Press) 3215.848979
+1901 damage kaedeharakazuha|swirl-electro 5132.678046
+1904 damage fischl|Thundering Retribution (A4) 2562.474172
+1905 damage kaedeharakazuha|swirl-electro (aoe) 3570.558641
+1905 damage kaedeharakazuha|swirl-electro (aoe) 3570.558641
+1912 damage fischl|Oz (Burst) 5688.692662
+1953 energy sethos 3.299277
+1953 energy fischl 3.299277
+1953 energy bennett 1.570579
+1953 energy kaedeharakazuha 1.832932
+1971 damage fischl|Oz (Burst) 5688.692662
+1977 damage fischl|Evernight Raven (C6) 960.927815
+1980 energy sethos 3.299277
+1980 energy fischl 3.299277
+1980 energy bennett 1.570579
+1980 energy kaedeharakazuha 1.832932
+1980 damage kaedeharakazuha|Normal 0 1487.969686
+1981 damage kaedeharakazuha|overload 16262.115544
+1981 damage kaedeharakazuha|overload 14455.213817
+1984 damage fischl|Thundering Retribution (A4) 2562.474172
+2000 energy sethos 6.598554
+2000 energy fischl 6.598554
+2000 energy bennett 9.423474
+2000 energy kaedeharakazuha 10.997591
+2000 energy sethos 3.299277
+2000 energy fischl 3.299277
+2000 energy bennett 4.711737
+2000 energy kaedeharakazuha 16.496386
+2004 damage fischl|Evernight Raven (C6) 960.927815
+2005 damage kaedeharakazuha|Normal 1 1496.504885
+2012 energy sethos 3.299277
+2012 energy fischl 3.299277
+2012 energy bennett 1.570579
+2012 energy kaedeharakazuha 1.832932
+2030 damage fischl|Oz (Burst) 5688.692662
+2030 damage fischl|Evernight Raven (C6) 960.927815
+2036 damage kaedeharakazuha|Normal 2 853.519896
+2046 damage kaedeharakazuha|Normal 2 1024.223876
+2047 damage kaedeharakazuha|overload 16262.115544
+2047 damage kaedeharakazuha|overload 14455.213817
+2050 damage fischl|Thundering Retribution (A4) 2562.474172
+2071 energy sethos 3.299277
+2071 energy fischl 3.299277
+2071 energy bennett 1.570579
+2071 energy kaedeharakazuha 1.832932
+2071 damage fischl|Evernight Raven (C6) 960.927815
+2076 energy kaedeharakazuha 1.000000
+2076 damage kaedeharakazuha|Normal 3 2008.616823
+2089 damage fischl|Oz (Burst) 5688.692662
+2101 energy sethos 21.995182
+2101 energy fischl 13.197109
+2101 energy bennett 18.846949
+2101 energy kaedeharakazuha 13.197109
+2130 energy sethos 5.498795
+2130 energy fischl 3.299277
+2130 energy bennett 1.570579
+2130 energy kaedeharakazuha 1.099759
+2160 damage sethos|Ancient Rite: Thunderous Roar of Sand 7512.764740
+2160 damage sethos|Ancient Rite: Thunderous Roar of Sand 7279.449065
+2189 energy sethos 5.498795
+2189 energy fischl 3.299277
+2189 energy bennett 1.570579
+2189 energy kaedeharakazuha 1.099759
+2212 energy sethos -20.000000
+2222 damage sethos|Shadowpiercing Shot 17686.485082
+2250 energy sethos -20.000000
+2260 energy sethos 10.997591
+2260 energy fischl 6.598554
+2260 energy bennett 9.423474
+2260 energy kaedeharakazuha 6.598554
+2260 energy sethos 10.997591
+2260 energy fischl 6.598554
+2260 energy bennett 3.141158
+2260 energy kaedeharakazuha 2.199518
+2260 damage sethos|Shadowpiercing Shot 15674.914758
+2401 energy sethos 21.995182
+2401 energy fischl 13.197109
+2401 energy bennett 18.846949
+2401 energy kaedeharakazuha 13.197109
+2650 damage sethos|Ancient Rite: Thunderous Roar of Sand 2503.320567
+2650 damage sethos|Ancient Rite: Thunderous Roar of Sand 2254.072199
+2701 energy sethos 21.995182
+2701 energy fischl 13.197109
+2701 energy bennett 18.846949
+2701 energy kaedeharakazuha 13.197109
+2735 damage sethos|Dusk Bolt 0 4229.694075
+2750 energy sethos 10.997591
+2750 energy fischl 6.598554
+2750 energy bennett 9.423474
+2750 energy kaedeharakazuha 6.598554
+2750 energy sethos 10.997591
+2750 energy fischl 6.598554
+2750 energy bennett 3.141158
+2750 energy kaedeharakazuha 2.199518
+2754 damage sethos|Dusk Bolt 1 3145.399004
+2757 damage sethos|Dusk Bolt 1 3251.210658
+2813 damage sethos|Dusk Bolt 2 5033.861308
+2847 energy sethos 1.000000
+2847 damage sethos|Dusk Bolt 0 4229.694075
+2866 damage sethos|Dusk Bolt 1 2922.426485
+2869 damage sethos|Dusk Bolt 1 3020.737312
+2925 damage sethos|Dusk Bolt 2 4677.018588
+2959 damage sethos|Dusk Bolt 0 3929.857538
+2978 damage sethos|Dusk Bolt 1 2922.426485
+2981 damage sethos|Dusk Bolt 1 3020.737312
+3001 energy sethos 21.995182
+3001 energy fischl 13.197109
+3001 energy bennett 18.846949
+3001 energy kaedeharakazuha 13.197109
+3037 energy sethos 1.000000
+3037 damage sethos|Dusk Bolt 2 4677.018588
+3077 damage fischl|Oz (Summon) 10801.162871
+3077 damage fischl|Oz (Summon) 9725.722412
+3092 damage fischl|Evernight Raven (C6) 752.030464
+3107 damage fischl|Normal 0 938.059052
+3117 damage fischl|Evernight Raven (C6) 752.030464
+3128 damage fischl|Normal 1 994.744882
+3131 damage fischl|Oz (Skill) 4452.020344
+3137 energy sethos 6.598554
+3137 energy fischl 10.997591
+3137 energy bennett 9.423474
+3137 energy kaedeharakazuha 6.598554
+3139 damage fischl|Evernight Raven (C6) 752.030464
+3163 damage fischl|Normal 2 1236.116801
+3177 energy sethos 6.598554
+3177 energy fischl 10.997591
+3177 energy bennett 9.423474
+3177 energy kaedeharakazuha 6.598554
+3177 damage fischl|Evernight Raven (C6) 665.231010
+3190 damage fischl|Oz (Skill) 3938.167580
+3203 damage fischl|Normal 3 1226.973926
+3231 energy sethos 3.299277
+3231 energy fischl 3.299277
+3231 energy bennett 1.570579
+3231 energy kaedeharakazuha 1.832932
+3249 damage fischl|Oz (Skill) 4452.020344
+3287 damage kaedeharakazuha|Kazuha Slash 4325.500102
+3287 damage kaedeharakazuha|Kazuha Slash 3894.822602
+3287 damage kaedeharakazuha|Kazuha Slash 3894.822602
+3288 damage kaedeharakazuha|swirl-electro 5132.678046
+3288 damage kaedeharakazuha|swirl-electro 4909.518131
+3290 energy sethos 3.299277
+3290 energy fischl 3.299277
+3290 energy bennett 1.570579
+3290 energy kaedeharakazuha 1.832932
+3291 damage fischl|Thundering Retribution (A4) 2562.474172
+3292 damage kaedeharakazuha|swirl-electro (aoe) 4909.518131
+3292 damage kaedeharakazuha|swirl-electro (aoe) 3570.558641
+3292 damage kaedeharakazuha|swirl-electro (aoe) 5132.678046
+3301 energy sethos 13.197109
+3301 energy fischl 13.197109
+3301 energy bennett 18.846949
+3301 energy kaedeharakazuha 21.995182
+3308 damage fischl|Oz (Skill) 5688.692662
+3310 damage fischl|Evernight Raven (C6) 960.927815
+3313 damage kaedeharakazuha|Normal 0 696.762085
+3337 damage fischl|Evernight Raven (C6) 960.927815
+3338 damage kaedeharakazuha|Normal 1 700.758808
+3348 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 659.375015
+3348 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 638.897531
+3348 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 638.897531
+3348 damage kaedeharakazuha|Kazuha Slash (DoT) 1978.125046
+3348 damage kaedeharakazuha|Kazuha Slash (DoT) 1781.168873
+3348 damage kaedeharakazuha|Kazuha Slash (DoT) 1781.168873
+3349 energy sethos 3.299277
+3349 energy fischl 3.299277
+3349 energy bennett 1.570579
+3349 energy kaedeharakazuha 1.832932
+3349 damage kaedeharakazuha|swirl-electro 5132.678046
+3349 damage kaedeharakazuha|swirl-electro 4909.518131
+3349 damage kaedeharakazuha|swirl-electro 4909.518131
+3352 damage fischl|Thundering Retribution (A4) 2562.474172
+3353 damage kaedeharakazuha|swirl-electro (aoe) 4909.518131
+3353 damage kaedeharakazuha|swirl-electro (aoe) 4909.518131
+3353 damage kaedeharakazuha|swirl-electro (aoe) 5132.678046
+3353 damage kaedeharakazuha|swirl-electro (aoe) 0.000000
+3363 damage fischl|Evernight Raven (C6) 960.927815
+3367 damage fischl|Oz (Skill) 5688.692662
+3369 damage kaedeharakazuha|Normal 2 399.672324
+3379 damage kaedeharakazuha|Normal 2 479.606789
+3387 energy sethos 6.598554
+3387 energy fischl 6.598554
+3387 energy bennett 9.423474
+3387 energy kaedeharakazuha 10.997591
+3408 energy sethos 3.299277
+3408 energy fischl 3.299277
+3408 energy bennett 2.617632
+3408 energy kaedeharakazuha 1.099759
+3408 damage fischl|Evernight Raven (C6) 960.927815
+3411 damage bennett|Normal 0 621.722198
+3426 damage fischl|Oz (Skill) 5688.692662
+3433 damage bennett|Normal 1 596.517244
+3434 damage fischl|Evernight Raven (C6) 960.927815
+3457 damage fischl|Evernight Raven (C6) 960.927815
+3460 energy bennett 1.000000
+3460 damage bennett|Normal 2 762.149799
+3465 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 659.375015
+3465 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 638.897531
+3465 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 638.897531
+3465 damage kaedeharakazuha|Kazuha Slash (DoT) 1978.125046
+3465 damage kaedeharakazuha|Kazuha Slash (DoT) 1781.168873
+3465 damage kaedeharakazuha|Kazuha Slash (DoT) 1781.168873
+3466 damage kaedeharakazuha|swirl-electro 5132.678046
+3466 damage kaedeharakazuha|swirl-electro 4909.518131
+3466 damage kaedeharakazuha|swirl-electro 4909.518131
+3467 energy sethos 3.299277
+3467 energy fischl 3.299277
+3467 energy bennett 2.617632
+3467 energy kaedeharakazuha 1.099759
+3470 damage kaedeharakazuha|swirl-electro (aoe) 4909.518131
+3470 damage kaedeharakazuha|swirl-electro (aoe) 4909.518131
+3470 damage kaedeharakazuha|swirl-electro (aoe) 5132.678046
+3470 damage kaedeharakazuha|swirl-electro (aoe) 0.000000
+3484 energy sethos 3.299277
+3484 energy fischl 3.299277
+3484 energy bennett 2.617632
+3484 energy kaedeharakazuha 1.099759
+3484 damage bennett|Passion Overload (Press) 2090.537474
+3484 damage bennett|Passion Overload (Press) 1882.388721
+3485 damage fischl|Oz (Skill) 5688.692662
+3485 damage bennett|overload 10312.972023
+3485 damage bennett|overload 9167.086242
+3485 damage bennett|overload 0.000000
+3485 damage bennett|overload 0.000000
+3488 damage fischl|Thundering Retribution (A4) 2562.474172
+3491 energy sethos 6.598554
+3491 energy fischl 6.598554
+3491 energy bennett 15.705791
+3491 energy kaedeharakazuha 6.598554
+3526 energy sethos 3.299277
+3526 energy fischl 3.299277
+3526 energy bennett 2.617632
+3526 energy kaedeharakazuha 1.099759
+3544 damage fischl|Oz (Skill) 5688.692662
+3556 damage bennett|Fantastic Voyage 9221.321820
+3556 damage bennett|Fantastic Voyage 8303.181552
+3556 damage bennett|Fantastic Voyage 8303.181552
+3557 damage bennett|overload 10312.972023
+3557 damage bennett|overload 9167.086242
+3557 damage bennett|overload 9167.086242
+3560 damage fischl|Thundering Retribution (A4) 2562.474172
+3564 energy sethos 3.299277
+3564 energy fischl 3.299277
+3564 energy bennett 23.558686
+3564 energy kaedeharakazuha 3.299277
+3582 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 659.375015
+3582 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 638.897531
+3582 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 638.897531
+3582 damage kaedeharakazuha|Kazuha Slash (DoT) 1978.125046
+3582 damage kaedeharakazuha|Kazuha Slash (DoT) 1781.168873
+3582 damage kaedeharakazuha|Kazuha Slash (DoT) 1781.168873
+3583 damage kaedeharakazuha|overload 16262.115544
+3583 damage kaedeharakazuha|overload 14455.213817
+3583 damage kaedeharakazuha|swirl-electro 5132.678046
+3583 damage kaedeharakazuha|swirl-pyro 3570.558641
+3585 energy sethos 5.498795
+3585 energy fischl 3.299277
+3585 energy bennett 1.570579
+3585 energy kaedeharakazuha 1.099759
+3587 damage kaedeharakazuha|swirl-electro (aoe) 4909.518131
+3587 damage kaedeharakazuha|swirl-electro (aoe) 4909.518131
+3587 damage kaedeharakazuha|swirl-pyro (aoe) 4016.878471
+3588 damage kaedeharakazuha|overload 0.000000
+3588 damage kaedeharakazuha|overload 0.000000
+3595 damage sethos|Ancient Rite: Thunderous Roar of Sand 3769.817918
+3595 damage sethos|Ancient Rite: Thunderous Roar of Sand 3652.742827
+3601 energy sethos 21.995182
+3601 energy fischl 13.197109
+3601 energy bennett 18.846949
+3601 energy kaedeharakazuha 13.197109
+3603 damage fischl|Oz (Skill) 5688.692662
+3644 energy sethos 5.498795
+3644 energy fischl 3.299277
+3644 energy bennett 1.570579
+3644 energy kaedeharakazuha 1.099759
+3647 energy sethos -20.000000
+3657 damage sethos|Shadowpiercing Shot 22358.724616
+3662 damage fischl|Oz (Skill) 5688.692662
+3685 energy sethos -20.000000
+3695 energy sethos 10.997591
+3695 energy fischl 6.598554
+3695 energy bennett 9.423474
+3695 energy kaedeharakazuha 6.598554
+3695 energy sethos 10.997591
+3695 energy fischl 6.598554
+3695 energy bennett 3.141158
+3695 energy kaedeharakazuha 2.199518
+3695 damage sethos|Shadowpiercing Shot 22358.724616
+3699 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 659.375015
+3699 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 638.897531
+3699 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 638.897531
+3699 damage kaedeharakazuha|Kazuha Slash (DoT) 1978.125046
+3699 damage kaedeharakazuha|Kazuha Slash (DoT) 1781.168873
+3699 damage kaedeharakazuha|Kazuha Slash (DoT) 1781.168873
+3700 damage kaedeharakazuha|swirl-electro 5132.678046
+3700 damage kaedeharakazuha|swirl-electro 4909.518131
+3700 damage kaedeharakazuha|swirl-electro 4909.518131
+3703 energy sethos 5.498795
+3703 energy fischl 3.299277
+3703 energy bennett 1.570579
+3703 energy kaedeharakazuha 1.099759
+3704 damage kaedeharakazuha|swirl-electro (aoe) 4909.518131
+3704 damage kaedeharakazuha|swirl-electro (aoe) 4909.518131
+3704 damage kaedeharakazuha|swirl-electro (aoe) 5132.678046
+3704 damage kaedeharakazuha|swirl-electro (aoe) 0.000000
+3721 damage fischl|Oz (Skill) 5688.692662
+3723 energy sethos -20.000000
+3733 damage sethos|Shadowpiercing Shot 22358.724616
+3762 energy sethos 5.498795
+3762 energy fischl 3.299277
+3762 energy bennett 1.570579
+3762 energy kaedeharakazuha 1.099759
+3768 damage fischl|Evernight Raven (C6) 960.927815
+3774 damage sethos|Normal 0 1781.349934
+3780 damage fischl|Oz (Skill) 5688.692662
+3816 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 659.375015
+3816 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 638.897531
+3816 damage kaedeharakazuha|Kazuha Slash (Absorb DoT) 638.897531
+3816 damage kaedeharakazuha|Kazuha Slash (DoT) 1978.125046
+3816 damage kaedeharakazuha|Kazuha Slash (DoT) 1781.168873
+3816 damage kaedeharakazuha|Kazuha Slash (DoT) 1781.168873
+3817 damage kaedeharakazuha|swirl-electro 5132.678046
+3817 damage kaedeharakazuha|swirl-electro 4909.518131
+3817 damage kaedeharakazuha|swirl-electro 4909.518131
+3821 energy sethos 5.498795
+3821 energy fischl 3.299277
+3821 energy bennett 1.570579
+3821 energy kaedeharakazuha 1.099759
+3821 damage kaedeharakazuha|swirl-electro (aoe) 4909.518131
+3821 damage kaedeharakazuha|swirl-electro (aoe) 4909.518131
+3821 damage kaedeharakazuha|swirl-electro (aoe) 5132.678046
+3821 damage kaedeharakazuha|swirl-electro (aoe) 0.000000
+3880 energy sethos 5.498795
+3880 energy fischl 3.299277
+3880 energy bennett 1.570579
+3880 energy kaedeharakazuha 1.099759
+3901 energy sethos 21.995182
+3901 energy fischl 13.197109
+3901 energy bennett 18.846949
+3901 energy kaedeharakazuha 13.197109
+3971 damage sethos|Dusk Bolt 0 8517.976898
+3990 damage sethos|Dusk Bolt 1 4379.836535
+3993 energy sethos 1.000000
+3993 damage sethos|Dusk Bolt 1 4602.957006
+4049 damage sethos|Dusk Bolt 2 8361.955553
+4071 energy sethos 10.997591
+4071 energy fischl 6.598554
+4071 energy bennett 9.423474
+4071 energy kaedeharakazuha 6.598554
+4083 damage sethos|Dusk Bolt 0 6666.242790
+4201 energy sethos 13.197109
+4201 energy fischl 21.995182
+4201 energy bennett 18.846949
+4201 energy kaedeharakazuha 13.197109
+4501 energy sethos 13.197109
+4501 energy fischl 21.995182
+4501 energy bennett 18.846949
+4501 energy kaedeharakazuha 13.197109
+4595 damage fischl|Oz (Summon) 9554.491256
+4595 damage fischl|Oz (Summon) 8603.178274
+4608 damage fischl|Her Pilgrimage of Bleak (C4) 3766.540757
+4608 damage fischl|Her Pilgrimage of Bleak (C4) 3391.517219
+4608 damage fischl|Her Pilgrimage of Bleak (C4) 3391.517219
+4618 damage fischl|Midnight Phantasmagoria 7058.022320
+4649 damage fischl|Oz (Skill) 3938.167580
+4695 energy sethos 6.598554
+4695 energy fischl 10.997591
+4695 energy bennett 9.423474
+4695 energy kaedeharakazuha 6.598554
+4708 damage fischl|Oz (Skill) 3938.167580
+4749 energy sethos 3.299277
+4749 energy fischl 5.498795
+4749 energy bennett 1.570579
+4749 energy kaedeharakazuha 1.099759
+4758 damage fischl|Evernight Raven (C6) 665.231010
+4773 damage fischl|Normal 0 938.059052
+4783 damage fischl|Evernight Raven (C6) 665.231010
+4792 damage fischl|Oz (Burst) 3938.167580
+4794 damage fischl|Normal 1 994.744882
+4801 energy sethos 13.197109
+4801 energy fischl 21.995182
+4801 energy bennett 18.846949
+4801 energy kaedeharakazuha 13.197109
+4805 damage fischl|Evernight Raven (C6) 665.231010
+4808 energy sethos 3.299277
+4808 energy fischl 5.498795
+4808 energy bennett 1.570579
+4808 energy kaedeharakazuha 1.099759
+4829 damage fischl|Normal 2 1236.116801
+4844 damage sethos|Ancient Rite: Thunderous Roar of Sand 2270.957890
+4844 damage sethos|Ancient Rite: Thunderous Roar of Sand 2044.845200
+4851 damage fischl|Oz (Burst) 4452.020344
+4892 energy sethos 5.498795
+4892 energy fischl 3.299277
+4892 energy bennett 1.570579
+4892 energy kaedeharakazuha 1.099759
+4896 energy sethos -20.000000
+4906 damage sethos|Shadowpiercing Shot 11392.809527
+4910 damage fischl|Oz (Burst) 4452.020344
+4934 energy sethos -20.000000
+4944 energy sethos 10.997591
+4944 energy fischl 6.598554
+4944 energy bennett 9.423474
+4944 energy kaedeharakazuha 6.598554
+4944 energy sethos 10.997591
+4944 energy fischl 6.598554
+4944 energy bennett 3.141158
+4944 energy kaedeharakazuha 2.199518
+4944 damage sethos|Shadowpiercing Shot 11392.809527
+4951 energy sethos 5.498795
+4951 energy fischl 3.299277
+4951 energy bennett 1.570579
+4951 energy kaedeharakazuha 1.099759
+4969 damage fischl|Oz (Burst) 4452.020344
+4972 energy sethos -20.000000
+4982 damage sethos|Shadowpiercing Shot 11392.809527
+5010 energy sethos -20.000000
+5010 energy sethos 5.498795
+5010 energy fischl 3.299277
+5010 energy bennett 1.570579
+5010 energy kaedeharakazuha 1.099759
+5020 damage sethos|Shadowpiercing Shot 11392.809527
+5028 damage fischl|Oz (Burst) 4452.020344
+5069 energy sethos 5.498795
+5069 energy fischl 3.299277
+5069 energy bennett 1.570579
+5069 energy kaedeharakazuha 1.099759
+5087 damage fischl|Oz (Burst) 4452.020344
+5101 energy sethos 21.995182
+5101 energy fischl 13.197109
+5101 energy bennett 18.846949
+5101 energy kaedeharakazuha 13.197109
+5128 energy sethos 5.498795
+5128 energy fischl 3.299277
+5128 energy bennett 1.570579
+5128 energy kaedeharakazuha 1.099759
+5146 damage fischl|Oz (Burst) 4452.020344
+5187 energy sethos 5.498795
+5187 energy fischl 3.299277
+5187 energy bennett 1.570579
+5187 energy kaedeharakazuha 1.099759
+5205 damage fischl|Oz (Burst) 4452.020344
+5246 energy sethos 5.498795
+5246 energy fischl 3.299277
+5246 energy bennett 1.570579
+5246 energy kaedeharakazuha 1.099759
+5264 damage fischl|Oz (Burst) 4452.020344
+5305 energy sethos 5.498795
+5305 energy fischl 3.299277
+5305 energy bennett 1.570579
+5305 energy kaedeharakazuha 1.099759
+5323 damage fischl|Oz (Burst) 4452.020344
+5364 energy sethos 5.498795
+5364 energy fischl 3.299277
+5364 energy bennett 1.570579
+5364 energy kaedeharakazuha 1.099759
+5382 damage fischl|Oz (Burst) 4452.020344
+5401 energy sethos 21.995182
+5401 energy fischl 13.197109
+5401 energy bennett 18.846949
+5401 energy kaedeharakazuha 13.197109
+5423 energy sethos 5.498795
+5423 energy fischl 3.299277
+5423 energy bennett 1.570579
+5423 energy kaedeharakazuha 1.099759
+5441 damage fischl|Oz (Burst) 4452.020344
+5482 energy sethos 5.498795
+5482 energy fischl 3.299277
+5482 energy bennett 1.570579
+5482 energy kaedeharakazuha 1.099759
+5541 energy sethos 5.498795
+5541 energy fischl 3.299277
+5541 energy bennett 1.570579
+5541 energy kaedeharakazuha 1.099759
+5701 energy sethos 21.995182
+5701 energy fischl 13.197109
+5701 energy bennett 18.846949
+5701 energy kaedeharakazuha 13.197109
+5747 damage fischl|Normal 0 938.059052
+5747 damage fischl|Gaze of the Deep (C1) 254.611730
+5768 damage fischl|Normal 1 994.744882
+5768 energy fischl 1.000000
+5768 damage fischl|Gaze of the Deep (C1) 254.611730

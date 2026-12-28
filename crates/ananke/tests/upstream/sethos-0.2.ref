@@ -1,0 +1,674 @@
+28 energy sethos -20.000000
+38 damage sethos|Shadowpiercing Shot 8785.049163
+52 damage sethos|Ancient Rite: Thunderous Roar of Sand 2270.957890
+104 energy sethos -20.000000
+114 damage sethos|Shadowpiercing Shot 8785.049163
+138 energy sethos 10.997591
+138 energy fischl 6.598554
+138 energy xingqiu 8.463354
+138 energy bennett 9.423474
+142 energy sethos -20.000000
+152 energy sethos 10.997591
+152 energy fischl 6.598554
+152 energy xingqiu 2.821118
+152 energy bennett 3.141158
+152 damage sethos|Shadowpiercing Shot 8785.049163
+173 damage sethos|Normal 0 761.952199
+192 damage sethos|Normal 1 344.615337
+195 damage sethos|Normal 1 385.341472
+251 energy sethos 1.000000
+251 damage sethos|Normal 2 1071.471139
+257 energy sethos -10.000000
+267 damage sethos|Fully-Charged Aimed Shot 3017.552302
+301 energy sethos 21.995182
+301 energy fischl 13.197109
+301 energy xingqiu 16.926709
+301 energy bennett 18.846949
+601 energy sethos 21.995182
+601 energy fischl 13.197109
+601 energy xingqiu 16.926709
+601 energy bennett 18.846949
+901 energy sethos 21.995182
+901 energy fischl 13.197109
+901 energy xingqiu 16.926709
+901 energy bennett 18.846949
+971 damage sethos|Dusk Bolt 0 3314.745477
+990 damage sethos|Dusk Bolt 1 2556.861736
+993 damage sethos|Dusk Bolt 1 2630.820397
+1049 damage sethos|Dusk Bolt 2 3876.831873
+1071 energy sethos 10.997591
+1071 energy fischl 6.598554
+1071 energy xingqiu 8.463354
+1071 energy bennett 9.423474
+1083 damage sethos|Dusk Bolt 0 3314.745477
+1102 energy sethos 1.000000
+1102 damage sethos|Dusk Bolt 1 2556.861736
+1105 damage sethos|Dusk Bolt 1 2630.820397
+1161 damage sethos|Dusk Bolt 2 3876.831873
+1164 damage sethos|Ancient Rite: Thunderous Roar of Sand 2270.957890
+1199 damage sethos|Dusk Bolt 0 3314.745477
+1201 energy sethos 21.995182
+1201 energy fischl 13.197109
+1201 energy xingqiu 16.926709
+1201 energy bennett 18.846949
+1218 damage sethos|Dusk Bolt 1 2556.861736
+1221 damage sethos|Dusk Bolt 1 2630.820397
+1261 damage fischl|Oz (Summon) 10801.162871
+1264 energy sethos 6.598554
+1264 energy fischl 10.997591
+1264 energy xingqiu 2.821118
+1264 energy bennett 3.141158
+1276 damage fischl|Evernight Raven (C6) 752.030464
+1291 damage fischl|Normal 0 938.059052
+1301 damage fischl|Evernight Raven (C6) 752.030464
+1312 damage fischl|Normal 1 994.744882
+1315 damage fischl|Oz (Skill) 4452.020344
+1323 damage fischl|Evernight Raven (C6) 752.030464
+1347 damage fischl|Normal 2 1236.116801
+1361 energy sethos 6.598554
+1361 energy fischl 10.997591
+1361 energy xingqiu 8.463354
+1361 energy bennett 9.423474
+1361 damage fischl|Evernight Raven (C6) 665.231010
+1374 damage fischl|Oz (Skill) 3938.167580
+1385 damage fischl|Her Pilgrimage of Bleak (C4) 3766.540757
+1387 damage fischl|Normal 3 1226.973926
+1395 damage fischl|Midnight Phantasmagoria 7058.022320
+1415 energy sethos 3.299277
+1415 energy fischl 3.299277
+1415 energy xingqiu 2.350932
+1415 energy bennett 1.570579
+1425 energy sethos 3.299277
+1425 energy fischl 3.299277
+1425 energy xingqiu 2.350932
+1425 energy bennett 1.570579
+1425 damage xingqiu|Guhua Sword: Fatal Rainscreen 0 4934.948229
+1429 damage fischl|Thundering Retribution (A4) 2005.414569
+1435 damage xingqiu|electrocharged 4193.130743
+1449 damage xingqiu|Guhua Sword: Fatal Rainscreen 1 5616.441080
+1467 damage xingqiu|Xingqiu Orbital 0.000000
+1471 damage fischl|Thundering Retribution (A4) 2005.414569
+1474 energy sethos 3.299277
+1474 energy fischl 3.299277
+1474 energy xingqiu 2.350932
+1474 energy bennett 1.570579
+1495 damage fischl|electrocharged 4193.130743
+1499 damage fischl|Oz (Burst) 4452.020344
+1501 energy sethos 13.197109
+1501 energy fischl 13.197109
+1501 energy xingqiu 28.211182
+1501 energy bennett 18.846949
+1525 energy sethos 6.598554
+1525 energy fischl 6.598554
+1525 energy xingqiu 14.105591
+1525 energy bennett 9.423474
+1525 energy sethos 5.498795
+1525 energy fischl 5.498795
+1525 energy xingqiu 35.263977
+1525 energy bennett 7.852895
+1533 damage xingqiu|Normal 0 835.983142
+1533 damage fischl|Evernight Raven (C6) 752.030464
+1550 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+1550 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+1554 damage fischl|Thundering Retribution (A4) 2005.414569
+1555 damage fischl|electrocharged 4193.130743
+1557 damage fischl|Evernight Raven (C6) 752.030464
+1558 damage fischl|Oz (Burst) 4452.020344
+1560 damage xingqiu|Normal 1 854.491994
+1586 damage xingqiu|Normal 2 512.078235
+1587 damage fischl|Evernight Raven (C6) 752.030464
+1599 energy sethos 3.299277
+1599 energy fischl 3.299277
+1599 energy xingqiu 2.350932
+1599 energy bennett 1.570579
+1604 damage xingqiu|Normal 2 512.078235
+1615 damage fischl|electrocharged 4193.130743
+1617 damage fischl|Oz (Burst) 4452.020344
+1629 damage fischl|Evernight Raven (C6) 752.030464
+1630 damage xingqiu|Xingqiu Orbital 0.000000
+1634 damage fischl|Thundering Retribution (A4) 2005.414569
+1636 energy xingqiu 1.000000
+1636 damage xingqiu|Normal 3 1004.105213
+1638 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+1638 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+1638 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+1640 damage xingqiu|electrocharged 4193.130743
+1658 energy sethos 5.498795
+1658 energy fischl 3.299277
+1658 energy xingqiu 1.410559
+1658 energy bennett 1.570579
+1669 energy sethos 12.000000
+1669 damage sethos|Ancient Rite: Thunderous Roar of Sand 2554.121247
+1673 damage fischl|Thundering Retribution (A4) 2005.414569
+1676 damage fischl|Oz (Burst) 4452.020344
+1700 damage fischl|electrocharged 4193.130743
+1717 energy sethos 5.498795
+1717 energy fischl 3.299277
+1717 energy xingqiu 1.410559
+1717 energy bennett 1.570579
+1721 energy sethos -20.000000
+1731 damage sethos|Shadowpiercing Shot 9209.853681
+1735 damage fischl|Oz (Burst) 4452.020344
+1758 damage sethos|Aimed Shot 964.410246
+1769 energy sethos 10.997591
+1769 energy fischl 6.598554
+1769 energy xingqiu 8.463354
+1769 energy bennett 9.423474
+1769 energy sethos 10.997591
+1769 energy fischl 6.598554
+1769 energy xingqiu 2.821118
+1769 energy bennett 3.141158
+1773 energy sethos 5.498795
+1773 energy fischl 3.299277
+1773 energy xingqiu 1.410559
+1773 energy bennett 1.570579
+1773 damage xingqiu|Xingqiu Orbital 0.000000
+1776 energy sethos 5.498795
+1776 energy fischl 3.299277
+1776 energy xingqiu 1.410559
+1776 energy bennett 1.570579
+1783 damage xingqiu|electrocharged 4193.130743
+1794 damage fischl|Oz (Burst) 4452.020344
+1796 energy sethos -20.000000
+1801 energy sethos 21.995182
+1801 energy fischl 13.197109
+1801 energy xingqiu 16.926709
+1801 energy bennett 18.846949
+1806 damage sethos|Shadowpiercing Shot 9209.853681
+1810 damage fischl|Thundering Retribution (A4) 2005.414569
+1821 damage fischl|Evernight Raven (C6) 752.030464
+1827 damage sethos|Normal 0 856.959219
+1832 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+1832 energy xingqiu 3.000000
+1832 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+1832 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+1832 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+1832 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+1835 energy sethos 5.498795
+1835 energy fischl 3.299277
+1835 energy xingqiu 1.410559
+1835 energy bennett 1.570579
+1838 damage fischl|Evernight Raven (C6) 752.030464
+1843 damage xingqiu|electrocharged 4193.130743
+1846 damage sethos|Normal 1 387.585062
+1849 energy sethos 1.000000
+1849 damage sethos|Normal 1 433.389296
+1853 damage fischl|Oz (Burst) 4452.020344
+1868 energy sethos -10.000000
+1878 damage sethos|Fully-Charged Aimed Shot 4189.000170
+1882 damage fischl|Thundering Retribution (A4) 2005.414569
+1894 energy sethos 3.299277
+1894 energy fischl 3.299277
+1894 energy xingqiu 1.410559
+1894 energy bennett 2.617632
+1903 damage fischl|electrocharged 4193.130743
+1905 damage bennett|Passion Overload (Press) 5083.850230
+1906 damage bennett|overload 10312.972023
+1908 damage xingqiu|Xingqiu Orbital 0.000000
+1909 damage fischl|Thundering Retribution (A4) 2005.414569
+1912 damage fischl|Oz (Burst) 4452.020344
+1919 damage fischl|electrocharged 0.000000
+1950 damage fischl|Evernight Raven (C6) 752.030464
+1953 energy sethos 3.299277
+1953 energy fischl 3.299277
+1953 energy xingqiu 1.410559
+1953 energy bennett 2.617632
+1953 damage bennett|Normal 0 697.903042
+1967 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+1967 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+1971 damage fischl|Oz (Burst) 4452.020344
+1975 damage bennett|Normal 1 669.609676
+1976 damage fischl|Evernight Raven (C6) 752.030464
+1979 damage xingqiu|electrocharged 4193.130743
+1985 energy sethos 6.598554
+1985 energy fischl 6.598554
+1985 energy xingqiu 8.463354
+1985 energy bennett 15.705791
+1985 energy sethos 3.299277
+1985 energy fischl 3.299277
+1985 energy xingqiu 4.231677
+1985 energy bennett 23.558686
+1999 damage fischl|Evernight Raven (C6) 752.030464
+2002 damage bennett|Normal 2 855.537513
+2012 energy sethos 3.299277
+2012 energy fischl 3.299277
+2012 energy xingqiu 1.410559
+2012 energy bennett 2.617632
+2027 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+2027 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+2027 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+2030 damage fischl|Oz (Burst) 4452.020344
+2039 damage xingqiu|electrocharged 4193.130743
+2043 damage xingqiu|Xingqiu Orbital 0.000000
+2044 damage fischl|Evernight Raven (C6) 752.030464
+2059 damage bennett|Normal 3 935.028400
+2071 energy sethos 3.299277
+2071 energy fischl 3.299277
+2071 energy xingqiu 1.410559
+2071 energy bennett 2.617632
+2087 energy sethos 5.498795
+2087 energy fischl 3.299277
+2087 energy xingqiu 1.410559
+2087 energy bennett 1.570579
+2087 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+2087 energy xingqiu 3.000000
+2087 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+2087 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+2087 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+2087 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+2089 damage fischl|Oz (Burst) 4452.020344
+2099 damage xingqiu|electrocharged 4193.130743
+2101 energy sethos 21.995182
+2101 energy fischl 13.197109
+2101 energy xingqiu 16.926709
+2101 energy bennett 18.846949
+2130 energy sethos 5.498795
+2130 energy fischl 3.299277
+2130 energy xingqiu 1.410559
+2130 energy bennett 1.570579
+2159 energy sethos 12.000000
+2159 damage sethos|Ancient Rite: Thunderous Roar of Sand 2554.121247
+2169 damage sethos|electrocharged 10150.372684
+2178 damage xingqiu|Xingqiu Orbital 0.000000
+2188 damage xingqiu|electrocharged 4193.130743
+2189 energy sethos 5.498795
+2189 energy fischl 3.299277
+2189 energy xingqiu 1.410559
+2189 energy bennett 1.570579
+2211 energy sethos -20.000000
+2221 damage sethos|Shadowpiercing Shot 5840.185642
+2231 damage sethos|electrocharged 10150.372684
+2249 energy sethos -20.000000
+2259 energy sethos 10.997591
+2259 energy fischl 6.598554
+2259 energy xingqiu 8.463354
+2259 energy bennett 9.423474
+2259 energy sethos 10.997591
+2259 energy fischl 6.598554
+2259 energy xingqiu 2.821118
+2259 energy bennett 3.141158
+2259 damage sethos|Shadowpiercing Shot 4731.550822
+2313 damage xingqiu|Xingqiu Orbital 0.000000
+2323 damage xingqiu|electrocharged 4193.130743
+2383 damage xingqiu|electrocharged 4193.130743
+2401 energy sethos 21.995182
+2401 energy fischl 13.197109
+2401 energy xingqiu 16.926709
+2401 energy bennett 18.846949
+2448 energy sethos 5.498795
+2448 energy fischl 3.299277
+2448 energy xingqiu 1.410559
+2448 energy bennett 1.570579
+2448 damage xingqiu|Xingqiu Orbital 0.000000
+2458 damage xingqiu|electrocharged 4193.130743
+2583 damage xingqiu|Xingqiu Orbital 0.000000
+2649 energy sethos 12.000000
+2649 damage sethos|Ancient Rite: Thunderous Roar of Sand 2270.957890
+2659 damage sethos|electrocharged 10150.372684
+2701 energy sethos 21.995182
+2701 energy fischl 13.197109
+2701 energy xingqiu 16.926709
+2701 energy bennett 18.846949
+2719 damage sethos|electrocharged 10150.372684
+2734 damage sethos|Dusk Bolt 0 3314.745477
+2749 energy sethos 10.997591
+2749 energy fischl 6.598554
+2749 energy xingqiu 8.463354
+2749 energy bennett 9.423474
+2749 energy sethos 10.997591
+2749 energy fischl 6.598554
+2749 energy xingqiu 2.821118
+2749 energy bennett 3.141158
+2753 damage sethos|Dusk Bolt 1 2556.861736
+2756 damage sethos|Dusk Bolt 1 2630.820397
+2812 damage sethos|Dusk Bolt 2 3876.831873
+2846 energy sethos 1.000000
+2846 damage sethos|Dusk Bolt 0 3314.745477
+2865 damage sethos|Dusk Bolt 1 2556.861736
+2868 damage sethos|Dusk Bolt 1 2630.820397
+2924 damage sethos|Dusk Bolt 2 3876.831873
+2958 damage sethos|Dusk Bolt 0 3314.745477
+2977 damage sethos|Dusk Bolt 1 2556.861736
+2980 damage sethos|Dusk Bolt 1 2630.820397
+3001 energy sethos 21.995182
+3001 energy fischl 13.197109
+3001 energy xingqiu 16.926709
+3001 energy bennett 18.846949
+3036 energy sethos 1.000000
+3036 damage sethos|Dusk Bolt 2 3876.831873
+3076 damage fischl|Oz (Summon) 10801.162871
+3091 damage fischl|Evernight Raven (C6) 752.030464
+3106 damage fischl|Normal 0 938.059052
+3116 damage fischl|Evernight Raven (C6) 752.030464
+3127 damage fischl|Normal 1 994.744882
+3130 damage fischl|Oz (Skill) 4452.020344
+3136 energy sethos 6.598554
+3136 energy fischl 10.997591
+3136 energy xingqiu 8.463354
+3136 energy bennett 9.423474
+3138 damage fischl|Evernight Raven (C6) 752.030464
+3162 damage fischl|Normal 2 1236.116801
+3176 energy sethos 6.598554
+3176 energy fischl 10.997591
+3176 energy xingqiu 8.463354
+3176 energy bennett 9.423474
+3176 damage fischl|Evernight Raven (C6) 665.231010
+3189 damage fischl|Oz (Skill) 3938.167580
+3202 damage fischl|Normal 3 1226.973926
+3230 energy sethos 3.299277
+3230 energy fischl 3.299277
+3230 energy xingqiu 1.410559
+3230 energy bennett 2.617632
+3241 energy sethos 3.299277
+3241 energy fischl 3.299277
+3241 energy xingqiu 1.410559
+3241 energy bennett 2.617632
+3241 damage bennett|Fantastic Voyage 9221.321820
+3242 damage bennett|overload 10312.972023
+3245 damage fischl|Thundering Retribution (A4) 2005.414569
+3248 damage fischl|Oz (Skill) 4452.020344
+3267 damage fischl|Evernight Raven (C6) 752.030464
+3270 damage bennett|Normal 0 1380.801105
+3271 damage bennett|overload 10312.972023
+3289 energy sethos 3.299277
+3289 energy fischl 3.299277
+3289 energy xingqiu 1.410559
+3289 energy bennett 2.617632
+3292 damage bennett|Normal 1 1324.822682
+3293 damage fischl|Evernight Raven (C6) 752.030464
+3301 energy sethos 13.197109
+3301 energy fischl 13.197109
+3301 energy xingqiu 16.926709
+3301 energy bennett 31.411582
+3307 damage fischl|Oz (Skill) 4452.020344
+3316 damage fischl|Evernight Raven (C6) 752.030464
+3319 energy bennett 1.000000
+3319 damage bennett|Normal 2 1692.680891
+3321 energy sethos 6.598554
+3321 energy fischl 6.598554
+3321 energy xingqiu 8.463354
+3321 energy bennett 15.705791
+3348 energy sethos 3.299277
+3348 energy fischl 3.299277
+3348 energy xingqiu 2.350932
+3348 energy bennett 1.570579
+3349 damage xingqiu|Normal 0 835.983142
+3349 damage fischl|Evernight Raven (C6) 752.030464
+3366 damage fischl|Oz (Skill) 4452.020344
+3373 damage fischl|Evernight Raven (C6) 752.030464
+3376 damage xingqiu|Normal 1 1601.063059
+3402 damage xingqiu|Normal 2 959.481833
+3403 damage fischl|Evernight Raven (C6) 752.030464
+3407 energy sethos 3.299277
+3407 energy fischl 3.299277
+3407 energy xingqiu 2.350932
+3407 energy bennett 1.570579
+3420 damage xingqiu|Normal 2 959.481833
+3421 damage xingqiu|overload 5765.554772
+3424 damage fischl|Thundering Retribution (A4) 2005.414569
+3425 damage fischl|Oz (Skill) 4452.020344
+3440 damage xingqiu|Guhua Sword: Fatal Rainscreen 0 8903.443760
+3449 energy sethos 6.598554
+3449 energy fischl 6.598554
+3449 energy xingqiu 14.105591
+3449 energy bennett 9.423474
+3450 damage xingqiu|electrocharged 4193.130743
+3464 damage xingqiu|Guhua Sword: Fatal Rainscreen 1 10132.966946
+3466 energy sethos 3.299277
+3466 energy fischl 3.299277
+3466 energy xingqiu 2.350932
+3466 energy bennett 1.570579
+3468 damage fischl|Thundering Retribution (A4) 2005.414569
+3482 damage xingqiu|Xingqiu Orbital 0.000000
+3484 damage fischl|Oz (Skill) 4452.020344
+3510 damage xingqiu|electrocharged 4193.130743
+3525 energy sethos 3.299277
+3525 energy fischl 3.299277
+3525 energy xingqiu 2.350932
+3525 energy bennett 1.570579
+3540 energy sethos 5.498795
+3540 energy fischl 5.498795
+3540 energy xingqiu 35.263977
+3540 energy bennett 7.852895
+3543 damage fischl|Oz (Skill) 4452.020344
+3570 energy sethos 5.498795
+3570 energy fischl 3.299277
+3570 energy xingqiu 1.410559
+3570 energy bennett 1.570579
+3570 energy sethos 12.000000
+3570 damage xingqiu|electrocharged 4193.130743
+3570 damage sethos|Ancient Rite: Thunderous Roar of Sand 2554.121247
+3574 damage fischl|Thundering Retribution (A4) 2005.414569
+3584 energy sethos 5.498795
+3584 energy fischl 3.299277
+3584 energy xingqiu 1.410559
+3584 energy bennett 1.570579
+3601 energy sethos 21.995182
+3601 energy fischl 13.197109
+3601 energy xingqiu 16.926709
+3601 energy bennett 18.846949
+3602 damage fischl|Oz (Skill) 4452.020344
+3617 damage xingqiu|Xingqiu Orbital 0.000000
+3622 energy sethos -20.000000
+3627 damage xingqiu|electrocharged 4193.130743
+3632 damage sethos|Shadowpiercing Shot 11865.044087
+3636 damage fischl|Thundering Retribution (A4) 2005.414569
+3643 energy sethos 5.498795
+3643 energy fischl 3.299277
+3643 energy xingqiu 1.410559
+3643 energy bennett 1.570579
+3660 energy sethos -20.000000
+3661 damage fischl|Oz (Skill) 4452.020344
+3670 energy sethos 10.997591
+3670 energy fischl 6.598554
+3670 energy xingqiu 8.463354
+3670 energy bennett 9.423474
+3670 energy sethos 10.997591
+3670 energy fischl 6.598554
+3670 energy xingqiu 2.821118
+3670 energy bennett 3.141158
+3670 damage sethos|Shadowpiercing Shot 11865.044087
+3674 damage fischl|Thundering Retribution (A4) 2005.414569
+3687 damage fischl|electrocharged 4193.130743
+3698 energy sethos -20.000000
+3702 energy sethos 5.498795
+3702 energy fischl 3.299277
+3702 energy xingqiu 1.410559
+3702 energy bennett 1.570579
+3708 damage sethos|Shadowpiercing Shot 11865.044087
+3720 damage fischl|Oz (Skill) 4452.020344
+3743 damage fischl|Evernight Raven (C6) 752.030464
+3749 damage sethos|Normal 0 1450.789364
+3752 damage xingqiu|Xingqiu Orbital 0.000000
+3754 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3754 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3761 energy sethos 5.498795
+3761 energy fischl 3.299277
+3761 energy xingqiu 1.410559
+3761 energy bennett 1.570579
+3762 damage xingqiu|electrocharged 4193.130743
+3779 damage fischl|Oz (Skill) 4452.020344
+3820 energy sethos 5.498795
+3820 energy fischl 3.299277
+3820 energy xingqiu 1.410559
+3820 energy bennett 1.570579
+3822 damage xingqiu|electrocharged 4193.130743
+3879 energy sethos 5.498795
+3879 energy fischl 3.299277
+3879 energy xingqiu 1.410559
+3879 energy bennett 1.570579
+3887 energy sethos 5.498795
+3887 energy fischl 3.299277
+3887 energy xingqiu 1.410559
+3887 energy bennett 1.570579
+3887 damage xingqiu|Xingqiu Orbital 0.000000
+3897 damage xingqiu|electrocharged 4193.130743
+3901 energy sethos 21.995182
+3901 energy fischl 13.197109
+3901 energy xingqiu 16.926709
+3901 energy bennett 18.846949
+3957 damage xingqiu|electrocharged 4193.130743
+3971 damage sethos|Dusk Bolt 0 4565.673768
+3976 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3976 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3976 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3986 damage xingqiu|electrocharged 4193.130743
+3990 damage sethos|Dusk Bolt 1 3122.630921
+3993 energy sethos 1.000000
+3993 damage sethos|Dusk Bolt 1 3263.451354
+4022 damage xingqiu|Xingqiu Orbital 0.000000
+4036 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+4036 energy xingqiu 3.000000
+4036 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+4036 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+4036 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+4036 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+4046 damage xingqiu|electrocharged 4193.130743
+4049 damage sethos|Dusk Bolt 2 5635.910150
+4071 energy sethos 10.997591
+4071 energy fischl 6.598554
+4071 energy xingqiu 8.463354
+4071 energy bennett 9.423474
+4083 damage sethos|Dusk Bolt 0 4565.673768
+4106 damage sethos|electrocharged 10150.372684
+4157 damage xingqiu|Xingqiu Orbital 0.000000
+4201 energy sethos 13.197109
+4201 energy fischl 21.995182
+4201 energy xingqiu 16.926709
+4201 energy bennett 18.846949
+4292 damage xingqiu|Xingqiu Orbital 0.000000
+4427 damage xingqiu|Xingqiu Orbital 0.000000
+4501 energy sethos 13.197109
+4501 energy fischl 21.995182
+4501 energy xingqiu 16.926709
+4501 energy bennett 18.846949
+4562 damage xingqiu|Xingqiu Orbital 0.000000
+4594 energy sethos 3.299277
+4594 energy fischl 5.498795
+4594 energy xingqiu 1.410559
+4594 energy bennett 1.570579
+4594 damage fischl|Oz (Summon) 9554.491256
+4598 damage fischl|Thundering Retribution (A4) 1773.949361
+4604 damage fischl|electrocharged 4193.130743
+4607 damage fischl|Her Pilgrimage of Bleak (C4) 3766.540757
+4617 damage fischl|Midnight Phantasmagoria 7058.022320
+4648 damage fischl|Oz (Skill) 3938.167580
+4652 damage fischl|Thundering Retribution (A4) 1773.949361
+4664 damage fischl|electrocharged 4193.130743
+4694 energy sethos 6.598554
+4694 energy fischl 10.997591
+4694 energy xingqiu 8.463354
+4694 energy bennett 9.423474
+4707 damage fischl|Oz (Skill) 3938.167580
+4748 energy sethos 3.299277
+4748 energy fischl 5.498795
+4748 energy xingqiu 1.410559
+4748 energy bennett 1.570579
+4757 damage fischl|Evernight Raven (C6) 665.231010
+4772 damage fischl|Normal 0 938.059052
+4782 damage fischl|Evernight Raven (C6) 665.231010
+4791 damage fischl|Oz (Burst) 3938.167580
+4793 damage fischl|Normal 1 994.744882
+4801 energy sethos 13.197109
+4801 energy fischl 21.995182
+4801 energy xingqiu 16.926709
+4801 energy bennett 18.846949
+4804 damage fischl|Evernight Raven (C6) 665.231010
+4807 energy sethos 3.299277
+4807 energy fischl 5.498795
+4807 energy xingqiu 1.410559
+4807 energy bennett 1.570579
+4828 damage fischl|Normal 2 1236.116801
+4843 damage sethos|Ancient Rite: Thunderous Roar of Sand 2270.957890
+4850 damage fischl|Oz (Burst) 4452.020344
+4891 energy sethos 5.498795
+4891 energy fischl 3.299277
+4891 energy xingqiu 1.410559
+4891 energy bennett 1.570579
+4895 energy sethos -20.000000
+4905 damage sethos|Shadowpiercing Shot 8785.049163
+4909 damage fischl|Oz (Burst) 4452.020344
+4933 energy sethos -20.000000
+4943 energy sethos 10.997591
+4943 energy fischl 6.598554
+4943 energy xingqiu 8.463354
+4943 energy bennett 9.423474
+4943 energy sethos 10.997591
+4943 energy fischl 6.598554
+4943 energy xingqiu 2.821118
+4943 energy bennett 3.141158
+4943 damage sethos|Shadowpiercing Shot 8785.049163
+4950 energy sethos 5.498795
+4950 energy fischl 3.299277
+4950 energy xingqiu 1.410559
+4950 energy bennett 1.570579
+4968 damage fischl|Oz (Burst) 4452.020344
+4971 energy sethos -20.000000
+4981 damage sethos|Shadowpiercing Shot 8785.049163
+5009 energy sethos -20.000000
+5009 energy sethos 5.498795
+5009 energy fischl 3.299277
+5009 energy xingqiu 1.410559
+5009 energy bennett 1.570579
+5019 damage sethos|Shadowpiercing Shot 8785.049163
+5027 damage fischl|Oz (Burst) 4452.020344
+5068 energy sethos 5.498795
+5068 energy fischl 3.299277
+5068 energy xingqiu 1.410559
+5068 energy bennett 1.570579
+5086 damage fischl|Oz (Burst) 4452.020344
+5101 energy sethos 21.995182
+5101 energy fischl 13.197109
+5101 energy xingqiu 16.926709
+5101 energy bennett 18.846949
+5127 energy sethos 5.498795
+5127 energy fischl 3.299277
+5127 energy xingqiu 1.410559
+5127 energy bennett 1.570579
+5145 damage fischl|Oz (Burst) 4452.020344
+5186 energy sethos 5.498795
+5186 energy fischl 3.299277
+5186 energy xingqiu 1.410559
+5186 energy bennett 1.570579
+5204 damage fischl|Oz (Burst) 4452.020344
+5245 energy sethos 5.498795
+5245 energy fischl 3.299277
+5245 energy xingqiu 1.410559
+5245 energy bennett 1.570579
+5263 damage fischl|Oz (Burst) 4452.020344
+5304 energy sethos 5.498795
+5304 energy fischl 3.299277
+5304 energy xingqiu 1.410559
+5304 energy bennett 1.570579
+5322 damage fischl|Oz (Burst) 4452.020344
+5363 energy sethos 5.498795
+5363 energy fischl 3.299277
+5363 energy xingqiu 1.410559
+5363 energy bennett 1.570579
+5381 damage fischl|Oz (Burst) 4452.020344
+5401 energy sethos 21.995182
+5401 energy fischl 13.197109
+5401 energy xingqiu 16.926709
+5401 energy bennett 18.846949
+5422 energy sethos 5.498795
+5422 energy fischl 3.299277
+5422 energy xingqiu 1.410559
+5422 energy bennett 1.570579
+5440 damage fischl|Oz (Burst) 4452.020344
+5481 energy sethos 5.498795
+5481 energy fischl 3.299277
+5481 energy xingqiu 1.410559
+5481 energy bennett 1.570579
+5540 energy sethos 5.498795
+5540 energy fischl 3.299277
+5540 energy xingqiu 1.410559
+5540 energy bennett 1.570579
+5701 energy sethos 21.995182
+5701 energy fischl 13.197109
+5701 energy xingqiu 16.926709
+5701 energy bennett 18.846949
+5746 damage fischl|Normal 0 938.059052
+5746 damage fischl|Gaze of the Deep (C1) 254.611730
+5767 damage fischl|Normal 1 994.744882
+5767 energy fischl 1.000000
+5767 damage fischl|Gaze of the Deep (C1) 254.611730

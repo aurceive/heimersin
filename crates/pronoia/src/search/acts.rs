@@ -48,6 +48,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "sandrone" => v.extend(BEAMS.map(|b| (b, false))),
         "mitya" => v.extend([("skill[hold=1]", true), ("skill[recast=1]", false), ("charge", false)]),
         "faruzan" | "yelan" | "ororon" | "ganyu" | "kujousara" | "tighnari" | "chasca" | "jahoda" | "collei" | "lyney" | "gorou" => v.push(("aim", false)),
+        // the piercing shot, or a short one that takes half as much energy
+        "sethos" => v.extend([("aim", false), ("aim[hold=1]", false)]),
         // two paws, or five of a stronger shield
         "diona" => v.extend([("skill[hold=1]", true), ("aim", false)]),
         // the early charge only takes the debt, and a dash must follow it

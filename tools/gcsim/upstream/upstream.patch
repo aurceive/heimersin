@@ -1159,3 +1159,54 @@
  			// special check to account for edge case if shard just spawned and will arrive before it can be picked up
  			if c.Core.F+travel < cs.EarliestPickup {
  				continue
+--- a/internal/characters/yanfei/attack.go
++++ b/internal/characters/yanfei/attack.go
+@@ -54,6 +54,7 @@
+ 		if done {
+ 			return
+ 		}
++		c.dropOldSeals()
+ 		if c.sealCount < c.maxTags {
+ 			c.sealCount++
+ 		}
+--- a/internal/characters/yanfei/burst.go
++++ b/internal/characters/yanfei/burst.go
+@@ -50,6 +50,7 @@
+ 			return
+ 		}
+ 		// Create max seals on hit
++		c.dropOldSeals()
+ 		if c.sealCount < c.maxTags {
+ 			c.sealCount = c.maxTags
+ 		}
+@@ -103,6 +104,7 @@
+ 		if !c.StatusIsActive(burstBuffKey) {
+ 			return
+ 		}
++		c.dropOldSeals()
+ 		if c.sealCount < c.maxTags {
+ 			c.sealCount++
+ 		}
+--- a/internal/characters/yanfei/skill.go
++++ b/internal/characters/yanfei/skill.go
+@@ -38,6 +38,7 @@
+ 			return
+ 		}
+ 		// Create max seals on hit
++		c.dropOldSeals()
+ 		if c.sealCount < c.maxTags {
+ 			c.sealCount = c.maxTags
+ 		}
+--- a/internal/characters/yanfei/yanfei.go
++++ b/internal/characters/yanfei/yanfei.go
+@@ -92,3 +92,10 @@
+ 	}
+ 	return c.Character.AnimationStartDelay(k)
+ }
++
++// the seals are gone when their time has passed, not only when the next charged attack looks at them
++func (c *char) dropOldSeals() {
++	if !c.StatusIsActive(sealBuffKey) {
++		c.sealCount = 0
++	}
++}

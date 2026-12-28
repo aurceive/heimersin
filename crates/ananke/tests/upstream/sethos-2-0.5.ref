@@ -1,0 +1,495 @@
+28 energy sethos -20.000000
+38 damage sethos|Shadowpiercing Shot 7660.967428
+52 damage sethos|Ancient Rite: Thunderous Roar of Sand 1781.447186
+104 energy sethos -20.000000
+114 damage sethos|Shadowpiercing Shot 7660.967428
+138 energy sethos 10.997591
+138 energy nahida 6.047280
+138 energy kukishinobu 6.598554
+138 energy xingqiu 8.463354
+142 energy sethos -20.000000
+152 energy sethos 10.997591
+152 energy nahida 2.015760
+152 energy kukishinobu 6.598554
+152 energy xingqiu 2.821118
+152 damage sethos|Shadowpiercing Shot 7660.967428
+173 damage sethos|Normal 0 761.952199
+192 damage sethos|Normal 1 344.615337
+195 damage sethos|Normal 1 385.341472
+251 energy sethos 1.000000
+251 damage sethos|Normal 2 1071.471139
+257 energy sethos -10.000000
+267 damage sethos|Fully-Charged Aimed Shot 1910.894905
+301 energy sethos 21.995182
+301 energy nahida 12.094560
+301 energy kukishinobu 13.197109
+301 energy xingqiu 16.926709
+601 energy sethos 21.995182
+601 energy nahida 12.094560
+601 energy kukishinobu 13.197109
+601 energy xingqiu 16.926709
+901 energy sethos 21.995182
+901 energy nahida 12.094560
+901 energy kukishinobu 13.197109
+901 energy xingqiu 16.926709
+971 damage sethos|Dusk Bolt 0 2616.127682
+990 damage sethos|Dusk Bolt 1 2136.190291
+993 damage sethos|Dusk Bolt 1 2183.025346
+1049 damage sethos|Dusk Bolt 2 2972.074463
+1071 energy sethos 10.997591
+1071 energy nahida 6.047280
+1071 energy kukishinobu 6.598554
+1071 energy xingqiu 8.463354
+1083 damage sethos|Dusk Bolt 0 2616.127682
+1102 energy sethos 1.000000
+1102 damage sethos|Dusk Bolt 1 2136.190291
+1105 damage sethos|Dusk Bolt 1 2183.025346
+1161 damage sethos|Dusk Bolt 2 2972.074463
+1164 damage sethos|Ancient Rite: Thunderous Roar of Sand 1781.447186
+1199 damage sethos|Dusk Bolt 0 2616.127682
+1201 energy sethos 21.995182
+1201 energy nahida 12.094560
+1201 energy kukishinobu 13.197109
+1201 energy xingqiu 16.926709
+1218 damage sethos|Dusk Bolt 1 2136.190291
+1221 damage sethos|Dusk Bolt 1 2183.025346
+1236 energy sethos 3.299277
+1236 energy nahida 1.679800
+1236 energy kukishinobu 3.299277
+1236 energy xingqiu 1.410559
+1236 damage nahida|All Schemes to Know (Press) 1709.928469
+1264 energy sethos 6.598554
+1264 energy nahida 3.359600
+1264 energy kukishinobu 6.598554
+1264 energy xingqiu 2.821118
+1274 damage nahida|Normal 0 5634.460343
+1277 damage nahida|Tri-Karma Purification 12694.509667
+1296 damage nahida|Normal 1 785.297643
+1329 damage nahida|Normal 2 974.324288
+1336 energy sethos 6.598554
+1336 energy nahida 10.078800
+1336 energy kukishinobu 6.598554
+1336 energy xingqiu 8.463354
+1377 energy sethos 3.299277
+1377 energy nahida 15.118200
+1377 energy kukishinobu 3.299277
+1377 energy xingqiu 4.231677
+1381 damage nahida|Normal 3 6018.919051
+1501 energy sethos 13.197109
+1501 energy nahida 20.157600
+1501 energy kukishinobu 13.197109
+1501 energy xingqiu 16.926709
+1504 hp kukishinobu 0.700000000
+1515 damage kukishinobu|Sanctifying Ring 4690.837664
+1518 damage nahida|Tri-Karma Purification 14396.919112
+1606 energy sethos 3.299277
+1606 energy nahida 1.007880
+1606 energy kukishinobu 5.498795
+1606 energy xingqiu 1.410559
+1606 damage kukishinobu|Gyoei Narukami Kariyama Rite 4584.236977
+1615 energy sethos 6.598554
+1615 energy nahida 6.047280
+1615 energy kukishinobu 10.997591
+1615 energy xingqiu 8.463354
+1617 hp kukishinobu 0.814742122
+1619 damage kukishinobu|Grass Ring of Sanctification 516.440671
+1623 damage kukishinobu|Gyoei Narukami Kariyama Rite 1193.645221
+1630 damage kukishinobu|Normal 0 695.613171
+1635 damage kukishinobu|Thundergrass Mark (C4) 4996.555838
+1638 damage nahida|Tri-Karma Purification 12694.509667
+1640 damage kukishinobu|Gyoei Narukami Kariyama Rite 1193.645221
+1656 damage kukishinobu|Normal 1 635.498453
+1657 damage kukishinobu|Gyoei Narukami Kariyama Rite 4584.236977
+1674 damage kukishinobu|Gyoei Narukami Kariyama Rite 1193.645221
+1679 damage kukishinobu|Normal 2 846.513383
+1691 damage kukishinobu|Gyoei Narukami Kariyama Rite 1193.645221
+1707 hp kukishinobu 0.929484243
+1708 damage kukishinobu|Gyoei Narukami Kariyama Rite 4584.236977
+1709 damage kukishinobu|Grass Ring of Sanctification 3907.032427
+1739 damage kukishinobu|Normal 3 1085.745426
+1774 energy sethos 12.000000
+1774 damage sethos|Ancient Rite: Thunderous Roar of Sand 5297.286285
+1777 damage nahida|Tri-Karma Purification 12694.509667
+1799 damage kukishinobu|Grass Ring of Sanctification 488.084816
+1801 energy sethos 21.995182
+1801 energy nahida 12.094560
+1801 energy kukishinobu 13.197109
+1801 energy xingqiu 16.926709
+1826 energy sethos -20.000000
+1836 damage sethos|Shadowpiercing Shot 16673.722486
+1863 damage sethos|Aimed Shot 690.618047
+1874 energy sethos 10.997591
+1874 energy nahida 6.047280
+1874 energy kukishinobu 6.598554
+1874 energy xingqiu 8.463354
+1874 energy sethos 10.997591
+1874 energy nahida 2.015760
+1874 energy kukishinobu 6.598554
+1874 energy xingqiu 2.821118
+1877 energy sethos 5.498795
+1877 energy nahida 9.070920
+1877 energy kukishinobu 3.299277
+1877 energy xingqiu 4.231677
+1889 damage kukishinobu|Grass Ring of Sanctification 3533.128858
+1892 damage nahida|Tri-Karma Purification 12694.509667
+1901 energy sethos -20.000000
+1911 energy sethos 5.498795
+1911 energy nahida 1.007880
+1911 energy kukishinobu 3.299277
+1911 energy xingqiu 1.410559
+1911 damage sethos|Shadowpiercing Shot 16673.722486
+1932 damage sethos|Normal 0 828.457113
+1951 damage sethos|Normal 1 374.694144
+1954 energy sethos 1.000000
+1954 damage sethos|Normal 1 418.974949
+1973 energy sethos -10.000000
+1979 damage kukishinobu|Grass Ring of Sanctification 488.084816
+1983 damage sethos|Fully-Charged Aimed Shot 8913.357492
+1988 damage kukishinobu|Thundergrass Mark (C4) 4651.008125
+2006 damage xingqiu|Guhua Sword: Fatal Rainscreen 0 4934.948229
+2009 damage nahida|Tri-Karma Purification 12694.509667
+2030 damage xingqiu|Guhua Sword: Fatal Rainscreen 1 5616.441080
+2048 damage xingqiu|Xingqiu Orbital 0.000000
+2069 damage kukishinobu|Grass Ring of Sanctification 3533.128858
+2081 damage xingqiu|Normal 0 754.961318
+2101 energy sethos 13.197109
+2101 energy nahida 12.094560
+2101 energy kukishinobu 13.197109
+2101 energy xingqiu 28.211182
+2106 energy sethos 6.598554
+2106 energy nahida 6.047280
+2106 energy kukishinobu 6.598554
+2106 energy xingqiu 14.105591
+2106 energy sethos 5.498795
+2106 energy nahida 5.039400
+2106 energy kukishinobu 5.498795
+2106 energy xingqiu 35.263977
+2108 damage xingqiu|Normal 1 771.676328
+2129 damage kukishinobu|hyperbloom 23243.573999
+2129 damage kukishinobu|hyperbloom 23243.573999
+2132 damage nahida|Tri-Karma Purification 12694.509667
+2134 damage xingqiu|Normal 2 462.448630
+2152 damage xingqiu|Normal 2 462.448630
+2159 damage kukishinobu|Grass Ring of Sanctification 488.084816
+2184 energy xingqiu 1.000000
+2184 damage xingqiu|Normal 3 906.789332
+2219 damage kukishinobu|hyperbloom 23721.035654
+2219 damage xingqiu|Xingqiu Orbital 0.000000
+2249 energy sethos 5.498795
+2249 energy nahida 1.007880
+2249 energy kukishinobu 3.299277
+2249 energy xingqiu 1.410559
+2249 damage kukishinobu|Grass Ring of Sanctification 3533.128858
+2252 damage nahida|Tri-Karma Purification 12694.509667
+2264 energy sethos 12.000000
+2264 damage sethos|Ancient Rite: Thunderous Roar of Sand 7062.242058
+2309 damage kukishinobu|hyperbloom 24198.497309
+2316 energy sethos -20.000000
+2326 damage sethos|Shadowpiercing Shot 11633.691343
+2331 damage kukishinobu|Thundergrass Mark (C4) 4651.008125
+2339 damage kukishinobu|Grass Ring of Sanctification 488.084816
+2352 energy sethos 5.498795
+2352 energy nahida 9.070920
+2352 energy kukishinobu 3.299277
+2352 energy xingqiu 4.231677
+2354 energy sethos -20.000000
+2354 damage xingqiu|Xingqiu Orbital 0.000000
+2364 energy sethos 10.997591
+2364 energy nahida 6.047280
+2364 energy kukishinobu 6.598554
+2364 energy xingqiu 8.463354
+2364 energy sethos 10.997591
+2364 energy nahida 2.015760
+2364 energy kukishinobu 6.598554
+2364 energy xingqiu 2.821118
+2364 damage sethos|Shadowpiercing Shot 10310.534810
+2367 damage nahida|Tri-Karma Purification 12694.509667
+2401 energy sethos 21.995182
+2401 energy nahida 12.094560
+2401 energy kukishinobu 13.197109
+2401 energy xingqiu 16.926709
+2429 damage kukishinobu|Grass Ring of Sanctification 3533.128858
+2489 damage kukishinobu|hyperbloom 24675.958964
+2489 damage xingqiu|Xingqiu Orbital 0.000000
+2492 damage nahida|Tri-Karma Purification 12694.509667
+2624 damage xingqiu|Xingqiu Orbital 0.000000
+2627 damage nahida|Tri-Karma Purification 12694.509667
+2701 energy sethos 21.995182
+2701 energy nahida 12.094560
+2701 energy kukishinobu 13.197109
+2701 energy xingqiu 16.926709
+2754 energy sethos 5.498795
+2754 energy nahida 1.007880
+2754 energy kukishinobu 3.299277
+2754 energy xingqiu 1.410559
+2754 energy sethos 12.000000
+2754 damage sethos|Ancient Rite: Thunderous Roar of Sand 2189.579749
+2757 damage nahida|Tri-Karma Purification 12694.509667
+2759 damage xingqiu|Xingqiu Orbital 0.000000
+2814 damage sethos|hyperbloom 25187.515821
+2814 damage sethos|hyperbloom 25187.515821
+2839 damage sethos|Dusk Bolt 0 7863.365294
+2854 energy sethos 10.997591
+2854 energy nahida 6.047280
+2854 energy kukishinobu 6.598554
+2854 energy xingqiu 8.463354
+2854 energy sethos 10.997591
+2854 energy nahida 2.015760
+2854 energy kukishinobu 6.598554
+2854 energy xingqiu 2.821118
+2857 energy sethos 5.498795
+2857 energy nahida 9.070920
+2857 energy kukishinobu 3.299277
+2857 energy xingqiu 4.231677
+2858 damage sethos|Dusk Bolt 1 2766.477723
+2861 damage sethos|Dusk Bolt 1 2824.042768
+2894 damage xingqiu|Xingqiu Orbital 0.000000
+2899 damage sethos|hyperbloom 25187.515821
+2917 damage sethos|Dusk Bolt 2 3793.864373
+2951 energy sethos 1.000000
+2951 damage sethos|Dusk Bolt 0 3356.369582
+2970 damage sethos|Dusk Bolt 1 2766.477723
+2973 damage sethos|Dusk Bolt 1 2824.042768
+3001 energy sethos 21.995182
+3001 energy nahida 12.094560
+3001 energy kukishinobu 13.197109
+3001 energy xingqiu 16.926709
+3011 damage sethos|hyperbloom 25187.515821
+3029 damage sethos|Dusk Bolt 2 3793.864373
+3063 damage sethos|Dusk Bolt 0 3356.369582
+3082 damage sethos|Dusk Bolt 1 2766.477723
+3085 damage sethos|Dusk Bolt 1 2824.042768
+3141 energy sethos 1.000000
+3141 damage sethos|Dusk Bolt 2 3793.864373
+3156 energy sethos 3.299277
+3156 energy nahida 1.679800
+3156 energy kukishinobu 3.299277
+3156 energy xingqiu 1.410559
+3156 damage nahida|All Schemes to Know (Press) 2089.912573
+3194 damage nahida|Normal 0 5634.460343
+3197 damage nahida|Tri-Karma Purification 12694.509667
+3216 damage nahida|Normal 1 785.297643
+3241 energy sethos 6.598554
+3241 energy nahida 10.078800
+3241 energy kukishinobu 6.598554
+3241 energy xingqiu 8.463354
+3249 damage nahida|Normal 2 974.324288
+3256 energy sethos 6.598554
+3256 energy nahida 10.078800
+3256 energy kukishinobu 6.598554
+3256 energy xingqiu 8.463354
+3297 energy sethos 3.299277
+3297 energy nahida 15.118200
+3297 energy kukishinobu 3.299277
+3297 energy xingqiu 4.231677
+3301 energy sethos 13.197109
+3301 energy nahida 20.157600
+3301 energy kukishinobu 13.197109
+3301 energy xingqiu 16.926709
+3301 energy nahida 1.000000
+3301 damage nahida|Normal 3 6018.919051
+3331 damage xingqiu|Xingqiu Orbital 0.000000
+3355 damage xingqiu|Normal 0 835.983142
+3372 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3372 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3375 damage nahida|Tri-Karma Purification 6354.165954
+3382 damage xingqiu|Normal 1 854.491994
+3408 damage xingqiu|Normal 2 512.078235
+3426 damage xingqiu|Normal 2 512.078235
+3455 energy sethos 6.598554
+3455 energy nahida 6.047280
+3455 energy kukishinobu 10.997591
+3455 energy xingqiu 8.463354
+3458 damage kukishinobu|Normal 0 781.744018
+3481 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3481 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3481 damage xingqiu|Guhua Sword: Raincutter 2251.852622
+3484 damage kukishinobu|Normal 1 714.185893
+3494 damage xingqiu|Xingqiu Orbital 0.000000
+3507 energy kukishinobu 1.000000
+3507 damage kukishinobu|Normal 2 951.328699
+3515 hp kukishinobu 0.650638970
+3526 energy sethos 3.299277
+3526 energy nahida 1.007880
+3526 energy kukishinobu 5.498795
+3526 energy xingqiu 1.410559
+3526 damage kukishinobu|Sanctifying Ring 1417.473931
+3558 energy sethos 6.598554
+3558 energy nahida 6.047280
+3558 energy kukishinobu 10.997591
+3558 energy xingqiu 8.463354
+3586 damage kukishinobu|hyperbloom 23243.573999
+3586 damage kukishinobu|hyperbloom 23243.573999
+3586 damage kukishinobu|hyperbloom 0.000000
+3586 damage kukishinobu|hyperbloom 0.000000
+3589 damage nahida|Tri-Karma Purification 6354.165954
+3601 energy sethos 13.197109
+3601 energy nahida 12.094560
+3601 energy kukishinobu 21.995182
+3601 energy xingqiu 16.926709
+3617 damage kukishinobu|Gyoei Narukami Kariyama Rite 4238.689264
+3628 hp kukishinobu 0.760243023
+3629 damage xingqiu|Xingqiu Orbital 0.000000
+3630 damage kukishinobu|Grass Ring of Sanctification 536.617903
+3634 damage kukishinobu|Gyoei Narukami Kariyama Rite 1193.645221
+3651 damage kukishinobu|Gyoei Narukami Kariyama Rite 1193.645221
+3654 energy sethos 12.000000
+3654 damage sethos|Ancient Rite: Thunderous Roar of Sand 5209.158010
+3668 damage kukishinobu|Gyoei Narukami Kariyama Rite 4238.689264
+3685 damage kukishinobu|Gyoei Narukami Kariyama Rite 1193.645221
+3702 damage kukishinobu|Gyoei Narukami Kariyama Rite 1193.645221
+3706 energy sethos -20.000000
+3716 damage sethos|Shadowpiercing Shot 15108.301603
+3719 damage kukishinobu|Gyoei Narukami Kariyama Rite 4238.689264
+3720 damage kukishinobu|Grass Ring of Sanctification 3581.661946
+3721 damage kukishinobu|Thundergrass Mark (C4) 4651.008125
+3728 damage kukishinobu|hyperbloom 23721.035654
+3744 energy sethos -20.000000
+3754 energy sethos 10.997591
+3754 energy nahida 6.047280
+3754 energy kukishinobu 6.598554
+3754 energy xingqiu 8.463354
+3754 energy sethos 10.997591
+3754 energy nahida 2.015760
+3754 energy kukishinobu 6.598554
+3754 energy xingqiu 2.821118
+3754 damage sethos|Shadowpiercing Shot 15108.301603
+3757 damage nahida|Tri-Karma Purification 13100.415402
+3764 damage xingqiu|Xingqiu Orbital 0.000000
+3782 energy sethos -20.000000
+3792 damage sethos|Shadowpiercing Shot 15108.301603
+3810 damage kukishinobu|Grass Ring of Sanctification 536.617903
+3833 damage sethos|Normal 0 923.464133
+3838 energy sethos 5.498795
+3838 energy nahida 1.007880
+3838 energy kukishinobu 3.299277
+3838 energy xingqiu 1.410559
+3838 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3838 energy xingqiu 3.000000
+3838 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3838 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3838 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3838 damage xingqiu|Guhua Sword: Raincutter 1977.236449
+3848 damage xingqiu|electrocharged 4193.130743
+3857 energy sethos 5.498795
+3857 energy nahida 9.070920
+3857 energy kukishinobu 3.299277
+3857 energy xingqiu 4.231677
+3870 damage kukishinobu|hyperbloom 24198.497309
+3899 damage xingqiu|Xingqiu Orbital 0.000000
+3900 damage kukishinobu|Grass Ring of Sanctification 536.617903
+3901 energy sethos 21.995182
+3901 energy nahida 12.094560
+3901 energy kukishinobu 13.197109
+3901 energy xingqiu 16.926709
+3909 damage xingqiu|electrocharged 4193.130743
+3960 damage kukishinobu|hyperbloom 24675.958964
+3960 damage kukishinobu|hyperbloom 24675.958964
+3963 damage nahida|Tri-Karma Purification 6354.165954
+3990 damage kukishinobu|Grass Ring of Sanctification 536.617903
+4034 damage xingqiu|Xingqiu Orbital 0.000000
+4080 damage kukishinobu|Grass Ring of Sanctification 3533.128858
+4140 damage kukishinobu|hyperbloom 24675.958964
+4140 damage kukishinobu|hyperbloom 24675.958964
+4143 energy sethos 5.498795
+4143 energy nahida 1.007880
+4143 energy kukishinobu 3.299277
+4143 energy xingqiu 1.410559
+4143 damage nahida|Tri-Karma Purification 12694.509667
+4169 damage xingqiu|Xingqiu Orbital 0.000000
+4170 damage kukishinobu|Grass Ring of Sanctification 488.084816
+4201 energy sethos 21.995182
+4201 energy nahida 12.094560
+4201 energy kukishinobu 13.197109
+4201 energy xingqiu 16.926709
+4213 damage sethos|Dusk Bolt 0 7464.357439
+4218 damage xingqiu|Guhua Sword: Raincutter 1785.606622
+4218 damage xingqiu|Guhua Sword: Raincutter 1785.606622
+4218 damage kukishinobu|Thundergrass Mark (C4) 1605.964082
+4228 damage xingqiu|electrocharged 4193.130743
+4232 damage sethos|Dusk Bolt 1 2766.477723
+4235 energy sethos 1.000000
+4235 damage sethos|Dusk Bolt 1 2824.042768
+4260 damage kukishinobu|Grass Ring of Sanctification 488.084816
+4273 damage sethos|hyperbloom 25187.515821
+4278 damage xingqiu|Guhua Sword: Raincutter 2033.607542
+4278 damage xingqiu|Guhua Sword: Raincutter 2033.607542
+4278 damage xingqiu|Guhua Sword: Raincutter 2033.607542
+4288 damage xingqiu|electrocharged 4193.130743
+4291 damage sethos|Dusk Bolt 2 3793.864373
+4294 damage nahida|Tri-Karma Purification 5948.260219
+4304 damage xingqiu|Xingqiu Orbital 0.000000
+4313 energy sethos 10.997591
+4313 energy nahida 6.047280
+4313 energy kukishinobu 6.598554
+4313 energy xingqiu 8.463354
+4320 damage kukishinobu|hyperbloom 24675.958964
+4325 damage sethos|Dusk Bolt 0 3356.369582
+4340 damage nahida|All Schemes to Know (Press) 2089.912573
+4350 damage kukishinobu|Grass Ring of Sanctification 488.084816
+4385 damage sethos|hyperbloom 25187.515821
+4394 energy sethos 3.299277
+4394 energy nahida 15.118200
+4394 energy kukishinobu 3.299277
+4394 energy xingqiu 4.231677
+4410 damage kukishinobu|hyperbloom 24675.958964
+4440 energy sethos 6.598554
+4440 energy nahida 10.078800
+4440 energy kukishinobu 6.598554
+4440 energy xingqiu 8.463354
+4440 damage kukishinobu|Grass Ring of Sanctification 488.084816
+4494 damage nahida|Normal 0 6215.591374
+4497 damage nahida|Tri-Karma Purification 16680.511026
+4501 energy sethos 13.197109
+4501 energy nahida 20.157600
+4501 energy kukishinobu 13.197109
+4501 energy xingqiu 16.926709
+4516 damage nahida|Normal 1 785.297643
+4549 damage nahida|Normal 2 974.324288
+4572 energy sethos 5.498795
+4572 energy nahida 1.007880
+4572 energy kukishinobu 3.299277
+4572 energy xingqiu 1.410559
+4572 energy sethos 12.000000
+4572 damage sethos|Ancient Rite: Thunderous Roar of Sand 6294.333529
+4624 energy sethos -20.000000
+4634 damage sethos|Shadowpiercing Shot 16969.861766
+4662 energy sethos -20.000000
+4672 energy sethos 10.997591
+4672 energy nahida 2.015760
+4672 energy kukishinobu 6.598554
+4672 energy xingqiu 2.821118
+4672 damage sethos|Shadowpiercing Shot 16969.861766
+4675 damage nahida|Tri-Karma Purification 12694.509667
+4700 energy sethos -20.000000
+4710 damage sethos|Shadowpiercing Shot 15784.753179
+4734 energy sethos 10.997591
+4734 energy nahida 6.047280
+4734 energy kukishinobu 6.598554
+4734 energy xingqiu 8.463354
+4801 energy sethos 21.995182
+4801 energy nahida 12.094560
+4801 energy kukishinobu 13.197109
+4801 energy xingqiu 16.926709
+4891 energy sethos -10.997591
+4901 energy sethos 5.498795
+4901 energy nahida 1.007880
+4901 energy kukishinobu 3.299277
+4901 energy xingqiu 1.410559
+4901 damage sethos|Shadowpiercing Shot 16969.861766
+4904 damage nahida|Tri-Karma Purification 12694.509667
+5004 energy sethos 5.498795
+5004 energy nahida 9.070920
+5004 energy kukishinobu 3.299277
+5004 energy xingqiu 4.231677
+5101 energy sethos 21.995182
+5101 energy nahida 12.094560
+5101 energy kukishinobu 13.197109
+5101 energy xingqiu 16.926709
+5401 energy sethos 21.995182
+5401 energy nahida 12.094560
+5401 energy kukishinobu 13.197109
+5401 energy xingqiu 16.926709
+5626 damage nahida|Normal 0 5085.483851
+5629 damage nahida|Tri-Karma Purification 13647.690840
+5648 damage nahida|Normal 1 785.297643
