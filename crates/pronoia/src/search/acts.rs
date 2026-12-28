@@ -56,6 +56,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "kinich" => v = vec![("attack[direction=0]", false), ("dash", false), ("jump", false), ("skill", true), ("burst", true)],
         // she plunges only from the charged attack
         "varesa" => v.push(("charge, high_plunge", false)),
+        // on the board momentum comes with movement, once in 42 frames: 43 frames of walking are two touches and 85 are three
+        "mualani" => v.extend([("walk[f=43]", false), ("walk[f=85]", false), ("charge", false)]),
         "linnea" => v.push((CRUSH, true)),
         "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),
