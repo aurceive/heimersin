@@ -35,11 +35,13 @@ impl Sim {
         self.chars[c].status_duration(BLESSING, self.f)
     }
 
-    /// Enters the blessing with this many points for `dur` frames; the kit's `blessing_ends` ends it.
+    /// Enters the blessing with this many points for `dur` frames (−1: until the kit ends it); the kit's `blessing_ends` ends it.
     pub fn enter_blessing(&mut self, c: usize, points: f64, dur: i32) {
         self.ext::<Nightsoul>(c).points = points;
         self.add_status(c, BLESSING, dur, true);
-        self.set_blessing_time(c, dur);
+        if dur > 0 {
+            self.set_blessing_time(c, dur);
+        }
     }
 
     /// The blessing ends in `dur` frames from now, whatever was left of it.

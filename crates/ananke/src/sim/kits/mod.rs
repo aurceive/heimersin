@@ -35,6 +35,7 @@ pub mod valeriy;
 pub mod varka;
 pub mod watcher;
 pub mod xiangling;
+pub mod mavuika;
 pub mod xilonen;
 pub mod xingqiu;
 pub mod yaemiko;
@@ -55,13 +56,14 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 40] = [
+pub const HEROES: [&str; 41] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
     "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai", "yelan",
     "arlecchino",
     "citlali",
     "xilonen",
+    "mavuika",
 ];
 
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
@@ -91,6 +93,7 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "arlecchino" => &arlecchino::Arlecchino,
         "citlali" => &citlali::Citlali,
         "xilonen" => &xilonen::Xilonen,
+        "mavuika" => &mavuika::Mavuika,
         "yelan" => &yelan::Yelan,
         "fischl" => &fischl::Fischl,
         "kaedeharakazuha" => &kazuha::Kazuha,
@@ -112,7 +115,7 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
 
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
-        "danica" | "varka" | "sandrone" => WeaponClass::Claymore,
+        "danica" | "varka" | "sandrone" | "mavuika" => WeaponClass::Claymore,
         "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" | "citlali" => WeaponClass::Catalyst,
         "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" | "xilonen" => WeaponClass::Sword,
         "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" => WeaponClass::Bow,
@@ -123,7 +126,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
 
 /// Heroes of Natlan: they set off Nightsoul Bursts.
 pub fn from_natlan(key: &str) -> bool {
-    matches!(key, "citlali" | "xilonen")
+    matches!(key, "citlali" | "xilonen" | "mavuika")
 }
 
 /// Создание персонажа: энергия, число ударов обычной атаки, созвездия талантов, состояние.
@@ -155,6 +158,7 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "arlecchino" => arlecchino::new(sim, c, params),
         "citlali" => citlali::new(sim, c, params),
         "xilonen" => xilonen::new(sim, c, params),
+        "mavuika" => mavuika::new(sim, c, params),
         "yelan" => yelan::new(sim, c, params),
         "fischl" => fischl::new(sim, c, params),
         "kaedeharakazuha" => kazuha::new(sim, c, params),

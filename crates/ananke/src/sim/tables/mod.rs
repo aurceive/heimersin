@@ -42,3 +42,4 @@ pub mod yelan;
 pub mod arlecchino;
 pub mod citlali;
 pub mod xilonen;
+pub mod mavuika;
