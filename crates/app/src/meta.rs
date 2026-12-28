@@ -77,7 +77,9 @@ fn named(id: &str, en: bool) -> Option<String> {
     if id.starts_with("traveler-story") {
         return Some(if en { "Traveler, story quests" } else { "Путешественник, задания историй" }.into());
     }
-    let key = FROM.iter().find(|x| id.starts_with(x.0))?.1;
+    // a key that begins with the full name of its source needs no line above
+    let own = || c.sets.keys().chain(c.weapons.keys()).chain(c.heroes.keys()).filter(|k| id.starts_with(k.as_str())).max_by_key(|k| k.len());
+    let key = FROM.iter().find(|x| id.starts_with(x.0)).map(|x| x.1).or_else(|| own().map(String::as_str))?;
     if let Some(x) = c.weapons.get(key) {
         return Some(if en { &x.en } else { &x.name }.clone());
     }
