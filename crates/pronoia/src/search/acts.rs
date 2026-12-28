@@ -50,6 +50,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "faruzan" | "yelan" | "ororon" | "ganyu" | "kujousara" | "tighnari" | "chasca" | "jahoda" | "collei" | "lyney" | "gorou" => v.push(("aim", false)),
         // the piercing shot, or a short one that takes half as much energy
         "sethos" => v.extend([("aim", false), ("aim[hold=1]", false)]),
+        // the charged skill gives a third particle
+        "candace" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "yunjin" => v.extend([("skill[hold=1]", true), ("skill[hold=2]", true), ("charge", false)]),
         // a held photo marks for twelve seconds instead of six
         "charlotte" => v.extend([("skill[hold=1]", true), ("charge", false)]),

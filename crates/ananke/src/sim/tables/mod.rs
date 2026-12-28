@@ -94,3 +94,5 @@ pub mod barbara;
 pub mod dori;
 pub mod yunjin;
 pub mod charlotte;
+pub mod noelle;
+pub mod candace;

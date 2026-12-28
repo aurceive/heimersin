@@ -1258,3 +1258,21 @@
  	c.Core.QueueParticle(c.Base.Key.String(), skillHoldParticleCount, attributes.Cryo, c.ParticleDelay)
  }
  
+--- a/internal/characters/noelle/skill.go
++++ b/internal/characters/noelle/skill.go
+@@ -68,14 +68,7 @@
+ 	}, skillHitmark)
+ 
+ 	// handle C4
+-	if c.Base.Cons >= 4 {
+-		c.Core.Tasks.Add(func() {
+-			if c.shieldTimer == c.Core.F {
+-				// deal damage
+-				c.explodeShield()
+-			}
+-		}, 720)
+-	}
++	// C4: the end of the shield itself makes it burst, a task here would do it twice
+ 
+ 	c.SetCDWithDelay(action.ActionSkill, 24*60, 6)
+ 

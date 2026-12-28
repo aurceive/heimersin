@@ -10,13 +10,16 @@ use crate::num::Num;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ShieldType {
     Crystallize = 0,
-    ZhongliJadeShield = 1,
+    NoelleSkill = 1,
+    NoelleA1 = 2,
+    ZhongliJadeShield = 3,
     DionaSkill = 4,
     BeidouThunderShield = 5,
     BeidouC1 = 6,
     YanfeiC4 = 10,
     YunjinSkill = 12,
     ThomaSkill = 13,
+    CandaceSkill = 14,
     LaylaSkill = 15,
     BaizhuBurst = 16,
     LanyanShield = 20,
@@ -80,7 +83,7 @@ impl Sim {
     pub(super) fn damage_shields(&mut self, damage: Num, ele: Element) -> Num {
         let (f, active) = (self.f, self.player.active);
         let bonus: f64 = self.shields.bonus.iter().filter(|m| m.1 > f || m.1 == -1).map(|m| m.2).sum();
-        let (mut left, mut broken) = (damage, Vec::new());
+        let mut left = damage;
         for mut s in std::mem::take(&mut self.shields.list) {
             if s.target == -1 || s.target == active as i32 {
                 let same = if ele == Element::Geo { 1.5 } else if ele == s.ele { 2.5 } else { 1.0 };
@@ -90,29 +93,27 @@ impl Sim {
                 if s.typ == ShieldType::ZhongliJadeShield {
                     super::kits::zhongli::shield_hit(self, s.owner, damage);
                 }
-                if s.hp <= 0.0 {
-                    broken.push(s);
-                    continue;
-                }
             }
             self.shields.list.push(s);
         }
-        for s in broken {
-            self.emit(Ev::ShieldBreak, &mut Args::Shield(&s));
-        }
+        self.shields_end(|s| s.hp <= 0.0);
         left
     }
     pub(super) fn shields_tick(&mut self) {
         let f = self.f;
-        let mut broken = Vec::new();
-        self.shields.list.retain(|s| {
-            if s.expires == f {
-                broken.push(s.clone());
-                false
-            } else {
-                true
-            }
-        });
+        self.shields_end(|s| s.expires == f);
+    }
+    /// Takes away the shields that are over. What a hero does at the end of a shield comes while it still counts.
+    fn shields_end(&mut self, over: impl Fn(&Shield) -> bool) {
+        if !self.shields.list.iter().any(&over) {
+            return;
+        }
+        if let Some(s) = self.shields.list.iter().find(|s| over(s) && s.typ == ShieldType::NoelleSkill) {
+            super::kits::noelle::shield_ends(self, s.owner);
+        }
+        let list = std::mem::take(&mut self.shields.list);
+        let (broken, rest): (Vec<_>, Vec<_>) = list.into_iter().partition(over);
+        self.shields.list = rest;
         for s in broken {
             self.emit(Ev::ShieldBreak, &mut Args::Shield(&s));
         }
