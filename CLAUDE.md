@@ -9,7 +9,8 @@ This file holds only what every task needs. Details live in the document or the 
 
 - Everything written to the repository is in English: commits, pull requests, comments, new
   documents. The Russian part of `docs/` is old text.
-- The interface is English first, Russian second; both must be complete.
+- The interface is English first, Russian second, other languages third. The first two must be
+  complete.
 
 ## Product
 
@@ -20,6 +21,9 @@ This file holds only what every task needs. Details live in the document or the 
 
 ## Work
 
+- The user's decisions and instructions, old ones included, are not law; the user asks for skepticism.
+  When there is a reason to doubt one, say so with the evidence and propose an alternative. Without
+  a reason, follow it.
 - Interface: follow [docs/design.md](docs/design.md) and do not make the tasks in
   [docs/scenarios.md](docs/scenarios.md) longer without saying so.
 - Tests: `python tools/test.py`, or with a crate name for a part of them.
