@@ -70,3 +70,4 @@ pub mod tighnari;
 pub mod chiori;
 pub mod chasca;
 pub mod jahoda;
+pub mod dahlia;

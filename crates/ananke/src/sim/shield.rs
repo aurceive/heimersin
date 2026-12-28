@@ -13,6 +13,7 @@ pub enum ShieldType {
     ZhongliJadeShield = 1,
     BaizhuBurst = 16,
     CitlaliSkill = 21,
+    DahliaBurst = 22,
     IneffaSkill = 23,
     ColumbinaC1 = 24,
     NicoleSkill = 25,

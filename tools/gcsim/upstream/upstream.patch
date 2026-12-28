@@ -984,3 +984,40 @@
  	c.a1Init()
  	c.a4Init()
  	c.c6Init()
+--- a/internal/characters/dahlia/asc.go
++++ b/internal/characters/dahlia/asc.go
+@@ -98,6 +98,9 @@
+ 		if c.Core.Player.Active() != src {
+ 			return
+ 		}
++		if !c.StatusIsActive(burstFavonianFavor) {
++			return
++		}
+ 
+ 		// Calcuate Attack Speed buff (max 20%)
+ 		// If C6, add another 10% Attack Speed
+--- a/internal/characters/dahlia/burst.go
++++ b/internal/characters/dahlia/burst.go
+@@ -77,7 +77,10 @@
+ 		// (team members should technically get it but only he can extend it with hitlag)
+ 		c.AddStatus(burstFavonianFavor, favonianFavorDuration, true)
+ 		c.QueueCharTask(func() {
+-			c.removeShield()
++			// the next burst may have prolonged it already
++			if !c.StatusIsActive(burstFavonianFavor) {
++				c.removeShield()
++			}
+ 		}, favonianFavorDuration)
+ 
+ 		// Create shield
+--- a/internal/characters/dahlia/charge.go
++++ b/internal/characters/dahlia/charge.go
+@@ -28,7 +28,7 @@
+ func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
+ 	ai := info.AttackInfo{
+ 		ActorIndex: c.Index(),
+-		AttackTag:  attacks.AttackTagNormal,
++		AttackTag:  attacks.AttackTagExtra,
+ 		ICDTag:     attacks.ICDTagNormalAttack,
+ 		ICDGroup:   attacks.ICDGroupDefault,
+ 		StrikeType: attacks.StrikeTypeSlash,
