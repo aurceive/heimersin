@@ -5,6 +5,7 @@ pub mod alyosha;
 pub mod anastasya;
 pub mod arlecchino;
 pub mod bennett;
+pub mod chevreuse;
 pub mod citlali;
 pub mod columbina;
 pub mod danica;
@@ -15,6 +16,7 @@ pub mod fischl;
 pub mod flins;
 pub mod furina;
 pub mod hutao;
+pub mod iansan;
 pub mod illuga;
 pub mod ineffa;
 pub mod kaeya;
@@ -59,7 +61,7 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 44] = [
+pub const HEROES: [&str; 46] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
     "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai", "yelan",
@@ -70,6 +72,8 @@ pub const HEROES: [&str; 44] = [
     "neuvillette",
     "escoffier",
     "skirk",
+    "iansan",
+    "chevreuse",
 ];
 
 pub fn kit(key: &str) -> Option<&'static dyn Kit> {
@@ -103,6 +107,8 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "neuvillette" => &neuvillette::Neuvillette,
         "escoffier" => &escoffier::Escoffier,
         "skirk" => &skirk::Skirk,
+        "iansan" => &iansan::Iansan,
+        "chevreuse" => &chevreuse::Chevreuse,
         "yelan" => &yelan::Yelan,
         "fischl" => &fischl::Fischl,
         "kaedeharakazuha" => &kazuha::Kazuha,
@@ -128,14 +134,14 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" | "citlali" | "neuvillette" => WeaponClass::Catalyst,
         "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" | "xilonen" | "skirk" => WeaponClass::Sword,
         "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" => WeaponClass::Bow,
-        "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" | "escoffier" => WeaponClass::Spear,
+        "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" | "escoffier" | "iansan" | "chevreuse" => WeaponClass::Spear,
         _ => return None,
     })
 }
 
 /// Heroes of Natlan: they set off Nightsoul Bursts.
 pub fn from_natlan(key: &str) -> bool {
-    matches!(key, "citlali" | "xilonen" | "mavuika")
+    matches!(key, "citlali" | "xilonen" | "mavuika" | "iansan")
 }
 
 /// Создание персонажа: энергия, число ударов обычной атаки, созвездия талантов, состояние.
@@ -171,6 +177,8 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "neuvillette" => neuvillette::new(sim, c, params),
         "escoffier" => escoffier::new(sim, c, params),
         "skirk" => skirk::new(sim, c, params),
+        "iansan" => iansan::new(sim, c, params),
+        "chevreuse" => chevreuse::new(sim, c, params),
         "yelan" => yelan::new(sim, c, params),
         "fischl" => fischl::new(sim, c, params),
         "kaedeharakazuha" => kazuha::new(sim, c, params),
@@ -192,9 +200,9 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
 
 pub(crate) fn body(key: &str) -> Body {
     match key {
-        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" | "citlali" | "skirk" | "escoffier" => Body::Girl,
+        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" | "citlali" | "skirk" | "escoffier" | "chevreuse" => Body::Girl,
         "varka" | "flins" | "valeriy" | "kaeya" | "zhongli" | "neuvillette" => Body::Male,
-        "prune" | "nahida" => Body::Loli,
+        "prune" | "nahida" | "iansan" => Body::Loli,
         "durin" | "mitya" | "alyosha" | "bennett" | "xingqiu" | "kaedeharakazuha" | "albedo" | "illuga" => Body::Boy,
         _ => Body::Lady,
     }
