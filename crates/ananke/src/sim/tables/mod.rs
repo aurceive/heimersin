@@ -52,3 +52,5 @@ pub mod nilou;
 pub mod kokomi;
 pub mod emilie;
 pub mod kinich;
+pub mod ororon;
+pub mod baizhu;
