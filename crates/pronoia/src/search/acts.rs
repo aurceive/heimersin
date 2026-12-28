@@ -55,6 +55,13 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "lisa" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         // gcsim has no charged attack of hers
         "dehya" => {}
+        // the skill is only a leap, the hit is the plunge from it; gcsim has no charged attack of his
+        "gaming" => {
+            v.retain(|a| a.0 != "skill");
+            v.push(("skill, low_plunge", true));
+        }
+        // a longer roll takes the field for too long; no charged attack in gcsim either
+        "sayu" => v.push(("skill[short_hold=1]", true)),
         "yunjin" => v.extend([("skill[hold=1]", true), ("skill[hold=2]", true), ("charge", false)]),
         // a held photo marks for twelve seconds instead of six
         "charlotte" => v.extend([("skill[hold=1]", true), ("charge", false)]),

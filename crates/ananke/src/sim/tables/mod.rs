@@ -98,3 +98,5 @@ pub mod noelle;
 pub mod candace;
 pub mod dehya;
 pub mod lisa;
+pub mod gaming;
+pub mod sayu;

@@ -1303,3 +1303,23 @@
  				}
  				rand := c.Core.Rand.Float64()
  				switch c.previousDischargeCount {
+--- a/internal/characters/gaming/cons.go
++++ b/internal/characters/gaming/cons.go
+@@ -41,14 +41,15 @@
+ 	m := make([]float64, attributes.EndStatType)
+ 	m[attributes.ATKP] = 0.2
+ 	c.Core.Events.Subscribe(event.OnHeal, func(args ...any) {
+-		hi := args[0].(*info.HealInfo)
++		// by who is healed: a healing of the whole party has no target of its own
++		target := args[1].(int)
+ 		overheal := args[3].(float64)
+ 
+ 		if overheal <= 0 {
+ 			return
+ 		}
+ 
+-		if hi.Target != c.Index() {
++		if target != c.Index() {
+ 			return
+ 		}
+ 
