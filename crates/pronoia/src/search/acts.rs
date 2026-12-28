@@ -47,7 +47,7 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         // луч: длина в кадрах, удар раз в секунду; без длины — пока не кончится расшифровка
         "sandrone" => v.extend(BEAMS.map(|b| (b, false))),
         "mitya" => v.extend([("skill[hold=1]", true), ("skill[recast=1]", false), ("charge", false)]),
-        "faruzan" | "yelan" | "ororon" | "ganyu" | "kujousara" | "tighnari" | "chasca" | "jahoda" | "collei" | "lyney" => v.push(("aim", false)),
+        "faruzan" | "yelan" | "ororon" | "ganyu" | "kujousara" | "tighnari" | "chasca" | "jahoda" | "collei" | "lyney" | "gorou" => v.push(("aim", false)),
         // two paws, or five of a stronger shield
         "diona" => v.extend([("skill[hold=1]", true), ("aim", false)]),
         // the early charge only takes the debt, and a dash must follow it

@@ -1146,3 +1146,16 @@
  	c.Character = tmpl.NewWithWrapper(s, w)
  
  	c.EnergyMax = 60
+--- a/internal/characters/gorou/burst.go
++++ b/internal/characters/gorou/burst.go
+@@ -141,8 +141,8 @@
+ 				continue
+ 			}
+ 			// approximate sucking in as 0.4m per frame (~8m distance took 20f to arrive at gorou)
+-			distance := cs.Pos().Distance(collapseArea.Shape.Pos())
+-			travel := int(math.Ceil(distance / 0.4))
++			// a shard lies 2.5 m away on average, not at a random point
++			travel := int(math.Ceil(2.5 / 0.4))
+ 			// special check to account for edge case if shard just spawned and will arrive before it can be picked up
+ 			if c.Core.F+travel < cs.EarliestPickup {
+ 				continue

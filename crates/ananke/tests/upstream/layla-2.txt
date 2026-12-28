@@ -1,0 +1,49 @@
+# The stars under the shield: Layla C2, fischl, bennett, shenhe
+layla char lvl=90/90 cons=2 talent=9,9,9;
+layla add weapon="favoniussword" refine=5 lvl=90/90;
+layla add set="noblesseoblige" count=4;
+layla add stats hp=4780 atk=311 hp%=0.466 cryo%=0.466 cr=0.311;
+layla add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+fischl char lvl=90/90 cons=6 talent=9,9,9;
+fischl add weapon="favoniuswarbow" refine=5 lvl=90/90;
+fischl add set="goldentroupe" count=4;
+fischl add stats hp=4780 atk=311 atk%=0.466 electro%=0.466 cr=0.311;
+fischl add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+bennett char lvl=90/90 cons=6 talent=9,9,9;
+bennett add weapon="favoniussword" refine=5 lvl=90/90;
+bennett add set="noblesseoblige" count=4;
+bennett add stats hp=4780 atk=311 em=187 er=0.518 cr=0.311;
+bennett add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+shenhe char lvl=90/90 cons=1 talent=9,9,9;
+shenhe add weapon="favoniuslance" refine=5 lvl=90/90;
+shenhe add set="noblesseoblige" count=4;
+shenhe add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+shenhe add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active layla;
+layla attack:3, skill, attack:3, burst, attack:2, charge;
+fischl skill, attack:4, burst;
+bennett skill, burst, attack:4;
+layla attack, charge, attack:2, dash, attack:3;
+shenhe skill, attack:4;
+wait(150);
+layla skill, attack:3, burst;
+fischl skill, attack:6;
+shenhe burst, attack:3;
+wait(200);
+layla skill, burst, attack:3, attack, charge;
+bennett attack:3, skill, burst;
+fischl skill, burst, attack:3;
+shenhe skill, attack:5;
+wait(400);
+layla attack:3, jump, attack, skill, burst;
+wait(900);
+fischl attack:3;

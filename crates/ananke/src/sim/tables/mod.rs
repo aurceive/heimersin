@@ -86,3 +86,5 @@ pub mod diona;
 pub mod rosaria;
 pub mod chongyun;
 pub mod ningguang;
+pub mod gorou;
+pub mod layla;
