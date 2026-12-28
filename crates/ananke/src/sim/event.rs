@@ -159,6 +159,8 @@ pub enum Args<'a> {
     Drain { char: usize, share: &'a mut Num },
     /// The Bond of Life of a hero has changed or could not change any more; in shares of the max.
     Debt { char: usize, changed: bool },
+    /// Nightsoul points gained or spent by a hero.
+    Nightsoul { char: usize, amount: f64 },
 }
 
 crate::fn_kind!(

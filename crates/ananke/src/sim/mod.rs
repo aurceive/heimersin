@@ -22,6 +22,7 @@ pub mod geom;
 pub mod health;
 pub mod kits;
 pub mod mods;
+pub mod nightsoul;
 pub mod pieces;
 pub mod player;
 pub mod react;
@@ -348,6 +349,7 @@ impl Sim {
         sim.setup_resonance();
         sim.setup_misc();
         sim.setup_hit_energy();
+        sim.setup_nightsoul_burst();
         sim.setup_ascendant_gleam();
         sim.initialize_team()?;
         sim.emit0(Ev::Initialize);
