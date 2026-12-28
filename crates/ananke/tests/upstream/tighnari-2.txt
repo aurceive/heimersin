@@ -1,0 +1,50 @@
+# The wreath arrows, fast and slow, and the burst: Tighnari C2, raidenshogun, bennett, kaedeharakazuha
+tighnari char lvl=90/90 cons=2 talent=9,9,9;
+tighnari add weapon="favoniuswarbow" refine=5 lvl=90/90;
+tighnari add set="wandererstroupe" count=4;
+tighnari add stats hp=4780 atk=311 em=187 dendro%=0.466 cr=0.311;
+tighnari add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+raidenshogun char lvl=90/90 cons=0 talent=9,9,9;
+raidenshogun add weapon="favoniuslance" refine=5 lvl=90/90;
+raidenshogun add set="emblemofseveredfate" count=4;
+raidenshogun add stats hp=4780 atk=311 er=0.518 electro%=0.466 cr=0.311;
+raidenshogun add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+bennett char lvl=90/90 cons=6 talent=9,9,9;
+bennett add weapon="favoniussword" refine=5 lvl=90/90;
+bennett add set="noblesseoblige" count=4;
+bennett add stats hp=4780 atk=311 em=187 er=0.518 cr=0.311;
+bennett add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+kaedeharakazuha char lvl=90/90 cons=0 talent=9,9,9;
+kaedeharakazuha add weapon="favoniussword" refine=5 lvl=90/90;
+kaedeharakazuha add set="viridescentvenerer" count=4;
+kaedeharakazuha add stats hp=4780 atk=311 em=187 em=187 cr=0.311;
+kaedeharakazuha add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active tighnari;
+tighnari skill, aim, aim, aim, burst;
+raidenshogun skill, burst, attack:2;
+bennett skill, burst;
+kaedeharakazuha skill, attack;
+tighnari attack:4, aim[hold=0], aim, aim[hold=2];
+raidenshogun attack:4;
+wait(200);
+tighnari burst, skill, aim[weakspot=1], attack:2, aim[travel=20], dash, aim;
+bennett skill, attack:4;
+kaedeharakazuha burst, skill, attack:3;
+wait(300);
+raidenshogun skill, burst, attack:3;
+tighnari skill, aim, aim, burst, aim[wreath=50], aim[hold=2], attack:5;
+bennett attack:4, burst;
+wait(500);
+tighnari burst, attack:3, skill, aim;
+raidenshogun attack:5, skill;
+kaedeharakazuha attack:4;
+tighnari aim, aim;

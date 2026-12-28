@@ -905,3 +905,15 @@
  			ap = combat.NewCircleHitOnTarget(
  				c.Core.Combat.Player(),
  				info.Point{Y: skillOffsets[i]},
+--- a/internal/characters/tighnari/cons.go
++++ b/internal/characters/tighnari/cons.go
+@@ -32,7 +32,8 @@
+ 	m[attributes.DendroP] = .2
+ 	for i := 0; i < 8*60; i += 30 {
+ 		c.Core.Tasks.Add(func() {
+-			if !c.Core.Combat.Player().IsWithinArea(c.skillArea) {
++			// the field asks for an enemy in it, not for the player
++			if c.Core.Combat.EnemiesWithinArea(c.skillArea, nil) == nil {
+ 				return
+ 			}
+ 			c.AddStatMod(character.StatMod{

@@ -66,3 +66,4 @@ pub mod navia;
 pub mod wriothesley;
 pub mod aino;
 pub mod sara;
+pub mod tighnari;
