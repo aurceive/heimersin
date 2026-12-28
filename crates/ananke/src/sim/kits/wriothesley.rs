@@ -325,7 +325,7 @@ impl Kit for Wriothesley {
         if asc >= 4 {
             let gain = |sim: &mut Sim, a: &mut Args<'_>, &c: &usize| {
                 let changed = match a {
-                    Args::Drain { char, share } => *char == c && **share > 0.0,
+                    Args::Drain { char, share, .. } => *char == c && **share > 0.0,
                     Args::Heal { to, gained, .. } => *to == c && *gained > 0.0,
                     _ => false,
                 };

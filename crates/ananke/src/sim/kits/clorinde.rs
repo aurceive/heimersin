@@ -173,7 +173,7 @@ fn a1(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
 
 /// A4: every change of a Bond that is at least her max HP raises the crit rate.
 fn a4(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
-    let Args::Debt { char, changed } = *a else { return };
+    let Args::Debt { char, changed, .. } = *a else { return };
     if char != c {
         return;
     }
