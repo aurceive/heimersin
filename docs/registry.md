@@ -140,6 +140,7 @@
 | Г46 | **Chasca is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Fixed in gcsim: the tap in the air took the multipliers of the ordinary bow attack instead of the Multitarget Fire Tap; arrows of the ordinary attack left on the first frames of it instead of their hitmarks; after a burst on the ground she could plunge. The elements of her shells are drawn at random, as in the game. Like gcsim, she cannot jump in the air. The Nightsoul Burst and the Ascendant Gleam now listen after the heroes, as in gcsim: it changed who gets a bonus first when Ororon and Chasca answer to the same hit. |
 | Г47 | **Jahoda is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Fixed in gcsim: without heroes of pyro the robots of her burst dealt no damage at all, because the multiplier of the first passive started from zero. |
 | Г48 | **Dahlia is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Fixed in gcsim: his charged attack counted as a normal one; the shield of a prolonged burst went away with the end of the previous one. The revival of his sixth constellation is not ported: nobody falls in these fights. Skirk now takes attack speed that comes in the middle of her attack, as in gcsim. |
+| Г49 | **Ifa is here since 2026-12-28**, ported from the original gcsim with every constellation; the fight logs are identical. Like gcsim, he cannot jump in the air. |
 
 ## Д. giplest и т1
 

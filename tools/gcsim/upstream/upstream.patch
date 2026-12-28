@@ -1021,3 +1021,14 @@
  		ICDTag:     attacks.ICDTagNormalAttack,
  		ICDGroup:   attacks.ICDGroupDefault,
  		StrikeType: attacks.StrikeTypeSlash,
+--- a/internal/characters/ifa/cons.go
++++ b/internal/characters/ifa/cons.go
+@@ -66,7 +66,7 @@
+ 		return 0
+ 	}
+ 
+-	if c.Core.Rand.Float64() > 0.5 {
++	if c.Core.Rand.Float64() >= 0.5 {
+ 		return 0
+ 	}
+ 

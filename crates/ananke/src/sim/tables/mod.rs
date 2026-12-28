@@ -71,3 +71,4 @@ pub mod chiori;
 pub mod chasca;
 pub mod jahoda;
 pub mod dahlia;
+pub mod ifa;

@@ -1,0 +1,853 @@
+11 damage ifa|Normal 0 1168.324063
+29 damage ifa|Normal 1 1034.507843
+78 damage ifa|Normal 2 1629.297738
+111 energy ifa 10.078800
+111 energy ororon 6.598554
+111 energy xilonen 6.598554
+111 energy furina 6.598554
+136 damage ifa|Normal 0 1168.324063
+189 energy ifa 1.000000
+189 damage ifa|Charge Attack 3204.615157
+259 damage ororon|Spirit Orb DMG 6705.121204
+270 energy ororon 3.000000
+270 damage ororon|Normal 0 1076.774994
+292 damage ororon|Normal 1 943.490383
+301 energy ifa 12.094560
+301 energy ororon 21.995182
+301 energy xilonen 13.197109
+301 energy furina 13.197109
+329 damage ororon|Normal 2 1484.565770
+337 damage xilonen|Yohual's Scratch 9443.314323
+349 damage ororon|Hypersense 3640.484805
+359 energy ifa 6.047280
+359 energy ororon 6.598554
+359 energy xilonen 10.997591
+359 energy furina 6.598554
+359 energy ifa 3.023640
+359 energy ororon 9.897832
+359 energy xilonen 5.498795
+359 energy furina 3.299277
+437 energy ifa 6.047280
+437 energy ororon 6.598554
+437 energy xilonen 10.997591
+437 energy furina 6.598554
+437 energy ifa 4.031520
+437 energy ororon 4.399036
+437 energy xilonen 21.995182
+437 energy furina 4.399036
+447 damage xilonen|Ocelotlicue Point! 14822.630875
+459 damage ororon|Hypersense 3640.484805
+473 damage furina|Salon Solitaire: Ousia Bubble 6956.469286
+483 damage furina|electrocharged 4193.130743
+542 hp ifa 0.964000000
+542 hp ororon 0.964000000
+542 hp xilonen 0.964000000
+543 hp ifa 0.948000000
+543 hp ororon 0.948000000
+543 hp xilonen 0.948000000
+543 damage furina|electrocharged 4193.130743
+545 hp ifa 0.924000000
+545 hp ororon 0.924000000
+545 hp xilonen 0.924000000
+563 damage furina|Salon Member: Surintendante Chevalmarin 4627.247600
+573 energy ifa 6.047280
+573 energy ororon 6.598554
+573 energy xilonen 6.598554
+573 energy furina 10.997591
+583 damage furina|Salon Member: Mademoiselle Crabaletta 10356.477801
+585 damage furina|Salon Member: Gentilhomme Usher 7447.467144
+601 energy ifa 12.094560
+601 energy ororon 13.197109
+601 energy xilonen 13.197109
+601 energy furina 21.995182
+607 damage furina|Let the People Rejoice 5935.338482
+637 energy furina 3.000000
+637 energy ororon 3.000000
+637 damage furina|Normal 0 898.419634
+641 hp ifa 0.908000000
+641 hp ororon 0.908000000
+641 hp xilonen 0.908000000
+641 hp furina 0.984000000
+661 hp ifa 0.928115200
+661 hp ororon 0.928115200
+661 hp xilonen 0.928115200
+661 hp furina 1.000000000
+661 damage furina|Salon Member: Surintendante Chevalmarin 4073.284490
+663 energy ifa 1.007880
+663 energy ororon 1.099759
+663 energy xilonen 1.099759
+663 energy furina 5.498795
+667 damage furina|Spiritbreath Thorn (furina) 178.236009
+670 damage furina|Normal 1 823.903645
+713 hp ifa 1.000000000
+721 energy ifa 3.000000
+721 energy ororon 3.000000
+721 damage ifa|Tonic Shot 3368.710238
+721 hp ororon 0.943651074
+721 hp xilonen 0.940730580
+721 energy ifa 6.000000
+722 damage ifa|swirl-hydro 7484.960290
+733 damage ororon|Hypersense 3730.872880
+738 hp ifa 0.984000000
+738 hp ororon 0.927651074
+738 hp xilonen 0.924730580
+738 hp furina 0.984000000
+743 damage ororon|electrocharged 12006.139643
+747 hp ifa 0.960000000
+747 hp ororon 0.903651074
+747 hp xilonen 0.900730580
+747 hp furina 0.960000000
+758 damage furina|Salon Member: Surintendante Chevalmarin 6189.640976
+768 damage furina|electrocharged 12006.139643
+775 damage ifa|Tonic Shot 3648.365566
+775 hp ifa 0.974881514
+775 hp ororon 0.919445095
+775 hp xilonen 0.913555580
+775 hp furina 0.966820203
+786 hp ifa 0.995692778
+786 hp ororon 0.940256360
+786 hp xilonen 0.934366844
+786 hp furina 0.987631468
+787 damage furina|Salon Member: Gentilhomme Usher 11478.275402
+801 hp ifa 1.000000000
+821 energy ifa 10.078800
+821 energy ororon 6.598554
+821 energy xilonen 6.598554
+821 energy furina 6.598554
+821 energy ifa 25.197000
+821 energy ororon 5.498795
+821 energy xilonen 5.498795
+821 energy furina 5.498795
+829 damage ifa|Tonic Shot 3716.097782
+829 hp ororon 0.956239546
+829 hp xilonen 0.947345449
+829 hp furina 0.994533356
+830 damage ifa|swirl-hydro 7484.960290
+836 hp ifa 0.984000000
+836 hp ororon 0.940239546
+836 hp xilonen 0.931345449
+836 hp furina 0.978533356
+856 hp ifa 0.948000000
+856 hp ororon 0.904239546
+856 hp xilonen 0.895345449
+856 hp furina 0.942533356
+856 damage furina|Salon Member: Surintendante Chevalmarin 6309.859271
+858 energy ifa 1.679800
+858 energy ororon 1.099759
+858 energy xilonen 1.099759
+858 energy furina 3.299277
+869 damage ifa|Tonic Shot 3835.899520
+869 hp ifa 0.963375005
+869 hp ororon 0.920557319
+869 hp xilonen 0.908595744
+869 hp furina 0.949579727
+881 damage ororon|Hypersense 3995.727965
+890 hp ifa 1.000000000
+897 damage furina|Salon Member: Mademoiselle Crabaletta 16642.059723
+901 energy ifa 20.157600
+901 energy ororon 13.197109
+901 energy xilonen 13.197109
+901 energy furina 13.197109
+906 hp ororon 0.942124638
+906 hp xilonen 0.930163063
+906 hp furina 0.971147046
+907 damage furina|electrocharged 12006.139643
+911 energy ifa 1.000000
+911 damage ifa|Tonic Shot 3879.432710
+911 hp ororon 0.958563992
+911 hp xilonen 0.943512083
+911 hp furina 0.978245917
+912 damage ifa|swirl-electro 7484.960290
+934 hp ororon 0.942563992
+934 hp xilonen 0.927512083
+934 hp furina 0.962245917
+950 hp ororon 0.918563992
+950 hp xilonen 0.903512083
+950 hp furina 0.938245917
+951 damage ifa|Compound Sedation Field 15071.843931
+952 damage ifa|swirl-hydro 7484.960290
+954 damage furina|Salon Member: Surintendante Chevalmarin 6618.612927
+989 damage ifa|Sedation Mark 2643.221729
+990 damage furina|Salon Member: Gentilhomme Usher 12296.988106
+998 damage ifa|Tonic Shot 3988.291773
+998 hp ororon 0.935307371
+998 hp xilonen 0.917107976
+998 hp furina 0.945476074
+1001 damage ororon|Hypersense 5246.172675
+1011 damage ororon|electrocharged 13324.554025
+1026 hp ororon 0.957341175
+1026 hp xilonen 0.939141781
+1026 hp furina 0.967509878
+1031 hp ifa 0.984000000
+1031 hp ororon 0.941341175
+1031 hp xilonen 0.923141781
+1031 hp furina 0.951509878
+1036 damage ifa|Low Plunge Attack 3748.485024
+1037 damage ifa|swirl-electro 6592.454240
+1037 damage ifa|swirl-hydro 6592.454240
+1051 damage furina|Salon Member: Surintendante Chevalmarin 6784.454804
+1054 energy ifa 1.679800
+1054 energy ororon 1.099759
+1054 energy xilonen 1.099759
+1054 energy furina 3.299277
+1067 hp ororon 1.000000000
+1086 damage ororon|Normal 0 1586.577724
+1108 damage ororon|Normal 1 1390.189067
+1129 hp ifa 0.968000000
+1129 hp ororon 0.984000000
+1129 hp xilonen 0.907141781
+1129 hp furina 0.935509878
+1145 damage ororon|Normal 2 2212.144420
+1146 hp ifa 0.990488773
+1146 hp ororon 1.000000000
+1146 hp xilonen 0.929630554
+1146 hp furina 0.957998651
+1149 damage furina|Salon Member: Surintendante Chevalmarin 6869.329415
+1152 hp ifa 0.966488773
+1152 hp ororon 0.976000000
+1152 hp xilonen 0.905630554
+1152 hp furina 0.933998651
+1156 hp ororon 1.000000000
+1170 hp ifa 0.930488773
+1170 hp ororon 0.964000000
+1170 hp xilonen 0.869630554
+1170 hp furina 0.897998651
+1186 energy ifa 6.047280
+1186 energy ororon 10.997591
+1186 energy xilonen 6.598554
+1186 energy furina 6.598554
+1192 damage furina|Salon Member: Gentilhomme Usher 13110.821845
+1201 energy ifa 12.094560
+1201 energy ororon 21.995182
+1201 energy xilonen 13.197109
+1201 energy furina 13.197109
+1207 damage ororon|Normal 0 1701.785676
+1209 damage ororon|Hypersense (C6) 11200.782601
+1211 damage furina|Salon Member: Mademoiselle Crabaletta 18231.961653
+1219 damage ororon|electrocharged 5357.889283
+1221 damage ororon|Hypersense 5600.391301
+1226 hp ifa 0.914488773
+1226 hp xilonen 0.853630554
+1226 hp furina 0.881998651
+1233 damage ororon|Ritual DMG 13533.050103
+1241 energy ororon 8.000000
+1242 damage ororon|Soundwave Collision DMG 2672.130279
+1246 damage furina|Salon Member: Surintendante Chevalmarin 7142.975036
+1249 energy ifa 1.007880
+1249 energy ororon 1.832932
+1249 energy xilonen 1.099759
+1249 energy furina 3.299277
+1266 hp ifa 0.937689385
+1266 hp ororon 0.987200612
+1266 hp xilonen 0.876831166
+1266 hp furina 0.905199264
+1279 damage ororon|electrocharged 5357.889283
+1287 damage ororon|Soundwave Collision DMG 2793.298001
+1324 hp ifa 0.921689385
+1324 hp ororon 0.971200612
+1324 hp xilonen 0.860831166
+1324 hp furina 0.889199264
+1332 damage ororon|Soundwave Collision DMG 2906.545384
+1344 damage furina|Salon Member: Surintendante Chevalmarin 7251.475562
+1354 hp ifa 0.897689385
+1354 hp ororon 0.947200612
+1354 hp xilonen 0.836831166
+1354 hp furina 0.865199264
+1354 damage furina|electrocharged 5357.889283
+1356 damage ororon|Hypersense 6427.530276
+1377 damage ororon|Soundwave Collision DMG 2932.944268
+1386 hp ifa 0.921345042
+1386 hp ororon 0.970856269
+1386 hp xilonen 0.860486823
+1386 hp furina 0.888854920
+1394 damage furina|Salon Member: Gentilhomme Usher 13615.388000
+1414 damage furina|electrocharged 5357.889283
+1421 hp ifa 0.905345042
+1421 hp ororon 0.954856269
+1421 hp xilonen 0.844486823
+1421 hp furina 0.872854920
+1422 damage ororon|Soundwave Collision DMG 2958.964389
+1432 damage ororon|electrocharged 5357.889283
+1441 damage furina|Salon Member: Surintendante Chevalmarin 7427.663428
+1444 energy ifa 1.007880
+1444 energy ororon 1.832932
+1444 energy xilonen 1.099759
+1444 energy furina 3.299277
+1467 damage ororon|Soundwave Collision DMG 2976.563645
+1484 hp ifa 0.869345042
+1484 hp ororon 0.918856269
+1484 hp xilonen 0.808486823
+1484 hp furina 0.836854920
+1501 energy ifa 12.094560
+1501 energy ororon 21.995182
+1501 energy xilonen 13.197109
+1501 energy furina 13.197109
+1512 damage ororon|Soundwave Collision DMG 3016.161970
+1519 hp ifa 0.853345042
+1519 hp ororon 0.902856269
+1519 hp xilonen 0.792486823
+1519 hp furina 0.820854920
+1525 damage furina|Salon Member: Mademoiselle Crabaletta 19416.256694
+1535 damage furina|electrocharged 5357.889283
+1537 damage ororon|Hypersense 6734.074471
+1539 damage furina|Salon Member: Surintendante Chevalmarin 7571.590448
+1556 hp ifa 0.829345042
+1556 hp ororon 0.878856269
+1556 hp xilonen 0.768486823
+1556 hp furina 0.796854920
+1557 damage ororon|Soundwave Collision DMG 3033.761225
+1567 energy ifa 6.047280
+1567 energy ororon 10.997591
+1567 energy xilonen 6.598554
+1567 energy furina 6.598554
+1595 damage furina|electrocharged 5357.889283
+1596 damage furina|Salon Member: Gentilhomme Usher 14084.959496
+1602 damage ororon|Soundwave Collision DMG 3060.160109
+1617 hp ifa 0.813345042
+1617 hp ororon 0.862856269
+1617 hp xilonen 0.752486823
+1617 hp furina 0.780854920
+1625 energy ifa 1.007880
+1625 energy ororon 1.832932
+1625 energy xilonen 1.099759
+1625 energy furina 3.299277
+1637 damage furina|Salon Member: Surintendante Chevalmarin 7682.303541
+1647 damage ororon|Soundwave Collision DMG 3077.759364
+1692 damage ororon|Soundwave Collision DMG 2150.397369
+1710 damage ifa|Tonic Shot 3815.139408
+1710 hp ifa 0.827708962
+1710 hp ororon 0.878100958
+1710 hp xilonen 0.764865756
+1710 hp furina 0.787437910
+1710 energy ifa 6.000000
+1711 damage ifa|swirl-electro 7484.960290
+1714 hp ifa 0.811708962
+1714 hp ororon 0.862100958
+1714 hp xilonen 0.748865756
+1714 hp furina 0.771437910
+1722 damage ororon|Hypersense 4593.664090
+1734 damage furina|Salon Member: Surintendante Chevalmarin 4627.247600
+1737 damage ororon|Soundwave Collision DMG 2119.849947
+1744 damage furina|electrocharged 15341.178433
+1758 hp ifa 0.787708962
+1758 hp ororon 0.838100958
+1758 hp xilonen 0.724865756
+1758 hp furina 0.747437910
+1764 damage ifa|Tonic Shot 3815.139408
+1764 hp ifa 0.802072881
+1764 hp ororon 0.853345647
+1764 hp xilonen 0.737244689
+1764 hp furina 0.754020899
+1785 damage ifa|Tonic Shot 3815.139408
+1785 hp ifa 0.816436801
+1785 hp ororon 0.868590336
+1785 hp xilonen 0.749623623
+1785 hp furina 0.760603889
+1786 damage ifa|swirl-electro 7484.960290
+1786 damage ifa|swirl-hydro 7484.960290
+1798 hp ifa 0.780436801
+1798 hp ororon 0.832590336
+1798 hp xilonen 0.713623623
+1798 hp furina 0.724603889
+1798 damage furina|Salon Member: Gentilhomme Usher 10903.174867
+1801 energy ifa 20.157600
+1801 energy ororon 13.197109
+1801 energy xilonen 13.197109
+1801 energy furina 13.197109
+1810 energy ifa 10.078800
+1810 energy ororon 6.598554
+1810 energy xilonen 6.598554
+1810 energy furina 6.598554
+1810 energy ifa 25.197000
+1810 energy ororon 5.498795
+1810 energy xilonen 5.498795
+1810 energy furina 5.498795
+1812 hp ifa 0.764436801
+1812 hp ororon 0.816590336
+1812 hp xilonen 0.697623623
+1812 hp furina 0.708603889
+1832 damage furina|Salon Member: Surintendante Chevalmarin 5912.594156
+1834 energy ifa 1.679800
+1834 energy ororon 1.099759
+1834 energy xilonen 1.099759
+1834 energy furina 3.299277
+1839 damage furina|Salon Member: Mademoiselle Crabaletta 15161.998875
+1876 damage ifa|Plunge Collision 1756.964656
+1882 damage ifa|Low Plunge Attack 3513.185508
+1883 damage ifa|swirl-hydro 4489.973545
+1909 hp ifa 0.748436801
+1909 hp ororon 0.800590336
+1909 hp xilonen 0.681623623
+1909 hp furina 0.692603889
+1929 damage furina|Salon Member: Surintendante Chevalmarin 5912.594156
+1931 damage xilonen|Normal 0 886.162350
+1955 damage xilonen|Normal 1 468.368554
+1960 hp ifa 0.724436801
+1960 hp ororon 0.776590336
+1960 hp xilonen 0.657623623
+1960 hp furina 0.668603889
+1971 damage xilonen|Normal 1 468.368554
+2000 damage furina|Salon Member: Gentilhomme Usher 10903.174867
+2007 hp ifa 0.708436801
+2007 hp ororon 0.760590336
+2007 hp xilonen 0.641623623
+2007 hp furina 0.652603889
+2019 damage xilonen|Normal 2 1248.173504
+2027 damage furina|Salon Member: Surintendante Chevalmarin 5912.594156
+2029 energy ifa 1.007880
+2029 energy ororon 1.099759
+2029 energy xilonen 1.832932
+2029 energy furina 3.299277
+2031 energy ifa 6.047280
+2031 energy ororon 6.598554
+2031 energy xilonen 10.997591
+2031 energy furina 6.598554
+2080 energy xilonen 1.000000
+2080 damage xilonen|Normal 0 836.122643
+2101 energy ifa 12.094560
+2101 energy ororon 13.197109
+2101 energy xilonen 13.197109
+2101 energy furina 21.995182
+2105 hp ifa 0.692436801
+2105 hp ororon 0.744590336
+2105 hp xilonen 0.625623623
+2105 hp furina 0.636603889
+2112 hp ifa 0.656436801
+2112 hp ororon 0.708590336
+2112 hp xilonen 0.589623623
+2112 hp furina 0.600603889
+2116 damage furina|Salon Solitaire: Ousia Bubble 8888.821865
+2166 damage furina|Normal 0 848.282422
+2185 hp ifa 0.620436801
+2185 hp ororon 0.672590336
+2185 hp xilonen 0.553623623
+2185 hp furina 0.564603889
+2186 hp ifa 0.604436801
+2186 hp ororon 0.656590336
+2186 hp xilonen 0.537623623
+2186 hp furina 0.548603889
+2188 hp ifa 0.580436801
+2188 hp ororon 0.632590336
+2188 hp xilonen 0.513623623
+2188 hp furina 0.524603889
+2196 damage furina|Spiritbreath Thorn (furina) 211.916998
+2199 damage furina|Normal 1 766.639932
+2206 damage furina|Salon Member: Surintendante Chevalmarin 5912.594156
+2216 energy ifa 6.047280
+2216 energy ororon 6.598554
+2216 energy xilonen 6.598554
+2216 energy furina 10.997591
+2226 damage furina|Salon Member: Mademoiselle Crabaletta 13233.277190
+2228 damage furina|Salon Member: Gentilhomme Usher 9516.208018
+2236 energy furina 1.000000
+2236 damage furina|Normal 2 966.336105
+2283 damage furina|Normal 3 1209.070736
+2284 hp ifa 0.564436801
+2284 hp ororon 0.616590336
+2284 hp xilonen 0.497623623
+2284 hp furina 0.508603889
+2304 damage furina|Salon Member: Surintendante Chevalmarin 5160.467167
+2306 energy ifa 1.007880
+2306 energy ororon 1.099759
+2306 energy xilonen 1.099759
+2306 energy furina 5.498795
+2381 hp ifa 0.548436801
+2381 hp ororon 0.600590336
+2381 hp furina 0.492603889
+2390 hp ifa 0.524436801
+2390 hp ororon 0.576590336
+2401 energy ifa 12.094560
+2401 energy ororon 13.197109
+2401 energy xilonen 13.197109
+2401 energy furina 21.995182
+2401 damage furina|Salon Member: Surintendante Chevalmarin 4791.862369
+2430 damage furina|Salon Member: Gentilhomme Usher 8156.749729
+2479 hp ifa 0.508436801
+2479 hp ororon 0.560590336
+2499 hp ifa 0.472436801
+2499 hp ororon 0.524590336
+2499 damage furina|Salon Member: Surintendante Chevalmarin 4423.257571
+2501 energy ifa 1.007880
+2501 energy ororon 1.099759
+2501 energy xilonen 1.099759
+2501 energy furina 5.498795
+2540 damage furina|Salon Member: Mademoiselle Crabaletta 8876.980972
+2577 hp ororon 0.508590336
+2593 hp ororon 0.484590336
+2597 damage furina|Salon Member: Surintendante Chevalmarin 3635.694543
+2599 energy ifa 10.078800
+2599 energy ororon 6.598554
+2599 energy xilonen 6.598554
+2599 energy furina 6.598554
+2624 damage ifa|Tonic Shot 2906.470874
+2624 hp ifa 0.486800720
+2624 hp ororon 0.499835026
+2624 hp xilonen 0.510002556
+2624 hp furina 0.499186878
+2624 energy ifa 6.000000
+2625 damage ifa|swirl-hydro 7484.960290
+2633 damage furina|Salon Member: Gentilhomme Usher 8566.780252
+2636 damage ororon|Hypersense 2714.623969
+2646 damage ororon|electrocharged 12006.139643
+2666 damage ifa|Tonic Shot 3088.204581
+2666 hp ifa 0.501164640
+2666 hp ororon 0.515079715
+2666 hp xilonen 0.522381489
+2666 hp furina 0.505769868
+2674 hp ifa 0.485164640
+2674 hp ororon 0.499079715
+2674 hp xilonen 0.506381489
+2674 hp furina 0.489769868
+2694 damage furina|Salon Member: Surintendante Chevalmarin 5912.594156
+2697 energy ifa 1.679800
+2697 energy ororon 1.099759
+2697 energy xilonen 1.099759
+2697 energy furina 3.299277
+2701 energy ifa 20.157600
+2701 energy ororon 13.197109
+2701 energy xilonen 13.197109
+2701 energy furina 13.197109
+2708 damage ifa|Tonic Shot 3088.204581
+2708 hp ifa 0.499528559
+2708 hp ororon 0.514324404
+2708 hp xilonen 0.518760422
+2708 hp furina 0.496352857
+2709 damage ifa|swirl-electro 7484.960290
+2724 energy ifa 10.078800
+2724 energy ororon 6.598554
+2724 energy xilonen 6.598554
+2724 energy furina 6.598554
+2724 energy ifa 25.197000
+2724 energy ororon 5.498795
+2724 energy xilonen 5.498795
+2724 energy furina 5.498795
+2750 damage ifa|Tonic Shot 3088.204581
+2750 hp ifa 0.513892479
+2750 hp ororon 0.529569093
+2750 hp xilonen 0.531139356
+2750 hp furina 0.502935847
+2762 damage ororon|Hypersense 3468.686183
+2772 hp ifa 0.497892479
+2772 hp ororon 0.513569093
+2772 hp xilonen 0.515139356
+2772 hp furina 0.486935847
+2792 energy ifa 1.000000
+2792 damage ifa|Tonic Shot 3269.938287
+2792 hp ifa 0.512256398
+2792 hp ororon 0.528813782
+2792 hp xilonen 0.527518289
+2792 hp furina 0.493518836
+2792 damage furina|Salon Member: Surintendante Chevalmarin 5912.594156
+2793 damage ifa|swirl-electro 7484.960290
+2795 hp ifa 0.488256398
+2795 hp ororon 0.504813782
+2795 hp xilonen 0.503518289
+2802 damage furina|electrocharged 15341.178433
+2813 hp ororon 0.468813782
+2813 hp xilonen 0.467518289
+2834 damage ifa|Tonic Shot 3269.938287
+2834 hp ifa 0.502620318
+2834 hp ororon 0.484058471
+2834 hp xilonen 0.479897222
+2834 hp furina 0.500101826
+2835 damage furina|Salon Member: Gentilhomme Usher 10124.376662
+2854 damage furina|Salon Member: Mademoiselle Crabaletta 12995.999036
+2869 hp ifa 0.486620318
+2869 hp furina 0.484101826
+2876 damage ifa|Tonic Shot 3269.938287
+2876 hp ifa 0.500984237
+2876 hp ororon 0.499303160
+2876 hp xilonen 0.492276155
+2876 hp furina 0.490684815
+2877 damage ifa|swirl-hydro 7484.960290
+2888 damage ororon|Hypersense 3468.686183
+2889 damage furina|Salon Member: Surintendante Chevalmarin 5067.937848
+2892 energy ifa 1.679800
+2892 energy ororon 1.099759
+2892 energy xilonen 1.099759
+2892 energy furina 3.299277
+2898 damage ororon|electrocharged 15341.178433
+2918 damage ifa|Tonic Shot 3451.671994
+2918 hp ifa 0.515348157
+2918 hp ororon 0.514547849
+2918 hp xilonen 0.504655089
+2918 hp furina 0.497267805
+2960 damage ifa|Tonic Shot 3451.671994
+2960 hp ifa 0.529712076
+2960 hp ororon 0.529792539
+2960 hp xilonen 0.517034022
+2960 hp furina 0.503850794
+2961 damage ifa|swirl-electro 7484.960290
+2967 hp ifa 0.513712076
+2967 hp ororon 0.513792539
+2967 hp xilonen 0.501034022
+2967 hp furina 0.487850794
+2987 damage furina|Salon Member: Surintendante Chevalmarin 5912.594156
+2997 hp ifa 0.489712076
+2997 hp ororon 0.489792539
+2997 hp xilonen 0.477034022
+3001 energy ifa 20.157600
+3001 energy ororon 13.197109
+3001 energy xilonen 13.197109
+3001 energy furina 13.197109
+3002 energy ifa 1.000000
+3002 damage ifa|Tonic Shot 3451.671994
+3002 hp ifa 0.504075996
+3002 hp ororon 0.505037228
+3002 hp xilonen 0.489412955
+3002 hp furina 0.494433784
+3014 damage ororon|Hypersense 3468.686183
+3024 damage ororon|electrocharged 13144.854820
+3037 damage furina|Salon Member: Gentilhomme Usher 10124.376662
+3044 damage ifa|Tonic Shot 3451.671994
+3044 hp ifa 0.518439916
+3044 hp ororon 0.520281917
+3044 hp xilonen 0.501791888
+3044 hp furina 0.501016773
+3045 damage ifa|swirl-electro 6586.464266
+3045 damage ifa|swirl-hydro 6586.464266
+3064 hp ifa 0.502439916
+3064 hp ororon 0.504281917
+3064 hp xilonen 0.485791888
+3064 hp furina 0.485016773
+3084 damage furina|Salon Member: Surintendante Chevalmarin 5912.594156
+3086 damage ifa|Tonic Shot 3451.671994
+3086 hp ifa 0.516803835
+3086 hp ororon 0.519526606
+3086 hp xilonen 0.498170822
+3086 hp furina 0.491599763
+3087 energy ifa 1.679800
+3087 energy ororon 1.099759
+3087 energy xilonen 1.099759
+3087 energy furina 3.299277
+3102 energy ifa 10.078800
+3102 energy ororon 6.598554
+3102 energy xilonen 6.598554
+3102 energy furina 6.598554
+3127 hp ifa 0.480803835
+3127 hp ororon 0.483526606
+3168 damage furina|Salon Member: Mademoiselle Crabaletta 12995.999036
+3182 damage furina|Salon Member: Surintendante Chevalmarin 4223.281540
+3239 damage furina|Salon Member: Gentilhomme Usher 7787.982048
+3268 energy ifa 1.007880
+3268 energy ororon 1.832932
+3268 energy xilonen 1.099759
+3268 energy furina 3.299277
+3280 damage furina|Salon Member: Surintendante Chevalmarin 4223.281540
+3283 damage ororon|Spirit Orb DMG 11001.320905
+3284 damage ororon|Hypersense (C6) 8907.952150
+3293 damage ororon|electrocharged 5357.889283
+3295 damage ororon|Hypersense 5894.459928
+3301 energy ifa 12.094560
+3301 energy ororon 21.995182
+3301 energy xilonen 13.197109
+3301 energy furina 13.197109
+3308 damage ororon|Ritual DMG 10964.763730
+3316 energy ororon 8.000000
+3317 damage ororon|Soundwave Collision DMG 2183.168519
+3353 damage ororon|electrocharged 5357.889283
+3362 damage ororon|Soundwave Collision DMG 2278.816646
+3364 energy ororon 3.000000
+3364 damage ororon|Normal 0 1311.089416
+3377 damage furina|Salon Member: Surintendante Chevalmarin 4223.281540
+3383 energy ifa 6.047280
+3383 energy ororon 10.997591
+3383 energy xilonen 6.598554
+3383 energy furina 6.598554
+3383 energy ifa 3.023640
+3383 energy ororon 16.496386
+3383 energy xilonen 3.299277
+3383 energy furina 3.299277
+3386 damage ororon|Normal 1 1148.801061
+3387 damage furina|electrocharged 5357.889283
+3407 damage ororon|Soundwave Collision DMG 2374.464774
+3423 damage ororon|Normal 2 1807.618564
+3431 damage xilonen|Yohual's Scratch 9443.314323
+3441 damage furina|Salon Member: Gentilhomme Usher 7787.982048
+3443 damage ororon|Hypersense 5879.684271
+3452 damage ororon|Soundwave Collision DMG 2119.849947
+3461 energy xilonen 3.000000
+3461 energy ororon 3.000000
+3461 damage xilonen|Blade Roller 0 3190.478797
+3475 damage furina|Salon Member: Surintendante Chevalmarin 4223.281540
+3477 energy ifa 1.007880
+3477 energy ororon 1.099759
+3477 energy xilonen 1.832932
+3477 energy furina 3.299277
+3482 damage furina|Salon Member: Mademoiselle Crabaletta 10829.999196
+3487 damage xilonen|Blade Roller 1 3134.985686
+3492 damage furina|electrocharged 6126.629919
+3497 damage ororon|Soundwave Collision DMG 2424.002331
+3518 damage xilonen|Normal 0 1036.281469
+3531 energy ifa 6.047280
+3531 energy ororon 6.598554
+3531 energy xilonen 10.997591
+3531 energy furina 6.598554
+3531 energy ifa 4.031520
+3531 energy ororon 4.399036
+3531 energy xilonen 21.995182
+3531 energy furina 4.399036
+3542 damage ororon|Soundwave Collision DMG 2424.002331
+3552 damage ororon|electrocharged 6126.629919
+3572 damage furina|Salon Member: Surintendante Chevalmarin 4829.230630
+3587 damage ororon|Soundwave Collision DMG 2424.002331
+3601 energy ifa 12.094560
+3601 energy ororon 13.197109
+3601 energy xilonen 21.995182
+3601 energy furina 13.197109
+3620 damage xilonen|Ocelotlicue Point! 14822.630875
+3632 damage ororon|Soundwave Collision DMG 2424.002331
+3632 damage ororon|Hypersense 6723.291145
+3642 damage ororon|electrocharged 6126.629919
+3643 damage furina|Salon Member: Gentilhomme Usher 8905.388168
+3670 damage furina|Salon Member: Surintendante Chevalmarin 4829.230630
+3672 energy ifa 1.007880
+3672 energy ororon 1.099759
+3672 energy xilonen 1.832932
+3672 energy furina 3.299277
+3677 damage ororon|Soundwave Collision DMG 2424.002331
+3702 damage ororon|electrocharged 5194.823087
+3709 hp xilonen 0.737085351
+3722 damage ororon|Soundwave Collision DMG 2055.332775
+3748 hp xilonen 0.721085351
+3755 hp xilonen 0.685085351
+3767 damage ororon|Soundwave Collision DMG 2055.332775
+3768 damage furina|Salon Member: Surintendante Chevalmarin 4504.221573
+3778 damage furina|electrocharged 5194.823087
+3780 damage ororon|Hypersense 5700.737359
+3796 damage furina|Salon Member: Mademoiselle Crabaletta 11550.429578
+3798 hp xilonen 0.923999880
+3805 hp xilonen 0.899999880
+3812 damage ororon|Soundwave Collision DMG 2055.332775
+3838 damage furina|electrocharged 5194.823087
+3845 hp xilonen 0.883999880
+3845 damage furina|Salon Member: Gentilhomme Usher 8306.052158
+3868 energy ifa 1.007880
+3868 energy ororon 1.099759
+3868 energy xilonen 1.832932
+3868 energy furina 3.299277
+3886 hp xilonen 1.000000000
+3901 energy ifa 12.094560
+3901 energy ororon 13.197109
+3901 energy xilonen 21.995182
+3901 energy furina 13.197109
+3969 damage ifa|Compound Sedation Field 14546.506343
+3970 damage ifa|swirl-hydro 5134.187140
+3974 hp ifa 0.758028779
+3981 damage ororon|Hypersense 4902.733879
+4006 hp ifa 0.778028779
+4006 hp ororon 0.503526606
+4006 hp furina 0.511599763
+4007 damage ifa|Sedation Mark 2549.839905
+4017 energy ifa 3.000000
+4017 energy ororon 3.000000
+4017 damage ifa|Normal 0 1387.480427
+4017 damage ifa|electrocharged 14830.822311
+4018 damage ifa|swirl-electro 5134.187140
+4035 damage ifa|Normal 1 1228.562715
+4063 hp ifa 1.000000000
+4069 energy ifa 10.078800
+4069 energy ororon 6.598554
+4069 energy xilonen 6.598554
+4069 energy furina 6.598554
+4084 damage ifa|Normal 2 1934.924387
+4126 hp ororon 0.523526606
+4126 hp furina 0.531599763
+4201 energy ifa 20.157600
+4201 energy ororon 13.197109
+4201 energy xilonen 13.197109
+4201 energy furina 13.197109
+4246 hp ororon 0.543526606
+4246 hp furina 0.551599763
+4366 hp ororon 0.563526606
+4366 hp furina 0.571599763
+4486 hp ororon 0.583526606
+4486 hp furina 0.591599763
+4501 energy ifa 20.157600
+4501 energy ororon 13.197109
+4501 energy xilonen 13.197109
+4501 energy furina 13.197109
+4801 energy ifa 20.157600
+4801 energy ororon 13.197109
+4801 energy xilonen 13.197109
+4801 energy furina 13.197109
+4869 damage ifa|Compound Sedation Field 11081.900945
+4881 damage ororon|Hypersense 2714.623969
+4917 damage ifa|Normal 0 1241.376184
+4918 damage ifa|swirl-electro 4489.973545
+4935 energy ifa 1.000000
+4935 damage ifa|Normal 1 1099.192800
+4969 energy ifa 10.078800
+4969 energy ororon 6.598554
+4969 energy xilonen 6.598554
+4969 energy furina 6.598554
+4984 damage ifa|Normal 2 1731.173288
+5042 damage ifa|Normal 0 1241.376184
+5043 damage ifa|swirl-electro 4489.973545
+5060 damage ifa|Normal 1 1099.192800
+5101 energy ifa 20.157600
+5101 energy ororon 13.197109
+5101 energy xilonen 13.197109
+5101 energy furina 13.197109
+5109 damage ifa|Normal 2 1731.173288
+5401 energy ifa 20.157600
+5401 energy ororon 13.197109
+5401 energy xilonen 13.197109
+5401 energy furina 13.197109
+5701 energy ifa 20.157600
+5701 energy ororon 13.197109
+5701 energy xilonen 13.197109
+5701 energy furina 13.197109
+5797 damage furina|Salon Solitaire: Ousia Bubble 6956.469286
+5847 damage furina|Normal 0 798.145210
+5866 hp ifa 0.964000000
+5866 hp ororon 0.547526606
+5866 hp xilonen 0.964000000
+5866 hp furina 0.555599763
+5867 hp ifa 0.948000000
+5867 hp ororon 0.531526606
+5867 hp xilonen 0.948000000
+5867 hp furina 0.539599763
+5869 hp ifa 0.924000000
+5869 hp ororon 0.507526606
+5869 hp xilonen 0.924000000
+5869 hp furina 0.515599763
+5877 damage furina|Spiritbreath Thorn (furina) 156.045736
+5880 damage furina|Normal 1 721.328150
+5887 damage furina|Salon Member: Surintendante Chevalmarin 4627.247600
+5897 energy ifa 6.047280
+5897 energy ororon 6.598554
+5897 energy xilonen 6.598554
+5897 energy furina 10.997591
+5907 damage furina|Salon Member: Mademoiselle Crabaletta 10356.477801
+5909 damage furina|Salon Member: Gentilhomme Usher 7447.467144
+5917 damage furina|Normal 2 909.221402
+5964 energy furina 1.000000
+5964 damage furina|Normal 3 1209.070736
+5965 hp ifa 0.908000000
+5965 hp ororon 0.491526606
+5965 hp xilonen 0.908000000
+5965 hp furina 0.499599763
+5985 damage furina|Salon Member: Surintendante Chevalmarin 4627.247600
+5987 energy ifa 1.007880
+5987 energy ororon 1.832932
+5987 energy xilonen 1.099759
+5987 energy furina 3.299277
+6001 energy ifa 12.094560
+6001 energy ororon 21.995182
+6001 energy xilonen 13.197109
+6001 energy furina 13.197109
+6003 damage ororon|Normal 0 1076.774994
+6025 damage ororon|Normal 1 943.490383
+6062 hp ifa 0.892000000
+6062 hp xilonen 0.892000000
+6062 damage ororon|Normal 2 1484.565770
+6071 hp ifa 0.868000000
+6071 hp xilonen 0.868000000
+6082 damage furina|Salon Member: Surintendante Chevalmarin 3966.212229
+6103 energy ifa 6.047280
+6103 energy ororon 10.997591
+6103 energy xilonen 6.598554
+6103 energy furina 6.598554
+6111 damage furina|Salon Member: Gentilhomme Usher 7313.930967
+6124 damage ororon|Normal 0 1076.774994

@@ -68,6 +68,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "navia" => v.push(("skill[hold=1]", false)),
         "linnea" => v.push((CRUSH, true)),
         "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        // held in the air, the skill lands with a plunge
+        "ifa" => v.extend([("charge", false), ("skill[hold=1]", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),
         // the plunge is only possible right after the skill, and nothing else is until then
         "kaedeharakazuha" => v.extend([("skill[hold=1]", true), ("high_plunge", false), ("charge", false)]),
