@@ -50,3 +50,5 @@ pub mod iansan;
 pub mod chevreuse;
 pub mod nilou;
 pub mod kokomi;
+pub mod emilie;
+pub mod kinich;

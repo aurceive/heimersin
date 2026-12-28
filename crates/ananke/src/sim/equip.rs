@@ -27,13 +27,13 @@ pub const WEAPONS: [&str; 56] = [
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 30] = [
+pub const SETS: [&str; 31] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
     "wandererstroupe", "scarletproof", "instructor", "emblemofseveredfate", "goldentroupe", "crimsonwitchofflames",
     "marechausseehunter", "shimenawasreminiscence", "deepwoodmemories", "gildeddreams", "flowerofparadiselost", "archaicpetra",
     "huskofopulentdreams", "heartofdepth", "gladiatorsfinale", "fragmentofharmonicwhimsy", "scrolloftheheroofcindercity", "obsidiancodex",
-    "finaleofthedeepgalleries",
+    "finaleofthedeepgalleries", "unfinishedreverie",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
@@ -901,6 +901,33 @@ fn scroll_buffs(sim: &mut Sim, c: usize, pair: [Option<Element>; 2]) {
     }
 }
 
+/// Unfinished Reverie: tenths of the damage bonus, when a burning enemy was seen last, and when the number may change again.
+#[derive(Clone, Default)]
+struct Reverie {
+    stacks: i32,
+    burned: i32,
+    next: i32,
+}
+
+crate::canon_struct!(Reverie { stacks } time { burned } until { next });
+
+/// Twice a second: a burning enemy within 8 m brings the bonus back, six seconds without one wear it off.
+fn look_for_burning(sim: &mut Sim, &c: &usize) {
+    let near = sim.circle_on_player(None, 8.0);
+    let burning = sim.combat.enemies_within(&near).into_iter().any(|e| sim.burning(e));
+    let f = sim.f;
+    let r = sim.ext::<Reverie>(c);
+    if burning {
+        r.burned = f;
+    }
+    let change = if burning { 1 } else if f - r.burned > 360 { -1 } else { 0 };
+    if change != 0 && f >= r.next && (0..=5).contains(&(r.stacks + change)) {
+        r.stacks += change;
+        r.next = f + 61;
+    }
+    sim.queue_char_task(c, c, look_for_burning, 30);
+}
+
 /// Fruit of Fulfillment: stacks and the frame of the last one gained.
 #[derive(Clone, Default)]
 struct Fruit {
@@ -1418,6 +1445,19 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                         _ => {}
                     }
                 });
+            }
+        }
+        "unfinishedreverie" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("unfinishedreverie-2pc", -1, Some(st::ATKP), one_stat(st::ATKP, 0.18)));
+            }
+            if count >= 4 {
+                *sim.ext::<Reverie>(c) = Reverie { stacks: 5, burned: -1, next: 0 };
+                let m = Mod::stat("unfinishedreverie-4pc", -1, None, c, |sim, &c| {
+                    Some(one_stat(st::DMGP, 0.1 * sim.ext_ref::<Reverie>(c).map_or(0, |r| r.stacks) as f64))
+                });
+                sim.add_mod(c, m);
+                sim.queue_char_task(c, c, look_for_burning, 30);
             }
         }
         "obsidiancodex" => {
