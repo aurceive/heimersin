@@ -100,3 +100,5 @@ pub mod dehya;
 pub mod lisa;
 pub mod gaming;
 pub mod sayu;
+pub mod razor;
+pub mod qiqi;

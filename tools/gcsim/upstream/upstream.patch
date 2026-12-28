@@ -1323,3 +1323,49 @@
  			return
  		}
  
+--- a/internal/characters/razor/asc.go
++++ b/internal/characters/razor/asc.go
+@@ -56,6 +56,10 @@
+ 		return
+ 	}
+ 
++	// only the wolf of the burst calls the lightning
++	if !c.StatusIsActive(burstBuffKey) {
++		return
++	}
+ 	if c.StatusIsActive(hexereiICDKey) {
+ 		return
+ 	}
+--- a/internal/characters/razor/attack.go
++++ b/internal/characters/razor/attack.go
+@@ -45,7 +45,7 @@
+ 		Element:            attributes.Physical,
+ 		Durability:         25,
+ 		HitlagFactor:       attackHitlagFactor[c.NormalCounter],
+-		HitlagHaltFrames:   attackHitlagHaltFrame[c.NormalCounter],
++		HitlagHaltFrames:   attackHitlagHaltFrame[c.NormalCounter] * 60,
+ 		CanBeDefenseHalted: true,
+ 	}
+ 	ap := combat.NewCircleHitOnTarget(
+--- a/internal/characters/razor/cons.go
++++ b/internal/characters/razor/cons.go
+@@ -134,7 +134,7 @@
+ }
+ 
+ func (c *char) c6HexereiMod() {
+-	if !c.IsHexerei {
++	if !c.IsHexerei || c.Base.Cons < 6 {
+ 		return
+ 	}
+ 	m := make([]float64, attributes.EndStatType)
+--- a/internal/characters/qiqi/asc.go
++++ b/internal/characters/qiqi/asc.go
+@@ -93,7 +93,7 @@
+ 
+ 		chance, cd := c.revelationA4()
+ 
+-		if c.Core.Rand.Float64() > chance {
++		if c.Core.Rand.Float64() >= chance {
+ 			return
+ 		}
+ 
