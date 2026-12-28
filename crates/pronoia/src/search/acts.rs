@@ -64,8 +64,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "sayu" => v.push(("skill[short_hold=1]", true)),
         // a shot at the bunny blows it up three times as strong
         "amber" => v.extend([("aim", false), ("aim[bunny=1]", false)]),
-        // gcsim has no charged attack of his
-        "kaveh" => {}
+        // gcsim has no charged attacks of theirs
+        "kaveh" | "diluc" | "xinyan" | "freminet" => {}
         // a longer ride takes the field for too long
         "kirara" => v.extend([("skill[short_hold=1]", true), ("charge", false)]),
         // the held skill turns sigils into energy; no charged attack in gcsim
@@ -97,7 +97,7 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "luminepyro" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "navia" => v.push(("skill[hold=1]", false)),
         "linnea" => v.push((CRUSH, true)),
-        "kachina" | "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        "kachina" | "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" | "lynette" | "mika" | "shikanoinheizou" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         // held in the air, the skill lands with a plunge
         "ifa" => v.extend([("charge", false), ("skill[hold=1]", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),

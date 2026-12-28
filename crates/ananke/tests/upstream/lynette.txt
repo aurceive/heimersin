@@ -1,0 +1,48 @@
+# The magic box: Lynette C0, bennett, xingqiu, fischl
+lynette char lvl=90/90 cons=0 talent=9,9,9;
+lynette add weapon="favoniussword" refine=5 lvl=90/90;
+lynette add set="viridescentvenerer" count=4;
+lynette add stats hp=4780 atk=311 atk%=0.466 anemo%=0.466 cr=0.311;
+lynette add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+bennett char lvl=90/90 cons=6 talent=9,9,9;
+bennett add weapon="favoniussword" refine=5 lvl=90/90;
+bennett add set="noblesseoblige" count=4;
+bennett add stats hp=4780 atk=311 em=187 er=0.518 cr=0.311;
+bennett add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xingqiu char lvl=90/90 cons=6 talent=9,9,9;
+xingqiu add weapon="favoniussword" refine=5 lvl=90/90;
+xingqiu add set="noblesseoblige" count=4;
+xingqiu add stats hp=4780 atk=311 er=0.518 hydro%=0.466 cr=0.311;
+xingqiu add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+fischl char lvl=90/90 cons=6 talent=9,9,9;
+fischl add weapon="favoniuswarbow" refine=5 lvl=90/90;
+fischl add set="goldentroupe" count=4;
+fischl add stats hp=4780 atk=311 atk%=0.466 electro%=0.466 cr=0.311;
+fischl add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active lynette;
+lynette attack:4, attack:3, charge, skill, burst, attack:2;
+bennett skill, attack:4, burst;
+xingqiu skill, attack:4, burst;
+lynette attack:3, dash, attack:2, skill[hold=1], attack:4;
+fischl skill, burst, attack:6;
+bennett skill, attack:6;
+lynette skill, burst, attack:2, charge, attack:4;
+fischl attack:5, skill, attack:3;
+xingqiu skill, attack:5, burst;
+bennett attack:2, skill, burst, attack:5;
+lynette skill[hold=60], attack:4, skill, attack:3, charge, burst[vivid_travel=30];
+fischl skill, attack:6, burst;
+wait(900);
+lynette burst, attack:3;
+xingqiu attack:9;
+lynette skill, attack:5, jump, attack;
+bennett skill, attack:5;

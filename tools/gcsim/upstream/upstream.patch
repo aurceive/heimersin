@@ -1427,3 +1427,192 @@
  
  	if !c.StatusIsActive(spiritbreathThornICDKey) {
  		ai = info.AttackInfo{
+--- a/internal/characters/diluc/attack.go
++++ b/internal/characters/diluc/attack.go
+@@ -69,6 +69,10 @@
+ 	}
+ 	c.Core.QueueAttack(ai, ap, attackHitmarks[c.NormalCounter], attackHitmarks[c.NormalCounter])
+ 
++	if c.Base.Cons >= 6 {
++		c.Core.Tasks.Add(func() { c.c6Count++ }, attackHitmarks[c.NormalCounter])
++	}
++
+ 	defer func() {
+ 		c.AdvanceNormalIndex()
+ 		c.savedNormalCounter = c.NormalCounter
+--- a/internal/characters/diluc/cons.go
++++ b/internal/characters/diluc/cons.go
+@@ -48,6 +48,7 @@
+ 			return
+ 		}
+ 		// if buff no longer active, reset stack back to 0
++		c.AddStatus(c2ICDKey, 90, true)
+ 		if !c.StatModIsActive(c2BuffKey) {
+ 			c.c2stack = 0
+ 		}
+--- a/internal/characters/diluc/skill.go
++++ b/internal/characters/diluc/skill.go
+@@ -73,7 +73,6 @@
+ 				if c.c6Count > 1 {
+ 					return nil
+ 				}
+-				c.c6Count++
+ 				return m
+ 			},
+ 		})
+@@ -84,9 +83,6 @@
+ 			Base:         modifier.NewBaseWithHitlag("diluc-c6-speed", 360),
+ 			AffectedStat: attributes.AtkSpd,
+ 			Amount: func() []float64 {
+-				if c.Core.Player.CurrentState() != action.NormalAttackState {
+-					return nil
+-				}
+ 				if c.c6Count > 1 {
+ 					return nil
+ 				}
+--- a/internal/characters/xinyan/cons.go
++++ b/internal/characters/xinyan/cons.go
+@@ -1,7 +1,6 @@
+ package xinyan
+ 
+ import (
+-	"github.com/genshinsim/gcsim/pkg/core/action"
+ 	"github.com/genshinsim/gcsim/pkg/core/attacks"
+ 	"github.com/genshinsim/gcsim/pkg/core/attributes"
+ 	"github.com/genshinsim/gcsim/pkg/core/info"
+@@ -39,9 +38,6 @@
+ 			Base:         modifier.NewBaseWithHitlag("xinyan-c1", 5*60),
+ 			AffectedStat: attributes.AtkSpd,
+ 			Amount: func() []float64 {
+-				if c.Core.Player.CurrentState() != action.NormalAttackState && c.Core.Player.CurrentState() != action.ChargeAttackState {
+-					return nil
+-				}
+ 				return m
+ 			},
+ 		})
+--- a/internal/characters/xinyan/skill.go
++++ b/internal/characters/xinyan/skill.go
+@@ -48,7 +48,10 @@
+ 	defFactor := snap.Stats.TotalDEF()
+ 
+ 	hitOpponents := 0
+-	cb := func(_ info.AttackCB) {
++	cb := func(a info.AttackCB) {
++		if a.Target.Type() != info.TargettableEnemy {
++			return
++		}
+ 		hitOpponents++
+ 		c.QueueCharTask(func() {
+ 			if hitOpponents >= c.shieldLevel3Requirement && c.shieldLevel < 3 {
+--- a/internal/characters/freminet/attack.go
++++ b/internal/characters/freminet/attack.go
+@@ -41,7 +41,7 @@
+ }
+ 
+ func (c *char) Attack(p map[string]int) (action.Info, error) {
+-	if c.skillStacks >= 4 {
++	if c.skillStacks >= 4 && c.StatusIsActive(persTimeKey) {
+ 		c.NormalCounter = 0
+ 		return c.detonateSkill()
+ 	}
+--- a/internal/characters/lynette/skill.go
++++ b/internal/characters/lynette/skill.go
+@@ -219,7 +219,7 @@
+ func (c *char) skillDrain(count int) func() {
+ 	return func() {
+ 		count++
+-		if count == 4 {
++		if count == 5 {
+ 			return
+ 		}
+ 		c.Core.Player.Drain(info.DrainInfo{
+--- a/internal/characters/mika/burst.go
++++ b/internal/characters/mika/burst.go
+@@ -67,7 +67,11 @@
+ 		if active.StatusIsActive(healIcdKey) {
+ 			return
+ 		}
+-		active.AddStatus(healIcdKey, c.healIcd, true)
++		icd := 150
++		if active.StatModIsActive(skillBuffKey) {
++			icd = c.healIcd
++		}
++		active.AddStatus(healIcdKey, icd, true)
+ 
+ 		heal := burstHealF[c.TalentLvlBurst()] + burstHealP[c.TalentLvlBurst()]*c.MaxHP()
+ 		c.Core.Player.Heal(info.HealInfo{
+--- a/internal/characters/mika/cons.go
++++ b/internal/characters/mika/cons.go
+@@ -16,8 +16,8 @@
+ 	}
+ 
+ 	done := false
+-	return func(_ info.AttackCB) {
+-		if done {
++	return func(a info.AttackCB) {
++		if done || a.Target.Type() != info.TargettableEnemy {
+ 			return
+ 		}
+ 
+--- a/internal/characters/heizou/burst.go
++++ b/internal/characters/heizou/burst.go
+@@ -34,10 +34,6 @@
+ 			return
+ 		}
+ 		// check for element and queue attack
+-		c.burstTaggedCount++
+-		if c.Base.Cons >= 4 {
+-			c.c4(c.burstTaggedCount)
+-		}
+ 		c.irisDmg(a.Target)
+ 	}
+ 	auraCheck := info.AttackInfo{
+@@ -126,5 +122,10 @@
+ 		return
+ 	}
+ 
++	c.burstTaggedCount++
++	n := c.burstTaggedCount
++	if c.Base.Cons >= 4 {
++		c.Core.Tasks.Add(func() { c.c4(n) }, 40)
++	}
+ 	c.Core.QueueAttack(aiAbs, combat.NewCircleHitOnTarget(t, nil, 2.5), 0, 40) // if any of this is wrong blame Koli
+ }
+--- a/internal/characters/heizou/skill.go
++++ b/internal/characters/heizou/skill.go
+@@ -75,7 +75,7 @@
+ 			height += 1
+ 		}
+ 
+-		done := false
++		done, stacks := false, c.decStack
+ 		skillCB := func(a info.AttackCB) {
+ 			c.decStack = 0
+ 			if a.Target.Type() != info.TargettableEnemy {
+@@ -101,7 +101,7 @@
+ 			combat.NewBoxHitOnTarget(c.Core.Combat.Player(), info.Point{Y: offset}, width, height),
+ 			hitDelay,
+ 			skillCB,
+-			c.particleCB,
++			func(a info.AttackCB) { c.particleCB(a, stacks) },
+ 		)
+ 		c.SetCD(action.ActionSkill, 10*60)
+ 	}, skillCDStart+delay)
+@@ -135,7 +135,7 @@
+ 	return c.skillPress(), nil
+ }
+ 
+-func (c *char) particleCB(a info.AttackCB) {
++func (c *char) particleCB(a info.AttackCB, stacks int) {
+ 	if a.Target.Type() != info.TargettableEnemy {
+ 		return
+ 	}
+@@ -145,7 +145,7 @@
+ 	c.AddStatus(particleICDKey, 0.2*60, true)
+ 
+ 	count := 2.0
+-	switch c.decStack {
++	switch stacks {
+ 	case 2, 3:
+ 		if c.Core.Rand.Float64() < .5 {
+ 			count = 3
