@@ -40,6 +40,9 @@ These are directions, not hard rules:
 - A state worth sharing or returning to is in the address.
 - One of many things that have a picture (a set, a stat, a character) is chosen in a window of tiles, not in
   a long list: a picture is found faster than a line of text. Short menus of actions stay menus.
+- Characters, weapons and artifact sets are listed from the newest, not by name: players know the order of
+  release and look for new things most often. An order with a meaning of its own (damage, level, rarity) goes
+  first, and the release breaks its ties. A name is found through search.
 - A choice shows what it leads to before it is made, for example how many items a filter leaves.
 
 ## States

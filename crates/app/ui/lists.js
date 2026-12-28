@@ -174,7 +174,7 @@ function giveTo(m, part, i, who) {
 function wearerButton(part, i, done) {
   const x = mine[part][i], cls = part === 'weapons' && arms[low(x.key)]?.class;
   return h('button', {type: 'button', class: 'who-wears', 'aria-haspopup': 'true', onclick: () => {
-    const own = mine.characters.map(c => ({c, k: low(c.key)})).filter(({k}) => everyone[k] && (!cls || everyone[k].weapon === cls)).sort((a, b) => hero(a.k).name.localeCompare(hero(b.k).name, lang));
+    const own = mine.characters.map(c => ({c, k: low(c.key)})).filter(({k}) => everyone[k] && (!cls || everyone[k].weapon === cls)).sort((a, b) => newer(a.k, b.k));
     tilePick({title: T('Who wears it'), search: own.length > 8 && T('Name'), list: [{key: '', face: iconTile(icon('bag')), text: T('Inventory'), now: !x.location}, ...own.map(({c, k}) => ({...heroOption(k), key: wearer(c.key) === 'traveler' ? 'Traveler' : c.key, now: !!x.location && whose(x) === k}))], on: to => putMine(m => giveTo(m, part, i, to), done)});
   }}, x.location ? [face(whose(x), 'round'), h('span', {}, hero(whose(x)).name)] : [h('span', {class: 'badge-icon'}, icon('bag')), h('span', {class: 'dim'}, T('Inventory'))], icon('down'));
 }
@@ -218,18 +218,18 @@ function pageHeroes() {
       c && gearTiles(x.key), h('div', {class: 'hero-foot'}, c && h('span', {class: 'dim cut'}, setLine(x.key)), teams));
   };
   const level = x => mineHero(x.key)?.level || 0, cons = x => mineHero(x.key)?.constellation ?? -1;
-  const by = {level: (a, b) => level(a) - level(b) || a.rarity - b.rarity || cons(a) - cons(b), cons: (a, b) => cons(a) - cons(b) || level(a) - level(b), star: (a, b) => a.rarity - b.rarity, base: (a, b) => (has[a.key]?.best || 0) - (has[b.key]?.best || 0), name: (a, b) => -a.name.localeCompare(b.name, lang)};
+  const by = {level: (a, b) => level(a) - level(b) || a.rarity - b.rarity || cons(a) - cons(b), cons: (a, b) => cons(a) - cons(b) || level(a) - level(b), star: (a, b) => a.rarity - b.rarity, base: (a, b) => (has[a.key]?.best || 0) - (has[b.key]?.best || 0), age: (a, b) => -newer(a.key, b.key)};
   const list = Object.values(everyone).filter(x => all || mineHero(x.key));
   const reset = () => { Object.assign(v, {q: '', el: new Set(), kind: new Set(), star: new Set()}); route(); };
   const fill = () => {
     const some = list.filter(x => called(x, v.q) && (!v.el.size || v.el.has(x.element)) && (!v.kind.size || v.kind.has(x.weapon)) && (!v.star.size || v.star.has(x.rarity)));
-    some.sort((a, b) => favs.has(b.key) - favs.has(a.key) || (v.up ? 1 : -1) * by[v.sort](a, b) || a.name.localeCompare(b.name, lang));
+    some.sort((a, b) => favs.has(b.key) - favs.has(a.key) || (v.up ? 1 : -1) * by[v.sort](a, b) || newer(a.key, b.key));
     bar.count(some.length, list.length);
     const own = some.filter(x => mineHero(x.key)), rest = some.filter(x => !mineHero(x.key));
     box.replaceChildren(...[own.length > 0 && rest.length > 0 && h('h2', {}, T('Mine'), h('span', {class: 'dim num'}, ' ' + own.length)), own.length > 0 && h('div', {class: 'cards'}, own.map(card)), own.length > 0 && rest.length > 0 && h('h2', {}, T('Others'), h('span', {class: 'dim num'}, ' ' + rest.length)), rest.length > 0 && h('div', {class: 'cards'}, rest.map(card)), !some.length && (list.length ? nothing(reset) : blank('people', T('No characters yet'), T('Import your inventory from a GOOD file or add characters by hand. The Base works without it.'), act('upload', T('Import'), importMine, 'main'), act('plus', T('Add character'), addHero)))].filter(Boolean));
   };
   const which = h('div', {class: 'seg', role: 'group', 'aria-label': T('Show')}, [[T('Mine'), false], [T('All'), true]].map(([n, a]) => h('button', {type: 'button', 'aria-pressed': String(all === a), onclick: () => { v.all = a; route(); }}, n)));
-  const bar = listBar([which, searchField(T('Search characters'), v.q, q => { v.q = q; fill(); }), elementToggles(v.el, fill), classToggles(v.kind, fill), starToggles([5, 4], v.star, fill)], sorter([['level', T('Level')], ['cons', T('Constellation')], ['star', T('Rarity')], ['base', T('DPS in the Base')], ['name', T('Name')]], v, fill), reset);
+  const bar = listBar([which, searchField(T('Search characters'), v.q, q => { v.q = q; fill(); }), elementToggles(v.el, fill), classToggles(v.kind, fill), starToggles([5, 4], v.star, fill)], sorter([['level', T('Level')], ['cons', T('Constellation')], ['star', T('Rarity')], ['base', T('DPS in the Base')], ['age', T('Release')]], v, fill), reset);
   fill();
   return [pageHead(T('Characters'), list.length, fileButtons(), act('plus', T('Add character'), addHero, 'main')), bar.row, box];
 }
@@ -239,7 +239,7 @@ const fileButtons = () => [act('upload', T('Import'), importMine, 'file'), hasMi
 /** Characters in small squares, the way the game's own lists are. `on(key)` gets the choice, `off(key)` tells why one cannot be chosen.
     With `team`, a list of keys, several are chosen: they stand below in their places and `on` gets the list. */
 function heroGrid(title, {on, off = () => '', list, now, note, mineFirst, team: got}) {
-  const v = {q: '', el: new Set(), kind: new Set(), star: new Set()}, box = h('div', {class: 'stack'}), all = (list || Object.values(everyone)).sort((a, b) => a.name.localeCompare(b.name, lang)), fav = k => favs.has(inSquad(k));
+  const v = {q: '', el: new Set(), kind: new Set(), star: new Set()}, box = h('div', {class: 'stack'}), all = (list || Object.values(everyone)).sort((a, b) => newer(a.key, b.key)), fav = k => favs.has(inSquad(k));
   const one = x => { const why = off(x.key); return h('button', {type: 'button', class: 'hero-square', title: x.name + (why && ': ' + why), 'aria-pressed': got ? String(got.includes(x.key)) : now !== undefined && String(x.key === now), disabled: !!why, 'data-key': x.key, style: tint(x.key), onclick: () => got ? flip(x.key) : on(x.key)}, h('span', {class: 'tile r' + x.rarity}, picture('heroes', twinKey(x.key)) || h('b', {class: 'letter'}, x.name[0]), icon(x.element, 'corner'), fav(x.key) && icon('heart', 'liked')), h('span', {}, x.name)); };
   const places = got && h('div', {class: 'row places'}), flip = k => { if (got.includes(k)) got.splice(got.indexOf(k), 1); else if (got.length < SLOTS) got.push(k); fill(); box.querySelector(`[data-key="${k}"]`)?.focus({preventScroll: true}); };
   const fill = () => {
@@ -278,12 +278,12 @@ function pageArms() {
   if (!n) return [pageHead(T('Weapons'), 0, fileButtons(), act('plus', T('Add weapon'), add, 'main')), blank('blade', T('No weapons yet'), T('Import your inventory from a GOOD file or add weapons by hand.'), act('upload', T('Import'), importMine, 'main'), act('plus', T('Add weapon'), add))];
   const of = x => arms[low(x.key)] || {name: x.key, rarity: 1, en: x.key};
   const card = i => { const x = mine.weapons[i]; return h('article', {class: 'gear-card'}, h('button', {type: 'button', class: 'cover', 'aria-label': T('{0}: level and refinement', of(x).name), onclick: () => editArm(i, fill)}), armFace(x), lockButton('weapons', i, fill), h('div', {class: 'gear-bar'}, wearerButton('weapons', i, fill), deleteButton('weapons', i, of(x).name, fill))); };
-  const by = {level: (a, b) => a.level - b.level || of(a).rarity - of(b).rarity, star: (a, b) => of(a).rarity - of(b).rarity || a.level - b.level, refine: (a, b) => a.refinement - b.refinement || of(a).rarity - of(b).rarity, atk: (a, b) => (armStats(a)[0]?.[1] || 0) - (armStats(b)[0]?.[1] || 0), name: (a, b) => -of(a).name.localeCompare(of(b).name, lang)};
+  const by = {level: (a, b) => a.level - b.level || of(a).rarity - of(b).rarity, star: (a, b) => of(a).rarity - of(b).rarity || a.level - b.level, refine: (a, b) => a.refinement - b.refinement || of(a).rarity - of(b).rarity, atk: (a, b) => (armStats(a)[0]?.[1] || 0) - (armStats(b)[0]?.[1] || 0), age: (a, b) => -newer(low(a.key), low(b.key))};
   const reset = () => { Object.assign(v, {q: '', kind: new Set(), star: new Set(), worn: new Set(), lock: new Set()}); route(); };
   const groups = {}, fits = (x, skip) => called({name: '', ru: '', en: '', ...of(x)}, v.q) && (skip === 'kind' || !v.kind.size || v.kind.has(of(x).class)) && (skip === 'star' || !v.star.size || v.star.has(of(x).rarity)) && (!v.worn.size || v.worn.has(!!x.location)) && (!v.lock.size || v.lock.has(!!x.lock));
   const fill = () => {
     if (!mine.weapons.length) return route();
-    const list = mine.weapons.map((x, i) => i).filter(i => fits(mine.weapons[i])).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](mine.weapons[a], mine.weapons[b]) || of(mine.weapons[a]).name.localeCompare(of(mine.weapons[b]).name, lang));
+    const list = mine.weapons.map((x, i) => i).filter(i => fits(mine.weapons[i])).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](mine.weapons[a], mine.weapons[b]) || newer(low(mine.weapons[a].key), low(mine.weapons[b].key)));
     shown = list;
     head.querySelector('h1 .num').textContent = int(mine.weapons.length);
     bar.count(list.length, mine.weapons.length);
@@ -293,7 +293,7 @@ function pageArms() {
   };
   const tallies = () => { for (const [k, f] of [['kind', x => of(x).class], ['star', x => of(x).rarity]]) if (groups[k]) tally(groups[k], mine.weapons.filter(x => fits(x, k)), x => [f(x)]); };
   const filters = filterPanel(v, () => [h('div', {class: 'filter'}, h('h3', {}, T('Rarity')), groups.star = starToggles([5, 4, 3, 2, 1], v.star, fill)), h('div', {class: 'filter'}, h('h3', {}, T('Inventory')), usedToggles('weapons', v, fill))], () => tallies());
-  const bar = listBar([searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), groups.kind = classToggles(v.kind, fill), filters.button], sorter([['level', T('Level')], ['star', T('Rarity')], ['refine', T('Refinement')], ['atk', T('Base ATK')], ['name', T('Name')]], v, fill), reset, bulkButton('weapons', () => shown, fill));
+  const bar = listBar([searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), groups.kind = classToggles(v.kind, fill), filters.button], sorter([['level', T('Level')], ['star', T('Rarity')], ['refine', T('Refinement')], ['atk', T('Base ATK')], ['age', T('Release')]], v, fill), reset, bulkButton('weapons', () => shown, fill));
   const head = pageHead(T('Weapons'), n, fileButtons(), act('plus', T('Add weapon'), add, 'main'));
   fill();
   return [head, bar.row, filters.panel, box];
@@ -315,7 +315,7 @@ function filterPanel(v, make, opened) {
 }
 const newArm = k => ({key: goodKey(arms[k].en), level: 90, ascension: 6, refinement: 1, location: '', lock: false});
 function armGrid(title, {cls, on, list, now, back}) {
-  const v = {q: '', kind: new Set(cls ? [cls] : []), star: new Set()}, box = h('div', {class: 'options'}), all = (list || Object.values(arms)).sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name, lang));
+  const v = {q: '', kind: new Set(cls ? [cls] : []), star: new Set()}, box = h('div', {class: 'options'}), all = (list || Object.values(arms)).sort((a, b) => b.rarity - a.rarity || newer(a.key, b.key));
   const fill = () => { const some = all.filter(x => called(x, v.q) && (!v.kind.size || v.kind.has(x.class)) && (v.star.size ? v.star.has(x.rarity) : x.rarity > 2 || v.q)); box.replaceChildren(...some.map(x => h('button', {type: 'button', class: 'option', 'aria-pressed': now !== undefined && String(x.key === now), onclick: () => on(x.key)}, h('span', {class: 'tile r' + x.rarity}, picture('weapons', x.key)), h('span', {}, h('b', {}, x.name), h('span', {class: 'small dim'}, T(KIND[x.class])))))); if (!some.length) box.append(empty(T('Nothing found.'))); };
   fill();
   dialog(dialogHead(title), h('div', {class: 'list-bar'}, searchField(T('Search weapons'), '', q => { v.q = q; fill(); }), !cls && classToggles(v.kind, fill), starToggles([5, 4, 3], v.star, fill)), box);
@@ -392,7 +392,7 @@ function pageArtifacts() {
   let shown = [], twins = v.twins && duplicates(mine.artifacts);
   const edit = i => editPiece(i, {done: fill}), add = () => editPiece(null, {done: fill});
   const card = i => pieceCard(i, {count: v.count, done: fill, open: {name: T('{0}: edit', label(mine.artifacts[i].setKey)), on: () => edit(i)}, more: h('div', {class: 'gear-bar'}, wearerButton('artifacts', i, fill), deleteButton('artifacts', i, label(mine.artifacts[i].setKey), fill))});
-  const by = {crit: (a, b) => critOf(a) - critOf(b), worth: (a, b) => worth(a, v.count.size ? v.count : null) - worth(b, v.count.size ? v.count : null), level: (a, b) => a.level - b.level, star: (a, b) => a.rarity - b.rarity || a.level - b.level, set: (a, b) => -label(a.setKey).localeCompare(label(b.setKey), lang)};
+  const by = {crit: (a, b) => critOf(a) - critOf(b), worth: (a, b) => worth(a, v.count.size ? v.count : null) - worth(b, v.count.size ? v.count : null), level: (a, b) => a.level - b.level, star: (a, b) => a.rarity - b.rarity || a.level - b.level, set: (a, b) => -newer(low(a.setKey), low(b.setKey))};
   const reset = () => { Object.assign(v, {set: '', slot: new Set(), main: new Set(), sub: new Set(), star: new Set(), lock: new Set(), worn: new Set(), count: new Set(), who: '', from: 0, to: 20, twins: false}); route(); };
   const wornBySomeone = () => {
     const shown = h('span'), look = () => shown.replaceChildren(...v.who ? [face(v.who, 'round'), h('span', {class: 'cut'}, hero(v.who).name)] : [icon('people'), h('span', {class: 'dim'}, T('anyone'))]);
@@ -417,7 +417,7 @@ function pageArtifacts() {
     tallies();
   };
   const tallies = () => { for (const [k, f] of [['slot', x => [x.slotKey]], ['main', x => [x.mainStatKey]], ['star', x => [x.rarity]], ['sub', x => x.substats.map(s => s.key)]]) if (groups[k]) tally(groups[k], mine.artifacts.filter(x => fits(x, k)), f); };
-  const some = (f, name) => [...new Set(mine.artifacts.map(f))].filter(Boolean).map(k => [k, name(k)]).sort((a, b) => a[1].localeCompare(b[1], lang));
+  const some = (f, name) => [...new Set(mine.artifacts.map(f))].filter(Boolean).map(k => [k, name(k)]).sort((a, b) => newer(a[0], b[0]));
   const chip = k => [k, [statIcon(GOOD_STAT[k]), stat(GOOD_STAT[k]) || k], stat(GOOD_STAT[k]) || k], order = Object.keys(GOOD_STAT);
   const levels = () => { const one = (key, name) => h('input', {type: 'number', min: 0, max: 20, value: v[key], 'aria-label': name, onchange: e => { v[key] = Math.max(0, Math.min(20, Math.round(+e.target.value) || 0)); e.target.value = v[key]; fill(); }}); return h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Level')), one('from', T('Lowest level')), '–', one('to', T('Highest level'))); };
   const filters = filterPanel(v, () => [

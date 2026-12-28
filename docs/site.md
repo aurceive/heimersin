@@ -27,7 +27,7 @@ Clearing the browser's site data deletes the visitor's teams and calculations. C
 
 `crates/web/server.js` answers `/enka/<UID>` and nothing else: Enka.Network does not answer pages of other sites, so a page cannot ask it directly. The rules of [their API](https://github.com/EnkaNetwork/API-docs/blob/master/api.md) are kept: one UID at a time, asked by a person, a User-Agent of our own, and no repeated question before the `ttl` of the answer runs out (the browser holds the answer for that long). It answers this site's pages only and stores nothing. Files are served without it; the free plan allows 100,000 of its answers a day, and if they run out only this import stops.
 
-`crates/app/ui/ids.js` turns the numbers of the game into our names. After new characters or sets are added to the catalog, run `python3 tools/enka.py`.
+`crates/app/ui/ids.js` turns the numbers of the game into our names. After new characters or sets are added to the catalog, run `python3 tools/enka.py`. `released.js`, the order of release for all lists, is made the same way by `python3 tools/released.py`.
 
 ## Deployment
 

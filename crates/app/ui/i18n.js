@@ -78,6 +78,7 @@ const RU = {
   'Show all': 'Показать все',
   'no teams yet': 'отрядов ещё нет',
   'Name': 'Имя',
+  'Release': 'Дата выхода',
   'Characters': 'Персонажи',
   'No such team': 'Такого отряда нет',
   'All teams': 'Все отряды',
