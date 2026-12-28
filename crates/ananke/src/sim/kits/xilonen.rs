@@ -265,7 +265,7 @@ fn c6(sim: &mut Sim, _: &mut Args<'_>, &c: &usize) {
         let heal = |sim: &mut Sim, &c: &usize| {
             if sim.status_active(c, C6_KEY) {
                 let amount = sim.char_total_def(c, false) * 1.2;
-                (0..sim.chars.len()).for_each(|to| sim.heal(c, to, amount));
+                sim.heal_all(c, amount);
             }
         };
         sim.add_task(c, heal, i * 90);

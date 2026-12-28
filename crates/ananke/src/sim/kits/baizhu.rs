@@ -128,10 +128,7 @@ fn c6_cb(sim: &mut Sim, c: usize, which: usize) -> Option<CbFn> {
 fn sprite_heal(sim: &mut Sim, &c: &usize) {
     let l = sim.chars[c].talent_skill() as usize;
     let hp = sim.char_max_hp(c) * t::SKILL_HEAL_P_P[l] + t::SKILL_HEAL_FLAT[l];
-    let bonus = sim.char_stat(c, st::HEAL);
-    for to in 0..sim.chars.len() {
-        sim.heal_with(c, to, hp, bonus);
-    }
+    sim.heal_all(c, hp);
 }
 
 /// After a strike the sprite flies on. Among several enemies it takes the closest of the others, where gcsim takes a

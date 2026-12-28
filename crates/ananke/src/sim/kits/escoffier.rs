@@ -281,7 +281,7 @@ impl Kit for Escoffier {
         let heal = |sim: &mut Sim, &c: &usize| {
             let lvl = sim.chars[c].talent_burst() as usize;
             let hp = t::BURST_HEAL_FLAT[lvl] + t::BURST_HEAL_PER[lvl] * sim.char_total_atk(c);
-            (0..sim.chars.len()).for_each(|i| sim.heal(c, i, hp));
+            sim.heal_all(c, hp);
         };
         sim.queue_char_task(c, c, heal, BURST_HEAL);
         if sim.chars[c].ascension >= 1 {

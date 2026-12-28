@@ -189,7 +189,7 @@ fn salon_strike(sim: &mut Sim, &(c, i, At(src), n): &(usize, usize, At, i32)) {
     let m = &SALON[i];
     let mut payers = 0;
     for h in 0..sim.chars.len() {
-        if sim.hp_ratio(h) <= 0.5 {
+        if !sim.hp_above(h, 0.5) {
             continue;
         }
         payers += 1;
@@ -388,7 +388,7 @@ impl Kit for Furina {
         if sim.chars[c].ascension >= 1 {
             sim.subscribe(Ev::Heal, A1_KEY, c, |sim, a, &c| {
                 let Args::Heal { by, to, all, healed, gained } = *a else { return };
-                if by == c || !(all || to == sim.player.active) || healed <= gained {
+                if by == c || !(all || to == sim.player.active) || healed <= gained + crate::sim::health::ROUNDING {
                     return;
                 }
                 if !sim.status_active(c, A1_KEY) {
