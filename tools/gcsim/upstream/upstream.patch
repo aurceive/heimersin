@@ -1369,3 +1369,23 @@
  			return
  		}
  
+--- a/internal/characters/kirara/asc.go
++++ b/internal/characters/kirara/asc.go
+@@ -33,6 +33,7 @@
+ 
+ func (c *char) a1() {
+ 	shieldamt := c.shieldHP() * 0.2 * float64(c.a1Stacks)
++	c.a1Stacks = 0
+ 	c.genShield("Shield of Safe Transport", shieldamt)
+ }
+ 
+--- a/internal/characters/kirara/kirara.go
++++ b/internal/characters/kirara/kirara.go
+@@ -46,7 +46,6 @@
+ 		c.c6Buff[attributes.ElectroP] = 0.12
+ 		c.c6Buff[attributes.AnemoP] = 0.12
+ 		c.c6Buff[attributes.GeoP] = 0.12
+-		c.c6Buff[attributes.PhyP] = 0.12
+ 		c.c6Buff[attributes.DendroP] = 0.12
+ 	}
+ 

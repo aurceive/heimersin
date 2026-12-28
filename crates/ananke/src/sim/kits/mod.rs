@@ -66,6 +66,9 @@ pub mod gaming;
 pub mod sayu;
 pub mod razor;
 pub mod qiqi;
+pub mod yaoyao;
+pub mod kirara;
+pub mod kaveh;
 pub mod chiori;
 pub mod tighnari;
 pub mod mualani;
@@ -116,7 +119,7 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 100] = [
+pub const HEROES: [&str; 103] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
     "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai", "yelan",
@@ -181,6 +184,9 @@ pub const HEROES: [&str; 100] = [
     "sayu",
     "razor",
     "qiqi",
+    "yaoyao",
+    "kirara",
+    "kaveh",
     "emilie",
     "kinich",
 ];
@@ -272,6 +278,9 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "sayu" => &sayu::Sayu,
         "razor" => &razor::Razor,
         "qiqi" => &qiqi::Qiqi,
+        "yaoyao" => &yaoyao::Yaoyao,
+        "kirara" => &kirara::Kirara,
+        "kaveh" => &kaveh::Kaveh,
         "yelan" => &yelan::Yelan,
         "fischl" => &fischl::Fischl,
         "kaedeharakazuha" => &kazuha::Kazuha,
@@ -293,11 +302,11 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
 
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
-        "danica" | "varka" | "sandrone" | "mavuika" | "kinich" | "navia" | "aino" | "beidou" | "chongyun" | "dori" | "noelle" | "dehya" | "gaming" | "sayu" | "razor" => WeaponClass::Claymore,
+        "danica" | "varka" | "sandrone" | "mavuika" | "kinich" | "navia" | "aino" | "beidou" | "chongyun" | "dori" | "noelle" | "dehya" | "gaming" | "sayu" | "razor" | "kaveh" => WeaponClass::Claymore,
         "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" | "citlali" | "neuvillette" | "sangonomiyakokomi" | "baizhu" | "varesa" | "mualani" | "wriothesley" | "ifa" | "lanyan" | "mona" | "ningguang" | "yanfei" | "barbara" | "charlotte" | "lisa" => WeaponClass::Catalyst,
-        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" | "xilonen" | "skirk" | "nilou" | "kamisatoayaka" | "alhaitham" | "clorinde" | "chiori" | "dahlia" | "keqing" | "jean" | "kamisatoayato" | "layla" | "qiqi" => WeaponClass::Sword,
+        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" | "xilonen" | "skirk" | "nilou" | "kamisatoayaka" | "alhaitham" | "clorinde" | "chiori" | "dahlia" | "keqing" | "jean" | "kamisatoayato" | "layla" | "qiqi" | "kirara" => WeaponClass::Sword,
         "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" | "ororon" | "ganyu" | "yoimiya" | "kujousara" | "tighnari" | "chasca" | "jahoda" | "collei" | "lyney" | "diona" | "gorou" | "sethos" => WeaponClass::Bow,
-        "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" | "escoffier" | "iansan" | "chevreuse" | "emilie" | "shenhe" | "thoma" | "xiao" | "rosaria" | "yunjin" | "candace" => WeaponClass::Spear,
+        "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" | "escoffier" | "iansan" | "chevreuse" | "emilie" | "shenhe" | "thoma" | "xiao" | "rosaria" | "yunjin" | "candace" | "yaoyao" => WeaponClass::Spear,
         _ => return None,
     })
 }
@@ -401,6 +410,9 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "sayu" => sayu::new(sim, c, params),
         "razor" => razor::new(sim, c, params),
         "qiqi" => qiqi::new(sim, c, params),
+        "yaoyao" => yaoyao::new(sim, c, params),
+        "kirara" => kirara::new(sim, c, params),
+        "kaveh" => kaveh::new(sim, c, params),
         "yelan" => yelan::new(sim, c, params),
         "fischl" => fischl::new(sim, c, params),
         "kaedeharakazuha" => kazuha::new(sim, c, params),
@@ -422,9 +434,9 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
 
 pub(crate) fn body(key: &str) -> Body {
     match key {
-        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" | "citlali" | "skirk" | "escoffier" | "chevreuse" | "nilou" | "sangonomiyakokomi" | "emilie" | "kamisatoayaka" | "varesa" | "mualani" | "ganyu" | "yoimiya" | "chiori" | "jahoda" | "collei" | "lanyan" | "keqing" | "mona" | "layla" | "yanfei" | "barbara" | "yunjin" | "charlotte" | "noelle" => Body::Girl,
-        "varka" | "flins" | "valeriy" | "kaeya" | "zhongli" | "neuvillette" | "ororon" | "baizhu" | "alhaitham" | "wriothesley" | "ifa" | "thoma" | "kamisatoayato" => Body::Male,
-        "prune" | "nahida" | "iansan" | "aino" | "diona" | "dori" | "sayu" | "qiqi" => Body::Loli,
+        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" | "citlali" | "skirk" | "escoffier" | "chevreuse" | "nilou" | "sangonomiyakokomi" | "emilie" | "kamisatoayaka" | "varesa" | "mualani" | "ganyu" | "yoimiya" | "chiori" | "jahoda" | "collei" | "lanyan" | "keqing" | "mona" | "layla" | "yanfei" | "barbara" | "yunjin" | "charlotte" | "noelle" | "kirara" => Body::Girl,
+        "varka" | "flins" | "valeriy" | "kaeya" | "zhongli" | "neuvillette" | "ororon" | "baizhu" | "alhaitham" | "wriothesley" | "ifa" | "thoma" | "kamisatoayato" | "kaveh" => Body::Male,
+        "prune" | "nahida" | "iansan" | "aino" | "diona" | "dori" | "sayu" | "qiqi" | "yaoyao" => Body::Loli,
         "durin" | "mitya" | "alyosha" | "bennett" | "xingqiu" | "kaedeharakazuha" | "albedo" | "illuga" | "kinich" | "tighnari" | "dahlia" | "lyney" | "xiao" | "chongyun" | "gorou" | "sethos" | "gaming" | "razor" => Body::Boy,
         _ => Body::Lady,
     }

@@ -1,0 +1,53 @@
+# The box and the cardamoms: Kirara C1, xingqiu, nahida, kukishinobu
+kirara char lvl=90/90 cons=1 talent=9,9,9;
+kirara add weapon="favoniussword" refine=5 lvl=90/90;
+kirara add set="deepwoodmemories" count=4;
+kirara add stats hp=4780 atk=311 hp%=0.466 dendro%=0.466 cr=0.311;
+kirara add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xingqiu char lvl=90/90 cons=6 talent=9,9,9;
+xingqiu add weapon="favoniussword" refine=5 lvl=90/90;
+xingqiu add set="noblesseoblige" count=4;
+xingqiu add stats hp=4780 atk=311 er=0.518 hydro%=0.466 cr=0.311;
+xingqiu add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+nahida char lvl=90/90 cons=0 talent=9,9,9;
+nahida add weapon="favoniuscodex" refine=5 lvl=90/90;
+nahida add set="deepwoodmemories" count=4;
+nahida add stats hp=4780 atk=311 em=187 em=187 cr=0.311;
+nahida add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+kukishinobu char lvl=90/90 cons=6 talent=9,9,9;
+kukishinobu add weapon="favoniussword" refine=5 lvl=90/90;
+kukishinobu add set="flowerofparadiselost" count=4;
+kukishinobu add stats hp=4780 atk=311 em=187 em=187 cr=0.311;
+kukishinobu add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=-5,4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active kirara;
+kirara attack:5, charge, skill, attack:3, dash, attack:2;
+xingqiu skill, attack:4, burst;
+nahida skill, attack:4, burst;
+kirara skill[short_hold=1], burst, attack:3, charge, attack:2;
+kukishinobu skill, burst, attack:6;
+xingqiu skill, attack:6;
+kirara skill[hold=200], attack:2, skill, dash, jump, attack:3;
+nahida attack:5, skill, attack:3;
+kukishinobu skill, attack:5;
+xingqiu attack:2, skill, burst, attack:5;
+kirara attack:2, charge, burst[hits=3], attack:4, skill[short_hold=1], attack:2, skill;
+nahida skill, burst, attack:7;
+kukishinobu skill, attack:6, burst;
+kirara skill[short_hold=1], burst[hits=0], skill[hold=77];
+wait(500);
+xingqiu attack:3;
+kirara attack:5, skill, jump, attack;
+nahida attack:4;
+wait(700);
+nahida attack:2;

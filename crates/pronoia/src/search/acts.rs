@@ -62,6 +62,10 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         }
         // a longer roll takes the field for too long; no charged attack in gcsim either
         "sayu" => v.push(("skill[short_hold=1]", true)),
+        // gcsim has no charged attack of his
+        "kaveh" => {}
+        // a longer ride takes the field for too long
+        "kirara" => v.extend([("skill[short_hold=1]", true), ("charge", false)]),
         // the held skill turns sigils into energy; no charged attack in gcsim
         "razor" => v.push(("skill[hold=1]", true)),
         "yunjin" => v.extend([("skill[hold=1]", true), ("skill[hold=2]", true), ("charge", false)]),

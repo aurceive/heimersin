@@ -294,6 +294,15 @@ impl Sim {
             None => self.roll_of(n) as usize,
         }
     }
+    /// Any of the enemies in the area with equal chances.
+    pub fn random_enemy_within(&mut self, area: &combat::AttackPattern) -> Option<usize> {
+        let inside = self.combat.enemies_within(area);
+        match inside.len() {
+            0 => None,
+            1 => Some(inside[0]),
+            n => Some(inside[self.roll_intn(n)]),
+        }
+    }
     /// Сколько в отряде лунных знаков.
     pub fn moonsign_level(&self) -> i64 {
         self.chars.iter().map(|c| c.moonsign).sum()

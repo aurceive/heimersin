@@ -102,3 +102,6 @@ pub mod gaming;
 pub mod sayu;
 pub mod razor;
 pub mod qiqi;
+pub mod yaoyao;
+pub mod kirara;
+pub mod kaveh;
