@@ -58,3 +58,4 @@ pub mod shenhe;
 pub mod ayaka;
 pub mod varesa;
 pub mod mualani;
+pub mod ganyu;

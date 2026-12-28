@@ -553,3 +553,81 @@
  	c.a4Stacks = 0
  	c.QueueCharTask(func() {
  		snap = c.Snapshot(&ai)
+--- a/internal/characters/ganyu/burst.go
++++ b/internal/characters/ganyu/burst.go
+@@ -1,6 +1,8 @@
+ package ganyu
+ 
+ import (
++	"math"
++
+ 	"github.com/genshinsim/gcsim/internal/frames"
+ 	"github.com/genshinsim/gcsim/pkg/core/action"
+ 	"github.com/genshinsim/gcsim/pkg/core/attacks"
+@@ -27,6 +29,21 @@
+ 	burstFrames[action.ActionSwap] = 122    // Q -> Swap
+ }
+ 
++func shardShare(at info.Point, e info.Target) float64 {
++	const n = 400
++	near := 0
++	reach := 2.5 + e.Shape().(*info.Circle).Radius()
++	for k := range n {
++		r := math.Sqrt(0.25 + (float64(k)+0.5)/n*90)
++		a := float64(k) * 2.399963229728653
++		x, y := at.X+r*math.Cos(a)-e.Pos().X, at.Y+r*math.Sin(a)-e.Pos().Y
++		if x*x+y*y <= reach*reach {
++			near++
++		}
++	}
++	return float64(near) / n
++}
++
+ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 	ai := info.AttackInfo{
+ 		ActorIndex: c.Index(),
+@@ -58,15 +75,18 @@
+ 					return !e.StatusIsActive(burstMarkKey)
+ 				},
+ 			)
+-			var pos info.Point
+ 			if enemy != nil {
+-				pos = enemy.Pos()
+ 				enemy.AddStatus(burstMarkKey, 1.45*60, true) // same enemy can't be targeted again for 1.45s
++				// deal dmg after a certain delay
++				c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(enemy.Pos(), nil, 2.5), 8)
+ 			} else {
+-				pos = info.CalcRandomPointFromCenter(burstArea.Shape.Pos(), 0.5, 9.5, c.Core.Rand)
++				// instead of a random point: every enemy with the chance of a shard to reach it
++				for _, e := range c.Core.Combat.Enemies() {
++					if c.Core.Rand.Float64() < shardShare(burstArea.Shape.Pos(), e) {
++						c.Core.QueueAttackWithSnap(ai, snap, combat.NewSingleTargetHit(e.Key()), 8)
++					}
++				}
+ 			}
+-			// deal dmg after a certain delay
+-			c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(pos, nil, 2.5), 8)
+ 
+ 			// A4:
+ 			// Celestial Shower grants a 20% Cryo DMG Bonus to active party members in the AoE.
+@@ -87,6 +107,9 @@
+ 				// c4 lingers for 3s
+ 				increase := i%180 == 0
+ 				for _, e := range enemies {
++					if !e.StatusIsActive(c4Key) {
++						e.RemoveTag(c4Key)
++					}
+ 					e.AddStatus(c4Key, c4Dur, true)
+ 					if increase {
+ 						c4Stacks := min(e.GetTag(c4Key)+1, 5)
+--- a/internal/characters/ganyu/cons.go
++++ b/internal/characters/ganyu/cons.go
+@@ -29,7 +29,7 @@
+ 			return
+ 		}
+ 		e.AddResistMod(info.ResistMod{
+-			Base:  modifier.NewBaseWithHitlag(c1Key, 300),
++			Base:  modifier.NewBaseWithHitlag(c1Key, 360),
+ 			Ele:   attributes.Cryo,
+ 			Value: -0.15,
+ 		})
