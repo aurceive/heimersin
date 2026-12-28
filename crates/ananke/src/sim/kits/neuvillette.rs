@@ -142,7 +142,7 @@ fn drop_at(sim: &mut Sim, (x, y): (f64, f64)) {
 }
 
 fn droplets_in(sim: &Sim, areas: &[AttackPattern]) -> Vec<i32> {
-    let near = |g: &&Gadget| g.typ == GadgetTyp::SourcewaterDroplet && areas.iter().any(|a| g.base.within(a));
+    let near = |g: &&Gadget| g.typ.is_droplet() && areas.iter().any(|a| g.base.within(a));
     sim.combat.gadgets.iter().flatten().filter(near).map(|g| g.base.key).collect()
 }
 

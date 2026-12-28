@@ -1,6 +1,6 @@
 //! Qiqi (cryo, sword): the herald of her skill circles the active hero, hits and heals; her talismans heal whoever hits
 //! the enemy. After her revelation (`revelation=0` turns it off) the herald strikes with the active hero and gives
-//! particles, and Stellar reactions grow. No plunging attacks: gcsim has them only with Xianyun.
+//! particles, and Stellar reactions grow.
 
 use std::collections::BTreeMap;
 

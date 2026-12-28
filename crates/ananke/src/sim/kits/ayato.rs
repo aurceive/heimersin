@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, atk_spd_adjust, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, queue_own_hit, ring_share, set, table};
+use super::{PLAYER, abil_info, atk_spd_adjust, attack_info, falls, hit, melee_hit, normal_cancel, one_stat, pt, queue_own_hit, ring_share, set, table};
 use crate::num::Real;
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
@@ -214,6 +214,13 @@ impl Kit for Ayato {
         sim.queue_attack(ai, ap, HITMARK, HITMARK, vec![]);
         use Action::*;
         Ok(abil_info(table(55, &[(Dash, HITMARK), (Jump, HITMARK), (Swap, 53)]), HITMARK, AnimState::ChargeAttack))
+    }
+
+    fn fall(&self, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
+        if sim.status_active(c, SKILL_KEY) {
+            return Err(format!("cannot use {} while in skill state", falls::name(high)));
+        }
+        falls::plain(sim, c, p, high)
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {

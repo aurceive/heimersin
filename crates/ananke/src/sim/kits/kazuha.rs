@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, queue_own_hit, set, table};
+use super::{PLAYER, abil_info, attack_info, falls, hit, melee_hit, normal_cancel, one_stat, pt, queue_own_hit, set, table};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackPattern, CbFn, Pos, Snapshot, cb};
@@ -227,7 +227,14 @@ impl Kit for Kazuha {
         if sim.player.last_action.typ == Action::Skill {
             return skill_plunge(sim, c, p);
         }
-        Err("high_plunge can only be used while airborne".into())
+        falls::plunge(self, sim, c, p, true)
+    }
+
+    fn low_plunge(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
+        if sim.player.last_action.typ == Action::Skill {
+            return Err("cannot low_plunge after skill".into());
+        }
+        falls::plunge(self, sim, c, p, false)
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {

@@ -1,9 +1,9 @@
-//! Traveler (pyro, sword): the tapped skill burns everything near the hero on the field, the held one answers to the hits
-//! of the party; both last while there are points of nightsoul. No plunging attacks: gcsim has them only with Xianyun.
+//! Traveler (pyro, sword): the tapped skill burns everything near the hero on the field, the held one answers to the
+//! hits of the party; both last while there are points of nightsoul.
 
 use std::collections::BTreeMap;
 
-use super::{abil_info, hit, one_stat, table, traveler};
+use super::{abil_info, falls, hit, one_stat, table, traveler};
 use crate::sim::action::ActionInfo;
 use crate::sim::character::{KResult, Kit, Value};
 use crate::sim::combat::{AttackCb, AttackInfo, cb};
@@ -230,6 +230,16 @@ impl Kit for LuminePyro {
                 ai.icd_tag = icd::TAG_TRAVELER_ENHANCED_CA;
             }
         }))
+    }
+
+    fn fall(&self, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
+        falls::with(sim, c, p, high, |sim, ai| {
+            // gcsim leaves the hit on the way down as it is
+            if ai.durability > 0.0 && on_fire(sim, c) {
+                ignite(ai);
+            }
+            None
+        })
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {

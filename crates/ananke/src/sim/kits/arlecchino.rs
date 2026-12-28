@@ -1,11 +1,10 @@
 //! Arlecchino (pyro, spear): she takes a Bond of Life from the enemies she has marked, and while it is at least 30% of
-//! her max HP her attacks are pyro, grow with it and eat it up. Nobody but her can heal her.
-//!
-//! Left out: A1 for an enemy that dies (enemies don't), A4 (resistance to damage) and plunges (only with Xianyun).
+//! her max HP her attacks are pyro, grow with it and eat it up. Nobody but her can heal her. Left out: A1 for an enemy
+//! that dies (enemies don't) and A4 (resistance to damage).
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info, hit, normal_cancel, one_stat, pt, set, table};
+use super::{PLAYER, abil_info, attack_info, falls, hit, normal_cancel, one_stat, pt, set, table};
 use crate::num::{Num, num};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
@@ -266,6 +265,16 @@ impl Kit for Arlecchino {
         let h = CHARGE_HITMARK;
         let f = table(60, &[(Attack, 42), (Charge, 53), (Skill, 42), (Burst, 42), (Dash, h), (Jump, h), (Swap, 58)]);
         Ok(ActionInfo::new((f, windup), |_, a, (f, w)| f[a as usize] - w, 60 - windup, h - windup, AnimState::ChargeAttack))
+    }
+
+    fn fall(&self, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
+        falls::with(sim, c, p, high, |sim, ai| {
+            if masked(sim, c) {
+                ai.element = Element::Pyro;
+                ai.ignore_infusion = true;
+            }
+            None
+        })
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {

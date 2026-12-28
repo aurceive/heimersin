@@ -1,5 +1,5 @@
-//! Lisa (electro, catalyst): her attacks leave marks, up to three on an enemy, for the held skill to take.
-//! C2 (defence while she holds the skill) does nothing here. No plunging attacks: gcsim has them only with Xianyun.
+//! Lisa (electro, catalyst): her attacks leave marks, up to three on an enemy, for the held skill to take. C2 (defence
+//! while she holds the skill) does nothing here.
 
 use std::collections::BTreeMap;
 

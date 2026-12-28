@@ -84,6 +84,10 @@ pub enum ConstructTyp {
     Albedo,
     Ningguang,
     Kachina,
+    Itto,
+    TravelerStone,
+    /// Walls of a burst: any number of them, like the moondrifts.
+    TravelerWall,
     /// Does not count towards the three.
     Moondrift,
 }
@@ -302,7 +306,7 @@ impl Sim {
         }
         let l = &mut self.constructs;
         l.push(c);
-        let limited = |x: &Construct| x.typ != ConstructTyp::Moondrift;
+        let limited = |x: &Construct| !matches!(x.typ, ConstructTyp::Moondrift | ConstructTyp::TravelerWall);
         if l.iter().filter(|x| limited(x)).count() > CONSTRUCTS_MAX
             && let Some(i) = l.iter().position(limited)
         {
@@ -322,8 +326,11 @@ impl Sim {
         true
     }
     fn construct_broke(&mut self, c: &Construct) {
-        if c.typ == ConstructTyp::Ningguang {
-            super::kits::ningguang::screen_broke(self);
+        match c.typ {
+            ConstructTyp::Ningguang => super::kits::ningguang::screen_broke(self),
+            ConstructTyp::Itto => super::kits::itto::ushi_left(self),
+            ConstructTyp::TravelerStone => super::kits::luminegeo::stone_broke(self, c.pos),
+            _ => {}
         }
     }
     pub fn count_constructs(&self, typ: ConstructTyp) -> usize {

@@ -1,5 +1,5 @@
-//! Razor (electro, claymore): in his burst the wolf strikes with every normal attack; the skill collects sigils, and the
-//! held skill or the burst turns them into energy. Charged and plunging attacks are not here, as in gcsim.
+//! Razor (electro, claymore): in his burst the wolf strikes with every normal attack; the skill collects sigils, and
+//! the held skill or the burst turns them into energy. No charged attacks, as in gcsim.
 
 use std::collections::BTreeMap;
 

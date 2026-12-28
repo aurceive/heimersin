@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, abil_info_offset, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, set, table};
+use super::{PLAYER, abil_info, abil_info_offset, attack_info, falls, hit, melee_hit, normal_cancel, one_stat, pt, set, table};
 use crate::num::num;
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit, Value};
@@ -223,6 +223,12 @@ impl Kit for Alhaitham {
         Ok(abil_info(table(64, &[(Attack, 50), (Skill, 50), (Burst, 50), (Dash, 27), (Jump, 27), (Swap, 48)]), 27, AnimState::ChargeAttack))
     }
 
+    fn fall(&self, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
+        let level = sim.chars[c].talent_attack() as usize;
+        let fall = falls::of("alhaitham").unwrap();
+        Ok(falls::land(sim, c, p, high, &fall, level, |_, _| vec![cb(c, a1), cb(c, projection)]))
+    }
+
     fn skill(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
         use Action::*;
         let hold = p.get("hold").copied().unwrap_or(0) == 1;
@@ -248,7 +254,7 @@ impl Kit for Alhaitham {
     fn low_plunge(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
         let last = &sim.player.last_action;
         if last.typ != Action::Skill || last.param.get("hold") != Some(&1) {
-            return Err("low_plunge can only be used while airborne or after hold skill".into());
+            return falls::plunge(self, sim, c, p, false);
         }
         let skip = if p.get("short").copied().unwrap_or(0) > 0 { 20 } else { 0 };
         plunge_hit(sim, c, 38 - skip);

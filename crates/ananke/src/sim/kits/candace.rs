@@ -1,5 +1,5 @@
-//! Candace (hydro, spear): her burst infuses the weapons of the party with hydro and strengthens normal attacks that are
-//! not physical. A1 (a resistance) does nothing here. No plunging attacks: gcsim has them only with Xianyun.
+//! Candace (hydro, spear): her burst infuses the weapons of the party with hydro and strengthens normal attacks that
+//! are not physical. A1 (a resistance) does nothing here.
 
 use std::collections::BTreeMap;
 

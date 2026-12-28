@@ -54,7 +54,7 @@ pub const WEAPONS: [&str; 253] = [
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 33] = [
+pub const SETS: [&str; 34] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
     "wandererstroupe", "scarletproof", "instructor", "emblemofseveredfate", "goldentroupe", "crimsonwitchofflames",
@@ -63,6 +63,7 @@ pub const SETS: [&str; 33] = [
     "finaleofthedeepgalleries", "unfinishedreverie",
     "blizzardstrayer",
     "longnightsoath",
+    "paleflame",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
@@ -1793,6 +1794,29 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                             sim.add_mod(i, Mod::stat_const("instructor-4pc", 8 * 60, Some(st::EM), one_stat(st::EM, 120.0)).hitlag());
                         }
                     }
+                });
+            }
+        }
+        "paleflame" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("pf-2pc", -1, Some(st::PHYP), one_stat(st::PHYP, 0.25)));
+            }
+            if count >= 4 {
+                sim.subscribe(Ev::EnemyDamage, &format!("pf4-{ck}"), c, |sim, a, &c| {
+                    const KEY: &str = "pf-4pc";
+                    const ICD: &str = "pf-4pc-icd";
+                    let Args::Damage { atk, .. } = a else { return };
+                    if atk.info.actor != c || sim.player.active != c || !is_skill(atk.info.attack_tag) || sim.status_active(c, ICD) {
+                        return;
+                    }
+                    // the second hit in a row brings the second stack
+                    let two = sim.status_active(c, KEY);
+                    let mut m = one_stat(st::ATKP, if two { 0.18 } else { 0.09 });
+                    if two {
+                        m[st::PHYP] = num(0.25);
+                    }
+                    sim.add_status(c, ICD, 18, true);
+                    sim.add_mod(c, Mod::stat_const(KEY, 420, None, m).hitlag());
                 });
             }
         }

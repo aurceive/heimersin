@@ -1,5 +1,5 @@
 //! Yaoyao (dendro, polearm): her Yuegui throws radishes that hit an enemy or, when the active hero has 70 % HP or less,
-//! fall at their feet and heal. No plunging attacks: gcsim has them only with Xianyun.
+//! fall at their feet and heal. No plunging attacks: gcsim has none.
 
 use std::collections::BTreeMap;
 

@@ -1,0 +1,48 @@
+# Vesna: Armed for Action, all three levels of Windborne Sword, with Odette, Faruzan and Charlotte
+vesna char lvl=90/90 cons=0 talent=9,9,9;
+vesna add weapon="favoniussword" refine=5 lvl=90/90;
+vesna add set="viridescentvenerer" count=4;
+vesna add stats hp=4780 atk=311 atk%=0.466 anemo%=0.466 cr=0.311;
+vesna add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+odette char lvl=90/90 cons=0 talent=9,9,9;
+odette add weapon="favoniussword" refine=5 lvl=90/90;
+odette add set="noblesseoblige" count=4;
+odette add stats hp=4780 atk=311 atk%=0.466 cryo%=0.466 cr=0.311;
+odette add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+faruzan char lvl=90/90 cons=0 talent=9,9,9;
+faruzan add weapon="favoniuswarbow" refine=5 lvl=90/90;
+faruzan add set="noblesseoblige" count=4;
+faruzan add stats hp=4780 atk=311 er=0.518 anemo%=0.466 cr=0.311;
+faruzan add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+charlotte char lvl=90/90 cons=0 talent=9,9,9;
+charlotte add weapon="favoniuscodex" refine=5 lvl=90/90;
+charlotte add set="noblesseoblige" count=4;
+charlotte add stats hp=4780 atk=311 atk%=0.466 cryo%=0.466 cr=0.311;
+charlotte add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active odette;
+odette skill, attack:2, burst;
+charlotte skill, attack:2, burst;
+faruzan skill, burst;
+vesna skill, skill, skill, burst, skill;
+if .vesna.status.vesna-c6-transpose > 0 { vesna skill; }
+vesna attack, charge, attack, charge, skill;
+if .vesna.status.vesna-c6-transpose > 0 { vesna skill; }
+vesna attack, charge, attack, charge, skill, attack:6;
+odette skill, attack:3;
+charlotte attack:4, skill;
+faruzan skill, burst;
+vesna skill, attack:6, skill, skill, burst, skill, attack:4;
+vesna attack:4, charge, skill, attack:2, dash, attack:2, skill, dash, attack:2;
+charlotte skill, attack:3, burst;
+odette skill, burst, attack:3;
+vesna burst, skill, skill, skill, skill, attack:4, dash, attack:2;
+charlotte attack:3;

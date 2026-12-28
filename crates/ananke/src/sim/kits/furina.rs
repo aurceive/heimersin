@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, abil_info_offset, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, set, table};
+use super::{PLAYER, abil_info, abil_info_offset, attack_info, falls, hit, melee_hit, normal_cancel, one_stat, pt, set, table};
 use crate::num::{Num, Real, lit, round};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit, Value};
@@ -490,6 +490,18 @@ impl Kit for Furina {
         use Action::*;
         let f = table(253, &[(Attack, 37), (Skill, 47), (Burst, HITMARK), (Dash, HITMARK), (Jump, HITMARK), (Swap, HITMARK)]);
         Ok(abil_info_offset(f, HITMARK, -windup, AnimState::ChargeAttack))
+    }
+
+    /// The hit on the way down gets hydro from C6 too, but nothing more.
+    fn fall(&self, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
+        falls::with(sim, c, p, high, |sim, ai| {
+            let landed = c6_hit(sim, c, ai);
+            if ai.durability == 0.0 && landed.is_some() {
+                ai.flat_dmg = sim.char_max_hp(c) * 0.18;
+                return None;
+            }
+            landed
+        })
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {

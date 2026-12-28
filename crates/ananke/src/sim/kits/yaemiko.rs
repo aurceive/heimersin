@@ -502,15 +502,6 @@ impl Kit for Yae {
         Ok(abil_info(fr, fr[Action::Swap as usize], AnimState::Burst))
     }
 
-    fn low_plunge(&self, sim: &mut Sim, _c: usize, _p: &Params) -> KResult<ActionInfo> {
-        sim.player.airborne = crate::sim::player::Airborne::Grounded;
-        Err("low_plunge can only be used while airborne".into())
-    }
-    fn high_plunge(&self, sim: &mut Sim, _c: usize, _p: &Params) -> KResult<ActionInfo> {
-        sim.player.airborne = crate::sim::player::Airborne::Grounded;
-        Err("high_plunge can only be used while airborne".into())
-    }
-
     fn animation_start_delay(&self, _sim: &Sim, _c: usize, k: &str) -> i32 {
         if k == "xingqiu-n0" { 7 } else { 0 }
     }

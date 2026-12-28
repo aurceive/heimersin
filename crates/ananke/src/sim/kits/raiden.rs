@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, queue_own_hit, set, table};
+use super::{PLAYER, abil_info, attack_info, falls, hit, melee_hit, normal_cancel, one_stat, pt, queue_own_hit, set, table};
 use crate::num::{Num, floor, lit, num};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
@@ -11,6 +11,7 @@ use crate::sim::combat::{CbFn, Pos, cb};
 use crate::sim::data::At;
 use crate::sim::event::{Args, Ev};
 use crate::sim::mods::{Kind, Mod};
+use crate::sim::tables::falls::RAIDEN;
 use crate::sim::tables::{icd, raiden as t};
 use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, st, tag};
 use crate::sim::{Sim, SimResult};
@@ -316,6 +317,19 @@ impl Kit for Raiden {
         sim.queue_attack(ai, ap, 22, 22, vec![]);
         use Action::*;
         Ok(abil_info(table(37, &[(Dash, 22), (Jump, 22), (Swap, 36)]), 22, AnimState::ChargeAttack))
+    }
+
+    fn fall(&self, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
+        if !sim.status_active(c, BURST_KEY) {
+            return falls::plain(sim, c, p, high);
+        }
+        sim.kit_state::<State>(c).burst_action = sim.f;
+        let level = sim.chars[c].talent_burst() as usize;
+        Ok(falls::land(sim, c, p, high, &RAIDEN, level, |sim, ai| {
+            ai.attack_tag = tag::ELEMENTAL_BURST;
+            ai.mult += t::RESOLVE_BONUS[level] * state(sim, c).spent;
+            vec![]
+        }))
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {

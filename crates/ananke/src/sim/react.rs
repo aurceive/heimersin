@@ -1054,14 +1054,16 @@ impl Sim {
         self.custom.insert(SSW_OWNER_KEY.into(), actor as f64);
         let stacks = (self.custom(SSW_STACK_KEY) + 1.0).min(SSW_MAX_STACKS);
         self.custom.insert(SSW_STACK_KEY.into(), stacks);
-        let old = self.combat.gadgets.iter().flatten().find(|g| g.typ == GadgetTyp::StellarVortex).map(|g| g.base.key);
+        let old = self.combat.gadgets.iter().flatten().find(|g| matches!(g.typ, GadgetTyp::StellarVortex | GadgetTyp::WanderingVortex)).map(|g| g.base.key);
         let vortex = old.unwrap_or_else(|| {
             let pos = self.combat.player.pos();
             let mut g = Gadget::new(self, pos, 1.0, GadgetTyp::StellarVortex);
             g.duration = SSW_DURATION;
             g.on_kill = Some(super::combat::gadget_fn((), |sim, key, _| sim.vortex_explode(key)));
             g.on_expiry = g.on_kill.clone();
-            self.add_gadget(g)
+            let key = self.add_gadget(g);
+            self.emit(Ev::StellarVortex, &mut Args::Gadget(key));
+            key
         });
         if stacks >= SSW_MAX_STACKS {
             self.kill_gadget(vortex);
@@ -1120,7 +1122,7 @@ impl Sim {
             self.player.airborne = super::player::Airborne::StellarSwirl;
         }
         let owner = self.custom(SSW_OWNER_KEY) as usize;
-        self.emit(Ev::StellarVortexDetonate, &mut Args::Vortex { char: owner, pattern: &p });
+        self.emit(Ev::StellarVortexDetonate, &mut Args::Vortex { char: owner, pattern: &p, gadget: key });
     }
 
     fn try_superconduct(&mut self, t: TargetRef, a: &mut AttackEvent) -> bool {

@@ -1,0 +1,55 @@
+# The song and wandering vortices: Vodyanitsa C6, sucrose, luminecryo, shikanoinheizou
+vodyanitsa char lvl=90/90 cons=6 talent=9,9,9;
+vodyanitsa add weapon="favoniuscodex" refine=5 lvl=90/90;
+vodyanitsa add set="tenacityofthemillelith" count=4;
+vodyanitsa add stats hp=4780 atk=311 hp%=0.466 hydro%=0.466 cr=0.311;
+vodyanitsa add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+sucrose char lvl=90/90 cons=6 talent=9,9,9;
+sucrose add weapon="favoniuscodex" refine=5 lvl=90/90;
+sucrose add set="viridescentvenerer" count=4;
+sucrose add stats hp=4780 atk=311 em=187 em=187 cr=0.311;
+sucrose add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+luminecryo char lvl=90/90 cons=1 talent=9,9,9;
+luminecryo add weapon="favoniussword" refine=5 lvl=90/90;
+luminecryo add set="noblesseoblige" count=4;
+luminecryo add stats hp=4780 atk=311 em=187 cryo%=0.466 cr=0.311;
+luminecryo add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+shikanoinheizou char lvl=90/90 cons=6 talent=9,9,9;
+shikanoinheizou add weapon="favoniuscodex" refine=5 lvl=90/90;
+shikanoinheizou add set="noblesseoblige" count=4;
+shikanoinheizou add stats hp=4780 atk=311 em=187 anemo%=0.466 cr=0.311;
+shikanoinheizou add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=-5,4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active sucrose;
+sucrose skill, attack:2, burst;
+vodyanitsa attack:4, skill, attack:2, charge, charge, attack:1, burst, attack:3;
+luminecryo skill, attack:4, burst;
+shikanoinheizou skill, attack:4, burst, attack:2;
+sucrose skill, attack:9;
+luminecryo attack:8, skill, attack:6;
+vodyanitsa charge, burst, charge, skill, charge, walk, attack:3, dash, attack:1;
+shikanoinheizou attack:4, skill, attack:8, burst;
+sucrose skill, burst, attack:4;
+luminecryo skill, burst;
+wait(400);
+if .vodyanitsa.lead-vocal > 0 { vodyanitsa attack:2; }
+if .vodyanitsa.chorus > 0 { shikanoinheizou skill, attack:2; }
+vodyanitsa skill, walk, attack:4;
+luminecryo skill, attack:4, burst;
+sucrose attack:4, skill;
+shikanoinheizou attack:4, skill, attack:4;
+luminecryo attack:9;
+wait(500);
+vodyanitsa burst;
+shikanoinheizou skill, attack:3;
+sucrose skill;

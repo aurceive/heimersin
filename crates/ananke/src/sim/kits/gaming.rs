@@ -1,9 +1,9 @@
-//! Gaming (pyro, claymore): he dives from his skill for a part of his HP, and the lion of his burst makes the skill ready
-//! again each time it comes back to him. Other plunging attacks are not here: in gcsim they need Xianyun.
+//! Gaming (pyro, claymore): he dives from his skill for a part of his HP, and the lion of his burst makes the skill
+//! ready again each time it comes back to him.
 
 use std::collections::BTreeMap;
 
-use super::{abil_info, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, set, table, PLAYER};
+use super::{PLAYER, abil_info, attack_info, falls, hit, melee_hit, normal_cancel, one_stat, pt, set, table};
 use crate::num::num;
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
@@ -120,9 +120,9 @@ fn pay(sim: &mut Sim, &c: &usize) {
     }
 }
 
-fn dive(sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
+fn dive(sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
     if sim.player.last_action.typ != Action::Skill {
-        return Err("he can only plunge after his skill".into());
+        return falls::plunge(&Gaming, sim, c, p, high);
     }
     sim.kit_state::<State>(c).way = p.get("man_chai_delay").copied().filter(|&d| d > 0).unwrap_or(92) as i32;
     let mut ai = hit(c, DIVE, tag::PLUNGE, Element::Pyro, t::SKILL[sim.chars[c].talent_skill() as usize]);
@@ -199,11 +199,11 @@ impl Kit for Gaming {
     }
 
     fn low_plunge(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
-        dive(sim, c, p)
+        dive(sim, c, p, false)
     }
 
     fn high_plunge(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
-        dive(sim, c, p)
+        dive(sim, c, p, true)
     }
 
     /// Only the leap: the hit is the plunge after it.

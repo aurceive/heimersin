@@ -152,7 +152,7 @@ fn leave_droplet(sim: &mut Sim, a: &AttackCb<'_>, &c: &usize) {
 }
 
 fn pick_up(sim: &mut Sim, c: usize, most: usize) {
-    let all = sim.combat.gadgets.iter().flatten().filter(|g| g.typ == GadgetTyp::SourcewaterDroplet);
+    let all = sim.combat.gadgets.iter().flatten().filter(|g| g.typ.is_droplet());
     let keys: Vec<i32> = all.take(most).map(|g| g.base.key).collect();
     for key in keys {
         sim.kill_gadget(key);

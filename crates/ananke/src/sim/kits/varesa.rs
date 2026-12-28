@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, abil_info_offset, add_stack, hit, normal_cancel, one_stat, pt, set, stacks, table};
+use super::{PLAYER, abil_info, abil_info_offset, add_stack, falls, hit, normal_cancel, one_stat, pt, set, stacks, table};
 use crate::num::{Num, num};
 use crate::sim::action::{ActionInfo, Frames, removed_fn};
 use crate::sim::character::{KResult, Kit, Value};
@@ -105,6 +105,66 @@ fn gain_from_plunge(sim: &mut Sim, &c: &usize) {
         sim.enter_blessing(c, points, 900);
         st_of(sim, c).free_skill = true;
     }
+}
+
+/// The blow of a plunge, `h` frames after it began, with all that it gives and ends.
+fn strike(sim: &mut Sim, c: usize, p: &Params, high: bool, h: i32, mut r: ActionInfo) -> ActionInfo {
+    let lvl = sim.chars[c].talent_attack() as usize;
+    let cons = sim.chars[c].cons;
+    if p.get("collision").is_some_and(|&x| x > 0) {
+        let mut ai = hit(c, "Plunge Collision", tag::PLUNGE, Element::Electro, t::COLLISION[lvl]);
+        ai.durability = 0.0;
+        ai.hitlag_factor = 0.02;
+        let ap = sim.circle_on_player(None, 1.0);
+        sim.queue_attack(ai, ap, PLUNGE_HITMARK - 6, PLUNGE_HITMARK - 6, vec![]);
+    }
+    let fiery = sim.blessed(c);
+    let (abil, mult) = match (fiery, high) {
+        (true, true) => ("Fiery Passion High Plunge", t::FIERY_HIGH_PLUNGE[lvl]),
+        (true, false) => ("Fiery Passion Low Plunge", t::FIERY_LOW_PLUNGE[lvl]),
+        (false, true) => ("High Plunge", t::HIGH_PLUNGE[lvl]),
+        (false, false) => ("Low Plunge", t::LOW_PLUNGE[lvl]),
+    };
+    let mut ai = fight(c, abil, tag::PLUNGE, mult);
+    ai.icd_tag = icd::TAG_NONE;
+    ai.hitlag_factor = 0.1;
+    ai.flat_dmg = a1_bonus(sim, c);
+    if cons >= 4 && sim.status_active(c, C4_KEY) {
+        ai.flat_dmg += (sim.char_total_atk(c) * 5.0).min(20000.0);
+    }
+    st_of(sim, c).ends = fiery;
+    if fiery {
+        let spend = |sim: &mut Sim, &c: &usize| {
+            let all = sim.nightsoul(c);
+            sim.change_nightsoul(c, -all, MAX_POINTS);
+        };
+        sim.queue_char_task(c, c, spend, 2);
+    } else {
+        sim.queue_char_task(c, c, gain_from_plunge, h);
+    }
+    if fiery || cons >= 2 {
+        sim.add_status(c, APEX_KEY, 140, true);
+        if cons >= 6 {
+            sim.add_energy(c, "varesa-c6", 30.0);
+        }
+    }
+    st_of(sim, c).c2 = cons >= 2;
+    let landed = cb(c, |sim, a, &c| {
+        if a.target.kind() != TargetKind::Enemy {
+            return;
+        }
+        if std::mem::take(&mut st_of(sim, c).c2) {
+            sim.add_energy(c, "varesa-c2", 11.5);
+        }
+        if sim.chars[c].cons >= 4 {
+            sim.delete_mod(c, C4_KEY);
+        }
+    });
+    let ap = sim.circle_on_player(Some(pt(0.0, 1.0)), if high { 5.0 } else { 3.0 });
+    let a1 = a1_cb(sim, c);
+    sim.queue_attack(ai, ap, h, h, vec![a1, landed]);
+    r.on_removed = Some(removed_fn(c, |sim, next, &c| plunge_over(sim, c, next)));
+    r
 }
 
 // --- passives and constellations ---
@@ -293,70 +353,32 @@ impl Kit for Varesa {
 
     fn high_plunge(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
         if sim.current_state() != AnimState::ChargeAttack {
-            return Err("high_plunge can only be used after charge or while airborne".into());
+            return falls::plunge(self, sim, c, p, true);
         }
-        let lvl = sim.chars[c].talent_attack() as usize;
-        let cons = sim.chars[c].cons;
-        if p.get("collision").is_some_and(|&x| x > 0) {
-            let mut ai = hit(c, "Plunge Collision", tag::PLUNGE, Element::Electro, t::COLLISION[lvl]);
-            ai.durability = 0.0;
-            ai.hitlag_factor = 0.02;
-            let ap = sim.circle_on_player(None, 1.0);
-            sim.queue_attack(ai, ap, PLUNGE_HITMARK - 6, PLUNGE_HITMARK - 6, vec![]);
-        }
-        let fiery = sim.blessed(c);
-        let (abil, mult, h) = if fiery {
-            ("Fiery Passion High Plunge", t::FIERY_HIGH_PLUNGE[lvl], FIERY_PLUNGE_HITMARK)
-        } else {
-            ("High Plunge", t::HIGH_PLUNGE[lvl], PLUNGE_HITMARK)
-        };
-        let mut ai = fight(c, abil, tag::PLUNGE, mult);
-        ai.icd_tag = icd::TAG_NONE;
-        ai.hitlag_factor = 0.1;
-        ai.flat_dmg = a1_bonus(sim, c);
-        if cons >= 4 && sim.status_active(c, C4_KEY) {
-            ai.flat_dmg += (sim.char_total_atk(c) * 5.0).min(20000.0);
-        }
-        st_of(sim, c).ends = fiery;
-        if fiery {
-            let spend = |sim: &mut Sim, &c: &usize| {
-                let all = sim.nightsoul(c);
-                sim.change_nightsoul(c, -all, MAX_POINTS);
-            };
-            sim.queue_char_task(c, c, spend, 2);
-        } else {
-            sim.queue_char_task(c, c, gain_from_plunge, h);
-        }
-        if fiery || cons >= 2 {
-            sim.add_status(c, APEX_KEY, 140, true);
-            if cons >= 6 {
-                sim.add_energy(c, "varesa-c6", 30.0);
-            }
-        }
-        st_of(sim, c).c2 = cons >= 2;
-        let landed = cb(c, |sim, a, &c| {
-            if a.target.kind() != TargetKind::Enemy {
-                return;
-            }
-            if std::mem::take(&mut st_of(sim, c).c2) {
-                sim.add_energy(c, "varesa-c2", 11.5);
-            }
-            if sim.chars[c].cons >= 4 {
-                sim.delete_mod(c, C4_KEY);
-            }
-        });
-        let ap = sim.circle_on_player(Some(pt(0.0, 1.0)), 5.0);
-        let a1 = a1_cb(sim, c);
-        sim.queue_attack(ai, ap, h, h, vec![a1, landed]);
         use Action::*;
+        let fiery = sim.blessed(c);
+        let h = if fiery { FIERY_PLUNGE_HITMARK } else { PLUNGE_HITMARK };
         let f = if fiery {
             table(90, &[(Attack, 47), (Charge, 46), (Skill, 47), (Burst, 47), (Dash, 40), (Jump, 79), (Swap, 45)])
         } else {
             table(72, &[(Attack, 40), (Charge, 47), (Skill, 40), (Burst, 40), (Dash, 40), (Jump, 51), (Swap, 37)])
         };
-        let mut r = abil_info(f, 40, AnimState::PlungeAttack);
-        r.on_removed = Some(removed_fn(c, |sim, next, &c| plunge_over(sim, c, next)));
-        Ok(r)
+        Ok(strike(sim, c, p, true, h, abil_info(f, 40, AnimState::PlungeAttack)))
+    }
+
+    fn fall(&self, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
+        use Action::*;
+        let (h, f) = match (sim.blessed(c), high) {
+            (false, false) => (37, table(75, &[(Attack, 40), (Charge, 39), (Skill, 39), (Burst, 39), (Dash, 37), (Jump, 50), (Swap, 38)])),
+            (false, true) => (38, table(77, &[(Attack, 39), (Charge, 40), (Skill, 39), (Burst, 39), (Dash, 38), (Jump, 49), (Swap, 39)])),
+            (true, false) => (40, table(91, &[(Attack, 46), (Charge, 45), (Skill, 45), (Burst, 46), (Dash, 40), (Jump, 76), (Swap, 46)])),
+            (true, true) => (40, table(91, &[(Attack, 47), (Charge, 47), (Skill, 47), (Burst, 47), (Dash, 40), (Jump, 77), (Swap, 46)])),
+        };
+        let fiery = sim.blessed(c);
+        // without the blessing at the end of it she can walk a little earlier
+        let step = |sim: &Sim, a: Action, (f, c, fiery): &(Frames, usize, bool)| if a == Walk && !*fiery && !sim.blessed(*c) { 72 } else { f[a as usize] };
+        let r = ActionInfo::new((f, c, fiery), step, f[Invalid as usize], f[Dash as usize], AnimState::PlungeAttack);
+        Ok(strike(sim, c, p, high, h, r))
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {

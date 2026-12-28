@@ -1,0 +1,41 @@
+# Plunges after the burst of Xianyun: yaemiko, yanfei, xiao
+xianyun char lvl=90/90 cons=2 talent=9,9,9;
+xianyun add weapon="favoniuscodex" refine=5 lvl=90/90;
+xianyun add set="viridescentvenerer" count=4;
+xianyun add stats hp=4780 atk=311 atk%=0.466 anemo%=0.466 cr=0.311;
+xianyun add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+yaemiko char lvl=90/90 cons=0 talent=9,9,9;
+yaemiko add weapon="favoniuscodex" refine=5 lvl=90/90;
+yaemiko add set="noblesseoblige" count=4;
+yaemiko add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+yaemiko add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+yanfei char lvl=90/90 cons=6 talent=9,9,9;
+yanfei add weapon="favoniuscodex" refine=5 lvl=90/90;
+yanfei add set="noblesseoblige" count=4;
+yanfei add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+yanfei add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xiao char lvl=90/90 cons=6 talent=9,9,9;
+xiao add weapon="favoniuslance" refine=5 lvl=90/90;
+xiao add set="noblesseoblige" count=4;
+xiao add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+xiao add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active xianyun;
+for let i = 0; i < 3; i = i + 1 {
+  xianyun burst;
+  if .yaemiko.status.xianyun-airborne-buff > 30 { yaemiko jump, low_plunge[collision=1]; } yaemiko attack:1; if .yaemiko.status.xianyun-airborne-buff > 30 { yaemiko jump, high_plunge[collision=1]; } yaemiko dash; if .yaemiko.status.xianyun-airborne-buff > 30 { yaemiko jump, low_plunge; } yaemiko skill;
+  if .yaemiko.status.xianyun-airborne-buff > 30 { yaemiko jump, high_plunge; } yaemiko burst; if .yaemiko.status.xianyun-airborne-buff > 30 { yaemiko jump, high_plunge[collision=1]; } yaemiko attack:1;
+  if .yanfei.status.xianyun-airborne-buff > 30 { yanfei jump, low_plunge[collision=1]; } yanfei attack:1; if .yanfei.status.xianyun-airborne-buff > 30 { yanfei jump, high_plunge[collision=1]; } yanfei dash; if .yanfei.status.xianyun-airborne-buff > 30 { yanfei jump, low_plunge; } yanfei skill;
+  if .yanfei.status.xianyun-airborne-buff > 30 { yanfei jump, high_plunge; } yanfei burst; if .yanfei.status.xianyun-airborne-buff > 30 { yanfei jump, high_plunge[collision=1]; } yanfei attack:1;
+  if .xiao.status.xianyun-airborne-buff > 30 { xiao jump, low_plunge[collision=1]; } xiao attack:1; if .xiao.status.xianyun-airborne-buff > 30 { xiao jump, high_plunge[collision=1]; } xiao dash; if .xiao.status.xianyun-airborne-buff > 30 { xiao jump, low_plunge; } xiao skill;
+  if .xiao.status.xianyun-airborne-buff > 30 { xiao jump, high_plunge; } xiao burst; if .xiao.status.xianyun-airborne-buff > 30 { xiao jump, high_plunge[collision=1]; } xiao attack:1;
+  wait(120);
+}

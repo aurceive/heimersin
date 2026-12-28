@@ -2,6 +2,7 @@
 
 pub mod amber;
 pub mod icd;
+pub mod falls;
 pub mod anastasya;
 pub mod yaemiko;
 pub mod danica;
@@ -119,3 +120,17 @@ pub mod mika;
 pub mod shikanoinheizou;
 pub mod venti;
 pub mod tartaglia;
+pub mod klee;
+pub mod eula;
+pub mod itto;
+pub mod cyno;
+pub mod wanderer;
+pub mod aloy;
+pub mod sigewinne;
+pub mod lumineanemo;
+pub mod lumineelectro;
+pub mod luminegeo;
+pub mod xianyun;
+pub mod vodyanitsa;
+pub mod vesna;
+pub mod lohen;

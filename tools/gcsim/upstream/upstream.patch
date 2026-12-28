@@ -1700,3 +1700,365 @@
  
  	w.Character = &c
  
+--- a/internal/characters/klee/asc.go
++++ b/internal/characters/klee/asc.go
+@@ -19,7 +19,7 @@
+ 		if c.StatusIsActive(a1IcdKey) {
+ 			return
+ 		}
+-		if c.Core.Rand.Float64() < 0.5 {
++		if c.Core.Rand.Float64() >= 0.5 {
+ 			return
+ 		}
+ 		c.AddStatus(a1IcdKey, 60*5, true)
+--- a/internal/characters/klee/attack.go
++++ b/internal/characters/klee/attack.go
+@@ -99,6 +99,7 @@
+ 	}
+ 
+ 	done := false
++	radius := attackRadius[c.NormalCounter]
+ 	tryPerformAttack := func() {
+ 		if done {
+ 			return
+@@ -109,7 +110,7 @@
+ 				c.Core.Combat.Player(),
+ 				c.Core.Combat.PrimaryTarget(),
+ 				nil,
+-				attackRadius[c.NormalCounter],
++				radius,
+ 			),
+ 			0,
+ 			travel,
+--- a/internal/characters/klee/klee.go
++++ b/internal/characters/klee/klee.go
+@@ -14,7 +14,7 @@
+ }
+ 
+ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
+-	c := char{}
++	c := char{c1Chance: 0.1}
+ 	c.Character = tmpl.NewWithWrapper(s, w)
+ 
+ 	c.EnergyMax = 60
+--- a/internal/characters/eula/asc.go
++++ b/internal/characters/eula/asc.go
+@@ -47,9 +47,7 @@
+ 		return
+ 	}
+ 
+-	if c.grimheartStacks < 2 {
+-		c.grimheartStacks++
+-	}
++	c.addGrimheartStack()
+ 	c.Core.Log.NewEvent("eula: grimheart stack", glog.LogCharacterEvent, c.Index()).
+ 		Write("current count", c.grimheartStacks)
+ 
+--- a/internal/characters/cyno/attack.go
++++ b/internal/characters/cyno/attack.go
+@@ -55,7 +55,7 @@
+ 			Element:            attributes.Physical,
+ 			Durability:         25,
+ 			HitlagFactor:       0.01,
+-			HitlagHaltFrames:   attackHitlagHaltFrame[c.NormalCounter][i],
++			HitlagHaltFrames:   attackHitlagHaltFrame[c.NormalCounter][i] * 60,
+ 			CanBeDefenseHalted: attackDefHalt[c.NormalCounter][i],
+ 		}
+ 		if c.NormalCounter == 2 {
+@@ -140,7 +140,7 @@
+ 			Element:            attributes.Electro,
+ 			Durability:         25,
+ 			HitlagFactor:       0.01,
+-			HitlagHaltFrames:   attackBHitlagHaltFrame[c.normalBCounter][i],
++			HitlagHaltFrames:   attackBHitlagHaltFrame[c.normalBCounter][i] * 60,
+ 			CanBeDefenseHalted: attackBDefHalt[c.normalBCounter][i],
+ 			Mult:               mult[c.TalentLvlBurst()],
+ 			FlatDmg:            c.a4NormalAttack(),
+--- a/internal/characters/cyno/burst.go
++++ b/internal/characters/cyno/burst.go
+@@ -28,6 +28,7 @@
+ 	c.burstExtension = 0 // resets the number of possible extensions to the burst each time
+ 	c.c4Counter = 0      // reset c4 stacks
+ 	c.c6Stacks = 0       // same as above
++	c.fromBurst = true
+ 
+ 	c.AddStatMod(character.StatMod{
+ 		Base:         modifier.NewBaseWithHitlag(burstKey, 712), // 112f extra duration
+--- a/internal/characters/cyno/cons.go
++++ b/internal/characters/cyno/cons.go
+@@ -98,13 +98,13 @@
+ }
+ 
+ func (c *char) c2RevelationOnPactsworn() {
+-	if c.Base.Cons < 1 {
++	if c.Base.Cons < 2 {
+ 		return
+ 	}
+ 	if !c.revelation {
+ 		return
+ 	}
+-	c.c2Stacks = 0
++	c.c2RevStacks = 0
+ }
+ 
+ // When Cyno's Normal Attacks hit opponents, his Electro DMG Bonus will
+@@ -238,6 +238,9 @@
+ 			c.AddEnergy("cyno-c4-revelation", 20)
+ 			return
+ 		}
++		if !c.StatusIsActive(burstKey) || !c.fromBurst {
++			return
++		}
+ 		if c.c4Counter > 4 { // counting from 0 to 4, 5 instances max
+ 			return
+ 		}
+@@ -271,6 +274,9 @@
+ 	if c.Base.Cons < 6 {
+ 		return
+ 	}
++	if !c.StatusIsActive(c6Key) {
++		c.c6Stacks = 0
++	}
+ 	c.AddStatus(c6Key, 8*60, true)
+ 	c.c6Stacks += 4
+ 	if c.c6Stacks > 8 {
+--- a/internal/characters/cyno/cyno.go
++++ b/internal/characters/cyno/cyno.go
+@@ -24,6 +24,7 @@
+ 	c6Stacks       int
+ 	a1Extended     bool
+ 	normalBCounter int
++	fromBurst      bool
+ }
+ 
+ func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
+--- a/internal/characters/cyno/stellar.go
++++ b/internal/characters/cyno/stellar.go
+@@ -39,6 +39,7 @@
+ 		},
+ 	})
+ 	c.burstSrc = c.Core.F
++	c.fromBurst = false
+ 
+ 	// cannot extend the duration of Pactsworn when the state is granted by the
+ 	// revelation passive
+--- a/internal/characters/wanderer/cons.go
++++ b/internal/characters/wanderer/cons.go
+@@ -39,9 +39,12 @@
+ 
+ 	m := make([]float64, attributes.EndStatType)
+ 	m[attributes.DmgP] = min(float64(c.maxSkydwellerPoints-c.skydwellerPoints)*0.04, 2)
+-	c.AddStatMod(character.StatMod{
++	c.AddAttackMod(character.AttackMod{
+ 		Base: modifier.NewBaseWithHitlag("wanderer-c2-burstbonus", burstFramesE[action.InvalidAction]),
+-		Amount: func() []float64 {
++		Amount: func(atk *info.AttackEvent, _ info.Target) []float64 {
++			if atk.Info.AttackTag != attacks.AttackTagElementalBurst {
++				return nil
++			}
+ 			return m
+ 		},
+ 	})
+--- a/internal/characters/wanderer/plunge.go
++++ b/internal/characters/wanderer/plunge.go
+@@ -69,9 +69,9 @@
+ 		delay+lowPlungeHitmark, delay+lowPlungeHitmark)
+ 
+ 	return action.Info{
+-		Frames:          func(next action.Action) int { return lowPlungeFrames[next] },
+-		AnimationLength: lowPlungeFrames[action.InvalidAction],
+-		CanQueueAfter:   lowPlungeHitmark,
++		Frames:          func(next action.Action) int { return delay + lowPlungeFrames[next] },
++		AnimationLength: delay + lowPlungeFrames[action.InvalidAction],
++		CanQueueAfter:   delay + lowPlungeHitmark,
+ 		State:           action.PlungeAttackState,
+ 	}, nil
+ }
+--- a/internal/characters/sigewinne/burst.go
++++ b/internal/characters/sigewinne/burst.go
+@@ -70,6 +70,7 @@
+ 	c.ConsumeEnergy(5)
+ 
+ 	c.addC2Shield()
++	bubble := c.c2Shield
+ 
+ 	return action.Info{
+ 		Frames: func(next action.Action) int {
+@@ -84,7 +85,7 @@
+ 			case action.DashState, action.JumpState:
+ 				c.Core.Player.SwapCD = max(player.SwapCDFrames-(c.Core.F-c.lastSwap), 0)
+ 			}
+-			c.removeC2Shield()
++			c.removeC2Shield(bubble)
+ 		},
+ 	}, nil
+ }
+@@ -150,7 +151,7 @@
+ 		StrikeType:   attacks.StrikeTypeDefault,
+ 		Element:      attributes.Hydro,
+ 		Durability:   25,
+-		FlatDmg:      burstDMG[c.TalentLvlAttack()] * c.MaxHP(),
++		FlatDmg:      burstDMG[c.TalentLvlBurst()] * c.MaxHP(),
+ 		HitlagFactor: 0.01,
+ 	}
+ 	c.Core.QueueAttack(ai, ap, 0, 0, c.c2CB)
+--- a/internal/characters/sigewinne/shield.go
++++ b/internal/characters/sigewinne/shield.go
+@@ -31,8 +31,8 @@
+ 	c.Core.Player.Shields.Add(c.c2Shield)
+ }
+ 
+-func (c *char) removeC2Shield() {
+-	if c.Base.Cons < 2 || c.c2Shield == nil {
++func (c *char) removeC2Shield(bubble *shd) {
++	if c.Base.Cons < 2 || c.c2Shield == nil || c.c2Shield != bubble {
+ 		return
+ 	}
+ 	// +1f to be sure
+--- a/internal/characters/sigewinne/skill.go
++++ b/internal/characters/sigewinne/skill.go
+@@ -98,6 +98,7 @@
+ 		c.a1Self()
+ 	}
+ 	c.addC2Shield()
++	bubble := c.c2Shield
+ 
+ 	return action.Info{
+ 		Frames:          frames.NewAbilFunc(skillFrames[hold]),
+@@ -105,7 +106,7 @@
+ 		CanQueueAfter:   skillFrames[hold][action.ActionAttack],
+ 		State:           action.SkillState,
+ 		OnRemoved: func(next action.AnimationState) {
+-			c.removeC2Shield()
++			c.removeC2Shield(bubble)
+ 		},
+ 	}, nil
+ }
+--- a/internal/characters/traveler/common/electro/burst.go
++++ b/internal/characters/traveler/common/electro/burst.go
+@@ -117,6 +117,7 @@
+ 		// Use burst snapshot, update target & source frame
+ 		atk := *c.burstAtk
+ 		atk.SourceFrame = c.Core.F
++		c.c6Damage(&atk)
+ 		radius := 2.0
+ 		if c.Base.Cons >= 6 && c.burstC6WillGiveEnergy {
+ 			radius = 2.5
+@@ -129,7 +130,6 @@
+ 		//  Every 2 Falling Thunder attacks triggered by Bellowing Thunder will greatly increase the DMG
+ 		//  dealt by the next Falling Thunder, which will deal 200% of its original DMG and will restore
+ 		//  an additional 1 Energy to the current character.
+-		c.c6Damage(&atk)
+ 		for _, cb := range []info.AttackCBFunc{c.fallingThunderEnergy(), c.c2(), c.c6Energy()} {
+ 			if cb != nil {
+ 				atk.Callbacks = append(atk.Callbacks, cb)
+@@ -147,7 +147,12 @@
+ }
+ 
+ func (c *Traveler) fallingThunderEnergy() info.AttackCBFunc {
+-	return func(_ info.AttackCB) {
++	done := false
++	return func(a info.AttackCB) {
++		if done || a.Target.Type() != info.TargettableEnemy {
++			return
++		}
++		done = true
+ 		// Regenerate 1 flat energy for the active character
+ 		active := c.Core.Player.ActiveChar()
+ 		active.AddEnergy("travelerelectro-fallingthunder", burstRegen[c.TalentLvlBurst()])
+--- a/internal/characters/traveler/common/electro/skill.go
++++ b/internal/characters/traveler/common/electro/skill.go
+@@ -164,7 +164,7 @@
+ 	}
+ 
+ 	// apply flat energy
+-	buffEnergy := skillRegen[c.Talents.Skill] * float64(c.abundanceAmulets)
++	buffEnergy := skillRegen[c.TalentLvlSkill()] * float64(c.abundanceAmulets)
+ 
+ 	// c4 - When a character obtains Abundance Amulets generated by Lightning Blade, if this character's Energy
+ 	//   is less than 35%, the Energy restored by the Abundance Amulets is increased by 100%.
+--- a/internal/characters/alhaitham/plunge.go
++++ b/internal/characters/alhaitham/plunge.go
+@@ -150,9 +150,9 @@
+ 	)
+ 
+ 	return action.Info{
+-		Frames:          frames.NewAbilFunc(lowPlungeFramesAL),
+-		AnimationLength: lowPlungeFramesAL[action.InvalidAction],
+-		CanQueueAfter:   lowPlungeFramesAL[action.ActionDash],
++		Frames:          frames.NewAbilFunc(lowPlungeFramesXY),
++		AnimationLength: lowPlungeFramesXY[action.InvalidAction],
++		CanQueueAfter:   lowPlungeFramesXY[action.ActionDash],
+ 		State:           action.PlungeAttackState,
+ 	}
+ }
+--- a/internal/characters/mavuika/plunge.go
++++ b/internal/characters/mavuika/plunge.go
+@@ -90,8 +90,8 @@
+ func (c *char) LowPlungeAttack(p map[string]int) (action.Info, error) {
+ 	defer c.Core.Player.SetAirborne(player.Grounded)
+ 	if c.Core.Player.Airborne() == player.AirborneXianyun || c.canBikePlunge {
+-		if c.nightsoulState.HasBlessing() {
+-			return c.bikePlungeAttack(lowBikePlungeFrames, lowPlungeHitmark), nil
++		if c.nightsoulState.HasBlessing() && c.armamentState == bike {
++			return c.bikePlungeAttack(lowBikePlungeFrames, lowBikePungeHitmark), nil
+ 		}
+ 		return c.lowPlungeXY(p), nil
+ 	}
+@@ -144,7 +144,7 @@
+ 	switch c.Core.Player.Airborne() {
+ 	case player.AirborneXianyun:
+ 		if c.nightsoulState.HasBlessing() && c.armamentState == bike {
+-			return c.bikePlungeAttack(highBikePlungeFrames, highPlungeHitmark), nil
++			return c.bikePlungeAttack(highBikePlungeFrames, highBikePungeHitmark), nil
+ 		}
+ 		return c.highPlungeXY(p), nil
+ 	default:
+--- a/internal/characters/xilonen/plunge.go
++++ b/internal/characters/xilonen/plunge.go
+@@ -161,6 +161,7 @@
+ 	}
+ 	highPlungeFrames := highPlungeFrames
+ 	collisionHitmark := collisionHitmark
++	highPlungeHitmark := highPlungeHitmark
+ 	var a1cb info.AttackCBFunc
+ 	if c.canUseNightsoul() {
+ 		ai.Element = attributes.Geo
+@@ -169,6 +170,7 @@
+ 
+ 		highPlungeFrames = skillHighPlungeFrames
+ 		collisionHitmark = skillCollisionHitmark
++		highPlungeHitmark = skillHighPlungeHitmark
+ 		a1cb = c.a1cb
+ 	}
+ 
+--- a/internal/characters/xiao/jump.go
++++ b/internal/characters/xiao/jump.go
+@@ -29,6 +29,6 @@
+ 			},
+ 		}, nil
+ 	}
+-	c.burstJump = false
++	c.burstJump = c.StatusIsActive(burstBuffKey)
+ 	return c.Character.Jump(p)
+ }
+--- a/internal/characters/xianyun/cons.go
++++ b/internal/characters/xianyun/cons.go
+@@ -65,6 +65,8 @@
+ 		return nil
+ 	}
+ 
++	// the counter is reset before the hit lands
++	ratio := c4Ratio[c.skillCounter]
+ 	return func(a info.AttackCB) {
+ 		if a.Target.Type() != info.TargettableEnemy {
+ 			return
+@@ -78,7 +80,7 @@
+ 			Caller:  c.Index(),
+ 			Target:  -1,
+ 			Message: "Mystery Millet Gourmet (C4)",
+-			Src:     c4Ratio[c.skillCounter] * c.TotalAtk(),
++			Src:     ratio * c.TotalAtk(),
+ 			Bonus:   c.Stat(attributes.Heal),
+ 		})
+ 

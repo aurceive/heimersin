@@ -1,5 +1,5 @@
-//! Kaveh (dendro, claymore): his skill, and C6, burst the dendro cores around at once, and his burst makes blooms of the
-//! whole party stronger. Charged and plunging attacks are not here: gcsim has only a plunge with Xianyun.
+//! Kaveh (dendro, claymore): his skill, and C6, burst the dendro cores around at once, and his burst makes blooms of
+//! the whole party stronger. No charged attacks, as in gcsim.
 
 use std::collections::BTreeMap;
 

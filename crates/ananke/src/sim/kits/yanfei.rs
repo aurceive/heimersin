@@ -1,5 +1,4 @@
 //! Yanfei (pyro, catalyst): seals make her charged attack stronger, wider and cheaper.
-//! Plunging attacks are not here: in gcsim she only plunges with the help of Xianyun.
 
 use std::collections::BTreeMap;
 

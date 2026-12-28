@@ -1,6 +1,5 @@
 //! Xinyan (pyro, claymore): a shield whose level depends on how many enemies her skill hits, at the third one it burns
-//! those around; her burst is a physical blow. No charged and plunging attacks (nor C6, which is only about charged
-//! ones): gcsim has only a plunge with Xianyun.
+//! those around; her burst is a physical blow. No charged attacks, as in gcsim, nor C6, which is only about them.
 
 use std::collections::BTreeMap;
 

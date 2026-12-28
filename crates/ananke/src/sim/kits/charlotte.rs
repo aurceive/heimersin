@@ -1,5 +1,5 @@
-//! Charlotte (cryo, catalyst): her photos mark the enemies and heal the party.
-//! A1 is not here: it needs an enemy to fall, and the fight ends with that. Plunging attacks need Xianyun in gcsim.
+//! Charlotte (cryo, catalyst): her photos mark the enemies and heal the party. A1 is not here: it needs an enemy to
+//! fall, and the fight ends with that.
 
 use std::collections::BTreeMap;
 

@@ -1,5 +1,5 @@
 //! Mika (cryo, polearm): the wind of his skill makes the party attack faster and hit harder with physical damage, his
-//! burst heals the hero whose normal attacks land. No plunging attacks: gcsim has them only with Xianyun.
+//! burst heals the hero whose normal attacks land. No plunging attacks: gcsim has none.
 
 use std::collections::BTreeMap;
 
