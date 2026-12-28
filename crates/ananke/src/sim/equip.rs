@@ -1298,7 +1298,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                     let mut m = zero_stats();
                     m[st::ATKP] = num(0.2);
                     for i in 0..sim.chars.len() {
-                        let late = (i == c && matches!(sim.chars[c].key.as_str(), "luminecryo" | "ganyu" | "beidou")) as i32;
+                        let late = (i == c && matches!(sim.chars[c].key.as_str(), "luminecryo" | "ganyu" | "beidou" | "ningguang")) as i32;
                         sim.queue_char_task(i, (i, m), |sim, &(i, m)| sim.add_mod(i, Mod::stat_const("nob-4pc", 720, Some(st::ATKP), m).hitlag()), late);
                     }
                 });

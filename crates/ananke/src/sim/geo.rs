@@ -82,6 +82,7 @@ impl Shard {
 pub enum ConstructTyp {
     Zhongli,
     Albedo,
+    Ningguang,
     /// Does not count towards the three.
     Moondrift,
 }
@@ -295,26 +296,44 @@ impl Sim {
     pub fn add_construct(&mut self, c: Construct, replace: bool) {
         let l = &mut self.constructs;
         if let Some(i) = l.iter().rposition(|x| replace && x.typ == c.typ) {
-            l.remove(i);
+            let old = l.remove(i);
+            self.construct_broke(&old);
         }
+        let l = &mut self.constructs;
         l.push(c);
         let limited = |x: &Construct| x.typ != ConstructTyp::Moondrift;
         if l.iter().filter(|x| limited(x)).count() > CONSTRUCTS_MAX
             && let Some(i) = l.iter().position(limited)
         {
-            l.remove(i);
+            let old = l.remove(i);
+            self.construct_broke(&old);
         }
         self.emit0(Ev::ConstructSpawned);
     }
     pub fn has_construct(&self, src: i32) -> bool {
         self.constructs.iter().any(|x| x.src == src)
     }
+    /// Breaks the construct put on at frame `src`, if it still stands.
+    pub fn destroy_construct(&mut self, src: i32) -> bool {
+        let Some(i) = self.constructs.iter().position(|x| x.src == src) else { return false };
+        let old = self.constructs.remove(i);
+        self.construct_broke(&old);
+        true
+    }
+    fn construct_broke(&mut self, c: &Construct) {
+        if c.typ == ConstructTyp::Ningguang {
+            super::kits::ningguang::screen_broke(self);
+        }
+    }
     pub fn count_constructs(&self, typ: ConstructTyp) -> usize {
         self.constructs.iter().filter(|x| x.typ == typ).count()
     }
     pub(super) fn constructs_tick(&mut self) {
         let f = self.f;
-        self.constructs.retain(|x| x.expires != f);
+        while let Some(i) = self.constructs.iter().position(|x| x.expires == f) {
+            let old = self.constructs.remove(i);
+            self.construct_broke(&old);
+        }
         self.shards.retain(|x| x.expires != f);
     }
 }
