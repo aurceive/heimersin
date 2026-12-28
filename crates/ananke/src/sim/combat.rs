@@ -234,6 +234,7 @@ pub enum GadgetTyp {
     Yuegui,
     BaronBunny,
     LeaLotus,
+    BogglecatBox,
 }
 
 impl Gadget {
@@ -257,7 +258,7 @@ impl Gadget {
     }
     pub fn limit(typ: GadgetTyp) -> usize {
         match typ {
-            GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::YumemiSnack | GadgetTyp::Guoba | GadgetTyp::GrinMalkinHat | GadgetTyp::Yuegui | GadgetTyp::BaronBunny => 0,
+            GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::YumemiSnack | GadgetTyp::Guoba | GadgetTyp::GrinMalkinHat | GadgetTyp::Yuegui | GadgetTyp::BaronBunny | GadgetTyp::BogglecatBox => 0,
             GadgetTyp::LeaLotus => 1,
             GadgetTyp::DendroCore => 5,
             GadgetTyp::SourcewaterDroplet => 12,
@@ -717,8 +718,13 @@ impl Sim {
     /// The first of pyro, hydro, electro and cryo found on something in the area: enemies first, then
     /// gadgets, then the player.
     pub fn absorb_check(&self, area: &AttackPattern) -> Option<Element> {
+        self.absorb_check_in(area, [Element::Pyro, Element::Hydro, Element::Electro, Element::Cryo])
+    }
+
+    /// The same with another order of the elements.
+    pub fn absorb_check_in(&self, area: &AttackPattern, order: [Element; 4]) -> Option<Element> {
         let c = &self.combat;
-        [Element::Pyro, Element::Hydro, Element::Electro, Element::Cryo].into_iter().find(|&e| {
+        order.into_iter().find(|&e| {
             c.enemies.iter().any(|x| x.base.will_land(area) && x.aura.aura_contains(e))
                 || c.gadgets.iter().flatten().any(|g| g.aura.as_ref().is_some_and(|a| a.aura_contains(e)) && g.base.will_land(area))
                 || c.player_aura.aura_contains(e) && c.player.will_land(area)
