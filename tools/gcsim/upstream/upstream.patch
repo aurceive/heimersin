@@ -191,3 +191,14 @@
  		if c.StatusIsActive(radianceLCrICDKey) {
  			return
  		}
+--- a/internal/characters/mavuika/charge.go
++++ b/internal/characters/mavuika/charge.go
+@@ -37,7 +37,7 @@ var (
+ // var bikeSpinInitialAngularVelocity = float64(-180 / 11)
+ // spin velocity varies by current angle
+ var (
+-	bikeSpinQuadrantAngularVelocity = []float64{-90 / 9, -90 / 7, -90 / 15, -90 / 14} // Quadrant 4, 3, 2, 1
++	bikeSpinQuadrantAngularVelocity = []float64{-90.0 / 9, -90.0 / 7, -90.0 / 15, -90.0 / 14} // Quadrant 4, 3, 2, 1
+ 	bikeSpinQuadrantFrames          = []int{9, 7, 15, 14}                             // Quadrant 4, 3, 2, 1
+ )
+ 
