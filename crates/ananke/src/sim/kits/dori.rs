@@ -1,5 +1,4 @@
 //! Dori (electro, claymore): the lamp of her burst heals the active hero and gives them energy.
-//! Plunging attacks are not here: in gcsim she only plunges with the help of Xianyun.
 
 use std::collections::BTreeMap;
 

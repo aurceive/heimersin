@@ -1,0 +1,42 @@
+# Plunges after the burst of Xianyun: bennett, candace, charlotte
+xianyun char lvl=90/90 cons=2 talent=9,9,9;
+xianyun add weapon="favoniuscodex" refine=5 lvl=90/90;
+xianyun add set="viridescentvenerer" count=4;
+xianyun add stats hp=4780 atk=311 atk%=0.466 anemo%=0.466 cr=0.311;
+xianyun add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+bennett char lvl=90/90 cons=6 talent=9,9,9;
+bennett add weapon="favoniussword" refine=5 lvl=90/90;
+bennett add set="noblesseoblige" count=4;
+bennett add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+bennett add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+candace char lvl=90/90 cons=6 talent=9,9,9;
+candace add weapon="favoniuslance" refine=5 lvl=90/90;
+candace add set="noblesseoblige" count=4;
+candace add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+candace add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+charlotte char lvl=90/90 cons=6 talent=9,9,9;
+charlotte add weapon="favoniuscodex" refine=5 lvl=90/90;
+charlotte add set="noblesseoblige" count=4;
+charlotte add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+charlotte add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active xianyun;
+for let i = 0; i < 3; i = i + 1 {
+  xianyun burst;
+  if .bennett.status.xianyun-airborne-buff > 30 { bennett jump, low_plunge[collision=1]; } bennett attack:1; if .bennett.status.xianyun-airborne-buff > 30 { bennett jump, high_plunge[collision=1]; } bennett dash; if .bennett.status.xianyun-airborne-buff > 30 { bennett jump, low_plunge; } bennett skill;
+  if .bennett.status.xianyun-airborne-buff > 30 { bennett jump, high_plunge; } bennett burst; if .bennett.status.xianyun-airborne-buff > 30 { bennett jump, high_plunge[collision=1]; } bennett attack:1;
+  if .candace.status.xianyun-airborne-buff > 30 { candace jump, low_plunge[collision=1]; } candace attack:1; if .candace.status.xianyun-airborne-buff > 30 { candace jump, high_plunge[collision=1]; } candace dash; if .candace.status.xianyun-airborne-buff > 30 { candace jump, low_plunge; } candace skill;
+  if .candace.status.xianyun-airborne-buff > 30 { candace jump, high_plunge; } candace burst; if .candace.status.xianyun-airborne-buff > 30 { candace jump, high_plunge[collision=1]; } candace attack:1;
+  if .charlotte.status.xianyun-airborne-buff > 30 { charlotte jump, low_plunge[collision=1]; } charlotte attack:1; if .charlotte.status.xianyun-airborne-buff > 30 { charlotte jump, high_plunge[collision=1]; } charlotte dash; if .charlotte.status.xianyun-airborne-buff > 30 { charlotte jump, low_plunge; } charlotte skill;
+  if .charlotte.status.xianyun-airborne-buff > 30 { charlotte jump, high_plunge; } charlotte burst; if .charlotte.status.xianyun-airborne-buff > 30 { charlotte jump, high_plunge[collision=1]; } charlotte attack:1;
+  wait(120);
+}

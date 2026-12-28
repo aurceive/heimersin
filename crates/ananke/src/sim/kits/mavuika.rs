@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, abil_info_offset, attack_info, hit, normal_cancel, one_stat, pt, set, table};
+use super::{PLAYER, abil_info, abil_info_offset, attack_info, falls, hit, normal_cancel, one_stat, pt, set, table};
 use crate::num::{Num, num};
 use crate::sim::action::{ActionInfo, Frames, removed_fn};
 use crate::sim::character::{KResult, Kit, Value};
@@ -12,6 +12,7 @@ use crate::sim::data::At;
 use crate::sim::event::{Args, Ev};
 use crate::sim::geom::{Point, calc_direction};
 use crate::sim::mods::Mod;
+use crate::sim::player::XIANYUN_JUMP_KEY;
 use crate::sim::tables::{icd, mavuika as t};
 use crate::sim::types::{Action, AnimState, Element, Failure, Params, StrikeType, TargetKind, TargetRef, st, tag};
 use crate::sim::{Sim, SimResult};
@@ -82,7 +83,6 @@ const BIKE_NORMALS: i64 = 5;
 const SKILL_HITMARK: i32 = 16;
 const BURST_HITMARK: i32 = 106;
 const CHARGE_HITMARK: i32 = 79;
-const PLUNGE_HITMARK: i32 = 37;
 
 /// Every normal attack: hitmarks, hitlag, poise, offset, width and height (0 — a circle).
 type Swing = (&'static [i32], f64, f64, f64, f64, f64);
@@ -986,7 +986,7 @@ impl Kit for Mavuika {
     }
 
     fn jump(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
-        if !riding(sim, c) || sim.current_state() != AnimState::Walk {
+        if !riding(sim, c) || sim.current_state() != AnimState::Walk || sim.status_active(c, XIANYUN_JUMP_KEY) {
             return sim.default_jump(c, p);
         }
         st_of(sim, c).can_plunge = true;
@@ -995,35 +995,28 @@ impl Kit for Mavuika {
     }
 
     fn low_plunge(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
-        if !state(sim, c).can_plunge {
-            return Err("low_plunge can only be used while airborne".into());
+        // the jump of the bike lets her down too, even when the blessing is already over
+        if state(sim, c).can_plunge { self.fall(sim, c, p, false) } else { falls::plunge(self, sim, c, p, false) }
+    }
+
+    fn fall(&self, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
+        if !riding(sim, c) {
+            return falls::plain(sim, c, p, high);
         }
         use Action::*;
-        let h = PLUNGE_HITMARK;
-        if sim.blessed(c) {
-            let mut ai = soul_hit(sim, c, "Flamestrider Plunge", tag::PLUNGE, t::SKILL_PLUNGE);
-            ai.icd_tag = icd::TAG_MAVUIKA_FLAMESTRIDER;
-            blunt(&mut ai, 150.0);
-            ai.hitlag_factor = 0.1;
-            let ap = around(sim, 1.0, 5.0);
-            sim.queue_attack(ai, ap, h, h, vec![]);
-            let f = table(77, &[(Attack, 60), (Charge, 60), (Skill, 41), (Burst, 61), (Dash, 41), (Jump, 76), (Swap, 75)]);
-            return Ok(abil_info(f, 41, AnimState::PlungeAttack));
-        }
-        let lvl = sim.chars[c].talent_attack() as usize;
-        if param(p, "collision", 0) > 0 {
-            let mut ai = hit(c, "Plunge Collision", tag::PLUNGE, Element::Physical, t::COLLISION[lvl]);
-            ai.strike_type = StrikeType::Slash;
-            ai.durability = 0.0;
-            let ap = around(sim, 1.0, 1.0);
-            sim.queue_attack(ai, ap, h - 6, h - 6, vec![]);
-        }
-        let mut ai = hit(c, "Low Plunge", tag::PLUNGE, Element::Physical, t::LOW_PLUNGE[lvl]);
+        let mut ai = soul_hit(sim, c, "Flamestrider Plunge", tag::PLUNGE, t::SKILL_PLUNGE);
+        ai.icd_tag = icd::TAG_MAVUIKA_FLAMESTRIDER;
         blunt(&mut ai, 150.0);
-        let ap = around(sim, 1.0, 3.0);
+        ai.hitlag_factor = 0.1;
+        let ap = around(sim, 1.0, 5.0);
+        let h = if high { 45 } else { 41 };
         sim.queue_attack(ai, ap, h, h, vec![]);
-        let f = table(80, &[(Attack, 51), (Charge, 52), (Skill, 37), (Burst, 51), (Dash, 37), (Walk, 79), (Swap, 62)]);
-        Ok(abil_info(f, 37, AnimState::PlungeAttack))
+        let f = if high {
+            table(80, &[(Attack, 63), (Charge, 63), (Skill, 44), (Burst, 64), (Dash, 45), (Jump, 79), (Swap, 78)])
+        } else {
+            table(77, &[(Attack, 60), (Charge, 60), (Skill, 41), (Burst, 61), (Dash, 41), (Jump, 76), (Swap, 75)])
+        };
+        Ok(abil_info(f, h, AnimState::PlungeAttack))
     }
 
     fn condition(&self, sim: &Sim, c: usize, fields: &[String]) -> KResult<Value> {

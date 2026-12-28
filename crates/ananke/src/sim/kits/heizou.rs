@@ -1,5 +1,5 @@
 //! Shikanoin Heizou (anemo, catalyst): swirls and a held skill gather Declension for one strong blow; the burst makes
-//! the elements on the enemies explode. No plunging attacks: gcsim has them only with Xianyun.
+//! the elements on the enemies explode.
 
 use std::collections::BTreeMap;
 

@@ -73,11 +73,15 @@ pub trait Kit: Send + Sync {
     fn charge(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
         Err(format!("{}: action charge not implemented", sim.chars[c].key))
     }
-    fn high_plunge(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
-        Err(format!("{}: action high_plunge not implemented", sim.chars[c].key))
+    fn high_plunge(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
+        super::kits::falls::plunge(self, sim, c, p, true)
     }
-    fn low_plunge(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
-        Err(format!("{}: action low_plunge not implemented", sim.chars[c].key))
+    fn low_plunge(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
+        super::kits::falls::plunge(self, sim, c, p, false)
+    }
+    /// The plunge after the high jump of Xianyun.
+    fn fall(&self, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
+        super::kits::falls::plain(sim, c, p, high)
     }
     fn skill(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
         Err(format!("{}: action skill not implemented", sim.chars[c].key))
@@ -137,6 +141,10 @@ pub trait Kit: Send + Sync {
     /// у Одетты навык во время повторного каста — это особый навык.
     fn cd_action(&self, _sim: &Sim, _c: usize, a: Action) -> Action {
         a
+    }
+    /// What resets or shortens the cooldown of this action does the same to another one.
+    fn cd_twin(&self, _a: Action) -> Option<Action> {
+        None
     }
 }
 
@@ -307,6 +315,9 @@ impl Char {
         self.cons_check();
         let mut add = -1;
         if self.tag("skirk-talent-passive") > 0 {
+            add += 1;
+        }
+        if self.tag("lohen-high-spirits") > 0 {
             add += 1;
         }
         if self.skill_con > 0 && self.cons >= self.skill_con {
@@ -818,10 +829,16 @@ impl Sim {
     pub fn char_reset_cd(&mut self, c: usize, a: Action) {
         let a = self.chars[c].kit.cd_action(self, c, a);
         self.reset_action_cooldown(c, a);
+        if let Some(b) = self.chars[c].kit.cd_twin(a) {
+            self.reset_action_cooldown(c, b);
+        }
     }
     pub fn char_reduce_cd(&mut self, c: usize, a: Action, v: i32) {
         let a = self.chars[c].kit.cd_action(self, c, a);
         self.reduce_action_cooldown(c, a, v);
+        if let Some(b) = self.chars[c].kit.cd_twin(a) {
+            self.reduce_action_cooldown(c, b, v);
+        }
     }
 
     pub fn default_action_ready(&mut self, c: usize, a: Action, p: &Params) -> (bool, Failure) {

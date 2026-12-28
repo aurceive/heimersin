@@ -1,0 +1,81 @@
+# The judge: Cyno C2, sandrone, fischl, kaeya
+cyno char lvl=90/90 cons=2 talent=9,9,9;
+cyno add weapon="favoniuslance" refine=5 lvl=90/90;
+cyno add set="gildeddreams" count=4;
+cyno add stats hp=4780 atk=311 em=187 electro%=0.466 cr=0.311;
+cyno add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+sandrone char lvl=90/90 cons=1 talent=9,9,9;
+sandrone add weapon="favoniusgreatsword" refine=5 lvl=90/90;
+sandrone add set="noblesseoblige" count=4;
+sandrone add stats hp=4780 atk=311 atk%=0.466 cryo%=0.466 cr=0.311;
+sandrone add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+fischl char lvl=90/90 cons=6 talent=9,9,9;
+fischl add weapon="favoniuswarbow" refine=5 lvl=90/90;
+fischl add set="goldentroupe" count=4;
+fischl add stats hp=4780 atk=311 atk%=0.466 electro%=0.466 cr=0.311;
+fischl add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+kaeya char lvl=90/90 cons=6 talent=9,9,9;
+kaeya add weapon="favoniussword" refine=5 lvl=90/90;
+kaeya add set="noblesseoblige" count=4;
+kaeya add stats hp=4780 atk=311 atk%=0.466 cryo%=0.466 cr=0.311;
+kaeya add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=-5,4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active sandrone;
+sandrone skill, attack:2, burst;
+cyno attack:4, skill, attack:3, charge, attack:5, skill, dash, attack:2;
+fischl skill, attack:4, burst;
+kaeya skill, attack:4, burst;
+sandrone skill, attack:9;
+fischl attack:8, skill, attack:6;
+cyno skill, burst, attack:3, charge, attack:1;
+wait(85);
+cyno skill, attack:5, dash, attack:3, skill, attack:4, jump, attack:2, skill, attack:5, attack:4, skill, attack:5, dash, skill, attack:2, charge, attack:4;
+fischl skill, burst, attack:6;
+kaeya skill, burst, attack:8;
+sandrone burst, attack:9;
+wait(600);
+cyno burst;
+wait(247);
+cyno skill, attack:3;
+wait(130);
+cyno skill, attack:5, skill, attack:2, dash, attack:3;
+sandrone skill, attack:4;
+kaeya attack:3;
+cyno skill, attack:9;
+wait(300);
+fischl skill, attack;
+sandrone skill, attack;
+cyno skill;
+wait(225);
+cyno skill, dash, attack:2;
+fischl attack:4;
+kaeya attack:4;
+sandrone attack:2;
+cyno attack:3, charge;
+wait(500);
+cyno attack:2;
+fischl skill, attack:2;
+kaeya skill, burst;
+cyno burst;
+wait(160);
+cyno attack:3, charge;
+wait(30);
+cyno skill, attack:5, dash, attack:3, skill, attack:5, skill, attack:4;
+kaeya skill, attack:4;
+sandrone attack:3;
+fischl skill, burst;
+cyno skill, attack:2;
+kaeya skill, burst;
+cyno skill, attack:3;
+fischl attack:4;
+kaeya attack:2;

@@ -2,7 +2,8 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, queue_own_hit, set, table};
+use super::{PLAYER, abil_info, attack_info, falls, hit, melee_hit, normal_cancel, one_stat, pt, queue_own_hit, set, table};
+use super::falls::{Blow, Drop, Fall};
 use crate::num::num;
 use crate::sim::action::{ActionInfo, Frames, removed_fn};
 use crate::sim::character::{KResult, Kit};
@@ -10,7 +11,7 @@ use crate::sim::combat::{AttackCb, AttackInfo, CbFn, Snapshot, cb};
 use crate::sim::data::At;
 use crate::sim::event::Ev;
 use crate::sim::mods::Mod;
-use crate::sim::player::Airborne;
+use crate::sim::player::{Airborne, XIANYUN_JUMP_KEY};
 use crate::sim::tables::{icd, xiao as t};
 use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, st, tag};
 use crate::sim::{Sim, SimResult};
@@ -100,39 +101,42 @@ fn c6(sim: &mut Sim, c: usize) -> Option<CbFn> {
     })
 }
 
-/// He plunges only from the high jump of his burst.
+/// The high jump of his burst, of Xianyun, or of both; the numbers of the first two are measured apart.
 fn plunge(sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
-    // gcsim uses this one for both plunges
-    const HITMARK: i32 = 46;
-    let name = if high { "high_plunge" } else { "low_plunge" };
-    sim.player.airborne = Airborne::Grounded;
+    use Action::*;
+    let lent = std::mem::replace(&mut sim.player.airborne, Airborne::Grounded) == Airborne::Xianyun;
     if sim.current_state() != AnimState::Jump {
         return Err("only plunge after using jump".into());
     }
-    if !std::mem::take(&mut st_of(sim, c).high) {
-        return Err(format!("{name} can only be used while airborne"));
+    let own = std::mem::take(&mut st_of(sim, c).high);
+    if !own && !lent {
+        return Err(format!("{} can only be used while airborne", falls::name(high)));
     }
-    let l = sim.chars[c].talent_attack() as usize;
-    if p.get("collision").copied().unwrap_or(0) > 0 {
-        let mut ai = hit(c, "Plunge Collision", tag::PLUNGE, Element::Physical, t::PLUNGE[l]);
-        ai.strike_type = StrikeType::Slash;
-        ai.durability = 0.0;
-        let ap = sim.circle_on_player(None, 1.0);
-        sim.queue_attack(ai, ap, 38, 38, vec![]);
-    }
-    let (abil, mult, r, poise) = if high { ("High Plunge", t::HIGH_PLUNGE[l], 6.0, 225.0) } else { ("Low Plunge", t::LOW_PLUNGE[l], 4.0, 150.0) };
-    let mut ai = hit(c, abil, tag::PLUNGE, Element::Physical, mult);
-    ai.strike_type = StrikeType::Blunt;
-    ai.poise_dmg = poise;
-    let ap = sim.circle_on_player(None, r);
-    let c6 = c6(sim, c);
-    sim.queue_attack(ai, ap, HITMARK, HITMARK, vec![c6]);
-    use Action::*;
-    Ok(if high {
-        abil_info(table(66, &[(Attack, 61), (Jump, 65), (Swap, 64)]), 61, AnimState::PlungeAttack)
-    } else {
-        abil_info(table(62, &[(Attack, 60), (Skill, 59), (Dash, 60), (Jump, 61)]), 59, AnimState::PlungeAttack)
-    })
+    let blow = |abil, strike, poise, radius, mult| Blow { abil, element: Element::Physical, strike, poise, up: 0.0, radius, mult };
+    let (low, tall) = if own { ((150.0, 4.0), (225.0, 6.0)) } else { ((100.0, 3.0), (150.0, 5.0)) };
+    let low = blow("Low Plunge", StrikeType::Blunt, low.0, low.1, t::LOW_PLUNGE);
+    let tall = blow("High Plunge", StrikeType::Blunt, tall.0, tall.1, t::HIGH_PLUNGE);
+    let (touch_at, low, high_drop) = match (own, lent) {
+        (true, true) => (
+            40,
+            Drop { blow: low, at: 46, end: 73, next: 58, frames: &[(Attack, 59), (Skill, 58), (Burst, 58), (Dash, 59), (Jump, 60), (Swap, 62)] },
+            Drop { blow: tall, at: 47, end: 75, next: 61, frames: &[(Attack, 61), (Skill, 62), (Burst, 62), (Dash, 62), (Jump, 62), (Swap, 64)] },
+        ),
+        (false, _) => (
+            39,
+            Drop { blow: low, at: 45, end: 73, next: 58, frames: &[(Attack, 59), (Skill, 58), (Burst, 58), (Dash, 58), (Jump, 58), (Swap, 62)] },
+            Drop { blow: tall, at: 46, end: 75, next: 60, frames: &[(Attack, 60), (Skill, 60), (Burst, 61), (Dash, 62), (Jump, 60), (Swap, 63)] },
+        ),
+        // gcsim lands both at the same frame
+        (true, false) => (
+            38,
+            Drop { blow: low, at: 46, end: 62, next: 59, frames: &[(Attack, 60), (Skill, 59), (Dash, 60), (Jump, 61)] },
+            Drop { blow: tall, at: 46, end: 66, next: 61, frames: &[(Attack, 61), (Jump, 65), (Swap, 64)] },
+        ),
+    };
+    let fall = Fall { own_element: false, defence: false, touch: blow("Plunge Collision", StrikeType::Slash, 0.0, 1.0, t::PLUNGE), touch_at, low, high: high_drop };
+    let level = sim.chars[c].talent_attack() as usize;
+    Ok(falls::land(sim, c, p, high, &fall, level, |sim, ai| vec![if ai.durability > 0.0 { c6(sim, c) } else { None }]))
 }
 
 impl Kit for Xiao {
@@ -193,7 +197,7 @@ impl Kit for Xiao {
 
     fn jump(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
         st_of(sim, c).high = sim.status_active(c, BURST_KEY);
-        if !st_of(sim, c).high {
+        if !st_of(sim, c).high || sim.status_active(c, XIANYUN_JUMP_KEY) {
             return sim.default_jump(c, p);
         }
         use Action::*;

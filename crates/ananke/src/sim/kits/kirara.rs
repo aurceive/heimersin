@@ -1,5 +1,5 @@
-//! Kirara (dendro, sword): her skill is a kick and a shield, held it is a ride in a box with a stronger kick at the end;
-//! the burst scatters cardamoms. C2 is for co-op only. No plunging attacks: gcsim has them only with Xianyun.
+//! Kirara (dendro, sword): her skill is a kick and a shield, held it is a ride in a box with a stronger kick at the
+//! end; the burst scatters cardamoms. C2 is for co-op only. No plunging attacks: gcsim has none.
 
 use std::collections::BTreeMap;
 

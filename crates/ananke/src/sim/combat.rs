@@ -81,6 +81,19 @@ pub struct AttackCb<'a> {
     pub damage: Num,
 }
 
+/// The group of Lohen's normal and charged attacks, which gcsim does not have: every other hit, six times in five
+/// seconds.
+pub const GROUP_LOHEN: u16 = icd::ICD_RESET.len() as u16;
+const LOHEN_ELE: &[f64] = &[1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0];
+
+/// Frames until the counter starts anew, and what the hits of the group apply and deal in turn.
+fn icd_rule(grp: u16) -> (i32, &'static [f64], &'static [f64]) {
+    match grp {
+        GROUP_LOHEN => (300, LOHEN_ELE, &[1.0]),
+        _ => (icd::ICD_RESET[grp as usize], icd::ICD_ELE[grp as usize], icd::ICD_DMG[grp as usize]),
+    }
+}
+
 /// Крит удара: известен или пока только средний (вероятность и критический урон).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Crit {
@@ -226,15 +239,25 @@ crate::fn_kind!(GadgetHitObj, GadgetHitFn, gadget_hit_fn, fn(sim: &mut Sim, key:
 pub enum GadgetTyp {
     PolestarField,
     StellarVortex,
+    /// The same vortex under the song of Vodyanitsa.
+    WanderingVortex,
     YumemiSnack,
     Guoba,
     DendroCore,
     SourcewaterDroplet,
+    SourcewaterDropletSigewinne,
     GrinMalkinHat,
     Yuegui,
     BaronBunny,
     LeaLotus,
     BogglecatBox,
+}
+
+impl GadgetTyp {
+    /// A Sourcewater Droplet, whoever has left it.
+    pub fn is_droplet(self) -> bool {
+        matches!(self, GadgetTyp::SourcewaterDroplet | GadgetTyp::SourcewaterDropletSigewinne)
+    }
 }
 
 impl Gadget {
@@ -258,10 +281,10 @@ impl Gadget {
     }
     pub fn limit(typ: GadgetTyp) -> usize {
         match typ {
-            GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::YumemiSnack | GadgetTyp::Guoba | GadgetTyp::GrinMalkinHat | GadgetTyp::Yuegui | GadgetTyp::BaronBunny | GadgetTyp::BogglecatBox => 0,
+            GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::WanderingVortex | GadgetTyp::YumemiSnack | GadgetTyp::Guoba | GadgetTyp::GrinMalkinHat | GadgetTyp::Yuegui | GadgetTyp::BaronBunny | GadgetTyp::BogglecatBox => 0,
             GadgetTyp::LeaLotus => 1,
             GadgetTyp::DendroCore => 5,
-            GadgetTyp::SourcewaterDroplet => 12,
+            GadgetTyp::SourcewaterDroplet | GadgetTyp::SourcewaterDropletSigewinne => 12,
         }
     }
 }
@@ -666,14 +689,14 @@ impl Sim {
                         b.icd_dmg_on_timer.insert(k, false);
                     }
                 },
-                icd::ICD_RESET[grp as usize] - 1,
+                icd_rule(grp).0 - 1,
             );
         }
         let base = self.combat.base_mut(t).unwrap();
         let c = base.icd_dmg_counter.entry(k).or_insert(0);
         let val = *c;
         *c += 1;
-        let seq = icd::ICD_DMG[grp as usize];
+        let seq = icd_rule(grp).2;
         if val < seq.len() { seq[val] } else { seq[seq.len() - 1] }
     }
 
@@ -694,14 +717,14 @@ impl Sim {
                         b.icd_on_timer.insert(k, false);
                     }
                 },
-                icd::ICD_RESET[grp as usize] - 1,
+                icd_rule(grp).0 - 1,
             );
         }
         let base = self.combat.base_mut(t).unwrap();
         let c = base.icd_counter.entry(k).or_insert(0);
         let val = *c;
         *c += 1;
-        let seq = icd::ICD_ELE[grp as usize];
+        let seq = icd_rule(grp).1;
         if val < seq.len() { seq[val] } else { seq[seq.len() - 1] }
     }
 
@@ -722,7 +745,7 @@ impl Sim {
     }
 
     /// The same with another order of the elements.
-    pub fn absorb_check_in(&self, area: &AttackPattern, order: [Element; 4]) -> Option<Element> {
+    pub fn absorb_check_in(&self, area: &AttackPattern, order: impl IntoIterator<Item = Element>) -> Option<Element> {
         let c = &self.combat;
         order.into_iter().find(|&e| {
             c.enemies.iter().any(|x| x.base.will_land(area) && x.aura.aura_contains(e))

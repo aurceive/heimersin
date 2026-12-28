@@ -25,6 +25,7 @@ pub enum ShieldType {
     BaizhuBurst = 16,
     KiraraSkill = 17,
     TravelerHydroC4 = 18,
+    SigewinneC2 = 19,
     LanyanShield = 20,
     CitlaliSkill = 21,
     DahliaBurst = 22,

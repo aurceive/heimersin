@@ -1,5 +1,4 @@
 //! Chongyun (cryo, claymore): his frost field gives cryo to the melee weapon of the hero inside, and quickens it.
-//! Plunging attacks are not here: in gcsim he only plunges with the help of Xianyun.
 
 use std::collections::BTreeMap;
 

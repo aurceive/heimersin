@@ -105,6 +105,18 @@ fn blossom(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     }
 }
 
+/// C4: the plunges of the active hero near the flower are stronger.
+fn c4(sim: &mut Sim, c: usize, src: i32) {
+    if !sim.has_construct(src) || !flower_is_on(sim) {
+        return;
+    }
+    if sim.kit_state_ref::<State>(c).flower.as_ref().is_some_and(|(_, area, ..)| sim.combat.player.within(area)) {
+        let m = Mod::attack("albedo-c4", 60, (), |_, a, _, _| (a.info.attack_tag == tag::PLUNGE).then(|| one_stat(st::DMGP, 0.3)));
+        sim.add_mod(sim.player.active, m.hitlag());
+    }
+    sim.add_task((c, At(src)), |sim, &(c, At(src))| c4(sim, c, src), 18);
+}
+
 /// C6: the active hero under a crystallize shield near the flower deals more damage.
 fn c6(sim: &mut Sim, c: usize, src: i32) {
     if !sim.has_construct(src) || !flower_is_on(sim) {
@@ -256,7 +268,9 @@ impl Kit for Albedo {
                 let src = sim.f;
                 sim.add_construct(Construct { typ: ConstructTyp::Albedo, src, expires: src + FLOWER_LIFE, pos, dir }, true);
                 sim.delete_mod(c, ICD_KEY);
-                // C4 strengthens plunging attacks only, and the simulator has none
+                if sim.chars[c].cons >= 4 {
+                    sim.add_task((c, At(src)), |sim, &(c, At(src))| c4(sim, c, src), 18);
+                }
                 if sim.chars[c].cons >= 6 {
                     sim.add_task((c, At(src)), |sim, &(c, At(src))| c6(sim, c, src), 18);
                 }

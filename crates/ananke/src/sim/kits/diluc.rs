@@ -1,5 +1,5 @@
-//! Diluc (pyro, claymore): three blows of the skill in one cooldown, and a burst that turns his attacks into pyro. C1 is
-//! left out, because the enemies here have no health. No charged and plunging attacks: gcsim has only a plunge with Xianyun.
+//! Diluc (pyro, claymore): three blows of the skill in one cooldown, and a burst that turns his attacks into pyro. C1
+//! is left out, because the enemies here have no health. No charged attacks, as in gcsim.
 
 use std::collections::BTreeMap;
 

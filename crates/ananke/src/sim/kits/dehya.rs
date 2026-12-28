@@ -1,6 +1,5 @@
-//! Dehya (pyro, claymore): in the field of her skill enemies that are hit take one more hit, and she takes a part of the
-//! damage to the active hero on herself; in her burst she only punches, faster by presses.
-//! Plunging attacks are not here: in gcsim she only plunges with the help of Xianyun.
+//! Dehya (pyro, claymore): in the field of her skill enemies that are hit take one more hit, and she takes a part of
+//! the damage to the active hero on herself; in her burst she only punches, faster by presses.
 
 use std::collections::BTreeMap;
 

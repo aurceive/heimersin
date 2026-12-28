@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, set, table};
+use super::{PLAYER, abil_info, attack_info, falls, hit, melee_hit, normal_cancel, one_stat, pt, set, table};
 use crate::sim::action::{ActionInfo, Frames, removed_fn};
 use crate::sim::character::{KResult, Kit, Value};
 use crate::sim::combat::{AttackInfo, CbFn, cb};
@@ -413,6 +413,43 @@ impl Kit for Xilonen {
         sim.queue_attack(ai, ap, CHARGE_HITMARK, CHARGE_HITMARK, vec![]);
         use Action::*;
         Ok(abil_info(table(42, &[(Burst, 40), (Dash, 23), (Jump, 23), (Swap, 27)]), CHARGE_HITMARK, AnimState::ChargeAttack))
+    }
+
+    /// On the blades only the high one, and it is geo.
+    fn fall(&self, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
+        let mut fall = falls::of("xilonen").unwrap();
+        let rolling = rolls(sim, c);
+        if rolling {
+            if !high {
+                return Err("xilonen cannot low_plunge while in nightsoul blessing".into());
+            }
+            use Action::*;
+            fall.high = falls::Drop {
+                at: 39,
+                end: 77,
+                next: 39,
+                frames: &[(Attack, 55), (Skill, 56), (Burst, 55), (Dash, 39), (Swap, 57), (Walk, 66)],
+                ..fall.high
+            };
+            fall.touch_at = 33;
+        }
+        let level = sim.chars[c].talent_attack() as usize;
+        let r = falls::land(sim, c, p, high, &fall, level, |_, ai| {
+            if !rolling {
+                return vec![];
+            }
+            ai.element = Element::Geo;
+            ai.ignore_infusion = true;
+            ai.additional_tags = vec![tag::NIGHTSOUL];
+            vec![a1_cb(c)]
+        });
+        let spent = |sim: &mut Sim, &c: &usize| {
+            if !rolls(sim, c) {
+                exit(sim, c);
+            }
+        };
+        sim.add_task(c, spent, if high { fall.high.at } else { fall.low.at });
+        Ok(r)
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {

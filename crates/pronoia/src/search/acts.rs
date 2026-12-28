@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use ananke::sim::eval::{Code, compile};
+use ananke::sim::kits::falls;
 use super::ready::unfold;
 use ananke::gcsl;
 
@@ -26,6 +27,12 @@ pub const BEAMS: [&str; 8] = [
     "charge[frames=361]",
     "charge",
 ];
+
+/// Xianyun: one, two or three leaps and the plunge out of them.
+const LEAPS: [&str; 3] = ["skill, high_plunge", "skill, skill, high_plunge", "skill, skill, skill, high_plunge"];
+
+/// The plunge out of the high jump that Xianyun gives to the party for some time after her burst.
+const DROP: &str = "jump, high_plunge";
 
 /// Linnea: five presses in a row call the great crush, fewer of them bring nothing.
 pub const CRUSH: &str = "skill, skill, skill, skill, skill";
@@ -68,8 +75,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "kaveh" | "diluc" | "xinyan" | "freminet" => {}
         // a longer ride takes the field for too long
         "kirara" => v.extend([("skill[short_hold=1]", true), ("charge", false)]),
-        // the held skill turns sigils into energy; no charged attack in gcsim
-        "razor" => v.push(("skill[hold=1]", true)),
+        // the held skill turns sigils or Grimheart into something better; no charged attack in gcsim
+        "razor" | "eula" => v.push(("skill[hold=1]", true)),
         "yunjin" => v.extend([("skill[hold=1]", true), ("skill[hold=2]", true), ("charge", false)]),
         // a held photo marks for twelve seconds instead of six
         "charlotte" => v.extend([("skill[hold=1]", true), ("charge", false)]),
@@ -99,6 +106,12 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         // the held skill leaves droplets, a dash takes them
         "luminehydro" => v.extend([("skill[hold=1]", true), ("dash[pickup_droplets=4]", false), ("charge", false)]),
         "luminepyro" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        "lumineanemo" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        // three blades leave the most amulets for the others to pick up
+        "lumineelectro" => v.extend([("skill[hits=3]", true), ("charge", false)]),
+        "luminegeo" => v.extend([("skill[short_hold=1]", true), ("charge", false)]),
+        // the longest hold makes the bubble bigger and stronger; a dash takes the droplets it leaves
+        "sigewinne" => v.extend([("skill[hold=1]", true), ("skill[hold=2]", true), ("dash[pickup_droplets=2]", false), ("aim", false)]),
         "navia" => v.push(("skill[hold=1]", false)),
         "linnea" => v.push((CRUSH, true)),
         "kachina" | "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" | "lynette" | "mika" | "shikanoinheizou" => v.extend([("skill[hold=1]", true), ("charge", false)]),
@@ -114,6 +127,12 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         }
         // he only plunges from the high jump of his burst
         "xiao" => v.extend([("jump, high_plunge", false), ("charge", false)]),
+        // one, two or three leaps, always ended by the plunge
+        "xianyun" => {
+            v.retain(|a| a.0 != "skill");
+            v.extend(LEAPS.map(|l| (l, true)));
+            v.push(("charge", false));
+        }
         // recasting the skill moves Oz
         "fischl" => v.extend([("skill[recast=1]", false), ("aim", false)]),
         _ => v.push(("charge", false)),
@@ -206,6 +225,9 @@ pub fn list_of(names: &[String], ready: bool, walks: impl Fn(&str) -> bool, wait
         }
         if walks(n) && !v.iter().any(|a| a.0 == "walk") {
             v.push(("walk", false));
+        }
+        if names.iter().any(|n| n == "xianyun") && falls::of(n).is_some() && !v.iter().any(|a| a.0 == DROP) {
+            v.push((DROP, false));
         }
         v
     };

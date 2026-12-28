@@ -1,0 +1,45 @@
+# Grimheart and the Lightfall Sword: Eula C0, fischl, bennett, yelan
+eula char lvl=90/90 cons=0 talent=9,9,9;
+eula add weapon="favoniusgreatsword" refine=5 lvl=90/90;
+eula add set="paleflame" count=4;
+eula add stats hp=4780 atk=311 atk%=0.466 phys%=0.583 cr=0.311;
+eula add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+fischl char lvl=90/90 cons=6 talent=9,9,9;
+fischl add weapon="favoniuswarbow" refine=5 lvl=90/90;
+fischl add set="goldentroupe" count=4;
+fischl add stats hp=4780 atk=311 atk%=0.466 electro%=0.466 cr=0.311;
+fischl add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+bennett char lvl=90/90 cons=6 talent=9,9,9;
+bennett add weapon="favoniussword" refine=5 lvl=90/90;
+bennett add set="noblesseoblige" count=4;
+bennett add stats hp=4780 atk=311 em=187 er=0.518 cr=0.311;
+bennett add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+yelan char lvl=90/90 cons=0 talent=9,9,9;
+yelan add weapon="favoniuswarbow" refine=5 lvl=90/90;
+yelan add set="emblemofseveredfate" count=4;
+yelan add stats hp=4780 atk=311 hp%=0.466 hydro%=0.466 cr=0.311;
+yelan add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active fischl;
+fischl skill, attack:2, burst;
+eula skill, attack:4, skill[hold=1], burst, attack:4, skill, attack:5, attack:4;
+bennett skill, attack:4, burst;
+yelan skill, attack:4, burst;
+eula attack:5, skill, dash, attack:3, skill, jump, attack:1, skill[hold=1], attack:5;
+fischl skill, attack:9;
+bennett attack:8, skill, attack:6;
+yelan skill, burst, attack:8;
+eula burst, skill, attack:5, skill[hold=1], attack:3;
+fischl burst, attack:9;
+bennett skill, burst, attack:9, attack:9;
+wait(600);
+eula burst, skill[hold=1], attack:4, dash, attack:4, skill, attack:5;
+yelan attack:3;

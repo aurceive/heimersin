@@ -1,5 +1,5 @@
 //! Noelle (geo, claymore): in her burst she hits with geo, and her attack grows with her defence; hits heal the party
-//! while the shield of her skill stands. Plunging attacks are not here: in gcsim she only plunges with Xianyun.
+//! while the shield of her skill stands.
 
 use std::collections::BTreeMap;
 
@@ -7,7 +7,7 @@ use super::{abil_info, atk_spd_adjust, attack_info, hit, melee_hit, normal_cance
 use crate::num::{Real, num};
 use crate::sim::action::{ActionInfo, Frames, removed_fn};
 use crate::sim::character::{KResult, Kit};
-use crate::sim::combat::{AttackCb, AttackInfo, CbFn, cb};
+use crate::sim::combat::{AttackCb, AttackInfo, CbFn, Snapshot, cb};
 use crate::sim::data::At;
 use crate::sim::event::{Args, Ev};
 use crate::sim::mods::{Kind, Mod, stat_fn};
@@ -300,6 +300,15 @@ impl Kit for Noelle {
             r.queue_action((c, true), |sim, &d| sim.add_task(d, charge_hit, 0), end + FINAL_HITMARK);
         }
         Ok(r)
+    }
+
+    /// In the burst it is geo too.
+    fn snapshot(&self, sim: &mut Sim, c: usize, ai: &mut AttackInfo) -> Snapshot {
+        let s = sim.default_snapshot(c, ai);
+        if ai.attack_tag == tag::PLUNGE && sim.status_active(c, BURST_KEY) {
+            ai.element = Element::Geo;
+        }
+        s
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {

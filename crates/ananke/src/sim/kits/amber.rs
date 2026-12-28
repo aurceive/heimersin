@@ -1,5 +1,5 @@
-//! Amber (pyro, bow): Baron Bunny blows up when its time is over, or at once by a shot at C2; Fiery Rain falls around the
-//! enemy. No plunging attacks: gcsim has them only with Xianyun.
+//! Amber (pyro, bow): Baron Bunny blows up when its time is over, or at once by a shot at C2; Fiery Rain falls around
+//! the enemy. No plunging attacks: gcsim has none.
 
 use std::collections::BTreeMap;
 

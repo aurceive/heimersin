@@ -88,6 +88,8 @@ pub enum Ev {
     Dash,
     SpecialReactionAttack,
     MoondriftHarmony,
+    /// A new vortex has appeared.
+    StellarVortex,
     StellarVortexDetonate,
     Initialize,
     StateChange,
@@ -151,7 +153,8 @@ pub enum Args<'a> {
     StamUse(Action),
     Movement(f64),
     Target(TargetRef),
-    Vortex { char: usize, pattern: &'a AttackPattern },
+    Vortex { char: usize, pattern: &'a AttackPattern, gadget: i32 },
+    Gadget(i32),
     Shield(&'a super::shield::Shield),
     /// Healing in shares of the target's max HP: what the hero took after the Bond of Life, and the part of it
     /// that was not above the max. `all` — the whole

@@ -1,0 +1,42 @@
+# Plunges after the burst of Xianyun: albedo, alhaitham, arlecchino
+xianyun char lvl=90/90 cons=2 talent=9,9,9;
+xianyun add weapon="favoniuscodex" refine=5 lvl=90/90;
+xianyun add set="viridescentvenerer" count=4;
+xianyun add stats hp=4780 atk=311 atk%=0.466 anemo%=0.466 cr=0.311;
+xianyun add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+albedo char lvl=90/90 cons=6 talent=9,9,9;
+albedo add weapon="favoniussword" refine=5 lvl=90/90;
+albedo add set="noblesseoblige" count=4;
+albedo add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+albedo add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+alhaitham char lvl=90/90 cons=6 talent=9,9,9;
+alhaitham add weapon="favoniussword" refine=5 lvl=90/90;
+alhaitham add set="noblesseoblige" count=4;
+alhaitham add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+alhaitham add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+arlecchino char lvl=90/90 cons=6 talent=9,9,9;
+arlecchino add weapon="favoniuslance" refine=5 lvl=90/90;
+arlecchino add set="noblesseoblige" count=4;
+arlecchino add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+arlecchino add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active xianyun;
+for let i = 0; i < 3; i = i + 1 {
+  xianyun burst;
+  if .albedo.status.xianyun-airborne-buff > 30 { albedo jump, low_plunge[collision=1]; } albedo attack:1; if .albedo.status.xianyun-airborne-buff > 30 { albedo jump, high_plunge[collision=1]; } albedo dash; if .albedo.status.xianyun-airborne-buff > 30 { albedo jump, low_plunge; } albedo skill;
+  if .albedo.status.xianyun-airborne-buff > 30 { albedo jump, high_plunge; } albedo burst; if .albedo.status.xianyun-airborne-buff > 30 { albedo jump, high_plunge[collision=1]; } albedo attack:1;
+  if .alhaitham.status.xianyun-airborne-buff > 30 { alhaitham jump, low_plunge[collision=1]; } alhaitham attack:1; if .alhaitham.status.xianyun-airborne-buff > 30 { alhaitham jump, high_plunge[collision=1]; } alhaitham dash; if .alhaitham.status.xianyun-airborne-buff > 30 { alhaitham jump, low_plunge; } alhaitham skill;
+  if .alhaitham.status.xianyun-airborne-buff > 30 { alhaitham jump, high_plunge; } alhaitham burst; if .alhaitham.status.xianyun-airborne-buff > 30 { alhaitham jump, high_plunge[collision=1]; } alhaitham attack:1;
+  if .arlecchino.status.xianyun-airborne-buff > 30 { arlecchino jump, low_plunge[collision=1]; } arlecchino attack:1; if .arlecchino.status.xianyun-airborne-buff > 30 { arlecchino jump, high_plunge[collision=1]; } arlecchino dash; if .arlecchino.status.xianyun-airborne-buff > 30 { arlecchino jump, low_plunge; } arlecchino skill;
+  if .arlecchino.status.xianyun-airborne-buff > 30 { arlecchino jump, high_plunge; } arlecchino burst; if .arlecchino.status.xianyun-airborne-buff > 30 { arlecchino jump, high_plunge[collision=1]; } arlecchino attack:1;
+  wait(120);
+}

@@ -1,10 +1,10 @@
-//! Путешественница (крио, меч): звезда навыка бьёт кристаллами и копит иней, взрыв его тратит; на трёх ледяных
-//! точках заряженная атака — звёздная. Атаки в падении не перенесены.
+//! Путешественница (крио, меч): звезда навыка бьёт кристаллами и копит иней, взрыв его тратит; на трёх ледяных точках
+//! заряженная атака — звёздная.
 
 use crate::num::num;
 use std::collections::BTreeMap;
 
-use super::{abil_info, attack_info, normal_cancel, pt, set, table, traveler};
+use super::{abil_info, attack_info, falls, normal_cancel, pt, set, table, traveler};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackInfo, cb};
@@ -328,6 +328,13 @@ impl Kit for LumineCryo {
             sim.queue_attack(ai, ap, CHARGE_HITMARKS[i], CHARGE_HITMARKS[i], vec![weapon_cb(c)]);
         }
         Ok(abil_info(charge_frames(), CHARGE_HITMARKS[1], AnimState::ChargeAttack))
+    }
+
+    fn fall(&self, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
+        falls::with(sim, c, p, high, |sim, ai| {
+            a1_convert(sim, c, ai);
+            weapon_cb(c)
+        })
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {

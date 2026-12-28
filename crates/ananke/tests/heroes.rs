@@ -1,4 +1,4 @@
-//! Kachina, Nefer and the Hexerei part of Venti: gcsim does not have them, so their fights have no references. What the talent text says is checked
+//! Kachina, Nefer, Vesna, Lohen and the Hexerei part of Venti and Klee: gcsim does not have them, so their fights have no references. What the talent text says is checked
 //! here, and the damage of one hit is counted by hand.
 
 use ananke::sim::Sim;
@@ -11,6 +11,9 @@ use ananke::sim::types::st;
 
 const KACHINA: &str = include_str!("fight/kachina.txt");
 const NEFER: &str = include_str!("fight/nefer.txt");
+const KLEE: &str = include_str!("fight/klee.txt");
+const LOHEN: &str = include_str!("fight/lohen.txt");
+const VESNA: &str = include_str!("fight/vesna.txt");
 const VENTI: &str = include_str!("fight/venti.txt");
 
 /// The fight at this constellation with another rotation after `active`.
@@ -52,7 +55,9 @@ fn grows(src: &str, who: &str) {
 /// Only the hero's own lines, with this rotation: nobody else's buffs.
 fn alone(src: &str, who: &str, cons: u8, rotation: &str) -> (Fight, usize) {
     let own = [who, "options", "target", "active"];
-    let text: Vec<&str> = src.lines().filter(|l| own.iter().any(|k| l.starts_with(k))).collect();
+    let active = format!("active {who};");
+    let mine = src.lines().filter(|l| own.iter().any(|k| l.starts_with(k)));
+    let text: Vec<&str> = mine.map(|l| if l.starts_with("active ") { &active } else { l }).collect();
     fight(&text.join("\n"), who, cons, Some(rotation))
 }
 
@@ -76,6 +81,9 @@ fn constellations_grow() {
     grows(KACHINA, "kachina");
     grows(NEFER, "nefer");
     grows(VENTI, "venti");
+    grows(KLEE, "klee");
+    grows(VESNA, "vesna");
+    grows(LOHEN, "lohen");
 }
 
 /// Sixty points are six slams, two seconds apart by itself and half a second apart when she rides.
@@ -165,4 +173,66 @@ fn windsunder_arrows() {
     near(a[0].1, b[0].1 * 2.4 * (1.0 + 0.466 + 0.15 + 0.5));
     // C1: two more arrows, a fifth of the damage each
     assert!(count(&run(VENTI, 1), "Normal 0 (C1)") >= 2);
+}
+
+/// A spark brings one more strike with the third attack, and three badges make it half as strong again. The homework ends
+/// the burst with an explosion.
+#[test]
+fn boom_boom_strike() {
+    let run = |src: &str, cons, rotation| {
+        let (mut f, c) = fight(src, "klee", cons, Some(rotation));
+        f.sim.chars[c].energy = 60.0;
+        watch(&mut f, |_| {});
+        f
+    };
+    let lonely = KLEE.replace("fischl char lvl=90/90 cons=6 talent=9,9,9;", "fischl char lvl=90/90 cons=6 talent=9,9,9 +params=[hexerei=0];");
+    let all = "fischl attack; klee skill, burst, attack:3, charge; wait(700);";
+    let (rite, one) = (run(KLEE, 0, all), run(&lonely, 0, all));
+    let (free, charge) = (hits(&rite, "Boom-Boom Strike"), hits(&rite, "Charge"));
+    assert!(free.len() == 1 && charge.len() == 1 && hits(&one, "Boom-Boom Strike").is_empty());
+    near(free[0].1, charge[0].1);
+    near(charge[0].1, hits(&one, "Charge")[0].1 * 1.5);
+    // twice the bonus when she stays, and at once when she leaves
+    let end = |rotation| hits(&run(KLEE, 4, rotation), "Sparkly Explosion (C4)");
+    let (stays, leaves) = (end("fischl attack; klee burst; wait(800);"), end("fischl attack; klee burst; fischl attack; wait(800);"));
+    assert!(stays.len() == 1 && leaves.len() == 1 && stays[0].0 > leaves[0].0 + 600 && stays[0].1 > leaves[0].1 * 1.4, "{stays:?} {leaves:?}");
+}
+
+/// The third Windborne Sword of the third level ends Armed for Action, with C1 it is the fourth, and the first is free.
+#[test]
+fn windborne_sword() {
+    let rotation = "vesna skill, skill, skill, burst, skill, attack, charge, attack, charge, skill, attack, charge, attack, charge, skill, attack:2; wait(100);";
+    let (mut f, c) = alone(VESNA, "vesna", 0, rotation);
+    let s = stats(&mut f, c, 30);
+    let count = |f: &Fight, abil| hits(f, abil).len();
+    let last = "Windborne Sword Lv. 3 Spirit Blade Final Hit";
+    assert_eq!((count(&f, "Windborne Sword Lv. 3 Spirit Blade"), count(&f, last)), (12, 3));
+    // N1 and the charged attack twice, twice: a pinion for each, and none for the attacks after the mode is over
+    assert_eq!((count(&f, "Wind Pinion"), count(&f, "Normal 0"), count(&f, "Normal 1")), (8, 5, 1));
+    // one stack of A1 by the first sword's own blades: level 1, level 2, burst and this sword make four
+    let atk = s(st::BASE_ATK) * (1.0 + s(st::ATKP)) + s(st::ATK);
+    let crit = 1.0 + s(st::CR) * s(st::CD);
+    let shred = 1.0 - 0.1;
+    near(hits(&f, last)[0].1, 2.6656 * 1.4 * atk * (1.0 + s(st::ANEMOP)) * crit * (190.0 / 390.0) * shred);
+    let (mut f, _) = alone(VESNA, "vesna", 1, "vesna skill, skill, skill, skill, attack, charge, attack, charge, skill; wait(100);");
+    watch(&mut f, |_| {});
+    // two pieces of essence for the first two levels, nothing for the third
+    assert!(hits(&f, last)[0].0 < 250 && hits(&f, last).len() == 2);
+}
+
+/// A hundred of Joy is six hits, and Will makes the burst up to 2.2 times as strong with C4.
+#[test]
+fn etched_into_bone_and_soul() {
+    let run = |cons, rotation| {
+        let (mut f, _) = alone(LOHEN, "lohen", cons, rotation);
+        f.sim.chars[0].energy = 60.0;
+        watch(&mut f, |_| {});
+        f
+    };
+    let f = run(0, "lohen skill, attack, charge, attack, charge, skill; wait(1500);");
+    assert_eq!((hits(&f, "Etched Into Bone and Soul").len(), hits(&f, "Charge Attack (Masterstroke)").len()), (4, 4));
+    let (inside, outside) = (run(4, "lohen skill, burst; wait(200);"), run(4, "lohen burst; wait(200);"));
+    let burst = |f: &Fight| hits(f, "Manifest Judgment");
+    assert_eq!((burst(&inside).len(), burst(&outside).len()), (6, 6));
+    near(burst(&inside)[0].1, burst(&outside)[0].1 * 2.2);
 }

@@ -1,5 +1,5 @@
 //! Freminet (cryo, claymore): after the skill his normal attacks bring frost to Pers; the more of it, the more of the
-//! final blow is physical. No charged and plunging attacks: gcsim has only a plunge with Xianyun.
+//! final blow is physical. No charged attacks, as in gcsim.
 
 use std::collections::BTreeMap;
 

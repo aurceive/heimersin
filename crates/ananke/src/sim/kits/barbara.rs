@@ -1,5 +1,5 @@
-//! Barbara (hydro, catalyst): she heals the party with her song, and more with every hit of hers while it lasts.
-//! C6 is not here: it brings back a fallen hero, and heroes do not fall. Plunging attacks need Xianyun in gcsim.
+//! Barbara (hydro, catalyst): she heals the party with her song, and more with every hit of hers while it lasts. C6 is
+//! not here: it brings back a fallen hero, and heroes do not fall.
 
 use std::collections::BTreeMap;
 

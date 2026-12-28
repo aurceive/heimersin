@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, queue_own_hit, set, table};
+use super::{PLAYER, abil_info, attack_info, falls, hit, melee_hit, normal_cancel, one_stat, pt, queue_own_hit, set, table};
 use crate::num::Num;
 use crate::sim::action::{ActionInfo, Frames, normalized_fn, removed_fn};
 use crate::sim::character::{KResult, Kit};
@@ -12,6 +12,7 @@ use crate::sim::combat::{AttackInfo, CbFn, Snapshot, cb};
 use crate::sim::data::At;
 use crate::sim::event::{Args, Ev};
 use crate::sim::mods::{Kind, Mod, stat_fn};
+use crate::sim::tables::falls::HUTAO;
 use crate::sim::tables::{hutao as t, icd};
 use crate::sim::task::{TaskFn, task};
 use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, TargetRef, st, tag};
@@ -225,6 +226,17 @@ impl Kit for HuTao {
         sim.queue_attack(ai, ap, 0, 19, vec![]);
         use Action::*;
         Ok(abil_info(table(62, &[(Attack, 57), (Skill, 60), (Dash, 19), (Jump, 19)]), 19, AnimState::ChargeAttack))
+    }
+
+    fn fall(&self, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
+        if !sim.status_active(c, PARAMITA_KEY) {
+            return falls::plain(sim, c, p, high);
+        }
+        let level = sim.chars[c].talent_attack() as usize;
+        Ok(falls::land(sim, c, p, high, &HUTAO, level, |_, ai| {
+            ai.element = Element::Pyro;
+            vec![]
+        }))
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {

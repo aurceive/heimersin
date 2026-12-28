@@ -11,6 +11,9 @@ pub const MAX_STAM: f64 = 240.0;
 const STAM_CD_FRAMES: i32 = 90;
 const SWAP_CD_FRAMES: i32 = 60;
 
+/// While a hero has it, their jump is high (Xianyun).
+pub const XIANYUN_JUMP_KEY: &str = "xianyun-airborne-buff";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Airborne {
     Grounded,
@@ -444,10 +447,23 @@ impl Sim {
             }
         };
         let low = if matches!(self.chars[c].weapon.class, WeaponClass::Sword | WeaponClass::Spear) { 5 } else { 4 };
-        // после взрыва звёздного вихря прыжок высокий: дальше возможна только атака в падении
-        if self.status_duration(super::react::SSW_AIRBORNE_KEY) > 0 {
-            self.player.airborne = Airborne::StellarSwirl;
+        // with Xianyun or after the blast of a stellar vortex the jump is high, and only a plunge can follow it
+        let high = if self.status_active(c, XIANYUN_JUMP_KEY) {
+            Airborne::Xianyun
+        } else if self.status_duration(super::react::SSW_AIRBORNE_KEY) > 0 {
             self.add_global_status(super::react::SSW_AIRBORNE_KEY, 0);
+            Airborne::StellarSwirl
+        } else {
+            Airborne::Grounded
+        };
+        if high != Airborne::Grounded {
+            self.player.airborne = high;
+            let f = |_: &Sim, a, &low: &i32| match a {
+                Action::LowPlunge => low,
+                Action::HighPlunge => low + 4,
+                _ => 60,
+            };
+            return Ok(ActionInfo::new(low, f, 60, low, AnimState::Jump));
         }
         Ok(ActionInfo::new(f, |_, _, &f| f, 60, low, AnimState::Jump))
     }

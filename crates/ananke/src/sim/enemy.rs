@@ -363,6 +363,14 @@ impl Sim {
         }
     }
 
+    /// What the hit being handled can deal and with what chance: one outcome, or two while the crit is not rolled.
+    pub fn hit_outcomes(&self) -> Vec<(Num, Num)> {
+        let h = self.hits.last().expect("hit_outcomes outside of damage handling");
+        let Crit::Mean { p, cd } = h.crit else { return vec![(h.damage, num(1.0))] };
+        let base = h.damage / (1.0 + p * cd);
+        vec![(base, 1.0 - p), (base * (1.0 + cd), p)]
+    }
+
     /// Урон удара, который сейчас обрабатывается: среднее, пока крит не разыгран.
     pub fn hit_damage(&self) -> Num {
         self.hits.last().expect("hit_damage outside of damage handling").damage

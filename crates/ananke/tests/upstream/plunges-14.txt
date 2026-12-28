@@ -1,0 +1,42 @@
+# Plunges after the burst of Xianyun: luminecryo, luminepyro, wriothesley
+xianyun char lvl=90/90 cons=2 talent=9,9,9;
+xianyun add weapon="favoniuscodex" refine=5 lvl=90/90;
+xianyun add set="viridescentvenerer" count=4;
+xianyun add stats hp=4780 atk=311 atk%=0.466 anemo%=0.466 cr=0.311;
+xianyun add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+luminecryo char lvl=90/90 cons=6 talent=9,9,9;
+luminecryo add weapon="favoniussword" refine=5 lvl=90/90;
+luminecryo add set="noblesseoblige" count=4;
+luminecryo add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+luminecryo add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+luminepyro char lvl=90/90 cons=6 talent=9,9,9;
+luminepyro add weapon="favoniussword" refine=5 lvl=90/90;
+luminepyro add set="noblesseoblige" count=4;
+luminepyro add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+luminepyro add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+wriothesley char lvl=90/90 cons=6 talent=9,9,9;
+wriothesley add weapon="favoniuscodex" refine=5 lvl=90/90;
+wriothesley add set="noblesseoblige" count=4;
+wriothesley add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 cr=0.311;
+wriothesley add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active xianyun;
+for let i = 0; i < 3; i = i + 1 {
+  xianyun burst;
+  if .luminecryo.status.xianyun-airborne-buff > 30 { luminecryo jump, low_plunge[collision=1]; } luminecryo attack:1; if .luminecryo.status.xianyun-airborne-buff > 30 { luminecryo jump, high_plunge[collision=1]; } luminecryo dash; if .luminecryo.status.xianyun-airborne-buff > 30 { luminecryo jump, low_plunge; } luminecryo skill;
+  if .luminecryo.status.xianyun-airborne-buff > 30 { luminecryo jump, high_plunge; } luminecryo burst; if .luminecryo.status.xianyun-airborne-buff > 30 { luminecryo jump, high_plunge[collision=1]; } luminecryo attack:1;
+  if .luminepyro.status.xianyun-airborne-buff > 30 { luminepyro jump, low_plunge[collision=1]; } luminepyro attack:1; if .luminepyro.status.xianyun-airborne-buff > 30 { luminepyro jump, high_plunge[collision=1]; } luminepyro dash; if .luminepyro.status.xianyun-airborne-buff > 30 { luminepyro jump, low_plunge; } luminepyro skill;
+  if .luminepyro.status.xianyun-airborne-buff > 30 { luminepyro jump, high_plunge; } luminepyro burst; if .luminepyro.status.xianyun-airborne-buff > 30 { luminepyro jump, high_plunge[collision=1]; } luminepyro attack:1;
+  if .wriothesley.status.xianyun-airborne-buff > 30 { wriothesley jump, low_plunge[collision=1]; } wriothesley attack:1; if .wriothesley.status.xianyun-airborne-buff > 30 { wriothesley jump, high_plunge[collision=1]; } wriothesley dash; if .wriothesley.status.xianyun-airborne-buff > 30 { wriothesley jump, low_plunge; } wriothesley skill;
+  if .wriothesley.status.xianyun-airborne-buff > 30 { wriothesley jump, high_plunge; } wriothesley burst; if .wriothesley.status.xianyun-airborne-buff > 30 { wriothesley jump, high_plunge[collision=1]; } wriothesley attack:1;
+  wait(120);
+}
