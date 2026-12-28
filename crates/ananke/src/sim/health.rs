@@ -60,13 +60,17 @@ impl Sim {
         let was = self.chars[c].hp_debt;
         let debt = (was + by).max(0.0).min(2.0);
         self.chars[c].hp_debt = debt;
-        self.emit(Ev::HpDebt, &mut Args::Debt { char: c, changed: debt != was });
+        self.emit(Ev::HpDebt, &mut Args::Debt { char: c, changed: debt != was, change: debt - was });
     }
 
     /// The part of the healing that is left after the Bond of Life.
     fn pay_debt(&mut self, c: usize, healed: Num) -> Num {
         let debt = self.chars[c].hp_debt;
         if debt <= 0.0 {
+            // gcsim reports the bond on every healing, also when there is nothing to pay
+            if healed > 0.0 {
+                self.emit(Ev::HpDebt, &mut Args::Debt { char: c, changed: false, change: lit(0.0) });
+            }
             return healed;
         }
         if healed < debt {
@@ -74,7 +78,7 @@ impl Sim {
             return lit(0.0);
         }
         self.chars[c].hp_debt = lit(0.0);
-        self.emit(Ev::HpDebt, &mut Args::Debt { char: c, changed: true });
+        self.emit(Ev::HpDebt, &mut Args::Debt { char: c, changed: true, change: -debt });
         healed - debt
     }
 
@@ -94,11 +98,19 @@ impl Sim {
 
     /// The hero loses a share of their max HP. Subscribers of `PlayerPreHpDrain` may change it.
     pub fn drain(&mut self, c: usize, share: impl Into<Num>) {
-        let mut share: Num = share.into();
-        self.emit(Ev::PlayerPreHpDrain, &mut Args::Drain { char: c, share: &mut share });
+        self.lose(c, share.into(), false);
+    }
+
+    /// The same by damage: some passives answer only to that.
+    pub fn drain_by_damage(&mut self, c: usize, share: impl Into<Num>) {
+        self.lose(c, share.into(), true);
+    }
+
+    fn lose(&mut self, c: usize, mut share: Num, external: bool) {
+        self.emit(Ev::PlayerPreHpDrain, &mut Args::Drain { char: c, share: &mut share, external });
         let ch = &mut self.chars[c];
         ch.hp_ratio = (ch.hp_ratio - share).max(0.0);
         ch.hurt = true;
-        self.emit(Ev::PlayerHpDrain, &mut Args::Drain { char: c, share: &mut share });
+        self.emit(Ev::PlayerHpDrain, &mut Args::Drain { char: c, share: &mut share, external });
     }
 }

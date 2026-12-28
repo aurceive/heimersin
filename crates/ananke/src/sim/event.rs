@@ -156,9 +156,11 @@ pub enum Args<'a> {
     /// party is being healed at once.
     Heal { by: usize, to: usize, all: bool, healed: Num, gained: Num },
     /// HP lost by a hero, in shares of the max.
-    Drain { char: usize, share: &'a mut Num },
-    /// The Bond of Life of a hero has changed or could not change any more; in shares of the max.
-    Debt { char: usize, changed: bool },
+    /// `external` — by damage and not by the hero's own ability.
+    Drain { char: usize, share: &'a mut Num, external: bool },
+    /// The Bond of Life of a hero has changed or could not change any more; in shares of the max. `change` is
+    /// positive when the bond grew.
+    Debt { char: usize, changed: bool, change: Num },
     /// Nightsoul points gained or spent by a hero.
     Nightsoul { char: usize, amount: f64 },
 }

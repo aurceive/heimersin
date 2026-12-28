@@ -537,7 +537,7 @@ impl Sim {
                 damage = self.damage_shields(damage, atk.info.element);
             }
             if damage > 0.0 {
-                self.drain(c, damage / self.char_max_hp(c));
+                self.drain_by_damage(c, damage / self.char_max_hp(c));
             }
         }
         self.apply_attack_mods(atk.info.actor, atk, TargetRef::Player);

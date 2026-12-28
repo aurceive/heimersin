@@ -12,10 +12,10 @@ use super::combat::{AttackInfo, Pos};
 use super::kits::hit;
 use super::data::{At, Data};
 use super::types::{Action, Element, Stats, TargetKind, TargetRef, st, tag, zero_stats};
-use super::{Sim, SimResult};
+use super::{Sim, SimResult, weapons};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 56] = [
+pub const WEAPONS: [&str; 253] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
@@ -24,6 +24,33 @@ pub const WEAPONS: [&str; 56] = [
     "splendoroftranquilwaters", "festeringdesire", "fleuvecendreferryman", "magicguide", "mappamare", "fruitoffulfillment", "ironsting", "cinnabarspindle",
     "blackmarrowlantern", "footprintoftherainbow", "songofthevigil", "balladofthefjords", "covenantoffrostandsnow",
     "fluteofezpitzal", "sequenceofsolitude", "missivewindspear", "crimsonmoonssemblance", "starcallerswatch", "peakpatrolsong",
+    "alleyhunter", "amosbow", "aquasimulacra", "astralvulturescrimsonplumage", "blackcliffwarbow", "breezebornerefrain", "chainbreaker",
+    "cloudforged", "compoundbow", "thedaybreakchronicles", "elegyfortheend", "endoftheline", "thefirstgreatmagic", "flowerwreathedfeathers",
+    "goldenfrostboundoath", "hamayumi", "silvershowerheartstrings", "huntersbow", "hunterspath", "ibispiercer", "kingssquire", "messenger",
+    "mitternachtswaltz", "mouunsmoon", "polarstar", "predator", "prototypecrescent", "rainbowserpentsrainbow", "rangegauge", "ravenbow", "recurvebow",
+    "royalbow", "rust", "sacrificialbow", "scionoftheblazingsun", "seasonedhuntersbow", "sharpshootersoath", "skywardharp", "slingshot", "snarehook",
+    "songofstillness", "thunderingpulse", "fadingtwilight", "theviridescenthunt", "windblumeode", "angelosheptades", "ashgravendrinkinghorn",
+    "athousandfloatingdreams", "balladoftheboundlessblue", "blackcliffagate", "cashflowsupervision", "clashofkings", "cranesechoingcall",
+    "dodocotales", "emeraldorb", "tomeoftheeternalflow", "etherlightspindlelute", "flowingpurity", "frostbearer", "hakushinring", "jadefallssplendor",
+    "kagurasverity", "hymnofthemaelstrom", "memoryofdust", "everlastingmoonglow", "nightweaverslookingglass", "otherworldlystory", "eyeofperception",
+    "pocketgrimoire", "lostprayertothesacredwinds", "prototypeamber", "reliquaryoftruth", "ringofyaxche", "royalgrimoire", "skywardatlas",
+    "solarpearl", "starsealededict", "sunnymorningsleepin", "surfsup", "tulaytullahsremembrance", "twinnephrite", "vividnotions", "waveridingwhirl",
+    "wineandsong", "akuoumaru", "makhairaaquamarine", "ateaspoonoftranscendence", "athousandblazingsuns", "beaconofthereedsea", "thebell",
+    "blackcliffslasher", "bloodtaintedgreatsword", "debateclub", "earthshaker", "fangofthemountainking", "ferrousshadow", "flameforgedinsight",
+    "forestregalia", "forgedbythegoldenmelody", "fruitfulhook", "gestofthemightywolf", "lithicblade", "masterkey", "katsuragikirinagamasa",
+    "oldmercspal", "songofbrokenpines", "portablepowersaw", "prototypearchaic", "rainslasher", "redhornstonethresher", "royalgreatsword",
+    "sacrificialgreatsword", "luxurioussealord", "skyridergreatsword", "skywardpride", "snowtombedstarsilver", "talkingstick", "tidalshadow",
+    "ultimateoverlordsmegamagicsword", "theunforged", "verdict", "wastergreatsword", "whiteblind", "whiteirongreatsword", "wolfsgravestone",
+    "beginnersprotector", "blackcliffpole", "blacktassel", "bloodsoakedruins", "calamityqueller", "crescentpike", "dialoguesofthedesertsages",
+    "disasterandremorse", "dragonspinespear", "frostbreath", "halberd", "ironpoint", "kitaincrossspear", "lithicspear", "lumidouceelegy",
+    "moonpiercer", "mountainbracingbolt", "prospectorsdrill", "prototypestarglitter", "rightfulreward", "royalspear", "sacrificersstaff",
+    "staffofthescarletsands", "skywardspine", "symphonistofscents", "tamayurateinoohanashi", "vortexvanquisher", "wavebreakersfin", "absolution",
+    "thealleyflash", "amenomakageuchi", "aquilafavonia", "athameartis", "azurelight", "beyondthechrysalis", "blackclifflongsword", "theblacksword",
+    "calamityofeshu", "coolsteel", "darkironsword", "thedockhandsassistant", "emberwell", "filletblade", "finaleofthedeep", "theflute",
+    "lightoffoliarincision", "freedomsworn", "harangeppakufutsu", "harbingerofdawn", "hereticsmoltenblade", "kagotsurubeisshin", "keyofkhajnisut",
+    "lightbearingmoonshard", "lionsroar", "mistsplitterreforged", "moonweaversdawn", "prototyperancour", "royallongsword", "sapwoodblade",
+    "serenityscall", "silverlight", "silversword", "skyridersword", "skywardblade", "sturdybone", "summitshaper", "swordofdescension",
+    "swordofnarzissenkreuz", "toukaboushigure", "travelershandysword", "urakumisugiri", "whitelakefrostfeather",
 ];
 
 /// Все сеты.
@@ -49,7 +76,7 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
         "bladeofatonement" | "serpentspine" | "favoniusgreatsword" | "mailedflower" => WeaponClass::Claymore,
         "exaiphanesblade" | "wolffang" | "favoniussword" | "sacrificialsword" | "newbough" | "primordialjadecutter" | "dullblade" | "xiphosmoonlight"
         | "splendoroftranquilwaters" | "festeringdesire" | "fleuvecendreferryman" | "ironsting" | "cinnabarspindle" | "fluteofezpitzal" | "peakpatrolsong" => WeaponClass::Sword,
-        _ => return None,
+        _ => return weapons::class(key),
     })
 }
 
@@ -671,7 +698,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
             sim.add_mod(c, m);
         }
         // урон навыка на поле с шансом сбрасывает откат навыка
-        "sacrificialfragments" | "sacrificialsword" => {
+        "sacrificialfragments" | "sacrificialsword" | "sacrificialbow" | "sacrificialgreatsword" => {
             const ICD: &str = "sacrificial-cd";
             let k = r as i32;
             let (prob, cd) = (0.3 + r * 0.1, 60 * if k >= 4 { 19 - (k - 4) * 3 } else { 34 - k * 4 });
@@ -812,6 +839,7 @@ pub fn new_weapon(sim: &mut Sim, c: usize, key: &str) -> SimResult<()> {
                 }
             });
         }
+        _ if weapons::new(sim, c, key) => {}
         _ => return Err(format!("weapon {key} is not implemented yet")),
     }
     debug_assert!(weapon_class(key).is_some(), "{key}: add its class");
@@ -1492,7 +1520,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
             if count >= 4 {
                 sim.subscribe(Ev::HpDebt, &format!("fragmentofharmonicwhimsy-{ck}"), c, |sim, a, &c| {
                     const BUFF: &str = "fragmentofharmonicwhimsy-4pc";
-                    if !matches!(a, Args::Debt { char, changed: true } if *char == c) {
+                    if !matches!(a, Args::Debt { char, changed: true, .. } if *char == c) {
                         return;
                     }
                     let on = sim.status_active(c, BUFF);
@@ -1787,6 +1815,7 @@ fn shredded(sim: &Sim, e: usize) -> bool {
 }
 
 pub fn init_weapon(sim: &mut Sim, c: usize) -> SimResult<()> {
+    weapons::init(sim, c)?;
     match sim.chars[c].weapon.key.as_str() {
         "sacrificialjade" if sim.player.active != c => jade_wait(sim, c, true),
         "wanderingevenstar" => mastery_share(sim, c, "wanderingevenstar", st::ATK, 0.18 + 0.06 * sim.chars[c].weapon.refine as f64),
