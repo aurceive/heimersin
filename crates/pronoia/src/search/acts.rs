@@ -97,7 +97,7 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "luminepyro" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "navia" => v.push(("skill[hold=1]", false)),
         "linnea" => v.push((CRUSH, true)),
-        "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        "kachina" | "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         // held in the air, the skill lands with a plunge
         "ifa" => v.extend([("charge", false), ("skill[hold=1]", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),

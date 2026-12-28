@@ -7728,6 +7728,144 @@
 			],
 			"rarity": 5
 		},
+		"kachina": {
+			"atk_curve": "32",
+			"base_atk": "40322a0663c74fb5",
+			"base_def": "40509c0be0ded289",
+			"base_hp": "408eea58793dd97f",
+			"def_curve": "22",
+			"em": "0000000000000000",
+			"hp_curve": "22",
+			"promo": [
+				{
+					"max_level": 20,
+					"props": null
+				},
+				{
+					"max_level": 40,
+					"props": [
+						[
+							"base_hp",
+							"4087186bedfa43fe"
+						],
+						[
+							"base_def",
+							"4048d0fdf3b645a2"
+						],
+						[
+							"base_atk",
+							"402b23c6c97d8cf4"
+						]
+					]
+				},
+				{
+					"max_level": 50,
+					"props": [
+						[
+							"base_hp",
+							"4093c0ad288ce704"
+						],
+						[
+							"base_def",
+							"4055397ae147ae14"
+						],
+						[
+							"base_atk",
+							"4037362d6238da3c"
+						],
+						[
+							"geo%",
+							"3faeb851eb851eb8"
+						]
+					]
+				},
+				{
+					"max_level": 60,
+					"props": [
+						[
+							"base_hp",
+							"409eb14bfb15b574"
+						],
+						[
+							"base_def",
+							"40607d6555c52e73"
+						],
+						[
+							"base_atk",
+							"4042089d627bf61b"
+						],
+						[
+							"geo%",
+							"3fbeb851eb851eb8"
+						]
+					]
+				},
+				{
+					"max_level": 70,
+					"props": [
+						[
+							"base_hp",
+							"40a372e1a36e2eb2"
+						],
+						[
+							"base_def",
+							"4064e5e353f7ced9"
+						],
+						[
+							"base_atk",
+							"4046dac26138fffc"
+						],
+						[
+							"geo%",
+							"3fbeb851eb851eb8"
+						]
+					]
+				},
+				{
+					"max_level": 80,
+					"props": [
+						[
+							"base_hp",
+							"40a78d1d3c361134"
+						],
+						[
+							"base_def",
+							"40694e613d31b9b6"
+						],
+						[
+							"base_atk",
+							"404bace757928e0d"
+						],
+						[
+							"geo%",
+							"3fc70a3d70a3d70a"
+						]
+					]
+				},
+				{
+					"max_level": 90,
+					"props": [
+						[
+							"base_hp",
+							"40aba758bac710cb"
+						],
+						[
+							"base_def",
+							"406db6df3b645a1d"
+						],
+						[
+							"base_atk",
+							"40503f861a60d456"
+						],
+						[
+							"geo%",
+							"3fceb851eb851eb8"
+						]
+					]
+				}
+			],
+			"rarity": 4
+		},
 		"kaedeharakazuha": {
 			"atk_curve": "31",
 			"base_atk": "403716bb98c7e282",
@@ -12272,6 +12410,144 @@
 						[
 							"base_atk",
 							"405c1930be0ded29"
+						],
+						[
+							"cd",
+							"3fd89374bc6a7efa"
+						]
+					]
+				}
+			],
+			"rarity": 5
+		},
+		"nefer": {
+			"atk_curve": "31",
+			"base_atk": "403ad013a92a3055",
+			"base_def": "404f1c91d14e3bcd",
+			"base_hp": "408ee7cb295e9e1b",
+			"def_curve": "21",
+			"em": "4059000000000000",
+			"hp_curve": "21",
+			"promo": [
+				{
+					"max_level": 20,
+					"props": null
+				},
+				{
+					"max_level": 40,
+					"props": [
+						[
+							"base_hp",
+							"408a7fa5bea0ba1f"
+						],
+						[
+							"base_def",
+							"404aad0e56041893"
+						],
+						[
+							"base_atk",
+							"4036fce51d25aab4"
+						]
+					]
+				},
+				{
+					"max_level": 50,
+					"props": [
+						[
+							"base_hp",
+							"4096a9cdb8bac711"
+						],
+						[
+							"base_def",
+							"4056d0a3d70a3d71"
+						],
+						[
+							"base_atk",
+							"4043a92253111f0c"
+						],
+						[
+							"cd",
+							"3fb89374bc6a7efa"
+						]
+					]
+				},
+				{
+					"max_level": 60,
+					"props": [
+						[
+							"base_hp",
+							"40a19b8e219652bd"
+						],
+						[
+							"base_def",
+							"4061b9ba5e353f7d"
+						],
+						[
+							"base_atk",
+							"404e8cb73d188f43"
+						],
+						[
+							"cd",
+							"3fc89374bc6a7efa"
+						]
+					]
+				},
+				{
+					"max_level": 70,
+					"props": [
+						[
+							"base_hp",
+							"40a6508b9f559b3d"
+						],
+						[
+							"base_def",
+							"406676c8b4395810"
+						],
+						[
+							"base_atk",
+							"40535bb37c99ae92"
+						],
+						[
+							"cd",
+							"3fc89374bc6a7efa"
+						]
+					]
+				},
+				{
+					"max_level": 80,
+					"props": [
+						[
+							"base_hp",
+							"40ab058902de00d2"
+						],
+						[
+							"base_def",
+							"406b33d70a3d70a4"
+						],
+						[
+							"base_atk",
+							"4057710b630a9153"
+						],
+						[
+							"cd",
+							"3fd26e978d4fdf3b"
+						]
+					]
+				},
+				{
+					"max_level": 90,
+					"props": [
+						[
+							"base_hp",
+							"40afba86809d4952"
+						],
+						[
+							"base_def",
+							"406ff0e560418937"
+						],
+						[
+							"base_atk",
+							"405b8663497b7415"
 						],
 						[
 							"cd",

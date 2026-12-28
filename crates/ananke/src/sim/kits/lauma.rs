@@ -4,12 +4,12 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info, hit, normal_cancel, one_stat, set, table};
+use super::{PLAYER, abil_info, attack_info, hit, lunar_bloom, normal_cancel, one_stat, set, table};
 use crate::num::{Real, num};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::bloom::LUNAR_BLOOM_ENABLE_KEY;
 use crate::sim::character::{KResult, Kit};
-use crate::sim::combat::{AttackInfo, CbFn, cb};
+use crate::sim::combat::{CbFn, cb};
 use crate::sim::data::At;
 use crate::sim::event::{Args, Ev};
 use crate::sim::mods::Mod;
@@ -91,11 +91,6 @@ fn state(sim: &Sim, c: usize) -> &State {
 
 fn st_of(sim: &mut Sim, c: usize) -> &mut State {
     sim.kit_state::<State>(c)
-}
-
-/// Direct Lunar-Bloom damage of her mastery.
-fn lunar(c: usize, abil: &str, mult: f64) -> AttackInfo {
-    AttackInfo { durability: 0.0, use_em: true, ignore_def_percent: 1.0, ..hit(c, abil, tag::DIRECT_LUNAR_BLOOM, Element::Dendro, mult) }
 }
 
 fn is_bloom(attack_tag: u8) -> bool {
@@ -210,7 +205,7 @@ fn sanctuary(sim: &mut Sim, c: usize, src: i32) {
     if cons >= 6 && state(sim, c).c6_hits < 8 {
         st_of(sim, c).c6_hits += 1;
         let ap = sim.combat.circle_on_target(PLAYER, None, 6.0);
-        sim.queue_attack(lunar(c, C6_HIT, 1.85), ap, 16, 16, vec![cb(c, |sim, _, &c| give_hymns(sim, c, C6, 2, true))]);
+        sim.queue_attack(lunar_bloom(c, C6_HIT, 1.85), ap, 16, 16, vec![cb(c, |sim, _, &c| give_hymns(sim, c, C6, 2, true))]);
     }
 }
 
@@ -230,7 +225,7 @@ fn hold(sim: &mut Sim, c: usize) -> ActionInfo {
             let mult = t::SKILL_HOLD2[sim.chars[c].talent_skill() as usize] * n as f64;
             let ap = sim.combat.circle_on_target(PLAYER, None, 6.0);
             let cbs = vec![shred_cb(sim, c)];
-            sim.queue_attack(lunar(c, "Hymn of Eternal Rest (Hold) (Lunar-Bloom)", mult), ap, HIT - SPENT, HIT - SPENT, cbs);
+            sim.queue_attack(lunar_bloom(c, "Hymn of Eternal Rest (Hold) (Lunar-Bloom)", mult), ap, HIT - SPENT, HIT - SPENT, cbs);
         },
         SPENT,
     );
@@ -386,7 +381,7 @@ impl Kit for Lauma {
         let n = sim.chars[c].normal_counter as usize;
         let ai = if sim.chars[c].cons >= 6 && hymns(sim, c) > 0 {
             spend_hymn(sim, c);
-            lunar(c, "Normal C6 Pale Hymn", 1.5)
+            lunar_bloom(c, "Normal C6 Pale Hymn", 1.5)
         } else {
             let mut ai = hit(c, format!("Normal {n}"), tag::NORMAL, Element::Dendro, t::ATTACK[n][sim.chars[c].talent_attack() as usize]);
             ai.icd_tag = icd::TAG_NORMAL_ATTACK;
