@@ -45,14 +45,19 @@ impl Sim {
     /// healing of everyone, whoever is on the field (Furina's A1 answers only to that one or to the
     /// active hero's).
     pub fn heal_all(&mut self, by: usize, amount: Num) {
+        let bonus = self.char_stat(by, st::HEAL);
+        self.heal_all_with(by, amount, bonus);
+    }
+
+    /// The same with a given healing bonus.
+    pub fn heal_all_with(&mut self, by: usize, amount: Num, bonus: Num) {
         for to in 0..self.chars.len() {
-            let bonus = self.char_stat(by, st::HEAL);
             let share = amount / self.char_max_hp(to);
             self.restore_by(by, to, true, share, bonus);
         }
     }
 
-    /// The same with a given healing bonus.
+    /// One hero's healing with a given healing bonus.
     pub fn heal_with(&mut self, by: usize, to: usize, amount: Num, bonus: Num) {
         let share = amount / self.char_max_hp(to);
         self.restore_by(by, to, false, share, bonus);

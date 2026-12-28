@@ -1,0 +1,54 @@
+# The wheel and the daruma: Sayu C4, bennett, xiangling, furina
+sayu char lvl=90/90 cons=4 talent=9,9,9;
+sayu add weapon="favoniusgreatsword" refine=5 lvl=90/90;
+sayu add set="noblesseoblige" count=4;
+sayu add stats hp=4780 atk=311 atk%=0.466 anemo%=0.466 cr=0.311;
+sayu add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+bennett char lvl=90/90 cons=6 talent=9,9,9;
+bennett add weapon="favoniussword" refine=5 lvl=90/90;
+bennett add set="noblesseoblige" count=4;
+bennett add stats hp=4780 atk=311 em=187 er=0.518 cr=0.311;
+bennett add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xiangling char lvl=90/90 cons=6 talent=9,9,9;
+xiangling add weapon="favoniuslance" refine=5 lvl=90/90;
+xiangling add set="emblemofseveredfate" count=4;
+xiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;
+xiangling add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+furina char lvl=90/90 cons=0 talent=9,9,9;
+furina add weapon="favoniussword" refine=5 lvl=90/90;
+furina add set="goldentroupe" count=4;
+furina add stats hp=4780 atk=311 hp%=0.466 hp%=0.466 cr=0.311;
+furina add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active sayu;
+sayu attack:4, attack:2, skill, burst, attack:3;
+bennett skill, attack:7, burst;
+xiangling skill, burst, attack:4;
+sayu skill[short_hold=1], attack:3, dash, attack:2;
+furina skill, attack:5;
+wait(150);
+xiangling attack:3;
+sayu skill[hold=200], burst, attack:3;
+bennett skill, attack:6;
+furina burst, attack:3;
+xiangling attack:5, skill, burst;
+bennett attack:3, skill;
+sayu skill[hold=600], jump, attack;
+xiangling attack:6;
+bennett skill, burst, attack:7;
+sayu skill, burst, attack:4;
+furina skill, attack:9;
+xiangling attack:6;
+bennett skill;
+sayu skill[hold=90];
+wait(700);
+bennett attack:3;

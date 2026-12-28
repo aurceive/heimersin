@@ -408,7 +408,9 @@ impl Kit for Furina {
         }
         sim.subscribe(Ev::PlayerHpDrain, "furina-fanfare-on-hp-drain", c, |sim, a, &c| {
             let Args::Drain { share, .. } = a else { return };
-            hp_changed(sim, c, **share);
+            if **share > 0.0 {
+                hp_changed(sim, c, **share);
+            }
         });
         sim.subscribe(Ev::Heal, "furina-fanfare-on-heal", c, |sim, a, &c| {
             let Args::Heal { gained, .. } = *a else { return };

@@ -715,7 +715,7 @@ impl Sim {
         }
         let ch = &mut self.chars[c];
         ch.charges[a as usize] -= 1;
-        assert!(ch.charges[a as usize] >= 0, "unexpected charges less than 0");
+        assert!(ch.charges[a as usize] >= 0, "unexpected charges less than 0: {} {a:?}", ch.key);
     }
     pub fn set_cd_with_delay(&mut self, c: usize, a: Action, dur: i32, delay: i32) {
         if delay == 0 {

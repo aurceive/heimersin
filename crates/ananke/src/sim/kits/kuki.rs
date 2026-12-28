@@ -114,8 +114,8 @@ impl Kit for Kuki {
             sim.subscribe(Ev::EnemyDamage, "kuki-c4", c, c4);
         }
         if cons >= 6 {
-            sim.subscribe(Ev::PlayerHpDrain, "kuki-c6", c, |sim, _, &c| {
-                if sim.status_active(c, C6_ICD_KEY) || sim.hp_above(c, 0.25) {
+            sim.subscribe(Ev::PlayerHpDrain, "kuki-c6", c, |sim, a, &c| {
+                if matches!(a, Args::Drain { share, .. } if **share <= 0.0) || sim.status_active(c, C6_ICD_KEY) || sim.hp_above(c, 0.25) {
                     return;
                 }
                 if sim.hp_ratio(c) <= 0.0 {

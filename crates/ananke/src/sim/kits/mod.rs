@@ -36,6 +36,34 @@ pub mod chasca;
 pub mod jahoda;
 pub mod dahlia;
 pub mod ifa;
+pub mod collei;
+pub mod thoma;
+pub mod lanyan;
+pub mod lyney;
+pub mod keqing;
+pub mod beidou;
+pub mod jean;
+pub mod ayato;
+pub mod mona;
+pub mod xiao;
+pub mod rosaria;
+pub mod diona;
+pub mod chongyun;
+pub mod ningguang;
+pub mod gorou;
+pub mod layla;
+pub mod yanfei;
+pub mod sethos;
+pub mod barbara;
+pub mod dori;
+pub mod yunjin;
+pub mod charlotte;
+pub mod noelle;
+pub mod candace;
+pub mod dehya;
+pub mod lisa;
+pub mod gaming;
+pub mod sayu;
 pub mod chiori;
 pub mod tighnari;
 pub mod mualani;
@@ -86,7 +114,7 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 70] = [
+pub const HEROES: [&str; 98] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
     "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai", "yelan",
@@ -121,6 +149,34 @@ pub const HEROES: [&str; 70] = [
     "jahoda",
     "dahlia",
     "ifa",
+    "collei",
+    "thoma",
+    "lanyan",
+    "lyney",
+    "keqing",
+    "beidou",
+    "jean",
+    "kamisatoayato",
+    "mona",
+    "xiao",
+    "rosaria",
+    "diona",
+    "chongyun",
+    "ningguang",
+    "gorou",
+    "layla",
+    "yanfei",
+    "sethos",
+    "barbara",
+    "dori",
+    "yunjin",
+    "charlotte",
+    "noelle",
+    "candace",
+    "dehya",
+    "lisa",
+    "gaming",
+    "sayu",
     "emilie",
     "kinich",
 ];
@@ -182,6 +238,34 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "jahoda" => &jahoda::Jahoda,
         "dahlia" => &dahlia::Dahlia,
         "ifa" => &ifa::Ifa,
+        "collei" => &collei::Collei,
+        "thoma" => &thoma::Thoma,
+        "lanyan" => &lanyan::LanYan,
+        "lyney" => &lyney::Lyney,
+        "keqing" => &keqing::Keqing,
+        "beidou" => &beidou::Beidou,
+        "jean" => &jean::Jean,
+        "kamisatoayato" => &ayato::Ayato,
+        "mona" => &mona::Mona,
+        "xiao" => &xiao::Xiao,
+        "rosaria" => &rosaria::Rosaria,
+        "diona" => &diona::Diona,
+        "chongyun" => &chongyun::Chongyun,
+        "ningguang" => &ningguang::Ningguang,
+        "gorou" => &gorou::Gorou,
+        "layla" => &layla::Layla,
+        "yanfei" => &yanfei::Yanfei,
+        "sethos" => &sethos::Sethos,
+        "barbara" => &barbara::Barbara,
+        "dori" => &dori::Dori,
+        "yunjin" => &yunjin::Yunjin,
+        "charlotte" => &charlotte::Charlotte,
+        "noelle" => &noelle::Noelle,
+        "candace" => &candace::Candace,
+        "dehya" => &dehya::Dehya,
+        "lisa" => &lisa::Lisa,
+        "gaming" => &gaming::Gaming,
+        "sayu" => &sayu::Sayu,
         "yelan" => &yelan::Yelan,
         "fischl" => &fischl::Fischl,
         "kaedeharakazuha" => &kazuha::Kazuha,
@@ -203,11 +287,11 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
 
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
-        "danica" | "varka" | "sandrone" | "mavuika" | "kinich" | "navia" | "aino" => WeaponClass::Claymore,
-        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" | "citlali" | "neuvillette" | "sangonomiyakokomi" | "baizhu" | "varesa" | "mualani" | "wriothesley" | "ifa" => WeaponClass::Catalyst,
-        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" | "xilonen" | "skirk" | "nilou" | "kamisatoayaka" | "alhaitham" | "clorinde" | "chiori" | "dahlia" => WeaponClass::Sword,
-        "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" | "ororon" | "ganyu" | "yoimiya" | "kujousara" | "tighnari" | "chasca" | "jahoda" => WeaponClass::Bow,
-        "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" | "escoffier" | "iansan" | "chevreuse" | "emilie" | "shenhe" => WeaponClass::Spear,
+        "danica" | "varka" | "sandrone" | "mavuika" | "kinich" | "navia" | "aino" | "beidou" | "chongyun" | "dori" | "noelle" | "dehya" | "gaming" | "sayu" => WeaponClass::Claymore,
+        "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" | "citlali" | "neuvillette" | "sangonomiyakokomi" | "baizhu" | "varesa" | "mualani" | "wriothesley" | "ifa" | "lanyan" | "mona" | "ningguang" | "yanfei" | "barbara" | "charlotte" | "lisa" => WeaponClass::Catalyst,
+        "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" | "xilonen" | "skirk" | "nilou" | "kamisatoayaka" | "alhaitham" | "clorinde" | "chiori" | "dahlia" | "keqing" | "jean" | "kamisatoayato" | "layla" => WeaponClass::Sword,
+        "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" | "ororon" | "ganyu" | "yoimiya" | "kujousara" | "tighnari" | "chasca" | "jahoda" | "collei" | "lyney" | "diona" | "gorou" | "sethos" => WeaponClass::Bow,
+        "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" | "escoffier" | "iansan" | "chevreuse" | "emilie" | "shenhe" | "thoma" | "xiao" | "rosaria" | "yunjin" | "candace" => WeaponClass::Spear,
         _ => return None,
     })
 }
@@ -215,6 +299,11 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
 /// Heroes of Natlan: they set off Nightsoul Bursts.
 pub fn from_natlan(key: &str) -> bool {
     matches!(key, "citlali" | "xilonen" | "mavuika" | "iansan" | "kinich" | "ororon" | "varesa" | "mualani" | "chasca" | "ifa")
+}
+
+/// Heroes of Fontaine.
+pub fn from_fontaine(key: &str) -> bool {
+    matches!(key, "charlotte" | "chevreuse" | "clorinde" | "emilie" | "escoffier" | "furina" | "lyney" | "navia" | "neuvillette" | "wriothesley")
 }
 
 /// Создание персонажа: энергия, число ударов обычной атаки, созвездия талантов, состояние.
@@ -276,6 +365,34 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "jahoda" => jahoda::new(sim, c, params),
         "dahlia" => dahlia::new(sim, c, params),
         "ifa" => ifa::new(sim, c, params),
+        "collei" => collei::new(sim, c, params),
+        "thoma" => thoma::new(sim, c, params),
+        "lanyan" => lanyan::new(sim, c, params),
+        "lyney" => lyney::new(sim, c, params),
+        "keqing" => keqing::new(sim, c, params),
+        "beidou" => beidou::new(sim, c, params),
+        "jean" => jean::new(sim, c, params),
+        "kamisatoayato" => ayato::new(sim, c, params),
+        "mona" => mona::new(sim, c, params),
+        "xiao" => xiao::new(sim, c, params),
+        "rosaria" => rosaria::new(sim, c, params),
+        "diona" => diona::new(sim, c, params),
+        "chongyun" => chongyun::new(sim, c, params),
+        "ningguang" => ningguang::new(sim, c, params),
+        "gorou" => gorou::new(sim, c, params),
+        "layla" => layla::new(sim, c, params),
+        "yanfei" => yanfei::new(sim, c, params),
+        "sethos" => sethos::new(sim, c, params),
+        "barbara" => barbara::new(sim, c, params),
+        "dori" => dori::new(sim, c, params),
+        "yunjin" => yunjin::new(sim, c, params),
+        "charlotte" => charlotte::new(sim, c, params),
+        "noelle" => noelle::new(sim, c, params),
+        "candace" => candace::new(sim, c, params),
+        "dehya" => dehya::new(sim, c, params),
+        "lisa" => lisa::new(sim, c, params),
+        "gaming" => gaming::new(sim, c, params),
+        "sayu" => sayu::new(sim, c, params),
         "yelan" => yelan::new(sim, c, params),
         "fischl" => fischl::new(sim, c, params),
         "kaedeharakazuha" => kazuha::new(sim, c, params),
@@ -297,10 +414,10 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
 
 pub(crate) fn body(key: &str) -> Body {
     match key {
-        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" | "citlali" | "skirk" | "escoffier" | "chevreuse" | "nilou" | "sangonomiyakokomi" | "emilie" | "kamisatoayaka" | "varesa" | "mualani" | "ganyu" | "yoimiya" | "chiori" | "jahoda" => Body::Girl,
-        "varka" | "flins" | "valeriy" | "kaeya" | "zhongli" | "neuvillette" | "ororon" | "baizhu" | "alhaitham" | "wriothesley" | "ifa" => Body::Male,
-        "prune" | "nahida" | "iansan" | "aino" => Body::Loli,
-        "durin" | "mitya" | "alyosha" | "bennett" | "xingqiu" | "kaedeharakazuha" | "albedo" | "illuga" | "kinich" | "tighnari" | "dahlia" => Body::Boy,
+        "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" | "citlali" | "skirk" | "escoffier" | "chevreuse" | "nilou" | "sangonomiyakokomi" | "emilie" | "kamisatoayaka" | "varesa" | "mualani" | "ganyu" | "yoimiya" | "chiori" | "jahoda" | "collei" | "lanyan" | "keqing" | "mona" | "layla" | "yanfei" | "barbara" | "yunjin" | "charlotte" | "noelle" => Body::Girl,
+        "varka" | "flins" | "valeriy" | "kaeya" | "zhongli" | "neuvillette" | "ororon" | "baizhu" | "alhaitham" | "wriothesley" | "ifa" | "thoma" | "kamisatoayato" => Body::Male,
+        "prune" | "nahida" | "iansan" | "aino" | "diona" | "dori" | "sayu" => Body::Loli,
+        "durin" | "mitya" | "alyosha" | "bennett" | "xingqiu" | "kaedeharakazuha" | "albedo" | "illuga" | "kinich" | "tighnari" | "dahlia" | "lyney" | "xiao" | "chongyun" | "gorou" | "sethos" | "gaming" => Body::Boy,
         _ => Body::Lady,
     }
 }

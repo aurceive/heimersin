@@ -40,7 +40,7 @@ const MAX_SHRAPNEL: i32 = 6;
 const BY_HITS: [f64; 12] = [0.0, 1.0, 1.05, 1.1, 1.15, 1.2, 1.36, 1.4, 1.6, 1.666, 1.9, 2.0];
 const SHOT_LENGTH: f64 = 11.5;
 /// Frames in which a shard flies to her while she aims: 2.5 m on average at 0.4 m per frame.
-const PULL: i32 = 7;
+pub(super) const PULL: i32 = 7;
 
 fn attack_frames() -> [Frames; 4] {
     [normal_cancel(23, 28), normal_cancel(22, 42), set(normal_cancel(29, 48), Action::Skill, 30), normal_cancel(41, 93)]

@@ -1,0 +1,49 @@
+# The paws, the shield and the field: Diona C0, bennett, xiangling, xingqiu
+diona char lvl=90/90 cons=0 talent=9,9,9;
+diona add weapon="favoniuswarbow" refine=5 lvl=90/90;
+diona add set="noblesseoblige" count=4;
+diona add stats hp=4780 atk=311 hp%=0.466 hp%=0.466 cr=0.311;
+diona add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+bennett char lvl=90/90 cons=6 talent=9,9,9;
+bennett add weapon="favoniussword" refine=5 lvl=90/90;
+bennett add set="noblesseoblige" count=4;
+bennett add stats hp=4780 atk=311 em=187 er=0.518 cr=0.311;
+bennett add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xiangling char lvl=90/90 cons=6 talent=9,9,9;
+xiangling add weapon="favoniuslance" refine=5 lvl=90/90;
+xiangling add set="emblemofseveredfate" count=4;
+xiangling add stats hp=4780 atk=311 er=0.518 pyro%=0.466 cr=0.311;
+xiangling add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xingqiu char lvl=90/90 cons=6 talent=9,9,9;
+xingqiu add weapon="favoniussword" refine=5 lvl=90/90;
+xingqiu add set="noblesseoblige" count=4;
+xingqiu add stats hp=4780 atk=311 er=0.518 hydro%=0.466 cr=0.311;
+xingqiu add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active diona;
+diona skill[hold=1], attack:5, aim, burst, aim;
+bennett skill, attack:4, burst;
+xiangling skill, burst, attack:3;
+diona skill, attack:3, aim[hold=0], aim[weakspot=1], skill, dash, attack:2;
+xingqiu skill, attack:4;
+wait(150);
+xingqiu burst, attack:3;
+diona skill[travel=3], burst, aim, attack:2;
+bennett skill, attack:4;
+wait(250);
+xiangling attack:3, skill, burst;
+diona skill[hold=1], attack:4;
+xingqiu skill, attack:4;
+bennett skill, burst, attack:3;
+diona burst, skill, aim:2, jump, attack;
+xiangling skill, dash, attack:4;
+wait(700);
+bennett attack:3;

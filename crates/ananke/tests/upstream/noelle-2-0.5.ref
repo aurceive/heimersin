@@ -1,0 +1,881 @@
+28 damage noelle|Normal 0 1104.217032
+73 damage noelle|Normal 1 1023.801226
+124 damage noelle|Normal 2 1203.836612
+128 energy noelle 10.997591
+128 energy navia 6.598554
+128 energy furina 6.598554
+128 energy bennett 9.423474
+186 damage noelle|Normal 3 1583.111158
+301 energy noelle 21.995182
+301 energy navia 13.197109
+301 energy furina 13.197109
+301 energy bennett 18.846949
+346 energy noelle 1.000000
+346 damage noelle|Charge Attack 814.360061
+391 damage noelle|Charge Attack (Finisher) 1452.045397
+455 damage noelle|Breastplate 3902.804289
+484 damage noelle|Normal 0 1269.849587
+529 damage noelle|Normal 1 1177.371410
+555 energy noelle 10.997591
+555 energy navia 6.598554
+555 energy furina 6.598554
+555 energy bennett 9.423474
+580 damage noelle|Normal 2 1384.412104
+601 energy noelle 21.995182
+601 energy navia 13.197109
+601 energy furina 13.197109
+601 energy bennett 18.846949
+678 energy noelle 1.000000
+678 damage noelle|Charge Attack 920.580938
+707 damage noelle|Charge Attack 920.580938
+736 damage noelle|Charge Attack 920.580938
+765 damage noelle|Charge Attack 920.580938
+810 damage noelle|Charge Attack (Finisher) 1641.442623
+901 energy noelle 21.995182
+901 energy navia 13.197109
+901 energy furina 13.197109
+901 energy bennett 18.846949
+930 energy noelle 1.000000
+930 damage noelle|Normal 0 1269.849587
+975 damage noelle|Normal 1 1177.371410
+1017 damage navia|Rosula Shardshot 26436.070984
+1030 energy noelle 6.598554
+1030 energy navia 10.997591
+1030 energy furina 6.598554
+1030 energy bennett 9.423474
+1058 damage navia|Normal 0 6916.966079
+1080 damage navia|Surging Blade 2008.819979
+1093 damage navia|Normal 1 6398.304032
+1117 energy noelle 6.598554
+1117 energy navia 10.997591
+1117 energy furina 6.598554
+1117 energy bennett 9.423474
+1117 energy noelle 9.897832
+1117 energy navia 16.496386
+1117 energy furina 3.299277
+1117 energy bennett 4.711737
+1152 damage navia|Normal 2 2580.274540
+1160 damage navia|Normal 2 2580.274540
+1169 energy navia 1.000000
+1169 damage navia|Normal 2 2401.585167
+1201 energy noelle 13.197109
+1201 energy navia 21.995182
+1201 energy furina 13.197109
+1201 energy bennett 18.846949
+1210 damage navia|Normal 3 9185.580739
+1322 damage navia|As the Sunlit Sky's Singing Salute 3839.785957
+1341 damage furina|Salon Solitaire: Ousia Bubble 6956.469286
+1381 damage navia|Cannon Fire Support 2203.281437
+1413 hp noelle 0.964000000
+1413 hp navia 0.964000000
+1413 hp bennett 0.964000000
+1414 hp noelle 0.948000000
+1414 hp navia 0.948000000
+1414 hp bennett 0.948000000
+1416 hp noelle 0.924000000
+1416 hp navia 0.924000000
+1416 hp bennett 0.924000000
+1423 damage navia|Cannon Fire Support 2203.281437
+1434 damage furina|Salon Member: Surintendante Chevalmarin 4627.247600
+1441 energy noelle 6.598554
+1441 energy navia 6.598554
+1441 energy furina 10.997591
+1441 energy bennett 9.423474
+1454 damage furina|Salon Member: Mademoiselle Crabaletta 10356.477801
+1456 damage furina|Salon Member: Gentilhomme Usher 7447.467144
+1471 damage navia|Cannon Fire Support 2203.281437
+1475 damage furina|Let the People Rejoice 5935.338482
+1501 energy noelle 13.197109
+1501 energy navia 13.197109
+1501 energy furina 21.995182
+1501 energy bennett 18.846949
+1505 damage furina|Normal 0 798.145210
+1511 hp noelle 0.908000000
+1511 hp navia 0.908000000
+1511 hp furina 0.984000000
+1511 hp bennett 0.908000000
+1513 damage navia|Cannon Fire Support 2203.281437
+1531 damage furina|Salon Member: Surintendante Chevalmarin 4073.284490
+1534 energy noelle 1.099759
+1534 energy navia 1.099759
+1534 energy furina 5.498795
+1534 energy bennett 1.570579
+1535 damage furina|Spiritbreath Thorn (furina) 158.342729
+1538 damage furina|Normal 1 731.946100
+1555 damage navia|Cannon Fire Support 2223.350931
+1575 damage furina|Normal 2 922.605141
+1603 damage navia|Cannon Fire Support 2223.350931
+1609 hp noelle 0.892000000
+1609 hp navia 0.892000000
+1609 hp furina 0.968000000
+1609 hp bennett 0.892000000
+1618 hp noelle 0.868000000
+1618 hp navia 0.868000000
+1618 hp furina 0.944000000
+1618 hp bennett 0.868000000
+1629 damage furina|Salon Member: Surintendante Chevalmarin 4696.563624
+1645 damage navia|Cannon Fire Support 2273.524667
+1658 damage furina|Salon Member: Gentilhomme Usher 8756.609474
+1671 damage noelle|Charge Attack 850.843392
+1687 damage navia|Cannon Fire Support 2273.524667
+1700 damage noelle|Charge Attack 850.843392
+1706 hp noelle 0.852000000
+1706 hp navia 0.852000000
+1706 hp furina 0.928000000
+1706 hp bennett 0.852000000
+1726 damage furina|Salon Member: Surintendante Chevalmarin 4783.208653
+1727 hp noelle 0.816000000
+1727 hp navia 0.816000000
+1727 hp furina 0.892000000
+1727 hp bennett 0.816000000
+1729 energy noelle 1.832932
+1729 energy navia 1.099759
+1729 energy furina 3.299277
+1729 energy bennett 1.570579
+1729 damage noelle|Charge Attack 861.267200
+1735 damage navia|Cannon Fire Support 2293.594161
+1758 damage noelle|Charge Attack 884.720770
+1768 damage furina|Salon Member: Mademoiselle Crabaletta 12465.821756
+1771 energy noelle 10.997591
+1771 energy navia 6.598554
+1771 energy furina 6.598554
+1771 energy bennett 9.423474
+1777 damage navia|Cannon Fire Support 2338.750523
+1787 energy noelle 1.000000
+1787 damage noelle|Charge Attack 884.720770
+1801 energy noelle 21.995182
+1801 energy navia 13.197109
+1801 energy furina 13.197109
+1801 energy bennett 18.846949
+1804 hp noelle 0.800000000
+1804 hp navia 0.800000000
+1804 hp furina 0.876000000
+1804 hp bennett 0.800000000
+1816 damage noelle|Charge Attack 895.144579
+1819 damage navia|Cannon Fire Support 2358.820018
+1820 hp noelle 0.776000000
+1820 hp navia 0.776000000
+1820 hp furina 0.852000000
+1820 hp bennett 0.776000000
+1824 damage furina|Salon Member: Surintendante Chevalmarin 4895.847191
+1845 damage noelle|Charge Attack 910.780292
+1860 damage furina|Salon Member: Gentilhomme Usher 9124.100211
+1867 damage navia|Cannon Fire Support 2388.924259
+1874 damage noelle|Charge Attack 910.780292
+1902 hp noelle 0.760000000
+1902 hp navia 0.760000000
+1902 hp furina 0.836000000
+1902 hp bennett 0.760000000
+1903 damage noelle|Charge Attack 910.780292
+1909 damage navia|Cannon Fire Support 2408.993753
+1922 damage furina|Salon Member: Surintendante Chevalmarin 4982.492220
+1924 energy noelle 1.832932
+1924 energy navia 1.099759
+1924 energy furina 3.299277
+1924 energy bennett 1.570579
+1948 energy noelle 1.000000
+1948 damage noelle|Charge Attack (Finisher) 1642.553753
+1951 damage navia|Cannon Fire Support 2408.993753
+1999 hp noelle 0.744000000
+1999 hp navia 0.744000000
+1999 hp furina 0.820000000
+1999 hp bennett 0.744000000
+1999 damage navia|Cannon Fire Support 2408.993753
+2019 damage furina|Salon Member: Surintendante Chevalmarin 5017.150232
+2022 hp noelle 0.720000000
+2022 hp navia 0.720000000
+2022 hp furina 0.796000000
+2022 hp bennett 0.720000000
+2041 hp noelle 0.684000000
+2041 hp navia 0.684000000
+2041 hp furina 0.760000000
+2041 hp bennett 0.684000000
+2041 damage navia|Cannon Fire Support 2459.167489
+2062 damage furina|Salon Member: Gentilhomme Usher 9491.590947
+2082 damage furina|Salon Member: Mademoiselle Crabaletta 13199.044592
+2083 damage navia|Cannon Fire Support 2504.323851
+2097 hp noelle 0.668000000
+2097 hp navia 0.668000000
+2097 hp furina 0.744000000
+2097 hp bennett 0.668000000
+2101 energy noelle 21.995182
+2101 energy navia 13.197109
+2101 energy furina 13.197109
+2101 energy bennett 21.006949
+2107 damage noelle|Charge Attack 981.141001
+2117 damage furina|Salon Member: Surintendante Chevalmarin 5181.775787
+2119 energy noelle 1.832932
+2119 energy navia 1.099759
+2119 energy furina 3.299277
+2119 energy bennett 1.750579
+2136 damage noelle|Charge Attack 981.141001
+2194 hp noelle 0.652000000
+2194 hp navia 0.652000000
+2194 hp furina 0.728000000
+2194 hp bennett 0.652000000
+2207 energy noelle 10.997591
+2207 energy navia 6.598554
+2207 energy furina 6.598554
+2207 energy bennett 10.503474
+2214 damage furina|Salon Member: Surintendante Chevalmarin 5216.433799
+2224 hp noelle 0.628000000
+2224 hp navia 0.628000000
+2224 hp furina 0.704000000
+2224 hp bennett 0.628000000
+2232 damage noelle|Charge Attack (Finisher) 1795.889747
+2264 damage furina|Salon Member: Gentilhomme Usher 9715.280960
+2292 hp noelle 0.612000000
+2292 hp navia 0.612000000
+2292 hp furina 0.688000000
+2292 hp bennett 0.612000000
+2312 damage furina|Salon Member: Surintendante Chevalmarin 5303.078828
+2314 energy noelle 1.832932
+2314 energy navia 1.099759
+2314 energy furina 3.299277
+2314 energy bennett 1.750579
+2352 damage noelle|Normal 0 1421.171489
+2354 hp noelle 0.576000000
+2354 hp navia 0.576000000
+2354 hp furina 0.652000000
+2354 hp bennett 0.576000000
+2389 hp noelle 0.560000000
+2389 hp navia 0.560000000
+2389 hp furina 0.636000000
+2389 hp bennett 0.560000000
+2395 damage furina|Salon Member: Mademoiselle Crabaletta 13887.829680
+2397 energy noelle 1.000000
+2397 damage noelle|Normal 1 1366.651781
+2401 energy noelle 21.995182
+2401 energy navia 13.197109
+2401 energy furina 13.197109
+2401 energy bennett 21.006949
+2409 damage furina|Salon Member: Surintendante Chevalmarin 5415.717366
+2426 hp noelle 0.536000000
+2426 hp navia 0.536000000
+2426 hp furina 0.612000000
+2426 hp bennett 0.536000000
+2435 damage bennett|Passion Overload (Press) 6145.554523
+2466 damage furina|Salon Member: Gentilhomme Usher 10082.771697
+2483 damage bennett|Normal 0 843.652154
+2487 hp noelle 0.520000000
+2487 hp navia 0.520000000
+2487 hp furina 0.596000000
+2487 hp bennett 0.520000000
+2495 energy noelle 1.099759
+2495 energy navia 1.099759
+2495 energy furina 3.299277
+2495 energy bennett 2.917632
+2505 damage bennett|Normal 1 818.230774
+2507 damage furina|Salon Member: Surintendante Chevalmarin 5502.362395
+2515 energy noelle 6.598554
+2515 energy navia 6.598554
+2515 energy furina 6.598554
+2515 energy bennett 17.505791
+2515 energy noelle 2.199518
+2515 energy navia 2.199518
+2515 energy furina 2.199518
+2515 energy bennett 17.505791
+2532 damage bennett|Normal 2 1045.425636
+2585 hp noelle 0.504000000
+2585 hp navia 0.504000000
+2585 hp furina 0.580000000
+2585 hp bennett 0.504000000
+2589 damage bennett|Normal 3 832.963717
+2605 damage furina|Salon Member: Surintendante Chevalmarin 4627.247600
+2629 hp noelle 0.480000000
+2629 hp navia 0.480000000
+2629 hp furina 0.556000000
+2635 damage bennett|Fantastic Voyage 19976.953206
+2668 hp furina 0.520000000
+2668 hp bennett 0.468000000
+2669 damage furina|Salon Member: Gentilhomme Usher 8532.919461
+2682 hp furina 0.504000000
+2685 damage noelle|Sweeping Time (Burst) 3155.107568
+2692 hp noelle 0.677152519
+2701 energy noelle 21.995182
+2701 energy navia 13.197109
+2701 energy furina 13.197109
+2701 energy bennett 21.006949
+2702 damage furina|Salon Member: Surintendante Chevalmarin 3635.694543
+2705 energy noelle 1.832932
+2705 energy navia 1.099759
+2705 energy furina 3.299277
+2705 energy bennett 1.750579
+2709 damage furina|Salon Member: Mademoiselle Crabaletta 10170.781854
+2739 damage noelle|Sweeping Time (Skill) 5971.689800
+2752 hp noelle 0.874305037
+2780 hp noelle 0.858305037
+2780 hp furina 0.488000000
+2785 energy noelle 10.997591
+2785 energy navia 6.598554
+2785 energy furina 6.598554
+2785 energy bennett 10.503474
+2797 damage noelle|Normal 0 4841.770835
+2800 damage furina|Salon Member: Surintendante Chevalmarin 3966.212229
+2831 hp noelle 0.834305037
+2842 damage noelle|Normal 1 4489.163611
+2871 damage furina|Salon Member: Gentilhomme Usher 6704.436719
+2877 hp noelle 0.818305037
+2893 damage noelle|Normal 2 5278.582769
+2897 damage furina|Salon Member: Surintendante Chevalmarin 3635.694543
+2900 energy noelle 1.832932
+2900 energy navia 1.099759
+2900 energy furina 3.299277
+2900 energy bennett 1.750579
+2956 damage noelle|Normal 3 6941.625795
+2975 hp noelle 0.802305037
+2982 hp noelle 0.766305037
+2995 damage furina|Salon Member: Surintendante Chevalmarin 3635.694543
+3001 energy noelle 21.995182
+3001 energy navia 13.197109
+3001 energy furina 13.197109
+3001 energy bennett 21.006949
+3023 damage furina|Salon Member: Mademoiselle Crabaletta 9323.216700
+3033 hp noelle 0.742305037
+3073 hp noelle 0.726305037
+3073 damage furina|Salon Member: Gentilhomme Usher 6704.436719
+3095 energy noelle 1.832932
+3095 energy navia 1.099759
+3095 energy furina 3.299277
+3095 energy bennett 1.750579
+3116 energy noelle 1.000000
+3116 damage noelle|Charge Attack 3422.754897
+3161 damage noelle|Charge Attack (Finisher) 6102.946020
+3216 energy noelle 10.997591
+3216 energy navia 6.598554
+3216 energy furina 6.598554
+3216 energy bennett 10.503474
+3281 damage noelle|Normal 0 4841.770835
+3301 energy noelle 21.995182
+3301 energy navia 13.197109
+3301 energy furina 13.197109
+3301 energy bennett 21.006949
+3326 damage noelle|Normal 1 4489.163611
+3377 damage noelle|Normal 2 5278.582769
+3440 energy noelle 1.000000
+3440 damage noelle|Normal 3 6941.625795
+3545 damage noelle|Normal 0 3334.291351
+3590 damage noelle|Normal 1 3091.467960
+3601 energy noelle 21.995182
+3601 energy navia 13.197109
+3601 energy furina 13.197109
+3601 energy bennett 21.006949
+3641 damage noelle|Normal 2 3635.102419
+3645 energy noelle 10.997591
+3645 energy navia 6.598554
+3645 energy furina 6.598554
+3645 energy bennett 10.503474
+3704 damage noelle|Normal 3 4780.359014
+3809 energy noelle 1.000000
+3809 damage noelle|Normal 0 3334.291351
+3833 damage noelle|Breastplate 3902.804289
+3833 hp noelle 0.766950210
+3833 hp navia 0.519266224
+3833 hp furina 0.509185475
+3833 hp bennett 0.507856325
+3862 damage noelle|Normal 0 1269.849587
+3862 hp noelle 0.807595383
+3862 hp navia 0.558532447
+3862 hp furina 0.530370950
+3862 hp bennett 0.547712650
+3901 energy noelle 21.995182
+3901 energy navia 13.197109
+3901 energy furina 13.197109
+3901 energy bennett 21.006949
+3907 damage noelle|Normal 1 1177.371410
+3907 hp noelle 0.848240555
+3907 hp navia 0.597798671
+3907 hp furina 0.551556425
+3907 hp bennett 0.587568975
+3958 damage noelle|Normal 2 1384.412104
+3958 hp noelle 0.888885728
+3958 hp navia 0.637064894
+3958 hp furina 0.572741901
+3958 hp bennett 0.627425300
+4020 damage noelle|Normal 3 1820.577831
+4020 hp noelle 0.929530901
+4020 hp navia 0.676331118
+4020 hp furina 0.593927376
+4020 hp bennett 0.667281625
+4120 energy noelle 10.997591
+4120 energy navia 6.598554
+4120 energy furina 6.598554
+4120 energy bennett 10.503474
+4125 energy noelle 1.000000
+4125 damage noelle|Normal 0 1269.849587
+4125 hp noelle 0.970176073
+4125 hp navia 0.715597341
+4125 hp furina 0.615112851
+4125 hp bennett 0.707137951
+4170 damage noelle|Normal 1 1177.371410
+4170 hp noelle 1.000000000
+4170 hp navia 0.754863565
+4170 hp furina 0.636298326
+4170 hp bennett 0.746994276
+4201 energy noelle 21.995182
+4201 energy navia 13.197109
+4201 energy furina 13.197109
+4201 energy bennett 18.846949
+4221 damage noelle|Normal 2 1384.412104
+4221 hp navia 0.794129788
+4221 hp furina 0.657483801
+4221 hp bennett 0.786850601
+4283 damage noelle|Normal 3 1820.577831
+4283 hp navia 0.833396012
+4283 hp furina 0.678669276
+4283 hp bennett 0.826706926
+4290 hp navia 0.853396012
+4290 hp furina 0.698669276
+4290 hp bennett 0.846706926
+4383 damage noelle|Charge Attack 920.580938
+4383 hp navia 0.892662236
+4383 hp furina 0.719854752
+4383 hp bennett 0.886563251
+4410 hp navia 0.912662236
+4410 hp furina 0.739854752
+4410 hp bennett 0.906563251
+4412 energy noelle 1.000000
+4412 damage noelle|Charge Attack 920.580938
+4412 hp navia 0.951928459
+4412 hp furina 0.761040227
+4412 hp bennett 0.946419576
+4441 damage noelle|Charge Attack 920.580938
+4441 hp navia 0.991194683
+4441 hp furina 0.782225702
+4441 hp bennett 0.986275901
+4486 damage noelle|Charge Attack (Finisher) 1641.442623
+4486 hp navia 1.000000000
+4486 hp furina 0.803411177
+4486 hp bennett 1.000000000
+4501 energy noelle 21.995182
+4501 energy navia 13.197109
+4501 energy furina 13.197109
+4501 energy bennett 18.846949
+4530 hp furina 0.823411177
+4541 energy noelle 10.997591
+4541 energy navia 6.598554
+4541 energy furina 6.598554
+4541 energy bennett 9.423474
+4606 damage noelle|Normal 0 1104.217032
+4650 hp furina 0.843411177
+4651 damage noelle|Normal 1 1023.801226
+4702 energy noelle 1.000000
+4702 damage noelle|Normal 2 1203.836612
+4764 damage noelle|Normal 3 1583.111158
+4801 energy noelle 21.995182
+4801 energy navia 13.197109
+4801 energy furina 13.197109
+4801 energy bennett 18.846949
+4869 damage noelle|Normal 0 1104.217032
+4914 damage noelle|Normal 1 1023.801226
+4956 damage navia|Rosula Shardshot 47802.483843
+4969 energy noelle 6.598554
+4969 energy navia 10.997591
+4969 energy furina 6.598554
+4969 energy bennett 9.423474
+5011 damage navia|Surging Blade 2179.444552
+5056 energy noelle 6.598554
+5056 energy navia 10.997591
+5056 energy furina 6.598554
+5056 energy bennett 9.423474
+5056 energy noelle 9.897832
+5056 energy navia 16.496386
+5056 energy furina 3.299277
+5056 energy bennett 4.711737
+5081 damage navia|As the Sunlit Sky's Singing Salute 3839.785957
+5101 energy noelle 13.197109
+5101 energy navia 21.995182
+5101 energy furina 13.197109
+5101 energy bennett 18.846949
+5102 damage navia|Normal 0 6437.951807
+5137 damage navia|Normal 1 5955.208185
+5156 damage navia|Cannon Fire Support 2203.281437
+5196 damage navia|Normal 2 2401.585167
+5198 damage navia|Cannon Fire Support 2203.281437
+5204 damage navia|Normal 2 1925.080174
+5213 damage navia|Normal 2 1925.080174
+5224 damage furina|Salon Solitaire: Ousia Bubble 6956.469286
+5246 damage navia|Cannon Fire Support 2203.281437
+5274 damage furina|Normal 0 798.145210
+5288 damage navia|Cannon Fire Support 2203.281437
+5296 hp noelle 0.964000000
+5296 hp navia 0.964000000
+5296 hp furina 0.807411177
+5296 hp bennett 0.964000000
+5297 hp noelle 0.948000000
+5297 hp navia 0.948000000
+5297 hp furina 0.791411177
+5297 hp bennett 0.948000000
+5299 hp noelle 0.924000000
+5299 hp navia 0.924000000
+5299 hp furina 0.767411177
+5299 hp bennett 0.924000000
+5304 damage furina|Spiritbreath Thorn (furina) 156.045736
+5307 energy furina 1.000000
+5307 damage furina|Normal 1 721.328150
+5317 damage furina|Salon Member: Surintendante Chevalmarin 4627.247600
+5324 energy noelle 6.598554
+5324 energy navia 6.598554
+5324 energy furina 10.997591
+5324 energy bennett 9.423474
+5330 damage navia|Cannon Fire Support 2203.281437
+5337 damage furina|Salon Member: Mademoiselle Crabaletta 10356.477801
+5339 damage furina|Salon Member: Gentilhomme Usher 7447.467144
+5344 damage furina|Normal 2 909.221402
+5378 damage navia|Cannon Fire Support 2203.281437
+5394 hp noelle 0.908000000
+5394 hp navia 0.908000000
+5394 hp bennett 0.908000000
+5401 energy noelle 13.197109
+5401 energy navia 13.197109
+5401 energy furina 21.995182
+5401 energy bennett 18.846949
+5414 damage furina|Salon Member: Surintendante Chevalmarin 4038.626478
+5417 energy noelle 1.099759
+5417 energy navia 1.099759
+5417 energy furina 5.498795
+5417 energy bennett 1.570579
+5420 damage navia|Cannon Fire Support 2203.281437
+5447 damage furina|Let the People Rejoice 5935.338482
+5462 damage navia|Cannon Fire Support 2203.281437
+5492 hp noelle 0.892000000
+5492 hp navia 0.892000000
+5492 hp furina 0.751411177
+5492 hp bennett 0.892000000
+5499 damage noelle|Normal 0 1120.471107
+5501 hp noelle 0.868000000
+5501 hp navia 0.868000000
+5501 hp furina 0.727411177
+5501 hp bennett 0.868000000
+5510 damage navia|Cannon Fire Support 1905.729370
+5512 damage furina|Salon Member: Surintendante Chevalmarin 4661.905612
+5541 damage furina|Salon Member: Gentilhomme Usher 8692.698042
+5544 damage noelle|Normal 1 1061.477111
+5552 damage navia|Cannon Fire Support 1931.533005
+5589 hp noelle 0.852000000
+5589 hp navia 0.852000000
+5589 hp furina 0.711411177
+5589 hp bennett 0.852000000
+5594 damage navia|Cannon Fire Support 1931.533005
+5595 damage noelle|Normal 2 1248.137799
+5599 energy noelle 10.997591
+5599 energy navia 6.598554
+5599 energy furina 6.598554
+5599 energy bennett 9.423474
+5609 damage furina|Salon Member: Surintendante Chevalmarin 4748.550641
+5610 hp noelle 0.816000000
+5610 hp navia 0.816000000
+5610 hp furina 0.675411177
+5610 hp bennett 0.816000000
+5612 energy noelle 1.832932
+5612 energy navia 1.099759
+5612 energy furina 3.299277
+5612 energy bennett 1.570579
+5642 damage navia|Cannon Fire Support 1987.440882
+5651 damage furina|Salon Member: Mademoiselle Crabaletta 12376.946261
+5657 damage noelle|Normal 3 1717.105686
+5684 damage navia|Cannon Fire Support 1987.440882
+5687 hp noelle 0.800000000
+5687 hp navia 0.800000000
+5687 hp furina 0.659411177
+5687 hp bennett 0.800000000
+5701 energy noelle 21.995182
+5701 energy navia 13.197109
+5701 energy furina 13.197109
+5701 energy bennett 18.846949
+5703 hp noelle 0.776000000
+5703 hp navia 0.776000000
+5703 hp furina 0.635411177
+5703 hp bennett 0.776000000
+5707 damage furina|Salon Member: Surintendante Chevalmarin 4861.189179
+5726 damage navia|Cannon Fire Support 2030.446941
+5743 damage furina|Salon Member: Gentilhomme Usher 9060.188778
+5762 energy noelle 1.000000
+5762 damage noelle|Normal 0 1238.313148
+5774 damage navia|Cannon Fire Support 2030.446941
+5785 hp noelle 0.760000000
+5785 hp navia 0.760000000
+5785 hp furina 0.619411177
+5785 hp bennett 0.760000000
+5805 damage furina|Salon Member: Surintendante Chevalmarin 4947.834208
+5807 energy noelle 1.832932
+5807 energy navia 1.099759
+5807 energy furina 3.299277
+5807 energy bennett 1.570579
+5807 damage noelle|Normal 1 1163.202001
+5816 damage navia|Cannon Fire Support 2047.649365
+5831 damage noelle|Breastplate 4231.644532
+5831 hp noelle 0.802810748
+5831 hp navia 0.801358328
+5831 hp furina 0.641725414
+5831 hp bennett 0.801979870
+5858 damage navia|Cannon Fire Support 2639.105304
+5859 damage noelle|Sweeping Time (Burst) 4388.663005
+5859 hp noelle 0.846164583
+5859 hp navia 0.843241319
+5859 hp furina 0.664322725
+5859 hp bennett 0.844492288
+5882 hp navia 0.827241319
+5882 hp furina 0.648322725
+5882 hp bennett 0.828492288
+5902 damage furina|Salon Member: Surintendante Chevalmarin 5135.642582
+5905 hp navia 0.803241319
+5905 hp furina 0.624322725
+5905 hp bennett 0.804492288
+5913 damage noelle|Sweeping Time (Skill) 6199.727552
+5913 hp noelle 0.890243983
+5913 hp navia 0.845825259
+5913 hp furina 0.647298222
+5913 hp bennett 0.847716189
+5924 hp navia 0.809825259
+5924 hp furina 0.611298222
+5924 hp bennett 0.811716189
+5945 damage furina|Salon Member: Gentilhomme Usher 9802.832109
+5965 damage furina|Salon Member: Mademoiselle Crabaletta 13631.857805
+5971 damage noelle|Normal 0 5365.390778
+5971 hp noelle 0.935541017
+5971 hp navia 0.853585522
+5971 hp furina 0.634908386
+5971 hp bennett 0.856134091
+5980 hp noelle 0.919541017
+5980 hp navia 0.837585522
+5980 hp furina 0.618908386
+5980 hp bennett 0.840134091
+6000 damage furina|Salon Member: Surintendante Chevalmarin 5400.964879
+6001 energy noelle 21.995182
+6001 energy navia 13.197109
+6001 energy furina 13.197109
+6001 energy bennett 18.846949
+6002 energy noelle 1.832932
+6002 energy navia 1.099759
+6002 energy furina 3.299277
+6002 energy bennett 1.570579
+6016 damage noelle|Normal 1 5107.194863
+6016 hp noelle 0.965646796
+6016 hp navia 0.882127092
+6016 hp furina 0.642940092
+6016 hp bennett 0.885345042
+6067 damage noelle|Normal 2 6118.008023
+6067 hp noelle 1.000000000
+6067 hp navia 0.927233707
+6067 hp furina 0.667276658
+6067 hp bennett 0.931129529
+6071 energy noelle 10.997591
+6071 energy navia 6.598554
+6071 energy furina 6.598554
+6071 energy bennett 9.423474
+6077 hp noelle 0.984000000
+6077 hp navia 0.911233707
+6077 hp furina 0.651276658
+6077 hp bennett 0.915129529
+6097 damage furina|Salon Member: Surintendante Chevalmarin 5603.211099
+6107 hp noelle 0.960000000
+6107 hp navia 0.887233707
+6107 hp furina 0.627276658
+6107 hp bennett 0.891129529
+6130 energy noelle 1.000000
+6130 damage noelle|Normal 3 8332.509235
+6130 hp noelle 1.000000000
+6130 hp navia 0.933434369
+6130 hp furina 0.652203501
+6130 hp bennett 0.938024504
+6147 damage furina|Salon Member: Gentilhomme Usher 10650.236509
+6175 hp noelle 0.984000000
+6175 hp navia 0.917434369
+6175 hp furina 0.636203501
+6175 hp bennett 0.922024504
+6187 hp noelle 1.000000000
+6187 hp navia 0.941366021
+6187 hp furina 0.660135153
+6187 hp bennett 0.945956157
+6195 damage furina|Salon Member: Surintendante Chevalmarin 5810.088280
+6197 energy noelle 1.832932
+6197 energy navia 1.099759
+6197 energy furina 3.299277
+6197 energy bennett 1.570579
+6235 damage noelle|Normal 0 6012.239575
+6235 hp navia 0.988661565
+6235 hp furina 0.685652722
+6235 hp bennett 0.993962469
+6237 hp noelle 0.964000000
+6237 hp navia 0.952661565
+6237 hp furina 0.649652722
+6237 hp bennett 0.957962469
+6272 hp noelle 0.948000000
+6272 hp navia 0.936661565
+6272 hp furina 0.633652722
+6272 hp bennett 0.941962469
+6278 damage furina|Salon Member: Mademoiselle Crabaletta 15388.805675
+6280 damage noelle|Normal 1 5771.524628
+6280 hp noelle 0.998159310
+6280 hp navia 0.985119144
+6280 hp furina 0.659797249
+6280 hp bennett 0.991148279
+6292 damage furina|Salon Member: Surintendante Chevalmarin 6035.698062
+6301 energy noelle 21.995182
+6301 energy navia 13.197109
+6301 energy furina 13.197109
+6301 energy bennett 18.846949
+6307 hp noelle 1.000000000
+6307 hp navia 1.000000000
+6307 hp furina 0.684478807
+6307 hp bennett 1.000000000
+6309 hp noelle 0.976000000
+6309 hp navia 0.976000000
+6309 hp furina 0.660478807
+6309 hp bennett 0.976000000
+6331 damage noelle|Normal 2 7012.170893
+6331 hp noelle 1.000000000
+6331 hp navia 1.000000000
+6331 hp furina 0.687233861
+6331 hp bennett 1.000000000
+6349 damage furina|Salon Member: Gentilhomme Usher 11528.767855
+6370 hp noelle 0.984000000
+6370 hp navia 0.984000000
+6370 hp furina 0.671233861
+6370 hp bennett 0.984000000
+6378 energy noelle 1.832932
+6378 energy navia 1.099759
+6378 energy furina 3.299277
+6378 energy bennett 1.570579
+6390 damage furina|Salon Member: Surintendante Chevalmarin 6251.841897
+6394 damage noelle|Normal 3 9294.562539
+6394 hp noelle 1.000000000
+6394 hp navia 1.000000000
+6394 hp furina 0.698139414
+6394 hp bennett 1.000000000
+6427 hp furina 0.723539414
+6468 hp noelle 0.984000000
+6468 hp navia 0.984000000
+6468 hp furina 0.707539414
+6468 hp bennett 0.984000000
+6488 damage furina|Salon Member: Surintendante Chevalmarin 6251.841897
+6499 energy noelle 1.000000
+6499 damage noelle|Normal 0 6482.939754
+6499 hp noelle 1.000000000
+6499 hp navia 1.000000000
+6499 hp furina 0.734444968
+6499 hp bennett 1.000000000
+6512 hp noelle 0.976000000
+6512 hp navia 0.976000000
+6512 hp furina 0.710444968
+6512 hp bennett 0.976000000
+6544 damage noelle|Normal 1 3821.271162
+6547 hp noelle 0.996000000
+6547 hp navia 0.996000000
+6547 hp furina 0.730444968
+6547 hp bennett 0.996000000
+6551 hp noelle 0.960000000
+6551 hp navia 0.960000000
+6551 hp furina 0.694444968
+6551 hp bennett 0.960000000
+6552 damage furina|Salon Member: Gentilhomme Usher 8532.919461
+6565 hp noelle 0.944000000
+6565 hp navia 0.944000000
+6565 hp furina 0.678444968
+6565 hp bennett 0.944000000
+6585 damage furina|Salon Member: Surintendante Chevalmarin 4627.247600
+6588 energy noelle 1.832932
+6588 energy navia 1.099759
+6588 energy furina 3.299277
+6588 energy bennett 1.570579
+6592 damage furina|Salon Member: Mademoiselle Crabaletta 11865.912163
+6595 damage noelle|Normal 2 4493.241472
+6599 energy noelle 10.997591
+6599 energy navia 6.598554
+6599 energy furina 6.598554
+6599 energy bennett 9.423474
+6601 energy noelle 21.995182
+6601 energy navia 13.197109
+6601 energy furina 13.197109
+6601 energy bennett 18.846949
+6663 hp noelle 0.928000000
+6663 hp navia 0.928000000
+6663 hp furina 0.662444968
+6663 hp bennett 0.928000000
+6663 damage noelle|Normal 0 4121.417901
+6667 hp noelle 0.948000000
+6667 hp navia 0.948000000
+6667 hp furina 0.682444968
+6667 hp bennett 0.948000000
+6683 damage furina|Salon Member: Surintendante Chevalmarin 4627.247600
+6701 damage bennett|Passion Overload (Press) 4528.913544
+6714 hp noelle 0.924000000
+6714 hp navia 0.924000000
+6714 hp furina 0.658444968
+6714 hp bennett 0.924000000
+6754 damage furina|Salon Member: Gentilhomme Usher 8532.919461
+6760 hp noelle 0.908000000
+6760 hp navia 0.908000000
+6760 hp furina 0.642444968
+6773 damage bennett|Fantastic Voyage 9221.321820
+6780 damage furina|Salon Member: Surintendante Chevalmarin 4627.247600
+6781 energy noelle 6.598554
+6781 energy navia 6.598554
+6781 energy furina 6.598554
+6781 energy bennett 15.705791
+6781 energy noelle 2.199518
+6781 energy navia 2.199518
+6781 energy furina 2.199518
+6781 energy bennett 15.705791
+6783 energy noelle 1.099759
+6783 energy navia 1.099759
+6783 energy furina 3.299277
+6783 energy bennett 2.617632
+6802 damage bennett|Normal 0 1380.801105
+6824 damage bennett|Normal 1 1324.822682
+6851 energy bennett 1.000000
+6851 damage bennett|Normal 2 1692.680891
+6858 hp noelle 0.892000000
+6858 hp navia 0.892000000
+6858 hp furina 0.626444968
+6858 hp bennett 0.908000000
+6865 hp noelle 0.856000000
+6865 hp navia 0.856000000
+6865 hp furina 0.590444968
+6865 hp bennett 0.872000000
+6878 damage furina|Salon Member: Surintendante Chevalmarin 10633.325398
+6901 energy noelle 13.197109
+6901 energy navia 13.197109
+6901 energy furina 13.197109
+6901 energy bennett 31.411582
+6906 damage furina|Salon Member: Mademoiselle Crabaletta 11865.912163
+6908 damage bennett|Normal 3 4007.715737
+6916 hp noelle 0.832000000
+6916 hp navia 0.832000000
+6916 hp furina 0.566444968
+6916 hp bennett 0.848000000
+6956 hp noelle 0.816000000
+6956 hp navia 0.816000000
+6956 hp furina 0.550444968
+6956 hp bennett 0.832000000
+6956 damage noelle|Normal 0 5648.732641
+6956 damage furina|Salon Member: Gentilhomme Usher 8532.919461
+6978 energy noelle 1.832932
+6978 energy navia 1.099759
+6978 energy furina 3.299277
+6978 energy bennett 1.570579
+7001 damage noelle|Normal 1 3918.844456
+7056 energy noelle 10.997591
+7056 energy navia 6.598554
+7056 energy furina 6.598554
+7056 energy bennett 9.423474
+7097 damage noelle|Breastplate 4553.271671
+7097 hp noelle 0.856645173
+7097 hp navia 0.855266224
+7097 hp furina 0.571630443
+7097 hp bennett 0.871856325
+7201 energy noelle 21.995182
+7201 energy navia 13.197109
+7201 energy furina 13.197109
+7201 energy bennett 18.846949
+7501 energy noelle 21.995182
+7501 energy navia 13.197109
+7501 energy furina 13.197109
+7501 energy bennett 18.846949
+7801 energy noelle 21.995182
+7801 energy navia 13.197109
+7801 energy furina 13.197109
+7801 energy bennett 18.846949
+7829 damage navia|Normal 0 2737.224408
+7864 damage navia|Normal 1 2531.976269

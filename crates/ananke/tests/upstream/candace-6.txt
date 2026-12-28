@@ -1,0 +1,52 @@
+# The tide and the hydro weapons: Candace C6, chongyun, yoimiya, kamisatoayaka
+candace char lvl=90/90 cons=6 talent=9,9,9;
+candace add weapon="favoniuslance" refine=5 lvl=90/90;
+candace add set="noblesseoblige" count=4;
+candace add stats hp=4780 atk=311 hp%=0.466 hydro%=0.466 cr=0.311;
+candace add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+chongyun char lvl=90/90 cons=6 talent=9,9,9;
+chongyun add weapon="favoniusgreatsword" refine=5 lvl=90/90;
+chongyun add set="noblesseoblige" count=4;
+chongyun add stats hp=4780 atk=311 atk%=0.466 cryo%=0.466 cr=0.311;
+chongyun add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+yoimiya char lvl=90/90 cons=0 talent=9,9,9;
+yoimiya add weapon="favoniuswarbow" refine=5 lvl=90/90;
+yoimiya add set="noblesseoblige" count=4;
+yoimiya add stats hp=4780 atk=311 atk%=0.466 pyro%=0.466 cr=0.311;
+yoimiya add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+kamisatoayaka char lvl=90/90 cons=0 talent=9,9,9;
+kamisatoayaka add weapon="favoniussword" refine=5 lvl=90/90;
+kamisatoayaka add set="blizzardstrayer" count=4;
+kamisatoayaka add stats hp=4780 atk=311 atk%=0.466 cryo%=0.466 cr=0.311;
+kamisatoayaka add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1.5 pos=-5,4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active candace;
+candace attack:4, attack:2, charge, skill, attack:3, burst, attack:4;
+chongyun skill, attack:7, burst;
+yoimiya skill, burst, attack:4;
+candace attack:2, skill[hold=1], attack:3, charge, dash, attack:2;
+kamisatoayaka skill, attack:5;
+wait(150);
+candace burst, skill, attack:3;
+chongyun skill, attack:6;
+kamisatoayaka burst, attack:3;
+yoimiya attack:5, skill, burst;
+chongyun attack:3;
+candace skill[perfect=1], attack, charge, attack:2;
+yoimiya attack:6;
+chongyun skill, burst, attack:7;
+candace skill, attack:4, burst;
+kamisatoayaka skill, attack:9;
+yoimiya attack:6;
+wait(700);
+chongyun attack:3;

@@ -230,6 +230,7 @@ pub enum GadgetTyp {
     Guoba,
     DendroCore,
     SourcewaterDroplet,
+    GrinMalkinHat,
 }
 
 impl Gadget {
@@ -253,7 +254,7 @@ impl Gadget {
     }
     pub fn limit(typ: GadgetTyp) -> usize {
         match typ {
-            GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::YumemiSnack | GadgetTyp::Guoba => 0,
+            GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::YumemiSnack | GadgetTyp::Guoba | GadgetTyp::GrinMalkinHat => 0,
             GadgetTyp::DendroCore => 5,
             GadgetTyp::SourcewaterDroplet => 12,
         }
@@ -534,7 +535,7 @@ impl Sim {
         if grp > 0.0 {
             let mut damage = atk.info.flat_dmg * grp;
             if self.char_is_shielded(c) {
-                damage = self.damage_shields(damage, atk.info.element);
+                damage = self.damage_shields(c, damage, atk.info.element);
             }
             if damage > 0.0 {
                 self.drain_by_damage(c, damage / self.char_max_hp(c));

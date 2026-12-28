@@ -24,9 +24,12 @@ pub(super) const VORTEX_ABIL: &str = "Pressurized Collapse";
 struct State {
     hurricanes: i32,
     burst_src: i32,
+    /// C4: the attack that gives energy now, and how many enemies it has hit.
+    paid_src: i32,
+    paid: i32,
 }
 
-crate::canon_struct!(State { hurricanes } time { burst_src });
+crate::canon_struct!(State { hurricanes, paid } time { burst_src, paid_src });
 
 const SKILL_KEY: &str = "faruzan-e";
 const PARTICLE_ICD_KEY: &str = "faruzan-particle-icd";
@@ -106,11 +109,18 @@ fn collapse(sim: &mut Sim, c: usize, pos: Point) {
     let ap = sim.combat.circle_on_target(Pos::Point(pos), None, 6.0);
     sim.add_task((c, ai, snap, ap), |sim, (c, ai, snap, ap)| {
             let c = *c;
-            let c4 = (sim.chars[c].cons >= 4).then(|| cb(c, |sim, _, &c| {
-                if sim.combat.enemies.len() > 1 {
-                    unimplemented!("faruzan c4 with several enemies");
+            let c4 = (sim.chars[c].cons >= 4).then(|| cb(c, |sim, a, &c| {
+                let src = a.atk.source_frame;
+                let s = st_of(sim, c);
+                if std::mem::replace(&mut s.paid_src, src) != src {
+                    s.paid = 0;
                 }
-                sim.add_energy(c, "faruzan-c4", 2.0);
+                s.paid += 1;
+                // two for the first enemy and a half for each of the next four
+                let n = s.paid;
+                if n <= 5 {
+                    sim.add_energy(c, "faruzan-c4", if n == 1 { 2.0 } else { 0.5 });
+                }
             }));
             let a1 = if sim.chars[c].ascension >= 1 { shred_cb() } else { None };
             let particles = cb(c, |sim, a, &c| {

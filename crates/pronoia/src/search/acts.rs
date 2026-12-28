@@ -32,7 +32,7 @@ pub const CRUSH: &str = "skill, skill, skill, skill, skill";
 
 /// Рывок, прыжок, шаг и заряженная — только у того, кто уже на поле.
 pub fn stays(what: &str) -> bool {
-    matches!(what.split('[').next(), Some("dash" | "jump" | "walk" | "charge" | "high_plunge"))
+    what.starts_with("jump,") || matches!(what.split('[').next(), Some("dash" | "jump" | "walk" | "charge" | "high_plunge"))
 }
 
 /// Действия героя. Новому герою — своя строка; без неё — общий набор.
@@ -47,7 +47,26 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         // луч: длина в кадрах, удар раз в секунду; без длины — пока не кончится расшифровка
         "sandrone" => v.extend(BEAMS.map(|b| (b, false))),
         "mitya" => v.extend([("skill[hold=1]", true), ("skill[recast=1]", false), ("charge", false)]),
-        "faruzan" | "yelan" | "ororon" | "ganyu" | "kujousara" | "tighnari" | "chasca" | "jahoda" => v.push(("aim", false)),
+        "faruzan" | "yelan" | "ororon" | "ganyu" | "kujousara" | "tighnari" | "chasca" | "jahoda" | "collei" | "lyney" | "gorou" => v.push(("aim", false)),
+        // the piercing shot, or a short one that takes half as much energy
+        "sethos" => v.extend([("aim", false), ("aim[hold=1]", false)]),
+        // the charged skill gives a third particle
+        "candace" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        "lisa" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        // gcsim has no charged attack of hers
+        "dehya" => {}
+        // the skill is only a leap, the hit is the plunge from it; gcsim has no charged attack of his
+        "gaming" => {
+            v.retain(|a| a.0 != "skill");
+            v.push(("skill, low_plunge", true));
+        }
+        // a longer roll takes the field for too long; no charged attack in gcsim either
+        "sayu" => v.push(("skill[short_hold=1]", true)),
+        "yunjin" => v.extend([("skill[hold=1]", true), ("skill[hold=2]", true), ("charge", false)]),
+        // a held photo marks for twelve seconds instead of six
+        "charlotte" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        // two paws, or five of a stronger shield
+        "diona" => v.extend([("skill[hold=1]", true), ("aim", false)]),
         // the early charge only takes the debt, and a dash must follow it
         "arlecchino" => v.extend([("charge", false), (EARLY_CHARGE, false)]),
         // hers is the choice between the rings and the bike, and how long the charged attack on it lasts
@@ -73,6 +92,13 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "varka" => v.extend([("charge", false), ("walk", false)]),
         // the plunge is only possible right after the skill, and nothing else is until then
         "kaedeharakazuha" => v.extend([("skill[hold=1]", true), ("high_plunge", false), ("charge", false)]),
+        // two seconds of her dash leave a phantom; there is no jump out of it
+        "mona" => {
+            v.retain(|a| a.0 != "jump");
+            v.extend([("charge", false), ("dash[f=101]", false)]);
+        }
+        // he only plunges from the high jump of his burst
+        "xiao" => v.extend([("jump, high_plunge", false), ("charge", false)]),
         // recasting the skill moves Oz
         "fischl" => v.extend([("skill[recast=1]", false), ("aim", false)]),
         _ => v.push(("charge", false)),
@@ -131,7 +157,19 @@ pub fn actions(list: &[Act], names: &[String], text: &str) -> Option<Vec<u8>> {
             x => x,
         };
         let who = names.iter().position(|n| n == who)?;
-        for x in rest.split(',').map(str::trim) {
+        let mut rest: Vec<&str> = rest.split(',').map(str::trim).collect();
+        while !rest.is_empty() {
+            // an action of several commands, like a charged attack that ends in a plunge
+            let whole = |a: &Act| {
+                let n = a.what.split(", ").count();
+                (a.who == who && n > 1 && a.what.split(", ").eq(rest.iter().take(n).copied())).then_some(n)
+            };
+            if let Some((a, n)) = list.iter().enumerate().find_map(|(i, a)| Some((i as u8, whole(a)?))) {
+                out.push(a);
+                rest.drain(..n);
+                continue;
+            }
+            let x = rest.remove(0);
             let (what, k) = x.split_once(':').map_or((x, 1), |(w, k)| (w, k.parse().unwrap_or(1)));
             let what = if what == "attack" { "attack:1" } else { what };
             out.extend(std::iter::repeat_n(find(who, what)?, k));

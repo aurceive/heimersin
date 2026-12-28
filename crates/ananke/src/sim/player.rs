@@ -120,6 +120,11 @@ impl Sim {
         }
         amt
     }
+    /// A change of the price of every action in stamina until frame `until`; the same key replaces the old one.
+    pub fn set_stam_mod(&mut self, key: &str, until: i32, share: f64) {
+        self.player.stam_mods.retain(|m| m.0 != key);
+        self.player.stam_mods.push((key.into(), until, share));
+    }
     pub fn abil_stam_cost(&self, c: usize, a: Action, p: &Params) -> f64 {
         let r = (1.0 + self.stam_percent_mod(a)).max(0.0);
         let kit = self.chars[c].kit;

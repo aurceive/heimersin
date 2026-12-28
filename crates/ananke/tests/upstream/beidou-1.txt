@@ -1,0 +1,52 @@
+# The lightning of the burst: Beidou C1, kukishinobu, xingqiu, nahida
+beidou char lvl=90/90 cons=1 talent=9,9,9;
+beidou add weapon="favoniusgreatsword" refine=5 lvl=90/90;
+beidou add set="noblesseoblige" count=4;
+beidou add stats hp=4780 atk=311 er=0.518 electro%=0.466 cr=0.311;
+beidou add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+kukishinobu char lvl=90/90 cons=6 talent=9,9,9;
+kukishinobu add weapon="favoniussword" refine=5 lvl=90/90;
+kukishinobu add set="flowerofparadiselost" count=4;
+kukishinobu add stats hp=4780 atk=311 em=187 em=187 cr=0.311;
+kukishinobu add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xingqiu char lvl=90/90 cons=6 talent=9,9,9;
+xingqiu add weapon="favoniussword" refine=5 lvl=90/90;
+xingqiu add set="noblesseoblige" count=4;
+xingqiu add stats hp=4780 atk=311 er=0.518 hydro%=0.466 cr=0.311;
+xingqiu add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+nahida char lvl=90/90 cons=0 talent=9,9,9;
+nahida add weapon="favoniuscodex" refine=5 lvl=90/90;
+nahida add set="deepwoodmemories" count=4;
+nahida add stats hp=4780 atk=311 em=187 em=187 cr=0.311;
+nahida add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=95 resist=0.2 radius=1 pos=3,1.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active beidou;
+beidou skill, burst, attack:3;
+kukishinobu skill, attack:4, burst;
+xingqiu skill, burst, attack:3;
+nahida attack:4, skill;
+wait(200);
+beidou skill[counter=1], attack:5;
+kukishinobu attack:4;
+wait(300);
+nahida skill, burst, attack:4;
+beidou skill[counter=2], burst, dash, attack:5;
+xingqiu skill, attack:5;
+kukishinobu skill, attack:4, burst;
+wait(300);
+beidou skill, attack:4;
+nahida attack:4, skill;
+xingqiu burst, attack:4;
+wait(300);
+beidou skill, burst;
+kukishinobu skill, attack:5;
+nahida attack:5;

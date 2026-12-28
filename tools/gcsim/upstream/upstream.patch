@@ -1032,3 +1032,294 @@
  		return 0
  	}
  
+--- a/internal/characters/collei/burst.go
++++ b/internal/characters/collei/burst.go
+@@ -38,6 +38,7 @@
+ 		Mult:       burstExplosion[c.TalentLvlBurst()],
+ 	}
+ 	c.burstPos = c.Core.Combat.Player().Pos()
++	c.Core.Tasks.Add(func() { c.burstExtendCount = 0 }, explosionHitmark)
+ 	// TODO: this should have its own position
+ 	c.Core.QueueAttack(
+ 		ai,
+--- a/internal/characters/thoma/asc.go
++++ b/internal/characters/thoma/asc.go
+@@ -12,9 +12,6 @@
+ 		return
+ 	}
+ 	c.Core.Player.Shields.AddShieldBonusMod("thoma-a1", -1, func() (float64, bool) {
+-		if c.Tags["shielded"] == 0 {
+-			return 0, false
+-		}
+ 		if !c.StatusIsActive("thoma-a1") {
+ 			return 0, false
+ 		}
+--- a/internal/characters/thoma/shield.go
++++ b/internal/characters/thoma/shield.go
+@@ -10,8 +10,8 @@
+ )
+ 
+ func (c *char) genShield(src string, shieldamt float64, shouldStack bool) {
+-	if !c.StatusIsActive("thoma-a1-icd") && c.a1Stack < 5 {
+-		c.a1Stack++
++	if !c.StatusIsActive("thoma-a1-icd") {
++		c.a1Stack = min(c.a1Stack+1, 5)
+ 		c.AddStatus("thoma-a1-icd", 18, true) // 0.3s * 60
+ 		c.AddStatus("thoma-a1", 360, true)    // 6s * 60
+ 	}
+--- a/internal/characters/ayato/burst.go
++++ b/internal/characters/ayato/burst.go
+@@ -1,6 +1,8 @@
+ package ayato
+ 
+ import (
++	"math"
++
+ 	"github.com/genshinsim/gcsim/internal/frames"
+ 	"github.com/genshinsim/gcsim/pkg/core/action"
+ 	"github.com/genshinsim/gcsim/pkg/core/attacks"
+@@ -26,6 +28,21 @@
+ 	burstFrames[action.ActionSwap] = 120    // Q -> Swap
+ }
+ 
++func ballShare(at info.Point, e info.Target) float64 {
++	const n = 400
++	near := 0
++	reach := 2.5 + e.Shape().(*info.Circle).Radius()
++	for k := range n {
++		r := math.Sqrt(2.25 + (float64(k)+0.5)/n*88)
++		a := float64(k) * 2.399963229728653
++		x, y := at.X+r*math.Cos(a)-e.Pos().X, at.Y+r*math.Sin(a)-e.Pos().Y
++		if x*x+y*y <= reach*reach {
++			near++
++		}
++	}
++	return float64(near) / n
++}
++
+ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 	ai := info.AttackInfo{
+ 		ActorIndex: c.Index(),
+@@ -56,15 +73,18 @@
+ 					return !e.StatusIsActive(burstMarkKey)
+ 				},
+ 			)
+-			var pos info.Point
+ 			if enemy != nil {
+-				pos = enemy.Pos()
+ 				enemy.AddStatus(burstMarkKey, 1.45*60, true) // same enemy can't be targeted again for 1.45s
++				// deal dmg after a certain delay
++				c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(enemy.Pos(), nil, 2.5), 38)
+ 			} else {
+-				pos = info.CalcRandomPointFromCenter(burstArea.Shape.Pos(), 1.5, 9.5, c.Core.Rand)
++				// instead of a random point: every enemy with the chance of a drop to reach it
++				for _, e := range c.Core.Combat.Enemies() {
++					if c.Core.Rand.Float64() < ballShare(burstArea.Shape.Pos(), e) {
++						c.Core.QueueAttackWithSnap(ai, snap, combat.NewSingleTargetHit(e.Key()), 38)
++					}
++				}
+ 			}
+-			// deal dmg after a certain delay
+-			c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(pos, nil, 2.5), 38)
+ 
+ 			// buff tick
+ 			if !c.Core.Combat.Player().IsWithinArea(burstArea) {
+--- a/internal/characters/mona/cons.go
++++ b/internal/characters/mona/cons.go
+@@ -117,7 +117,7 @@
+ 		if atk.Info.AttackTag != attacks.AttackTagNormal {
+ 			return
+ 		}
+-		if !c.StatusIsActive(c2HexereiPostBurstCAKey) && c.Core.Rand.Float64() > .2 {
++		if !c.StatusIsActive(c2HexereiPostBurstCAKey) && c.Core.Rand.Float64() >= .2 {
+ 			return
+ 		}
+ 		if c.StatusIsActive(c2icdkey) {
+--- a/internal/characters/mona/mona.go
++++ b/internal/characters/mona/mona.go
+@@ -27,7 +27,7 @@
+ }
+ 
+ func NewChar(s *core.Core, w *character.CharWrapper, p info.CharacterProfile) error {
+-	c := char{}
++	c := char{c6Src: -1}
+ 	c.Character = tmpl.NewWithWrapper(s, w)
+ 
+ 	c.EnergyMax = 60
+--- a/internal/characters/gorou/burst.go
++++ b/internal/characters/gorou/burst.go
+@@ -141,8 +141,8 @@
+ 				continue
+ 			}
+ 			// approximate sucking in as 0.4m per frame (~8m distance took 20f to arrive at gorou)
+-			distance := cs.Pos().Distance(collapseArea.Shape.Pos())
+-			travel := int(math.Ceil(distance / 0.4))
++			// a shard lies 2.5 m away on average, not at a random point
++			travel := int(math.Ceil(2.5 / 0.4))
+ 			// special check to account for edge case if shard just spawned and will arrive before it can be picked up
+ 			if c.Core.F+travel < cs.EarliestPickup {
+ 				continue
+--- a/internal/characters/yanfei/attack.go
++++ b/internal/characters/yanfei/attack.go
+@@ -54,6 +54,7 @@
+ 		if done {
+ 			return
+ 		}
++		c.dropOldSeals()
+ 		if c.sealCount < c.maxTags {
+ 			c.sealCount++
+ 		}
+--- a/internal/characters/yanfei/burst.go
++++ b/internal/characters/yanfei/burst.go
+@@ -50,6 +50,7 @@
+ 			return
+ 		}
+ 		// Create max seals on hit
++		c.dropOldSeals()
+ 		if c.sealCount < c.maxTags {
+ 			c.sealCount = c.maxTags
+ 		}
+@@ -103,6 +104,7 @@
+ 		if !c.StatusIsActive(burstBuffKey) {
+ 			return
+ 		}
++		c.dropOldSeals()
+ 		if c.sealCount < c.maxTags {
+ 			c.sealCount++
+ 		}
+--- a/internal/characters/yanfei/skill.go
++++ b/internal/characters/yanfei/skill.go
+@@ -38,6 +38,7 @@
+ 			return
+ 		}
+ 		// Create max seals on hit
++		c.dropOldSeals()
+ 		if c.sealCount < c.maxTags {
+ 			c.sealCount = c.maxTags
+ 		}
+--- a/internal/characters/yanfei/yanfei.go
++++ b/internal/characters/yanfei/yanfei.go
+@@ -92,3 +92,10 @@
+ 	}
+ 	return c.Character.AnimationStartDelay(k)
+ }
++
++// the seals are gone when their time has passed, not only when the next charged attack looks at them
++func (c *char) dropOldSeals() {
++	if !c.StatusIsActive(sealBuffKey) {
++		c.sealCount = 0
++	}
++}
+--- a/internal/characters/charlotte/charlotte.go
++++ b/internal/characters/charlotte/charlotte.go
+@@ -9,8 +9,9 @@
+ 
+ type char struct {
+ 	*tmpl.Character
+-	markCount int
+-	c2Hits    int
++	markCount   int
++	c2Hits      int
++	particleSrc int
+ }
+ 
+ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
+@@ -22,6 +23,7 @@
+ 	c.SkillCon = 5
+ 	c.BurstCon = 3
+ 	c.HasArkhe = true
++	c.particleSrc = -1
+ 
+ 	w.Character = &c
+ 
+--- a/internal/characters/charlotte/skill.go
++++ b/internal/characters/charlotte/skill.go
+@@ -144,6 +144,11 @@
+ 	if a.Target.Type() != info.TargettableEnemy {
+ 		return
+ 	}
++	// particles come once however many enemies are hit
++	if c.particleSrc == a.AttackEvent.SourceFrame {
++		return
++	}
++	c.particleSrc = a.AttackEvent.SourceFrame
+ 	c.Core.QueueParticle(c.Base.Key.String(), skillPressParticleCount, attributes.Cryo, c.ParticleDelay)
+ }
+ 
+@@ -151,6 +156,11 @@
+ 	if a.Target.Type() != info.TargettableEnemy {
+ 		return
+ 	}
++	// particles come once however many enemies are hit
++	if c.particleSrc == a.AttackEvent.SourceFrame {
++		return
++	}
++	c.particleSrc = a.AttackEvent.SourceFrame
+ 	c.Core.QueueParticle(c.Base.Key.String(), skillHoldParticleCount, attributes.Cryo, c.ParticleDelay)
+ }
+ 
+--- a/internal/characters/noelle/skill.go
++++ b/internal/characters/noelle/skill.go
+@@ -68,14 +68,7 @@
+ 	}, skillHitmark)
+ 
+ 	// handle C4
+-	if c.Base.Cons >= 4 {
+-		c.Core.Tasks.Add(func() {
+-			if c.shieldTimer == c.Core.F {
+-				// deal damage
+-				c.explodeShield()
+-			}
+-		}, 720)
+-	}
++	// C4: the end of the shield itself makes it burst, a task here would do it twice
+ 
+ 	c.SetCDWithDelay(action.ActionSkill, 24*60, 6)
+ 
+--- a/internal/characters/dehya/asc.go
++++ b/internal/characters/dehya/asc.go
+@@ -71,7 +71,7 @@
+ 		})
+ 		// 6% every 2s for 10s part (5 times)
+ 		c.QueueCharTask(c.a4DotHeal(0), a4DoTHealInterval)
+-	}, "hutao-c6")
++	}, "dehya-a4")
+ }
+ 
+ // don't need source because it is impossible for multiple a4s to be up at the same time
+--- a/internal/characters/lisa/burst.go
++++ b/internal/characters/lisa/burst.go
+@@ -128,11 +128,8 @@
+ 					} else {
+ 						dischargeCount = 2
+ 					}
+-					c.previousDischargeCount = dischargeCount
+-					if dischargeCount == 0 {
+-						return
+-					}
+-					return
++					// the first arc falls too
++					break
+ 				}
+ 				rand := c.Core.Rand.Float64()
+ 				switch c.previousDischargeCount {
+--- a/internal/characters/gaming/cons.go
++++ b/internal/characters/gaming/cons.go
+@@ -41,14 +41,15 @@
+ 	m := make([]float64, attributes.EndStatType)
+ 	m[attributes.ATKP] = 0.2
+ 	c.Core.Events.Subscribe(event.OnHeal, func(args ...any) {
+-		hi := args[0].(*info.HealInfo)
++		// by who is healed: a healing of the whole party has no target of its own
++		target := args[1].(int)
+ 		overheal := args[3].(float64)
+ 
+ 		if overheal <= 0 {
+ 			return
+ 		}
+ 
+-		if hi.Target != c.Index() {
++		if target != c.Index() {
+ 			return
+ 		}
+ 
