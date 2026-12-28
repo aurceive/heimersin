@@ -455,12 +455,15 @@ pub(super) fn new(sim: &mut Sim, c: usize, key: &str, r: f64, ck: &str) -> bool 
                 status(sim, c, "skyward-harp-icd", cd);
             });
         }
-        // the exceptions for Tartaglia's melee and Chasca wait for those heroes
         "slingshot" => {
+            // the blades of Tartaglia and the shells of Chasca are not arrows
+            let melee = sim.chars[c].key == "tartaglia";
+            let shells = sim.chars[c].key == "chasca";
             sim.add_mod(
                 c,
-                Mod::attack("slingshot", -1, 0.3 + 0.06 * r, |sim, atk, _, &v| {
-                    has(NA | CA, atk.info.attack_tag)
+                Mod::attack("slingshot", -1, (0.3 + 0.06 * r, melee, shells), |sim, atk, _, &(v, melee, shells)| {
+                    let own = melee && atk.info.strike_type == StrikeType::Slash || shells && atk.info.additional_tags.contains(&tag::NIGHTSOUL);
+                    (has(NA | CA, atk.info.attack_tag) && !own)
                         .then(|| stats(&[(st::DMGP, if sim.f - atk.snapshot.source_frame > 18 { -0.1 } else { v })]))
                 }),
             );

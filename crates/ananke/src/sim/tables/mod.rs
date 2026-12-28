@@ -117,3 +117,5 @@ pub mod lynette;
 pub mod freminet;
 pub mod mika;
 pub mod shikanoinheizou;
+pub mod venti;
+pub mod tartaglia;

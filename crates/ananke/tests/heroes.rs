@@ -1,4 +1,4 @@
-//! Kachina and Nefer: gcsim does not have them, so their fights have no references. What the talent text says is checked
+//! Kachina, Nefer and the Hexerei part of Venti: gcsim does not have them, so their fights have no references. What the talent text says is checked
 //! here, and the damage of one hit is counted by hand.
 
 use ananke::sim::Sim;
@@ -11,6 +11,7 @@ use ananke::sim::types::st;
 
 const KACHINA: &str = include_str!("fight/kachina.txt");
 const NEFER: &str = include_str!("fight/nefer.txt");
+const VENTI: &str = include_str!("fight/venti.txt");
 
 /// The fight at this constellation with another rotation after `active`.
 fn fight(src: &str, who: &str, cons: u8, rotation: Option<&str>) -> (Fight, usize) {
@@ -74,6 +75,7 @@ fn near(a: f64, b: f64) {
 fn constellations_grow() {
     grows(KACHINA, "kachina");
     grows(NEFER, "nefer");
+    grows(VENTI, "venti");
 }
 
 /// Sixty points are six slams, two seconds apart by itself and half a second apart when she rides.
@@ -136,4 +138,31 @@ fn seeds_and_veils() {
         }
     });
     assert_eq!((seeds, veils, cores), (5, 3, 0));
+}
+
+/// With a second witch his arrows are wind while the Stormeye lasts, and make it two seconds longer.
+#[test]
+fn windsunder_arrows() {
+    let run = |src: &str, cons| {
+        let (mut f, c) = fight(src, "venti", cons, Some("fischl skill; venti burst, attack:6, attack:6; wait(600);"));
+        // energy for the burst
+        f.sim.chars[c].energy = 60.0;
+        watch(&mut f, |_| {});
+        f
+    };
+    let lonely = VENTI.replace("talent=9,9,9;", "talent=9,9,9 +params=[hexerei=0];");
+    let (witches, one) = (run(VENTI, 0), run(&lonely, 0));
+    let count = |f: &Fight, abil| hits(f, abil).len();
+    assert_eq!((count(&witches, "Wind's Grand Ode"), count(&one, "Wind's Grand Ode")), (25, 20));
+    // fifteen and six more, unless the Stormeye is over first
+    assert_eq!((count(&witches, "Wind's Grand Ode (Absorbed)"), count(&one, "Wind's Grand Ode (Absorbed)")), (21, 15));
+    // a swirl of the hero on the field: 35% for the wind of the Stormeye, and half as much damage again for the hero
+    let (a, b) = (hits(&witches, "Wind's Grand Ode"), hits(&one, "Wind's Grand Ode"));
+    near(a[0].1, b[0].1);
+    near(a[1].1, b[1].1 * 1.35);
+    // his arrow: 240% at this level, and it uses the goblet, two pieces of Viridescent Venerer and the bonus
+    let (a, b) = (hits(&witches, "Normal 0"), hits(&one, "Normal 0"));
+    near(a[0].1, b[0].1 * 2.4 * (1.0 + 0.466 + 0.15 + 0.5));
+    // C1: two more arrows, a fifth of the damage each
+    assert!(count(&run(VENTI, 1), "Normal 0 (C1)") >= 2);
 }
