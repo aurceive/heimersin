@@ -62,6 +62,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         }
         // a longer roll takes the field for too long; no charged attack in gcsim either
         "sayu" => v.push(("skill[short_hold=1]", true)),
+        // a shot at the bunny blows it up three times as strong
+        "amber" => v.extend([("aim", false), ("aim[bunny=1]", false)]),
         // gcsim has no charged attack of his
         "kaveh" => {}
         // a longer ride takes the field for too long

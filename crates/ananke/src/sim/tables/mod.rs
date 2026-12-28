@@ -1,5 +1,6 @@
 // Сгенерировано tools/gcsim/gen_gcsim.py из данных gcsim; не править руками.
 
+pub mod amber;
 pub mod icd;
 pub mod anastasya;
 pub mod yaemiko;

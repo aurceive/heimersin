@@ -2,10 +2,10 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info, hit, normal_cancel, one_stat, pt, table};
+use super::{abil_info, arrow, attack_info, hit, normal_cancel, one_stat, table};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
-use crate::sim::combat::{AttackCb, AttackInfo, AttackPattern, Pos, Snapshot, cb};
+use crate::sim::combat::{AttackCb, AttackInfo, Pos, Snapshot, cb};
 use crate::sim::data::At;
 use crate::sim::event::{Args, Ev};
 use crate::sim::mods::Mod;
@@ -59,10 +59,6 @@ pub fn new(sim: &mut Sim, c: usize, _: &BTreeMap<String, i64>) -> SimResult<()> 
 
 fn st_of(sim: &mut Sim, c: usize) -> &mut State {
     sim.kit_state::<State>(c)
-}
-
-fn arrow(sim: &Sim) -> AttackPattern {
-    sim.combat.box_hit(PLAYER, sim.primary(), Some(pt(0.0, -0.5)), 0.1, 1.0)
 }
 
 /// A dendro reaction of anyone in the team.

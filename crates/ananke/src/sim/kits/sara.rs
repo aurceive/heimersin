@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info, hit, normal_cancel, one_stat, pt, table};
+use super::{PLAYER, abil_info, arrow, attack_info, hit, normal_cancel, one_stat, pt, table};
 use crate::num::Real;
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
@@ -42,10 +42,6 @@ pub fn new(sim: &mut Sim, c: usize, _: &BTreeMap<String, i64>) -> SimResult<()> 
     ch.skill_con = 5;
     ch.body = super::body("kujousara");
     Ok(())
-}
-
-fn arrow(sim: &Sim) -> AttackPattern {
-    sim.combat.box_hit(PLAYER, sim.primary(), Some(pt(0.0, -0.5)), 0.1, 1.0)
 }
 
 /// Thunder raises the attack of the active hero if they stand in it.

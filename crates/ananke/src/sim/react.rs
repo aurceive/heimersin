@@ -330,6 +330,11 @@ impl Sim {
     /// Реакции удара со стихией по цели с аурой.
     pub fn react(&mut self, t: TargetRef, a: &mut AttackEvent) {
         self.emit(Ev::ElementApplied, &mut Args::Hit { target: t, atk: a });
+        self.react_quietly(t, a);
+    }
+
+    /// The same, but nobody is told that an element was applied: in gcsim the gadgets of heroes do not count.
+    pub(super) fn react_quietly(&mut self, t: TargetRef, a: &mut AttackEvent) {
         match a.info.element {
             Element::Electro => {
                 self.try_catalyze(t, a);
