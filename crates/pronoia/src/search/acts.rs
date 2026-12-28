@@ -47,7 +47,7 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         // луч: длина в кадрах, удар раз в секунду; без длины — пока не кончится расшифровка
         "sandrone" => v.extend(BEAMS.map(|b| (b, false))),
         "mitya" => v.extend([("skill[hold=1]", true), ("skill[recast=1]", false), ("charge", false)]),
-        "faruzan" | "yelan" | "ororon" | "ganyu" | "kujousara" | "tighnari" | "chasca" => v.push(("aim", false)),
+        "faruzan" | "yelan" | "ororon" | "ganyu" | "kujousara" | "tighnari" | "chasca" | "jahoda" => v.push(("aim", false)),
         // the early charge only takes the debt, and a dash must follow it
         "arlecchino" => v.extend([("charge", false), (EARLY_CHARGE, false)]),
         // hers is the choice between the rings and the bike, and how long the charged attack on it lasts

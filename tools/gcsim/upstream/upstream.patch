@@ -974,3 +974,13 @@
  			return
  		}
  		c.Core.Log.NewEvent("nightsoul ended, falling", glog.LogCharacterEvent, c.Index())
+--- a/internal/characters/jahoda/jahoda.go
++++ b/internal/characters/jahoda/jahoda.go
+@@ -56,6 +56,7 @@
+ 
+ func (c *char) Init() error {
+ 	c.a1HealMult = 1.0
++	c.a1DmgMult = 1.0
+ 	c.a1Init()
+ 	c.a4Init()
+ 	c.c6Init()
