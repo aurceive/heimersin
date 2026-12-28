@@ -168,6 +168,11 @@ impl Sim {
         self.rx_ref(t).aura_dur(m)
     }
 
+    /// The enemy burns now.
+    pub fn burning(&self, e: usize) -> bool {
+        [AuraMod::BurningFuel, AuraMod::Burning].into_iter().all(|m| self.aura_dur(TargetRef::Enemy(e), m) > ZERO_DUR)
+    }
+
     pub fn set_aura_durability(&mut self, t: TargetRef, m: AuraMod, dur: Durability, src: usize) {
         self.rx(t).durability[m as usize][src] = dur;
         self.emit(Ev::AuraDurabilityAdded, &mut Args::AuraAdded { target: t, aura: m, dur });

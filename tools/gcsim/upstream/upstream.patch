@@ -354,3 +354,59 @@
  	return logDetails
  }
  
+--- a/internal/characters/kokomi/cons.go
++++ b/internal/characters/kokomi/cons.go
+@@ -75,7 +75,7 @@ func (c *char) c6() {
+ 			continue
+ 		}
+ 		c.AddStatMod(character.StatMod{
+-			Base:         modifier.NewBase("kokomi-c6", 480),
++			Base:         modifier.NewBase("kokomi-c6", 240),
+ 			AffectedStat: attributes.HydroP,
+ 			Extra:        true,
+ 			Amount: func() []float64 {
+--- a/internal/characters/kinich/attack.go
++++ b/internal/characters/kinich/attack.go
+@@ -56,6 +56,7 @@ func init() {
+ 
+ 	skillAttackFrames[0] = frames.InitNormalCancelSlice(skillAttackHitmarks[0][1], 53) // N1(E) -> Swap
+ 	skillAttackFrames[0][action.ActionAttack] = 40
++	skillAttackFrames[0][action.ActionSwap] = 53
+ 	skillAttackFrames[0][action.ActionSkill] = 33
+ 	skillAttackFrames[0][action.ActionBurst] = 35
+ 	skillAttackFrames[0][action.ActionDash] = 26
+@@ -64,6 +65,7 @@ func init() {
+ 
+ 	skillAttackFrames[1] = frames.InitNormalCancelSlice(skillAttackHitmarks[1][1], 53) // N2(E) -> Swap
+ 	skillAttackFrames[1][action.ActionAttack] = 40
++	skillAttackFrames[1][action.ActionSwap] = 53
+ 	skillAttackFrames[1][action.ActionSkill] = 33
+ 	skillAttackFrames[1][action.ActionBurst] = 32
+ 	skillAttackFrames[1][action.ActionDash] = 21
+@@ -139,6 +141,13 @@ func (c *char) skillAttack(p map[string]int) (action.Info, error) {
+ 	if !ok {
+ 		direction = -1
+ 	}
++	if direction == 0 {
++		// not in gcsim: towards the blind spot
++		direction = -1
++		if c.blindSpotAngularPosition != -1 && NormalizeAngle180(c.blindSpotAngularPosition-c.characterAngularPosition) > 0 {
++			direction = 1
++		}
++	}
+ 	switch direction {
+ 	case 1:
+ 	case -1:
+--- a/internal/characters/kinich/kinich.go
++++ b/internal/characters/kinich/kinich.go
+@@ -61,6 +61,10 @@ func (c *char) Init() error {
+ func (c *char) ActionReady(a action.Action, p map[string]int) (bool, action.Failure) {
+ 	// if in the Nightsoul Blessing, can press E
+ 	if a == action.ActionSkill && c.nightsoulState.HasBlessing() {
++		// wait for the points instead of an error
++		if c.nightsoulState.Points() != c.nightsoulState.MaxPoints {
++			return false, action.SkillCD
++		}
+ 		return true, action.NoFailure
+ 	}
+ 	return c.Character.ActionReady(a, p)

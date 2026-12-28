@@ -66,6 +66,7 @@ impl Dew {
 /// Frames from the reaction to the core.
 const CORE_DELAY: i32 = 30;
 const CORE_LIFE: i32 = 300;
+const BOUNTIFUL_LIFE: i32 = 24;
 /// The share of the damage the active hero takes from the burst next to them.
 const SELF_DAMAGE: f64 = 0.02;
 
@@ -126,6 +127,18 @@ impl Sim {
         self.emit(Ev::DendroCore, &mut Args::Hit { target: TargetRef::Gadget(key), atk: a });
     }
 
+    /// Nilou's core instead of this one that has just appeared: it bursts by itself in 24 frames, wider, and nothing sets it off.
+    pub(super) fn make_core_bountiful(&mut self, key: i32, c: usize) {
+        let Some(g) = self.combat.gadget_mut(key) else { return };
+        let pos = g.base.pos();
+        g.duration = BOUNTIFUL_LIFE;
+        g.on_kill = Some(gadget_fn((c, pos), |sim, key, &(c, pos)| {
+            sim.add_task((c, key, pos), |sim, &(c, key, pos)| sim.burst_core("bountiful", c, key, pos, 6.5), 1);
+        }));
+        g.on_expiry = g.on_kill.clone();
+        g.on_hit = Some(gadget_hit_fn((), |sim, key, atk, _| sim.emit(Ev::GadgetHit, &mut Args::Hit { target: TargetRef::Gadget(key), atk })));
+    }
+
     fn hit_core(&mut self, key: i32, atk: &mut AttackEvent, pos: Point) {
         self.emit(Ev::GadgetHit, &mut Args::Hit { target: TargetRef::Gadget(key), atk });
         if atk.info.durability < ZERO_DUR {
@@ -163,13 +176,14 @@ impl Sim {
     fn burst_core(&mut self, name: &str, c: usize, key: i32, at: Point, r: f64) {
         let (attack_tag, icd_tag, mult) = match name {
             "bloom" => (tag::BLOOM, icd::TAG_BLOOM_DAMAGE, 2.0),
+            "bountiful" => (tag::BLOOM, icd::TAG_BOUNTIFUL_CORE_DAMAGE, 2.0),
             "hyperbloom" => (tag::HYPERBLOOM, icd::TAG_HYPERBLOOM_DAMAGE, 3.0),
             _ => (tag::BURGEON, icd::TAG_BURGEON_DAMAGE, 3.0),
         };
         let mut ai = AttackInfo {
             actor: c,
             damage_src: key,
-            abil: name.into(),
+            abil: if name == "bountiful" { "bloom" } else { name }.into(),
             attack_tag,
             icd_tag,
             icd_group: icd::GROUP_REACTION_A,

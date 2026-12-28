@@ -52,6 +52,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "arlecchino" => v.extend([("charge", false), (EARLY_CHARGE, false)]),
         // hers is the choice between the rings and the bike, and how long the charged attack on it lasts
         "mavuika" => v.extend([("skill[hold=1]", true), ("skill[recast=1]", false), ("charge", false), ("charge[final=1]", false), (CUT_DASH, false)]),
+        // on the rope he goes towards the blind spot; there is nothing else to choose
+        "kinich" => v = vec![("attack[direction=0]", false), ("dash", false), ("jump", false), ("skill", true), ("burst", true)],
         "linnea" => v.push((CRUSH, true)),
         "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),
