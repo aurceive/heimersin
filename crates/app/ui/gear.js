@@ -193,12 +193,13 @@ function suitPicker(v, list, fill) {
 
 const MAINS = {flower: ['hp'], plume: ['atk'], sands: ['atk_', 'hp_', 'def_', 'eleMas', 'enerRech_'], goblet: ['atk_', 'hp_', 'def_', 'eleMas', ...DAMAGE], circlet: ['critRate_', 'critDMG_', 'atk_', 'hp_', 'def_', 'eleMas', 'heal_']};
 /** Change the artifact number `i`, or make a new one when it is null. */
-function editPiece(i, {slot = 'flower', who = '', done, back}) {
-  const x = i === null ? {setKey: '', slotKey: slot, rarity: 5, level: 0, mainStatKey: MAINS[slot][0], substats: [], location: who, lock: false} : structuredClone(mine.artifacts[i]), was = x.location, box = h('div', {class: 'edit-piece'});
+function editPiece(i, {slot = 'flower', who = '', done, back, draft}) {
+  const x = i === null ? {setKey: '', slotKey: slot, rarity: 5, level: 0, mainStatKey: MAINS[slot][0], substats: [], location: who, lock: false} : structuredClone(mine.artifacts[i]), was = x.location, stored = i !== null && JSON.stringify(mine.artifacts[i]), box = h('div', {class: 'edit-piece'});
   x.substats = [0, 1, 2, 3].map(n => x.substats[n] || {key: '', value: 0});
   const top = () => Math.max(4 * x.rarity, 0), save = h('button', {type: 'button', class: 'main', onclick: () => {
     x.substats = x.substats.filter(s => s.key && s.value > 0);
     const to = x.location;
+    $('dialog').leave = null;
     if (back) back(); else shut();
     putMine(m => { if (i === null) m.artifacts.push(x); const n = i ?? m.artifacts.length - 1; m.artifacts[n] = {...x, location: i === null ? '' : was}; if (to !== (i === null ? '' : was)) giveTo(m, 'artifacts', n, to); }, done);
   }}, i === null ? T('Add artifact') : T('Save'));
@@ -232,7 +233,8 @@ function editPiece(i, {slot = 'flower', who = '', done, back}) {
     const row = h('div', {class: 'sub-line'}, tileButton(T('Substat {0}', n + 1), s.key ? [statIcon(GOOD_STAT[s.key]), h('span', {class: 'cut'}, stat(GOOD_STAT[s.key]))] : h('span', {class: 'dim'}, '—'), () => ({list: [...SUBS.filter(k => !taken.includes(k)).map(k => ({...statOption(k), now: k === s.key})), {key: '', face: iconTile(icon('close')), text: T('Empty line'), now: !s.key}], on: k => { if (k !== s.key) { s.key = k; s.value = 0; } draw(); }}), {'data-f': 'k' + n}), input, h('div', {class: 'adds'}, adds), note);
     return row;
   };
-  const facts = () => JSON.stringify([x.rarity, x.level, x.substats]), before = facts();
+  const facts = () => JSON.stringify([x.rarity, x.level, x.substats]), before = facts(), opened = JSON.stringify(x);
+  if (draft) { Object.assign(x, draft); chosen = x.level; }
   const sync = () => {
     for (const f of parts) f();
     const good = sound(), need = leastLevel(good), few = good.substats.length > 0 && good.substats.length === x.substats.filter(s => s.key).length && x.rarity > 2 && rollCount(good, true) < x.rarity - 2 + Math.floor(x.level / 4);
@@ -265,11 +267,20 @@ function editPiece(i, {slot = 'flower', who = '', done, back}) {
   };
   draw();
   const lock = tool(x.lock ? 'lock' : 'unlock', x.lock ? T('Locked') : T('Unlocked'), () => { x.lock = !x.lock; const b = tool(x.lock ? 'lock' : 'unlock', x.lock ? T('Locked') : T('Unlocked'), lock.onclick); lock.replaceChildren(...b.childNodes); lock.title = b.title; lock.setAttribute('aria-label', b.title); bin && (bin.disabled = x.lock); });
-  const bin = i !== null && act('bin', T('Delete'), () => { if (back) back(); else shut(); putMine(m => m.artifacts.splice(i, 1), done, T('Deleted: {0}', suitName(x.setKey))); }, 'risky');
+  const bin = i !== null && act('bin', T('Delete'), () => { $('dialog').leave = null; if (back) back(); else shut(); putMine(m => m.artifacts.splice(i, 1), done, T('Deleted: {0}', suitName(x.setKey))); }, 'risky');
   if (bin) bin.disabled = !!x.lock;
   dialog(h('div', {class: 'dialog-head'}, h('h2', {}, i === null ? T('New artifact') : T('Edit the artifact')), h('div', {class: 'row'}, lock, tool('close', T('Close'), shut))), box, h('div', {class: 'row spread foot'}, bin || h('span'), save));
   $('dialog').classList.add('middle');
   $('dialog').back = back;
+  $('dialog').leave = () => {
+    // a number still being typed counts too
+    if (box.contains(document.activeElement)) document.activeElement.blur();
+    if (JSON.stringify(x) === opened) return;
+    return () => say(T('The artifact was not saved.'), T('Continue editing'), () => {
+      const n = i === null ? null : mine.artifacts.findIndex(y => JSON.stringify(y) === stored);
+      if (n === -1) say(T('This artifact has changed since.')); else editPiece(n, {slot, who, done, back, draft: x});
+    });
+  };
 }
 /** One of a few, with icons: [[key, icon, name]]. */
 const toggleOne = (label, list, now, on) => h('div', {class: 'toggles', role: 'group', 'aria-label': label}, list.map(([k, face, name]) => h('button', {type: 'button', 'data-f': 't' + k, 'aria-pressed': String(k === now), 'aria-label': name, title: name, onclick: () => on(k)}, face)));
