@@ -403,6 +403,14 @@ impl Sim {
         self.dist_split(|p| p.e[c] == max)
     }
 
+    /// Whether the hero has less energy than this.
+    pub fn energy_below(&mut self, c: usize, v: f64) -> bool {
+        if self.edist.is_none() {
+            return self.chars[c].energy < v;
+        }
+        self.dist_split(|p| p.e[c] < v)
+    }
+
     /// Полна ли энергия хотя бы в одной точке (без ветвления).
     pub fn energy_maybe_full(&self, c: usize) -> bool {
         let max = self.chars[c].energy_max;
