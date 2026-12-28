@@ -285,6 +285,7 @@ function pageArms() {
     if (!mine.weapons.length) return route();
     const list = mine.weapons.map((x, i) => i).filter(i => fits(mine.weapons[i])).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](mine.weapons[a], mine.weapons[b]) || of(mine.weapons[a]).name.localeCompare(of(mine.weapons[b]).name, lang));
     shown = list;
+    head.querySelector('h1 .num').textContent = int(mine.weapons.length);
     bar.count(list.length, mine.weapons.length);
     if (list.length) grow(box, list, card); else box.replaceChildren(nothing(reset));
     filters.count([v.star, v.worn, v.lock].filter(s => s.size).length);
@@ -293,8 +294,9 @@ function pageArms() {
   const tallies = () => { for (const [k, f] of [['kind', x => of(x).class], ['star', x => of(x).rarity]]) if (groups[k]) tally(groups[k], mine.weapons.filter(x => fits(x, k)), x => [f(x)]); };
   const filters = filterPanel(v, () => [h('div', {class: 'filter'}, h('h3', {}, T('Rarity')), groups.star = starToggles([5, 4, 3, 2, 1], v.star, fill)), h('div', {class: 'filter'}, h('h3', {}, T('Inventory')), usedToggles('weapons', v, fill))], () => tallies());
   const bar = listBar([searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), groups.kind = classToggles(v.kind, fill), filters.button], sorter([['level', T('Level')], ['star', T('Rarity')], ['refine', T('Refinement')], ['atk', T('Base ATK')], ['name', T('Name')]], v, fill), reset, bulkButton('weapons', () => shown, fill));
+  const head = pageHead(T('Weapons'), n, fileButtons(), act('plus', T('Add weapon'), add, 'main'));
   fill();
-  return [pageHead(T('Weapons'), n, fileButtons(), act('plus', T('Add weapon'), add, 'main')), bar.row, filters.panel, box];
+  return [head, bar.row, filters.panel, box];
 }
 const goodKey = en => en.replace(/[^A-Za-z0-9 -]/g, '').split(/[ -]/).map(w => w && w[0].toUpperCase() + w.slice(1)).join('');
 /** Locked or not, worn or not, with how many there are of each. */
@@ -401,6 +403,7 @@ function pageArtifacts() {
   const fill = () => {
     const all = mine.artifacts;
     if (!all.length) return route();
+    head.querySelector('h1 .num').textContent = int(all.length);
     if (v.twins) twins = duplicates(all);
     const list = all.map((x, i) => i).filter(i => fits(all[i]) && (!v.twins || twins.has(i))), f = by[v.sort];
     // the keys are counted once each: an inventory holds thousands
@@ -422,9 +425,10 @@ function pageArtifacts() {
     h('div', {class: 'filter'}, h('h3', {}, T('Inventory')), usedToggles('artifacts', v, fill), wornBySomeone()),
     h('div', {class: 'filter'}, h('h3', {}, T('Has all these substats')), groups.sub = toggles(SUBS.map(chip), v.sub, fill, T('Has all these substats'))),
     h('div', {class: 'filter'}, h('h3', {title: T('Roll value: the sum of all substat rolls, 100% is one best roll')}, T('Substats in the roll value')), toggles(SUBS.map(chip), v.count, fill, T('Substats in the roll value')))], () => tallies());
-  const bar = listBar([suitPicker(v, mine.artifacts, fill), groups.slot = toggles(Object.entries(SLOT).map(([k, n]) => [k, icon(k), T(n)]), v.slot, fill, T('Slot')), filters.button], sorter([['crit', T('CRIT value')], ['worth', T('Roll value')], ['level', T('Level')], ['star', T('Rarity')], ['set', T('Set')]], v, fill), reset, bulkButton('artifacts', () => shown, fill));
-  fill();
+  const bar = listBar([suitPicker(v, () => mine.artifacts, fill), groups.slot = toggles(Object.entries(SLOT).map(([k, n]) => [k, icon(k), T(n)]), v.slot, fill, T('Slot')), filters.button], sorter([['crit', T('CRIT value')], ['worth', T('Roll value')], ['level', T('Level')], ['star', T('Rarity')], ['set', T('Set')]], v, fill), reset, bulkButton('artifacts', () => shown, fill));
   const pairs = act('twins', T('Duplicates'), () => { v.twins = !v.twins; if (v.twins && !duplicates(mine.artifacts).size) { v.twins = false; say(T('No duplicates found.')); } else route(); }, 'press');
   pairs.setAttribute('aria-pressed', String(!!v.twins));
-  return [pageHead(T('Artifacts'), n, fileButtons(), pairs, act('plus', T('Add artifact'), add, 'main')), bar.row, v.twins && empty(T('Pieces that may be one and the same: a second scan, or the piece before it was leveled. They stand side by side.')), filters.panel, box];
+  const head = pageHead(T('Artifacts'), n, fileButtons(), pairs, act('plus', T('Add artifact'), add, 'main'));
+  fill();
+  return [head, bar.row, v.twins && empty(T('Pieces that may be one and the same: a second scan, or the piece before it was leveled. They stand side by side.')), filters.panel, box];
 }
