@@ -1,40 +1,30 @@
 # Heimersin
 
-Genshin Impact damage engines and the web app on top of them. `crates/ananke` is the
-simulator, `crates/pronoia` the optimizer, `crates/app/ui` the page, `crates/web` the site.
-The map of the repository is in [README.md](README.md).
+Genshin Impact damage engines and the web app on top of them. The map of the repository is in
+[README.md](README.md), the list of documents in [docs/README.md](docs/README.md).
+
+This file holds only what every task needs. Details live in the document or the code they belong to.
 
 ## Language
 
-- Everything written to the repository is in English: commit messages, pull request titles and
-  descriptions, code comments, new documents. Much of `docs/` is still Russian; that is old text.
-- The interface is English first, Russian second. Write English in the code as `T('…')` and add
-  the Russian translation to `crates/app/ui/i18n.js`.
+- Everything written to the repository is in English: commits, pull requests, comments, new
+  documents. The Russian part of `docs/` is old text.
+- The interface is English first, Russian second; both must be complete.
 
 ## Product
 
-- The product is the site ([docs/site.md](docs/site.md)). The local app is for development, so
-  every feature must work on the site: a new `/api/…` address also needs an answer in `ui/site.js`.
-- A new file in `crates/app/ui` must be listed in `index.html`, in `crates/app/src/api.rs` and in
-  `tools/site.mjs`.
+- The product is the site ([docs/site.md](docs/site.md)). The local app is for development, so every
+  feature must work on the site.
 - The page is plain JavaScript with no build step and no dependencies. Keep it that way.
-- Stellar Optimizer is the reference for look and convenience. It is AGPL-3.0: take layout, sizes
-  and behavior, never its code, images or long texts.
+- From other programs take ideas, layout and behavior, never code, images or long texts.
 
-## Checks
+## Work
 
-- Tests: `python tools/test.py` (or `python tools/test.py heimersin` for the app alone).
-- See the app: `heimersin -dev` serves `crates/app/ui` from disk. The site: `npx wrangler dev`.
-
-## Interface work
-
-1. Read [docs/design.md](docs/design.md) before changing the page.
-2. Find the user tasks you touch in [docs/scenarios.md](docs/scenarios.md). A change must not add
-   steps to any of them without saying so in the pull request.
-3. Before saying it is done, look at the changed screens in a browser at 1440 px and 375 px, in
-   both themes, and go through them with the keyboard. Say what you did not check.
-4. When the user corrects something about the interface, add the rule and its reason to
-   `docs/design.md` in the same change.
+- Interface: follow [docs/design.md](docs/design.md) and do not make the tasks in
+  [docs/scenarios.md](docs/scenarios.md) longer without saying so.
+- Tests: `python tools/test.py`, or with a crate name for a part of them.
+- Say "done" only about what you have checked in this change, and say what you did not check.
+- How the rules, the reviewer and the skills fit together: [docs/workflow.md](docs/workflow.md).
 
 ## Models
 

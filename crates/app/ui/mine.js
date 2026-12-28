@@ -113,15 +113,34 @@ const levelOf = x => [x.level, Math.max(x.level, CAPS[x.ascension] ?? CAPS.find(
 /** Level 90 is not written, so that equal builds stay equal. */
 const setLevel = (x, part, v) => { if (v + '' === '90,90') delete x[part]; else x[part] = v; };
 
+/** The highest constellations the simulator plays, learned from its answers. They are kept for this visit only: the next
+    version may play more. */
+const readLimits = () => { try { return JSON.parse(sessionStorage.getItem('limits')) || {}; } catch { return {}; } };
+const consOf = k => Math.min(mineHero(k).constellation, readLimits()[k] ?? 6);
+function learnLimit(k, top) { try { sessionStorage.setItem('limits', JSON.stringify({...readLimits(), [k]: top})); } catch { /* the next fight will tell again */ } }
+
+/** Does the character wear anything in the inventory? One who is only marked as owned has no build to count with. */
+const geared = k => !!mineHero(k) && ['weapons', 'artifacts'].some(p => wornBy(p, k).length > 0);
 /** Put the owned character's build into `x`, with the stats of the artifacts they wear. The names in the answer are what
     the simulator does not support: such a weapon stays as it was, such a set gives no bonus. */
 function wearMine(x) {
   const left = {weapon: [], sets: []}, c = mineHero(x.key), worn = wornBy('artifacts', x.key), w = wornBy('weapons', x.key)[0];
-  if (c) { x.cons = c.constellation; x.talents = ['auto', 'skill', 'burst'].map(t => Math.min(10, c.talent[t])); setLevel(x, 'level', levelOf(c)); }
+  if (c) { x.cons = consOf(x.key); x.talents = ['auto', 'skill', 'burst'].map(t => Math.min(10, c.talent[t])); setLevel(x, 'level', levelOf(c)); }
   if (w && pick[low(w.key)]?.class === pick[x.key].class) { Object.assign(x, {weapon: low(w.key), refine: w.refinement, params: structuredClone(pick[low(w.key)].params)}); setLevel(x, 'arm', levelOf(w)); }
   else if (w) left.weapon.push(weapon(low(w.key)).name);
   if (worn.length) left.sets = wearArtifacts(x, worn);
   return left;
+}
+const sameBuild = (a, b) => { const flatten = x => JSON.stringify(x, (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v); return flatten(a) === flatten(b); };
+/** How a build stands to what the character wears in the inventory: `same` is no difference, `gaps` are the reasons why
+    the number is still not quite theirs. Without `gaps` it is another build. */
+function besideMine(x) {
+  const y = structuredClone(x), left = wearMine(y), c = mineHero(x.key).constellation, same = sameBuild(x, {...y, cons: x.cons}) && (x.cons === c || x.cons === y.cons);
+  // the constellation alone may differ: a limit of the simulator is not known until a fight runs into it
+  if (!same && !(x.cons < c && sameBuild(x, {...y, cons: x.cons}))) return {same};
+  return {same, gaps: [x.cons < c && (x.cons === readLimits()[x.key] ? T('the simulator does not support C{0} yet, counted with C{1}', c, x.cons) : T('C{0} here, C{1} in the inventory', x.cons, c)),
+    left.weapon.length > 0 && T('the simulator does not know {0} yet, counted with {1}', left.weapon[0], weapon(x.weapon).name), left.sets.length > 0 && T('no set bonus yet: {0}', left.sets.join(', ')),
+    !wornBy('weapons', x.key).length && T('no weapon in the inventory, counted with {0}', weapon(x.weapon).name), !wornBy('artifacts', x.key).length && T('no artifacts in the inventory, counted with standard ones')].filter(Boolean)};
 }
 function wearArtifacts(x, worn) {
   // the standard build beside them gets the same main stats

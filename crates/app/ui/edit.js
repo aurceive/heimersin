@@ -159,6 +159,18 @@ function versus(a, b) {
   const n = a.length, m = b.reduce((x, y) => x + y) / n, d = a.map((x, i) => (x - b[i]) / m), k = d.reduce((x, y) => x + y) / n;
   return [k, Math.sqrt(d.reduce((x, y) => x + (y - k) ** 2, 0) / (n - 1) / n)];
 }
+/** The constellation came from the inventory and the simulator lacks it: go on with the highest one it has. It is a part of
+    the change that brought it, so Undo does not stop here. One chosen by hand is left alone: the page offers the change. */
+function lowerMine(e, [k, top]) {
+  const x = e.model.heroes.find(x => x.key === k), theirs = !!x && !!mineHero(k) && [mineHero(k).constellation, consOf(k)].includes(x.cons);
+  learnLimit(k, top);
+  if (!theirs || x.cons <= top) return false;
+  x.cons = top;
+  e.turn++;
+  keepSoon();
+  drawEditor();
+  return true;
+}
 function play() {
   const e = ed, turn = e.turn, ok = () => ed === e && e.turn === turn;
   if (trouble(e.model)) { e.result = null; return drawStatus(); }
@@ -178,6 +190,7 @@ function play() {
       }
     } catch (err) {
       if (!ok()) return;
+      if (err.limit && lowerMine(e, err.limit)) return play();
       e.error = err.message;
       e.limit = err.limit;
       e.result = null;
@@ -269,17 +282,24 @@ async function gearFor(k) {
   for (const s of ['cr', 'cd', 'atk%', 'er']) { const i = meta.subs.indexOf(s); x.free[i] = Math.min(room(x, i), ROLLS - x.free.reduce((a, b) => a + b)); }
   return x;
 }
+/** What a character joins a team with: what they wear in the inventory, or else the build above. */
+async function startGear(k) {
+  const x = await gearFor(k);
+  if (geared(k)) wearMine(x);
+  return x;
+}
+const gearWords = () => mine.characters.some(c => geared(low(c.key))) ? T('Yours come in what they wear in your inventory, the others in their best build in the Base.') : T('The gear is their best build in the Base; you can change it.');
 /** Free rolls that fit in one stat: two for every artifact whose main stat is another. */
 const room = (x, i) => 2 * ['hp', 'atk', x.sands, x.goblet, x.circlet].filter(k => k !== meta.subs[i]).length;
 
 function chooseHero(n) {
   const keys = ed.model.heroes.map(x => x.key), now = keys[n], rest = keys.filter(k => k !== now), e = ed;
-  heroGrid(now ? T('Replace {0}', hero(now).name) : T('Add a character'), {now, mineFirst: true, note: now ? T('The new character takes over the turns. Their gear is their best build in the Base.') : T('The gear is their best build in the Base; you can change it.'),
+  heroGrid(now ? T('Replace {0}', hero(now).name) : T('Add a character'), {now, mineFirst: true, note: (now ? T('The new character takes over the turns.') + ' ' : '') + gearWords(),
     list: meta.heroes.map(x => ({...hero(x.key), key: x.key, name: hero(x.key).name + twin(x.key)})), off: k => rest.includes(k) ? T('already on the team') : '',
     on: guard(async k => {
       shut();
       if (k === now) return;
-      const x = await gearFor(k);
+      const x = await startGear(k);
       if (ed !== e) return;
       change(m => { if (now) { m.heroes[n] = x; handOver(m, now, k); } else m.heroes.push(x); });
     })});
@@ -301,10 +321,10 @@ function importHere() {
 /** All the characters at once. Those who stay keep their gear, and a new one takes over the turns of the one they replace. */
 function chooseTeam() {
   const e = ed, was = e.model.heroes.map(x => x.key), got = [...was];
-  heroGrid(T('Choose the team'), {mineFirst: true, team: got, note: T('Up to four characters. Their gear is their best build in the Base; you can change it.'), list: meta.heroes.map(x => ({...hero(x.key), key: x.key, name: hero(x.key).name + twin(x.key)})),
+  heroGrid(T('Choose the team'), {mineFirst: true, team: got, note: T('Up to four characters.') + ' ' + gearWords(), list: meta.heroes.map(x => ({...hero(x.key), key: x.key, name: hero(x.key).name + twin(x.key)})),
     off: k => got.includes(k) ? '' : got.length >= SLOTS ? T('the team is full') : got.some(y => inSquad(y) === inSquad(k)) ? T('already on the team') : '',
     on: guard(async keys => {
-      const come = keys.filter(k => !was.includes(k)), gone = was.filter(k => !keys.includes(k)), gear = new Map(await Promise.all(come.map(async k => [k, await gearFor(k)])));
+      const come = keys.filter(k => !was.includes(k)), gone = was.filter(k => !keys.includes(k)), gear = new Map(await Promise.all(come.map(async k => [k, await startGear(k)])));
       if (ed === e) change(m => { m.heroes = keys.map(k => m.heroes.find(x => x.key === k) || gear.get(k)); gone.forEach((k, i) => { if (come[i]) handOver(m, k, come[i]); }); });
     })});
 }
