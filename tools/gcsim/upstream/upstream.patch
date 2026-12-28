@@ -1210,3 +1210,51 @@
 +		c.sealCount = 0
 +	}
 +}
+--- a/internal/characters/charlotte/charlotte.go
++++ b/internal/characters/charlotte/charlotte.go
+@@ -9,8 +9,9 @@
+ 
+ type char struct {
+ 	*tmpl.Character
+-	markCount int
+-	c2Hits    int
++	markCount   int
++	c2Hits      int
++	particleSrc int
+ }
+ 
+ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
+@@ -22,6 +23,7 @@
+ 	c.SkillCon = 5
+ 	c.BurstCon = 3
+ 	c.HasArkhe = true
++	c.particleSrc = -1
+ 
+ 	w.Character = &c
+ 
+--- a/internal/characters/charlotte/skill.go
++++ b/internal/characters/charlotte/skill.go
+@@ -144,6 +144,11 @@
+ 	if a.Target.Type() != info.TargettableEnemy {
+ 		return
+ 	}
++	// particles come once however many enemies are hit
++	if c.particleSrc == a.AttackEvent.SourceFrame {
++		return
++	}
++	c.particleSrc = a.AttackEvent.SourceFrame
+ 	c.Core.QueueParticle(c.Base.Key.String(), skillPressParticleCount, attributes.Cryo, c.ParticleDelay)
+ }
+ 
+@@ -151,6 +156,11 @@
+ 	if a.Target.Type() != info.TargettableEnemy {
+ 		return
+ 	}
++	// particles come once however many enemies are hit
++	if c.particleSrc == a.AttackEvent.SourceFrame {
++		return
++	}
++	c.particleSrc = a.AttackEvent.SourceFrame
+ 	c.Core.QueueParticle(c.Base.Key.String(), skillHoldParticleCount, attributes.Cryo, c.ParticleDelay)
+ }
+ 

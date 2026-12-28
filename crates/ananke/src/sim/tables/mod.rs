@@ -92,3 +92,5 @@ pub mod yanfei;
 pub mod sethos;
 pub mod barbara;
 pub mod dori;
+pub mod yunjin;
+pub mod charlotte;

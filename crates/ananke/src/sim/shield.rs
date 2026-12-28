@@ -15,6 +15,7 @@ pub enum ShieldType {
     BeidouThunderShield = 5,
     BeidouC1 = 6,
     YanfeiC4 = 10,
+    YunjinSkill = 12,
     ThomaSkill = 13,
     LaylaSkill = 15,
     BaizhuBurst = 16,
