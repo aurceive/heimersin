@@ -202,3 +202,155 @@
  	bikeSpinQuadrantFrames          = []int{9, 7, 15, 14}                             // Quadrant 4, 3, 2, 1
  )
  
+--- a/internal/characters/neuvillette/asc.go
++++ b/internal/characters/neuvillette/asc.go
+@@ -67,6 +67,8 @@ func (c *char) a4() {
+ 		AffectedStat: attributes.HydroP,
+ 		Extra:        true,
+ 		Amount: func() []float64 {
++			// HP is not known yet when the hero is set up
++			c.updateA4()
+ 			return c.a4Buff
+ 		},
+ 	})
+--- a/internal/characters/neuvillette/burst.go
++++ b/internal/characters/neuvillette/burst.go
+@@ -76,7 +76,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 			for j := range dropletCount {
+ 				sourcewaterdroplet.New(
+ 					c.Core,
+-					info.CalcRandomPointFromCenter(
++					meanPoint(
+ 						info.CalcOffsetPoint(
+ 							player.Pos(),
+ 							info.Point{X: dropletPosOffsets[i][j][0], Y: dropletPosOffsets[i][j][1]},
+@@ -113,7 +113,7 @@ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 					// target in range -> adjust pos
+ 					// pos is a point in random range from target pos + offset
+ 					// TODO: offset is not accurate because currently target is always looking in default direction
+-					apPos = info.CalcRandomPointFromCenter(
++					apPos = meanPoint(
+ 						info.CalcOffsetPoint(
+ 							target.Pos(),
+ 							info.Point{X: burstTickTargetXOffsets[i-1]},
+--- a/internal/characters/neuvillette/charge.go
++++ b/internal/characters/neuvillette/charge.go
+@@ -52,10 +52,9 @@ func (c *char) legalEvalFindDroplets() int {
+ 	droplets := c.getSourcewaterDroplets()
+ 
+ 	// TODO: If droplets time out before the "droplet check" it doesn't count.
+-	indices := c.Core.Combat.Rand.Perm(len(droplets))
++	// taken in order: which ones go matters only when they are about to disappear
+ 	orbs := 0
+-	for _, ind := range indices {
+-		g := droplets[ind]
++	for _, g := range droplets {
+ 		c.consumeDroplet(g)
+ 		orbs += 1
+ 		if orbs >= 3 {
+@@ -178,8 +177,8 @@ func (c *char) chargeAttackShort(windup int) (action.Info, error) {
+ 			c.Core.QueueAttack(
+ 				ai,
+ 				ap,
+-				shortChargeHitmark+windup,
+-				shortChargeHitmark+windup,
++				shortChargeHitmark-3,
++				shortChargeHitmark-3,
+ 			)
+ 		}
+ 	}, windup+3)
+--- a/internal/characters/neuvillette/cons.go
++++ b/internal/characters/neuvillette/cons.go
+@@ -62,7 +62,7 @@ func (c *char) c4() {
+ 		player := c.Core.Combat.Player()
+ 		sourcewaterdroplet.New(
+ 			c.Core,
+-			info.CalcRandomPointFromCenter(
++			meanPoint(
+ 				info.CalcOffsetPoint(
+ 					player.Pos(),
+ 					info.Point{Y: 8},
+--- /dev/null
++++ b/internal/characters/neuvillette/mean.go
+@@ -0,0 +1,12 @@
++package neuvillette
++
++import (
++	"math/rand"
++
++	"github.com/genshinsim/gcsim/pkg/core/info"
++)
++
++// meanPoint keeps the middle of the area a random point is drawn from, so that a fight can be compared hit by hit.
++func meanPoint(center info.Point, _, _ float64, _ *rand.Rand) info.Point {
++	return center
++}
+--- a/internal/characters/neuvillette/skill.go
++++ b/internal/characters/neuvillette/skill.go
+@@ -136,7 +136,7 @@ func (c *char) makeDropletCB() info.AttackCBFunc {
+ 		for j := range 3 {
+ 			sourcewaterdroplet.New(
+ 				c.Core,
+-				info.CalcRandomPointFromCenter(
++				meanPoint(
+ 					info.CalcOffsetPoint(
+ 						player.Pos(),
+ 						info.Point{X: skillDropletOffsets[i][j][0], Y: skillDropletOffsets[i][j][1]},
+--- a/internal/characters/skirk/attack.go
++++ b/internal/characters/skirk/attack.go
+@@ -131,7 +131,7 @@ func (c *char) Attack(p map[string]int) (action.Info, error) {
+ 		}
+ 		c.QueueCharTask(func() {
+ 			c.Core.QueueAttack(ai, ap, 0, 0)
+-		}, attackHitmarks[c.NormalCounter][i]-windup)
++		}, attackHitmarks[c.NormalCounter][i]-windupRemove)
+ 	}
+ 
+ 	c.prevNASkillState = false
+--- a/pkg/core/player/character/mods.go
++++ b/pkg/core/player/character/mods.go
+@@ -1,6 +1,7 @@
+ package character
+ 
+ import (
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 
+@@ -273,12 +274,10 @@ func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any
+ 		logDetails = make([]any, 0, len(c.mods))
+ 	}
+ 
+-	n := 0
+-	for _, v := range c.mods {
++	// over a copy: Amount may add mods (an ICD of the bonus itself), and they must stay
++	for _, v := range slices.Clone(c.mods) {
+ 		m, ok := v.(*AttackMod)
+ 		if !ok {
+-			c.mods[n] = v
+-			n++
+ 			continue
+ 		}
+ 		if m.Expiry() <= *c.f && m.Expiry() != -1 {
+@@ -290,9 +289,6 @@ func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any
+ 		for k, v := range amt {
+ 			a.Snapshot.Stats[k] += v
+ 		}
+-		c.mods[n] = v
+-		n++
+-
+ 		if !c.debug {
+ 			continue
+ 		}
+@@ -318,7 +314,10 @@ func (c *CharWrapper) ApplyAttackMods(a *info.AttackEvent, t info.Target) []any
+ 		logDetails = append(logDetails, sb.String(), modStatus)
+ 		sb.Reset()
+ 	}
+-	c.mods = c.mods[:n]
++	c.mods = slices.DeleteFunc(c.mods, func(v modifier.Mod) bool {
++		m, ok := v.(*AttackMod)
++		return ok && m.Expiry() <= *c.f && m.Expiry() != -1
++	})
+ 	return logDetails
+ }
+ 

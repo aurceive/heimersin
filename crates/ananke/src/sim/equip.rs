@@ -27,12 +27,13 @@ pub const WEAPONS: [&str; 56] = [
 ];
 
 /// Все сеты.
-pub const SETS: [&str; 29] = [
+pub const SETS: [&str; 30] = [
     "disenchantmentindeepshadow", "epochaladvent", "adaycarvedfromrisingwinds", "noblesseoblige", "viridescentvenerer", "celestialgift",
     "nightoftheskysunveiling", "aubadeofmorningstarandmoon", "silkenmoonsserenade", "tenacityofthemillelith", "heartofthefurnace",
     "wandererstroupe", "scarletproof", "instructor", "emblemofseveredfate", "goldentroupe", "crimsonwitchofflames",
     "marechausseehunter", "shimenawasreminiscence", "deepwoodmemories", "gildeddreams", "flowerofparadiselost", "archaicpetra",
     "huskofopulentdreams", "heartofdepth", "gladiatorsfinale", "fragmentofharmonicwhimsy", "scrolloftheheroofcindercity", "obsidiancodex",
+    "finaleofthedeepgalleries",
 ];
 
 /// Класс оружия. gcsim его не сверяет с героем, а в игре чужое оружие не надеть, поэтому сверяет
@@ -1390,6 +1391,33 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                         }
                     });
                 }
+            }
+        }
+        "finaleofthedeepgalleries" => {
+            if count >= 2 {
+                sim.add_mod(c, Mod::stat_const("deep-galleries-2pc", -1, Some(st::CRYOP), one_stat(st::CRYOP, 0.15)));
+            }
+            if count >= 4 {
+                // without energy normal attacks and bursts are stronger, but each of them silences the other for a while
+                const NO_NORMAL: &str = "deep-galleries-4pc-normal-debuff";
+                const NO_BURST: &str = "deep-galleries-4pc-burst-debuff";
+                let m = Mod::attack("deep-galleries-4pc", -1, c, |sim, atk, _, &c| {
+                    let silenced = match atk.info.attack_tag {
+                        tag::NORMAL => NO_NORMAL,
+                        tag::ELEMENTAL_BURST => NO_BURST,
+                        _ => return None,
+                    };
+                    (sim.chars[c].energy == 0.0 && !sim.status_active(c, silenced)).then(|| one_stat(st::DMGP, 0.6))
+                });
+                sim.add_mod(c, m);
+                sim.subscribe(Ev::EnemyDamage, &format!("deep-galleries-4pc-{ck}"), c, |sim, a, &c| {
+                    let Args::Damage { atk, .. } = a else { return };
+                    match atk.info.attack_tag {
+                        tag::NORMAL if atk.info.actor == c => sim.add_status(c, NO_BURST, 360, true),
+                        tag::ELEMENTAL_BURST if atk.info.actor == c => sim.add_status(c, NO_NORMAL, 360, true),
+                        _ => {}
+                    }
+                });
             }
         }
         "obsidiancodex" => {

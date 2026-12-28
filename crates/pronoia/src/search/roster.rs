@@ -49,6 +49,12 @@ pub fn changes(src: &str, weapons: bool, sets: bool) -> Vec<Change> {
     out
 }
 
+fn apply(src: &str, who: &[String], c: &Change) -> Result<String, String> {
+    let w = &who[c.who];
+    let text = if c.what == "weapon" { gear::with_weapon(src, w, c.key, c.refine) } else { gear::with_set(src, w, c.key) };
+    text.ok_or(format!("{w}: no {}", c.what))
+}
+
 /// Сеты в конфигах бывают записаны коротко.
 fn same_set(key: &str, worn: &str) -> bool {
     key == match worn {
@@ -72,9 +78,7 @@ pub fn roster(src: &str, list: Vec<Change>, m: &Measure, check: &Measure) -> Res
     let mut rows: Vec<Row> = list
         .into_par_iter()
         .map(|c| {
-            let w = &who[c.who];
-            let text = if c.what == "weapon" { gear::with_weapon(src, w, c.key, c.refine) } else { gear::with_set(src, w, c.key) };
-            row(text.ok_or(format!("{w}: no {}", c.what))?, Some(c), Some(&from), m, check)
+            row(apply(src, &who, &c)?, Some(c), Some(&from), m, check)
         })
         .collect::<Result<_, String>>()?;
     rows.sort_by(|a, b| mean(b).total_cmp(&mean(a)));
@@ -92,25 +96,57 @@ pub const JUDGE_SEED: u64 = 0x6A75_6467;
 /// `say` — каждый шаг: сколько замен попробовано и что вышло. Возвращает конфиг.
 pub fn gear_up(src: &str, m: &Measure, say: &mut dyn FnMut(usize, &Row)) -> Result<String, String> {
     let judge = m.clone().energy(480, 720, 100, JUDGE_SEED);
+    let who = gear::heroes(src);
     let mut now = src.to_string();
     loop {
         let list = changes(&now, true, true);
         let n = list.len();
-        let rows = roster(&now, list, m, &judge)?;
-        let base = rows[0].check.clone();
+        let mut rows = roster(&now, list, m, &judge)?;
         say(if rows[0].text == now { 0 } else { 1 }, &rows[0]);
-        let better = rows.get(1).filter(|r| match (&r.check, &base) {
-            // выигрыш больше двух погрешностей разницы и хоть чего-то стоит
-            (Some(x), Some(b)) => {
-                let (d, e) = x.versus(b);
-                d > 2.0 * e && d > 0.02
+        let mut best = rows.remove(0);
+        // Every change that helps alone may help along with the others: they are tried one after another, the best one for
+        // each weapon and set. The next round still tries every change around the result, so the end is the same kind of
+        // local optimum, only reached in fewer rounds.
+        let floor = mean(&best);
+        let mut done: Vec<(usize, &str)> = vec![];
+        let mut accepted = false;
+        for r in rows.into_iter().take_while(|r| mean(r) > floor) {
+            let c = r.change.clone().expect("every other row is a change");
+            if done.contains(&(c.who, c.what)) {
+                continue;
             }
-            (Some(_), None) => true,
-            _ => false,
-        });
-        let Some(r) = better else { return Ok(rows[0].text.clone()) };
-        say(n, r);
-        now = r.text.clone();
+            let (r, tried) = if accepted {
+                done.push((c.who, c.what));
+                let single = WEAPONS.iter().any(|w| w.2 && w.0 == c.key);
+                if single && who.iter().any(|w| gear::worn(&best.text, w, "weapon").as_deref() == Some(c.key)) {
+                    continue;
+                }
+                (row(apply(&best.text, &who, &c)?, Some(c.clone()), Some(&best.arts), m, &judge)?, 1)
+            } else {
+                (r, n)
+            };
+            if helps(&r, &best) {
+                say(tried, &r);
+                done.push((c.who, c.what));
+                (best, accepted) = (r, true);
+            }
+        }
+        if !accepted {
+            return Ok(best.text);
+        }
+        now = best.text;
+    }
+}
+
+/// The gain is above two errors of the difference and worth anything at all.
+fn helps(r: &Row, base: &Row) -> bool {
+    match (&r.check, &base.check) {
+        (Some(x), Some(b)) => {
+            let (d, e) = x.versus(b);
+            d > 2.0 * e && d > 0.02
+        }
+        (Some(_), None) => true,
+        _ => false,
     }
 }
 

@@ -229,6 +229,7 @@ pub enum GadgetTyp {
     YumemiSnack,
     Guoba,
     DendroCore,
+    SourcewaterDroplet,
 }
 
 impl Gadget {
@@ -254,6 +255,7 @@ impl Gadget {
         match typ {
             GadgetTyp::PolestarField | GadgetTyp::StellarVortex | GadgetTyp::YumemiSnack | GadgetTyp::Guoba => 0,
             GadgetTyp::DendroCore => 5,
+            GadgetTyp::SourcewaterDroplet => 12,
         }
     }
 }
