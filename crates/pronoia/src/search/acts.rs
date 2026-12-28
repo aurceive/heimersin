@@ -73,6 +73,10 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "yunjin" => v.extend([("skill[hold=1]", true), ("skill[hold=2]", true), ("charge", false)]),
         // a held photo marks for twelve seconds instead of six
         "charlotte" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        // the held skill lifts him, and the only way down is the plunge
+        "venti" => v.extend([("skill[hold=1], high_plunge", true), ("aim", false)]),
+        // arrows with the bow, charged attacks with the blades
+        "tartaglia" => v.extend([("aim", false), ("charge", false)]),
         // two paws, or five of a stronger shield
         "diona" => v.extend([("skill[hold=1]", true), ("aim", false)]),
         // the early charge only takes the debt, and a dash must follow it

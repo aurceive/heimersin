@@ -1616,3 +1616,87 @@
  	case 2, 3:
  		if c.Core.Rand.Float64() < .5 {
  			count = 3
+--- a/internal/characters/venti/burst.go
++++ b/internal/characters/venti/burst.go
+@@ -22,6 +22,7 @@
+ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 	// reset location
+ 	c.qAbsorb = attributes.NoElement
++	c.qEnd = c.Core.F + 573
+ 	player := c.Core.Combat.Player()
+ 	c.qPos = info.CalcOffsetPoint(player.Pos(), info.Point{Y: 5}, player.Direction())
+ 	c.absorbCheckLocation = combat.NewBoxHitOnTarget(c.qPos, info.Point{Y: -1}, 2.5, 2.5)
+@@ -90,6 +91,9 @@
+ 	ap := combat.NewCircleHitOnTarget(c.qPos, nil, 6)
+ 	// ticks at 24f. 15 total
+ 	for i := range 15 {
++		if c.Core.F+i*24 >= c.qEnd {
++			break
++		}
+ 		c.Core.QueueAttackWithSnap(c.aiAbsorb, c.snapAbsorb, ap, i*24, cb)
+ 	}
+ }
+--- a/internal/characters/venti/plunge.go
++++ b/internal/characters/venti/plunge.go
+@@ -26,7 +26,7 @@
+ 	defer c.Core.Player.SetAirborne(player.Grounded)
+ 	// check if hold skill was used
+ 	lastAct := c.Core.Player.LastAction
+-	if lastAct.Char != c.Index() || lastAct.Type != action.ActionSkill || lastAct.Param["hold"] != 0 {
++	if lastAct.Char != c.Index() || lastAct.Type != action.ActionSkill || lastAct.Param["hold"] == 0 {
+ 		return action.Info{}, errors.New("high_plunge should be preceded by hold skill")
+ 	}
+ 
+--- a/internal/characters/venti/venti.go
++++ b/internal/characters/venti/venti.go
+@@ -16,6 +16,7 @@
+ 	aiAbsorb            info.AttackInfo
+ 	snapAbsorb          info.Snapshot
+ 	c4bonus             []float64
++	qEnd                int
+ }
+ 
+ func NewChar(s *core.Core, w *character.CharWrapper, _ info.CharacterProfile) error {
+--- a/internal/characters/tartaglia/riptide.go
++++ b/internal/characters/tartaglia/riptide.go
+@@ -39,7 +39,7 @@
+ 
+ func (c *char) applyRiptide(src string, t *enemy.Enemy) {
+ 	if c.Base.Cons >= 4 && !t.StatusIsActive(riptideKey) {
+-		c.c4Src = c.Core.F
++		c.c4Src[t.Key()] = c.Core.F
+ 		t.QueueEnemyTask(c.rtC4Tick(c.Core.F, t), 60*3.9)
+ 	}
+ 
+@@ -57,10 +57,10 @@
+ // this constellation effect is not subject to ICD.
+ func (c *char) rtC4Tick(src int, t *enemy.Enemy) func() {
+ 	return func() {
+-		if c.c4Src != src {
++		if c.c4Src[t.Key()] != src {
+ 			c.Core.Log.NewEvent("tartaglia c4 src check ignored, src diff", glog.LogCharacterEvent, c.Index()).
+ 				Write("src", src).
+-				Write("new src", c.c4Src)
++				Write("new src", c.c4Src[t.Key()])
+ 			return
+ 		}
+ 		if !t.StatusIsActive(riptideKey) {
+--- a/internal/characters/tartaglia/tartaglia.go
++++ b/internal/characters/tartaglia/tartaglia.go
+@@ -23,7 +23,7 @@
+ 	*tmpl.Character
+ 	riptideDuration int
+ 	eCast           int  // the frame tartaglia casts E to enter melee stance
+-	c4Src           int  // used for c4
++	c4Src           map[info.TargetKey]int // used for c4
+ 	mlBurstUsed     bool // used for c6
+ }
+ 
+@@ -38,6 +38,7 @@
+ 	c.NormalHitNum = normalHitNum
+ 
+ 	c.riptideDuration = 10 * 60
++	c.c4Src = make(map[info.TargetKey]int)
+ 
+ 	w.Character = &c
+ 
