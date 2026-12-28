@@ -1,0 +1,49 @@
+# The water balls with and without the Ascendant Gleam: Aino C2, flins, ineffa, xingqiu
+aino char lvl=90/90 cons=2 talent=9,9,9;
+aino add weapon="favoniusgreatsword" refine=5 lvl=90/90;
+aino add set="noblesseoblige" count=4;
+aino add stats hp=4780 atk=311 er=0.518 hydro%=0.466 cr=0.311;
+aino add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+flins char lvl=90/90 cons=0 talent=9,9,9;
+flins add weapon="favoniuslance" refine=5 lvl=90/90;
+flins add set="gladiatorsfinale" count=4;
+flins add stats hp=4780 atk=311 atk%=0.466 electro%=0.466 cr=0.311;
+flins add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+ineffa char lvl=90/90 cons=0 talent=9,9,9;
+ineffa add weapon="favoniuslance" refine=5 lvl=90/90;
+ineffa add set="noblesseoblige" count=4;
+ineffa add stats hp=4780 atk=311 atk%=0.466 electro%=0.466 cr=0.311;
+ineffa add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+xingqiu char lvl=90/90 cons=6 talent=9,9,9;
+xingqiu add weapon="favoniussword" refine=5 lvl=90/90;
+xingqiu add set="noblesseoblige" count=4;
+xingqiu add stats hp=4780 atk=311 er=0.518 hydro%=0.466 cr=0.311;
+xingqiu add stats hp=253.94*2 hp%=0.0496*4 atk=16.54*2 atk%=0.0496*2 def=19.68*2 def%=0.062*2 em=19.82*4 er=0.0551*4 cr=0.0331*8 cd=0.0662*8;
+
+options swap_delay=12 iteration=200;
+target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+
+energy every interval=300,301 amount=6;
+
+active aino;
+aino skill, burst;
+flins skill, burst, attack:4;
+ineffa skill, burst, attack:3;
+xingqiu skill, attack:4;
+aino attack:4, skill, attack:3;
+flins attack:5, skill, attack:3;
+ineffa attack:4;
+wait(200);
+aino burst, skill, attack:3, dash, attack:2;
+xingqiu burst, attack:4, skill;
+flins skill, burst, attack:5;
+wait(400);
+aino skill, burst;
+ineffa skill, burst, attack:5;
+flins attack:5, skill, attack:3;
+xingqiu skill, attack:3;
+aino attack:3, skill, burst, attack:3;
+flins attack:5;

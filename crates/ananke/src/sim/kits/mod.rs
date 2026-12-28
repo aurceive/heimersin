@@ -30,6 +30,8 @@ pub mod yoimiya;
 pub mod clorinde;
 pub mod navia;
 pub mod wriothesley;
+pub mod sara;
+pub mod aino;
 pub mod mualani;
 pub mod ganyu;
 pub mod kokomi;
@@ -78,7 +80,7 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 62] = [
+pub const HEROES: [&str; 64] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
     "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai", "yelan",
@@ -105,6 +107,8 @@ pub const HEROES: [&str; 62] = [
     "clorinde",
     "navia",
     "wriothesley",
+    "kujousara",
+    "aino",
     "emilie",
     "kinich",
 ];
@@ -158,6 +162,8 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
         "clorinde" => &clorinde::Clorinde,
         "navia" => &navia::Navia,
         "wriothesley" => &wriothesley::Wriothesley,
+        "kujousara" => &sara::Sara,
+        "aino" => &aino::Aino,
         "yelan" => &yelan::Yelan,
         "fischl" => &fischl::Fischl,
         "kaedeharakazuha" => &kazuha::Kazuha,
@@ -179,10 +185,10 @@ pub fn kit(key: &str) -> Option<&'static dyn Kit> {
 
 pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     Some(match key {
-        "danica" | "varka" | "sandrone" | "mavuika" | "kinich" | "navia" => WeaponClass::Claymore,
+        "danica" | "varka" | "sandrone" | "mavuika" | "kinich" | "navia" | "aino" => WeaponClass::Claymore,
         "yaemiko" | "prune" | "nicole" | "columbina" | "sucrose" | "mitya" | "yumemizukimizuki" | "nahida" | "lauma" | "citlali" | "neuvillette" | "sangonomiyakokomi" | "baizhu" | "varesa" | "mualani" | "wriothesley" => WeaponClass::Catalyst,
         "odette" | "durin" | "valeriy" | "luminecryo" | "bennett" | "xingqiu" | "kaedeharakazuha" | "kaeya" | "furina" | "kukishinobu" | "albedo" | "zibai" | "xilonen" | "skirk" | "nilou" | "kamisatoayaka" | "alhaitham" | "clorinde" => WeaponClass::Sword,
-        "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" | "ororon" | "ganyu" | "yoimiya" => WeaponClass::Bow,
+        "anastasya" | "faruzan" | "fischl" | "linnea" | "yelan" | "ororon" | "ganyu" | "yoimiya" | "kujousara" => WeaponClass::Bow,
         "flins" | "ineffa" | "alyosha" | "xiangling" | "raidenshogun" | "hutao" | "zhongli" | "illuga" | "arlecchino" | "escoffier" | "iansan" | "chevreuse" | "emilie" | "shenhe" => WeaponClass::Spear,
         _ => return None,
     })
@@ -244,6 +250,8 @@ pub fn new_char(sim: &mut Sim, c: usize, params: &BTreeMap<String, i64>) -> SimR
         "clorinde" => clorinde::new(sim, c, params),
         "navia" => navia::new(sim, c, params),
         "wriothesley" => wriothesley::new(sim, c, params),
+        "kujousara" => sara::new(sim, c, params),
+        "aino" => aino::new(sim, c, params),
         "yelan" => yelan::new(sim, c, params),
         "fischl" => fischl::new(sim, c, params),
         "kaedeharakazuha" => kazuha::new(sim, c, params),
@@ -267,7 +275,7 @@ pub(crate) fn body(key: &str) -> Body {
     match key {
         "odette" | "columbina" | "ineffa" | "sucrose" | "sandrone" | "yumemizukimizuki" | "faruzan" | "luminecryo" | "xiangling" | "fischl" | "furina" | "hutao" | "kukishinobu" | "linnea" | "citlali" | "skirk" | "escoffier" | "chevreuse" | "nilou" | "sangonomiyakokomi" | "emilie" | "kamisatoayaka" | "varesa" | "mualani" | "ganyu" | "yoimiya" => Body::Girl,
         "varka" | "flins" | "valeriy" | "kaeya" | "zhongli" | "neuvillette" | "ororon" | "baizhu" | "alhaitham" | "wriothesley" => Body::Male,
-        "prune" | "nahida" | "iansan" => Body::Loli,
+        "prune" | "nahida" | "iansan" | "aino" => Body::Loli,
         "durin" | "mitya" | "alyosha" | "bennett" | "xingqiu" | "kaedeharakazuha" | "albedo" | "illuga" | "kinich" => Body::Boy,
         _ => Body::Lady,
     }
@@ -400,6 +408,20 @@ pub fn melee_hit(c: usize, n: usize, strike_type: StrikeType, mult: f64, halt: f
         can_be_defense_halted: true,
         ..hit(c, format!("Normal {n}"), tag::NORMAL, Element::Physical, mult)
     }
+}
+
+/// The share of a ring from which a hit with this reach gets to the enemy. gcsim takes a random point of the ring, here
+/// every enemy is hit with this chance.
+pub fn ring_share(at: Point, (from, to): (f64, f64), enemy: Point, reach: f64) -> f64 {
+    const N: i32 = 400;
+    let near = (0..N).filter(|&k| {
+        let r = (from * from + (k as f64 + 0.5) / N as f64 * (to * to - from * from)).sqrt();
+        // the golden angle spreads the points evenly
+        let a = k as f64 * 2.399963229728653;
+        let (x, y) = (at.x + r * a.cos() - enemy.x, at.y + r * a.sin() - enemy.y);
+        x * x + y * y <= reach * reach
+    });
+    near.count() as f64 / N as f64
 }
 
 /// Queues the hit on the hero's own time, which hitlag stops; stats are taken at the hit.

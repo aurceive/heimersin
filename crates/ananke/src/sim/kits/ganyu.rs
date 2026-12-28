@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, abil_info_offset, attack_info, hit, normal_cancel, one_stat, pt, table};
+use super::{PLAYER, abil_info, abil_info_offset, attack_info, hit, normal_cancel, one_stat, pt, ring_share, table};
 use crate::sim::action::ActionInfo;
 use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackCb, AttackInfo, Pos, Snapshot, cb};
@@ -89,19 +89,6 @@ fn c1_hit(sim: &mut Sim, a: &AttackCb<'_>, &(c, At(shot)): &(usize, At)) {
 
 // --- the rain ---
 
-/// The share of the rain's area in which a shard reaches the enemy: gcsim takes a random point between 0.5 and 9.5
-/// from the middle, here every enemy is hit with this chance.
-fn share(at: Point, enemy: Point, reach: f64) -> f64 {
-    const N: i32 = 400;
-    let near = (0..N).filter(|&k| {
-        let r = (0.25 + (k as f64 + 0.5) / N as f64 * 90.0).sqrt();
-        let a = k as f64 * 2.399963229728653;
-        let (x, y) = (at.x + r * a.cos() - enemy.x, at.y + r * a.sin() - enemy.y);
-        x * x + y * y <= reach * reach
-    });
-    near.count() as f64 / N as f64
-}
-
 fn shard(sim: &mut Sim, (c, i, ai, snap, at): &(usize, i32, AttackInfo, Snapshot, Point)) {
     let (c, at, f) = (*c, *at, sim.f);
     let area = sim.combat.circle_on_target(Pos::Point(at), None, 10.0);
@@ -110,7 +97,7 @@ fn shard(sim: &mut Sim, (c, i, ai, snap, at): &(usize, i32, AttackInfo, Snapshot
     if free.is_empty() {
         for e in 0..sim.combat.enemies.len() {
             let base = &sim.combat.enemies[e].base;
-            let (key, p) = (base.key, share(at, base.pos(), SHARD_RADIUS + base.hitbox.r));
+            let (key, p) = (base.key, ring_share(at, (0.5, 9.5), base.pos(), SHARD_RADIUS + base.hitbox.r));
             if sim.roll("ganyu-shard", p) {
                 sim.queue_attack_with_snap(ai.clone(), snap.clone(), sim.combat.single_target(key), 8, vec![]);
             }

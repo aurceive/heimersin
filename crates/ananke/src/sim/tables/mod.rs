@@ -64,3 +64,5 @@ pub mod yoimiya;
 pub mod clorinde;
 pub mod navia;
 pub mod wriothesley;
+pub mod aino;
+pub mod sara;

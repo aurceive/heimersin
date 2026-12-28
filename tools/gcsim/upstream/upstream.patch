@@ -839,3 +839,69 @@
  	)
  
  	defer c.AdvanceNormalIndex()
+--- a/internal/characters/aino/burst.go
++++ b/internal/characters/aino/burst.go
+@@ -1,6 +1,8 @@
+ package aino
+ 
+ import (
++	"math"
++
+ 	"github.com/genshinsim/gcsim/internal/frames"
+ 	"github.com/genshinsim/gcsim/pkg/core/action"
+ 	"github.com/genshinsim/gcsim/pkg/core/attacks"
+@@ -17,6 +19,21 @@
+ 	burstMarkKey = "aino-burst-mark"
+ )
+ 
++func ballShare(at info.Point, e info.Target, radius float64) float64 {
++	const n = 400
++	near := 0
++	reach := radius + e.Shape().(*info.Circle).Radius()
++	for k := range n {
++		r := math.Sqrt(2.25 + (float64(k)+0.5)/n*(81-2.25))
++		a := float64(k) * 2.399963229728653
++		x, y := at.X+r*math.Cos(a)-e.Pos().X, at.Y+r*math.Sin(a)-e.Pos().Y
++		if x*x+y*y <= reach*reach {
++			near++
++		}
++	}
++	return float64(near) / n
++}
++
+ func init() {
+ 	burstFrames = frames.InitAbilSlice(60) // Q -> W
+ 	burstFrames[action.ActionAttack] = 55  // Q -> N1
+@@ -57,7 +74,14 @@
+ 				pos = enemy.Pos()
+ 				enemy.AddStatus(burstMarkKey, 0.8*60, true) // same enemy can't be targeted again for 0.8s
+ 			} else {
+-				pos = info.CalcRandomPointFromCenter(burstArea.Shape.Pos(), 1.5, 9, c.Core.Rand)
++				// instead of a random point: every enemy with the chance of a ball to reach it
++				ai.FlatDmg = c.a4Dmg()
++				for _, e := range c.Core.Combat.Enemies() {
++					if c.Core.Rand.Float64() < ballShare(burstArea.Shape.Pos(), e, radius) {
++						c.Core.QueueAttack(ai, combat.NewSingleTargetHit(e.Key()), 0, 10)
++					}
++				}
++				return
+ 			}
+ 			ai.FlatDmg = c.a4Dmg()
+ 			// TODO: Aino burst travel time
+--- a/internal/characters/aino/skill.go
++++ b/internal/characters/aino/skill.go
+@@ -53,10 +53,10 @@
+ 			skillHitboxes[i],
+ 		)
+ 		if i == 1 {
+-			ai.StrikeType = attacks.StrikeTypeBlunt
+-			ai.PoiseDMG = 60
+-			ai.HitlagHaltFrames = 0.03 * 60
+-			ai.HitlagFactor = 0.01
++			ax.StrikeType = attacks.StrikeTypeBlunt
++			ax.PoiseDMG = 60
++			ax.HitlagHaltFrames = 0.03 * 60
++			ax.HitlagFactor = 0.01
+ 			ap = combat.NewCircleHitOnTarget(
+ 				c.Core.Combat.Player(),
+ 				info.Point{Y: skillOffsets[i]},
