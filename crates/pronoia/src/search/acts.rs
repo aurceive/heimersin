@@ -92,6 +92,9 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         // a full charge, or one with three kindling arrows
         "yoimiya" => v.extend([("aim", false), ("aim[hold=4]", false)]),
         // a long shot pulls the shards of crystallize to her
+        // the held skill leaves droplets, a dash takes them
+        "luminehydro" => v.extend([("skill[hold=1]", true), ("dash[pickup_droplets=4]", false), ("charge", false)]),
+        "luminepyro" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "navia" => v.push(("skill[hold=1]", false)),
         "linnea" => v.push((CRUSH, true)),
         "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" => v.extend([("skill[hold=1]", true), ("charge", false)]),

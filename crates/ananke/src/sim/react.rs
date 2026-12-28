@@ -379,6 +379,28 @@ impl Sim {
         }
     }
 
+    /// A hit of the party on a gadget of a hero that reacts as an enemy does. Of what is put on it, only cryo stays.
+    pub(super) fn hit_reacting_gadget(&mut self, key: i32, atk: &mut AttackEvent) {
+        let me = TargetRef::Gadget(key);
+        self.emit(Ev::GadgetHit, &mut Args::Hit { target: me, atk });
+        self.try_shatter(me, atk);
+        if atk.info.durability <= 0.0 {
+            return;
+        }
+        atk.info.durability *= self.will_apply_ele(me, atk.info.icd_tag, atk.info.icd_group, atk.info.actor);
+        if atk.info.durability > 0.0 && atk.info.element != Element::Physical {
+            self.react_quietly(me, atk);
+        }
+        if atk.info.element == Element::Cryo && atk.info.durability >= ZERO_DUR && !atk.reacted {
+            let hold = |sim: &mut Sim, (me, atk): &(TargetRef, AttackEvent)| {
+                if sim.combat.base(*me).is_some() {
+                    sim.attach_or_refill(*me, atk);
+                }
+            };
+            self.add_task((me, atk.clone()), hold, 0);
+        }
+    }
+
     /// Aggravate or spread: a hit on quicken gets flat damage from the mastery the hero has now.
     fn try_catalyze(&mut self, t: TargetRef, a: &mut AttackEvent) {
         if a.info.durability < ZERO_DUR || self.aura_dur(t, AuraMod::Quicken) < ZERO_DUR {

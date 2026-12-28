@@ -1389,3 +1389,41 @@
  		c.c6Buff[attributes.DendroP] = 0.12
  	}
  
+--- a/internal/characters/traveler/common/hydro/asc.go
++++ b/internal/characters/traveler/common/hydro/asc.go
+@@ -28,8 +28,8 @@
+ 		}
+ 
+ 		count++
+-		droplet := c.newDroplet()
+-		c.Core.Combat.AddGadget(droplet)
++		// sourcewaterdroplet.New has already put it on the field
++		c.newDroplet()
+ 		c.AddStatus(a1ICDKey, 60, true)
+ 	}
+ }
+--- a/internal/characters/traveler/common/hydro/skill.go
++++ b/internal/characters/traveler/common/hydro/skill.go
+@@ -282,13 +282,16 @@
+ 		Mult:       skillPress[c.TalentLvlSkill()],
+ 	}
+ 
+-	if c.Base.Ascension >= 4 {
+-		ai.FlatDmg += c.a4Bonus
+-		c.a4Bonus = 0
+-	}
+-
+ 	hitbox := combat.NewBoxHitOnTarget(c.Core.Combat.Player(), nil, 1.2, 15)
+-	c.Core.QueueAttack(ai, hitbox, hitmark, hitmark, c.skillParticleCB)
++	// the bonus is for the HP that this very skill has spent
++	c.a4Bonus = 0
++	surge := ai
++	c.Core.Tasks.Add(func() {
++		if c.Base.Ascension >= 4 {
++			surge.FlatDmg += c.a4Bonus
++		}
++		c.Core.QueueAttack(surge, hitbox, 0, 0, c.skillParticleCB)
++	}, hitmark)
+ 
+ 	if !c.StatusIsActive(spiritbreathThornICDKey) {
+ 		ai = info.AttackInfo{

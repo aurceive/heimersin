@@ -13,7 +13,7 @@ use crate::sim::geom;
 use crate::sim::mods::Mod;
 use crate::sim::react::Reactable;
 use crate::sim::tables::{amber as t, icd};
-use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, TargetRef, ZERO_DUR, st, tag};
+use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, TargetKind, TargetRef, st, tag};
 use crate::sim::{Sim, SimResult};
 
 pub struct Amber;
@@ -60,7 +60,7 @@ fn land(sim: &mut Sim, &c: &usize) {
     g.aura = Some(Box::new(Reactable::new()));
     g.think_interval = 1;
     g.on_think = Some(gadget_fn((), |sim, key, _| sim.react_tick(TargetRef::Gadget(key))));
-    g.on_hit = Some(gadget_hit_fn((), |sim, key, atk, _| touched(sim, key, atk)));
+    g.on_hit = Some(gadget_hit_fn((), |sim, key, atk, _| sim.hit_reacting_gadget(key, atk)));
     g.on_kill = Some(gadget_fn(c, |sim, key, &c| {
         let s = st_of(sim, c);
         if let Some(i) = s.bunnies.iter().position(|b| b.0 == key) {
@@ -84,28 +84,6 @@ fn land(sim: &mut Sim, &c: &usize) {
     let ae = AttackEvent { info: ai, pattern, snapshot, source_frame: sim.f, callbacks: particles.into_iter().collect(), reacted: false };
     let key = sim.add_gadget(g);
     st_of(sim, c).bunnies.push((key, ae));
-}
-
-/// Hits of the party: the bunny holds nothing but cryo, and reactions with it work as on an enemy.
-fn touched(sim: &mut Sim, key: i32, atk: &mut AttackEvent) {
-    let me = TargetRef::Gadget(key);
-    sim.emit(Ev::GadgetHit, &mut Args::Hit { target: me, atk });
-    sim.try_shatter(me, atk);
-    if atk.info.durability <= 0.0 {
-        return;
-    }
-    atk.info.durability *= sim.will_apply_ele(me, atk.info.icd_tag, atk.info.icd_group, atk.info.actor);
-    if atk.info.durability > 0.0 && atk.info.element != Element::Physical {
-        sim.react_quietly(me, atk);
-    }
-    if atk.info.element == Element::Cryo && atk.info.durability >= ZERO_DUR && !atk.reacted {
-        let hold = |sim: &mut Sim, (me, atk): &(TargetRef, AttackEvent)| {
-            if sim.combat.base(*me).is_some() {
-                sim.attach_or_refill(*me, atk);
-            }
-        };
-        sim.add_task((me, atk.clone()), hold, 0);
-    }
 }
 
 fn blow_up(sim: &mut Sim, c: usize, key: i32) {

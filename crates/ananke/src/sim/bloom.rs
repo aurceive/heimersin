@@ -8,7 +8,7 @@ use super::Sim;
 use super::combat::{AttackEvent, AttackInfo, Gadget, GadgetTyp, Pos, gadget_fn, gadget_hit_fn};
 use super::data::At;
 use super::event::{Args, Ev};
-use super::geom::Point;
+use super::geom::{Point, pt};
 use super::types::{AuraMod, Element, TargetRef, ZERO_DUR, st, tag};
 use crate::sim::tables::icd;
 
@@ -108,14 +108,15 @@ impl Sim {
         if lunar {
             self.add_task(At(self.f + DEW_LASTS), |sim, &At(until)| sim.player.dew.until = until, 1);
         }
-        self.add_task((t, a.clone()), |sim, (t, a)| sim.add_dendro_core(*t, &mut a.clone()), CORE_DELAY);
+        // the place is known now: a lamp that has bloomed is no longer there when the core appears
+        if let Some(around) = self.combat.base(t).map(|b| b.hitbox.clone()) {
+            let at = pt(around.center.x, around.center.y + around.r + 0.5);
+            self.add_task((at, a.clone()), |sim, (at, a)| sim.add_dendro_core(*at, &mut a.clone()), CORE_DELAY);
+        }
         self.emit(if lunar { Ev::LunarBloom } else { Ev::Bloom }, &mut Args::Hit { target: t, atk: a });
     }
 
-    fn add_dendro_core(&mut self, t: TargetRef, a: &mut AttackEvent) {
-        let Some(around) = self.combat.base(t).map(|b| b.hitbox.clone()) else { return };
-        let pos = around.center;
-        let pos = Point { x: pos.x, y: pos.y + around.r + 0.5 };
+    fn add_dendro_core(&mut self, pos: Point, a: &mut AttackEvent) {
         let mut g = Gadget::new(self, pos, 2.0, GadgetTyp::DendroCore);
         g.duration = CORE_LIFE;
         g.on_kill = Some(gadget_fn((a.info.actor, pos), |sim, key, &(c, pos)| {

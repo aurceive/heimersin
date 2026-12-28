@@ -4,7 +4,7 @@
 use crate::num::num;
 use std::collections::BTreeMap;
 
-use super::{abil_info, attack_info, normal_cancel, pt, set, table};
+use super::{abil_info, attack_info, normal_cancel, pt, set, table, traveler};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackInfo, cb};
@@ -76,9 +76,6 @@ fn burst_frames() -> Frames {
 }
 
 pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> {
-    if let Some(k) = p.keys().find(|k| k.as_str() != "start_energy") {
-        return Err(format!("luminecryo: parameter {k} is not implemented yet"));
-    }
     let ch = &mut sim.chars[c];
     ch.energy_max = 60.0;
     ch.normal_hit_num = 5;
@@ -86,18 +83,7 @@ pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> 
     ch.burst_con = 3;
     ch.body = super::body("luminecryo");
     ch.state = Box::new(State::default());
-    // награды за задания: по умолчанию все
-    let mut m = zero_stats();
-    m[st::BASE_ATK] = num(10.0);
-    m[st::EM] = num(15.0 + 60.0);
-    m[st::BASE_HP] = num(50.0);
-    m[st::CR] = num(0.1);
-    m[st::CD] = num(0.2);
-    m[st::ER] = num(0.2);
-    m[st::HPP] = num(0.2);
-    m[st::ATKP] = num(0.2);
-    m[st::DEFP] = num(0.2);
-    sim.add_mod(c, Mod::stat_const("traveler-story-quest-buffs", -1, None, m));
+    traveler::story(sim, c, p);
     Ok(())
 }
 
