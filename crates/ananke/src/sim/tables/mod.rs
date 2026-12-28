@@ -49,3 +49,4 @@ pub mod skirk;
 pub mod iansan;
 pub mod chevreuse;
 pub mod nilou;
+pub mod kokomi;
