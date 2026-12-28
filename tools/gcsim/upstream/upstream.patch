@@ -410,3 +410,432 @@
  		return true, action.NoFailure
  	}
  	return c.Character.ActionReady(a, p)
+--- a/internal/characters/baizhu/charge.go
++++ b/internal/characters/baizhu/charge.go
+@@ -44,9 +44,10 @@ func (c *char) ChargeAttack(p map[string]int) (action.Info, error) {
+ 
+ 	c.Core.QueueAttack(
+ 		ai,
+-		combat.NewCircleHitOnTarget(
++		combat.NewCircleHit(
+ 			c.Core.Combat.Player(),
+ 			c.Core.Combat.PrimaryTarget(),
++			nil,
+ 			2.3,
+ 		),
+ 		chargeHitmark-windup,
+--- a/internal/characters/baizhu/skill.go
++++ b/internal/characters/baizhu/skill.go
+@@ -125,7 +125,7 @@ func (c *char) skillHealing() {
+ 			Caller:  c.Index(),
+ 			Target:  -1,
+ 			Message: "Universal Diagnosis Healing",
+-			Src:     skillHealPP[c.TalentLvlBurst()]*c.MaxHP() + skillHealFlat[c.TalentLvlBurst()],
++			Src:     skillHealPP[c.TalentLvlSkill()]*c.MaxHP() + skillHealFlat[c.TalentLvlSkill()],
+ 			Bonus:   c.Stat(attributes.Heal),
+ 		})
+ 	}, skillReturnTravel)
+--- a/internal/characters/ororon/asc.go
++++ b/internal/characters/ororon/asc.go
+@@ -130,7 +130,7 @@ func (c *char) hypersense(mult float64, abil string, initialTargetPos info.Point
+ 	}
+ 
+ 	enemies := c.Core.Combat.EnemiesWithinArea(combat.NewCircleHitOnTarget(initialTargetPos, nil, 15), nil)
+-	for i := 0; len(enemies) < 4 && i < len(enemies); i++ {
++	for i := 0; i < 4 && i < len(enemies); i++ {
+ 		c.Core.QueueAttack(
+ 			ai,
+ 			combat.NewBoxHitOnTarget(
+@@ -156,7 +156,7 @@ func (c *char) a1OnSkill() {
+ 		return
+ 	}
+ 	c.AddStatus(a1OnSkillKey, 15*60, true)
+-	c.SetTag(a1OnSkillKey, 0)
++	c.SetTag(a1ElectroHydroKey, 0)
+ }
+ 
+ func (c *char) a4Init() {
+--- a/internal/artifacts/blizzard/blizzard.go
++++ b/internal/artifacts/blizzard/blizzard.go
+@@ -71,6 +71,9 @@ func NewSet(c *core.Core, char *character.CharWrapper, count int, param map[stri
+ 		if !ok {
+ 			return
+ 		}
++		if ae.Info.ActorIndex != char.Index() {
++			return
++		}
+ 
+ 		// Frozen check first so we don't mistaken coexisting cryo
+ 		if r.AuraContains(attributes.Frozen) {
+--- a/internal/characters/shenhe/skill.go
++++ b/internal/characters/shenhe/skill.go
+@@ -113,6 +113,7 @@ func (c *char) makePressParticleCB() info.AttackCBFunc {
+ 		if done {
+ 			return
+ 		}
++		done = true
+ 		// Skill actually moves you in game - actual catch is anywhere from 90-110 frames, take 100 as an average
+ 		c.Core.QueueParticle(c.Base.Key.String(), 3, attributes.Cryo, c.ParticleDelay)
+ 	}
+--- a/internal/characters/mualani/asc.go
++++ b/internal/characters/mualani/asc.go
+@@ -5,10 +5,14 @@
+ 	"github.com/genshinsim/gcsim/pkg/core/info"
+ )
+ 
+-const a1Delay = 20
++const (
++	a1Delay = 20
++	a4Key   = "mualani-a4"
++)
+ 
+-func (c *char) a1cb() info.AttackCBFunc {
+-	if c.Base.Ascension < 1 {
++func (c *char) a1cb(momentumStacks int) info.AttackCBFunc {
++	// only the Surging Bite brings a Puffer
++	if c.Base.Ascension < 1 || momentumStacks < 3 {
+ 		return nil
+ 	}
+ 	done := false
+@@ -39,6 +43,11 @@
+ 		return
+ 	}
+ 	c.Core.Events.Subscribe(event.OnNightsoulBurst, func(args ...any) {
++		// the stacks last for 20s
++		if !c.StatusIsActive(a4Key) {
++			c.a4Stacks = 0
++		}
+ 		c.a4Stacks = min(c.a4Stacks+1, 3)
++		c.AddStatus(a4Key, 20*60, true)
+ 	}, "maulani-a4-nightsoul")
+ }
+--- a/internal/characters/mualani/attack.go
++++ b/internal/characters/mualani/attack.go
+@@ -126,7 +126,7 @@
+ 
+ 	c.QueueCharTask(func() {
+ 		c.momentumStacks = 0
+-		mult := bite[c.TalentLvlSkill()] + momentumBonus[c.TalentLvlSkill()]*float64(momentumStacks) + c.c1()
++		mult := bite[c.TalentLvlSkill()] + momentumBonus[c.TalentLvlSkill()]*float64(momentumStacks)
+ 		ai := info.AttackInfo{
+ 			ActorIndex:     c.Index(),
+ 			Abil:           fmt.Sprintf("Sharky's Bite (%v momentum)", momentumStacks),
+@@ -141,7 +141,7 @@
+ 
+ 		if momentumStacks >= 3 {
+ 			ai.Abil = "Sharky's Surging Bite"
+-			mult += surgingBite[c.TalentLvlSkill()]
++			mult += surgingBite[c.TalentLvlSkill()] + c.c1()
+ 		}
+ 
+ 		primaryEnemy, ok := c.Core.Combat.PrimaryTarget().(info.Enemy)
+@@ -167,7 +167,7 @@
+ 			0,
+ 			c.particleCB,
+ 			c.removeEnemyMarkCB,
+-			c.a1cb(),
++			c.a1cb(momentumStacks),
+ 		)
+ 
+ 		ai.Abil = "Shark Missile"
+--- a/internal/characters/mualani/burst.go
++++ b/internal/characters/mualani/burst.go
+@@ -44,7 +44,11 @@
+ 
+ 	// snapshot at bullet creation
+ 	var snap info.Snapshot
+-	stacks := c.a4Stacks
++	stacks := 0
++	if c.StatusIsActive(a4Key) {
++		stacks = c.a4Stacks
++		c.DeleteStatus(a4Key)
++	}
+ 	c.a4Stacks = 0
+ 	c.QueueCharTask(func() {
+ 		snap = c.Snapshot(&ai)
+--- a/internal/characters/ganyu/burst.go
++++ b/internal/characters/ganyu/burst.go
+@@ -1,6 +1,8 @@
+ package ganyu
+ 
+ import (
++	"math"
++
+ 	"github.com/genshinsim/gcsim/internal/frames"
+ 	"github.com/genshinsim/gcsim/pkg/core/action"
+ 	"github.com/genshinsim/gcsim/pkg/core/attacks"
+@@ -27,6 +29,21 @@
+ 	burstFrames[action.ActionSwap] = 122    // Q -> Swap
+ }
+ 
++func shardShare(at info.Point, e info.Target) float64 {
++	const n = 400
++	near := 0
++	reach := 2.5 + e.Shape().(*info.Circle).Radius()
++	for k := range n {
++		r := math.Sqrt(0.25 + (float64(k)+0.5)/n*90)
++		a := float64(k) * 2.399963229728653
++		x, y := at.X+r*math.Cos(a)-e.Pos().X, at.Y+r*math.Sin(a)-e.Pos().Y
++		if x*x+y*y <= reach*reach {
++			near++
++		}
++	}
++	return float64(near) / n
++}
++
+ func (c *char) Burst(p map[string]int) (action.Info, error) {
+ 	ai := info.AttackInfo{
+ 		ActorIndex: c.Index(),
+@@ -58,15 +75,18 @@
+ 					return !e.StatusIsActive(burstMarkKey)
+ 				},
+ 			)
+-			var pos info.Point
+ 			if enemy != nil {
+-				pos = enemy.Pos()
+ 				enemy.AddStatus(burstMarkKey, 1.45*60, true) // same enemy can't be targeted again for 1.45s
++				// deal dmg after a certain delay
++				c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(enemy.Pos(), nil, 2.5), 8)
+ 			} else {
+-				pos = info.CalcRandomPointFromCenter(burstArea.Shape.Pos(), 0.5, 9.5, c.Core.Rand)
++				// instead of a random point: every enemy with the chance of a shard to reach it
++				for _, e := range c.Core.Combat.Enemies() {
++					if c.Core.Rand.Float64() < shardShare(burstArea.Shape.Pos(), e) {
++						c.Core.QueueAttackWithSnap(ai, snap, combat.NewSingleTargetHit(e.Key()), 8)
++					}
++				}
+ 			}
+-			// deal dmg after a certain delay
+-			c.Core.QueueAttackWithSnap(ai, snap, combat.NewCircleHitOnTarget(pos, nil, 2.5), 8)
+ 
+ 			// A4:
+ 			// Celestial Shower grants a 20% Cryo DMG Bonus to active party members in the AoE.
+@@ -87,6 +107,9 @@
+ 				// c4 lingers for 3s
+ 				increase := i%180 == 0
+ 				for _, e := range enemies {
++					if !e.StatusIsActive(c4Key) {
++						e.RemoveTag(c4Key)
++					}
+ 					e.AddStatus(c4Key, c4Dur, true)
+ 					if increase {
+ 						c4Stacks := min(e.GetTag(c4Key)+1, 5)
+--- a/internal/characters/ganyu/cons.go
++++ b/internal/characters/ganyu/cons.go
+@@ -29,7 +29,7 @@
+ 			return
+ 		}
+ 		e.AddResistMod(info.ResistMod{
+-			Base:  modifier.NewBaseWithHitlag(c1Key, 300),
++			Base:  modifier.NewBaseWithHitlag(c1Key, 360),
+ 			Ele:   attributes.Cryo,
+ 			Value: -0.15,
+ 		})
+--- a/internal/characters/alhaitham/burst.go
++++ b/internal/characters/alhaitham/burst.go
+@@ -33,7 +33,7 @@
+ 		Element:    attributes.Dendro,
+ 		Durability: 25,
+ 		Mult:       burstAtk[c.TalentLvlBurst()],
+-		FlatDmg:    burstEm[c.TalentLvlSkill()] * c.Stat(attributes.EM),
++		FlatDmg:    burstEm[c.TalentLvlBurst()] * c.Stat(attributes.EM),
+ 	}
+ 
+ 	// X number of hits depending on mirrors when casted
+--- a/internal/characters/yoimiya/aimed.go
++++ b/internal/characters/yoimiya/aimed.go
+@@ -112,7 +112,8 @@
+ 	)
+ 
+ 	// Kindling Arrows
+-	if hold >= attacks.AimParamLv2 {
++	// none under the skill
++	if hold >= attacks.AimParamLv2 && !c.StatusIsActive(skillKey) {
+ 		ai.ICDTag = attacks.ICDTagExtraAttack
+ 		ai.Mult = aimExtra[c.TalentLvlAttack()]
+ 
+--- a/internal/characters/yoimiya/asc.go
++++ b/internal/characters/yoimiya/asc.go
+@@ -52,6 +52,9 @@
+ // possesses when using Ryuukin Saxifrage. Each stack increases this ATK Bonus
+ // by 1%.
+ func (c *char) a4() {
++	if !c.StatusIsActive(a1Key) {
++		c.a1Stacks = 0
++	}
+ 	c.a4Bonus[attributes.ATKP] = 0.1 + float64(c.a1Stacks)*0.01
+ 	for _, x := range c.Core.Player.Chars() {
+ 		if x.Index() == c.Index() {
+--- a/internal/characters/clorinde/clorinde.go
++++ b/internal/characters/clorinde/clorinde.go
+@@ -1,6 +1,7 @@
+ package clorinde
+ 
+ import (
++	"github.com/genshinsim/gcsim/pkg/core/event"
+ 	tmpl "github.com/genshinsim/gcsim/internal/template/character"
+ 	"github.com/genshinsim/gcsim/pkg/core"
+ 	"github.com/genshinsim/gcsim/pkg/core/action"
+@@ -41,6 +42,12 @@
+ 	c.a4Init()
+ 	c.c1()
+ 	c.c4()
++	// the Night Vigil ends when she leaves the field
++	c.Core.Events.Subscribe(event.OnCharacterSwap, func(args ...any) {
++		if args[0].(int) == c.Index() {
++			c.DeleteStatus(skillStateKey)
++		}
++	}, "clorinde-exit")
+ 	return nil
+ }
+ 
+--- a/internal/characters/navia/burst.go
++++ b/internal/characters/navia/burst.go
+@@ -129,7 +129,7 @@
+ 
+ 	// enemy found: choose random point between 0 and 1.2m from their pos
+ 	if enemy != nil {
+-		return info.CalcRandomPointFromCenter(enemy.Pos(), 0, 1.2, c.Core.Rand)
++		return enemy.Pos()
+ 	}
+ 
+ 	// no enemy: targeting is randomly between 1m and 6m from player pos + Y: 4
+--- a/internal/characters/navia/cons.go
++++ b/internal/characters/navia/cons.go
+@@ -58,7 +58,7 @@
+ 		}
+ 		c.Core.QueueAttack(
+ 			ai,
+-			combat.NewCircleHitOnTarget(info.CalcRandomPointFromCenter(e.Pos(), 0, 1.2, c.Core.Rand), nil, 3),
++			combat.NewCircleHitOnTarget(e.Pos(), nil, 3),
+ 			0,
+ 			30, // somewhere between 28-31
+ 			c.burstCB(),
+--- a/internal/characters/navia/skill.go
++++ b/internal/characters/navia/skill.go
+@@ -180,6 +180,9 @@
+ 					}
+ 				}
+ 				c.Core.Log.NewEvent(fmt.Sprintf("target %v hit %v times", t.Key(), hits), glog.LogCharacterEvent, c.Index())
++				if hits == 0 {
++					continue
++				}
+ 				// Applies damage based on the hits
+ 				ai.Mult = skillshotgun[c.TalentLvlSkill()] * skillMultiplier[hits]
+ 				c.Core.QueueAttackWithSnap(
+@@ -350,8 +353,8 @@
+ 			}
+ 
+ 			// approximate sucking in as 0.4m per frame (~8m distance took 20f to arrive at gorou)
+-			distance := cs.Pos().Distance(c.Core.Combat.Player().Pos())
+-			travel := int(math.Ceil(distance / 0.4))
++			// a shard lies 2.5 m away on average, not at a random point
++			travel := int(math.Ceil(2.5 / 0.4))
+ 			// if the crystal won't arrive before the shot is fired, skip
+ 			if c.Core.F+travel >= firingTimeF {
+ 				continue
+--- a/internal/characters/wriothesley/asc.go
++++ b/internal/characters/wriothesley/asc.go
+@@ -118,15 +118,19 @@
+ 	}, "wriothesley-a4-heal")
+ }
+ 
+-func (c *char) applyA4(dur int) {
++func (c *char) applyA4() {
+ 	if c.Base.Ascension < 4 {
+ 		return
+ 	}
+ 	m := make([]float64, attributes.EndStatType)
+ 	c.AddStatMod(character.StatMod{
+-		Base:         modifier.NewBaseWithHitlag("wriothesley-a4", dur),
++		Base:         modifier.NewBase("wriothesley-a4", -1),
+ 		AffectedStat: attributes.ATKP,
+ 		Amount: func() []float64 {
++			// the Edict belongs to the Chilling Penalty and ends with it
++			if !c.StatusIsActive(skillKey) {
++				return nil
++			}
+ 			m[attributes.ATKP] = float64(c.a4Stack) * 0.06
+ 			return m
+ 		},
+--- a/internal/characters/wriothesley/cons.go
++++ b/internal/characters/wriothesley/cons.go
+@@ -433,9 +433,7 @@
+ 	if c.Base.Cons < 6 {
+ 		return
+ 	}
+-	if !c.skillBuffActiveNa() {
+-		return
+-	}
++	// the punch itself may have taken his HP below 50%
+ 	if ai.AttackTag != attacks.AttackTagDirectStellarConduct {
+ 		return
+ 	}
+--- a/internal/characters/wriothesley/skill.go
++++ b/internal/characters/wriothesley/skill.go
+@@ -42,7 +42,7 @@
+ 	c.resetC1SkillExtension()
+ 
+ 	c.AddStatus(skillKey, 10*60+skillCDDelay, true)
+-	c.applyA4(10*60 + skillCDDelay)
++	c.applyA4()
+ 	c.SetCDWithDelay(action.ActionSkill, 16*60, skillCDDelay)
+ 
+ 	return action.Info{
+--- a/internal/characters/furina/attack.go
++++ b/internal/characters/furina/attack.go
+@@ -84,18 +84,19 @@
+ }
+ 
+ func (c *char) Attack(p map[string]int) (action.Info, error) {
++	n := c.NormalCounter // the counter has moved on by the time of the hit
+ 	ai := info.AttackInfo{
+ 		ActorIndex:         c.Index(),
+-		Abil:               fmt.Sprintf("Normal %v", c.NormalCounter),
++		Abil:               fmt.Sprintf("Normal %v", n),
+ 		AttackTag:          attacks.AttackTagNormal,
+ 		ICDTag:             attacks.ICDTagNormalAttack,
+ 		ICDGroup:           attacks.ICDGroupDefault,
+-		StrikeType:         attackStrikeType[c.NormalCounter],
++		StrikeType:         attackStrikeType[n],
+ 		Element:            attributes.Physical,
+ 		Durability:         25,
+-		Mult:               attack[c.NormalCounter][c.TalentLvlAttack()],
++		Mult:               attack[n][c.TalentLvlAttack()],
+ 		HitlagFactor:       0.01,
+-		HitlagHaltFrames:   attackHitlagHaltFrame[c.NormalCounter] * 60,
++		HitlagHaltFrames:   attackHitlagHaltFrame[n] * 60,
+ 		CanBeDefenseHalted: true,
+ 	}
+ 
+@@ -113,23 +114,23 @@
+ 				ai.FlatDmg = c.c6BonusDMG()
+ 				c6cb = c.c6cb
+ 			}
+-			switch c.NormalCounter {
++			switch n {
+ 			case 0, 3:
+ 				ap = combat.NewBoxHitOnTarget(
+ 					c.Core.Combat.Player(),
+-					info.Point{Y: attackOffsets[c6Index][c.NormalCounter]},
+-					attackHitboxes[c6Index][c.NormalCounter][0],
+-					attackHitboxes[c6Index][c.NormalCounter][1],
++					info.Point{Y: attackOffsets[c6Index][n]},
++					attackHitboxes[c6Index][n][0],
++					attackHitboxes[c6Index][n][1],
+ 				)
+ 			case 1, 2:
+ 				ap = combat.NewCircleHitOnTarget(
+ 					c.Core.Combat.Player(),
+-					info.Point{Y: attackOffsets[c6Index][c.NormalCounter]},
+-					attackHitboxes[c6Index][c.NormalCounter][0],
++					info.Point{Y: attackOffsets[c6Index][n]},
++					attackHitboxes[c6Index][n][0],
+ 				)
+ 			}
+ 			c.Core.QueueAttack(ai, ap, 0, 0, c.arkheCB, c6cb)
+-		}, attackHitmarks[c.NormalCounter],
++		}, attackHitmarks[n],
+ 	)
+ 
+ 	defer c.AdvanceNormalIndex()

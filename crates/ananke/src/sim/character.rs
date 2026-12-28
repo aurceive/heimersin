@@ -109,6 +109,10 @@ pub trait Kit: Send + Sync {
     fn takes_healing(&self) -> bool {
         true
     }
+    /// Healing by others turns into this part of it as a Bond of Life now.
+    fn heals_into_debt(&self, _sim: &Sim, _c: usize) -> Option<f64> {
+        None
+    }
     /// The Nightsoul's Blessing cannot end during this animation of the hero on the field.
     fn blessing_holds(&self, _s: super::types::AnimState) -> bool {
         false

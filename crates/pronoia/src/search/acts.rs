@@ -47,15 +47,25 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         // луч: длина в кадрах, удар раз в секунду; без длины — пока не кончится расшифровка
         "sandrone" => v.extend(BEAMS.map(|b| (b, false))),
         "mitya" => v.extend([("skill[hold=1]", true), ("skill[recast=1]", false), ("charge", false)]),
-        "faruzan" | "yelan" => v.push(("aim", false)),
+        "faruzan" | "yelan" | "ororon" | "ganyu" => v.push(("aim", false)),
         // the early charge only takes the debt, and a dash must follow it
         "arlecchino" => v.extend([("charge", false), (EARLY_CHARGE, false)]),
         // hers is the choice between the rings and the bike, and how long the charged attack on it lasts
         "mavuika" => v.extend([("skill[hold=1]", true), ("skill[recast=1]", false), ("charge", false), ("charge[final=1]", false), (CUT_DASH, false)]),
         // on the rope he goes towards the blind spot; there is nothing else to choose
         "kinich" => v = vec![("attack[direction=0]", false), ("dash", false), ("jump", false), ("skill", true), ("burst", true)],
+        // she plunges only from the charged attack
+        "varesa" => v.push(("charge, high_plunge", false)),
+        // on the board momentum comes with movement, once in 42 frames: 43 frames of walking are two touches and 85 are three
+        "mualani" => v.extend([("walk[f=43]", false), ("walk[f=85]", false), ("charge", false)]),
+        // the held skill ends in the air, and the plunge from there is his cheapest way to a mirror
+        "alhaitham" => v.extend([("skill[hold=1], low_plunge", true), ("charge", false)]),
+        // a full charge, or one with three kindling arrows
+        "yoimiya" => v.extend([("aim", false), ("aim[hold=4]", false)]),
+        // a long shot pulls the shards of crystallize to her
+        "navia" => v.push(("skill[hold=1]", false)),
         "linnea" => v.push((CRUSH, true)),
-        "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" => v.extend([("skill[hold=1]", true), ("charge", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),
         // the plunge is only possible right after the skill, and nothing else is until then
         "kaedeharakazuha" => v.extend([("skill[hold=1]", true), ("high_plunge", false), ("charge", false)]),
