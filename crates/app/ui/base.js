@@ -51,6 +51,8 @@ function nameAll() {
   for (const x of [everyone, pick, arms, suits].flatMap(Object.values)) { x.ru ??= x.name; x.name = lang === 'ru' ? x.ru : x.en || x.ru; }
 }
 const inSquad = k => k.replace(/^(aether|lumine)(?=.)/, 'traveler');
+/** For sorting keys of characters, weapons or sets from the newest (docs/design.md). What the list does not know yet is newer still. */
+const AGE = new Map(RELEASED.map((k, i) => [k, i])), age = k => AGE.get(inSquad(k)) ?? -1, newer = (a, b) => age(a) - age(b);
 const squadId = keys => keys.map(inSquad).sort().join('-');
 /** `pick` is what the simulator supports; `everyone`, `arms` and `suits` are all characters, weapons and sets. */
 const everyone = {}, pick = {}, arms = {}, suits = {};

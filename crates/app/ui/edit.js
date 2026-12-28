@@ -311,7 +311,7 @@ function chooseWeapon(x) {
     on: k => { shut(); if (k !== x.weapon) edit1(x.key, x => Object.assign(x, {weapon: k, refine: pick[k].refine, params: clone(pick[k].params), arm: undefined})); }});
 }
 function chooseSets(x) {
-  choose({title: T('Artifact sets'), note: T('One set is four pieces, two sets are two pieces each.'), most: 2, chosen: x.sets.map(p => p.key), list: [...meta.sets].sort((a, b) => a.name.localeCompare(b.name, lang)).map(s => ({key: s.key, name: s.name, words: words(s), node: suitFace(s.key)})),
+  choose({title: T('Artifact sets'), note: T('One set is four pieces, two sets are two pieces each.'), most: 2, chosen: x.sets.map(p => p.key), list: [...meta.sets].sort((a, b) => newer(a.key, b.key)).map(s => ({key: s.key, name: s.name, words: words(s), node: suitFace(s.key)})),
     done: v => edit1(x.key, x => { if (v.join() !== x.sets.map(p => p.key).join()) x.sets = v.map(key => ({key, count: v.length === 1 ? 4 : 2})); })});
 }
 /** Take the whole team from a link, a file or a config. */

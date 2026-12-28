@@ -132,7 +132,7 @@ function swapArm(k) {
   const v = armSwap, box = h('div', {class: 'cards'}), cls = everyone[k].weapon, of = x => arms[low(x.key)] || {name: x.key, rarity: 1, ru: '', en: x.key}, now = mine.weapons.findIndex(y => y.location && wearer(y.location) === wearer(k)), before = heroStats(k), worn = wornBy('artifacts', k);
   const take = i => { putMine(m => giveTo(m, 'weapons', i, goodName(k)), () => {}); behind = true; ownHero(k); };
   const card = i => { const x = mine.weapons[i]; return h('article', {class: 'gear-card' + (i === now ? ' current' : '')}, h('button', {type: 'button', class: 'cover', 'aria-label': T('Equip: {0}', of(x).name), onclick: () => i === now ? shut() : take(i)}), armFace(x), i !== now && before && changes(before, heroStats(k, worn, x), 3), holder(x, k)); };
-  const by = {level: (a, b) => a.level - b.level || of(a).rarity - of(b).rarity, star: (a, b) => of(a).rarity - of(b).rarity || a.level - b.level, atk: (a, b) => (armStats(a)[0]?.[1] || 0) - (armStats(b)[0]?.[1] || 0), name: (a, b) => -of(a).name.localeCompare(of(b).name, lang)};
+  const by = {level: (a, b) => a.level - b.level || of(a).rarity - of(b).rarity, star: (a, b) => of(a).rarity - of(b).rarity || a.level - b.level, atk: (a, b) => (armStats(a)[0]?.[1] || 0) - (armStats(b)[0]?.[1] || 0), age: (a, b) => -newer(low(a.key), low(b.key))};
   const all = mine.weapons.map((x, i) => i).filter(i => of(mine.weapons[i]).class === cls);
   const fill = () => {
     const list = all.filter(i => { const x = mine.weapons[i]; return called(of(x), v.q) && (!v.star.size || v.star.has(of(x).rarity)) && (!v.free || !x.location || i === now); }).sort((a, b) => (b === now) - (a === now) || (v.up ? 1 : -1) * by[v.sort](mine.weapons[a], mine.weapons[b]) || a - b);
@@ -140,7 +140,7 @@ function swapArm(k) {
     if (list.length) grow(box, list, card); else box.replaceChildren(all.length ? nothing(reset) : blank(cls, T('No weapons of this type yet'), T('Import your inventory from a GOOD file or add weapons by hand.')));
   };
   const reset = () => { Object.assign(v, {q: '', star: new Set(), free: false}); swapArm(k); };
-  const bar = listBar([searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), starToggles([5, 4, 3], v.star, fill), freeToggle(v, fill)], sorter([['level', T('Level')], ['star', T('Rarity')], ['atk', T('Base ATK')], ['name', T('Name')]], v, fill), reset);
+  const bar = listBar([searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), starToggles([5, 4, 3], v.star, fill), freeToggle(v, fill)], sorter([['level', T('Level')], ['star', T('Rarity')], ['atk', T('Base ATK')], ['age', T('Release')]], v, fill), reset);
   fill();
   swapWindow(k, T('Change the weapon'), cls, act('plus', T('Add weapon'), () => armGrid(T('Add weapon'), {cls, back: () => swapArm(k), on: w => { putMine(m => { m.weapons.push(newArm(w)); giveTo(m, 'weapons', m.weapons.length - 1, goodName(k)); }, () => {}); behind = true; editArm(mine.weapons.length - 1, heroDone(k), () => ownHero(k)); }})), bar.row, box);
 }
@@ -185,7 +185,7 @@ function suitPicker(v, list, fill) {
   if (!count()[v.set]) v.set = '';
   const shown = h('span'), draw = () => shown.replaceChildren(...v.set ? [suitFace(v.set), h('span', {class: 'cut'}, suitName(v.set))] : [icon('flower'), h('span', {class: 'dim'}, T('All sets'))]), put = k => { v.set = k; draw(); fill(); };
   draw();
-  return tileButton(T('Set'), shown, () => { const n = count(); return {search: T('Search artifact sets'), list: [{key: '', face: iconTile(icon('flower')), text: T('All sets'), note: String(list().length), now: !v.set}, ...Object.keys(n).sort((a, b) => suitName(a).localeCompare(suitName(b), lang)).map(k => ({key: k, face: setTile(k), text: suitName(k), words: suitWords(k), note: String(n[k]), now: v.set === k}))], on: put}; });
+  return tileButton(T('Set'), shown, () => { const n = count(); return {search: T('Search artifact sets'), list: [{key: '', face: iconTile(icon('flower')), text: T('All sets'), note: String(list().length), now: !v.set}, ...Object.keys(n).sort(newer).map(k => ({key: k, face: setTile(k), text: suitName(k), words: suitWords(k), note: String(n[k]), now: v.set === k}))], on: put}; });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -205,7 +205,7 @@ function editPiece(i, {slot = 'flower', who = '', done, back, draft}) {
   }}, i === null ? T('Add artifact') : T('Save'));
   const field = (label, button) => h('div', {class: 'field'}, h('span', {class: 'dim'}, label), button);
   /** Everyone the piece can be on, by their names in the file. */
-  const wearers = () => [...new Set([...mine.characters.filter(c => everyone[low(c.key)]).map(c => wearer(c.key) === 'traveler' ? 'Traveler' : c.key), ...x.location && !mine.characters.some(c => wearer(c.key) === wearer(x.location)) ? [x.location] : []])].sort((a, b) => hero(whose({location: a})).name.localeCompare(hero(whose({location: b})).name, lang));
+  const wearers = () => [...new Set([...mine.characters.filter(c => everyone[low(c.key)]).map(c => wearer(c.key) === 'traveler' ? 'Traveler' : c.key), ...x.location && !mine.characters.some(c => wearer(c.key) === wearer(x.location)) ? [x.location] : []])].sort((a, b) => newer(whose({location: a}), whose({location: b})));
   // typing and roll buttons only update what is on the screen: replacing it in the middle of a change would lose the focus and the click
   let parts = [], chip, main, levels, foot, chosen = x.level;
   /** The piece without values that cannot be: they say nothing about its rolls. */
@@ -255,7 +255,7 @@ function editPiece(i, {slot = 'flower', who = '', done, back, draft}) {
     // rolls come every four levels, so a level in between is only offered when the piece came with it
     levels = steps(T('Level'), [...new Set([...Array.from({length: x.rarity + 1}, (_, n) => 4 * n), x.level])].sort((a, b) => a - b).map(n => [n, '+' + n]), x.level, n => { x.level = chosen = n; sync(); }, 'l');
     box.replaceChildren(h('div', {class: 'stack'},
-      h('div', {class: 'piece-top'}, h('div', {class: 'pic r' + x.rarity}, setPicture(x), chip), h('div', {class: 'stack'}, tileButton(T('Set'), x.setKey ? [suitFace(low(x.setKey)), h('span', {class: 'cut'}, suitName(x.setKey))] : h('span', {class: 'dim'}, T('Choose a set')), () => ({search: T('Search artifact sets'), list: Object.values(suits).sort((a, b) => a.name.localeCompare(b.name, lang)).map(s => ({key: s.key, face: setTile(s.key), text: s.name, words: suitWords(s.key), now: low(x.setKey) === s.key})), on: k => { x.setKey = goodKey(suits[k].en); draw(); }}), {'data-f': 'set'}),
+      h('div', {class: 'piece-top'}, h('div', {class: 'pic r' + x.rarity}, setPicture(x), chip), h('div', {class: 'stack'}, tileButton(T('Set'), x.setKey ? [suitFace(low(x.setKey)), h('span', {class: 'cut'}, suitName(x.setKey))] : h('span', {class: 'dim'}, T('Choose a set')), () => ({search: T('Search artifact sets'), list: Object.values(suits).sort((a, b) => newer(a.key, b.key)).map(s => ({key: s.key, face: setTile(s.key), text: s.name, words: suitWords(s.key), now: low(x.setKey) === s.key})), on: k => { x.setKey = goodKey(suits[k].en); draw(); }}), {'data-f': 'set'}),
         toggleOne(T('Slot'), Object.entries(SLOT).map(([s, n]) => [s, icon(s), T(n)]), x.slotKey, s => { x.slotKey = s; if (!MAINS[s].includes(x.mainStatKey)) x.mainStatKey = MAINS[s][0]; x.substats = x.substats.map(y => y.key === x.mainStatKey ? {key: '', value: 0} : y); draw(); }))),
       h('div', {class: 'fields two'}, field(T('Main stat'), tileButton(T('Main stat'), [statIcon(GOOD_STAT[x.mainStatKey]), h('span', {class: 'cut'}, stat(GOOD_STAT[x.mainStatKey]))], () => ({list: MAINS[x.slotKey].map(k => ({...statOption(k), now: k === x.mainStatKey})), on: k => { x.mainStatKey = k; x.substats = x.substats.map(y => y.key === k ? {key: '', value: 0} : y); draw(); }}), {'data-f': 'main', disabled: MAINS[x.slotKey].length < 2})), main),
       h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Rarity')), steps(T('Rarity'), stars.map(n => [n, n + '★']), x.rarity, n => { x.rarity = n; x.level = chosen = Math.min(x.level, top()); draw(); }, 'r')),

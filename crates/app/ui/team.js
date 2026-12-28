@@ -78,7 +78,7 @@ function teamBar(v, teams, sorts, fill) {
   const n = {}, chips = h('div', {class: 'who-chips'});
   for (const keys of teams) for (const k of keys.map(inSquad)) n[k] = (n[k] || 0) + 1;
   for (const k of v.who) if (!n[k]) v.who.delete(k);
-  const redraw = () => { draw(); fill(); }, known = Object.keys(n).sort((a, b) => hero(a).name.localeCompare(hero(b).name, lang));
+  const redraw = () => { draw(); fill(); }, known = Object.keys(n).sort((a, b) => newer(a, b));
   const button = h('button', {type: 'button', class: 'choose', 'aria-haspopup': 'true', onclick: () => tilePick({title: T('Characters in the team'), search: T('Name'), list: known.map(k => ({...heroOption(k), note: String(n[k]), now: v.who.has(k)})), on: k => { if (!v.who.delete(k)) v.who.add(k); redraw(); }})}, h('span', {}, icon('people'), h('span', {class: 'dim'}, T('Characters in the team'))), icon('down'));
   const draw = () => { chips.hidden = !v.who.size; chips.replaceChildren(...[...v.who].map(k => h('button', {type: 'button', class: 'who-chip', 'aria-label': T('Remove {0}', hero(k).name), onclick: () => { v.who.delete(k); redraw(); }}, face(k, 'round'), hero(k).name, icon('close')))); };
   draw();
