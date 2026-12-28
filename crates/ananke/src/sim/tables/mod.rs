@@ -60,3 +60,4 @@ pub mod varesa;
 pub mod mualani;
 pub mod ganyu;
 pub mod alhaitham;
+pub mod yoimiya;

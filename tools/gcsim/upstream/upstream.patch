@@ -642,3 +642,27 @@
  	}
  
  	// X number of hits depending on mirrors when casted
+--- a/internal/characters/yoimiya/aimed.go
++++ b/internal/characters/yoimiya/aimed.go
+@@ -112,7 +112,8 @@
+ 	)
+ 
+ 	// Kindling Arrows
+-	if hold >= attacks.AimParamLv2 {
++	// none under the skill
++	if hold >= attacks.AimParamLv2 && !c.StatusIsActive(skillKey) {
+ 		ai.ICDTag = attacks.ICDTagExtraAttack
+ 		ai.Mult = aimExtra[c.TalentLvlAttack()]
+ 
+--- a/internal/characters/yoimiya/asc.go
++++ b/internal/characters/yoimiya/asc.go
+@@ -52,6 +52,9 @@
+ // possesses when using Ryuukin Saxifrage. Each stack increases this ATK Bonus
+ // by 1%.
+ func (c *char) a4() {
++	if !c.StatusIsActive(a1Key) {
++		c.a1Stacks = 0
++	}
+ 	c.a4Bonus[attributes.ATKP] = 0.1 + float64(c.a1Stacks)*0.01
+ 	for _, x := range c.Core.Player.Chars() {
+ 		if x.Index() == c.Index() {
