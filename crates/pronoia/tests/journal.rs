@@ -2,7 +2,7 @@
 
 use pronoia::build::{Art, Squad};
 use pronoia::kqms::{SANDS, sub};
-use pronoia::search::journal::{Journal, build, stat_name};
+use pronoia::search::journal::{Journal, Look, SURE, build, stat_name};
 use pronoia::search::measure::{CHECK_SEED, Measure};
 use rayon::prelude::*;
 
@@ -125,4 +125,87 @@ fn gradient_matches_differences() {
         }
         assert!(some > 10);
     }
+}
+
+/// Every squad there is.
+fn squads() -> Vec<String> {
+    let dir = format!("{}/../../rotations", env!("CARGO_MANIFEST_DIR"));
+    let mut all: Vec<String> = std::fs::read_dir(dir).unwrap().map(|x| x.unwrap()).filter(|x| x.path().join("best.txt").exists()).map(|x| x.file_name().into_string().unwrap()).collect();
+    all.sort();
+    all
+}
+
+/// The table says the same as the formulas: which builds it holds for exactly, and the damage to rounding. Builds are near
+/// the recorded one, so that every squad has some with the same course of the fight, and far from it.
+#[test]
+fn table_equals_formulas() {
+    use ananke_journal::journal::Formula;
+    let n = ananke::stats::FULL_STATS;
+    let er = ananke::gcsl::names::Stat::from_name("er").unwrap().0 as usize;
+    let all = squads();
+    assert!(all.len() > 15);
+    all.par_iter().for_each(|squad| {
+        let m = Measure::new(14400, 6).energy(480, 720, 4, CHECK_SEED);
+        let j = Journal::new(&m, &config(squad)).expect("journal");
+        let parts: Vec<(&Formula, f64)> = j.parts.iter().enumerate().map(|(i, f)| (&**f, 1.0 + i as f64 / 7.0)).collect();
+        let mut x = 1u64;
+        let mut next = || {
+            x = ananke::sim::data::mix(x.wrapping_add(0x9E37_79B9_7F4A_7C15));
+            (x >> 11) as f64 / (1u64 << 53) as f64
+        };
+        // nothing is still; Energy Recharge is; everybody but the first hero is
+        for what in 0..3 {
+            let still: Vec<bool> = (0..j.base.len()).map(|i| [false, i % n == er, i >= n][what]).collect();
+            let known: Vec<Option<f64>> = j.base.iter().zip(&still).map(|(v, s)| s.then_some(*v)).collect();
+            let t = Formula::collapse(&parts, &known, 0).expect("table");
+            let (mut buf, mut both) = (vec![], 0);
+            for k in 0..300 {
+                // the usual size of a stat of an artifact is a tenth of these
+                let far = [0.3, 1e-3, 0.03, 0.3, 1.0, 3.0][k % 6];
+                // one stat, half of them or all
+                let one = (next() * j.base.len() as f64) as usize;
+                let b: Vec<f64> = j.base.iter().enumerate().map(|(i, v)| if still[i] || k % 6 == 0 && i != one || k > 5 && next() < 0.5 { *v } else { v * (1.0 + far * (next() - 0.4)) + if v.abs() < 5.0 { far * (next() - 0.4) } else { 0.0 } }).collect();
+                let by: Option<Vec<f64>> = parts.iter().map(|(f, k)| f.damage(&b, &mut buf).map(|d| d * k)).collect();
+                let one = t.damage(&b, &mut buf);
+                assert_eq!(by.is_some(), one.is_some(), "{squad} {what} {k}: guards");
+                if let (Some(v), Some(d)) = (by, one) {
+                    let v: f64 = v.iter().sum();
+                    assert!((d / v - 1.0).abs() < 1e-12, "{squad} {what} {k}: {d}, not {v}");
+                    both += 1;
+                }
+            }
+            println!("{squad} {what}: {both} of 300, {:?} for {:?}", t.size(), parts.iter().fold((0, 0), |a, p| (a.0 + p.0.size().0, a.1 + p.0.size().1)));
+            assert!(both >= 20, "{squad} {what}: {both}");
+        }
+    });
+}
+
+/// The table is made after enough builds, answers for the builds it was made for, and only for them.
+#[test]
+fn table_is_made_in_time() {
+    for squad in ["user", "flins", "sandrone"] {
+        let m = Measure::new(14400, 6).energy(480, 720, 8, CHECK_SEED);
+        let j = Journal::new(&m, &config(squad)).expect("journal");
+        let still: Vec<bool> = (0..j.base.len()).map(|i| i >= ananke::stats::FULL_STATS).collect();
+        let mut buf = vec![];
+        let exact = j.mean(&j.base, &mut buf).unwrap();
+        assert!(matches!(j.look(&j.base, &mut buf), Look::Unknown));
+        assert!((0..40).all(|_| j.count(&j.base, &still)), "{squad}");
+        let Look::About(v) = j.look(&j.base, &mut buf) else { panic!("{squad}") };
+        assert!((v / exact - 1.0).abs() < SURE / 100.0, "{squad}");
+        // another hero's stat: the table is not for this build
+        let mut b = j.base.clone();
+        b[ananke::stats::FULL_STATS + 1] += 1.0;
+        assert!(matches!(j.look(&b, &mut buf), Look::Unknown), "{squad}");
+    }
+}
+
+/// A rotation whose fights have little in common is left as it is.
+#[test]
+fn table_is_not_made_in_vain() {
+    let m = Measure::new(14400, 6).energy(480, 720, 12, CHECK_SEED);
+    let j = Journal::new(&m, &config("hutao")).expect("journal");
+    let still = vec![false; j.base.len()];
+    assert!(!(0..40).all(|_| j.count(&j.base, &still)));
+    assert!(matches!(j.look(&j.base, &mut vec![]), Look::Unknown));
 }

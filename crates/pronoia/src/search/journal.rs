@@ -9,9 +9,10 @@ use engine::journal::{self, Formula};
 pub use engine::journal::Build;
 use engine::sim::SimResult;
 use rayon::prelude::*;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, OnceLock};
 
-use super::measure::Measure;
+use super::measure::{FAILED, Measure, Outcome};
 use super::taped::measure::Measure as Taped;
 
 /// Урон ротации по всем раскладам меры.
@@ -22,6 +23,33 @@ pub struct Journal {
     pub whole: Vec<bool>,
     /// Сборка, с которой сыграны бои.
     pub base: Build,
+    /// All the formulas collapsed into one, once enough builds are counted, if that pays.
+    table: OnceLock<Table>,
+    counted: AtomicUsize,
+}
+
+struct Table {
+    mean: Formula,
+    /// Stats the table was made for.
+    still: Vec<Option<f64>>,
+}
+
+/// How many builds to count by the formulas themselves before collapsing them: collapsing takes about as long.
+const WORTH: usize = 24;
+/// How many times shorter the table has to be.
+const GAIN: usize = 6;
+/// The table differs from the formulas only by rounding, less than this share by a wide margin. Whatever is decided by a
+/// smaller difference has to be counted by the formulas.
+pub const SURE: f64 = 1e-10;
+
+/// What the table says about a build.
+pub enum Look {
+    /// The mean, to within [`SURE`].
+    About(f64),
+    /// Some fight may go another way.
+    Broken,
+    /// There is no table for this build.
+    Unknown,
 }
 
 /// Статы сборки из конфига.
@@ -61,7 +89,50 @@ impl Journal {
             }
         }
         let (parts, whole) = all.into_iter().map(|x| x.expect("every roll")).unzip();
-        Ok(Journal { parts, whole, base })
+        Ok(Journal { parts, whole, base, table: OnceLock::new(), counted: AtomicUsize::new(0) })
+    }
+
+    /// The mean over the fights, equal to that of the fights to the bit; `None` if some fight may go another way.
+    pub fn mean(&self, b: &Build, buf: &mut Vec<f64>) -> Option<f64> {
+        let mut v = Vec::with_capacity(self.parts.len());
+        for (f, &whole) in self.parts.iter().zip(&self.whole) {
+            v.push(Some(Outcome { value: f.damage(b, buf)? * 60.0 / f.frames.max(1) as f64, whole }));
+        }
+        Some(Measure::mean(v))
+    }
+
+    /// The same by the table, if there is one yet: much faster, but only to within [`SURE`].
+    pub fn look(&self, b: &Build, buf: &mut Vec<f64>) -> Look {
+        let Some(t) = self.table.get() else { return Look::Unknown };
+        if t.still.iter().zip(b).any(|(s, x)| s.is_some_and(|s| s.to_bits() != x.to_bits())) {
+            return Look::Unknown;
+        }
+        t.mean.damage(b, buf).map_or(Look::Broken, Look::About)
+    }
+
+    /// One more build is counted by the formulas. After enough of them the table is made, for builds that have the same
+    /// stats as `b` wherever `still` says so. `false` if it is not worth it: then it is not for the other records of the
+    /// same rotation either.
+    pub fn count(&self, b: &Build, still: &[bool]) -> bool {
+        if self.counted.fetch_add(1, Ordering::Relaxed) + 1 != WORTH {
+            return true;
+        }
+        let still: Vec<Option<f64>> = b.iter().zip(still).map(|(x, s)| s.then_some(*x)).collect();
+        let n = self.parts.len() as f64;
+        let parts: Vec<(&Formula, f64)> = self.parts.iter().map(|f| (&**f, 60.0 / f.frames.max(1) as f64 / n)).collect();
+        // a build that fails too often has no mean to look up, and says nothing about the others
+        if Measure::mean(self.whole.iter().map(|&whole| Some(Outcome { value: 0.0, whole }))) == FAILED {
+            return true;
+        }
+        let Some(mean) = Formula::collapse(&parts, &still, GAIN) else { return false };
+        let _ = self.table.set(Table { mean, still });
+        true
+    }
+
+    /// Memory for the formulas, bytes.
+    pub fn bytes(&self) -> usize {
+        let table = self.table.get().map_or(0, |t| t.mean.bytes());
+        self.parts.iter().map(|f| f.bytes()).sum::<usize>() + table
     }
 
     /// Урон и длина боя в каждом раскладе; `None` — ход боя мог измениться.

@@ -13,8 +13,8 @@ use std::sync::Arc;
 use ananke::gcsl::names::Stat;
 use ananke::stats::FULL_STATS;
 
-use super::journal::{Build, Journal, build};
-use super::measure::{FAILED, Measure, Outcome};
+use super::journal::{Build, Journal, Look, SURE, build};
+use super::measure::{FAILED, Measure};
 use crate::kqms::SUBS;
 
 pub const SLOTS: usize = 5;
@@ -45,6 +45,10 @@ struct Desk<'a> {
     at: usize,
     items: Vec<[f64; FULL_STATS]>,
     known: Vec<Arc<Journal>>,
+    /// Stats that stay as they are: those of the other characters.
+    still: Vec<bool>,
+    /// Whether the formulas of this rotation are worth collapsing, as far as is known.
+    worth: bool,
     buf: Vec<f64>,
 }
 
@@ -71,19 +75,19 @@ impl Desk<'_> {
     /// By the formula alone; `None` if the fight may go another way.
     fn quick(&mut self, own: &Own) -> Option<f64> {
         let b = self.build(own);
-        for j in self.known.iter().rev() {
-            let mut v = Vec::with_capacity(j.parts.len());
-            for (f, &whole) in j.parts.iter().zip(&j.whole) {
-                match f.damage(&b, &mut self.buf) {
-                    Some(d) => v.push(Some(Outcome { value: d * 60.0 / f.frames.max(1) as f64, whole })),
-                    None => break,
-                }
+        self.known.iter().rev().find_map(|j| j.mean(&b, &mut self.buf))
+    }
+    /// The same, but to within [`SURE`] where the formulas are collapsed already; and whether it is exact.
+    fn about(&mut self, own: &Own) -> Option<(f64, bool)> {
+        let b = self.build(own);
+        self.known.iter().rev().find_map(|j| match j.look(&b, &mut self.buf) {
+            Look::About(v) => Some((v, false)),
+            Look::Broken => None,
+            Look::Unknown => {
+                self.worth = self.worth && j.count(&b, &self.still);
+                j.mean(&b, &mut self.buf).map(|v| (v, true))
             }
-            if v.len() == j.parts.len() {
-                return Some(Measure::mean(v));
-            }
-        }
-        None
+        })
     }
     /// Play the fights whose course is not known yet.
     fn play(&mut self, own: &Own) -> f64 {
@@ -115,8 +119,17 @@ impl Desk<'_> {
 /// Count a five and keep it if it is the best; `false` if that takes playing and `played` does not allow it.
 fn take(d: &mut Desk, best: &mut Option<(f64, Five)>, f: Five, played: bool) -> bool {
     let own = d.own(&f);
-    let Some(v) = (if played { Some(d.play(&own)) } else { d.quick(&own) }) else { return false };
-    if v > best.map_or(FAILED, |b| b.0 * (1.0 + 1e-9)) {
+    let least = best.map_or(FAILED, |b| b.0 * (1.0 + 1e-9));
+    let v = match d.about(&own) {
+        // clearly no better, the exact value does not matter
+        Some((v, false)) if v < least * (1.0 - SURE) => return true,
+        Some((v, true)) => v,
+        // the formulas hold wherever the table does, so nothing is played here
+        Some(_) => d.play(&own),
+        None if played => d.play(&own),
+        None => return false,
+    };
+    if v > least {
         *best = Some((v, f));
     }
     true
@@ -199,7 +212,8 @@ pub fn pick(m: &Measure, src: &str, who: &str, need: &[(String, usize)], items: 
         }
         stats.push(v);
     }
-    let mut d = Desk { m, text: parts, who, bare, at, items: stats, known: vec![], buf: vec![] };
+    let still = (0..bare.len()).map(|i| i / FULL_STATS != at / FULL_STATS).collect();
+    let mut d = Desk { m, text: parts, who, bare, at, items: stats, known: vec![], still, worth: true, buf: vec![] };
     let fits = |f: &Five| need.iter().all(|(k, n)| f.iter().flatten().filter(|i| items[**i].set == *k).count() >= *n);
     let mut best: Option<(f64, Five)> = None;
     if let Some(f) = start.filter(|f| fits(f) && f.iter().enumerate().all(|(s, i)| i.is_none_or(|i| items.get(i).is_some_and(|x| x.slot == s)))) {
