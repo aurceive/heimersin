@@ -2,7 +2,7 @@
 
 Start with the [overview](overview.md): what exists, what is proven, what is missing.
 
-The documents are grouped by the kind of knowledge they hold; [workflow.md](workflow.md#eight-kinds-of-knowledge) explains the eight kinds. The reasons for a
+The documents are grouped by the kind of knowledge they hold; [workflow.md](workflow.md#nine-kinds-of-knowledge) explains the nine kinds. The reasons for a
 choice stay beside the choice. The documents about the present state were checked against the code and the data on 2026-12-29. Old measurements were not run again.
 Older documents are in Russian.
 
@@ -10,12 +10,18 @@ Older documents are in Russian.
 
 | Document | About |
 | --- | --- |
-| [product.md](product.md) | What the app is and what was decided about it |
-| [pages.md](pages.md) | The structure of the pages |
+| [product.md](product.md) | The goals of the app |
 | [scenarios.md](scenarios.md) | The tasks of a user, and how many actions each takes |
+| [backlog.md](backlog.md) | Tasks, open questions, what is put off |
+
+## Prohairesis: what we chose
+
+| Document | About |
+| --- | --- |
+| [decisions.md](decisions.md) | What was decided about the app, and which goal it serves |
+| [pages.md](pages.md) | The structure of the pages |
 | [v1.md](v1.md) | The conditions of the fight, the builds and the measure |
 | [theory/rotation.md](theory/rotation.md) | What we count as one rotation |
-| [backlog.md](backlog.md) | Tasks, open questions, what is put off |
 
 ## Organon: how we act
 

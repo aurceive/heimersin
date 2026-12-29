@@ -12,7 +12,8 @@ These are directions, not hard rules:
 - clear groups and prominent main numbers;
 - small cards rather than bulky blocks;
 - fewer actions to reach a result;
-- text stays readable and contrast is not traded for density.
+- text stays readable and contrast is not traded for density;
+- the site is recognizable: other programs are a model until we can do better, not a look to copy.
 
 ## Look
 

@@ -4,7 +4,7 @@ What the found rotations look like and why the team is played this way. **The DP
 are in the [base](base.md), the pairs of the search in [rotations](../rotations/README.md). Which other teams were tried for a
 character and what they gave: [archive/squads-2026-12-23.md](archive/squads-2026-12-23.md).
 
-Unless a constellation is given, a character is on the baseline ([product.md](product.md)).
+Unless a constellation is given, a character is on the baseline ([decisions.md](decisions.md)).
 
 ## The first teams
 

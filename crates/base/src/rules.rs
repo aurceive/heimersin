@@ -1,4 +1,4 @@
-//! Условия теоретических отрядов (docs/product.md, docs/v1.md): одни для всех и проверяются программой.
+//! Условия теоретических отрядов (docs/decisions.md, docs/v1.md): одни для всех и проверяются программой.
 
 use std::collections::BTreeMap;
 
@@ -13,7 +13,7 @@ use crate::model::{Model, ROUNDS, TOP};
 /// Стандартные пятизвёздочные: базовая линия с2.
 const STANDARD: [&str; 8] = ["jean", "diluc", "mona", "keqing", "qiqi", "tighnari", "dehya", "yumemizukimizuki"];
 /// The event "To Temper Thyself and Journey Far" («Долгий путь совершенства»): C1. Its ranking of the cycle of 2 November 2026 is these
-/// 26 and the eight standard ones (docs/product.md).
+/// 26 and the eight standard ones (docs/decisions.md).
 const EVENT: [&str; 26] = [
     "klee", "albedo", "nilou", "baizhu", "hutao", "yaemiko", "xiao", "kamisatoayaka", "shenhe", "ganyu", "wanderer", "cyno", "aratakiitto",
     "sangonomiyakokomi", "kamisatoayato", "yoimiya", "tartaglia", "eula", "lyney", "wriothesley", "navia", "xianyun", "chiori", "sigewinne",

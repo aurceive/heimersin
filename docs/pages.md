@@ -24,8 +24,10 @@ Settings are a menu in the header: theme, language, import, export and a backup.
 
 Decided on 2026-12-26 with the user:
 
-- **The model for the look and the set of pages is Stellar Optimizer,** our addition is the shared base.
-- **An own team is a workbench:** viewing and editing are one page. Every change is saved and the damage follows; "Undo" goes back.
+- **The model for the look and the set of pages is Stellar Optimizer,** our addition is the shared base. It is the model until we can make
+  something better that suits us more; for the look, being recognizable counts too (the user, 2026-12-29).
+- **An own team is a workbench:** viewing and editing are one page. Every change is saved and the damage follows; "Undo" goes back. A direction with exceptions:
+  rotations, artifacts and several targets are easier to edit as a document, as in Genshin Optimizer (the user, 2026-12-29).
 - **Pages take the whole width of the screen.**
 - **Theorycrafters without an account of their own are as welcome as players.** The Base is the first page and works without anything of yours.
 - **Own does not mean owned.** A team can be made of any characters and weapons, and what you do not have is marked.
