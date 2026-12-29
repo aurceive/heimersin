@@ -37,6 +37,21 @@ fn records_survive_the_round_trip() {
     }
 }
 
+/// A round with a condition or a loop stays as it is written, and an action "if ready" works inside it.
+#[test]
+fn conditions_survive_the_round_trip() {
+    let (_, src) = records().into_iter().find(|r| Path::new(&r.0).ends_with("user/best.txt")).unwrap();
+    let mut m = Model::parse(&src).unwrap();
+    for r in &mut m.rounds {
+        *r = format!("{r}; while .yaemiko.skill.cd > 600 {{ wait(1); }} if .yaemiko.burst.ready {{ yaemiko burst; }} else {{ yaemiko skill?, attack:1; }}");
+    }
+    let text = m.text().unwrap();
+    assert!(!text.contains('?'), "{text}");
+    assert_eq!(Model::parse(&text).unwrap(), m);
+    let c = Measure::new(14400, 6).check(2);
+    c.stats(&c.fight(&text).unwrap());
+}
+
 /// A program with a loop becomes six rounds, and mistakes are explained.
 #[test]
 fn loops_become_rounds_and_mistakes_are_told() {
