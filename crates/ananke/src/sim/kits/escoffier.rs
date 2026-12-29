@@ -1,5 +1,5 @@
 //! Escoffier (cryo, spear): the parfait of her skill hits off the field, her burst heals, and the more hydro and
-//! cryo heroes are in the party, the weaker enemies are against both.
+//! cryo characters are in the party, the weaker enemies are against both.
 
 use std::collections::BTreeMap;
 
@@ -47,7 +47,7 @@ const HEALS: (i32, f64, i32) = (157, 58.5, 9);
 const CHARGE_HITMARK: i32 = 20;
 const BURST_HITMARK: i32 = 92;
 const BURST_HEAL: i32 = 97;
-/// How much resistance A4 takes away for the number of hydro and cryo heroes.
+/// How much resistance A4 takes away for the number of hydro and cryo characters.
 const A4: [f64; 5] = [0.0, 0.05, 0.10, 0.15, 0.55];
 
 fn attack_frames() -> [Frames; 3] {
@@ -108,7 +108,7 @@ fn scoop(sim: &mut Sim, c: usize, abil: &str, mult: f64, r: f64) {
     sim.queue_attack(ai, ap, 0, travel, vec![shred]);
 }
 
-/// A1: heals the hero on the field; with C4 the healing can be stronger and bring energy.
+/// A1: heals the character on the field; with C4 the healing can be stronger and bring energy.
 fn a1_heal(sim: &mut Sim, c: usize) {
     let mut scale = 1.3824;
     if sim.chars[c].cons >= 4 && state(sim, c).c4 > 0 {
@@ -124,7 +124,7 @@ fn a1_heal(sim: &mut Sim, c: usize) {
     sim.heal(c, to, hp);
 }
 
-/// C1: with nobody but hydro and cryo heroes in the party, cryo crits are stronger after her skill or burst.
+/// C1: with nobody but hydro and cryo characters in the party, cryo crits are stronger after her skill or burst.
 fn c1(sim: &mut Sim, c: usize) {
     if sim.chars[c].cons < 1 || sim.chars[c].ascension < 4 || !sim.chars.iter().all(|x| is_ours(x.element)) {
         return;
@@ -135,7 +135,7 @@ fn c1(sim: &mut Sim, c: usize) {
     }
 }
 
-/// C2: cryo hits of the hero on the field grow with her ATK.
+/// C2: cryo hits of the character on the field grow with her ATK.
 fn c2(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Hit { atk, .. } = a else { return };
     let who = atk.info.actor;
@@ -148,7 +148,7 @@ fn c2(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     }
 }
 
-/// C6: attacks of the hero on the field call one more scoop.
+/// C6: attacks of the character on the field call one more scoop.
 fn c6(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Hit { atk, .. } = a else { return };
     if sim.player.active != atk.info.actor

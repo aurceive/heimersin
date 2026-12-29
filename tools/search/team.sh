@@ -1,6 +1,6 @@
 #!/bin/sh
 # Отряд с нуля: ротация, снаряжение, снова ротация под новое снаряжение, пока время не вышло.
-#   sh tools/search/squad.sh сборка.txt папка [секунд на поиск] [проходов]
+#   sh tools/search/team.sh сборка.txt папка [секунд на поиск] [проходов]
 # Из сборки берётся всё до `active`; итог — папка/best.txt, ход — папка/log.txt.
 cd "$(dirname "$0")/../.." || exit 1
 in=$1; out=$2; s=${3:-60}; n=${4:-3}
@@ -11,7 +11,7 @@ $b/solve "$in" -s "$s" -o "$out/r1" >> "$out/log.txt" 2>&1 || exit 1
 cur=$out/r1.txt
 k=1
 while :; do
-  $b/roster "$cur" -climb "$out/g$k.txt" >> "$out/log.txt" 2>&1 || exit 1
+  $b/ranking "$cur" -climb "$out/g$k.txt" >> "$out/log.txt" 2>&1 || exit 1
   cur=$out/g$k.txt
   [ "$k" -ge "$n" ] && break
   k=$((k + 1))

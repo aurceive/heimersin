@@ -1,4 +1,4 @@
-//! Yelan (hydro, bow): her burst throws dice along with normal attacks of the active hero and strengthens their hits
+//! Yelan (hydro, bow): her burst throws dice along with normal attacks of the active character and strengthens their hits
 //! the longer it lasts. Everything of hers grows with her max HP.
 
 use std::collections::BTreeMap;

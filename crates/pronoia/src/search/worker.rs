@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use super::acts::{self, Act};
 use super::beam::{self, Team, mean};
 use super::measure::{LAG, Measure, SEARCH_SEED};
-use super::plan::{self, Carry, Circle, Exit, Plan, Squad};
+use super::plan::{self, Carry, Round, Exit, Plan, Planner};
 use super::ready::unfold;
 use super::polish::{self, Around, Kick, Polish, Rot};
 use ananke::sim::data::mix;
@@ -109,7 +109,7 @@ pub struct Worker {
     task: Task,
     plain: Measure,
     search: Measure,
-    squad: Squad,
+    planner: Planner,
     pub team: Team,
     /// Встряски одной и той же ротации продолжаются с того же места.
     last: Option<(Rot, u64, f64, Around)>,
@@ -124,7 +124,7 @@ impl Worker {
         let names: Vec<String> = any.sim.chars.iter().map(|c| c.key.clone()).collect();
         let hits: Vec<usize> = any.sim.chars.iter().map(|c| c.normal_hit_num as usize).collect();
         let vortex = any.sim.custom.contains_key("stellar-swirl-enabled") && any.sim.chars.iter().any(|c| c.element == ananke::sim::types::Element::Anemo);
-        let squad = Squad { head: head.clone(), names: names.clone(), hits, m: plain.clone(), wide: false, exits: 1, rolls: 0, keep: true, laps: 1, walk: task.walk, vortex, longest: i32::MAX, brief: true };
+        let planner = Planner { head: head.clone(), names: names.clone(), hits, m: plain.clone(), wide: false, exits: 1, rolls: 0, keep: true, laps: 1, walk: task.walk, vortex, longest: i32::MAX, brief: true };
         // действия — общий набор и то, что есть хоть в одной готовой ротации
         let ready: Vec<String> = task.ready.iter().map(|t| beam::lines(t).join("; ")).filter(|l| !l.is_empty()).collect();
         let line = if ready.is_empty() { format!("{first} attack:1") } else { ready.join("; ") };
@@ -133,7 +133,7 @@ impl Worker {
         for who in (0..names.len()).filter(|&c| task.walk && !acts::walks(&names[c])) {
             team.list.push(Act { who, what: "walk", counts: false });
         }
-        // circles are the same, so whatever does not happen in each of them is cast when ready
+        // rounds are the same, so whatever does not happen in each of them is cast when ready
         for who in 0..names.len() {
             for what in ["burst?", "skill?"] {
                 if !team.list.iter().any(|a| a.who == who && a.what == what) {
@@ -142,13 +142,13 @@ impl Worker {
             }
         }
         let search = plain.clone().energy(480, 720, ROLLS as u32, SEARCH_SEED);
-        Ok(Worker { task: task.clone(), plain, search, squad, team, last: None })
+        Ok(Worker { task: task.clone(), plain, search, planner, team, last: None })
     }
 
     /// Все начала: каждый порядок поддержек, касты по готовности и с ожиданием.
     pub fn seeds(&self) -> Vec<Seed> {
-        let n = self.squad.names.len();
-        let mine = |c: &usize| self.task.carry.as_ref().is_none_or(|x| self.squad.names[*c].contains(x.as_str()));
+        let n = self.planner.names.len();
+        let mine = |c: &usize| self.task.carry.as_ref().is_none_or(|x| self.planner.names[*c].contains(x.as_str()));
         (0..n)
             .filter(mine)
             .flat_map(|carry| plan::orders(&(0..n).filter(|&x| x != carry).collect::<Vec<_>>()).into_iter().map(move |order| (carry, order)))
@@ -158,16 +158,16 @@ impl Worker {
 
     /// Короткое имя начала: первые буквы героев по порядку выходов.
     pub fn tag(&self, s: &Seed) -> String {
-        let v: Vec<String> = s.order.iter().chain([&s.carry]).map(|&c| self.squad.names[c].chars().take(3).collect()).collect();
+        let v: Vec<String> = s.order.iter().chain([&s.carry]).map(|&c| self.planner.names[c].chars().take(3).collect()).collect();
         format!("{}{}", v.join("-"), if s.longest.is_some() { "*" } else { "" })
     }
 
     /// Ротация файлом gcsim.
     pub fn file(&self, r: &Rot) -> String {
-        self.team.file(&self.circles(r))
+        self.team.file(&self.rounds(r))
     }
 
-    fn circles(&self, r: &Rot) -> Vec<String> {
+    fn rounds(&self, r: &Rot) -> Vec<String> {
         r.iter().map(|c| acts::text(&self.team.list, &self.team.names, c)).collect()
     }
 
@@ -216,18 +216,18 @@ impl Worker {
     }
 
     fn build(&self, s: &Seed) -> Option<(Vec<String>, (f64, i32))> {
-        let q = &self.squad;
+        let q = &self.planner;
         let longest = s.longest.unwrap_or(i32::MAX);
         let main = Carry { hits: q.hits[s.carry], cancel: 0, skill: 1, burst: 1, first: 0, extra: 0, field: longest.min(600) };
         let exit = |wait| Exit { skills: 1, burst: 1, attack: 0, wait };
         let mut slots: Vec<(usize, Exit)> = s.order.iter().map(|&x| (x, exit(s.wait))).collect();
         slots.push((s.carry, exit(false)));
-        let mut cur = Plan { carry: s.carry, half: vec![Circle { slots, main }] };
-        let q = Squad { longest, head: q.head.clone(), names: q.names.clone(), hits: q.hits.clone(), m: q.m.clone(), ..*q };
+        let mut cur = Plan { carry: s.carry, half: vec![Round { slots, main }] };
+        let q = Planner { longest, head: q.head.clone(), names: q.names.clone(), hits: q.hits.clone(), m: q.m.clone(), ..*q };
         let mut best = q.play(&cur).map_or(0.0, |x| x.0);
-        plan::fit_circle(&q, &mut cur, &mut best, 0);
-        let circles = self.plain.circles(&q.program(&cur)).ok().filter(|c| best > 0.0 && c.len() == ROUNDS)?;
-        Some((circles, (best, cur.half[0].main.field)))
+        plan::fit_round(&q, &mut cur, &mut best, 0);
+        let rounds = self.plain.rounds(&q.program(&cur)).ok().filter(|c| best > 0.0 && c.len() == ROUNDS)?;
+        Some((rounds, (best, cur.half[0].main.field)))
     }
 
     /// Спуск без случайности.
@@ -251,7 +251,7 @@ impl Worker {
             Job::Build(s) => {
                 let (c, (dps, field)) = self.build(s)?;
                 let p = self.calm();
-                // the builder plays a circle with readiness checks, so the circles it played may differ
+                // the builder plays a round with readiness checks, so the rounds it played may differ
                 let (now, rot) = p.level(&p.read(&c)?)?;
                 Some(Done::Found { rot, dps: dps.min(now), whole: false, wide: false, field })
             }
@@ -264,8 +264,8 @@ impl Worker {
                     let rot = if polish::even(&rot) { rot } else { p.level(&rot)?.1 };
                     return Some(self.found(rot, false, false));
                 }
-                let src = format!("{}{}", self.squad.head, t.lines().skip_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect::<String>());
-                let c = self.plain.circles(&src).ok().filter(|c| c.len() == ROUNDS)?;
+                let src = format!("{}{}", self.planner.head, t.lines().skip_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect::<String>());
+                let c = self.plain.rounds(&src).ok().filter(|c| c.len() == ROUNDS)?;
                 Some(self.found(p.level(&p.read(&c)?)?.1, false, false))
             }
             Job::First { rot, seed } => {
@@ -333,7 +333,7 @@ impl Worker {
     }
 }
 
-/// The rotation without action `k` of circle `c`: the first one or, if `c` is not zero, all the others.
+/// The rotation without action `k` of round `c`: the first one or, if `c` is not zero, all the others.
 pub fn without(r: &Rot, c: usize, k: usize) -> Rot {
     let mut x = r.clone();
     let which = if c == 0 { 0..1 } else { 1..r.len() };

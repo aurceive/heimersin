@@ -1,4 +1,4 @@
-//! Fights against the original gcsim, hit by hit: every hit, every energy change and every hero's HP on the same frame and with the
+//! Fights against the original gcsim, hit by hit: every hit, every energy change and every character's HP on the same frame and with the
 //! same number. All `tests/upstream/NAME-ROLL.ref` are checked against `tests/upstream/NAME.txt`; they are written by
 //! tools/gcsim/upstream/make.sh. ROLL is what every random roll is equal to in both simulators.
 

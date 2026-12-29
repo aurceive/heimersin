@@ -128,11 +128,11 @@ fn accumulate(sim: &mut Sim, c: usize) {
     sim.queue_char_task(c, c, |sim, &c| accumulate(sim, c), 3);
 }
 
-/// The reaction with the most gravity; without any, the one the party has more heroes for.
+/// The reaction with the most gravity; without any, the one the party has more characters for.
 fn heaviest(sim: &Sim, c: usize) -> Lunar {
     let gravity = state(sim, c).gravity;
-    let heroes = [Element::Electro, Element::Dendro, Element::Geo].map(|e| sim.chars.iter().filter(|x| x.element == e).count() as f64);
-    let of = if gravity.iter().any(|&g| g > 0.0) { gravity } else { heroes };
+    let characters = [Element::Electro, Element::Dendro, Element::Geo].map(|e| sim.chars.iter().filter(|x| x.element == e).count() as f64);
+    let of = if gravity.iter().any(|&g| g > 0.0) { gravity } else { characters };
     // of equal ones, the first
     LUNARS[(1..3).fold(0, |best, i| if of[i] > of[best] { i } else { best })]
 }

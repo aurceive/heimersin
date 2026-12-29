@@ -11,7 +11,7 @@ pub const MAX_STAM: f64 = 240.0;
 const STAM_CD_FRAMES: i32 = 90;
 const SWAP_CD_FRAMES: i32 = 60;
 
-/// While a hero has it, their jump is high (Xianyun).
+/// While a character has it, their jump is high (Xianyun).
 pub const XIANYUN_JUMP_KEY: &str = "xianyun-airborne-buff";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,7 +60,7 @@ pub struct Player {
     pub stam_mods: Vec<(String, i32, f64)>,
     /// The same, but only for dashes.
     pub dash_stam_mods: Vec<(String, i32, f64)>,
-    /// Weapon infusion of each hero.
+    /// Weapon infusion of each character.
     pub infusion: [Option<Infusion>; super::react::MAX_CHARS],
     pub dew: super::bloom::Dew,
 }

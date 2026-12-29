@@ -1,5 +1,5 @@
 //! Dehya (pyro, claymore): in the field of her skill enemies that are hit take one more hit, and she takes a part of
-//! the damage to the active hero on herself; in her burst she only punches, faster by presses.
+//! the damage to the active character on herself; in her burst she only punches, faster by presses.
 
 use std::collections::BTreeMap;
 
@@ -211,7 +211,7 @@ fn bleed(sim: &mut Sim, &c: &usize) {
     }
 }
 
-/// C2: a hit on the active hero in the field makes its next hit stronger.
+/// C2: a hit on the active character in the field makes its next hit stronger.
 fn struck(sim: &mut Sim, c: usize, who: usize) {
     if sim.chars[c].cons >= 2 && who == sim.player.active && in_field(sim, c) {
         st_of(sim, c).angry = true;

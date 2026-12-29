@@ -9,8 +9,8 @@ const wasm = readFileSync(at('target/wasm32-unknown-unknown/release/web.wasm'));
 const engine = createRequire(import.meta.url)(at('crates/web/page/engine.js'));
 
 rmSync(out(), {recursive: true, force: true});
-mkdirSync(out('data/squad'), {recursive: true});
-for (const f of ['base.js', 'base.css', 'count.js', 'edit.js', 'rotation.js', 'desk.js', 'builds.js', 'share.js', 'improve.js', 'card.js', 'rank.js', 'trials.js', 'ids.js', 'released.js', 'enka.js', 'fight.js', 'search.js', 'pick.js', 'mine.js', 'lists.js', 'gear.js', 'team.js', 'icons.js', 'stats.js', 'i18n.js', 'site.js', 'icon.svg', 'img']) cpSync(at('crates/app/ui', f), out(f), {recursive: true});
+mkdirSync(out('data/team'), {recursive: true});
+for (const f of ['old.js', 'base.js', 'base.css', 'count.js', 'edit.js', 'rotation.js', 'desk.js', 'builds.js', 'share.js', 'improve.js', 'card.js', 'rank.js', 'trials.js', 'ids.js', 'released.js', 'enka.js', 'fight.js', 'search.js', 'pick.js', 'mine.js', 'lists.js', 'gear.js', 'team.js', 'icons.js', 'stats.js', 'i18n.js', 'site.js', 'icon.svg', 'img']) cpSync(at('crates/app/ui', f), out(f), {recursive: true});
 for (const f of ['engine.js', 'worker.js']) cpSync(at('crates/web/page', f), out(f));
 writeFileSync(out('engine.wasm'), wasm);
 
@@ -20,12 +20,12 @@ if (!page.includes(mark)) throw new Error('index.html does not load /base.js: th
 writeFileSync(out('index.html'), page.replace(mark, '<script src="/site.js"></script>\n' + mark));
 
 const ask = await engine(wasm, () => 0), json = (f, v) => writeFileSync(out('data', f), JSON.stringify(v));
-const {meta, squads, squad} = ask({site: JSON.parse(readFileSync(at('base/base.json'), 'utf8'))});
+const {meta, teams, team} = ask({site: JSON.parse(readFileSync(at('base/base.json'), 'utf8'))});
 const pictures = group => readdirSync(out('img', group)).filter(f => f.endsWith('.webp')).map(f => f.slice(0, -5)).sort();
-json('meta.json', {...meta, img: {heroes: pictures('heroes'), cards: pictures('cards'), weapons: pictures('weapons'), sets: pictures('sets'), talents: pictures('talents')}});
-json('squads.json', squads);
-for (const [id, v] of Object.entries(squad)) json(`squad/${id}.json`, v);
+json('meta.json', {...meta, img: {characters: pictures('characters'), cards: pictures('cards'), weapons: pictures('weapons'), sets: pictures('sets'), talents: pictures('talents')}});
+json('teams.json', teams);
+for (const [id, v] of Object.entries(team)) json(`team/${id}.json`, v);
 
 // pictures rarely change; everything else is checked for a new version on every visit, Cloudflare's default
 writeFileSync(out('_headers'), '/*\n  X-Content-Type-Options: nosniff\n/img/*\n  Cache-Control: public, max-age=86400\n');
-console.log(`target/site: ${squads.length} teams, module ${(wasm.length / 1e6).toFixed(1)} MB`);
+console.log(`target/site: ${teams.length} teams, module ${(wasm.length / 1e6).toFixed(1)} MB`);

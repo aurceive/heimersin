@@ -13,18 +13,18 @@ function keepSoon() {
   clearTimeout(writeAt);
   writeAt = setTimeout(keepNow, 300);
 }
-const nameOf = e => e.name.trim() || (e.model.heroes[0] ? hero(e.model.heroes[0].key).name : T('New team'));
+const nameOf = e => e.name.trim() || (e.model.characters[0] ? character(e.model.characters[0].key).name : T('New team'));
 const fresh = e => !trouble(e.model) && e.result && sameModel(e.result.model, e.model) && e.result.lag + '' === e.lag + '';
 /** A team needs a character to be kept. The number is kept with it when it belongs to exactly this version. */
 function keepNow(e = ed) {
-  if (!e?.unsaved || !e.model.heroes.length) return writing;
+  if (!e?.unsaved || !e.model.characters.length) return writing;
   e.unsaved = false;
   const r = e.result, body = {name: nameOf(e), model: pack(e.model), rating: fresh(e) && 2 * r.whole >= r.each.length ? {mean: r.mean, se: r.se, lag: e.lag} : null};
   return writing = writing.then(async () => {
     const was = e.id, {id} = await call('/api/save', {id: was === 'new' ? null : was, ...body});
     e.id = id;
     e.kept = body.model;
-    own = [{...own.find(x => x.id === id), id, mine: true, ...body, heroes: body.model.heroes.map(x => x.key), dry: body.model.dry, time: Math.floor(Date.now() / 1000)}, ...own.filter(x => x.id !== id)];
+    own = [{...own.find(x => x.id === id), id, mine: true, ...body, characters: body.model.characters.map(x => x.key), dry: body.model.dry, time: Math.floor(Date.now() / 1000)}, ...own.filter(x => x.id !== id)];
     localStorage.removeItem(draftKey(was));
     keepStart(e);
     if (was !== id && ed === e && at().path[0] === 'edit') { history.replaceState(null, '', deskLink(id, at().path[2])); drawHead(); }
@@ -34,7 +34,7 @@ function keepNow(e = ed) {
 addEventListener('pagehide', () => { keepNow(); });
 /** Where this visit began. It outlives a reload of the page, and damage is compared with it. */
 const keepStart = e => { try { sessionStorage.setItem('start:' + e.id, JSON.stringify({model: e.base, name: e.was, lag: e.wasLag})); } catch { /* without space it lives until the page is closed */ } };
-const startOf = id => { try { return JSON.parse(sessionStorage.getItem('start:' + id)); } catch { return null; } };
+const startOf = id => { try { return modern(JSON.parse(sessionStorage.getItem('start:' + id))); } catch { return null; } };
 const deskLink = (id, tab) => '#edit/' + encodeURIComponent(id) + (tab ? '/' + tab : '');
 
 // ---------------------------------------------------------------------------------------------
@@ -59,36 +59,36 @@ function piecesOf(x) {
 const unknownSets = names => names.length && say(T('The simulator does not know this set yet, its bonus is not counted: {0}.', names.join(', ')));
 /** A build made of what is worn follows the inventory: put something else on, and the team has it. */
 function follow() {
-  for (const x of ed.model.heroes) {
+  for (const x of ed.model.characters) {
     const was = ed.follow[x.key], worn = wornBy('artifacts', x.key), now = worn.length ? sumKey(sumOf(worn)) : '';
-    if (x.own && was && now && was !== now && sumKey(x.own) === was) change(m => unknownSets(wearArtifacts(m.heroes.find(y => y.key === x.key), worn)), null, false);
+    if (x.own && was && now && was !== now && sumKey(x.own) === was) change(m => unknownSets(wearArtifacts(m.characters.find(y => y.key === x.key), worn)), null, false);
     ed.follow[x.key] = now;
   }
 }
 /** Take everything about the character from the inventory. */
 function wearReal(k) {
   let left;
-  change(m => { left = wearMine(m.heroes.find(y => y.key === k)); });
+  change(m => { left = wearMine(m.characters.find(y => y.key === k)); });
   if (left.weapon.length) say(T('The simulator does not know {0} yet, so the weapon is left as it was.', left.weapon[0]) + (left.sets.length ? ' ' + T('Sets without a bonus: {0}.', left.sets.join(', ')) : ''));
   else unknownSets(left.sets);
 }
 
 /** The whole team at once: what they wear in the inventory, or their best builds in the Base. The rest of the team stays. */
 function allMine() {
-  change(m => { for (const x of m.heroes) if (geared(x.key)) wearMine(x); });
+  change(m => { for (const x of m.characters) if (geared(x.key)) wearMine(x); });
   // the pressed button is gone, and the one that takes it back is in its place
   $('ed-all-base')?.focus();
 }
 async function allBase() {
-  const e = ed, gear = new Map(await Promise.all(e.model.heroes.map(x => x.key).filter(geared).map(async k => [k, await gearFor(k)])));
-  if (ed === e) change(m => { m.heroes = m.heroes.map(x => gear.get(x.key) || x); });
+  const e = ed, gear = new Map(await Promise.all(e.model.characters.map(x => x.key).filter(geared).map(async k => [k, await gearFor(k)])));
+  if (ed === e) change(m => { m.characters = m.characters.map(x => gear.get(x.key) || x); });
   $('ed-all-mine')?.focus();
 }
 /** What of the user's own gear is not counted as it is. It stands beside the number on every tab. */
 function gapsNote() {
-  const list = ed.model.heroes.filter(x => geared(x.key)).map(x => ({k: x.key, gaps: besideMine(x).gaps || []})).filter(x => x.gaps.length);
-  return list.length > 0 && h('details', {class: 'note calm gaps', open: !!ed.gaps, ontoggle: e => { ed.gaps = e.target.open; }}, h('summary', {id: 'ed-gaps'}, T('Not all of your gear is counted as it is: {0}', team(list.map(x => x.k)))),
-    h('ul', {}, list.map(x => h('li', {}, h('b', {}, hero(x.k).name), ': ', x.gaps.join('; ')))));
+  const list = ed.model.characters.filter(x => geared(x.key)).map(x => ({k: x.key, gaps: besideMine(x).gaps || []})).filter(x => x.gaps.length);
+  return list.length > 0 && h('details', {class: 'note calm gaps', open: !!ed.gaps, ontoggle: e => { ed.gaps = e.target.open; }}, h('summary', {id: 'ed-gaps'}, T('Not all of your gear is counted as it is: {0}', teamNames(list.map(x => x.k)))),
+    h('ul', {}, list.map(x => h('li', {}, h('b', {}, character(x.k).name), ': ', x.gaps.join('; ')))));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -105,7 +105,7 @@ function pageEdit(id) {
 }
 /** The open tab: a character, 'rotation' or '' for the team. A replaced character hands their tab over. */
 function tabNow() {
-  const t = at().path[2] || '', keys = ed.model.heroes.map(x => x.key), n = keys.indexOf(t);
+  const t = at().path[2] || '', keys = ed.model.characters.map(x => x.key), n = keys.indexOf(t);
   if (n >= 0) ed.place = n;
   if (!t || n >= 0 || t === 'rotation' && keys.length) return t;
   const next = keys[ed.place] || '';
@@ -114,12 +114,12 @@ function tabNow() {
 }
 function drawHead() {
   if (!$('desk-head')) return;
-  const e = ed, x = own.find(y => y.id === e.id), v = x ? stacks().find(s => s.id === squadId(x.heroes))?.v || [] : [], busy = document.activeElement?.id === 'ed-name';
+  const e = ed, x = own.find(y => y.id === e.id), v = x ? stacks().find(s => s.id === teamId(x.characters))?.v || [] : [], busy = document.activeElement?.id === 'ed-name';
   if (busy && $('ed-name')) return;
   const saved = f => guard(async () => { await keepNow(e); const y = own.find(y => y.id === e.id); if (y) await f(y); });
   $('desk-head').replaceChildren(...[
     h('div', {class: 'row named wide-name'}, h('a', {class: 'btn tool', href: '#own', 'aria-label': T('Back to My teams'), title: T('Back to My teams')}, icon('back')), h('h1', {class: 'unseen'}, nameOf(e)),
-      h('label', {class: 'title'}, h('input', {id: 'ed-name', 'aria-label': T('Team name'), placeholder: e.model.heroes.length ? nameOf(e) : T('New team'), maxlength: 120, value: e.name, oninput: y => { e.name = y.target.value; keepSoon(); }, onblur: () => setTimeout(drawHead, 0), onkeydown: y => { if (y.key === 'Enter') y.target.blur(); }}), icon('pencil')),
+      h('label', {class: 'title'}, h('input', {id: 'ed-name', 'aria-label': T('Team name'), placeholder: e.model.characters.length ? nameOf(e) : T('New team'), maxlength: 120, value: e.name, oninput: y => { e.name = y.target.value; keepSoon(); }, onblur: () => setTimeout(drawHead, 0), onkeydown: y => { if (y.key === 'Enter') y.target.blur(); }}), icon('pencil')),
       v.length > 1 && h('button', {type: 'button', class: 'choose variants', 'aria-haspopup': 'true', onclick: b => openMenu(b.currentTarget, v.map(y => ({text: y.name, note: y.rating ? int(y.rating.mean) : '—', now: y.id === e.id, on: () => go(deskLink(y.id, at().path[2]))})).concat(null, {icon: 'rows', text: T('Compare them'), on: guard(async () => { await keepNow(e); compareDialog(stacks().find(s => s.v.some(z => z.id === e.id)).v); })}), {label: T('Team variants')})}, h('span', {}, many(v.length, 'variant', 'variants')), icon('down'))),
     x && h('div', {class: 'row tight'}, tool('link', T('Share'), async b => { const at = b.currentTarget; await keepNow(e); const y = own.find(y => y.id === e.id); if (y) openMenu(at, shareItems(y), {label: T('Share')}); }, {id: 'ed-share-team', 'aria-haspopup': 'true'}), tool('copy', T('Duplicate'), saved(copyOwn)), tool('bin', T('Delete'), saved(drop), {class: 'risky'}))].filter(Boolean));
 }
@@ -127,34 +127,34 @@ function drawHead() {
 function drawEditor() {
   if (!$('editor')) return;
   follow();
-  const was = document.activeElement?.id, m = ed.model, tab = tabNow(), x = m.heroes.find(y => y.key === tab);
+  const was = document.activeElement?.id, m = ed.model, tab = tabNow(), x = m.characters.find(y => y.key === tab);
   drawHead();
-  $('editor').replaceChildren(...(x ? heroDesk(x) : tab ? rotationDesk() : teamDesk()).flat().filter(Boolean));
+  $('editor').replaceChildren(...(x ? characterDesk(x) : tab ? rotationDesk() : teamDesk()).flat().filter(Boolean));
   drawStatus();
   drawResult();
   if (was) $(was)?.focus();
 }
 function drawStatus() {
   if (!$('status')) return;
-  const e = ed, no = trouble(e.model), r = !no && e.result, whole = r && 2 * r.whole >= r.each.length, old = r && !fresh(e), was = document.activeElement?.id, tab = tabNow(), keys = e.model.heroes.map(x => x.key), moved = changed(e);
+  const e = ed, no = trouble(e.model), r = !no && e.result, whole = r && 2 * r.whole >= r.each.length, old = r && !fresh(e), was = document.activeElement?.id, tab = tabNow(), keys = e.model.characters.map(x => x.key), moved = changed(e);
   const vs = whole && !old && r.vs, kind = vs && (vs[0] > vs[1] ? 'good' : vs[0] < -vs[1] ? 'bad' : 'dim');
   const notes = r && !old ? [r.whole < r.each.length && T('Not all six rounds were completed in {0} of {1} fights, most likely for lack of energy.', r.each.length - r.whole, r.each.length), r.skipped > 0 && T('In {0} of {1} fights some action could not be played and was skipped.', r.skipped, r.each.length)].filter(Boolean) : [];
   const fix = guard(async f => { const g = await f(clone(e.model)); if (ed === e) change(typeof g === 'function' ? g : f); });
   const to = (t, ...kids) => h('a', {id: 'ed-tab-' + (t || 'team'), href: deskLink(e.id, t), 'aria-current': t === tab && 'page', class: keys.includes(t) ? 'who' : ''}, kids), scroll = $('status').querySelector('.tabs')?.scrollLeft;
   $('status').replaceChildren(
-    h('nav', {class: 'tabs', 'aria-label': T('Team')}, to('', icon('team'), T('Team')), e.model.heroes.map(x => to(x.key, face(x.key, 'round'), h('span', {}, hero(x.key).name))),
-      keys.length > 0 && keys.length < SLOTS && tool('plus', T('Add a character'), () => chooseHero(keys.length), {id: 'ed-more'}), keys.length > 0 && to('rotation', icon('sort'), T('Rotation'))),
+    h('nav', {class: 'tabs', 'aria-label': T('Team')}, to('', icon('team'), T('Team')), e.model.characters.map(x => to(x.key, face(x.key, 'round'), h('span', {}, character(x.key).name))),
+      keys.length > 0 && keys.length < SLOTS && tool('plus', T('Add a character'), () => chooseCharacter(keys.length), {id: 'ed-more'}), keys.length > 0 && to('rotation', icon('sort'), T('Rotation'))),
     h('div', {class: 'row desk-dps'}, h('span', {class: 'row', 'aria-live': 'polite'}, (e.busy || old) && h('span', {class: 'dim small'}, T('Calculating…')),
       vs && moved && h('span', {class: 'num ' + kind, title: T('Compared with the start of this visit, in the same fights')}, (vs[0] > 0 ? '+' : '') + pct(vs[0])),
       h('b', {class: 'dps' + (old || e.busy && r ? ' old' : '')}, r ? whole ? int(r.mean) : T('unplayable') : '—'), h('span', {class: 'dim num small'}, whole ? `± ${int(r.se)} DPS` : !r && 'DPS')),
     h('span', {class: 'row tight'}, tool('undo', T('Undo'), undo, {id: 'ed-undo', disabled: !e.past.length}), tool('redo', T('Redo'), redo, {id: 'ed-redo', disabled: !e.next.length}),
       tool('dots', T('More'), b => openMenu(b.currentTarget, [
         ...!no && !e.error ? [{icon: 'search', text: T('Find a better rotation'), on: searchEdited}, ...mine.artifacts.length ? [{icon: 'flower', text: T('Pick my artifacts'), on: () => pickEdited()}] : []] : [],
-        {icon: 'people', text: T('Choose the whole team'), on: chooseTeam}, ...ed.model.heroes.length ? [{icon: 'image', text: T('Team card'), on: wholeTeamCard}] : [], ...unworn().length ? [{icon: 'check', text: T('Put the picked artifacts on'), on: () => putOnDialog(unworn())}] : [], {icon: 'download', text: T('Import a team'), on: importHere}, ...moved ? [null, {icon: 'check', text: T('Compare with this version from now on'), on: () => { Object.assign(e, {base: clone(e.model), was: e.name, wasLag: e.lag}); keepStart(e); if (e.result) e.result.vs = null; drawStatus(); }}, {icon: 'undo', text: T('Back to the start of this visit'), on: toStart}] : []], {label: T('More')}), {id: 'ed-dots', 'aria-haspopup': 'true'}))));
+        {icon: 'people', text: T('Choose the whole team'), on: chooseTeam}, ...ed.model.characters.length ? [{icon: 'image', text: T('Team card'), on: wholeTeamCard}] : [], ...unworn().length ? [{icon: 'check', text: T('Put the picked artifacts on'), on: () => putOnDialog(unworn())}] : [], {icon: 'download', text: T('Import a team'), on: importHere}, ...moved ? [null, {icon: 'check', text: T('Compare with this version from now on'), on: () => { Object.assign(e, {base: clone(e.model), was: e.name, wasLag: e.lag}); keepStart(e); if (e.result) e.result.vs = null; drawStatus(); }}, {icon: 'undo', text: T('Back to the start of this visit'), on: toStart}] : []], {label: T('More')}), {id: 'ed-dots', 'aria-haspopup': 'true'}))));
   if (scroll) $('status').querySelector('.tabs').scrollLeft = scroll;
   $('notes').replaceChildren(...[
     no && !no.quiet && !(tab === 'rotation' && no.begin) && keys.length > 0 && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), no.begin ? h('a', {class: 'btn main', href: deskLink(e.id, 'rotation')}, T('Write a rotation')) : !unfit(e.model) && h('button', {id: 'ed-search', onclick: searchEdited}, T('Search for a rotation')))),
-    !no && e.error && h('div', {class: 'note'}, h('span', {}, e.error), e.limit && e.model.heroes.some(x => x.key === e.limit[0] && x.cons > e.limit[1]) && h('button', {id: 'ed-fix0', onclick: () => edit1(e.limit[0], x => { x.cons = e.limit[1]; })}, T('Calculate with C{0}', e.limit[1]))), ...notes.map(t => h('div', {class: 'note'}, t)), gapsNote()].filter(Boolean));
+    !no && e.error && h('div', {class: 'note'}, h('span', {}, e.error), e.limit && e.model.characters.some(x => x.key === e.limit[0] && x.cons > e.limit[1]) && h('button', {id: 'ed-fix0', onclick: () => edit1(e.limit[0], x => { x.cons = e.limit[1]; })}, T('Calculate with C{0}', e.limit[1]))), ...notes.map(t => h('div', {class: 'note'}, t)), gapsNote()].filter(Boolean));
   if (was?.startsWith('ed-') && document.activeElement?.id !== was) $(was)?.focus();
 }
 /** Everything as it was when the team was opened. Undo brings the changes back. */
@@ -181,7 +181,7 @@ function drawShare() {
   const box = $('ed-share'), r = !trouble(ed.model) && ed.result, k = tabNow();
   if (!box) return;
   if (!r?.detail) return box.replaceChildren(empty(T('It appears once the team can be calculated.')));
-  const keys = ed.model.heroes.map(x => x.key), v = r.detail.heroes[k] || 0, hits = r.detail.hits.filter(x => x.char === k && x.share >= .001);
+  const keys = ed.model.characters.map(x => x.key), v = r.detail.characters[k] || 0, hits = r.detail.hits.filter(x => x.char === k && x.share >= .001);
   box.replaceChildren(h('div', {class: 'row'}, h('b', {class: 'num big'}, int(r.mean * v)), h('span', {class: 'dim'}, 'DPS, ' + T('{0} of the team', pct(v)))), hits.length ? h('div', {class: 'hits'}, hits.slice(0, 6).map(hitBar(hits[0].share, keys))) : empty(T('This character deals no damage of their own.')));
 }
 
@@ -189,14 +189,14 @@ function drawShare() {
 // The tabs
 
 function teamDesk() {
-  const m = ed.model, keys = m.heroes.map(x => x.key), shared = squads.find(s => s.id === squadId(keys));
-  const swap = (i, n) => change(m => moved(m.heroes, i, n)), card = (x, i) => memberCard(x, {href: deskLink(ed.id, x.key), pieces: piecesOf(x)?.list, more: heroMenu(x, i, swap)});
+  const m = ed.model, keys = m.characters.map(x => x.key), shared = baseTeams.find(s => s.id === teamId(keys));
+  const swap = (i, n) => change(m => moved(m.characters, i, n)), card = (x, i) => memberCard(x, {href: deskLink(ed.id, x.key), pieces: piecesOf(x)?.list, more: characterMenu(x, i, swap)});
   if (!keys.length) return [blank('team', T('Who is on the team?'), T('Any characters of the game, owned or not.') + ' ' + gearWords(), act('people', T('Choose the team'), chooseTeam, 'main'), act('download', T('Import a team'), importHere))];
-  const beside = m.heroes.filter(x => geared(x.key)).map(besideMine);
+  const beside = m.characters.filter(x => geared(x.key)).map(besideMine);
   return [
-    h('div', {class: 'members desk-members'}, m.heroes.map((x, i) => dragged(card(x, i), i, swap)), keys.length < SLOTS && h('button', {id: 'ed-add', class: 'card add', onclick: () => chooseHero(keys.length)}, h('b', {}, '+'), T('Add a character'))),
+    h('div', {class: 'members desk-members'}, m.characters.map((x, i) => dragged(card(x, i), i, swap)), keys.length < SLOTS && h('button', {id: 'ed-add', class: 'card add', onclick: () => chooseCharacter(keys.length)}, h('b', {}, '+'), T('Add a character'))),
     h('div', {class: 'row spread'}, h('div', {class: 'row'}, beside.some(b => !b.same) && h('button', {id: 'ed-all-mine', type: 'button', title: T('Level, constellation, talents, weapon and artifacts from the game, with their real stats.'), onclick: allMine}, icon('user'), T('Use my builds')),
-      beside.some(b => b.gaps) && h('button', {id: 'ed-all-base', type: 'button', onclick: guard(allBase)}, icon('base'), T('Use builds from the Base')), resonanceLine(keys, true)), noteField(ed.id), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#squad/' + shared.id}, T('Open in the Base'))))];
+      beside.some(b => b.gaps) && h('button', {id: 'ed-all-base', type: 'button', onclick: guard(allBase)}, icon('base'), T('Use builds from the Base')), resonanceLine(keys, true)), noteField(ed.id), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#base/' + shared.id}, T('Open in the Base'))))];
 }
 /** The user's own words about the team. They stay in this browser, beside the team and not in it. */
 const notes = () => { try { return JSON.parse(localStorage.getItem('notes')) || {}; } catch { return {}; } };
@@ -210,19 +210,19 @@ function dragged(e, i, swap) {
   e.addEventListener('drop', y => { if (!y.dataTransfer.types.includes('text/member')) return; y.preventDefault(); const from = +y.dataTransfer.getData('text/member'); if (from !== i) swap(from, i); });
   return e;
 }
-const heroMenu = (x, i, swap) => tool('dots', T('Actions'), b => openMenu(b.currentTarget, [{icon: 'swap', text: T('Replace'), on: () => chooseHero(i)}, {icon: 'image', text: T('Build card'), on: () => teamCardOf(x)}, ...tabNow() === x.key ? [] : [{icon: 'tune', text: T('Levels and gear'), on: () => go(deskLink(ed.id, x.key))}], ...mineHero(x.key) ? [{icon: 'user', text: T('Use my build'), on: () => wearReal(x.key)}, {icon: 'bag', text: T('Open in my inventory'), on: () => ownHero(inSquad(x.key))}] : [], ...i > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => swap(i, i - 1)}] : [], ...i < ed.model.heroes.length - 1 ? [{icon: 'next', text: T('Move later'), on: () => swap(i, i + 1)}] : [], null, {icon: 'bin', text: T('Remove {0}', hero(x.key).name), bad: true, on: () => change(m => { m.heroes.splice(i, 1); })}], {label: T('Actions')}), {id: `ed-${x.key}-more`, 'aria-haspopup': 'true'});
+const characterMenu = (x, i, swap) => tool('dots', T('Actions'), b => openMenu(b.currentTarget, [{icon: 'swap', text: T('Replace'), on: () => chooseCharacter(i)}, {icon: 'image', text: T('Build card'), on: () => teamCardOf(x)}, ...tabNow() === x.key ? [] : [{icon: 'tune', text: T('Levels and gear'), on: () => go(deskLink(ed.id, x.key))}], ...mineCharacter(x.key) ? [{icon: 'user', text: T('Use my build'), on: () => wearReal(x.key)}, {icon: 'bag', text: T('Open in my inventory'), on: () => ownCharacter(teamKey(x.key))}] : [], ...i > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => swap(i, i - 1)}] : [], ...i < ed.model.characters.length - 1 ? [{icon: 'next', text: T('Move later'), on: () => swap(i, i + 1)}] : [], null, {icon: 'bin', text: T('Remove {0}', character(x.key).name), bad: true, on: () => change(m => { m.characters.splice(i, 1); })}], {label: T('Actions')}), {id: `ed-${x.key}-more`, 'aria-haspopup': 'true'});
 
 /** One character of the team, laid out like their window in the inventory. */
-function heroDesk(x) {
-  const k = inSquad(x.key), i = ed.model.heroes.indexOf(x), id = s => `ed-${x.key}-${s}`, set = (f, tag) => edit1(x.key, f, tag), worn = wornBy('artifacts', x.key), five = piecesOf(x), names = HERO_TALENTS[k] || [], v = buildStats(x), arm = {key: x.weapon, level: x.arm?.[0] ?? 90, ascension: x.arm ? CAPS.indexOf(x.arm[1]) : 6, refinement: x.refine};
+function characterDesk(x) {
+  const k = teamKey(x.key), i = ed.model.characters.indexOf(x), id = s => `ed-${x.key}-${s}`, set = (f, tag) => edit1(x.key, f, tag), worn = wornBy('artifacts', x.key), five = piecesOf(x), names = CHARACTER_TALENTS[k] || [], v = buildStats(x), arm = {key: x.weapon, level: x.arm?.[0] ?? 90, ascension: x.arm ? CAPS.indexOf(x.arm[1]) : 6, refinement: x.refine};
   const sel = (s, label, list, now, put) => h('select', {id: id(s), 'aria-label': label, onchange: e => set(y => put(y, e.target.value))}, list.map(([v, t]) => h('option', {value: v, selected: String(v) === String(now)}, t)));
   const levels = now => { const list = ['90/90', ...CAPS.slice(0, -1).flatMap((c, i) => [`${c}/${CAPS[i + 1]}`, `${c}/${c}`]).reverse()]; return [...list.includes(now) ? [] : [now], ...list].map(v => [v, v]); };
   const level = {level: (x.level || [90, 90])[0], ascension: x.level ? CAPS.indexOf(x.level[1]) : 6};
   if (level.ascension < 0) level.ascension = 6;
-  const left = h('div', {class: 'stack'}, h('div', {class: 'hero-art', style: tint(x.key)}, cardPicture(k), picture('heroes', twinKey(x.key)) || h('b', {class: 'letter'}, hero(x.key).name[0]),
-      h('h2', {}, icon(hero(x.key).element), hero(x.key).name + twin(x.key)), h('div', {class: 'row member-more'}, tool('image', T('Build card'), () => teamCardOf(x), {id: id('card')}), tool('swap', T('Replace'), () => chooseHero(i), {id: id('swap')}), heroMenu(x, i, (a, b) => change(m => moved(m.heroes, a, b))))),
+  const left = h('div', {class: 'stack'}, h('div', {class: 'character-art', style: tint(x.key)}, cardPicture(k), picture('characters', twinKey(x.key)) || h('b', {class: 'letter'}, character(x.key).name[0]),
+      h('h2', {}, icon(character(x.key).element), character(x.key).name + twin(x.key)), h('div', {class: 'row member-more'}, tool('image', T('Build card'), () => teamCardOf(x), {id: id('card')}), tool('swap', T('Replace'), () => chooseCharacter(i), {id: id('swap')}), characterMenu(x, i, (a, b) => change(m => moved(m.characters, a, b))))),
     levelField(level, 100, () => set(y => setLevel(y, 'level', levelOf(level)), id('level'))), steps(T('Constellation'), range(0, 6, n => T('C{0}', n)), x.cons, n => set(y => { y.cons = n; }), 'c'),
-    Object.entries(TALENTS).map(([t, kind], n) => h('div', {class: 'talent', title: T('Talent levels without the constellation bonus.')}, h('span', {class: 'badge-icon'}, t === 'auto' ? icon(hero(x.key).weapon) : picture('talents', `${k}_${t}`) || icon('star')), h('span', {}, h('b', {}, names[n]?.[lang === 'ru' ? 1 : 0] || T(kind)), h('span', {class: 'dim small'}, T(kind))), sel('t' + n, T('{0}, level', T(kind)), range(1, 10, l => T('Lv.') + ' ' + l), x.talents[n], (y, l) => { y.talents[n] = +l; }))),
+    Object.entries(TALENTS).map(([t, kind], n) => h('div', {class: 'talent', title: T('Talent levels without the constellation bonus.')}, h('span', {class: 'badge-icon'}, t === 'auto' ? icon(character(x.key).weapon) : picture('talents', `${k}_${t}`) || icon('star')), h('span', {}, h('b', {}, names[n]?.[lang === 'ru' ? 1 : 0] || T(kind)), h('span', {class: 'dim small'}, T(kind))), sel('t' + n, T('{0}, level', T(kind)), range(1, 10, l => T('Lv.') + ' ' + l), x.talents[n], (y, l) => { y.talents[n] = +l; }))),
     h('div', {title: T('Without passives and four-piece bonuses.')}, v ? sheet(v) : empty(T('No numbers for this character yet.'))));
   const weaponCard = h('article', {class: 'gear-card'}, h('button', {id: id('weapon'), type: 'button', class: 'cover', 'aria-label': T('Change the weapon'), onclick: () => chooseWeapon(x)}), armFace(arm),
     h('div', {class: 'gear-edit'}, sel('arm', T('Weapon level'), levels((x.arm || [90, 90]).join('/')), (x.arm || [90, 90]).join('/'), (y, v) => setLevel(y, 'arm', v.split('/').map(Number))), sel('refine', T('Refinement'), range(1, 5, n => 'R' + n), x.refine, (y, v) => { y.refine = +v; })));
@@ -248,22 +248,22 @@ function heroDesk(x) {
   const right = h('div', {class: 'stack'},
     h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('h3', {}, T('Gear')), (real || worn.length > 0) && h('div', {class: 'seg', role: 'group', 'aria-label': T('Artifacts')}, kind(T('Standard'), false, y => { delete y.own; }), kind(T('Mine'), true, y => { if (worn.length) unknownSets(wearArtifacts(y, worn)); }))),
       h('div', {class: 'row'}, h('button', {id: id('build'), type: 'button', 'aria-haspopup': 'true', onclick: e => buildMenu(x, e.currentTarget)}, T('Build'), icon('down')), h('span', {class: 'row tight'}, x.sets.map(suitTile), h('span', {class: 'dim'}, setsName(x))), !real && h('button', {id: id('sets'), type: 'button', onclick: () => chooseSets(x)}, icon('swap'), T('Change the sets')), !real && x.sets.length === 1 && sel('count', T('Set pieces'), [[4, '4×'], [2, '2×']], x.sets[0].count, (y, v) => { y.sets[0].count = +v; }),
-        mineHero(x.key) && h('button', {id: id('mine'), type: 'button', title: T('Level, constellation, talents, weapon and artifacts from the game, with their real stats.'), onclick: () => wearReal(x.key)}, icon('user'), T('Use my build')), mine.artifacts.length > 0 && !trouble(ed.model) && !ed.error && h('button', {id: 'ed-pick', type: 'button', onclick: () => pickEdited(x.key)}, icon('flower'), T('Pick my artifacts')))),
+        mineCharacter(x.key) && h('button', {id: id('mine'), type: 'button', title: T('Level, constellation, talents, weapon and artifacts from the game, with their real stats.'), onclick: () => wearReal(x.key)}, icon('user'), T('Use my build')), mine.artifacts.length > 0 && !trouble(ed.model) && !ed.error && h('button', {id: 'ed-pick', type: 'button', onclick: () => pickEdited(x.key)}, icon('flower'), T('Pick my artifacts')))),
     real && !five?.worn && h('div', {class: 'note calm'}, h('span', {}, five ? T('These artifacts are picked for this team, the character wears others.') : T('These artifacts are no longer in the inventory as they were, so only their sum is known.')), h('span', {class: 'row'}, five && h('button', {id: id('put'), type: 'button', onclick: () => putOnDialog([x.key])}, icon('check'), T('Put these on')), worn.length > 0 && h('button', {id: id('worn'), type: 'button', onclick: () => set(y => unknownSets(wearArtifacts(y, worn)))}, T('Take what is worn')))),
     h('div', {class: 'gear-six'}, weaponCard, real ? five ? Object.keys(SLOT).map(slot) : h('section', {class: 'card sum'}, h('h3', {}, T('Stats from artifacts')), kv(ownStats(x.own))) : Object.keys(SLOT).map(plain)),
     h('div', {class: 'facts'}, !real && rolls, h('section', {class: 'card'}, h('h3', {}, T('Damage of the character')), h('div', {id: 'ed-share', class: 'stack'}))), real && five && h('section', {id: 'ed-improve', class: 'card'}), h('section', {id: 'ed-ranks', class: 'card'}));
-  return [h('div', {class: 'hero-window hero-desk'}, left, right)];
+  return [h('div', {class: 'character-window character-desk'}, left, right)];
 }
 
 function rotationDesk() {
-  const e = ed, m = e.model, [, ...rest] = m.circles, twin = !apart && rest.every(c => c === rest[0]), begin = !e.writing && !m.circles.some(c => c.trim()) && !unfit(m);
+  const e = ed, m = e.model, [, ...rest] = m.rounds, twin = !apart && rest.every(c => c === rest[0]), begin = !e.writing && !m.rounds.some(c => c.trim()) && !unfit(m);
   const mode = (n, on, f) => h('button', {id: 'ed-mode' + n, 'aria-pressed': String(on), onclick: f}, n);
   const bar = h('div', {class: 'row spread'}, h('div', {class: 'row strip'},
     h('label', {title: T('Normal: the fight starts with full energy and enemies drop some. From zero: neither.')}, T('Energy'), h('select', {id: 'ed-dry', onchange: x => change(m => { m.dry = x.target.value === '1'; })}, [T('normal'), T('from zero')].map((t, i) => h('option', {value: i, selected: +m.dry === i}, t)))),
     h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none')))))),
     !begin && h('div', {class: 'row'}, h('button', {id: 'ed-find', type: 'button', onclick: searchEdited}, icon('search'), T('Find a better rotation')), h('button', {id: 'ed-text', type: 'button', class: 'press', 'aria-pressed': String(asText), onclick: () => { asText = !asText; localStorage.setItem('rotation', asText ? 'text' : 'keys'); drawEditor(); }}, icon('pencil'), T('As text')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rounds')},
-      mode(T('First and the rest'), twin, () => { apart = false; change(m => { for (let i = 2; i < 6; i++) m.circles[i] = m.circles[1]; }); drawEditor(); }), mode(T('All six'), !twin, () => { apart = true; drawEditor(); }))));
-  return [bar, begin ? beginRotation() : [h('div', {class: 'rounds'}, twin ? [roundField(0, 0), roundField(1, 5)] : m.circles.map((_, i) => roundField(i, i))),
+      mode(T('First and the rest'), twin, () => { apart = false; change(m => { for (let i = 2; i < 6; i++) m.rounds[i] = m.rounds[1]; }); drawEditor(); }), mode(T('All six'), !twin, () => { apart = true; drawEditor(); }))));
+  return [bar, begin ? beginRotation() : [h('div', {class: 'rounds'}, twin ? [roundField(0, 0), roundField(1, 5)] : m.rounds.map((_, i) => roundField(i, i))),
     h('section', {id: 'ed-bursts', class: 'card stack', hidden: true}), h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q waits for the burst to be ready. Backspace takes the last action back. Turns can be dragged.')),
       h('p', {}, T('In text, turns are separated by semicolons, actions of one turn by commas: '), h('code', {}, 'yaemiko skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst')),
       h('p', {}, h('code', {}, 'burst?'), T(' is a burst only if it is ready, '), h('code', {}, 'attack:5'), T(' five normal attacks, '), h('code', {}, 'wait(20)'), T(' a pause of 20 frames.')),

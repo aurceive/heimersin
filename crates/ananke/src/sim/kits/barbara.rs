@@ -1,5 +1,5 @@
 //! Barbara (hydro, catalyst): she heals the party with her song, and more with every hit of hers while it lasts. C6 is
-//! not here: it brings back a fallen hero, and heroes do not fall.
+//! not here: it brings back a fallen character, and characters do not fall.
 
 use std::collections::BTreeMap;
 
@@ -89,7 +89,7 @@ fn singing(sim: &mut Sim, c: usize, song: i32) -> bool {
     st_of(sim, c).song == song && sim.status_duration(SONG_KEY) > 0
 }
 
-/// Every five seconds the song heals the active hero and wets them.
+/// Every five seconds the song heals the active character and wets them.
 fn verse(sim: &mut Sim, &(c, At(song), heal, bonus): &(usize, At, Num, Num)) {
     if singing(sim, c, song) {
         sim.heal_with(c, sim.player.active, heal, bonus);
@@ -98,7 +98,7 @@ fn verse(sim: &mut Sim, &(c, At(song), heal, bonus): &(usize, At, Num, Num)) {
     }
 }
 
-/// The ring around the hero touches those who stand close, without damage.
+/// The ring around the character touches those who stand close, without damage.
 fn ring(sim: &mut Sim, (c, At(song), ai): &(usize, At, AttackInfo)) {
     if singing(sim, *c, *song) {
         let ap = sim.circle_on_player(None, 1.0);

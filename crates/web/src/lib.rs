@@ -9,7 +9,7 @@ use std::cell::RefCell;
 use base::data::{Base, Calc, Rotation};
 use base::rules::{Energy, Level};
 use heimersin_app::{eval, meta, model::Model};
-use pronoia::build::Squad;
+use pronoia::build::TeamConfig;
 use pronoia::search::chief::{Chief, Order};
 use pronoia::search::fit::{Scorer, climb};
 use pronoia::search::measure::{Measure, SEARCH_SEED};
@@ -34,7 +34,7 @@ pub enum Ask {
     /// Посчитать сборку: подобрать статы и сыграть проверочные расклады. Ответ — расчёт для базы.
     Fit { rotation: Rotation, job: base::plan::Job, by: String },
     /// Посчитать как есть, без подбора.
-    Count { rotation: Rotation, heroes: Vec<base::model::Hero>, energy: Energy, by: String },
+    Count { rotation: Rotation, characters: Vec<base::model::Character>, energy: Energy, by: String },
     /// Score variants and break their fights down, as the server does (`/api/eval`).
     Eval(eval::Task),
     /// A variant as a gcsim config (`/api/text`).
@@ -66,11 +66,11 @@ fn fights(lag: (i32, i32)) -> Measure {
 /// The best stats the climb finds for this rotation.
 fn refit(m: &Model, lag: (i32, i32)) -> Result<Model, String> {
     let fights = fights(lag);
-    let (squad, mut arts) = Squad::mixed(&m.text()?);
-    climb(&Scorer::new(&fights, &squad, &arts)?, &mut arts, &vec![None; m.heroes.len()], &mut |_, _, _| {});
-    let mut x = Model::parse(&squad.text(&arts))?;
+    let (team, mut arts) = TeamConfig::mixed(&m.text()?);
+    climb(&Scorer::new(&fights, &team, &arts)?, &mut arts, &vec![None; m.characters.len()], &mut |_, _, _| {});
+    let mut x = Model::parse(&team.text(&arts))?;
     // real artifacts stay, together with the standard ones kept beside them
-    for (x, h) in x.heroes.iter_mut().zip(&m.heroes).filter(|(_, h)| h.own.is_some()) {
+    for (x, h) in x.characters.iter_mut().zip(&m.characters).filter(|(_, h)| h.own.is_some()) {
         *x = h.clone();
     }
     Ok(x)
@@ -111,13 +111,13 @@ impl State {
             }
             Ask::Plan { known, energy, level, most } => json!(base::plan::next(&known.iter().collect::<Vec<_>>(), energy, &level, most)),
             Ask::Fit { rotation, job, by } => json!(base::plan::run(&rotation, &job, &by)?),
-            Ask::Count { rotation, heroes, energy, by } => json!(base::count::count(&rotation, &rotation.with(&heroes, energy), &by)?),
+            Ask::Count { rotation, characters, energy, by } => json!(base::count::count(&rotation, &rotation.with(&characters, energy), &by)?),
             Ask::Eval(t) => json!(t.items.iter().map(|m| eval::score(m, &t).map_or_else(|e| json!({"error": e}), |s| json!(s))).collect::<Vec<_>>()),
             Ask::Text(m) => json!({"text": m.text()?}),
             Ask::Parse(t) => json!(Model::parse(&t)?),
             Ask::Refit { model, lag } => json!(refit(&model, lag)?),
             Ask::Pick { model, lag, who, items, start, most } => {
-                let h = model.heroes.iter().find(|h| h.key == who).ok_or(format!("{who}: no such character"))?;
+                let h = model.characters.iter().find(|h| h.key == who).ok_or(format!("{who}: no such character"))?;
                 let need: Vec<(String, usize)> = h.sets.iter().map(|p| (p.key.clone(), p.count.clamp(0, 5) as usize)).collect();
                 let got = pick::pick(&fights(lag), &model.text()?, &who, &need, &items, start, most)?;
                 json!(got.map(|(dps, five)| json!({"dps": dps, "five": five})))
@@ -125,8 +125,8 @@ impl State {
             Ask::Site(b) => {
                 let mut about = meta::meta();
                 (about["engine"], about["version"]) = (json!(base::count::ENGINE), json!(ananke::VERSION));
-                let squads: serde_json::Map<String, Value> = b.squads().into_iter().map(|id| (id.to_string(), json!(b.squad(id)))).collect();
-                json!({"meta": about, "squads": b.summary(), "squad": squads})
+                let teams: serde_json::Map<String, Value> = b.teams().into_iter().map(|id| (id.to_string(), json!(b.team(id)))).collect();
+                json!({"meta": about, "teams": b.summary(), "team": teams})
             }
             Ask::Work(o) => json!(self.worker.as_mut().ok_or(none)?.run(&o.job, &|| clock() >= o.until)),
         })
@@ -200,8 +200,8 @@ mod tests {
         let v = ask(json!({"site": all}));
         assert_eq!((&v["meta"]["engine"], &v["meta"]["version"]), (&json!("ananke"), &json!(ananke::VERSION)));
         let (mut rotations, mut calcs) = (0, 0);
-        for s in v["squads"].as_array().unwrap() {
-            let d = &v["squad"][s["id"].as_str().unwrap()];
+        for s in v["teams"].as_array().unwrap() {
+            let d = &v["team"][s["id"].as_str().unwrap()];
             rotations += d["rotations"].as_array().unwrap().len();
             calcs += d["calcs"].as_array().unwrap().len();
         }
@@ -209,7 +209,7 @@ mod tests {
 
         let c = all["calcs"].as_array().unwrap().iter().find(|c| c["energy"] == "usual" && c["whole"] == c["rolls"]).unwrap();
         let r = all["rotations"].as_array().unwrap().iter().find(|r| r["id"] == c["rotation"]).unwrap();
-        let model = json!({"heroes": c["heroes"], "circles": r["circles"], "dry": false});
+        let model = json!({"characters": c["characters"], "rounds": r["rounds"], "dry": false});
         let got = ask(json!({"eval": {"items": [model], "lag": [0, 10], "rolls": 300, "detail": true}}));
         assert_eq!(got[0]["mean"], c["mean"]);
         assert!(got[0]["detail"]["line"].as_array().is_some_and(|l| !l.is_empty()));
@@ -219,13 +219,13 @@ mod tests {
 
         // other stats for the same rotation; weapons, sets and rounds stay
         let mut worse = model.clone();
-        worse["heroes"][0]["free"] = json!([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        worse["characters"][0]["free"] = json!([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
         let i = pronoia::kqms::sub("er").unwrap() as usize;
         for (k, n) in [(i, 10), (pronoia::kqms::sub("def").unwrap() as usize, 10)] {
-            worse["heroes"][0]["free"][k] = json!(n);
+            worse["characters"][0]["free"][k] = json!(n);
         }
         let fit = ask(json!({"refit": {"model": worse, "lag": [0, 10]}}));
-        assert_eq!((&fit["circles"], &fit["heroes"][0]["weapon"], &fit["heroes"][0]["sets"]), (&model["circles"], &model["heroes"][0]["weapon"], &model["heroes"][0]["sets"]));
+        assert_eq!((&fit["rounds"], &fit["characters"][0]["weapon"], &fit["characters"][0]["sets"]), (&model["rounds"], &model["characters"][0]["weapon"], &model["characters"][0]["sets"]));
         let both = ask(json!({"eval": {"items": [worse, fit], "lag": [0, 10], "rolls": 100, "detail": false}}));
         assert!(both[1]["mean"].as_f64() > both[0]["mean"].as_f64(), "{both}");
     }
@@ -236,30 +236,30 @@ mod tests {
         let ask = |v: Value| -> Value { serde_json::from_str(&reply(&v.to_string(), &|| 0.0)).unwrap() };
         let std = ask(json!({"parse": include_str!("../../ananke/tests/fight/pair-even.txt")}));
         assert!(std["error"].is_null(), "{std}");
-        assert!(std["heroes"][0].get("own").is_none() && std["heroes"][0].get("level").is_none(), "{std}");
+        assert!(std["characters"][0].get("own").is_none() && std["characters"][0].get("level").is_none(), "{std}");
         let mut real = std.clone();
-        real["heroes"][0]["own"] = json!({"hp": 4780.0, "atk": 311.0, "atk%": 0.932, "cr": 0.402, "cd": 0.81, "er": 0.12});
-        real["heroes"][0]["level"] = json!([80, 90]);
-        real["heroes"][0]["arm"] = json!([70, 70]);
+        real["characters"][0]["own"] = json!({"hp": 4780.0, "atk": 311.0, "atk%": 0.932, "cr": 0.402, "cd": 0.81, "er": 0.12});
+        real["characters"][0]["level"] = json!([80, 90]);
+        real["characters"][0]["arm"] = json!([70, 70]);
         let text = ask(json!({"text": real}))["text"].clone();
         let back = ask(json!({"parse": text}));
         for k in ["own", "level", "arm", "weapon", "sets", "cons"] {
-            assert_eq!(back["heroes"][0][k], real["heroes"][0][k], "{k}");
+            assert_eq!(back["characters"][0][k], real["characters"][0][k], "{k}");
         }
-        assert_eq!((&back["heroes"][1], &back["circles"]), (&std["heroes"][1], &std["circles"]));
+        assert_eq!((&back["characters"][1], &back["rounds"]), (&std["characters"][1], &std["rounds"]));
         let mean = |m: &Value| ask(json!({"eval": {"items": [m], "lag": [0, 10], "rolls": 50, "detail": false}}))[0]["mean"].as_f64().unwrap();
         let mut low = real.clone();
-        low["heroes"][0]["own"]["cd"] = json!(0.1);
+        low["characters"][0]["own"]["cd"] = json!(0.1);
         let mut young = real.clone();
-        young["heroes"][0]["level"] = json!([60, 60]);
+        young["characters"][0]["level"] = json!([60, 60]);
         assert!(mean(&real) > mean(&low) && mean(&real) > mean(&young));
         let fit = ask(json!({"refit": {"model": real, "lag": [0, 10]}}));
-        assert_eq!(fit["heroes"][0], real["heroes"][0]);
+        assert_eq!(fit["characters"][0], real["characters"][0]);
         assert!(mean(&fit) >= mean(&real));
         // no artifacts at all is a build too, and unknown stats are refused
-        real["heroes"][0]["own"] = json!({});
+        real["characters"][0]["own"] = json!({});
         assert!(mean(&real) > 0.0);
-        real["heroes"][0]["own"] = json!({"hp=1; options": 1.0});
+        real["characters"][0]["own"] = json!({"hp=1; options": 1.0});
         assert!(ask(json!({"text": real}))["error"].is_string());
         // the Base takes standard builds only
         assert!(base::rules::check(text.as_str().unwrap()).is_err_and(|e| e.iter().any(|p| p.contains("KQMS")) && e.iter().any(|p| p.contains("80"))));
@@ -270,8 +270,8 @@ mod tests {
     fn artifacts_out_of_an_inventory() {
         let ask = |v: Value| -> Value { serde_json::from_str(&reply(&v.to_string(), &|| 0.0)).unwrap() };
         let mut model = ask(json!({"parse": include_str!("../../../rotations/flins/best.txt")}));
-        let (who, set) = (model["heroes"][0]["key"].clone(), "noblesseoblige");
-        model["heroes"][0]["sets"] = json!([{"key": set, "count": 4}]);
+        let (who, set) = (model["characters"][0]["key"].clone(), "noblesseoblige");
+        model["characters"][0]["sets"] = json!([{"key": set, "count": 4}]);
         let mains = [json!({"hp": 4780.0}), json!({"atk": 311.0}), json!({"atk%": 0.466}), json!({"atk%": 0.466}), json!({"cr": 0.311})];
         let items: Vec<Value> = (0..20)
             .map(|i| {
@@ -286,7 +286,7 @@ mod tests {
         let five: Vec<u64> = got["five"].as_array().unwrap_or_else(|| panic!("{got}")).iter().map(|x| x.as_u64().unwrap()).collect();
         assert!(five.iter().enumerate().all(|(s, i)| *i as usize % 5 == s), "{got}");
         assert_eq!((five.iter().filter(|i| **i >= 15).count(), five.iter().filter(|i| **i >= 10).count()), (1, 5), "{got}");
-        model["heroes"][0]["sets"] = json!([{"key": "instructor", "count": 4}]);
+        model["characters"][0]["sets"] = json!([{"key": "instructor", "count": 4}]);
         assert!(ask(json!({"pick": {"model": model, "lag": [0, 10], "who": who, "items": items, "most": 12}})).is_null());
     }
 

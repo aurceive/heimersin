@@ -1,4 +1,4 @@
-//! Dori (electro, claymore): the lamp of her burst heals the active hero and gives them energy.
+//! Dori (electro, claymore): the lamp of her burst heals the active character and gives them energy.
 
 use std::collections::BTreeMap;
 
@@ -21,7 +21,7 @@ struct State {
     /// The skills that have already sent their rounds and given the energy of A4.
     sold: i32,
     a4_paid: i32,
-    /// From when the lamp of this burst can put electro on each hero again.
+    /// From when the lamp of this burst can put electro on each character again.
     charge_ready: [i32; MAX_CHARS],
 }
 
@@ -105,7 +105,7 @@ fn infused(sim: &Sim, c: usize) -> bool {
     sim.player.infusion[c].as_ref().is_some_and(|i| i.key == C6_KEY && i.expiry >= sim.f as f64)
 }
 
-/// A1: electro reactions of the active hero make the skill ready a second sooner, once in three seconds.
+/// A1: electro reactions of the active character make the skill ready a second sooner, once in three seconds.
 fn a1(sim: &mut Sim, a: &mut Args<'_>, &(c, gadgets): &(usize, bool)) {
     let Args::Hit { target, atk } = a else { return };
     if atk.info.actor == sim.player.active && (gadgets || matches!(target, TargetRef::Enemy(_))) && !sim.status_active(c, A1_KEY) {
@@ -116,7 +116,7 @@ fn a1(sim: &mut Sim, a: &mut Args<'_>, &(c, gadgets): &(usize, bool)) {
 
 // --- the lamp ---
 
-/// The cord between the lamp and the hero hits, and from time to time puts electro on the hero.
+/// The cord between the lamp and the character hits, and from time to time puts electro on the character.
 fn cord(sim: &mut Sim, (c, ai, snap, area): &(usize, AttackInfo, Snapshot, AttackPattern)) {
     if !sim.combat.player.within(area) {
         return;
@@ -126,7 +126,7 @@ fn cord(sim: &mut Sim, (c, ai, snap, area): &(usize, AttackInfo, Snapshot, Attac
     let ap = sim.combat.box_hit(PLAYER, Pos::Point(lamp), Some(pt(0.0, -dist)), 1.0, dist);
     sim.queue_attack_with_snap(ai.clone(), snap.clone(), ap, 0, vec![]);
     let who = sim.player.active;
-    // it counts as damage to the hero, but takes nothing
+    // it counts as damage to the character, but takes nothing
     sim.drain_by_damage(who, num(0.0));
     let f = sim.f;
     if st_of(sim, *c).charge_ready[who] <= f {

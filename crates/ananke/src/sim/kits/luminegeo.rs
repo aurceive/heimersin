@@ -1,4 +1,4 @@
-//! Traveler (geo, sword): the skill drops a meteorite, the burst raises four walls around the hero. No plunging
+//! Traveler (geo, sword): the skill drops a meteorite, the burst raises four walls around the character. No plunging
 //! attacks: gcsim has none.
 
 use std::collections::BTreeMap;
@@ -28,7 +28,7 @@ struct State {
 
 crate::canon_struct!(State { hit } time { paid, burst });
 
-/// How far the walls stand from the hero.
+/// How far the walls stand from the character.
 const WALLS: [(f64, (f64, f64)); 4] = [(22.5, (2.75, 6.67)), (112.5, (2.75, -6.67)), (202.5, (-2.75, -6.67)), (292.5, (-2.75, 6.67))];
 
 pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> {

@@ -60,10 +60,10 @@ for l in lines:
             w, x = e.split(" ", 1)
             c.setdefault(w, []).extend(x.split(", "))
     circles.append(c)
-heroes = list(dict.fromkeys(w for c in circles for w in c))
+characters = list(dict.fromkeys(w for c in circles for w in c))
 size = lambda w: sum(len(c.get(w, [])) for c in circles)
-carry = a.carry or max(heroes, key=size)
-team = [w for w in heroes if w != carry]
+carry = a.carry or max(characters, key=size)
+team = [w for w in characters if w != carry]
 for c in circles:
     for w in team:
         v = c.setdefault(w, ["skill"])

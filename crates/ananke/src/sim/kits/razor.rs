@@ -71,7 +71,7 @@ fn add_sigil(sim: &mut Sim, a: &AttackCb<'_>, &c: &usize) {
     sim.add_mod(c, Mod::stat_const(SIGIL_KEY, 1080, Some(st::ER), one_stat(st::ER, n as f64 * 0.2)));
 }
 
-/// With another hexerei hero sigils over the limit call lightning, while the wolf is there.
+/// With another hexerei character sigils over the limit call lightning, while the wolf is there.
 fn surge(sim: &mut Sim, c: usize) {
     if !sim.chars[c].is_hexerei || sim.hexerei_count() < 2 || !sim.status_active(c, BURST_KEY) || sim.status_active(c, SURGE_ICD_KEY) {
         return;

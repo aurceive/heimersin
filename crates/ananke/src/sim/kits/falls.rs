@@ -1,5 +1,5 @@
-//! Plunging attacks after the high jump that Xianyun gives to everyone. In gcsim the heroes differ only by numbers
-//! (tables/falls.rs); what a hero does differently is in `Kit::fall`.
+//! Plunging attacks after the high jump that Xianyun gives to everyone. In gcsim the characters differ only by numbers
+//! (tables/falls.rs); what a character does differently is in `Kit::fall`.
 
 use super::{abil_info, hit, pt, table};
 use crate::sim::Sim;
@@ -10,7 +10,7 @@ use crate::sim::player::Airborne;
 use crate::sim::tables::falls::FALLS;
 use crate::sim::types::{Action, AnimState, Element, Params, StrikeType, tag};
 
-/// One hit: a circle around the hero, `up` metres ahead.
+/// One hit: a circle around the character, `up` metres ahead.
 #[derive(Clone, Copy)]
 pub struct Blow {
     pub abil: &'static str,
@@ -48,7 +48,7 @@ pub fn of(key: &str) -> Option<Fall> {
     FALLS.iter().find(|f| f.0 == key).map(|f| f.1)
 }
 
-/// The plunge of a hero who is in the air after the jump of Xianyun; anyone else is told why it is impossible.
+/// The plunge of a character who is in the air after the jump of Xianyun; anyone else is told why it is impossible.
 pub fn plunge<K: Kit + ?Sized>(kit: &K, sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
     let key = &sim.chars[c].key;
     if of(key).is_none() && key != "varesa" && key != "xiao" {
@@ -64,12 +64,12 @@ pub fn name(high: bool) -> &'static str {
     if high { "high_plunge" } else { "low_plunge" }
 }
 
-/// The plunge of a hero without anything of their own.
+/// The plunge of a character without anything of their own.
 pub fn plain(sim: &mut Sim, c: usize, p: &Params, high: bool) -> KResult<ActionInfo> {
     with(sim, c, p, high, |_, _| None)
 }
 
-/// The usual numbers of the hero; `each` changes a hit and gives what to do when it lands.
+/// The usual numbers of the character; `each` changes a hit and gives what to do when it lands.
 pub fn with(sim: &mut Sim, c: usize, p: &Params, high: bool, each: impl Fn(&mut Sim, &mut AttackInfo) -> Option<CbFn>) -> KResult<ActionInfo> {
     let Some(fall) = of(&sim.chars[c].key) else {
         return Err(format!("{}: action {} not implemented", sim.chars[c].key, name(high)));

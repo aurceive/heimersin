@@ -16,7 +16,7 @@ catalog = json.loads((root / "crates/base/data/catalog.json").read_text(encoding
 with urllib.request.urlopen(urllib.request.Request(TABLE, headers={"User-Agent": "genshin-team-calculator"}), timeout=60) as r:
     table = json.load(r)
 
-heroes, missing = {}, []
+characters, missing = {}, []
 for x in sorted(catalog["characters"], key=lambda x: x["enka"]):
     avatar = x["enka"].split("-")[0]
     # only the Traveler has a talent set for every element
@@ -27,7 +27,7 @@ for x in sorted(catalog["characters"], key=lambda x: x["enka"]):
         missing.append(x["key"])
         continue
     key = "traveler" + x["key"].removeprefix("aether").removeprefix("lumine") if traveler else x["key"]
-    heroes[number] = [key, *order]
+    characters[number] = [key, *order]
 sets = {x["enka"]: x["key"] for x in sorted(catalog["sets"], key=lambda x: x["enka"])}
 
 lines = [
@@ -36,7 +36,7 @@ lines = [
     "",
     "/** By avatar, for the Traveler with the talent set: [character, attack, skill, burst]. */",
     "const AVATARS = {",
-    *(f"  '{n}': {json.dumps(v)}," for n, v in heroes.items()),
+    *(f"  '{n}': {json.dumps(v)}," for n, v in characters.items()),
     "};",
     "/** Artifact sets. */",
     "const RELICS = {",
@@ -45,4 +45,4 @@ lines = [
     "",
 ]
 (root / "crates/app/ui/ids.js").write_text("\n".join(lines), encoding="utf-8", newline="\n")
-print(f"{len(heroes)} characters, {len(sets)} sets; without talents: {', '.join(missing) or 'none'}")
+print(f"{len(characters)} characters, {len(sets)} sets; without talents: {', '.join(missing) or 'none'}")

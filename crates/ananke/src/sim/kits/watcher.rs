@@ -1,4 +1,4 @@
-//! Attacks that answer to normal attacks of the active hero (Xingqiu's burst, Fischl's C6): one at the
+//! Attacks that answer to normal attacks of the active character (Xingqiu's burst, Fischl's C6): one at the
 //! start of a normal attack, then one every `every` frames while normal attacks go on.
 
 use crate::sim::Sim;
@@ -11,10 +11,10 @@ pub struct Watcher {
     pub status: &'static str,
     /// Status of the owner that forbids a new attack.
     pub icd: Option<&'static str>,
-    /// Which of the active hero's start delays to wait for.
+    /// Which of the active character's start delays to wait for.
     pub delay: &'static str,
     pub every: i32,
-    /// The period runs on the active hero's time, not on the owner's.
+    /// The period runs on the active character's time, not on the owner's.
     pub on_active: bool,
     pub fire: fn(&mut Sim, usize),
 }

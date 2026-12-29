@@ -1,12 +1,12 @@
 # Rotations
 
-Configs of gcsim: the build of a squad and its rotation, one line after `active` is one round. The numbers are in the first lines of each file: the DPS on 300 rolls and, if it was done,
+Configs of gcsim: the build of a team and its rotation, one line after `active` is one round. The numbers are in the first lines of each file: the DPS on 300 rolls and, if it was done,
 the comparison with gcsim. Newer files have no such lines, their numbers are in the base.
 
 **The base can be ahead.** These files are the start; "Calculate more" and `base more` find better gear and write it to the [base](../docs/base.md) only. `base best anastasya-danica-odette-yaemiko` prints the config of
-the best calculation ([docs/base.md](../docs/base.md) says how squads are named).
+the best calculation ([docs/base.md](../docs/base.md) says how teams are named).
 
-How the squads play: [docs/squads.md](../docs/squads.md). How to look for new ones: [docs/search/solve.md](../docs/search/solve.md).
+How the teams play: [docs/teams.md](../docs/teams.md). How to look for new ones: [docs/search/solve.md](../docs/search/solve.md).
 
 | File in a folder | What it is |
 | --- | --- |
@@ -15,7 +15,7 @@ How the squads play: [docs/squads.md](../docs/squads.md). How to look for new on
 | `base.txt` | the build the search started from. For user, Varka and Flins it is in `crates/ananke/tests/fight` |
 | `history` | former records; the first lines of each say what changed since |
 
-There are 29 folders for 28 squads: [mitya](mitya) and [valeriy](valeriy) are one squad on two levels, with Valeriy C0 and C6.
+There are 29 folders for 28 teams: [mitya](mitya) and [valeriy](valeriy) are one team on two levels, with Valeriy C0 and C6.
 The names of the folders are used only by `base fill`. The proven pair Prune + Sucrose is beside its prices, in [tools/proof](../tools/proof).
 
 ## Names in `history`
@@ -31,7 +31,7 @@ Do not compare their numbers with new ones: the conditions were different.
 | `2026-12-26-version-3*.txt` | found before the correction of Mizuki and Mitya; the numbers are by the corrected simulator |
 | `2026-12-27-version-4*.txt` | by the former numbers of Sandrone and Alyosha ([Г16](../docs/characters/ported.md)) |
 | `2026-12-26-roster.txt` | Mizuki before the new rule of the end of a fight |
-| other `2026-12-26*.txt` | the same rotation with the gear before the roster |
+| other `2026-12-26*.txt` | the same rotation with the gear before the ranking |
 
 ## Only for user
 

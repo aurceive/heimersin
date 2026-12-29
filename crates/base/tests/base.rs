@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use base::count::{count, repeat};
-use base::data::{Base, Rotation, squad_id};
+use base::data::{Base, Rotation, team_id};
 use base::model::Model;
 use base::rules::{baseline, check, level, problems};
 
@@ -23,14 +23,14 @@ fn config(p: &str) -> String {
 #[test]
 fn the_base_keeps_its_own_rules() {
     let b = read();
-    assert_eq!(b.squads().len(), 28);
+    assert_eq!(b.teams().len(), 28);
     for r in &b.rotations {
-        assert_eq!(r.squad, squad_id(&r.order));
+        assert_eq!(r.team, team_id(&r.order));
         assert!(b.calcs.iter().any(|c| c.rotation == r.id), "{}: ни одного расчёта", r.id);
     }
     for c in &b.calcs {
         let r = b.rotations.iter().find(|r| r.id == c.rotation).expect("rotation");
-        let m = r.with(&c.heroes, c.energy);
+        let m = r.with(&c.characters, c.energy);
         assert_eq!(problems(&m), Vec::<String>::new(), "{}", c.id);
         assert_eq!(Rotation::new(&m, "", "").id, r.id);
         assert_eq!(base::data::Calc::id(&r.id, &m, &c.engine, c.version), c.id);
@@ -46,9 +46,9 @@ fn the_base_keeps_its_own_rules() {
 #[test]
 fn numbers_repeat() {
     let b = read();
-    for s in b.squads() {
+    for s in b.teams() {
         // по расчёту на отряд: лучший и последний
-        let of: Vec<_> = b.calcs.iter().filter(|c| b.rotations.iter().any(|r| r.id == c.rotation && r.squad == s)).collect();
+        let of: Vec<_> = b.calcs.iter().filter(|c| b.rotations.iter().any(|r| r.id == c.rotation && r.team == s)).collect();
         let best = of.iter().max_by(|a, b| a.mean.total_cmp(&b.mean)).unwrap();
         for c in [best, of.last().unwrap()] {
             let r = b.rotations.iter().find(|r| r.id == c.rotation).unwrap();
@@ -83,13 +83,13 @@ fn conditions_are_strict() {
     }
 }
 
-/// Only the first circle may differ, and one line holds exactly one circle.
+/// Only the first round may differ, and one line holds exactly one round.
 #[test]
-fn circles_are_the_same() {
+fn rounds_are_the_same() {
     let good = Model::parse(&config("user/best.txt")).unwrap();
     let with = |f: &dyn Fn(&mut Vec<String>)| {
         let mut m = good.clone();
-        f(&mut m.circles);
+        f(&mut m.rounds);
         m
     };
     let odd = with(&|c| c[0] = c[1].clone() + "; odette attack");
@@ -117,7 +117,7 @@ fn the_first_author_stays() {
     assert!(b.add_rotation(Rotation::new(&m, "первый", "2026-12-26")));
     // тот же текст с другим оружием
     let mut old = m.clone();
-    old.heroes[0].weapon = "другое".into();
+    old.characters[0].weapon = "другое".into();
     assert!(!b.add_rotation(Rotation::new(&old, "второй", "2026-12-27")));
     assert_eq!((b.rotations.len(), b.rotations[0].author.as_str()), (1, "первый"));
 }

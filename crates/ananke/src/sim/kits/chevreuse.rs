@@ -1,4 +1,4 @@
-//! Chevreuse (pyro, spear): in a squad of pyro and electro only, Overloaded lowers the resistance to both; the skill
+//! Chevreuse (pyro, spear): in a team of pyro and electro only, Overloaded lowers the resistance to both; the skill
 //! heals, and its shot with the ball that Overloaded gives raises ATK.
 
 use std::collections::BTreeMap;
@@ -23,7 +23,7 @@ struct State {
     ball: bool,
     /// Held shots that C4 still keeps off the cooldown.
     c4: i32,
-    /// C6: the team heal is on its way, and the next of the three stacks of each hero.
+    /// C6: the team heal is on its way, and the next of the three stacks of each character.
     c6_waits: bool,
     c6: [usize; 4],
 }
@@ -66,7 +66,7 @@ fn pyro_or_electro(sim: &Sim, c: usize) -> bool {
     matches!(sim.chars[c].element, Element::Pyro | Element::Electro)
 }
 
-/// A1 works in a squad of pyro and electro with at least one of each.
+/// A1 works in a team of pyro and electro with at least one of each.
 fn tactics(sim: &Sim, c: usize) -> bool {
     let has = |e| sim.chars.iter().any(|x| x.element == e);
     sim.chars[c].ascension >= 1 && has(Element::Electro) && (0..sim.chars.len()).all(|i| pyro_or_electro(sim, i))
@@ -86,7 +86,7 @@ fn a4(sim: &mut Sim, &c: &usize) {
 
 // --- healing ---
 
-/// The skill heals the hero on the field every two seconds; C6 heals everyone when it ends.
+/// The skill heals the character on the field every two seconds; C6 heals everyone when it ends.
 fn start_healing(sim: &mut Sim, &c: &usize) {
     let on = sim.status_active(c, HEAL_KEY);
     sim.add_status(c, HEAL_KEY, 12 * 60 + 1, false);

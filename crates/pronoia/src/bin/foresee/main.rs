@@ -4,7 +4,7 @@
 //! `foresee rotation.txt -jump rounds [-from edits] [-seed z]` — several edits at once: how well their joint gain is guessed,
 //! and whether a rotation put together by the guess alone beats random mixes of good edits, fight for fight.
 //!
-//! `foresee rotation.txt -groups n [-rounds n] [-s seconds]` — a group is every circle with the same casts in the same order.
+//! `foresee rotation.txt -groups n [-rounds n] [-s seconds]` — a group is every round with the same casts in the same order.
 //! `n` groups around the rotation are scored whole by learned prices ([`groups`]) and compared with the best filling a climb
 //! finds in `-s` seconds. With `-spoil k` they are swept by the real rules instead ([`Table::sweep`]), after `k` changes to the
 //! inherited filling at most, and compared with a climb of the same length.
@@ -15,11 +15,11 @@
 //! `foresee rotation.txt -o out.jsonl [-from edits] [-steps n] [-pack n] [-truth n] [-seed z]`
 //!
 //! - `-from` — walk this many random edits away from the rotation first, so there is something to improve;
-//! - `-pack` — random edits (in every circle) played on each step, on four rolls and without randomness;
+//! - `-pack` — random edits (in every round) played on each step, on four rolls and without randomness;
 //! - `-truth` — how many of them, picked at random, are also played on 48 other rolls, together with the best ones.
 //!
-//! The first line lists the actions. Every other line is a variant: the step, the two different circles, DPS without
-//! randomness, DPS on the four rolls, `[damage, frame]` at the end of each circle averaged over the rolls, and the DPS on
+//! The first line lists the actions. Every other line is a variant: the step, the two different rounds, DPS without
+//! randomness, DPS on the four rolls, `[damage, frame]` at the end of each round averaged over the rolls, and the DPS on
 //! the other rolls or `null`. The first variant of a step is the rotation the step starts from.
 
 mod groups;
@@ -58,7 +58,7 @@ struct Table<'a> {
 
 struct Played {
     dps: f64,
-    /// Damage and frame at the end of each circle.
+    /// Damage and frame at the end of each round.
     ends: Vec<(f64, f64)>,
 }
 
@@ -241,7 +241,7 @@ fn jumps(team: &Team, p: &Polish, calm: &Table, judge: &Table, start: &Rot, roun
     println!("on other rolls: start {:.0}, mixes {:.0}, guessed {:.0}, descent {:.0}", of(start), of(&best[0].1), of(&best[1].1), of(&usual.1));
 }
 
-/// The first circle as it was, the other five the same.
+/// The first round as it was, the other five the same.
 fn five(first: &[u8], c: &[u8]) -> Rot {
     std::iter::once(first).chain(std::iter::repeat_n(c, ROUNDS - 1)).map(<[u8]>::to_vec).collect()
 }
@@ -410,7 +410,7 @@ fn groups(team: &Team, calm: &Table, start: &Rot, frames: usize, rounds: usize, 
                 }
             }
             let few = (0..8).map(|_| value(&refill(&mut s, c, 6))).fold(0.0, f64::max);
-            Look { real: climb(c, s, secs).0.max(after), one: value(c), few, own: p.circle(&k, c), dp, first, after, size }
+            Look { real: climb(c, s, secs).0.max(after), one: value(c), few, own: p.round(&k, c), dp, first, after, size }
         })
         .collect();
     let of = |f: &dyn Fn(&Look) -> f64| looks.iter().map(f).collect::<Vec<f64>>();
@@ -449,14 +449,14 @@ struct Sweep {
     width: usize,
     /// Ways to the same action closer than this many frames are one.
     bin: i32,
-    /// A gap stops growing when it falls behind by this share of a circle's damage.
+    /// A gap stops growing when it falls behind by this share of a round's damage.
     room: f64,
 }
 
 impl Table<'_> {
-    /// The best filling of the frame of `like`, by the real rules: the circle is played action by action after two circles
+    /// The best filling of the frame of `like`, by the real rules: the round is played action by action after two rounds
     /// of `like`, every way of filling the gaps at once. Ways that come to the same action at about the same time are
-    /// merged into the best of them, damage minus the price of time. Returns the best few circles and the fights spent, in
+    /// merged into the best of them, damage minus the price of time. Returns the best few rounds and the fights spent, in
     /// actions played.
     fn sweep(&self, team: &Team, k: &Kinds, first: &[u8], like: &[u8], dps: f64, o: Sweep) -> Option<(Vec<Vec<u8>>, usize)> {
         struct Way {
@@ -476,7 +476,7 @@ impl Table<'_> {
         }
         let lam = dps / 60.0;
         let (d0, f0) = (root.sim.combat.total_damage, root.sim.f);
-        let circle = d0 / 2.0;
+        let round = d0 / 2.0;
         let mut go = |w: &Way, a: u8| -> Option<Way> {
             let mut g = w.fight.clone();
             spent += 1;
@@ -519,7 +519,7 @@ impl Table<'_> {
                     out.extend(std::mem::replace(&mut now, thin(next, o.width)));
                     let best = now.iter().map(|w| w.worth).fold(f64::NEG_INFINITY, f64::max);
                     top = top.max(best);
-                    now.retain(|w| w.worth > top - o.room * circle);
+                    now.retain(|w| w.worth > top - o.room * round);
                     if now.is_empty() {
                         break;
                     }
@@ -533,7 +533,7 @@ impl Table<'_> {
             }
         }
         at = {
-            // the first cast of the next circle settles what the last actions were worth
+            // the first cast of the next round settles what the last actions were worth
             let mut v: Vec<Way> = at.iter().filter_map(|x| go(x, f[0]).map(|mut y| { y.path.pop(); y })).collect();
             v.sort_by(|a, b| b.worth.total_cmp(&a.worth));
             v
@@ -965,7 +965,7 @@ fn main() {
             let k = few.iter().map(|p| p.ends.len()).min().unwrap_or(0);
             let ends: Vec<[f64; 2]> = (0..k).map(|j| [mean(&few.iter().map(|p| p.ends[j].0).collect::<Vec<_>>()).round(), mean(&few.iter().map(|p| p.ends[j].1).collect::<Vec<_>>())]).collect();
             let dps: Vec<f64> = few.iter().map(|p| p.dps.round()).collect();
-            let row = serde_json::json!({ "step": step, "first": r[0], "circle": r[1], "calm": if c.is_nan() { None } else { Some(c.round()) }, "few": dps, "ends": ends,
+            let row = serde_json::json!({ "step": step, "first": r[0], "round": r[1], "calm": if c.is_nan() { None } else { Some(c.round()) }, "few": dps, "ends": ends,
                 "truth": checked[i].as_ref().map(|v| mean(v).round()) });
             writeln!(w, "{row}").unwrap();
         }

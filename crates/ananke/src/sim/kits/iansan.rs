@@ -1,5 +1,5 @@
-//! Iansan (electro, spear): while her burst lasts, the hero on the field has more ATK, and the more points of
-//! nightsoul she has, the more. Points come back from her passives and from the way the hero covers.
+//! Iansan (electro, spear): while her burst lasts, the character on the field has more ATK, and the more points of
+//! nightsoul she has, the more. Points come back from her passives and from the way the character covers.
 
 use std::collections::BTreeMap;
 
@@ -24,7 +24,7 @@ struct State {
     burst: i32,
     /// ATK the burst gives now.
     bonus: Num,
-    /// How far the heroes went since points came back the last time.
+    /// How far the characters went since points came back the last time.
     way: f64,
     /// The skill has yet to hit someone, and the charged attack, to give A1.
     particles: bool,

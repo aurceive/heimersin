@@ -31,8 +31,8 @@ async function unlink(code) {
 function cleanModel(m) {
   const whole = (x, a, b, d) => Number.isInteger(x) && x >= a && x <= b ? x : d, one = (x, list, d) => list.includes(x) ? x : d;
   const level = x => Array.isArray(x) && Number.isInteger(x[0]) && Number.isInteger(x[1]) && x[0] >= 1 && x[0] <= x[1] && x[1] <= 100 ? [x[0], x[1]] : [90, 90];
-  if (!Array.isArray(m?.heroes) || !m.heroes.length || m.heroes.length > SLOTS || !Array.isArray(m.circles)) throw new Error(T('There is no team in it.'));
-  const heroes = m.heroes.map(x => {
+  if (!Array.isArray(m?.characters) || !m.characters.length || m.characters.length > SLOTS || !Array.isArray(m.rounds)) throw new Error(T('There is no team in it.'));
+  const characters = m.characters.map(x => {
     if (!pick[x?.key]) throw new Error(T('This version does not know the character {0}.', String(x?.key).slice(0, 40)));
     const cls = pick[x.key].class, arm = pick[x.weapon]?.class === cls && meta.weapons.some(w => w.key === x.weapon) ? x.weapon : meta.weapons.find(w => w.class === cls).key;
     const free = Array.isArray(x.free) && x.free.length === meta.subs.length ? x.free.map(n => whole(n, 0, 10, 0)) : Array(meta.subs.length).fill(0);
@@ -45,8 +45,8 @@ function cleanModel(m) {
     if (x.own && typeof x.own === 'object') y.own = Object.fromEntries(Object.entries(x.own).filter(([k, n]) => GOOD_OF[k] && Number.isFinite(n) && Math.abs(n) < 1e5));
     return y;
   });
-  if (new Set(heroes.map(x => x.key)).size < heroes.length) throw new Error(T('A character is in this team twice.'));
-  return {heroes, circles: m.circles.slice(0, 6).map(c => String(c).slice(0, 5000)), dry: m.dry === true};
+  if (new Set(characters.map(x => x.key)).size < characters.length) throw new Error(T('A character is in this team twice.'));
+  return {characters, rounds: m.rounds.slice(0, 6).map(c => String(c).slice(0, 5000)), dry: m.dry === true};
 }
 /** A link, the text of a file or a gcsim config: {name, lag, model}. */
 async function readTeam(text) {
@@ -56,7 +56,7 @@ async function readTeam(text) {
   if (!text || text.endsWith(LINK)) throw new Error(T('There is no team in it.'));
   if (!text.startsWith('{')) return {name: '', lag: null, model: cleanModel(await call('/api/parse', {text}))};
   let v;
-  try { v = JSON.parse(text); } catch { throw new Error(T('This is not a JSON file.')); }
+  try { v = modern(JSON.parse(text)); } catch { throw new Error(T('This is not a JSON file.')); }
   if (v?.format !== TEAM_FILE) throw new Error(T('This is not a team of this site.'));
   return {name: String(v.name ?? '').slice(0, 120), lag: LAGS.find(l => l + '' === v.lag + '') || null, model: cleanModel(v.model)};
 }
@@ -81,13 +81,13 @@ const keepTeam = async (v, name) => {
   await loadOwn();
   go(deskLink(id));
 };
-const importTeam = () => takeDialog(T('Import a team'), T('Paste a link to a team, the text of a team file or a gcsim config, or choose a file.'), v => keepTeam(v, v.name || hero(v.model.heroes[0].key).name));
+const importTeam = () => takeDialog(T('Import a team'), T('Paste a link to a team, the text of a team file or a gcsim config, or choose a file.'), v => keepTeam(v, v.name || character(v.model.characters[0].key).name));
 
 /** A team from a link is shown first and kept only when asked, so that opening the link twice makes no copies. */
 async function pageTake(code) {
-  const v = await readTeam(LINK + code), name = v.name || team(v.model.heroes.map(x => x.key)), keys = v.model.heroes.map(x => x.key);
-  return [pageHead(name, null, act('plus', T('Copy to My teams'), guard(() => keepTeam(v, name)), 'main')), h('p', {class: 'dim'}, T('Somebody has shared this team with you. Its damage appears once it is in My teams.')), members(v.model.heroes), h('div', {class: 'row'}, resonanceLine(keys, true)),
-    ...v.model.circles.some(Boolean) ? [h('section', {class: 'card'}, h('h2', {}, T('Rotation')), v.model.circles.filter((c, i, a) => i < 2 || c !== a[i - 1]).map(c => h('p', {class: 'mono'}, c)))] : []];
+  const v = await readTeam(LINK + code), name = v.name || teamNames(v.model.characters.map(x => x.key)), keys = v.model.characters.map(x => x.key);
+  return [pageHead(name, null, act('plus', T('Copy to My teams'), guard(() => keepTeam(v, name)), 'main')), h('p', {class: 'dim'}, T('Somebody has shared this team with you. Its damage appears once it is in My teams.')), members(v.model.characters), h('div', {class: 'row'}, resonanceLine(keys, true)),
+    ...v.model.rounds.some(Boolean) ? [h('section', {class: 'card'}, h('h2', {}, T('Rotation')), v.model.rounds.filter((c, i, a) => i < 2 || c !== a[i - 1]).map(c => h('p', {class: 'mono'}, c)))] : []];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -101,16 +101,17 @@ function backUp() {
   drawFrame();
 }
 /** What a backup would bring: {inventory, builds, teams, favorites}. Teams and builds that are here already are left out. */
-function readBackup(v) {
-  const teams = [], builds = [], have = new Set(own.map(x => x.name + flat(x.model))), kept = savedBuilds(), old = new Set(kept.map(b => b.hero + b.name + buildKey(b.gear)));
+function readBackup(raw) {
+  const v = modern(raw);
+  const teams = [], builds = [], have = new Set(own.map(x => x.name + flat(x.model))), kept = savedBuilds(), old = new Set(kept.map(b => b.character + b.name + buildKey(b.gear)));
   let bad = 0;
   for (const x of Array.isArray(v.teams) ? v.teams : []) try {
     const model = cleanModel(x.model), name = String(x.name || T('New team')).slice(0, 120), r = x.rating;
     if (!have.has(name + flat(model))) teams.push({name, model, note: String(x.note || '').slice(0, 500), rating: r && [r.mean, r.se].every(Number.isFinite) && LAGS.some(l => l + '' === r.lag + '') ? {mean: r.mean, se: r.se, lag: r.lag} : null});
   } catch { bad++; }
   for (const b of Array.isArray(v.builds) ? v.builds : []) try {
-    const gear = gearOf(cleanModel({heroes: [{key: b.hero, ...b.gear}], circles: []}).heroes[0]), name = String(b.name).slice(0, 120);
-    if (!old.has(b.hero + name + buildKey(gear))) builds.push({id: Date.now().toString(36) + builds.length, hero: b.hero, name, gear});
+    const gear = gearOf(cleanModel({characters: [{key: b.character, ...b.gear}], rounds: []}).characters[0]), name = String(b.name).slice(0, 120);
+    if (!old.has(b.character + name + buildKey(gear))) builds.push({id: Date.now().toString(36) + builds.length, character: b.character, name, gear});
   } catch { bad++; }
   const some = PARTS.some(p => v.inventory?.[p]?.length);
   return {inventory: some ? readGood(JSON.stringify(v.inventory)).data : null, teams, builds, favorites: (Array.isArray(v.favorites) ? v.favorites : []).filter(k => everyone[k]), bad};

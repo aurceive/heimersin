@@ -252,7 +252,7 @@ fn constellations(sim: &mut Sim, c: usize) {
         sim.subscribe(Ev::EnemyHit, C1_KEY, c, |sim, a, &c| {
             let Args::Hit { atk, .. } = a else { return };
             match atk.info.attack_tag {
-                // every hero of the reaction has already got the bonus
+                // every character of the reaction has already got the bonus
                 tag::REACTION_LUNAR_CRYSTALLIZE => {}
                 tag::DIRECT_LUNAR_CRYSTALLIZE => c1_apply(sim, c, &mut atk.info),
                 _ => return,
@@ -323,7 +323,7 @@ fn await_recast(sim: &mut Sim, c: usize, next: i32) {
 impl Kit for Linnea {
     fn init(&self, sim: &mut Sim, c: usize) -> KResult<()> {
         if sim.chars[c].ascension >= 4 {
-            // mastery goes to the active hero of the moon, or to her when the active one is not of it
+            // mastery goes to the active character of the moon, or to her when the active one is not of it
             for i in 0..sim.chars.len() {
                 if i != c && sim.chars[i].moonsign == 0 {
                     continue;

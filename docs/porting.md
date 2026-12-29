@@ -14,9 +14,9 @@ the game: [characters](characters/README.md).
    | Multipliers of talents | `python tools/gcsim/gen_tables.py <gcsim> <name>` |
    | ICD groups | `tools/gcsim/gen_gcsim.py` |
    | Plunges after the jump of Xianyun | `tools/gcsim/gen_falls.py` |
-   | A character that gcsim lacks: base stats and multipliers | `python tools/stellar/add_hero.py <stellar-optimizer> <Name>` |
+   | A character that gcsim lacks: base stats and multipliers | `python tools/stellar/add_character.py <stellar-optimizer> <Name>` |
 
-3. **The kit** in `crates/ananke/src/sim/kits`, its name in `HEROES` of `kits/mod.rs`; a weapon or a set in the files next to it.
+3. **The kit** in `crates/ananke/src/sim/kits`, its name in `CHARACTERS` of `kits/mod.rs`; a weapon or a set in the files next to it.
 4. **The comparison** (below) and a record in the registry: [ported.md](characters/ported.md) if everything matches, [registry.md](registry.md) if
    the difference is ours on purpose.
 5. **The search:** the actions of the character in `moves` of `crates/pronoia/src/search/acts.rs`. If gcsim has no measured frames of a step after a normal attack,
@@ -25,7 +25,7 @@ the game: [characters](characters/README.md).
    ([v1.md](v1.md)). Then `base more`.
 7. **The page** shows everything from `crates/base/data/catalog.json`. For something new there run `tools/images.py`, `stats.py`, `enka.py`
    and `released.py`.
-8. **A squad:** a config in `rotations/<name>/best.txt`, the name in `SQUADS` of `crates/base/src/bin/base.rs`, then `base fill <name>`.
+8. **A team:** a config in `rotations/<name>/best.txt`, the name in `TEAMS` of `crates/base/src/bin/base.rs`, then `base fill <name>`.
 
 If the numbers of an existing calculation changed, raise `ananke::VERSION` and run `base recount` ([base.md](base.md)). A new character alone does not change them.
 

@@ -1,4 +1,4 @@
-//! Vodyanitsa (hydro, catalyst): her song heals the active hero, strikes with a horn and lowers hydro and cryo
+//! Vodyanitsa (hydro, catalyst): her song heals the active character, strikes with a horn and lowers hydro and cryo
 //! resistance. Under it stellar vortices turn into wandering ones, and hits of the party with hydro, cryo or stellar
 //! swirl take her max HP as extra damage while she has stacks for them. No plunging attacks: gcsim has none.
 
@@ -23,7 +23,7 @@ struct State {
     skill_src: i32,
     /// Until when the last blast of a wandering vortex counts as a vortex on the field.
     wandering: i32,
-    /// Stacks of A4 for the active hero and for the others.
+    /// Stacks of A4 for the active character and for the others.
     lead: i32,
     chorus: i32,
     /// Who has put A4 into the shared reaction that is about to land.
@@ -175,7 +175,7 @@ fn from_hp(sim: &Sim, c: usize, per: f64, most: f64) -> Num {
     ((sim.char_max_hp(c) - 40000.0) * per / 1000.0).min(most).max(0.0)
 }
 
-/// A share of a hero in stellar swirl; the stack goes when the reaction lands.
+/// A share of a character in stellar swirl; the stack goes when the reaction lands.
 fn a4_share(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Hit { atk, .. } = a else { return };
     let who = atk.info.actor;
@@ -235,7 +235,7 @@ fn c1(sim: &mut Sim, c: usize) {
     }
 }
 
-/// C2 is for the active hero, with C6 for everyone.
+/// C2 is for the active character, with C6 for everyone.
 fn c2_for(sim: &Sim, c: usize, who: usize) -> bool {
     sim.chars[c].cons >= 6 || who == sim.player.active
 }
@@ -267,7 +267,7 @@ fn c2_share(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     }
 }
 
-/// C4: a healthy hero gives her max HP, a hurt one is healed better by the returned bonus.
+/// C4: a healthy character gives her max HP, a hurt one is healed better by the returned bonus.
 fn c4(sim: &mut Sim, c: usize) -> f64 {
     if sim.chars[c].cons < 4 {
         return 0.0;

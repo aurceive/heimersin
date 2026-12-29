@@ -71,7 +71,7 @@ fn comparison_loses_nothing() {
 /// Все последовательности действий в симуляторе, пока последнее начинается не позже предела: ни модели, ни
 /// границы, ни сравнения состояний здесь нет. Ожидание и шаг — не больше одного на бой.
 #[test]
-fn one_circle_equals_brute_force() {
+fn one_round_equals_brute_force() {
     const LIMIT: i32 = 80;
     let src = std::fs::read_to_string(BEST).unwrap();
     let head: String = src.lines().take_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect();

@@ -423,7 +423,7 @@ pub(super) fn new(sim: &mut Sim, c: usize, key: &str, r: f64, ck: &str) -> bool 
                     status(sim, c, "mistsplitter-burst", 600);
                 }
             });
-            let stat = sim.chars[c].element.dmg_stat().expect("a hero's element");
+            let stat = sim.chars[c].element.dmg_stat().expect("a character's element");
             let m = Mod::stat("mistsplitter", -1, None, (c, r, stat), |sim, &(c, r, stat)| {
                 let base = 0.09 + 0.03 * r;
                 let ch = &sim.chars[c];
@@ -624,7 +624,7 @@ fn dmg_cd(sim: &mut Sim, c: usize, key: &str, v: f64) {
     attacks(sim, c, key, -1, BURST, stats(&[(st::CD, v)]));
 }
 
-/// Every second while the blade's own bonus lasts, the hero who took the field gets theirs.
+/// Every second while the blade's own bonus lasts, the character who took the field gets theirs.
 fn athame(sim: &mut Sim, c: usize, src: i32, r: f64) {
     const TEAM: &str = "athameartis-team-buff";
     if w(sim, c).src != src || !sim.status_active(c, "blade-of-the-daylight-hours-buff") {

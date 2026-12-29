@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use ananke::gcsl::names::TABLES;
 use ananke::sim::types::WeaponClass;
 use ananke::sim::{equip, kits};
-pub use base::catalog::hero_name;
+pub use base::catalog::character_name;
 use base::catalog::{CATALOG, Item};
 use pronoia::gear;
 use pronoia::kqms::{CIRCLET, GOBLET, SANDS, SUBS};
@@ -78,7 +78,7 @@ fn named(id: &str, en: bool) -> Option<String> {
         return Some(if en { "Traveler, story quests" } else { "Путешественник, задания историй" }.into());
     }
     // a key that begins with the full name of its source needs no line above
-    let own = || c.sets.keys().chain(c.weapons.keys()).chain(c.heroes.keys()).filter(|k| id.starts_with(k.as_str())).max_by_key(|k| k.len());
+    let own = || c.sets.keys().chain(c.weapons.keys()).chain(c.characters.keys()).filter(|k| id.starts_with(k.as_str())).max_by_key(|k| k.len());
     let key = FROM.iter().find(|x| id.starts_with(x.0)).map(|x| x.1).or_else(|| own().map(String::as_str))?;
     if let Some(x) = c.weapons.get(key) {
         return Some(if en { &x.en } else { &x.name }.clone());
@@ -98,7 +98,7 @@ fn named(id: &str, en: bool) -> Option<String> {
         "theosis" => Some(["а1", "A1"]),
         _ => None,
     });
-    let who = if en { c.heroes.get(key).map_or(key, |x| x.en.as_str()) } else { hero_name(key) };
+    let who = if en { c.characters.get(key).map_or(key, |x| x.en.as_str()) } else { character_name(key) };
     Some(match what {
         Some(w) => format!("{who}, {}", w[en as usize]),
         None => who.into(),
@@ -110,7 +110,7 @@ pub fn meta() -> Value {
     let en = |m: &'static HashMap<String, Item>, k: &'static str| m.get(k).map_or(k, |x| x.en.as_str());
     let name = |m: &'static HashMap<String, Item>, k: &'static str| m.get(k).map_or(k, |x| x.name.as_str());
     let rarity = |m: &HashMap<String, Item>, k: &str| m.get(k).map_or(0, |x| x.rarity);
-    let hero = |k: &&'static str| json!({"key": k, "name": hero_name(k), "en": en(&c.heroes, k), "element": c.heroes.get(*k).map_or("", |x| x.element.as_str()), "class": class(kits::weapon_class(k)), "rarity": rarity(&c.heroes, k)});
+    let character = |k: &&'static str| json!({"key": k, "name": character_name(k), "en": en(&c.characters, k), "element": c.characters.get(*k).map_or("", |x| x.element.as_str()), "class": class(kits::weapon_class(k)), "rarity": rarity(&c.characters, k)});
     let weapon = |k: &&'static str| {
         let params = match *k {
             "serpentspine" => json!({"stacks": 5}),
@@ -121,14 +121,14 @@ pub fn meta() -> Value {
         json!({"key": k, "name": name(&c.weapons, k), "en": en(&c.weapons, k), "class": class(equip::weapon_class(k)), "rarity": rarity(&c.weapons, k), "refine": gear::refine(k).unwrap_or(1), "params": params})
     };
     json!({
-        "heroes": kits::HEROES.iter().map(hero).collect::<Vec<_>>(),
+        "characters": kits::CHARACTERS.iter().map(character).collect::<Vec<_>>(),
         "weapons": equip::WEAPONS.iter().map(weapon).collect::<Vec<_>>(),
         "sets": equip::SETS.iter().map(|k| json!({"key": k, "name": name(&c.sets, k), "en": en(&c.sets, k)})).collect::<Vec<_>>(),
         // every weapon and set in the game, for the user's inventory
         "arms": c.weapons.values().map(|x| json!({"key": x.key, "name": x.name, "en": x.en, "class": x.weapon, "rarity": x.rarity, "id": x.id})).collect::<Vec<_>>(),
         "suits": c.sets.values().map(|x| json!({"key": x.key, "name": x.name, "en": x.en})).collect::<Vec<_>>(),
         // other character names known to gcsim
-        "alias": TABLES.chars.iter().filter(|x| kits::HEROES.contains(&x.1.as_str())).collect::<std::collections::BTreeMap<_, _>>(),
+        "alias": TABLES.chars.iter().filter(|x| kits::CHARACTERS.contains(&x.1.as_str())).collect::<std::collections::BTreeMap<_, _>>(),
         // every character in the game: searchable even without teams yet
         "everyone": everyone(),
         // how many 3-4 star weapons of each class the team calculations do not try (five-star ones are not allowed in theory)
@@ -140,17 +140,17 @@ pub fn meta() -> Value {
 
 fn everyone() -> Vec<Value> {
     let mut v: Vec<(String, String, &base::catalog::Item, i64)> = vec![];
-    for (k, x) in &CATALOG.heroes {
-        let q = base::catalog::in_squad(k);
+    for (k, x) in &CATALOG.characters {
+        let q = base::catalog::team_key(k);
         if !v.iter().any(|y| y.0 == q) {
-            v.push((q.clone(), base::catalog::squad_name(&q), x, base::rules::baseline(k)));
+            v.push((q.clone(), base::catalog::team_name(&q), x, base::rules::baseline(k)));
         }
     }
     v.sort_by(|a, b| a.1.cmp(&b.1));
-    // the Traveler's twins share a team slot, see `squad_name`
+    // the Traveler's twins share a team slot, see `team_name`
     let en = |k: &str| match k.strip_prefix("traveler") {
-        Some(e) => CATALOG.heroes.get(&format!("lumine{e}")).map(|x| x.en.replace("Lumine", "Traveler")),
-        None => CATALOG.heroes.get(k).map(|x| x.en.clone()),
+        Some(e) => CATALOG.characters.get(&format!("lumine{e}")).map(|x| x.en.replace("Lumine", "Traveler")),
+        None => CATALOG.characters.get(k).map(|x| x.en.clone()),
     };
     v.into_iter().map(|(k, n, x, c)| json!({"key": k, "name": n, "en": en(&k), "element": x.element, "weapon": x.weapon, "rarity": x.rarity, "cons": c})).collect()
 }
@@ -178,7 +178,7 @@ mod tests {
     #[test]
     fn keys_are_good_keys_in_lower_case() {
         // the page finds the user's things this way (`mine.js`)
-        for x in CATALOG.heroes.values().chain(CATALOG.weapons.values()).chain(CATALOG.sets.values()) {
+        for x in CATALOG.characters.values().chain(CATALOG.weapons.values()).chain(CATALOG.sets.values()) {
             let good: String = x.en.chars().filter(char::is_ascii_alphanumeric).collect::<String>().to_lowercase();
             assert_eq!(good, x.key, "{}", x.en);
         }
@@ -196,10 +196,10 @@ mod tests {
             WeaponClass::Bow => "bow",
             WeaponClass::Catalyst => "catalyst",
         };
-        for k in kits::HEROES {
+        for k in kits::CHARACTERS {
             let x = of("characters", k);
             assert_eq!((x["element"].as_str().unwrap(), x["weapon"].as_str().unwrap()), (TABLES.char_elements[k].name(), kind(kits::weapon_class(k))), "{k}");
-            assert!(hero_name(k).chars().next().unwrap() >= 'Ё', "{k}: no Russian name");
+            assert!(character_name(k).chars().next().unwrap() >= 'Ё', "{k}: no Russian name");
         }
         for k in equip::WEAPONS {
             assert_eq!(of("weapons", k)["weapon"], kind(equip::weapon_class(k)), "{k}");

@@ -1,4 +1,4 @@
-//! Gorou (geo, bow): his banner, and after the burst the hero on the field, strengthens defence and geo.
+//! Gorou (geo, bow): his banner, and after the burst the character on the field, strengthens defence and geo.
 
 use std::collections::BTreeMap;
 
@@ -60,7 +60,7 @@ fn st_of(sim: &mut Sim, c: usize) -> &mut State {
     sim.kit_state::<State>(c)
 }
 
-fn geo_heroes(sim: &Sim) -> usize {
+fn geo_characters(sim: &Sim) -> usize {
     sim.chars.iter().filter(|c| c.element == Element::Geo).count()
 }
 
@@ -69,16 +69,16 @@ fn a4(sim: &Sim, c: usize, share: f64) -> Num {
     if sim.chars[c].ascension >= 4 { sim.char_total_def(c, false) * share } else { crate::num::num(0.0) }
 }
 
-/// The active hero in the field gets the bonuses for two seconds.
+/// The active character in the field gets the bonuses for two seconds.
 fn field(sim: &mut Sim, &(c, At(src)): &(usize, At)) {
     let (banner, glory) = (sim.status_duration(BANNER_KEY) > 0, sim.status_duration(GLORY_KEY) > 0);
     let s = sim.kit_state_ref::<State>(c);
-    // the chain ends for good when the hero has left the banner, as in gcsim
+    // the chain ends for good when the character has left the banner, as in gcsim
     if s.field_src != src || !banner && !glory || !glory && !s.banner.as_ref().is_some_and(|a| sim.combat.player.within(a)) {
         return;
     }
     let mut bonus = one_stat(st::DEF, t::SKILL_DEF_BONUS[sim.chars[c].talent_skill() as usize]);
-    if geo_heroes(sim) > 2 {
+    if geo_characters(sim) > 2 {
         bonus[st::GEOP] = crate::num::num(0.15);
     }
     sim.add_mod(sim.player.active, Mod::stat_const("gorou-e-defbuff", 120, None, bonus).hitlag());
@@ -91,9 +91,9 @@ fn start_field(sim: &mut Sim, c: usize) {
     sim.add_task((c, At(f)), field, 17);
 }
 
-/// C6: the geo damage of the party gets critical damage by the number of geo heroes.
+/// C6: the geo damage of the party gets critical damage by the number of geo characters.
 fn c6_bonus(sim: &Sim) -> f64 {
-    [0.1, 0.2, 0.4][geo_heroes(sim).clamp(1, 3) - 1]
+    [0.1, 0.2, 0.4][geo_characters(sim).clamp(1, 3) - 1]
 }
 
 fn c6(sim: &mut Sim, c: usize) {
@@ -150,14 +150,14 @@ fn glory(sim: &mut Sim, &c: &usize) {
             sim.add_mod(i, Mod::stat_const("gorou-a1", 720, Some(st::DEFP), one_stat(st::DEFP, 0.25)).hitlag());
         }
     }
-    if sim.chars[c].cons >= 4 && geo_heroes(sim) > 1 {
+    if sim.chars[c].cons >= 4 && geo_characters(sim) > 1 {
         st_of(sim, c).heal_def = total_def(&sim.char_stats(c));
         sim.add_task((c, At(f)), heal, 90);
     }
     c6(sim, c);
 }
 
-/// Every second and a half the burst strikes an enemy and pulls a shard to the hero on the field.
+/// Every second and a half the burst strikes an enemy and pulls a shard to the character on the field.
 fn collapse(sim: &mut Sim, &(c, At(src)): &(usize, At)) {
     if st_of(sim, c).burst_src != src || sim.status_duration(GLORY_KEY) == 0 {
         return;
@@ -178,7 +178,7 @@ fn collapse(sim: &mut Sim, &(c, At(src)): &(usize, At)) {
     sim.add_task((c, At(src)), collapse, 90);
 }
 
-/// C4: with two geo heroes the burst heals the hero on the field.
+/// C4: with two geo characters the burst heals the character on the field.
 fn heal(sim: &mut Sim, &(c, At(src)): &(usize, At)) {
     if st_of(sim, c).burst_src != src || sim.status_duration(GLORY_KEY) == 0 {
         return;
@@ -189,7 +189,7 @@ fn heal(sim: &mut Sim, &(c, At(src)): &(usize, At)) {
     sim.add_task((c, At(src)), heal, 90);
 }
 
-/// C2: a shard picked up, or lunar crystallize of the active hero, makes the burst a second longer, three times at most.
+/// C2: a shard picked up, or lunar crystallize of the active character, makes the burst a second longer, three times at most.
 fn c2(sim: &mut Sim, c: usize) {
     if sim.status_duration(GLORY_KEY) > 0 && st_of(sim, c).longer < 3 {
         st_of(sim, c).longer += 1;

@@ -5,7 +5,7 @@ use rayon::prelude::*;
 
 use super::fit::{Scorer, climb};
 use super::measure::{Measure, Stats};
-use crate::build::{Art, Squad};
+use crate::build::{Art, TeamConfig};
 use crate::gear::{self, SETS, WEAPONS};
 
 /// Замена: у кого, что и на что.
@@ -30,7 +30,7 @@ pub struct Row {
 
 /// Все замены по одной: оружие того же класса и сеты, доступные по базовой линии.
 pub fn changes(src: &str, weapons: bool, sets: bool) -> Vec<Change> {
-    let who = gear::heroes(src);
+    let who = gear::characters(src);
     let worn: Vec<String> = who.iter().map(|w| gear::worn(src, w, "weapon").unwrap_or_default()).collect();
     let class = |k: &str| ananke::sim::equip::weapon_class(k);
     let mut out = vec![];
@@ -66,13 +66,13 @@ fn same_set(key: &str, worn: &str) -> bool {
 }
 
 /// Ростер конфига `src`: сначала он сам, потом замены по одной. `m` — расклады подбора, `check` — проверки.
-pub fn roster(src: &str, list: Vec<Change>, m: &Measure, check: &Measure) -> Result<Vec<Row>, String> {
-    let who = gear::heroes(src);
+pub fn ranking(src: &str, list: Vec<Change>, m: &Measure, check: &Measure) -> Result<Vec<Row>, String> {
+    let who = gear::characters(src);
     let mut first = row(src.to_string(), None, None, m, check)?;
     // подгонка под расклады подбора могла на других проиграть: тогда остаются статы конфига
     let own = check.stats(&check.fight(src)?);
     if own.mean.is_finite() && mean(&first) < own.mean {
-        first = Row { change: None, arts: Squad::parse(src)?.1, text: src.to_string(), check: Some(own) };
+        first = Row { change: None, arts: TeamConfig::parse(src)?.1, text: src.to_string(), check: Some(own) };
     }
     let from = first.arts.clone();
     let mut rows: Vec<Row> = list
@@ -96,12 +96,12 @@ pub const JUDGE_SEED: u64 = 0x6A75_6467;
 /// `say` — каждый шаг: сколько замен попробовано и что вышло. Возвращает конфиг.
 pub fn gear_up(src: &str, m: &Measure, say: &mut dyn FnMut(usize, &Row)) -> Result<String, String> {
     let judge = m.clone().energy(480, 720, 100, JUDGE_SEED);
-    let who = gear::heroes(src);
+    let who = gear::characters(src);
     let mut now = src.to_string();
     loop {
         let list = changes(&now, true, true);
         let n = list.len();
-        let mut rows = roster(&now, list, m, &judge)?;
+        let mut rows = ranking(&now, list, m, &judge)?;
         say(if rows[0].text == now { 0 } else { 1 }, &rows[0]);
         let mut best = rows.remove(0);
         // Every change that helps alone may help along with the others: they are tried one after another, the best one for
@@ -155,10 +155,10 @@ fn mean(r: &Row) -> f64 {
 }
 
 fn row(text: String, change: Option<Change>, from: Option<&[Art]>, m: &Measure, check: &Measure) -> Result<Row, String> {
-    let (squad, own) = Squad::parse(&text)?;
+    let (team, own) = TeamConfig::parse(&text)?;
     let mut arts = from.map_or(own, <[Art]>::to_vec);
-    let v = climb(&Scorer::new(m, &squad, &arts)?, &mut arts, &vec![None; squad.at.len()], &mut |_, _, _| {});
-    let text = squad.text(&arts);
+    let v = climb(&Scorer::new(m, &team, &arts)?, &mut arts, &vec![None; team.at.len()], &mut |_, _, _| {});
+    let text = team.text(&arts);
     let check = if v.is_finite() { check.fight(&text).ok().map(|f| check.stats(&f)).filter(|s| s.mean.is_finite()) } else { None };
     Ok(Row { change, arts, text, check })
 }

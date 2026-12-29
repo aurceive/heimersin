@@ -1,5 +1,5 @@
 //! Sayu (anemo, claymore): she rolls as a wheel and kicks at the end; the daruma of her burst hits the enemies or heals
-//! the active hero. Charged and plunging attacks are not here, as in gcsim.
+//! the active character. Charged and plunging attacks are not here, as in gcsim.
 
 use std::collections::BTreeMap;
 

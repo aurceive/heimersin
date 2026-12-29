@@ -1,9 +1,9 @@
 # Laws of rotations
 
-How a good rotation follows from the properties of the squad. Every law can be refuted; beside it is how well it was checked. How to build a rotation
+How a good rotation follows from the properties of the team. Every law can be refuted; beside it is how well it was checked. How to build a rotation
 with them: [build-rotation.md](build-rotation.md). All tables: [theory-tests.md](theory-tests.md). The words "round", "turn" and "cast" are defined in [rotation.md](rotation.md).
 
-**What the checks are worth.** They were made on 2026-12-22 to 2026-12-24 on three squads (user, Varka, Flins), before the random delay and before equal rounds. Laws 1, 4 and 5 were measured on
+**What the checks are worth.** They were made on 2026-12-22 to 2026-12-24 on three teams (user, Varka, Flins), before the random delay and before equal rounds. Laws 1, 4 and 5 were measured on
 user without chance, on an incomplete set of pieces. The KQM database shows what people do, not that it is best.
 
 ## The model
@@ -40,7 +40,7 @@ energy gives one in two rounds (Ineffa, Columbina, Sucrose).
 
 ## 4. Investments first, then the return
 
-A contribution works until it ends, so supports go before whom they strengthen, and **the carry is last**. Third instead of last cost 4–8 %, first 12–16 %, on all three squads. The loss is at the edges of the fight.
+A contribution works until it ends, so supports go before whom they strengthen, and **the carry is last**. Third instead of last cost 4–8 %, first 12–16 %, on all three teams. The loss is at the edges of the fight.
 
 ## 5. The order of supports matters when somebody's time is short
 
@@ -50,7 +50,7 @@ charges another, or makes another available (both go earlier). For user the orde
 ## 6. The field of the carry is the rest
 
 Supports take the field for as long as it pays by law 1, the carry gets T minus their turns. So the length of the carry's piece follows from the period and is not a free choice. The carry has 0.60 of
-the field in the database, 0.57–0.67 in the three squads.
+the field in the database, 0.57–0.67 in the three teams.
 
 ## 7. A contribution should cover all the damage of the round
 
@@ -61,7 +61,7 @@ A short contribution right before the carry covers only the carry's time. A seco
 - it adds more than the price of the extra turn (law 1).
 
 For Flins, joining two turns of Sucrose into one cost 3.8 %: the damage of Ineffa and Columbina lost its resistance shred. Varka and user do not need it: little damage off the field, or long contributions. *The rule was
-derived from the same three squads; no prediction for a new squad has been checked.*
+derived from the same three teams; no prediction for a new team has been checked.*
 
 ## When there is no energy from enemies
 
@@ -73,12 +73,12 @@ second round than paid for with energy recharge (Nicole), and the round becomes 
 - **What the carry does on the field.** Among pieces of the same length the spread is tens of percent; the fight decides.
 - **What pair of buffs to look for.** One buff gives up to 20 % of the damage, an overlap of any two no more than 2 % ([lines.md](lines.md)). Covering the damage matters more.
 - **Chance.** A late particle shifts the period.
-- **Squads without a single carry.** Laws 4 and 6 would have to be written again.
+- **Teams without a single carry.** Laws 4 and 6 would have to be written again.
 
 ## What to check next
 
 | Statement | How to refute it |
 | --- | --- |
-| Law 7 says in advance who needs a second turn | a new squad: predict by the times of contributions and the damage off the field, then build |
-| The times of contributions predict the order of supports | predict the order for a squad before the fight |
+| Law 7 says in advance who needs a second turn | a new team: predict by the times of contributions and the damage off the field, then build |
+| The times of contributions predict the order of supports | predict the order for a team before the fight |
 | The loss at the start is only the edge of the fight | the same orders on 12 rounds |

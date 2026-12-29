@@ -1,4 +1,4 @@
-//! Jean (anemo, sword): her normal attacks and her field heal, and the field swirls what is on the hero in it.
+//! Jean (anemo, sword): her normal attacks and her field heal, and the field swirls what is on the character in it.
 
 use std::collections::BTreeMap;
 
@@ -86,7 +86,7 @@ fn c4(sim: &mut Sim, (c, area): &(usize, AttackPattern)) {
     }
 }
 
-/// Every second the field heals the hero in it and swirls what is on them.
+/// Every second the field heals the character in it and swirls what is on them.
 fn field(sim: &mut Sim, (c, area, amount, bonus): &(usize, AttackPattern, Num, Num)) {
     if sim.combat.player.will_land(area) {
         sim.heal_with(*c, sim.player.active, *amount, *bonus);

@@ -1,4 +1,4 @@
-//! Bennett (pyro, sword): the burst field heals the hero standing in it below 70% HP and raises the attack
+//! Bennett (pyro, sword): the burst field heals the character standing in it below 70% HP and raises the attack
 //! above that (with C1 always).
 
 use std::collections::BTreeMap;

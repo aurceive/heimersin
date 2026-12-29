@@ -28,7 +28,7 @@ Run them when the catalog `crates/base/data/catalog.json` grows ([docs/porting.m
 | Folder | What is inside |
 | --- | --- |
 | [gcsim](gcsim) | **Tables** from gcsim: `gen_gcsim.py`, `gen_tables.py`, `gen_falls.py`. **Comparison** with the original gcsim, hit by hit: `upstream/compare.py`, `upstream/make.sh`, `upstream/upstream.patch`. Comparison with the former reference: `ref.sh`, `kit.sh`, `tracediff.sh`, `tracerand.sh`, `trace_diff.py`. `lag.py` writes a rotation with an explicit random delay before every action, so that gcsim counts in our conditions |
-| [stellar](stellar) | `add_hero.py`: numbers of a character that gcsim lacks |
+| [stellar](stellar) | `add_character.py`: numbers of a character that gcsim lacks |
 | [search](search) | `pair.py` and, in gcsim, `gear.py`, `gear_energy.py`: a choice of weapons and sets; `dry.py`: a config for the conditions without energy. The rest are earlier ways, below |
 | [study](study) | `laws.py`, `definition.py`: the theory against the KQM database; `landscape.py`, `space_pool.py`: the space of rotations; `relief.py`: the relief and a page with charts; `decompose.py`: damage by contributions of buffs (input: `ledger`); `foresee.py`: the order of edits without a fight (input: `foresee`); `experiments`: patches for measurements, not in the working code |
 | [proof](proof) | the proof for Prune + Sucrose: `prove.py`, the prices and the best rotations |
@@ -44,7 +44,7 @@ not keep the rounds equal, as is required now ([rotation.md](../docs/theory/rota
 | **The app** | `heimersin` ([docs/app.md](../docs/app.md)) |
 | **A rotation** | `solve`: from nothing in a minute; `polish`: improves a ready one; `wide`, `rounds`: a beam and edits of rounds; `construct`: by the steps of the theory; `align`: by lines of buffs |
 | **A rotation from pieces** | `genpieces`, `cycles`, `seqpolish`, `seqsearch` |
-| **A build** | `artsearch`: artifacts; `roster`: weapons and sets, one change at a time; `energy`: bursts and energy recharge |
+| **A build** | `artsearch`: artifacts; `ranking`: weapons and sets, one change at a time; `energy`: bursts and energy recharge |
 | **Measuring** | `score`: DPS; `exact`: the exact mean over all branches; `cover`, `ledger`, `effects`: buffs and contributions; `space`: a small space of rotations; `relief`: the relief; `foresee`: data for judging without a fight |
 | **Checking** | `trace`, `gcsimcheck`: comparison with gcsim; `journal`: the damage formula against the fight; `bench`: speed; `prove`: the proof |
 

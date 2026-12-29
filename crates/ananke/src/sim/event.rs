@@ -156,17 +156,17 @@ pub enum Args<'a> {
     Vortex { char: usize, pattern: &'a AttackPattern, gadget: i32 },
     Gadget(i32),
     Shield(&'a super::shield::Shield),
-    /// Healing in shares of the target's max HP: what the hero took after the Bond of Life, and the part of it
+    /// Healing in shares of the target's max HP: what the character took after the Bond of Life, and the part of it
     /// that was not above the max. `all` — the whole
     /// party is being healed at once.
     Heal { by: usize, to: usize, all: bool, healed: Num, gained: Num },
-    /// HP lost by a hero, in shares of the max.
-    /// `external` — by damage and not by the hero's own ability.
+    /// HP lost by a character, in shares of the max.
+    /// `external` — by damage and not by the character's own ability.
     Drain { char: usize, share: &'a mut Num, external: bool },
-    /// The Bond of Life of a hero has changed or could not change any more; in shares of the max. `change` is
+    /// The Bond of Life of a character has changed or could not change any more; in shares of the max. `change` is
     /// positive when the bond grew.
     Debt { char: usize, changed: bool, change: Num },
-    /// Nightsoul points gained or spent by a hero.
+    /// Nightsoul points gained or spent by a character.
     Nightsoul { char: usize, amount: f64 },
 }
 

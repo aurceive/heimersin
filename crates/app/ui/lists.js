@@ -69,7 +69,7 @@ function tilePick({title, list, search, on}) {
   const take = x => { d.close(); on(x.key); };
   const fill = (q = '') => {
     const some = list.filter(x => q.toLowerCase().split(/\s+/).filter(Boolean).every(w => `${x.text} ${x.words || ''}`.toLowerCase().includes(w)));
-    box.replaceChildren(...some.map(x => h('button', {type: 'button', class: 'hero-square', title: x.text, 'aria-pressed': String(!!x.now), onclick: () => take(x)}, x.face, h('span', {}, x.text), x.note && h('span', {class: 'dim small num'}, x.note))), ...some.length ? [] : [empty(T('Nothing found.'))]);
+    box.replaceChildren(...some.map(x => h('button', {type: 'button', class: 'character-square', title: x.text, 'aria-pressed': String(!!x.now), onclick: () => take(x)}, x.face, h('span', {}, x.text), x.note && h('span', {class: 'dim small num'}, x.note))), ...some.length ? [] : [empty(T('Nothing found.'))]);
   };
   const field = search && searchField(search, '', fill), close = tool('close', T('Close'), () => d.close());
   d.append(h('div', {class: 'dialog-head'}, h('h2', {}, title), close), ...field ? [field] : [], box);
@@ -99,8 +99,8 @@ const tileButton = (label, look, pick, attrs = {}) => h('button', {type: 'button
 const iconTile = (ic, cls = '') => h('span', {class: 'tile icon-tile ' + cls}, ic);
 const setTile = k => h('span', {class: 'tile'}, picture('sets', k + '_flower') || picture('sets', k + '_circlet') || icon('flower'));
 const suitWords = k => `${suits[k]?.ru || ''} ${suits[k]?.en || ''}`;
-const heroTile = k => h('span', {class: 'tile r' + (everyone[k]?.rarity || 5), style: tint(k)}, picture('heroes', twinKey(k)) || h('b', {class: 'letter'}, hero(k).name[0]), icon(hero(k).element, 'corner'));
-const heroOption = k => ({key: k, face: heroTile(k), text: hero(k).name, words: `${hero(k).ru} ${hero(k).en}`});
+const characterTile = k => h('span', {class: 'tile r' + (everyone[k]?.rarity || 5), style: tint(k)}, picture('characters', twinKey(k)) || h('b', {class: 'letter'}, character(k).name[0]), icon(character(k).element, 'corner'));
+const characterOption = k => ({key: k, face: characterTile(k), text: character(k).name, words: `${character(k).ru} ${character(k).en}`});
 const statOption = k => ({key: k, face: iconTile(statIcon(GOOD_STAT[k])), text: stat(GOOD_STAT[k])});
 /** What a list is sorted by, and which way. `state` holds `sort` and `up`. */
 function sorter(list, state, redraw) {
@@ -175,8 +175,8 @@ function wearerButton(part, i, done) {
   const x = mine[part][i], cls = part === 'weapons' && arms[low(x.key)]?.class;
   return h('button', {type: 'button', class: 'who-wears', 'aria-haspopup': 'true', onclick: () => {
     const own = mine.characters.map(c => ({c, k: low(c.key)})).filter(({k}) => everyone[k] && (!cls || everyone[k].weapon === cls)).sort((a, b) => newer(a.k, b.k));
-    tilePick({title: T('Who wears it'), search: own.length > 8 && T('Name'), list: [{key: '', face: iconTile(icon('bag')), text: T('Inventory'), now: !x.location}, ...own.map(({c, k}) => ({...heroOption(k), key: wearer(c.key) === 'traveler' ? 'Traveler' : c.key, now: !!x.location && whose(x) === k}))], on: to => putMine(m => giveTo(m, part, i, to), done)});
-  }}, x.location ? [face(whose(x), 'round'), h('span', {}, hero(whose(x)).name)] : [h('span', {class: 'badge-icon'}, icon('bag')), h('span', {class: 'dim'}, T('Inventory'))], icon('down'));
+    tilePick({title: T('Who wears it'), search: own.length > 8 && T('Name'), list: [{key: '', face: iconTile(icon('bag')), text: T('Inventory'), now: !x.location}, ...own.map(({c, k}) => ({...characterOption(k), key: wearer(c.key) === 'traveler' ? 'Traveler' : c.key, now: !!x.location && whose(x) === k}))], on: to => putMine(m => giveTo(m, part, i, to), done)});
+  }}, x.location ? [face(whose(x), 'round'), h('span', {}, character(whose(x)).name)] : [h('span', {class: 'badge-icon'}, icon('bag')), h('span', {class: 'dim'}, T('Inventory'))], icon('down'));
 }
 const lockButton = (part, i, done) => tool(mine[part][i].lock ? 'lock' : 'unlock', mine[part][i].lock ? T('Locked') : T('Unlocked'), () => putMine(m => { m[part][i].lock = !m[part][i].lock; }, done), {class: 'lock', 'aria-pressed': String(!!mine[part][i].lock)});
 const deleteButton = (part, i, name, done) => { const x = mine[part][i]; return tool('bin', x.lock ? T('Locked: unlock it to delete') : T('Delete'), () => putMine(m => m[part].splice(i, 1), done, T('Deleted: {0}', name)), {class: 'risky', disabled: !!x.lock}); };
@@ -203,48 +203,48 @@ function setLine(k) {
   const full = Object.entries(n).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]);
   return full.length ? full.map(([s, n], i) => [i > 0 && ' · ', h('b', {}, (n > 3 ? 4 : 2) + '× '), setName(s)]) : Object.keys(n).length ? T('No set effect') : T('No artifacts');
 }
-const heroView = {all: null, q: '', el: new Set(), kind: new Set(), star: new Set(), sort: 'level', up: false};
+const characterView = {all: null, q: '', el: new Set(), kind: new Set(), star: new Set(), sort: 'level', up: false};
 /** Matching is by word starts, in both languages. */
 const called = (x, q) => q.toLowerCase().split(/[\s,]+/).filter(Boolean).every(w => `${x.name} ${x.ru} ${x.en}`.toLowerCase().split(/[\s('"«-]+/).some(n => n.startsWith(w)));
 
-function pageHeroes() {
-  const has = {}, v = heroView, box = h('div', {class: 'stack'}), all = v.all ?? !mine.characters.length;
-  for (const s of squads) for (const k of s.heroes) { const b = has[k] ||= {n: 0, best: 0}; b.n++; b.best = Math.max(b.best, peak(s).mean); }
+function pageCharacters() {
+  const has = {}, v = characterView, box = h('div', {class: 'stack'}), all = v.all ?? !mine.characters.length;
+  for (const s of baseTeams) for (const k of s.characters) { const b = has[k] ||= {n: 0, best: 0}; b.n++; b.best = Math.max(b.best, peak(s).mean); }
   const card = x => {
-    const c = mineHero(x.key), b = has[x.key];
-    const teams = b ? h('a', {class: 'teams-of', href: link('squads', {h: x.key}), title: T('Teams in the Base')}, icon('team'), many(b.n, 'team', 'teams'), h('b', {}, int(b.best))) : !c && h('span', {class: 'dim'}, T('no teams yet'));
-    return h('article', {class: 'hero-card' + (c ? '' : ' far'), style: tint(x.key)}, h('button', {type: 'button', class: 'cover', 'aria-label': c ? T('{0}: yours, C{1}', x.name, c.constellation) : T('{0}: mark as yours', x.name), onclick: () => ownHero(x.key)}),
-      h('div', {class: 'hero-top'}, cardPicture(x.key), picture('heroes', twinKey(x.key)) || h('b', {class: 'letter'}, x.name[0]), h('div', {}, h('h3', {}, icon(x.element), x.name, favs.has(x.key) && icon('heart', 'liked')), stars(x.rarity), c && h('div', {class: 'tags'}, levelTag(c.level), consBadge(c.constellation), talentTag(['auto', 'skill', 'burst'].map(t => c.talent[t]))))),
-      c && gearTiles(x.key), h('div', {class: 'hero-foot'}, c && h('span', {class: 'dim cut'}, setLine(x.key)), teams));
+    const c = mineCharacter(x.key), b = has[x.key];
+    const teams = b ? h('a', {class: 'teams-of', href: link('base', {c: x.key}), title: T('Teams in the Base')}, icon('team'), many(b.n, 'team', 'teams'), h('b', {}, int(b.best))) : !c && h('span', {class: 'dim'}, T('no teams yet'));
+    return h('article', {class: 'character-card' + (c ? '' : ' far'), style: tint(x.key)}, h('button', {type: 'button', class: 'cover', 'aria-label': c ? T('{0}: yours, C{1}', x.name, c.constellation) : T('{0}: mark as yours', x.name), onclick: () => ownCharacter(x.key)}),
+      h('div', {class: 'character-top'}, cardPicture(x.key), picture('characters', twinKey(x.key)) || h('b', {class: 'letter'}, x.name[0]), h('div', {}, h('h3', {}, icon(x.element), x.name, favs.has(x.key) && icon('heart', 'liked')), stars(x.rarity), c && h('div', {class: 'tags'}, levelTag(c.level), consBadge(c.constellation), talentTag(['auto', 'skill', 'burst'].map(t => c.talent[t]))))),
+      c && gearTiles(x.key), h('div', {class: 'character-foot'}, c && h('span', {class: 'dim cut'}, setLine(x.key)), teams));
   };
-  const level = x => mineHero(x.key)?.level || 0, cons = x => mineHero(x.key)?.constellation ?? -1;
+  const level = x => mineCharacter(x.key)?.level || 0, cons = x => mineCharacter(x.key)?.constellation ?? -1;
   const by = {level: (a, b) => level(a) - level(b) || a.rarity - b.rarity || cons(a) - cons(b), cons: (a, b) => cons(a) - cons(b) || level(a) - level(b), star: (a, b) => a.rarity - b.rarity, base: (a, b) => (has[a.key]?.best || 0) - (has[b.key]?.best || 0), age: (a, b) => -newer(a.key, b.key)};
-  const list = Object.values(everyone).filter(x => all || mineHero(x.key));
+  const list = Object.values(everyone).filter(x => all || mineCharacter(x.key));
   const reset = () => { Object.assign(v, {q: '', el: new Set(), kind: new Set(), star: new Set()}); route(); };
   const fill = () => {
     const some = list.filter(x => called(x, v.q) && (!v.el.size || v.el.has(x.element)) && (!v.kind.size || v.kind.has(x.weapon)) && (!v.star.size || v.star.has(x.rarity)));
     some.sort((a, b) => favs.has(b.key) - favs.has(a.key) || (v.up ? 1 : -1) * by[v.sort](a, b) || newer(a.key, b.key));
     bar.count(some.length, list.length);
-    const own = some.filter(x => mineHero(x.key)), rest = some.filter(x => !mineHero(x.key));
-    box.replaceChildren(...[own.length > 0 && rest.length > 0 && h('h2', {}, T('Mine'), h('span', {class: 'dim num'}, ' ' + own.length)), own.length > 0 && h('div', {class: 'cards'}, own.map(card)), own.length > 0 && rest.length > 0 && h('h2', {}, T('Others'), h('span', {class: 'dim num'}, ' ' + rest.length)), rest.length > 0 && h('div', {class: 'cards'}, rest.map(card)), !some.length && (list.length ? nothing(reset) : blank('people', T('No characters yet'), T('Import your inventory from a GOOD file or add characters by hand. The Base works without it.'), act('upload', T('Import'), importMine, 'main'), act('plus', T('Add character'), addHero)))].filter(Boolean));
+    const own = some.filter(x => mineCharacter(x.key)), rest = some.filter(x => !mineCharacter(x.key));
+    box.replaceChildren(...[own.length > 0 && rest.length > 0 && h('h2', {}, T('Mine'), h('span', {class: 'dim num'}, ' ' + own.length)), own.length > 0 && h('div', {class: 'cards'}, own.map(card)), own.length > 0 && rest.length > 0 && h('h2', {}, T('Others'), h('span', {class: 'dim num'}, ' ' + rest.length)), rest.length > 0 && h('div', {class: 'cards'}, rest.map(card)), !some.length && (list.length ? nothing(reset) : blank('people', T('No characters yet'), T('Import your inventory from a GOOD file or add characters by hand. The Base works without it.'), act('upload', T('Import'), importMine, 'main'), act('plus', T('Add character'), addCharacter)))].filter(Boolean));
   };
   const which = h('div', {class: 'seg', role: 'group', 'aria-label': T('Show')}, [[T('Mine'), false], [T('All'), true]].map(([n, a]) => h('button', {type: 'button', 'aria-pressed': String(all === a), onclick: () => { v.all = a; route(); }}, n)));
   const bar = listBar([which, searchField(T('Search characters'), v.q, q => { v.q = q; fill(); }), elementToggles(v.el, fill), classToggles(v.kind, fill), starToggles([5, 4], v.star, fill)], sorter([['level', T('Level')], ['cons', T('Constellation')], ['star', T('Rarity')], ['base', T('DPS in the Base')], ['age', T('Release')]], v, fill), reset);
   fill();
-  return [pageHead(T('Characters'), list.length, fileButtons(), act('plus', T('Add character'), addHero, 'main')), bar.row, box];
+  return [pageHead(T('Characters'), list.length, fileButtons(), act('plus', T('Add character'), addCharacter, 'main')), bar.row, box];
 }
 /** Import and export: the same pair on every page of own things. */
 const fileButtons = () => [act('upload', T('Import'), importMine, 'file'), hasMine() && h('button', {type: 'button', class: 'file', onclick: exportMine, title: localStorage.getItem('mine:copy') ? T('Kept in this browser only. There are changes since the last file: export a copy.') : T('A copy of everything you own as a GOOD file')}, icon('download'), T('Export'), localStorage.getItem('mine:copy') && h('i', {class: 'dot'}))];
 
 /** Characters in small squares, the way the game's own lists are. `on(key)` gets the choice, `off(key)` tells why one cannot be chosen.
     With `team`, a list of keys, several are chosen: they stand below in their places and `on` gets the list. */
-function heroGrid(title, {on, off = () => '', list, now, note, mineFirst, team: got}) {
-  const v = {q: '', el: new Set(), kind: new Set(), star: new Set()}, box = h('div', {class: 'stack'}), all = (list || Object.values(everyone)).sort((a, b) => newer(a.key, b.key)), fav = k => favs.has(inSquad(k));
-  const one = x => { const why = off(x.key); return h('button', {type: 'button', class: 'hero-square', title: x.name + (why && ': ' + why), 'aria-pressed': got ? String(got.includes(x.key)) : now !== undefined && String(x.key === now), disabled: !!why, 'data-key': x.key, style: tint(x.key), onclick: () => got ? flip(x.key) : on(x.key)}, h('span', {class: 'tile r' + x.rarity}, picture('heroes', twinKey(x.key)) || h('b', {class: 'letter'}, x.name[0]), icon(x.element, 'corner'), fav(x.key) && icon('heart', 'liked')), h('span', {}, x.name)); };
+function characterGrid(title, {on, off = () => '', list, now, note, mineFirst, team: got}) {
+  const v = {q: '', el: new Set(), kind: new Set(), star: new Set()}, box = h('div', {class: 'stack'}), all = (list || Object.values(everyone)).sort((a, b) => newer(a.key, b.key)), fav = k => favs.has(teamKey(k));
+  const one = x => { const why = off(x.key); return h('button', {type: 'button', class: 'character-square', title: x.name + (why && ': ' + why), 'aria-pressed': got ? String(got.includes(x.key)) : now !== undefined && String(x.key === now), disabled: !!why, 'data-key': x.key, style: tint(x.key), onclick: () => got ? flip(x.key) : on(x.key)}, h('span', {class: 'tile r' + x.rarity}, picture('characters', twinKey(x.key)) || h('b', {class: 'letter'}, x.name[0]), icon(x.element, 'corner'), fav(x.key) && icon('heart', 'liked')), h('span', {}, x.name)); };
   const places = got && h('div', {class: 'row places'}), flip = k => { if (got.includes(k)) got.splice(got.indexOf(k), 1); else if (got.length < SLOTS) got.push(k); fill(); box.querySelector(`[data-key="${k}"]`)?.focus({preventScroll: true}); };
   const fill = () => {
-    places?.replaceChildren(...range(1, SLOTS, n => n).map(([n]) => { const k = got[n - 1]; return k ? h('button', {type: 'button', class: 'place', title: T('Remove {0}', hero(k).name), 'aria-label': T('Remove {0}', hero(k).name), onclick: () => flip(k)}, face(k), icon('close')) : h('span', {class: 'place dim'}, n); }), h('button', {id: 'done', type: 'button', class: 'main', disabled: !got.length, onclick: () => { shut(); on(got); }}, icon('check'), T('Done')));
-    const some = all.filter(x => called(x, v.q) && (!v.el.size || v.el.has(x.element)) && (!v.kind.size || v.kind.has(x.weapon)) && (!v.star.size || v.star.has(x.rarity))), own = some.filter(x => mineHero(x.key)).sort((a, b) => fav(b.key) - fav(a.key)), rest = some.filter(x => !mineHero(x.key));
+    places?.replaceChildren(...range(1, SLOTS, n => n).map(([n]) => { const k = got[n - 1]; return k ? h('button', {type: 'button', class: 'place', title: T('Remove {0}', character(k).name), 'aria-label': T('Remove {0}', character(k).name), onclick: () => flip(k)}, face(k), icon('close')) : h('span', {class: 'place dim'}, n); }), h('button', {id: 'done', type: 'button', class: 'main', disabled: !got.length, onclick: () => { shut(); on(got); }}, icon('check'), T('Done')));
+    const some = all.filter(x => called(x, v.q) && (!v.el.size || v.el.has(x.element)) && (!v.kind.size || v.kind.has(x.weapon)) && (!v.star.size || v.star.has(x.rarity))), own = some.filter(x => mineCharacter(x.key)).sort((a, b) => fav(b.key) - fav(a.key)), rest = some.filter(x => !mineCharacter(x.key));
     const part = (name, v) => v.length > 0 && [name && h('h3', {class: 'dim'}, name, ' · ', v.length), h('div', {class: 'squares'}, v.map(one))];
     box.replaceChildren(...[...mineFirst ? [part(own.length && T('Mine'), own), part(own.length && T('Others'), rest)] : [part('', rest), part(T('Already yours'), own)], !some.length && empty(T('Nothing found.'))].flat().filter(Boolean));
   };
@@ -252,7 +252,7 @@ function heroGrid(title, {on, off = () => '', list, now, note, mineFirst, team: 
   dialog(dialogHead(title), note && empty(note), h('div', {class: 'list-bar'}, searchField(T('Search characters'), '', q => { v.q = q; fill(); }), elementToggles(v.el, fill), classToggles(v.kind, fill), starToggles([5, 4], v.star, fill)), box, got && h('div', {class: 'foot'}, places));
   $('dialog')?.classList.add('wide-dialog');
 }
-const addHero = () => heroGrid(T('Add character'), {on: k => { if (!mineHero(k)) putMine(m => m.characters.push(newHero(k)), () => { behind = true; }); ownHero(k); }});
+const addCharacter = () => characterGrid(T('Add character'), {on: k => { if (!mineCharacter(k)) putMine(m => m.characters.push(newCharacter(k)), () => { behind = true; }); ownCharacter(k); }});
 
 // ---------------------------------------------------------------------------------------------
 // Weapons
@@ -395,9 +395,9 @@ function pageArtifacts() {
   const by = {crit: (a, b) => critOf(a) - critOf(b), worth: (a, b) => worth(a, v.count.size ? v.count : null) - worth(b, v.count.size ? v.count : null), level: (a, b) => a.level - b.level, star: (a, b) => a.rarity - b.rarity || a.level - b.level, set: (a, b) => -newer(low(a.setKey), low(b.setKey))};
   const reset = () => { Object.assign(v, {set: '', slot: new Set(), main: new Set(), sub: new Set(), star: new Set(), lock: new Set(), worn: new Set(), count: new Set(), who: '', from: 0, to: 20, twins: false}); route(); };
   const wornBySomeone = () => {
-    const shown = h('span'), look = () => shown.replaceChildren(...v.who ? [face(v.who, 'round'), h('span', {class: 'cut'}, hero(v.who).name)] : [icon('people'), h('span', {class: 'dim'}, T('anyone'))]);
+    const shown = h('span'), look = () => shown.replaceChildren(...v.who ? [face(v.who, 'round'), h('span', {class: 'cut'}, character(v.who).name)] : [icon('people'), h('span', {class: 'dim'}, T('anyone'))]);
     look();
-    return h('div', {class: 'field'}, h('span', {class: 'dim'}, T('Who wears it')), tileButton(T('Who wears it'), shown, () => ({search: T('Name'), list: [{key: '', face: iconTile(icon('people')), text: T('anyone'), now: !v.who}, ...some(x => x.location && whose(x), k => hero(k).name).map(([k]) => ({...heroOption(k), now: k === v.who}))], on: k => { v.who = k; look(); fill(); }})));
+    return h('div', {class: 'field'}, h('span', {class: 'dim'}, T('Who wears it')), tileButton(T('Who wears it'), shown, () => ({search: T('Name'), list: [{key: '', face: iconTile(icon('people')), text: T('anyone'), now: !v.who}, ...some(x => x.location && whose(x), k => character(k).name).map(([k]) => ({...characterOption(k), now: k === v.who}))], on: k => { v.who = k; look(); fill(); }})));
   };
   const groups = {}, fits = (x, skip) => (!v.set || low(x.setKey) === v.set) && (skip === 'slot' || !v.slot.size || v.slot.has(x.slotKey)) && (skip === 'main' || !v.main.size || v.main.has(x.mainStatKey)) && [...v.sub].every(k => x.substats.some(s => s.key === k)) && (skip === 'star' || !v.star.size || v.star.has(x.rarity)) && (!v.lock.size || v.lock.has(!!x.lock)) && (!v.worn.size || v.worn.has(!!x.location)) && (!v.who || x.location && whose(x) === v.who) && x.level >= v.from && x.level <= v.to;
   const fill = () => {

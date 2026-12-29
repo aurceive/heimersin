@@ -333,7 +333,7 @@ impl Sim {
         self.react_quietly(t, a);
     }
 
-    /// The same, but nobody is told that an element was applied: in gcsim the gadgets of heroes do not count.
+    /// The same, but nobody is told that an element was applied: in gcsim the gadgets of characters do not count.
     pub(super) fn react_quietly(&mut self, t: TargetRef, a: &mut AttackEvent) {
         match a.info.element {
             Element::Electro => {
@@ -379,7 +379,7 @@ impl Sim {
         }
     }
 
-    /// A hit of the party on a gadget of a hero that reacts as an enemy does. Of what is put on it, only cryo stays.
+    /// A hit of the party on a gadget of a character that reacts as an enemy does. Of what is put on it, only cryo stays.
     pub(super) fn hit_reacting_gadget(&mut self, key: i32, atk: &mut AttackEvent) {
         let me = TargetRef::Gadget(key);
         self.emit(Ev::GadgetHit, &mut Args::Hit { target: me, atk });
@@ -401,7 +401,7 @@ impl Sim {
         }
     }
 
-    /// Aggravate or spread: a hit on quicken gets flat damage from the mastery the hero has now.
+    /// Aggravate or spread: a hit on quicken gets flat damage from the mastery the character has now.
     fn try_catalyze(&mut self, t: TargetRef, a: &mut AttackEvent) {
         if a.info.durability < ZERO_DUR || self.aura_dur(t, AuraMod::Quicken) < ZERO_DUR {
             return;
@@ -512,7 +512,7 @@ impl Sim {
         }
     }
 
-    /// The hit of a dendro reaction on the enemies and its `share` on the hero in the same area.
+    /// The hit of a dendro reaction on the enemies and its `share` on the character in the same area.
     pub(super) fn queue_reaction_with_self_hit(&mut self, ai: AttackInfo, snap: Snapshot, p: AttackPattern, share: f64) {
         self.queue_attack_with_snap(ai.clone(), snap.clone(), p.clone(), 0, vec![]);
         let abil = format!("{} (self damage)", ai.abil).into();
@@ -625,7 +625,7 @@ impl Sim {
     }
 
     /// Hydro and electro live together on the target: electro-charged ticks once a second, or, with a
-    /// Moonsign hero in the party, the Lunar-Charged cloud.
+    /// Moonsign character in the party, the Lunar-Charged cloud.
     fn try_electro_charged(&mut self, t: TargetRef, a: &mut AttackEvent) -> bool {
         if self.custom.contains_key(LUNAR_CHARGE_ENABLE_KEY) {
             return self.try_lunar_charged(t, a);
@@ -928,7 +928,7 @@ impl Sim {
         self.queue_attack_with_snap(ai, snap, p, 0, vec![cb]);
     }
 
-    /// Stats of the heroes a shared reaction comes from, as they are now.
+    /// Stats of the characters a shared reaction comes from, as they are now.
     pub(super) fn shared_snaps(&mut self, ai: &AttackInfo, who: [bool; MAX_CHARS]) -> Vec<(usize, Snapshot)> {
         let mut ai = ai.clone();
         let mut out = vec![];
@@ -1311,7 +1311,7 @@ impl Sim {
 
 impl Sim {
     /// Урон трансформирующей реакции от уровня персонажа и мастерства.
-    /// Reaction damage of the hero's level.
+    /// Reaction damage of the character's level.
     fn level_base(&self, c: usize) -> f64 {
         crate::sim::tables::reaction::LVL_BASE[(self.chars[c].level - 1).clamp(0, 99) as usize]
     }

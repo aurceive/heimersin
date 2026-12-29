@@ -856,7 +856,7 @@ fn subscribe_reactions<D: Data>(sim: &mut Sim, key: &str, d: D, f: fn(&mut Sim, 
     }
 }
 
-/// Whether hero `c` triggered the reaction.
+/// Whether character `c` triggered the reaction.
 fn reacted_by(a: &Args<'_>, c: usize) -> bool {
     matches!(a, Args::Hit { atk, .. } if atk.info.actor == c)
 }
@@ -1291,7 +1291,7 @@ pub fn new_set(sim: &mut Sim, c: usize, key: &str, count: i64, _params: BTreeMap
                 sim.add_mod(c, burst);
             }
             if count >= 4 {
-                // the burst of some heroes does not get the bonus it calls: gcsim gives it to them a frame later
+                // the burst of some characters does not get the bonus it calls: gcsim gives it to them a frame later
                 sim.subscribe(Ev::Burst, &format!("nob-4pc-{ck}"), c, |sim, _, &c| {
                     if sim.player.active != c {
                         return;
@@ -1962,7 +1962,7 @@ pub fn init_sets(sim: &mut Sim, c: usize) -> SimResult<()> {
 }
 
 /// A bonus to one stat.
-/// The hero whose HP has really changed: healing at full HP does not count.
+/// The character whose HP has really changed: healing at full HP does not count.
 fn whose_hp_changed(a: &Args<'_>) -> Option<usize> {
     match *a {
         Args::Drain { char, ref share, .. } if **share > 0.0 => Some(char),

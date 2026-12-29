@@ -198,7 +198,7 @@ pub fn pick(m: &Measure, src: &str, who: &str, need: &[(String, usize)], items: 
             parts[met as usize] += &format!("{l}\n");
         }
     }
-    let at = crate::gear::heroes(src).iter().position(|h| h == who).filter(|_| met).ok_or(format!("{who}: no such character"))? * FULL_STATS;
+    let at = crate::gear::characters(src).iter().position(|h| h == who).filter(|_| met).ok_or(format!("{who}: no such character"))? * FULL_STATS;
     let bare = build(&text(&parts, who, &[0.0; FULL_STATS]))?;
     let worn: Own = std::array::from_fn(|i| build(src).map_or(0.0, |b| b[at + i] - bare[at + i]));
     let mut stats = Vec::with_capacity(items.len());

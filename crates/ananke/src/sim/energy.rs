@@ -403,7 +403,7 @@ impl Sim {
         self.dist_split(|p| p.e[c] == max)
     }
 
-    /// Whether the hero has less energy than this.
+    /// Whether the character has less energy than this.
     pub fn energy_below(&mut self, c: usize, v: f64) -> bool {
         if self.edist.is_none() {
             return self.chars[c].energy < v;
@@ -411,7 +411,7 @@ impl Sim {
         self.dist_split(|p| p.e[c] < v)
     }
 
-    /// How probable it is that the hero has less energy than this: 0 or 1 when the energy is known. Does not branch.
+    /// How probable it is that the character has less energy than this: 0 or 1 when the energy is known. Does not branch.
     pub fn energy_below_share(&self, c: usize, v: f64) -> f64 {
         match &self.edist {
             None => f64::from(self.chars[c].energy < v),
@@ -422,7 +422,7 @@ impl Sim {
         }
     }
 
-    /// The energy of the hero, but no more than `cap`: what is above it makes no difference.
+    /// The energy of the character, but no more than `cap`: what is above it makes no difference.
     pub fn energy_up_to(&mut self, c: usize, cap: f64) -> f64 {
         if self.edist.is_none() {
             return self.chars[c].energy.pin().min(cap);

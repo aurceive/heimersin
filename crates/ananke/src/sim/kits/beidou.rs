@@ -1,5 +1,5 @@
-//! Beidou (electro, claymore): while her burst lasts, hits of the active hero call lightning that jumps between enemies.
-//! Nobody attacks the heroes, so the bonus of her counter is only taken when the rotation asks for it.
+//! Beidou (electro, claymore): while her burst lasts, hits of the active character call lightning that jumps between enemies.
+//! Nobody attacks the characters, so the bonus of her counter is only taken when the rotation asks for it.
 
 use std::collections::BTreeMap;
 

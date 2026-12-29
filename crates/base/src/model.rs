@@ -6,7 +6,7 @@ use ananke::gcsl::{self, config};
 use pronoia::search::beam;
 use pronoia::search::measure::Measure;
 use pronoia::search::ready::unfold;
-use pronoia::build::{Art, Squad};
+use pronoia::build::{Art, TeamConfig};
 use pronoia::kqms::{CIRCLET, GOBLET, SANDS};
 use serde::{Deserialize, Serialize};
 
@@ -20,7 +20,7 @@ pub struct Piece {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Hero {
+pub struct Character {
     pub key: String,
     pub cons: i64,
     pub talents: [i64; 3],
@@ -56,22 +56,24 @@ fn is_top(x: &[i64; 2]) -> bool {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Model {
-    pub heroes: Vec<Hero>,
+    #[serde(alias = "heroes")]
+    pub characters: Vec<Character>,
     /// Круги короткой записью (`flins burst?` — взрыв, если готов); пусто — ротации ещё нет.
-    pub circles: Vec<String>,
+    #[serde(alias = "circles")]
+    pub rounds: Vec<String>,
     /// Без энергии: пусто на старте, враги её не дают.
     pub dry: bool,
 }
 
-impl Hero {
+impl Character {
     fn art(&self) -> Result<Art, String> {
-        let at = |v: &[&str], k: &str| v.iter().position(|x| *x == k).map(|i| i as u8).ok_or_else(|| format!("{}: нет основного стата «{k}»", self.key));
+        let at = |v: &[&str], k: &str| v.iter().position(|x| *x == k).map(|i| i as u8).ok_or_else(|| format!("{}: нет основной характеристики «{k}»", self.key));
         let a = Art { sands: at(&SANDS, &self.sands)?, goblet: at(&GOBLET, &self.goblet)?, circlet: at(&CIRCLET, &self.circlet)?, free: self.free };
         if a.valid() {
             return Ok(a);
         }
         let n: u32 = self.free.iter().map(|&x| x as u32).sum();
-        Err(if n != 20 { format!("{}: свободных роллов {n}, а должно быть 20", self.key) } else { format!("{}: в одной характеристике роллов больше предела", self.key) })
+        Err(if n != 20 { format!("{}: свободных бросков {n}, а должно быть 20", self.key) } else { format!("{}: в одной характеристике бросков больше предела", self.key) })
     }
 }
 
@@ -96,13 +98,13 @@ fn word(s: &str) -> Result<&str, String> {
 impl Model {
     /// Сборка и условия — всё, что до `active`.
     pub fn head(&self) -> Result<String, String> {
-        if self.heroes.is_empty() || self.heroes.len() > SLOTS {
-            return Err(format!("в отряде должно быть от одного до четырёх героев, а в нём {}", self.heroes.len()));
+        if self.characters.is_empty() || self.characters.len() > SLOTS {
+            return Err(format!("в отряде должно быть от одного до четырёх персонажей, а в нём {}", self.characters.len()));
         }
         let mut out = String::new();
-        for (i, h) in self.heroes.iter().enumerate() {
+        for (i, h) in self.characters.iter().enumerate() {
             let n = word(&h.key)?;
-            if self.heroes[..i].iter().any(|x| x.key == h.key) {
+            if self.characters[..i].iter().any(|x| x.key == h.key) {
                 return Err(format!("{n} в отряде дважды"));
             }
             let [a, b, c] = h.talents;
@@ -132,23 +134,23 @@ impl Model {
     /// Конфиг целиком. Без ротации — с одной лишь строкой `active`: такой годится началом поиска, но не для боя.
     pub fn text(&self) -> Result<String, String> {
         let head = self.head()?;
-        let lines: Vec<String> = self.circles.iter().map(|c| c.replace(['\n', '\r'], " ").trim().trim_end_matches(';').trim().to_string()).collect();
+        let lines: Vec<String> = self.rounds.iter().map(|c| c.replace(['\n', '\r'], " ").trim().trim_end_matches(';').trim().to_string()).collect();
         if lines.iter().all(|c| c.is_empty()) {
-            return Ok(format!("{head}active {};\n", self.heroes[0].key));
+            return Ok(format!("{head}active {};\n", self.characters[0].key));
         }
         if lines.len() != ROUNDS || lines.iter().any(|c| c.is_empty()) {
             return Err(format!("в ротации должно быть ровно {ROUNDS} непустых кругов"));
         }
         let who = lines[0].split(|c: char| !c.is_ascii_alphanumeric()).next().unwrap_or("");
         let first = alias(who);
-        if !self.heroes.iter().any(|h| h.key == first) {
-            return Err(format!("первый круг должен начинаться с героя отряда, а не с «{who}»"));
+        if !self.characters.iter().any(|h| h.key == first) {
+            return Err(format!("первый круг должен начинаться с персонажа отряда, а не с «{who}»"));
         }
         Ok(format!("{head}active {first};\n{}", lines.iter().map(|c| if c.ends_with('}') { format!("{c}\n") } else { unfold(&format!("{c};")) + "\n" }).collect::<String>()))
     }
 
     pub fn has_rotation(&self) -> bool {
-        self.circles.len() == ROUNDS && self.circles.iter().all(|c| !c.trim().is_empty())
+        self.rounds.len() == ROUNDS && self.rounds.iter().all(|c| !c.trim().is_empty())
     }
 
     /// Ротация для этого отряда: в ней только свои герои, и каждый хоть раз выходит. После замены или добавления героя
@@ -156,26 +158,26 @@ impl Model {
     pub fn fits(&self) -> bool {
         // круг с условиями и циклами разберёт сам бой
         let who = |e: &str| (!e.contains(['{', '}', '('])).then(|| alias(e.split_whitespace().next().unwrap_or("")));
-        let all: Vec<Option<String>> = self.circles.iter().flat_map(|c| c.split(';')).filter(|e| !e.trim().is_empty()).map(who).collect();
-        let odd = self.circles.iter().any(|c| c.contains('{'));
-        self.has_rotation() && (odd || all.iter().flatten().all(|k| self.heroes.iter().any(|h| h.key == *k)) && self.heroes.iter().all(|h| all.iter().flatten().any(|k| *k == h.key)))
+        let all: Vec<Option<String>> = self.rounds.iter().flat_map(|c| c.split(';')).filter(|e| !e.trim().is_empty()).map(who).collect();
+        let odd = self.rounds.iter().any(|c| c.contains('{'));
+        self.has_rotation() && (odd || all.iter().flatten().all(|k| self.characters.iter().any(|h| h.key == *k)) && self.characters.iter().all(|h| all.iter().flatten().any(|k| *k == h.key)))
     }
 
     pub fn parse(src: &str) -> Result<Model, String> {
         let (cfg, _) = gcsl::parse(src).map_err(|e| format!("строка {}: {}", e.line, e.msg))?;
         if cfg.characters.is_empty() {
-            return Err("в конфиге нет героев".into());
+            return Err("в конфиге нет персонажей".into());
         }
-        let (squad, arts) = Squad::mixed(src);
-        let heroes = cfg.characters.iter().map(|c| hero(c, &squad, &arts)).collect::<Result<Vec<_>, String>>()?;
+        let (team, arts) = TeamConfig::mixed(src);
+        let characters = cfg.characters.iter().map(|c| character(c, &team, &arts)).collect::<Result<Vec<_>, String>>()?;
         let dry = cfg.characters.iter().all(|c| c.params.get("start_energy") == Some(&0)) && !cfg.energy.active;
-        let mut circles = beam::lines(src);
+        let mut rounds = beam::lines(src);
         // циклы, функции и всё, что записано не шестью строками, — тем, что программа сыграла
-        let plain = circles.len() == ROUNDS && !circles.iter().any(|c| c.contains(['{', '}']));
-        if !plain && !circles.is_empty() {
-            circles = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).circles(src).map_err(|e| format!("ротация не сыгралась: {e}"))?;
+        let plain = rounds.len() == ROUNDS && !rounds.iter().any(|c| c.contains(['{', '}']));
+        if !plain && !rounds.is_empty() {
+            rounds = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).rounds(src).map_err(|e| format!("ротация не сыгралась: {e}"))?;
         }
-        Ok(Model { heroes, circles: circles.iter().map(|c| canonical(c)).collect(), dry })
+        Ok(Model { characters, rounds: rounds.iter().map(|c| canonical(c)).collect(), dry })
     }
 }
 
@@ -193,15 +195,15 @@ fn canonical(c: &str) -> String {
     c.split(';').map(str::trim).filter(|e| !e.is_empty()).map(one).collect::<Vec<_>>().join("; ")
 }
 
-fn hero(c: &config::Character, squad: &Squad, arts: &[Art]) -> Result<Hero, String> {
+fn character(c: &config::Character, team: &TeamConfig, arts: &[Art]) -> Result<Character, String> {
     if c.random_substats.is_some() || !c.react_bonus.is_empty() {
         return Err(format!("{}: random substats and reaction bonuses are not supported", c.key));
     }
     // stats written in any other way are taken as they are
-    let i = squad.at.iter().position(|a| alias(&a.0) == c.key).ok_or_else(|| format!("{}: нет строк add stats", c.key))?;
-    let own = squad.fixed[i].is_some().then(|| gcsl::names::STATS.iter().zip(c.stats).filter(|x| x.1 != 0.0).map(|(k, v)| (k.to_string(), v)).collect());
+    let i = team.at.iter().position(|a| alias(&a.0) == c.key).ok_or_else(|| format!("{}: нет строк add stats", c.key))?;
+    let own = team.fixed[i].is_some().then(|| gcsl::names::STATS.iter().zip(c.stats).filter(|x| x.1 != 0.0).map(|(k, v)| (k.to_string(), v)).collect());
     let m = arts[i].mains();
-    Ok(Hero {
+    Ok(Character {
         key: c.key.clone(),
         cons: c.cons,
         talents: c.talents,

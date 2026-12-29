@@ -114,7 +114,7 @@ fn particles(sim: &mut Sim, a: &AttackCb<'_>, &c: &usize) {
     }
 }
 
-/// C1 shortens both cooldowns when a shielded hero is hit; as in gcsim, that always happens.
+/// C1 shortens both cooldowns when a shielded character is hit; as in gcsim, that always happens.
 impl Kit for Thoma {
     fn init(&self, sim: &mut Sim, c: usize) -> KResult<()> {
         if sim.chars[c].ascension >= 1 {

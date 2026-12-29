@@ -1,22 +1,22 @@
-# The squads of the base
+# The teams of the base
 
-What the found rotations look like and why the squad is played this way. **The DPS and the gear are not repeated here:** the newest
-are in the [base](base.md), the pairs of the search in [rotations](../rotations/README.md). Which other squads were tried for a
+What the found rotations look like and why the team is played this way. **The DPS and the gear are not repeated here:** the newest
+are in the [base](base.md), the pairs of the search in [rotations](../rotations/README.md). Which other teams were tried for a
 character and what they gave: [archive/squads-2026-12-23.md](archive/squads-2026-12-23.md).
 
 Unless a constellation is given, a character is on the baseline ([product.md](product.md)).
 
-## The first squads
+## The first teams
 
 Anastasya is `tsaritsa` in the configs. Their rotations came from the KQM database or from the first searches; how they changed is in the archive.
 
-| Folder | Squad | Who is on the field |
+| Folder | Team | Who is on the field |
 | --- | --- | --- |
 | [user](../rotations/user) | Anastasya, Yae C1, Danica, Odette | Anastasya; [characters/anastasya.md](characters/anastasya.md) |
 | [varka](../rotations/varka) | Varka, Prune C6, Nicole, Durin | Varka: normal attacks, charged attacks, and charged attacks again between two special skills |
 | [flins](../rotations/flins) | Flins, Ineffa, Columbina, Sucrose C6 | Flins: series of normal attacks with charged ones and dashes between them |
 | [sandrone](../rotations/sandrone) | Sandrone, Odette, Yae C1, Danica | Sandrone |
-| [mitya](../rotations/mitya), [valeriy](../rotations/valeriy) | Mitya, Odette, Valeriy C0 or C6, Sucrose C6. One squad on two levels | Mitya |
+| [mitya](../rotations/mitya), [valeriy](../rotations/valeriy) | Mitya, Odette, Valeriy C0 or C6, Sucrose C6. One team on two levels | Mitya |
 | [mizuki](../rotations/mizuki) | Mizuki C2, Odette, Cryo Lumine C6, Faruzan C6 | Mizuki |
 | [asya](../rotations/asya) | Anastasya, Odette, Mitya, Alyosha C6 | Anastasya |
 | [national](../rotations/national) | Bennett, Xiangling, Xingqiu, Fischl, all C6 | nobody for long |
@@ -37,10 +37,10 @@ Anastasya is `tsaritsa` in the configs. Their rotations came from the KQM databa
   hits from the moondrifts.
 - **[Zibai](../rotations/zibai)** — Columbina, Illuga, Linnea. The others quickly place skills and bursts, Zibai stays under her skill: four normal
   attacks, a second press of the skill for the collected radiance, four attacks again.
-- **[Flins with Yelan](../rotations/yelan)** — Ineffa, Columbina. The best squad found for Yelan, but Flins himself does more with Sucrose in her place.
+- **[Flins with Yelan](../rotations/yelan)** — Ineffa, Columbina. The best team found for Yelan, but Flins himself does more with Sucrose in her place.
 - **[Arlecchino](../rotations/arlecchino)** — Furina, Bennett, Yelan. Uneven: the worst fight is far below the mean. A charged attack goes after almost
   every series, because hers is fast and needs no normal attack before it.
-- **[Arlecchino with Xilonen](../rotations/xilonen)** — Yelan, Bennett. Better than the squad with Furina. Xilonen comes out once a round for the skill and two
+- **[Arlecchino with Xilonen](../rotations/xilonen)** — Yelan, Bennett. Better than the team with Furina. Xilonen comes out once a round for the skill and two
   attacks, which turns on all her samplers, and strengthens Pyro and Hydro with Scroll of the Hero of Cinder City.
 - **[Mavuika](../rotations/mavuika)** — Xilonen, Furina, Bennett. Mavuika is on the field: the burst, charged attacks on the motorcycle whose beginning a
   dash cuts off, and the ring skill at the end. The others come out once a round.

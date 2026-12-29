@@ -31,12 +31,12 @@ pub struct Carry {
 /// Круг: выходы по порядку — герой и его выход; у поддержки их может быть несколько. Для носителя
 /// выход — `main`, а записанный в списке не нужен.
 #[derive(Clone, Debug)]
-pub struct Circle {
+pub struct Round {
     pub slots: Vec<(usize, Exit)>,
     pub main: Carry,
 }
 
-impl Circle {
+impl Round {
     pub fn count(&self, c: usize) -> usize {
         self.slots.iter().filter(|x| x.0 == c).count()
     }
@@ -51,11 +51,11 @@ impl Circle {
 #[derive(Clone, Debug)]
 pub struct Plan {
     pub carry: usize,
-    pub half: Vec<Circle>,
+    pub half: Vec<Round>,
 }
 
 impl Plan {
-    pub fn with(&self, h: usize, f: impl FnOnce(&mut Circle)) -> Plan {
+    pub fn with(&self, h: usize, f: impl FnOnce(&mut Round)) -> Plan {
         let mut p = self.clone();
         f(&mut p.half[h]);
         p
@@ -71,7 +71,7 @@ pub fn cancels(key: &str) -> Vec<Vec<&'static str>> {
     if key == "sandrone" { v.filter(|c| !c.contains(&"charge")).chain(acts::BEAMS.map(|b| vec![b])).collect() } else { v.collect() }
 }
 
-pub struct Squad {
+pub struct Planner {
     pub head: String,
     pub names: Vec<String>,
     pub hits: Vec<usize>,
@@ -120,7 +120,7 @@ pub fn special(names: &[String], c: usize) -> (Vec<&'static str>, Vec<Vec<&'stat
     }
 }
 
-impl Squad {
+impl Planner {
     pub fn cast(&self, c: usize, what: &str, wait: bool) -> String {
         let n = &self.names[c];
         let kind = what.split(['[', ',']).next().unwrap();
@@ -154,12 +154,12 @@ impl Squad {
         format!("let t = f(); {open}{burst}while f() - t < {} {{ {}{hits}{cancel}}} ", p.field, casts(1))
     }
 
-    pub fn circle(&self, carry: usize, p: &Circle) -> String {
+    pub fn round(&self, carry: usize, p: &Round) -> String {
         p.slots.iter().map(|(c, e)| if *c == carry { self.main(*c, &p.main) } else { self.exit(*c, e) }).collect()
     }
 
     pub fn program(&self, p: &Plan) -> String {
-        let v: Vec<String> = p.half.iter().map(|h| self.circle(p.carry, h)).collect();
+        let v: Vec<String> = p.half.iter().map(|h| self.round(p.carry, h)).collect();
         let body = if v.len() == 1 { v[0].clone() } else { format!("if is_even(i) {{ {}}} else {{ {}}} ", v[0], v[1]) };
         format!("{}active {};\nfor let i = 0; i < 14; i = i + 1 {{ {body}}}\n", self.head, self.names[p.half[0].slots[0].0])
     }
@@ -215,7 +215,7 @@ impl Squad {
     }
 
     pub fn describe(&self, p: &Plan) -> String {
-        let one = |h: &Circle| -> String {
+        let one = |h: &Round| -> String {
             let v: Vec<String> = h.slots.iter().map(|(c, e)| if *c == p.carry { format!("[{}]", self.main(*c, &h.main).trim()) } else { self.exit(*c, e).trim().to_string() }).collect();
             v.join("  →  ")
         };
@@ -287,7 +287,7 @@ pub fn orders<T: Clone>(v: &[T]) -> Vec<Vec<T>> {
 }
 
 /// Улучшает круг `h`, пока улучшается; `true` — что-то изменилось.
-pub fn fit_circle(s: &Squad, cur: &mut Plan, best: &mut f64, h: usize) -> bool {
+pub fn fit_round(s: &Planner, cur: &mut Plan, best: &mut f64, h: usize) -> bool {
     let carry = cur.carry;
     let (first, extra) = special(&s.names, carry);
     let mut any = false;
@@ -365,10 +365,10 @@ pub fn fit_circle(s: &Squad, cur: &mut Plan, best: &mut f64, h: usize) -> bool {
         changed |= s.improve(cur, best, v);
         if !changed && s.exits > 1 {
             // лишний выход убрать, недостающий добавить: дорогой шаг, только когда остальное устоялось
-            let circle = &cur.half[h];
-            let mut v: Vec<Plan> = (0..circle.slots.len()).filter(|&i| circle.count(circle.slots[i].0) > 1).map(|i| cur.with(h, |x| drop(x.slots.remove(i)))).collect();
+            let round = &cur.half[h];
+            let mut v: Vec<Plan> = (0..round.slots.len()).filter(|&i| round.count(round.slots[i].0) > 1).map(|i| cur.with(h, |x| drop(x.slots.remove(i)))).collect();
             v.retain(|p| p.half[h].apart());
-            for c in (0..s.names.len()).filter(|&c| c != carry && circle.count(c) < s.exits) {
+            for c in (0..s.names.len()).filter(|&c| c != carry && round.count(c) < s.exits) {
                 v.extend(second(cur, h, c));
             }
             if s.improve(cur, best, v) {
@@ -386,7 +386,7 @@ pub fn fit_circle(s: &Squad, cur: &mut Plan, best: &mut f64, h: usize) -> bool {
 
 /// Построение по этапам: один круг с одним выходом у каждого героя, потом чётный и нечётный круг, потом
 /// вторые выходы поддержек. `all` — с каждого порядка поддержек; дальше идут три лучших.
-pub fn build(s: &mut Squad, carry: usize, two: bool, all: bool) -> Option<(f64, Plan)> {
+pub fn build(s: &mut Planner, carry: usize, two: bool, all: bool) -> Option<(f64, Plan)> {
     let sup: Vec<usize> = (0..s.names.len()).filter(|&c| c != carry).collect();
     // порядок поддержек связан с их выходами: подбор от одного порядка застревает, поэтому начал шесть
     let starts = if all { orders(&sup) } else { vec![sup] };
@@ -397,20 +397,20 @@ pub fn build(s: &mut Squad, carry: usize, two: bool, all: bool) -> Option<(f64, 
         // начало: у каждой поддержки навык и взрыв, если готов; у носителя — касты и вся серия
         let main = Carry { hits: s.hits[carry], cancel: 0, skill: 1, burst: 1, first: 0, extra: 0, field: 600 };
         let slots = order.into_iter().map(|c| (c, Exit { skills: 1, burst: 1, attack: 0, wait: false })).collect();
-        let mut cur = Plan { carry, half: vec![Circle { slots, main }] };
+        let mut cur = Plan { carry, half: vec![Round { slots, main }] };
         let mut best = s.play(&cur).map_or(0.0, |x| x.0);
-        fit_circle(s, &mut cur, &mut best, 0);
+        fit_round(s, &mut cur, &mut best, 0);
         if best > 0.0 {
             v.push((best, cur));
         }
     }
-    let stage = |s: &Squad, v: &mut Vec<(f64, Plan)>, name: &str| {
+    let stage = |s: &Planner, v: &mut Vec<(f64, Plan)>, name: &str| {
         v.sort_by(|a, b| b.0.total_cmp(&a.0));
         v.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-6);
         v.truncate(3);
         for (best, cur) in v.iter_mut() {
             // круги по очереди, пока меняется хоть один
-            while (0..cur.half.len()).rev().fold(false, |any, h| fit_circle(s, cur, best, h) | any) {}
+            while (0..cur.half.len()).rev().fold(false, |any, h| fit_round(s, cur, best, h) | any) {}
         }
         v.sort_by(|a, b| b.0.total_cmp(&a.0));
         println!("  {}: {name} — {}", s.names[carry], v.iter().map(|x| format!("{:.0}", x.0)).collect::<Vec<_>>().join(", "));
@@ -438,7 +438,7 @@ mod tests {
         let e = Exit { skills: 1, burst: 1, attack: 0, wait: false };
         let main = Carry { hits: 1, cancel: 0, skill: 1, burst: 1, first: 0, extra: 0, field: 600 };
         let slots: Vec<(usize, Exit)> = [2, 0, 1, 3].iter().map(|&c| (c, e.clone())).collect();
-        let p = Plan { carry: 3, half: vec![Circle { slots, main }] };
+        let p = Plan { carry: 3, half: vec![Round { slots, main }] };
         let v = second(&p, 0, 2);
         assert!(!v.is_empty());
         for q in v.iter().map(|q| &q.half[0]) {

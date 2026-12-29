@@ -19,7 +19,7 @@
 //! умениями нужно второе. Итог — на 300 других (`-check`). `-orders` — таблицы для законов 2, 4 и 5
 //! вокруг построенной ротации, если в ней один круг и по одному выходу.
 //!
-//! `out.txt` — программа, `out-circles.txt` — она же кругами, для `rounds`.
+//! `out.txt` — программа, `out-rounds.txt` — она же кругами, для `rounds`.
 
 use std::time::Instant;
 
@@ -56,15 +56,15 @@ fn main() {
     let f = m.fight(&format!("{head}{any}\n")).expect("fight");
     let names: Vec<String> = f.sim.chars.iter().map(|c| c.key.clone()).collect();
     let hits = f.sim.chars.iter().map(|c| c.normal_hit_num as usize).collect();
-    let mut s = Squad { head, names, hits, m, wide, exits, rolls, keep: false, laps: usize::MAX, walk, vortex: false, longest: i32::MAX, brief: false };
+    let mut s = Planner { head, names, hits, m, wide, exits, rolls, keep: false, laps: usize::MAX, walk, vortex: false, longest: i32::MAX, brief: false };
     let t = Instant::now();
     let mut found: Vec<(f64, Plan)> = vec![];
     let carries: Vec<usize> = (0..s.names.len()).filter(|&c| only.as_ref().is_none_or(|o| *o == s.names[c])).collect();
     for c in carries {
         match build(&mut s, c, two, all) {
             Some((d, p)) => {
-                let circle = s.play(&p).unwrap().1;
-                println!("носитель {}: {d:.0} DPS, круг {circle:.1} с, поле носителя {:.1} с  ({:.0} с)", s.names[c], p.half[0].main.field as f64 / 60.0, t.elapsed().as_secs_f64());
+                let round = s.play(&p).unwrap().1;
+                println!("носитель {}: {d:.0} DPS, круг {round:.1} с, поле носителя {:.1} с  ({:.0} с)", s.names[c], p.half[0].main.field as f64 / 60.0, t.elapsed().as_secs_f64());
                 println!("  {}", s.describe(&p));
                 found.push((d, p));
             }
@@ -77,9 +77,9 @@ fn main() {
     println!("\nпостроено: {d:.0}, {}; {check} раскладов: {:.0} ± {:.0}", s.m.name(), st.mean, st.se);
     if let Some(o) = &out {
         std::fs::write(format!("{o}.txt"), s.program(&p)).expect("write");
-        let circles = s.m.circles(&s.program(&p)).expect("circles");
-        let body: String = circles.iter().map(|x| format!("{x};\n")).collect();
-        std::fs::write(format!("{o}-circles.txt"), format!("{}active {};\n{body}", s.head, s.names[p.half[0].slots[0].0])).expect("write");
+        let rounds = s.m.rounds(&s.program(&p)).expect("rounds");
+        let body: String = rounds.iter().map(|x| format!("{x};\n")).collect();
+        std::fs::write(format!("{o}-rounds.txt"), format!("{}active {};\n{body}", s.head, s.names[p.half[0].slots[0].0])).expect("write");
     }
     if !tables || p.half.len() > 1 || p.half[0].slots.len() > s.names.len() {
         return;

@@ -1,4 +1,4 @@
-//! Kujou Sara (electro, bow): the crowfeather of her aimed shot and her burst raise the attack of the active hero by a part
+//! Kujou Sara (electro, bow): the crowfeather of her aimed shot and her burst raise the attack of the active character by a part
 //! of her base attack.
 
 use std::collections::BTreeMap;
@@ -44,7 +44,7 @@ pub fn new(sim: &mut Sim, c: usize, _: &BTreeMap<String, i64>) -> SimResult<()> 
     Ok(())
 }
 
-/// Thunder raises the attack of the active hero if they stand in it.
+/// Thunder raises the attack of the active character if they stand in it.
 fn blessing(sim: &mut Sim, c: usize, area: AttackPattern, delay: i32) {
     let lands = |sim: &mut Sim, (c, area): &(usize, AttackPattern)| {
         let c = *c;
@@ -58,7 +58,7 @@ fn blessing(sim: &mut Sim, c: usize, area: AttackPattern, delay: i32) {
             *extra = true;
         }
         sim.add_mod(active, m);
-        // it counts as a hit on the hero, without damage
+        // it counts as a hit on the character, without damage
         sim.drain_by_damage(active, 0.0);
         if sim.chars[c].cons >= 1 {
             c1(sim, c);

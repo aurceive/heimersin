@@ -7,12 +7,12 @@ use pronoia::gear;
 use pronoia::search::polish::even;
 use serde::{Deserialize, Serialize};
 
-use crate::catalog::{CATALOG, hero_name, in_squad};
+use crate::catalog::{CATALOG, character_name, team_key};
 use crate::model::{Model, ROUNDS, TOP};
 
 /// Стандартные пятизвёздочные: базовая линия с2.
 const STANDARD: [&str; 8] = ["jean", "diluc", "mona", "keqing", "qiqi", "tighnari", "dehya", "yumemizukimizuki"];
-/// The event "To Temper Thyself and Journey Far" («Долгий путь совершенства»): C1. Its roster of the cycle of 2 November 2026 is these
+/// The event "To Temper Thyself and Journey Far" («Долгий путь совершенства»): C1. Its ranking of the cycle of 2 November 2026 is these
 /// 26 and the eight standard ones (docs/product.md).
 const EVENT: [&str; 26] = [
     "klee", "albedo", "nilou", "baizhu", "hutao", "yaemiko", "xiao", "kamisatoayaka", "shenhe", "ganyu", "wanderer", "cyno", "aratakiitto",
@@ -22,8 +22,8 @@ const EVENT: [&str; 26] = [
 
 /// Созвездие героя на базовой линии.
 pub fn baseline(key: &str) -> i64 {
-    let four = CATALOG.heroes.get(key).is_some_and(|h| h.rarity == 4);
-    if four || in_squad(key) != key || key.starts_with("traveler") {
+    let four = CATALOG.characters.get(key).is_some_and(|h| h.rarity == 4);
+    if four || team_key(key) != key || key.starts_with("traveler") {
         6
     } else if STANDARD.contains(&key) {
         2
@@ -36,7 +36,7 @@ pub fn baseline(key: &str) -> i64 {
 pub type Level = BTreeMap<String, i64>;
 
 pub fn level(m: &Model) -> Level {
-    m.heroes.iter().filter(|h| h.cons != baseline(&h.key)).map(|h| (in_squad(&h.key), h.cons)).collect()
+    m.characters.iter().filter(|h| h.cons != baseline(&h.key)).map(|h| (team_key(&h.key), h.cons)).collect()
 }
 
 /// Энергия: обычная (полная на старте, частица врага раз в 480–720 кадров) или без неё.
@@ -56,11 +56,11 @@ impl Energy {
 /// Что в отряде не по условиям; пусто — всё соблюдено. Созвездия не проверяются: другие — это другой [`Level`].
 pub fn problems(m: &Model) -> Vec<String> {
     let mut out = vec![];
-    if m.heroes.is_empty() || m.heroes.len() > 4 {
-        out.push(format!("в отряде {} героев, а должно быть от одного до четырёх", m.heroes.len()));
+    if m.characters.is_empty() || m.characters.len() > 4 {
+        out.push(format!("в отряде {} персонажей, а должно быть от одного до четырёх", m.characters.len()));
     }
-    for h in &m.heroes {
-        let who = hero_name(&h.key);
+    for h in &m.characters {
+        let who = character_name(&h.key);
         if h.talents != [10; 3] {
             out.push(format!("{who}: таланты {}/{}/{}, а должны быть 10/10/10", h.talents[0], h.talents[1], h.talents[2]));
         }
@@ -73,9 +73,9 @@ pub fn problems(m: &Model) -> Vec<String> {
                 if h.refine != w.1 {
                     out.push(format!("{who}: «{name}» R{}, а доступно R{}", h.refine, w.1));
                 }
-                let n = m.heroes.iter().filter(|x| x.weapon == h.weapon).count();
-                if w.2 && n > 1 && m.heroes.iter().find(|x| x.weapon == h.weapon).is_some_and(|x| x.key == h.key) {
-                    out.push(format!("«{name}» одно на отряд, а надето у {n} героев"));
+                let n = m.characters.iter().filter(|x| x.weapon == h.weapon).count();
+                if w.2 && n > 1 && m.characters.iter().find(|x| x.weapon == h.weapon).is_some_and(|x| x.key == h.key) {
+                    out.push(format!("«{name}» одно на отряд, а надето у {n} персонажей"));
                 }
             }
             None if CATALOG.weapons.get(&h.weapon).is_some_and(|w| w.rarity == 5) => out.push(format!("{who}: пятизвёздочное «{name}» недоступно")),
@@ -89,7 +89,7 @@ pub fn problems(m: &Model) -> Vec<String> {
         let mut sets: Vec<i64> = h.sets.iter().map(|s| s.count).collect();
         sets.sort();
         if !matches!(sets[..], [4] | [2, 2] | [2] | []) {
-            out.push(format!("{who}: сеты {sets:?}, а бывает 4 предмета, 2 + 2, 2 или ничего"));
+            out.push(format!("{who}: наборы {sets:?}, а бывает 4 предмета, 2 + 2, 2 или ничего"));
         }
         if h.level != TOP {
             out.push(format!("{who}: уровень {}, а должен быть 90", h.level[0]));
@@ -102,12 +102,12 @@ pub fn problems(m: &Model) -> Vec<String> {
         }
         let n: u32 = h.free.iter().map(|&x| x as u32).sum();
         if n != 20 {
-            out.push(format!("{who}: свободных роллов {n}, а должно быть 20"));
+            out.push(format!("{who}: свободных бросков {n}, а должно быть 20"));
         }
     }
-    if m.circles.len() != ROUNDS || m.circles.iter().any(|c| c.trim().is_empty()) {
+    if m.rounds.len() != ROUNDS || m.rounds.iter().any(|c| c.trim().is_empty()) {
         out.push(format!("в ротации должно быть ровно {ROUNDS} кругов"));
-    } else if !even(&m.circles) {
+    } else if !even(&m.rounds) {
         out.push("круги со второго по шестой должны быть одинаковыми: отличаться может только первый".into());
     }
     out
@@ -119,14 +119,14 @@ pub fn check(src: &str) -> Result<Model, Vec<String>> {
     let mut out = problems(&m);
     let (cfg, _) = gcsl::parse(src).map_err(|e| vec![e.to_string()])?;
     for c in &cfg.characters {
-        let who = hero_name(&c.key);
+        let who = character_name(&c.key);
         if c.params.iter().any(|(k, v)| (k.as_str(), *v) != ("start_energy", 0)) || !c.set_params.values().all(|p| p.is_empty()) {
             out.push(format!("{who}: особые параметры в конфиге"));
         }
     }
     let mut plain = m.clone();
     // нужен только общий заголовок, поэтому круги — какие есть
-    plain.circles = vec![format!("{} skill", m.heroes[0].key); ROUNDS];
+    plain.rounds = vec![format!("{} skill", m.characters[0].key); ROUNDS];
     if let Ok((std, _)) = plain.text().and_then(|t| gcsl::parse(&t).map_err(|e| e.to_string())) {
         // HP врага на урон не влияет, лишь бы он не умер: в стандарте KQM миллиард, у нас сто
         let mine = |c: &gcsl::config::Config| {

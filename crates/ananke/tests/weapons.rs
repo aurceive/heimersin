@@ -1,11 +1,11 @@
-//! Every weapon is taken into a fight by a hero of its class: none of them may stop it.
+//! Every weapon is taken into a fight by a character of its class: none of them may stop it.
 
 use ananke::sim::equip::{WEAPONS, weapon_class};
 use ananke::sim::trace::trace_config_rand;
 use ananke::sim::types::WeaponClass;
 
 fn fight(weapon: &str) -> String {
-    let hero = match weapon_class(weapon).expect("a class") {
+    let character = match weapon_class(weapon).expect("a class") {
         WeaponClass::Bow => "fischl",
         WeaponClass::Catalyst => "nahida",
         WeaponClass::Claymore => "mavuika",
@@ -13,13 +13,13 @@ fn fight(weapon: &str) -> String {
         WeaponClass::Sword => "xingqiu",
     };
     // only bows aim
-    let attack = if hero == "fischl" { "aim" } else { "charge" };
+    let attack = if character == "fischl" { "aim" } else { "charge" };
     format!(
-        "{hero} char lvl=90/90 cons=6 talent=9,9,9;\n{hero} add weapon=\"{weapon}\" refine=3 lvl=90/90;\n\
+        "{character} char lvl=90/90 cons=6 talent=9,9,9;\n{character} add weapon=\"{weapon}\" refine=3 lvl=90/90;\n\
          bennett char lvl=90/90 cons=6 talent=9,9,9;\nbennett add weapon=\"dullblade\" refine=1 lvl=90/90;\n\
-         options swap_delay=12 iteration=1;\ntarget lvl=100 resist=0.1 pos=0,2;\nactive {hero};\n\
-         {hero} skill, attack:4, {attack}, burst, attack:4, dash, attack:4;\nbennett skill, burst, attack:3;\n\
-         {hero} attack:4, skill, attack:4, burst;\nwait(900);\n{hero} skill, attack:4, {attack}, attack:4;\n"
+         options swap_delay=12 iteration=1;\ntarget lvl=100 resist=0.1 pos=0,2;\nactive {character};\n\
+         {character} skill, attack:4, {attack}, burst, attack:4, dash, attack:4;\nbennett skill, burst, attack:3;\n\
+         {character} attack:4, skill, attack:4, burst;\nwait(900);\n{character} skill, attack:4, {attack}, attack:4;\n"
     )
 }
 

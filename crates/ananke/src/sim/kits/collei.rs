@@ -33,7 +33,7 @@ crate::canon_struct!(State { extended, sprout, longer, particles, c6 } time { sp
 const SKILL_KEY: &str = "collei-skill";
 const SPROUT_KEY: &str = "collei-a1";
 const BURST_KEY: &str = "collei-burst";
-/// The hero has lately been inside the zone of the cat.
+/// The character has lately been inside the zone of the cat.
 const ZONE_KEY: &str = "collei-a4-modcheck";
 
 const ATTACK_HITMARKS: [i32; 4] = [16, 14, 22, 32];
@@ -144,7 +144,7 @@ fn leap(sim: &mut Sim, (c, snap): &(usize, Snapshot)) {
     sim.add_task((*c, snap.clone()), leap, 30);
 }
 
-/// The heroes stand where the cat was thrown, so whoever is on the field is in the zone.
+/// The characters stand where the cat was thrown, so whoever is on the field is in the zone.
 fn zone_tick(sim: &mut Sim, &c: &usize) {
     if sim.status_active(c, BURST_KEY) {
         sim.add_status(sim.player.active, ZONE_KEY, 60, true);

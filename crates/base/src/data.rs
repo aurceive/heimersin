@@ -6,22 +6,24 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
-use crate::catalog::in_squad;
-use crate::model::{Hero, Model, alias};
+use crate::catalog::team_key;
+use crate::model::{Character, Model, alias};
 use crate::rules::{Energy, Level, level};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Rotation {
     pub id: String,
-    /// Набор героев, [`squad_id`].
-    pub squad: String,
+    /// Набор героев, [`team_id`].
+    #[serde(alias = "squad")]
+    pub team: String,
     pub author: String,
     /// День, когда добавлена: 2026-12-26.
     pub added: String,
     /// Герои по местам: от мест зависят печати Анастасии. У Путешественника здесь тот близнец, которого выбрал автор.
     pub order: Vec<String>,
     /// Шесть кругов короткой записью.
-    pub circles: Vec<String>,
+    #[serde(alias = "circles")]
+    pub rounds: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -33,7 +35,8 @@ pub struct Calc {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub level: Level,
     /// Снаряжение и статы героев, по местам ротации.
-    pub heroes: Vec<Hero>,
+    #[serde(alias = "heroes")]
+    pub characters: Vec<Character>,
     pub engine: String,
     pub version: u32,
     /// На скольких проверочных раскладах.
@@ -64,21 +67,21 @@ pub struct Best {
     pub level: Level,
     pub mean: f64,
     /// The gear it was reached with, for the card in the list.
-    pub gear: Vec<Hero>,
+    pub gear: Vec<Character>,
 }
 
 /// Отряд в списке.
 #[derive(Clone, Debug, Serialize)]
 pub struct Summary {
     pub id: String,
-    pub heroes: Vec<String>,
+    pub characters: Vec<String>,
     pub rotations: usize,
     pub best: Vec<Best>,
 }
 
 /// Отряд: герои по алфавиту ключей. Порядок в ротации не важен.
-pub fn squad_id<'a>(heroes: impl IntoIterator<Item = &'a String>) -> String {
-    let mut v: Vec<String> = heroes.into_iter().map(|h| in_squad(h)).collect();
+pub fn team_id<'a>(characters: impl IntoIterator<Item = &'a String>) -> String {
+    let mut v: Vec<String> = characters.into_iter().map(|h| team_key(h)).collect();
     v.sort();
     v.join("-")
 }
@@ -91,9 +94,9 @@ fn hash(s: &str) -> String {
 
 /// Действия ротации в едином виде: сокращённые имена, пробелы, «атака:3» и «атака, атака, атака», один выход двумя
 /// командами — всё равно. Печать называется героем, а не местом. Деление на строки не важно: круги считает бой.
-fn canonical(order: &[String], circles: &[String]) -> String {
+fn canonical(order: &[String], rounds: &[String]) -> String {
     let mut out: Vec<String> = vec![];
-    for c in circles {
+    for c in rounds {
         if c.contains(['{', '}']) {
             // условия, которых короткая запись не знает, — как есть
             out.push(c.split_whitespace().collect::<Vec<_>>().join(" "));
@@ -113,8 +116,8 @@ fn canonical(order: &[String], circles: &[String]) -> String {
                 let what: String = what.split_whitespace().collect();
                 let what = match what.split_once("unseal=").map(|(x, y)| (x, y.split_at(y.find(|c: char| !c.is_ascii_digit()).unwrap_or(y.len())))) {
                     Some((x, (k, rest))) => {
-                        let hero = k.parse::<usize>().ok().and_then(|k| order.get(k.checked_sub(1)?));
-                        format!("{x}unseal={}{rest}", hero.map_or(k, String::as_str))
+                        let character = k.parse::<usize>().ok().and_then(|k| order.get(k.checked_sub(1)?));
+                        format!("{x}unseal={}{rest}", character.map_or(k, String::as_str))
                     }
                     None => what,
                 };
@@ -145,15 +148,15 @@ fn split(acts: &str) -> Vec<&str> {
 
 impl Rotation {
     pub fn new(m: &Model, author: &str, added: &str) -> Rotation {
-        let order: Vec<String> = m.heroes.iter().map(|h| h.key.clone()).collect();
-        let squad = squad_id(&order);
-        let id = hash(&format!("{squad}|{}", canonical(&order, &m.circles)));
-        Rotation { id, squad, author: author.into(), added: added.into(), order, circles: m.circles.clone() }
+        let order: Vec<String> = m.characters.iter().map(|h| h.key.clone()).collect();
+        let team = team_id(&order);
+        let id = hash(&format!("{team}|{}", canonical(&order, &m.rounds)));
+        Rotation { id, team, author: author.into(), added: added.into(), order, rounds: m.rounds.clone() }
     }
 
     /// Ротация с этой сборкой.
-    pub fn with(&self, heroes: &[Hero], energy: Energy) -> Model {
-        Model { heroes: heroes.to_vec(), circles: self.circles.clone(), dry: energy == Energy::None }
+    pub fn with(&self, characters: &[Character], energy: Energy) -> Model {
+        Model { characters: characters.to_vec(), rounds: self.rounds.clone(), dry: energy == Energy::None }
     }
 }
 
@@ -166,9 +169,9 @@ impl Calc {
     /// Расчёт годится для базы: условия соблюдены, номер, уровень и биты — те, что должны быть. Само число так не
     /// проверить, для этого есть повтор ([`crate::count::repeat`]).
     pub fn check(&self, r: &Rotation) -> Result<(), String> {
-        let m = r.with(&self.heroes, self.energy);
-        let keys = |v: Vec<&String>| squad_id(v);
-        if self.rotation != r.id || keys(m.heroes.iter().map(|h| &h.key).collect()) != r.squad || m.heroes.iter().zip(&r.order).any(|(h, k)| h.key != *k) {
+        let m = r.with(&self.characters, self.energy);
+        let keys = |v: Vec<&String>| team_id(v);
+        if self.rotation != r.id || keys(m.characters.iter().map(|h| &h.key).collect()) != r.team || m.characters.iter().zip(&r.order).any(|(h, k)| h.key != *k) {
             return Err("расчёт не этой ротации".into());
         }
         if let Some(p) = crate::rules::problems(&m).first() {
@@ -185,7 +188,7 @@ impl Calc {
 
     /// Номер расчёта: та же ротация, сборка, условия и версия — тот же расчёт.
     pub fn id(rotation: &str, m: &Model, engine: &str, version: u32) -> String {
-        hash(&format!("{rotation}|{:?}|{}|{engine}|{version}", Energy::of(m), serde_json::to_string(&m.heroes).expect("json")))
+        hash(&format!("{rotation}|{:?}|{}|{engine}|{version}", Energy::of(m), serde_json::to_string(&m.characters).expect("json")))
     }
 
     pub fn level(m: &Model) -> Level {
@@ -239,8 +242,8 @@ impl Base {
     }
 
     /// Отряд целиком: его ротации и расчёты.
-    pub fn squad(&self, id: &str) -> Base {
-        let rotations: Vec<Rotation> = self.rotations.iter().filter(|r| r.squad == id).cloned().collect();
+    pub fn team(&self, id: &str) -> Base {
+        let rotations: Vec<Rotation> = self.rotations.iter().filter(|r| r.team == id).cloned().collect();
         let calcs = self.calcs.iter().filter(|c| rotations.iter().any(|r| r.id == c.rotation)).cloned().collect();
         Base { rotations, calcs }
     }
@@ -248,23 +251,23 @@ impl Base {
     /// Отряды для списка: герои, сколько ротаций и лучший DPS в каждых условиях и на каждом уровне созвездий.
     pub fn summary(&self) -> Vec<Summary> {
         let mut out: Vec<Summary> = self
-            .squads()
+            .teams()
             .into_iter()
             .map(|id| {
-                let b = self.squad(id);
+                let b = self.team(id);
                 let mut best: Vec<Best> = vec![];
                 for c in b.calcs.iter().filter(|c| c.plays()) {
                     match best.iter_mut().find(|x| (x.energy, &x.level) == (c.energy, &c.level)) {
                         Some(x) if x.mean >= c.mean => {}
-                        Some(x) => (x.mean, x.gear) = (c.mean, c.heroes.clone()),
-                        None => best.push(Best { energy: c.energy, level: c.level.clone(), mean: c.mean, gear: c.heroes.clone() }),
+                        Some(x) => (x.mean, x.gear) = (c.mean, c.characters.clone()),
+                        None => best.push(Best { energy: c.energy, level: c.level.clone(), mean: c.mean, gear: c.characters.clone() }),
                     }
                 }
                 best.sort_by(|a, b| b.mean.total_cmp(&a.mean));
                 // порядок героев — как в лучшей ротации: главный обычно первый в конфиге
                 let top = b.calcs.iter().max_by(|a, b| a.mean.total_cmp(&b.mean)).map(|c| c.rotation.clone());
                 let r = b.rotations.iter().find(|r| Some(&r.id) == top.as_ref()).unwrap_or(&b.rotations[0]);
-                Summary { id: id.into(), heroes: r.order.iter().map(|k| in_squad(k)).collect(), rotations: b.rotations.len(), best }
+                Summary { id: id.into(), characters: r.order.iter().map(|k| team_key(k)).collect(), rotations: b.rotations.len(), best }
             })
             .collect();
         let top = |s: &Summary| s.best.first().map_or(0.0, |b| b.mean);
@@ -272,11 +275,11 @@ impl Base {
         out
     }
 
-    pub fn squads(&self) -> Vec<&str> {
+    pub fn teams(&self) -> Vec<&str> {
         let mut v: Vec<&str> = vec![];
         for r in &self.rotations {
-            if !v.contains(&r.squad.as_str()) {
-                v.push(&r.squad);
+            if !v.contains(&r.team.as_str()) {
+                v.push(&r.team);
             }
         }
         v
@@ -287,9 +290,9 @@ impl Base {
 mod tests {
     use super::*;
 
-    fn rotation(names: [&str; 2], circles: &[&str]) -> Rotation {
-        let hero = |k: &str| Hero { key: k.into(), cons: 0, talents: [10; 3], weapon: "x".into(), refine: 1, params: BTreeMap::new(), sets: vec![], sands: "atk%".into(), goblet: "atk%".into(), circlet: "cr".into(), free: [2; 10], level: crate::model::TOP, arm: crate::model::TOP, own: None };
-        Rotation::new(&Model { heroes: names.map(hero).to_vec(), circles: circles.iter().map(|c| c.to_string()).collect(), dry: false }, "я", "2026-12-26")
+    fn rotation(names: [&str; 2], rounds: &[&str]) -> Rotation {
+        let character = |k: &str| Character { key: k.into(), cons: 0, talents: [10; 3], weapon: "x".into(), refine: 1, params: BTreeMap::new(), sets: vec![], sands: "atk%".into(), goblet: "atk%".into(), circlet: "cr".into(), free: [2; 10], level: crate::model::TOP, arm: crate::model::TOP, own: None };
+        Rotation::new(&Model { characters: names.map(character).to_vec(), rounds: rounds.iter().map(|c| c.to_string()).collect(), dry: false }, "я", "2026-12-26")
     }
 
     #[test]
@@ -308,12 +311,32 @@ mod tests {
     }
 
     #[test]
-    fn traveler_is_one_hero_with_two_twins() {
+    fn traveler_is_one_character_with_two_twins() {
         let (a, b) = (rotation(["luminecryo", "odette"], &["luminecryo skill"]), rotation(["odette", "aethercryo"], &["aethercryo skill"]));
-        assert_eq!(a.squad, "odette-travelercryo");
-        assert_eq!(a.squad, b.squad);
+        assert_eq!(a.team, "odette-travelercryo");
+        assert_eq!(a.team, b.team);
         // кадры у близнецов разные, поэтому ротации — разные
         assert_ne!(a.id, b.id);
-        assert_ne!(rotation(["luminegeo", "odette"], &["luminegeo skill"]).squad, a.squad);
+        assert_ne!(rotation(["luminegeo", "odette"], &["luminegeo skill"]).team, a.team);
+    }
+
+    #[test]
+    fn records_under_earlier_names_are_read() {
+        let old = r#"{"id": "1", "squad": "odette", "author": "a", "added": "2026-12-26", "order": ["odette"], "circles": ["odette skill"]}"#;
+        let r: Rotation = serde_json::from_str(old).unwrap();
+        assert_eq!((r.team.as_str(), r.rounds.len()), ("odette", 1));
+        let m: Model = serde_json::from_str(r#"{"heroes": [], "circles": ["odette skill"], "dry": false}"#).unwrap();
+        assert_eq!(m.rounds, r.rounds);
+    }
+
+    /// The numbers of the records did not change with the names of their fields.
+    #[test]
+    fn the_base_keeps_its_numbers() {
+        let b = Base::read(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../base/base.json")).unwrap();
+        for c in &b.calcs {
+            let r = b.rotations.iter().find(|r| r.id == c.rotation).unwrap();
+            c.check(r).unwrap_or_else(|e| panic!("{}: {e}", c.id));
+            assert_eq!(Rotation::new(&r.with(&c.characters, c.energy), &r.author, &r.added).id, r.id);
+        }
     }
 }

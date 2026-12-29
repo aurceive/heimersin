@@ -3,8 +3,8 @@
 How the search for a rotation works now. The program is `solve`, together with artifacts `tools/search/pair.py`; the same code runs on the site
 ([browser.md](../browser.md)). The measurements behind it: [solve-tests.md](solve-tests.md). The earlier way: [wide.md](wide.md).
 
-- **It needs no example,** only a build of the squad.
-- **A minute gave 99.4 % of the known record on average** over six squads, the worst of 12 runs 95.9 % (Mitya). Measured on 2026-12-25, before equal rounds.
+- **It needs no example,** only a build of the team.
+- **A minute gave 99.4 % of the known record on average** over six teams, the worst of 12 runs 95.9 % (Mitya). Measured on 2026-12-25, before equal rounds.
 - **It is a heuristic.** Runs differ by 1–3 %, and none proves anything. Several runs of a minute with different seeds are better than one long run.
 
 ## How it works
@@ -48,7 +48,7 @@ rounds one by one and stopped there.
 
 ## What it does not do
 
-- **Weapons and sets:** `pair.py` chooses artifacts, the rest is from the file. `roster` changes weapons and sets for a ready rotation ([journal.md](../journal.md)).
+- **Weapons and sets:** `pair.py` chooses artifacts, the rest is from the file. `ranking` changes weapons and sets for a ready rotation ([journal.md](../journal.md)).
 - **Two turns of a support in a start,** and short rounds for orders other than the two best.
 - **Starts for unusual carries.** Mizuki does not attack in her dream, and the builder knows only combos of attacks.
 - **Memory between runs:** every run builds the starts again, 6–12 s.

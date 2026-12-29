@@ -65,7 +65,7 @@ fn particles(sim: &mut Sim, a: &AttackCb<'_>, &(c, n): &(usize, i32)) {
     }
 }
 
-/// Keeps the weapon of the active hero in hydro while the burst lasts.
+/// Keeps the weapon of the active character in hydro while the burst lasts.
 fn infuse(sim: &mut Sim, &(c, who, At(cast)): &(usize, usize, At)) {
     if sim.kit_state_ref::<State>(c).cast != cast || sim.player.active != who || !sim.status_active(c, BURST_KEY) {
         return;

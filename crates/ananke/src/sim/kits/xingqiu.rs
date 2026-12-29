@@ -1,5 +1,5 @@
-//! Xingqiu (hydro, sword): rain swords strike along with normal attacks of the active hero. As in
-//! gcsim, A1 (rain swords heal the hero when they run out) is left out.
+//! Xingqiu (hydro, sword): rain swords strike along with normal attacks of the active character. As in
+//! gcsim, A1 (rain swords heal the character when they run out) is left out.
 
 use std::collections::BTreeMap;
 
@@ -66,7 +66,7 @@ fn particle_cb(c: usize) -> Option<CbFn> {
     })
 }
 
-/// Rain swords around the hero wet whoever touches them.
+/// Rain swords around the character wet whoever touches them.
 fn orbital(sim: &mut Sim, c: usize, dur: i32, delay: i32) {
     if !std::mem::replace(&mut sim.kit_state::<State>(c).orbital, true) {
         sim.queue_char_task(c, c, |sim, &c| orbital_tick(sim, c), delay);

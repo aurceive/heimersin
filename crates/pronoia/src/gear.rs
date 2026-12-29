@@ -92,7 +92,7 @@ pub fn refine(key: &str) -> Option<i64> {
 }
 
 /// Герои конфига по порядку, как они в нём названы.
-pub fn heroes(src: &str) -> Vec<String> {
+pub fn characters(src: &str) -> Vec<String> {
     src.lines().filter_map(|l| l.trim().split_once(" char ").filter(|(n, _)| !n.contains([' ', '#', '/'])).map(|(n, _)| n.to_string())).collect()
 }
 
@@ -141,7 +141,7 @@ mod tests {
             assert!(ananke::sim::equip::weapon_class(k).is_some(), "{k}");
         }
         let src = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../rotations/user/best.txt")).unwrap();
-        assert_eq!(heroes(&src), ["tsaritsa", "yae", "danica", "odette"]);
+        assert_eq!(characters(&src), ["tsaritsa", "yae", "danica", "odette"]);
         let m = crate::search::measure::Measure::new(30000, 6);
         for k in SETS {
             let t = with_set(&src, "danica", k).unwrap();

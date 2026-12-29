@@ -75,7 +75,7 @@ fn epochal_set_and_winters_heavy_heart() {
 
 /// Отряд Варки: ротация из базы KQM и бой, где есть все остальные действия четырёх героев.
 #[test]
-fn varka_squad() {
+fn varka_team() {
     check("varka", include_str!("fight/varka.txt"), include_str!("fight/varka-gcsim.jsonl"));
     check("varka-moves", include_str!("fight/varka-moves.txt"), include_str!("fight/varka-moves-gcsim.jsonl"));
 }
@@ -83,7 +83,7 @@ fn varka_squad() {
 /// Отряд Флинса. Частицы, лишний удар лунного заряда и криты вкладов случайны, поэтому в обоих
 /// симуляторах любой бросок равен одному числу.
 #[test]
-fn flins_squad() {
+fn flins_team() {
     let (a, b) = (include_str!("fight/flins.txt"), include_str!("fight/flins-moves.txt"));
     compare("flins 0.5", trace_config_rand(a, 0.5), include_str!("fight/flins-rand0.5-gcsim.jsonl"));
     compare("flins 0.95", trace_config_rand(a, 0.95), include_str!("fight/flins-rand0.95-gcsim.jsonl"));
@@ -118,7 +118,7 @@ fn no_energy_and_favonius() {
 /// Sandrone with Danica, whom the original gcsim lacks: ananke's own traces. The fork had other numbers for Sandrone than the
 /// original, and ananke follows the original (tests/upstream).
 #[test]
-fn sandrone_squad() {
+fn sandrone_team() {
     check("sandrone", include_str!("fight/sandrone.txt"), include_str!("fight/sandrone-ananke.jsonl"));
     check("sandrone-moves", include_str!("fight/sandrone-moves.txt"), include_str!("fight/sandrone-moves-ananke.jsonl"));
 }
@@ -126,7 +126,7 @@ fn sandrone_squad() {
 /// Митя, Одетта, Валерий, Сахароза: звёздная проводимость и звёздное рассеивание с вихрем, призмы Мити, порыв
 /// Валерия. Криты рассеивания и тройки взрыва Валерия случайны — бросок постоянный.
 #[test]
-fn mitya_squad() {
+fn mitya_team() {
     let (main, moves) = (include_str!("fight/mitya.txt"), include_str!("fight/mitya-moves.txt"));
     compare("mitya 0.5", trace_config_rand(main, 0.5), include_str!("fight/mitya-rand0.5-ananke.jsonl"));
     compare("mitya 0.95", trace_config_rand(main, 0.95), include_str!("fight/mitya-rand0.95-ananke.jsonl"));

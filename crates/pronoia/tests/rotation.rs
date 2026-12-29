@@ -266,7 +266,7 @@ fn a_weapon_of_another_class_is_refused() {
 /// Неполный отряд: у двоих круг — выходы обоих, у одного — навык и взрыв, а бой кончается вместо каста, который
 /// открыл бы лишний круг.
 #[test]
-fn squads_of_one_and_two_have_circles() {
+fn teams_of_one_and_two_have_rounds() {
     let src = include_str!("../../../rotations/mizuki/best.txt");
     let own = |who: &[&str]| -> String { src.lines().take_while(|l| !l.starts_with("active")).filter(|l| l.starts_with(['o', 't', 'e']) && !l.starts_with("odette") || who.iter().any(|w| l.starts_with(w))).map(|l| format!("{l}\n")).collect() };
     let m = Measure::new(14400, 3).lag(0, 0);
@@ -287,14 +287,14 @@ fn squads_of_one_and_two_have_circles() {
     assert_eq!(f.sim.rotation_count(), 0);
 }
 
-/// The last circle lasts as long as circles two to five do on average: damage after that does not count, and if the actions
+/// The last round lasts as long as rounds two to five do on average: damage after that does not count, and if the actions
 /// end earlier, the fight waits.
 #[test]
-fn the_last_circle_is_as_long_as_the_average() {
+fn the_last_round_is_as_long_as_the_average() {
     let src = include_str!("../../../rotations/mizuki/best.txt");
     let m = Measure::new(15000, 6).energy(480, 720, 24, 5);
     let plain = m.clone().ending(Tail::None);
-    // the actions of the sixth circle are shorter than the average circle, then longer
+    // the actions of the sixth round are shorter than the average round, then longer
     for more in ["", "wait(900);\n"] {
         let src = format!("{src}\n{more}");
         let long = plain.fight(&format!("{src}wait(2000);\n")).unwrap();
@@ -313,9 +313,9 @@ fn the_last_circle_is_as_long_as_the_average() {
     }
 }
 
-/// Two rotations in one line are not six circles: the limit would cut the program at the third line.
+/// Two rotations in one line are not six rounds: the limit would cut the program at the third line.
 #[test]
-fn one_line_is_one_circle() {
+fn one_line_is_one_round() {
     let src = include_str!("../../ananke/tests/fight/pair-even.txt");
     let head = src.split("active").next().unwrap();
     let m = Measure::new(30000, 6).lag(0, 0);

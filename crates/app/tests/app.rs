@@ -39,23 +39,23 @@ fn records_survive_the_round_trip() {
 
 /// A program with a loop becomes six rounds, and mistakes are explained.
 #[test]
-fn loops_become_circles_and_mistakes_are_told() {
+fn loops_become_rounds_and_mistakes_are_told() {
     let (_, src) = records().into_iter().find(|r| Path::new(&r.0).ends_with("user/best.txt")).unwrap();
     let m = Model::parse(&src).unwrap();
     let head = m.head().unwrap();
     let looped = format!("{head}active yae;\nfor let i = 0; i < 6; i = i + 1 {{\n  yae skill:3; odette skill:2; danica skill, burst; tsaritsa skill[hold=1], attack:3, burst, attack:5;\n}}\n");
     let x = Model::parse(&looped).unwrap();
-    assert_eq!(x.circles.len(), 6);
-    assert!(x.circles[0].starts_with("yaemiko skill, skill, skill; odette skill, skill; danica skill, burst; anastasya"), "{}", x.circles[0]);
+    assert_eq!(x.rounds.len(), 6);
+    assert!(x.rounds[0].starts_with("yaemiko skill, skill, skill; odette skill, skill; danica skill, burst; anastasya"), "{}", x.rounds[0]);
     let wrong = |f: &dyn Fn(&mut Model)| {
         let mut y = m.clone();
         f(&mut y);
         y.text().unwrap_err()
     };
-    assert!(wrong(&|y| y.heroes[0].free[0] += 1).contains("21"));
-    assert!(wrong(&|y| drop(y.circles.pop())).contains("6"));
-    assert!(wrong(&|y| y.heroes[1].key = y.heroes[0].key.clone()).contains("дважды"));
-    assert!(wrong(&|y| y.heroes[1].weapon = "x\" refine=1;\nwhile 1 {}".into()).contains("недопустимое"));
+    assert!(wrong(&|y| y.characters[0].free[0] += 1).contains("21"));
+    assert!(wrong(&|y| drop(y.rounds.pop())).contains("6"));
+    assert!(wrong(&|y| y.characters[1].key = y.characters[0].key.clone()).contains("дважды"));
+    assert!(wrong(&|y| y.characters[1].weapon = "x\" refine=1;\nwhile 1 {}".into()).contains("недопустимое"));
     assert!(Model::parse("yae char lvl=90/90 cons=0 talent=1,1,1;").is_err());
 }
 
@@ -78,40 +78,40 @@ fn every_bonus_has_a_source() {
 
 /// A team of one to four is an ordinary variant: it plays and survives the round trip.
 #[test]
-fn smaller_squads_are_played_too() {
+fn smaller_teams_are_played_too() {
     let (_, src) = records().into_iter().find(|r| Path::new(&r.0).ends_with("flins/best.txt")).unwrap();
     let mut m = Model::parse(&src).unwrap();
     assert!(m.fits());
     let c = Measure::new(14400, 6).check(4);
     for n in [3, 2, 1] {
-        let gone = m.heroes.pop().unwrap().key;
+        let gone = m.characters.pop().unwrap().key;
         assert!(!m.fits(), "{gone} is still in the rotation");
         let own = |e: &str| e.trim().split(' ').next() != Some(gone.as_str());
-        m.circles = m.circles.iter().map(|c| c.split(';').filter(|e| own(e)).map(str::trim).collect::<Vec<_>>().join("; ").replace("burst?", "burst").replace("burst", "burst?")).collect();
+        m.rounds = m.rounds.iter().map(|c| c.split(';').filter(|e| own(e)).map(str::trim).collect::<Vec<_>>().join("; ").replace("burst?", "burst").replace("burst", "burst?")).collect();
         if n == 1 {
-            let k = &m.heroes[0].key;
-            m.circles = vec![format!("{k} skill, attack:5, skill, attack:5, burst?, attack:5"); 6];
+            let k = &m.characters[0].key;
+            m.rounds = vec![format!("{k} skill, attack:5, skill, attack:5, burst?, attack:5"); 6];
         }
         assert!(m.fits());
         let text = m.text().unwrap();
         // two turns with nobody left in between are read as one: go on with what was read
         let again = Model::parse(&text).unwrap();
-        assert_eq!((&again.heroes, again.circles.len()), (&m.heroes, 6), "{n}");
+        assert_eq!((&again.characters, again.rounds.len()), (&m.characters, 6), "{n}");
         assert_eq!(Model::parse(&again.text().unwrap()).unwrap(), again, "{n}");
         m = again;
         let s = c.stats(&c.fight(&text).unwrap());
         // one character cannot charge six bursts with this rotation; ananke's own tests cover its round count
         assert!(s.mean > 1000.0 && (s.whole > 0 || n == 1), "{n}: {s:?}");
     }
-    m.heroes.clear();
+    m.characters.clear();
     assert!(m.text().unwrap_err().contains("от одного до четырёх"));
 }
 
 /// Characters of any two elements ananke has can fight together: it knows every reaction between them.
 #[test]
 fn any_two_elements_fight_together() {
-    let mut own: std::collections::BTreeMap<&str, heimersin_app::model::Hero> = Default::default();
-    for h in records().iter().flat_map(|r| Model::parse(&r.1).unwrap().heroes) {
+    let mut own: std::collections::BTreeMap<&str, heimersin_app::model::Character> = Default::default();
+    for h in records().iter().flat_map(|r| Model::parse(&r.1).unwrap().characters) {
         // everyone's burst and skill apply their own element
         if let Some(e) = [("nicole", "pyro"), ("odette", "cryo"), ("yaemiko", "electro"), ("columbina", "hydro"), ("sucrose", "anemo")].iter().find(|x| x.0 == h.key) {
             own.insert(e.1, h);
@@ -122,7 +122,7 @@ fn any_two_elements_fight_together() {
     for (i, x) in all.iter().enumerate() {
         for y in &all[i + 1..] {
             let one = |k: &str| format!("{k} skill, burst?, attack:5");
-            let m = Model { circles: vec![format!("{}; {}", one(&x.key), one(&y.key)); 6], heroes: vec![x.clone(), y.clone()], dry: false };
+            let m = Model { rounds: vec![format!("{}; {}", one(&x.key), one(&y.key)); 6], characters: vec![x.clone(), y.clone()], dry: false };
             let c = Measure::new(14400, 6);
             c.play(&mut c.fight(&m.text().unwrap()).unwrap()).unwrap_or_else(|e| panic!("{} and {}: {e}", x.key, y.key));
         }
@@ -208,7 +208,7 @@ fn the_server_serves_only_its_page() {
     let mean = r[0]["mean"].as_f64().unwrap();
     assert!((mean - e["rating"]["mean"].as_f64().unwrap()).abs() < 1.0, "{mean}");
     let d = &r[0]["detail"];
-    let sum: f64 = d["heroes"].as_object().unwrap().values().map(|x| x.as_f64().unwrap()).sum();
+    let sum: f64 = d["characters"].as_object().unwrap().values().map(|x| x.as_f64().unwrap()).sum();
     assert!((sum - 1.0).abs() < 1e-9);
     assert_eq!(d["closed"].as_array().unwrap().len(), 5);
     // the ribbon: hit damage adds up to the fight without randomness, bonus spans are in order, shares are from 0 to 1
@@ -226,13 +226,13 @@ fn the_server_serves_only_its_page() {
 
     // an infinite loop or a mistake does not bring the server down
     let mut wrong = model.clone();
-    wrong["circles"][2] = json!("danica fly");
+    wrong["rounds"][2] = json!("danica fly");
     let r = s.post("/api/eval", &json!({"items": [wrong], "lag": [0, 10], "rolls": 5, "detail": false}));
     assert!(r.is_err() || r.unwrap()[0]["error"].is_string());
 
     // a round with a gcsl condition is calculated as it is
     let mut own = model.clone();
-    own["circles"][5] = json!(format!("{}; if 1 > 0 {{ anastasya attack; }}", model["circles"][5].as_str().unwrap()));
+    own["rounds"][5] = json!(format!("{}; if 1 > 0 {{ anastasya attack; }}", model["rounds"][5].as_str().unwrap()));
     let r = s.post("/api/eval", &json!({"items": [own], "lag": [0, 10], "rolls": 5, "detail": false})).unwrap();
     assert!(r[0]["mean"].as_f64().unwrap() > 100_000.0, "{r}");
 
@@ -245,11 +245,11 @@ fn the_server_serves_only_its_page() {
         assert_eq!((&got["model"], &got["name"]), (&m, &json!("черновик")));
         std::fs::remove_file(s.root.join("saved").join(format!("{}.txt", &id[5..]))).unwrap();
     };
-    keep(&|m| drop(m["heroes"].as_array_mut().unwrap().remove(1)));
-    keep(&|m| m["circles"][3] = json!(""));
-    keep(&|m| m["heroes"][0]["free"][0] = json!(9));
-    keep(&|m| m["circles"][0] = json!("while 1 { danica attack; }"));
-    keep(&|m| m["heroes"] = json!([]));
+    keep(&|m| drop(m["characters"].as_array_mut().unwrap().remove(1)));
+    keep(&|m| m["rounds"][3] = json!(""));
+    keep(&|m| m["characters"][0]["free"][0] = json!(9));
+    keep(&|m| m["rounds"][0] = json!("while 1 { danica attack; }"));
+    keep(&|m| m["characters"] = json!([]));
 
     // the user's variant: save, overwrite, remove; the record is untouched
     let id = s.post("/api/save", &json!({"name": "проба\n# имя: хитрость", "model": model})).unwrap()["id"].as_str().unwrap().to_string();
@@ -274,22 +274,22 @@ fn the_base_is_served_and_can_be_taken() {
     std::fs::copy(project().join("base/base.json"), s.root.join("base/base.json")).unwrap();
     let get = |p: &str| serde_json::from_str::<Value>(&s.get(p).1).unwrap();
     assert!(s.get("/").1.contains("/base.js") && s.get("/old").1.contains("/base.js"));
-    let all = get("/api/squads");
+    let all = get("/api/teams");
     assert_eq!(all.as_array().unwrap().len(), 28);
     // the Traveler in a team has no twin named
-    assert!(all.as_array().unwrap().iter().any(|x| x["heroes"].as_array().unwrap().contains(&json!("travelercryo"))));
+    assert!(all.as_array().unwrap().iter().any(|x| x["characters"].as_array().unwrap().contains(&json!("travelercryo"))));
     let best = |x: &Value| x["best"].as_array().unwrap().iter().find(|b| b["energy"] == "usual").unwrap()["mean"].as_f64().unwrap();
     let id = all[0]["id"].as_str().unwrap();
-    let q = get(&format!("/api/squad?id={id}"));
+    let q = get(&format!("/api/team?id={id}"));
     let calcs = q["calcs"].as_array().unwrap();
     let c = calcs.iter().find(|c| c["energy"] == "usual" && c["mean"].as_f64().unwrap() == best(&all[0])).unwrap();
     let r = q["rotations"].as_array().unwrap().iter().find(|r| r["id"] == c["rotation"]).unwrap();
-    let model = json!({"heroes": c["heroes"], "circles": r["circles"], "dry": false});
+    let model = json!({"characters": c["characters"], "rounds": r["rounds"], "dry": false});
     let mine = s.post("/api/save", &json!({"id": null, "name": "from the base", "model": model, "rating": {"mean": c["mean"], "se": c["se"], "lag": [0, 10]}})).unwrap();
     assert_eq!(get(&format!("/api/variant?id={}", mine["id"].as_str().unwrap()))["model"], model);
     let v = s.post("/api/eval", &json!({"items": [model], "lag": [0, 10], "rolls": 300, "detail": false})).unwrap();
     assert_eq!(v[0]["mean"], c["mean"]);
-    assert_eq!(s.get("/api/squad?id=nobody").0, 400);
+    assert_eq!(s.get("/api/team?id=nobody").0, 400);
     // the reference knows every character in the game, not only those ananke supports
     let meta = get("/api/meta");
     assert!(meta["everyone"].as_array().unwrap().len() > 100);
@@ -303,14 +303,14 @@ fn the_base_is_served_and_can_be_taken() {
 #[test]
 fn pictures_are_served_only_from_their_folder() {
     let s = Server::new();
-    let dir = s.root.join("crates/app/ui/img/heroes");
+    let dir = s.root.join("crates/app/ui/img/characters");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("odette.webp"), "picture").unwrap();
     std::fs::write(s.root.join("crates/app/ui/secret.webp"), "foreign").unwrap();
     let meta: Value = serde_json::from_str(&s.get("/api/meta").1).unwrap();
-    assert_eq!(meta["img"], json!({"heroes": ["odette"], "cards": [], "weapons": [], "sets": [], "talents": []}));
-    assert_eq!(s.get("/img/heroes/odette.webp"), (200, "picture".into()));
-    for p in ["/img/heroes/nobody.webp", "/img/../secret.webp", "/img/heroes/../../secret.webp", "/img/heroes/%2e%2e.webp", "/img/heroes"] {
+    assert_eq!(meta["img"], json!({"characters": ["odette"], "cards": [], "weapons": [], "sets": [], "talents": []}));
+    assert_eq!(s.get("/img/characters/odette.webp"), (200, "picture".into()));
+    for p in ["/img/characters/nobody.webp", "/img/../secret.webp", "/img/characters/../../secret.webp", "/img/characters/%2e%2e.webp", "/img/characters"] {
         assert_eq!(s.get(p).0, 404, "{p}");
     }
 }
@@ -322,10 +322,10 @@ fn a_calc_from_the_page_is_checked() {
     std::fs::create_dir_all(s.root.join("base")).unwrap();
     std::fs::copy(project().join("base/base.json"), s.root.join("base/base.json")).unwrap();
     let b = base::data::Base::read(&project().join("base/base.json")).unwrap();
-    let r = b.rotations.iter().find(|r| r.squad == "durin-nicole-prune-varka").unwrap();
+    let r = b.rotations.iter().find(|r| r.team == "durin-nicole-prune-varka").unwrap();
     let known: Vec<_> = b.calcs.iter().filter(|c| c.rotation == r.id).collect();
     let job = base::plan::next(&known, base::rules::Energy::Usual, &Default::default(), 1).remove(0);
-    let good = json!(base::count::count(r, &r.with(&job.heroes, job.energy), "вы").unwrap());
+    let good = json!(base::count::count(r, &r.with(&job.characters, job.energy), "вы").unwrap());
     let file = s.root.join("base/added.json");
     let with = |k: &str, v: Value| {
         let mut x = good.clone();
@@ -337,12 +337,12 @@ fn a_calc_from_the_page_is_checked() {
     assert!(with("version", json!(ananke::VERSION - 1)).is_err());
     assert!(with("rolls", json!(10)).is_err());
     let mut x = good.clone();
-    x["heroes"][0]["free"][6] = json!(12);
+    x["characters"][0]["free"][6] = json!(12);
     assert!(s.post("/api/calc", &x).is_err(), "the build does not match the id");
     assert!(!file.exists());
     assert_eq!(s.post("/api/calc", &good).unwrap()["new"], true);
     assert_eq!(s.post("/api/calc", &good).unwrap()["new"], false);
     assert_eq!(base::data::Base::read(&file).unwrap().calcs.len(), 1);
-    let all = s.get("/api/squad?id=durin-nicole-prune-varka").1;
+    let all = s.get("/api/team?id=durin-nicole-prune-varka").1;
     assert!(all.contains(good["id"].as_str().unwrap()), "and is on the page at once");
 }

@@ -1,5 +1,5 @@
 //! Xianyun (anemo, catalyst): her skill is a series of up to three leaps that ends with a plunge, and after her burst
-//! the active hero jumps high and can plunge, with a hit of the Starwicker on top.
+//! the active character jumps high and can plunge, with a hit of the Starwicker on top.
 
 use std::collections::BTreeMap;
 
@@ -28,7 +28,7 @@ struct State {
     free: bool,
     /// Enemies already hit by the leaps of this skill.
     touched: Vec<usize>,
-    /// A1: stacks of every hero.
+    /// A1: stacks of every character.
     boost: Vec<i64>,
     /// A4: her attack, looked at every half a second.
     atk: f64,
@@ -216,7 +216,7 @@ fn open(sim: &mut Sim, &c: &usize) {
     }
 }
 
-/// The landing of the active hero: the Starwicker hits too and spends a stack.
+/// The landing of the active character: the Starwicker hits too and spends a stack.
 fn landed(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Attack(atk) = a else { return };
     // the plunges of Raiden's burst are its damage and not that of a plunge

@@ -8,7 +8,7 @@ use std::time::UNIX_EPOCH;
 
 use serde::{Deserialize, Serialize};
 
-use crate::meta::hero_name;
+use crate::meta::character_name;
 use crate::model::{Model, SLOTS};
 
 const DRAFT: &str = "# черновик:";
@@ -25,7 +25,7 @@ pub struct Entry {
     pub id: String,
     pub name: String,
     pub mine: bool,
-    pub heroes: Vec<String>,
+    pub characters: Vec<String>,
     pub dry: bool,
     pub rating: Option<Rating>,
     /// Modification time, seconds since 1970.
@@ -75,10 +75,10 @@ impl Store {
             Some(s) => serde_json::from_str(&s).map_err(|e| format!("cannot read the draft: {e}"))?,
             None => Model::parse(&text)?,
         };
-        let names = |m: &Model| m.heroes.iter().map(|h| hero_name(&h.key)).collect::<Vec<_>>().join(", ");
+        let names = |m: &Model| m.characters.iter().map(|h| character_name(&h.key)).collect::<Vec<_>>().join(", ");
         let name = if mine { line("# имя:").unwrap_or_else(|| names(&model)) } else if model.dry { "Рекорд без энергии".into() } else { "Рекорд".into() };
         let rating = if mine { line("# оценка:").and_then(|s| serde_json::from_str(&s).ok()) } else { header(&text) };
-        Ok(Entry { id: id.into(), name, mine, heroes: model.heroes.iter().map(|h| h.key.clone()).collect(), dry: model.dry, rating, time: time(&p), model })
+        Ok(Entry { id: id.into(), name, mine, characters: model.characters.iter().map(|h| h.key.clone()).collect(), dry: model.dry, rating, time: time(&p), model })
     }
 
     /// All variants; a broken file does not hide the others but goes to `bad`.
@@ -108,11 +108,11 @@ impl Store {
 
     /// Save the user's variant; without `id`, a new one. Records never change.
     pub fn save(&self, id: Option<&str>, name: &str, model: &Model, rating: Option<Rating>) -> Result<String, String> {
-        if model.heroes.len() > SLOTS {
+        if model.characters.len() > SLOTS {
             return Err("a team has at most four characters".into());
         }
         // a config stores rounds with conditions unrolled, so they too are kept as a draft, as written
-        let plain = model.text().ok().filter(|t| !model.circles.iter().any(|c| c.contains(['{', '}'])) && Model::parse(t).is_ok_and(|m| m == *model));
+        let plain = model.text().ok().filter(|t| !model.rounds.iter().any(|c| c.contains(['{', '}'])) && Model::parse(t).is_ok_and(|m| m == *model));
         let text = match plain {
             Some(t) => t,
             None => format!("{DRAFT} {}\n{}", serde_json::to_string(model).map_err(|e| e.to_string())?, model.head().unwrap_or_default()),

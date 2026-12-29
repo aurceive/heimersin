@@ -120,7 +120,7 @@ fn c4(sim: &mut Sim, c: usize) {
     }
 }
 
-/// The Eye strikes an enemy damaged by a hero under it.
+/// The Eye strikes an enemy damaged by a character under it.
 fn eye(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Damage { target, atk, amount } = a else { return };
     if state(sim, c).eye_icd > sim.f || !sim.status_active(atk.info.actor, EYE_KEY) {

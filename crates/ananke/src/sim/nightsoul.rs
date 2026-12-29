@@ -1,4 +1,4 @@
-//! Nightsoul: the points of Natlan heroes, their Nightsoul's Blessing and the bursts that everyone's elemental
+//! Nightsoul: the points of Natlan characters, their Nightsoul's Blessing and the bursts that everyone's elemental
 //! damage sets off.
 
 use super::Sim;
@@ -7,7 +7,7 @@ use super::data::At;
 use super::event::{Args, Ev};
 use super::types::{Element, TargetRef};
 
-/// Status of a hero in Nightsoul's Blessing.
+/// Status of a character in Nightsoul's Blessing.
 pub const BLESSING: &str = "nightsoul-blessing";
 const BURST_ICD: &str = "nightsoul-burst-icd";
 
@@ -107,7 +107,7 @@ impl Sim {
         }
     }
 
-    /// Nightsoul Burst: elemental damage by anyone, the more often the more heroes of Natlan there are.
+    /// Nightsoul Burst: elemental damage by anyone, the more often the more characters of Natlan there are.
     pub(super) fn setup_nightsoul_burst(&mut self) {
         let natlan = self.chars.iter().filter(|c| super::kits::from_natlan(&c.key)).count();
         if natlan == 0 {

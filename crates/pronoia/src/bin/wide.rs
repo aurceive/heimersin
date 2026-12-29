@@ -85,7 +85,7 @@ fn main() {
     let clock = Instant::now();
     let mut best: Option<beam::Found> = None;
     for turn in 1.. {
-        let (found, plays) = beam::pass(&m, &check, &team, best.as_ref().map_or(&start, |b| &b.circles), lam, &o, 1);
+        let (found, plays) = beam::pass(&m, &check, &team, best.as_ref().map_or(&start, |b| &b.rounds), lam, &o, 1);
         let Some(x) = found.into_iter().next() else {
             println!("шаг {turn}: лучше не нашлось, {plays} проб, {:.1} с", clock.elapsed().as_secs_f64());
             break;
@@ -101,7 +101,7 @@ fn main() {
         }
     }
     let (Some(o), Some(b)) = (out, best) else { return };
-    let text = team.file(&b.circles);
+    let text = team.file(&b.rounds);
     std::fs::write(format!("{o}.txt"), &text).expect("write");
     let again = mean(&team.each(&check, &beam::lines(&text)).expect("value"));
     println!("итог {:.1}, в файле {again:.1} DPS ({:+.2}% к началу)", b.dps, (b.dps / base - 1.0) * 100.0);

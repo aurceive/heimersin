@@ -1,16 +1,16 @@
-//! Ростер отряда: `roster ротация.txt [-weapons | -sets] [-who имя] [-rolls 32] [-check 300] [-o папка]`.
+//! Ростер отряда: `ranking ротация.txt [-weapons | -sets] [-who имя] [-rolls 32] [-check 300] [-o папка]`.
 //!
 //! Каждая замена оружия или сета у одного героя, статы всего отряда после неё подбираются заново. Подбор — на `-rolls`
 //! раскладах, числа в таблице — на `-check` других. По умолчанию и оружие, и сеты; `-o` — записать конфиги строк.
 //!
-//! `roster ротация.txt -climb итог.txt` — подъём по снаряжению: лучшая замена принимается, и всё считается заново, пока
+//! `ranking ротация.txt -climb итог.txt` — подъём по снаряжению: лучшая замена принимается, и всё считается заново, пока
 //! замены помогают.
 
 use std::time::Instant;
 
 use pronoia::gear;
 use pronoia::search::measure::{CHECK_SEED, Measure, SEARCH_SEED};
-use pronoia::search::roster::{changes, gear_up, roster};
+use pronoia::search::ranking::{changes, gear_up, ranking};
 
 fn main() {
     ananke::init_threads();
@@ -31,7 +31,7 @@ fn main() {
     }
     for p in files {
         let src = std::fs::read_to_string(&p).expect("read rotation");
-        let names = gear::heroes(&src);
+        let names = gear::characters(&src);
         let m = Measure::new(30000, 6).energy(480, 720, rolls, SEARCH_SEED);
         let c = Measure::new(30000, 6).energy(480, 720, check, CHECK_SEED);
         if let Some(to) = &climb {
@@ -54,7 +54,7 @@ fn main() {
             list.retain(|x| names[x.who] == *w);
         }
         let t = Instant::now();
-        let rows = roster(&src, list, &m, &c).expect("roster");
+        let rows = ranking(&src, list, &m, &c).expect("ranking");
         let base = rows[0].check.as_ref().expect("the rotation itself does not play").clone();
         println!("{p}: замен {}, {:.1} с; как в конфиге {:.0} ± {:.0}", rows.len() - 1, t.elapsed().as_secs_f64(), base.mean, base.se);
         for (i, r) in rows.iter().enumerate() {

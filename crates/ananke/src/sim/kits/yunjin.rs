@@ -1,4 +1,4 @@
-//! Yun Jin (geo, spear): her banner adds a share of her defence to thirty normal hits of every hero.
+//! Yun Jin (geo, spear): her banner adds a share of her defence to thirty normal hits of every character.
 
 use std::collections::BTreeMap;
 
@@ -17,7 +17,7 @@ use crate::sim::{Sim, SimResult};
 
 pub struct Yunjin;
 
-/// Hits of the banner left to every hero.
+/// Hits of the banner left to every character.
 #[derive(Clone, Default)]
 struct State {
     hits: [i32; MAX_CHARS],

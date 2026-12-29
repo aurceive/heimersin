@@ -1958,7 +1958,7 @@ fn damage(m: &Measure, head: &str) -> (Dmg, Kit) {
         }
         let n = |k: &str| x[k].as_f64().unwrap_or(0.0);
         let part = |k: &str, s: &str| x["parts"][k][s].as_f64().unwrap_or(0.0);
-        let h = NAMES.iter().position(|c| x["char"] == *c).expect("hero");
+        let h = NAMES.iter().position(|c| x["char"] == *c).expect("character");
         // без баффов: атака без С2, урон без прибавок круга
         let bonus = 1.0 + n("dmgp") + n("elep");
         let bare = bonus - part("sucrose-hexerei-skill", "dmgp") - part("sucrose-hexerei-burst", "dmgp");

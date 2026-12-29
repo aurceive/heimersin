@@ -15,7 +15,7 @@ What exists, how solid it is and what is missing: [docs/overview.md](docs/overvi
 | --- | --- |
 | [docs](docs/README.md) | Documents, listed by kind of knowledge |
 | [base](docs/base.md) | The shared base of rotations and calculations |
-| [rotations](rotations/README.md) | Rotation and build files, one folder per squad |
+| [rotations](rotations/README.md) | Rotation and build files, one folder per team |
 | [tools](tools/README.md) | Scripts and the list of all programs |
 | [crates/ananke](crates/ananke) | The simulator: `src/sim` is the fight, `src/gcsl` the config language, `tests` the references from gcsim |
 | [crates/ananke-journal](crates/ananke-journal) | The same sources built so that they record the damage formula ([docs/journal.md](docs/journal.md)) |

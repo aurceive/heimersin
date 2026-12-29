@@ -24,7 +24,7 @@ fn descent_and_kicks_give_a_real_rotation() {
     assert!(d > was * 1.02, "{was} -> {d}");
     // тот же DPS, если сыграть заново с начала — и у пути, и у файла
     assert_eq!(p.value(&x), Some(d));
-    let each = |c: &[String]| team.each(&m, c).expect("six circles")[0];
+    let each = |c: &[String]| team.each(&m, c).expect("six rounds")[0];
     assert!((each(&p.write(&x)) - d).abs() < 1e-6 * d);
     // встряски только улучшают
     let n = std::cell::Cell::new(0);

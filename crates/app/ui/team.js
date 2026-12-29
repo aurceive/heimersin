@@ -10,7 +10,7 @@ const RESONANCE = {pyro: 'ATK +25%', hydro: 'HP +25%', electro: 'reactions with 
 function resonances(keys) {
   if (keys.length < 4) return [];
   const n = {};
-  for (const k of keys) { const e = hero(k).element; n[e] = (n[e] || 0) + 1; }
+  for (const k of keys) { const e = character(k).element; n[e] = (n[e] || 0) + 1; }
   return Object.keys(n).length === 4 ? [['', T('all resistances +15%')]] : Object.keys(RESONANCE).filter(e => n[e] > 1).map(e => [e, T(RESONANCE[e])]);
 }
 const resonanceLine = (keys, full) => h('span', {class: 'resonance'}, resonances(keys).map(([e, text]) => h('span', {title: T('Resonance: {0}', text)}, e ? icon(e) : icon('team'), h('b', {}, e ? T(ELEMENT[e]) + ' ×2' : T('Four elements')), full && h('span', {class: 'dim'}, text))));
@@ -19,11 +19,11 @@ const resonanceLine = (keys, full) => h('span', {class: 'resonance'}, resonances
 // Members
 
 const GOOD_OF = Object.fromEntries(Object.entries(GOOD_STAT).map(([good, k]) => [k, good])), HALF = .85; // an average roll in shares of the best one
-/** The stats of a build in a team, the same way as `heroStats` counts real ones. */
+/** The stats of a build in a team, the same way as `characterStats` counts real ones. */
 function buildStats(x) {
-  const s = HERO_STATS[inSquad(x.key)], v = {}, add = (k, n) => { v[k] = (v[k] || 0) + n; };
+  const s = CHARACTER_STATS[teamKey(x.key)], v = {}, add = (k, n) => { v[k] = (v[k] || 0) + n; };
   if (!s) return null;
-  const [l, cap] = x.level || [90, 90], phase = cap > 90 ? 6 : Math.max(0, CAPS.indexOf(cap)), base = i => s[i] * HERO_CURVES[s[i + 1]][Math.min(l, HERO_CURVES[0].length) - 1] + s[i + 2] * PHASE[phase], from = {hp: base(0), atk: base(3), def: base(6)};
+  const [l, cap] = x.level || [90, 90], phase = cap > 90 ? 6 : Math.max(0, CAPS.indexOf(cap)), base = i => s[i] * CHARACTER_CURVES[s[i + 1]][Math.min(l, CHARACTER_CURVES[0].length) - 1] + s[i + 2] * PHASE[phase], from = {hp: base(0), atk: base(3), def: base(6)};
   add('critRate_', 5);
   add('critDMG_', 50);
   add('enerRech_', 100);
@@ -42,11 +42,11 @@ function buildStats(x) {
 const armTile = x => h('span', {class: 'tile r' + (weapon(x.weapon).rarity || arms[x.weapon]?.rarity || 3), title: `${weapon(x.weapon).name}, R${x.refine}`}, picture('weapons', x.weapon), h('b', {}, 'R' + x.refine));
 const suitTile = p => h('span', {class: 'tile suit', title: `${p.count}× ${setName(p.key)}`}, picture('sets', p.key + '_flower') || picture('sets', p.key + '_circlet') || icon('flower'), h('b', {}, p.count));
 /** A character in a team's card; the gear is shown if it is known. */
-const memTile = (x, to) => h('span', {class: 'mem', style: tint(x.key)}, h(to ? 'a' : 'span', {href: to?.(x.key), 'aria-label': to && hero(x.key).name, class: 'mem-pic r' + (hero(x.key).rarity || 5)}, picture('heroes', twinKey(x.key)) || h('b', {class: 'letter'}, hero(x.key).name[0]), h('span', {class: 'mem-el'}, icon(hero(x.key).element)), x.cons != null && h('span', {class: 'cons'}, T('C{0}', x.cons))),
-  x.cons != null && h('span', {class: 'mem-level'}, T('Lv.'), ' ', (x.level || [90])[0]), h('strong', {title: hero(x.key).name}, hero(x.key).name),
+const memTile = (x, to) => h('span', {class: 'mem', style: tint(x.key)}, h(to ? 'a' : 'span', {href: to?.(x.key), 'aria-label': to && character(x.key).name, class: 'mem-pic r' + (character(x.key).rarity || 5)}, picture('characters', twinKey(x.key)) || h('b', {class: 'letter'}, character(x.key).name[0]), h('span', {class: 'mem-el'}, icon(character(x.key).element)), x.cons != null && h('span', {class: 'cons'}, T('C{0}', x.cons))),
+  x.cons != null && h('span', {class: 'mem-level'}, T('Lv.'), ' ', (x.level || [90])[0]), h('strong', {title: character(x.key).name}, character(x.key).name),
   x.weapon && h('span', {class: 'mem-gear'}, armTile(x), (x.sets || []).map(suitTile)), x.weapon && h('span', {class: 'mem-mains'}, [['Sands', x.sands], ['Goblet', x.goblet], ['Circlet', x.circlet]].map(([n, k]) => k && h('span', {title: `${T(n)}: ${stat(k)}`}, statIcon(k)))));
 /** Four portraits in a row. */
-const four = (heroes, to) => h('span', {class: 'four'}, heroes.map(x => memTile(x, to)));
+const four = (characters, to) => h('span', {class: 'four'}, characters.map(x => memTile(x, to)));
 
 /** Which set is on which slot: the goblet is the piece that usually comes from elsewhere. */
 function suitOf(x, slot) {
@@ -55,15 +55,15 @@ function suitOf(x, slot) {
 }
 /** A member with everything they wear and what it adds up to. `more` goes to the right of the name. */
 function memberCard(x, {href, more, pieces} = {}) {
-  const k = inSquad(x.key), v = buildStats(x), main = {flower: 'hp', plume: 'atk', sands: x.sands, goblet: x.goblet, circlet: x.circlet}, free = meta.subs.map((s, i) => [s, x.free?.[i] || 0]).filter(y => y[1]);
+  const k = teamKey(x.key), v = buildStats(x), main = {flower: 'hp', plume: 'atk', sands: x.sands, goblet: x.goblet, circlet: x.circlet}, free = meta.subs.map((s, i) => [s, x.free?.[i] || 0]).filter(y => y[1]);
   const slot = s => { const real = pieces?.find(y => y.slotKey === s); if (real) return h('span', {class: 'pic piece r' + real.rarity, title: [T(SLOT[s]), suitName(real.setKey), stat(GOOD_STAT[real.mainStatKey])].join(', ')}, setPicture(real), h('span', {class: 'chip-level ' + tone(1 + real.level / 4)}, '+' + real.level), h('span', {class: 'chip-main'}, statIcon(GOOD_STAT[real.mainStatKey]), figure(real.mainStatKey, mainValue(real)))); const set = suitOf(x, s), m = GOOD_OF[main[s]]; return h('span', {class: 'pic piece ' + (set ? 'r5' : 'any'), title: [T(SLOT[s]), set ? setName(set) : T('any set'), !x.own && stat(main[s])].filter(Boolean).join(', ')}, set && picture('sets', `${set}_${s}`) || icon(s), !x.own && m && h('span', {class: 'chip-main'}, statIcon(main[s]), figure(m, mainValue({mainStatKey: m, rarity: 5, level: 20})))); };
   return h('section', {class: 'member', style: tint(x.key)},
-    h('div', {class: 'member-top'}, picture('cards', twinKey(x.key)), picture('heroes', twinKey(x.key)), h('div', {}, h('h3', {}, icon(hero(k).element), href ? h('a', {href}, hero(k).name + twin(x.key), icon('next')) : hero(k).name + twin(x.key)), h('div', {class: 'tags'}, levelTag((x.level || [90])[0]), consBadge(x.cons), talentTag(x.talents))), more && h('div', {class: 'row member-more'}, more)),
-    h('div', {class: 'wears'}, x.weapon ? h('div', {class: 'gear-card'}, armFace({key: x.weapon, level: x.arm?.[0] ?? 90, ascension: x.arm ? CAPS.indexOf(x.arm[1]) : 6, refinement: x.refine})) : h('div', {class: 'gear-none'}, icon(hero(k).weapon), T('not selected')), h('div', {class: 'five'}, Object.keys(SLOT).map(slot))),
+    h('div', {class: 'member-top'}, picture('cards', twinKey(x.key)), picture('characters', twinKey(x.key)), h('div', {}, h('h3', {}, icon(character(k).element), href ? h('a', {href}, character(k).name + twin(x.key), icon('next')) : character(k).name + twin(x.key)), h('div', {class: 'tags'}, levelTag((x.level || [90])[0]), consBadge(x.cons), talentTag(x.talents))), more && h('div', {class: 'row member-more'}, more)),
+    h('div', {class: 'wears'}, x.weapon ? h('div', {class: 'gear-card'}, armFace({key: x.weapon, level: x.arm?.[0] ?? 90, ascension: x.arm ? CAPS.indexOf(x.arm[1]) : 6, refinement: x.refine})) : h('div', {class: 'gear-none'}, icon(character(k).weapon), T('not selected')), h('div', {class: 'five'}, Object.keys(SLOT).map(slot))),
     h('div', {class: 'member-line'}, h('span', {}, (x.sets || []).length ? x.sets.map((p, i) => [i > 0 && ' · ', h('b', {}, p.count + '× '), setName(p.key)]) : T('no set')), x.own ? h('span', {class: 'tag'}, T('Real artifacts')) : h('span', {class: 'free', title: T('Free rolls on top of two in every stat')}, free.map(([s, n]) => h('span', {class: tone(1 + n / 2.2), title: `${stat(s)}: +${n}`}, statIcon(s), '+' + n, s.endsWith('%') && h('small', {}, '%'))))),
     v ? sheet(v) : null);
 }
-const members = (heroes, opt = () => ({})) => h('div', {class: 'members desk-members'}, heroes.map(x => memberCard(x, opt(x))));
+const members = (characters, opt = () => ({})) => h('div', {class: 'members desk-members'}, characters.map(x => memberCard(x, opt(x))));
 
 // ---------------------------------------------------------------------------------------------
 // Lists of teams
@@ -72,57 +72,57 @@ const listState = (sort, up = false) => ({q: '', who: new Set(), el: new Set(), 
 const baseList = listState('dps'), ownList = listState('time');
 let rowView = localStorage.getItem('teams') === 'rows';
 /** Does the team suit the filters? `name` is searched along with the characters. */
-const teamFits = (v, keys, name = '') => v.q.toLowerCase().split(/[\s,]+/).filter(Boolean).every(w => `${name} ${keys.map(k => `${hero(k).name} ${hero(k).ru} ${hero(k).en}`).join(' ')}`.toLowerCase().split(/[\s('"«-]+/).some(n => n.startsWith(w))) && [...v.who].every(k => keys.map(inSquad).includes(k)) && [...v.el].every(e => keys.some(k => hero(k).element === e)) && (!v.have || keys.every(mineHero));
+const teamFits = (v, keys, name = '') => v.q.toLowerCase().split(/[\s,]+/).filter(Boolean).every(w => `${name} ${keys.map(k => `${character(k).name} ${character(k).ru} ${character(k).en}`).join(' ')}`.toLowerCase().split(/[\s('"«-]+/).some(n => n.startsWith(w))) && [...v.who].every(k => keys.map(teamKey).includes(k)) && [...v.el].every(e => keys.some(k => character(k).element === e)) && (!v.have || keys.every(mineCharacter));
 /** Filters over a list of teams: names, characters by their portraits, elements, mine only; the order and the view. */
 function teamBar(v, teams, sorts, fill) {
   const n = {}, chips = h('div', {class: 'who-chips'});
-  for (const keys of teams) for (const k of keys.map(inSquad)) n[k] = (n[k] || 0) + 1;
+  for (const keys of teams) for (const k of keys.map(teamKey)) n[k] = (n[k] || 0) + 1;
   for (const k of v.who) if (!n[k]) v.who.delete(k);
   const redraw = () => { draw(); fill(); }, known = Object.keys(n).sort((a, b) => newer(a, b));
-  const button = h('button', {type: 'button', class: 'choose', 'aria-haspopup': 'true', onclick: () => tilePick({title: T('Characters in the team'), search: T('Name'), list: known.map(k => ({...heroOption(k), note: String(n[k]), now: v.who.has(k)})), on: k => { if (!v.who.delete(k)) v.who.add(k); redraw(); }})}, h('span', {}, icon('people'), h('span', {class: 'dim'}, T('Characters in the team'))), icon('down'));
-  const draw = () => { chips.hidden = !v.who.size; chips.replaceChildren(...[...v.who].map(k => h('button', {type: 'button', class: 'who-chip', 'aria-label': T('Remove {0}', hero(k).name), onclick: () => { v.who.delete(k); redraw(); }}, face(k, 'round'), hero(k).name, icon('close')))); };
+  const button = h('button', {type: 'button', class: 'choose', 'aria-haspopup': 'true', onclick: () => tilePick({title: T('Characters in the team'), search: T('Name'), list: known.map(k => ({...characterOption(k), note: String(n[k]), now: v.who.has(k)})), on: k => { if (!v.who.delete(k)) v.who.add(k); redraw(); }})}, h('span', {}, icon('people'), h('span', {class: 'dim'}, T('Characters in the team'))), icon('down'));
+  const draw = () => { chips.hidden = !v.who.size; chips.replaceChildren(...[...v.who].map(k => h('button', {type: 'button', class: 'who-chip', 'aria-label': T('Remove {0}', character(k).name), onclick: () => { v.who.delete(k); redraw(); }}, face(k, 'round'), character(k).name, icon('close')))); };
   draw();
   const have = mine.characters.length > 0 && h('button', {type: 'button', class: 'press', 'aria-pressed': String(v.have), title: T('Every character of the team is yours'), onclick: e => { v.have = !v.have; e.currentTarget.setAttribute('aria-pressed', String(v.have)); fill(); }}, icon('user'), T('I have everyone'));
   const looks = h('div', {class: 'joined', role: 'group', 'aria-label': T('View')}, [[false, 'cards', T('Cards')], [true, 'rows', T('Rows')]].map(([r, ic, name]) => tool(ic, name, e => { rowView = r; localStorage.setItem('teams', r ? 'rows' : 'cards'); for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); fill(); }, {class: 'press', 'aria-pressed': String(rowView === r)})));
   const bar = listBar([searchField(T('Search teams'), v.q, q => { v.q = q; fill(); }), button, chips, elementToggles(v.el, fill), have], sorter(sorts, v, fill), () => { Object.assign(v, {q: '', who: new Set(), el: new Set(), have: false}); route(); }, looks);
   return bar;
 }
-/** A team in a list. `heroes` are builds or just keys, `foot` what stands below, `acts` its buttons,
+/** A team in a list. `characters` are builds or just keys, `foot` what stands below, `acts` its buttons,
     `to` gives the address of a character's own page. */
-function teamCard({href, to, name, title, heroes, dps: n, foot, acts, cls = ''}) {
-  const keys = heroes.map(x => x.key), got = keys.filter(mineHero).length, cover = h('a', {class: 'cover', href, 'aria-label': name}), score = n != null ? h('span', {class: 'score'}, h('b', {class: 'dps'}, int(n)), h('span', {class: 'dim'}, ' DPS')) : h('span', {class: 'dim'}, T('not calculated yet'));
+function teamCard({href, to, name, title, characters, dps: n, foot, acts, cls = ''}) {
+  const keys = characters.map(x => x.key), got = keys.filter(mineCharacter).length, cover = h('a', {class: 'cover', href, 'aria-label': name}), score = n != null ? h('span', {class: 'score'}, h('b', {class: 'dps'}, int(n)), h('span', {class: 'dim'}, ' DPS')) : h('span', {class: 'dim'}, T('not calculated yet'));
   const have = mine.characters.length > 0 && h('span', {class: 'have ' + (got === keys.length ? 'good' : 'dim'), title: T('Characters you have')}, icon('user'), `${got}/${keys.length}`);
-  if (rowView) return h('article', {class: 'team-row ' + cls}, cover, h('span', {class: 'faces'}, keys.map(k => face(k, 'round'))), h('span', {class: 'cut'}, h('b', {}, title || team(keys)), title && h('span', {class: 'dim small'}, ' ' + team(keys))), resonanceLine(keys), have, h('span', {class: 'dim small'}, foot), score, acts && h('span', {class: 'row acts'}, acts));
-  return h('article', {class: 'card team ' + cls}, cover, title && h('h2', {class: 'cut'}, title), four(heroes, to), h('div', {class: 'row spread'}, score, h('span', {class: 'dim'}, foot)), h('div', {class: 'row spread team-foot'}, resonanceLine(keys), h('span', {class: 'row acts'}, have, acts)));
+  if (rowView) return h('article', {class: 'team-row ' + cls}, cover, h('span', {class: 'faces'}, keys.map(k => face(k, 'round'))), h('span', {class: 'cut'}, h('b', {}, title || teamNames(keys)), title && h('span', {class: 'dim small'}, ' ' + teamNames(keys))), resonanceLine(keys), have, h('span', {class: 'dim small'}, foot), score, acts && h('span', {class: 'row acts'}, acts));
+  return h('article', {class: 'card team ' + cls}, cover, title && h('h2', {class: 'cut'}, title), four(characters, to), h('div', {class: 'row spread'}, score, h('span', {class: 'dim'}, foot)), h('div', {class: 'row spread team-foot'}, resonanceLine(keys), h('span', {class: 'row acts'}, have, acts)));
 }
 const teamList = list => h('div', {class: rowView ? 'team-rows' : 'teams'}, list);
 
 // ---------------------------------------------------------------------------------------------
 // The Base
 
-function squadCard(s, b) {
-  const gear = s.heroes.map(k => b.gear?.find(x => inSquad(x.key) === k) || {key: k}), at = levelKey(b.level);
-  return teamCard({href: link('squad/' + s.id, {h: null, q: null, r: null, l: at}), name: team(s.heroes), heroes: gear, dps: b.mean, foot: [at && h('span', {title: levelName(at)}, levelName(at), ' · '), many(s.rotations, 'rotation', 'rotations')],
-    acts: tool('copy', T('Copy to My teams'), guard(async () => { const d = await squad(s.id), c = d.calcs.filter(c => c.energy === b.energy && levelKey(c.level) === at).sort((x, y) => y.mean - x.mean)[0], r = d.rotations.find(r => r.id === c.rotation), rows = d.rotations.map(r => ({r, m: Math.max(0, ...d.calcs.filter(x => x.rotation === r.id && x.energy === c.energy && levelKey(x.level) === at).map(x => x.mean))})).sort((x, y) => y.m - x.m); await take({r, c, n: rows.findIndex(x => x.r === r) + 1}); }))});
+function baseTeamCard(s, b) {
+  const gear = s.characters.map(k => b.gear?.find(x => teamKey(x.key) === k) || {key: k}), at = levelKey(b.level);
+  return teamCard({href: link('base/' + s.id, {c: null, q: null, r: null, l: at}), name: teamNames(s.characters), characters: gear, dps: b.mean, foot: [at && h('span', {title: levelName(at)}, levelName(at), ' · '), many(s.rotations, 'rotation', 'rotations')],
+    acts: tool('copy', T('Copy to My teams'), guard(async () => { const d = await baseTeam(s.id), c = d.calcs.filter(c => c.energy === b.energy && levelKey(c.level) === at).sort((x, y) => y.mean - x.mean)[0], r = d.rotations.find(r => r.id === c.rotation), rows = d.rotations.map(r => ({r, m: Math.max(0, ...d.calcs.filter(x => x.rotation === r.id && x.energy === c.energy && levelKey(x.level) === at).map(x => x.mean))})).sort((x, y) => y.m - x.m); await take({r, c, n: rows.findIndex(x => x.r === r) + 1}); }))});
 }
-function pageSquads() {
-  const v = baseList, box = h('div', {class: 'groups'}), who = at().q.get('h');
+function pageTeams() {
+  const v = baseList, box = h('div', {class: 'groups'}), who = at().q.get('c');
   if (who) {
     // a link to a character's teams sets the filter and leaves the address
-    Object.assign(v, listState(v.sort, v.up), {who: new Set(who.split(',').map(inSquad))});
-    history.replaceState(null, '', link('squads', {h: null}));
+    Object.assign(v, listState(v.sort, v.up), {who: new Set(who.split(',').map(teamKey))});
+    history.replaceState(null, '', link('base', {c: null}));
   }
-  const by = {dps: (a, b) => peak(a).mean - peak(b).mean, name: (a, b) => -team(a.heroes).localeCompare(team(b.heroes), lang), rotations: (a, b) => a.rotations - b.rotations};
+  const by = {dps: (a, b) => peak(a).mean - peak(b).mean, name: (a, b) => -teamNames(a.characters).localeCompare(teamNames(b.characters), lang), rotations: (a, b) => a.rotations - b.rotations};
   const fill = () => {
-    const list = squads.filter(s => teamFits(v, s.heroes)).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](a, b) || peak(b).mean - peak(a).mean), full = s => s.heroes.length === 4, usual = s => !levelKey(peak(s).level);
-    const group = (name, v) => v.length > 0 && [name && h('h2', {}, name), teamList(v.map(s => squadCard(s, peak(s))))];
+    const list = baseTeams.filter(s => teamFits(v, s.characters)).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](a, b) || peak(b).mean - peak(a).mean), full = s => s.characters.length === 4, usual = s => !levelKey(peak(s).level);
+    const group = (name, v) => v.length > 0 && [name && h('h2', {}, name), teamList(v.map(s => baseTeamCard(s, peak(s))))];
     box.replaceChildren(...[group('', list.filter(s => full(s) && usual(s))), group(T('Other constellations'), list.filter(s => full(s) && !usual(s))), group(T('Incomplete teams'), list.filter(s => !full(s)))].flat().filter(Boolean));
     if (!list.length) box.append(nothing(() => { Object.assign(v, listState(v.sort, v.up)); route(); }));
-    bar.count(list.length, squads.length);
+    bar.count(list.length, baseTeams.length);
   };
-  const bar = teamBar(v, squads.map(s => s.heroes), [['dps', 'DPS'], ['rotations', T('Rotations')], ['name', T('Name')]], fill);
+  const bar = teamBar(v, baseTeams.map(s => s.characters), [['dps', 'DPS'], ['rotations', T('Rotations')], ['name', T('Name')]], fill);
   fill();
-  return [pageHead(T('Team Base'), squads.length, h('span', {class: 'dim'}, T('Same conditions for every team, baseline constellations'))), bar.row, box];
+  return [pageHead(T('Team Base'), baseTeams.length, h('span', {class: 'dim'}, T('Same conditions for every team, baseline constellations'))), bar.row, box];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -131,12 +131,12 @@ function pageSquads() {
 async function loadOwn() { own = (await call('/api/variants')).items.filter(x => x.mine); }
 function stacks() {
   const m = new Map();
-  for (const x of own) { const k = squadId(x.heroes); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
+  for (const x of own) { const k = teamId(x.characters); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
   return [...m].map(([id, v]) => ({id, v: v.sort((a, b) => (b.rating?.mean || 0) - (a.rating?.mean || 0) || b.time - a.time)}));
 }
 /** A new team begins with choosing the characters. */
 function buildTeam() {
-  addEventListener('hashchange', () => setTimeout(() => { if (ed?.id === 'new' && at().path[0] === 'edit' && !ed.model.heroes.length) chooseTeam(); }), {once: true});
+  addEventListener('hashchange', () => setTimeout(() => { if (ed?.id === 'new' && at().path[0] === 'edit' && !ed.model.characters.length) chooseTeam(); }), {once: true});
   go('#edit/new');
 }
 /** A copy under a new name; it opens at once. */
@@ -179,21 +179,21 @@ function renameOwn(x) {
   $('dialog').classList.add('slim');
   input.select();
 }
-const finished = x => x.model.circles.length > 0 && x.model.heroes.every(y => y.weapon);
+const finished = x => x.model.rounds.length > 0 && x.model.characters.every(y => y.weapon);
 const ownMenu = (x, button) => openMenu(button, [{icon: 'pencil', text: T('Rename'), on: () => renameOwn(x)}, {icon: 'copy', text: T('Duplicate'), on: guard(() => copyOwn(x))}, null, ...shareItems(x), null, {icon: 'bin', text: T('Delete'), bad: true, on: guard(() => drop(x))}], {label: T('Actions')});
 function pageOwn(id, variant) {
   const all = stacks(), s = all.find(x => x.id === id), create = [own.length > 1 && act('rows', T('Compare'), () => compareDialog([])), act('download', T('Import a team'), importTeam), act('plus', T('Build a team'), buildTeam, 'main')];
   if (id === undefined || !s) {
-    if (!all.length) return [pageHead(T('My teams'), 0, ...create), blank('team', T('No teams of your own yet'), T('Copy a team from the Base and change it however you like, or build one from scratch. Characters and weapons you do not own in the game are fine too.') + (site ? ' ' + T('Teams are saved in this browser only.') : ''), h('a', {class: 'btn main', href: '#squads'}, icon('base'), T('Open the Base')), act('plus', T('Build from scratch'), buildTeam))];
+    if (!all.length) return [pageHead(T('My teams'), 0, ...create), blank('team', T('No teams of your own yet'), T('Copy a team from the Base and change it however you like, or build one from scratch. Characters and weapons you do not own in the game are fine too.') + (site ? ' ' + T('Teams are saved in this browser only.') : ''), h('a', {class: 'btn main', href: '#base'}, icon('base'), T('Open the Base')), act('plus', T('Build from scratch'), buildTeam))];
     const v = ownList, box = h('div'), newest = s => Math.max(...s.v.map(x => x.time)), mean = s => s.v[0].rating?.mean || 0;
     const by = {time: (a, b) => newest(a) - newest(b), dps: (a, b) => mean(a) - mean(b), name: (a, b) => -a.v[0].name.localeCompare(b.v[0].name, lang)};
     const fill = () => {
-      const list = all.filter(s => teamFits(v, s.v[0].heroes, s.v.map(x => x.name).join(' '))).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](a, b) || newest(b) - newest(a));
-      box.replaceChildren(list.length ? teamList(list.map(({id, v: [x, ...rest]}) => teamCard({cls: rest.length ? 'pile' : '', href: deskLink(x.id), to: k => deskLink(x.id, k), name: x.name, title: x.name, heroes: x.model.heroes, dps: x.rating?.mean ?? null, foot: [notes()[x.id] && h('span', {class: 'cut note-line', title: notes()[x.id]}, notes()[x.id]), notes()[x.id] && rest.length > 0 && ' · ', rest.length > 0 && many(rest.length + 1, 'variant', 'variants')],
+      const list = all.filter(s => teamFits(v, s.v[0].characters, s.v.map(x => x.name).join(' '))).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](a, b) || newest(b) - newest(a));
+      box.replaceChildren(list.length ? teamList(list.map(({id, v: [x, ...rest]}) => teamCard({cls: rest.length ? 'pile' : '', href: deskLink(x.id), to: k => deskLink(x.id, k), name: x.name, title: x.name, characters: x.model.characters, dps: x.rating?.mean ?? null, foot: [notes()[x.id] && h('span', {class: 'cut note-line', title: notes()[x.id]}, notes()[x.id]), notes()[x.id] && rest.length > 0 && ' · ', rest.length > 0 && many(rest.length + 1, 'variant', 'variants')],
         acts: [tool('dots', T('Actions'), e => ownMenu(x, e.currentTarget), {'aria-haspopup': 'true'})]}))) : nothing(() => { Object.assign(v, listState(v.sort, v.up)); route(); }));
       bar.count(list.length, all.length);
     };
-    const bar = teamBar(v, all.map(s => s.v[0].heroes), [['time', T('Last changed')], ['dps', 'DPS'], ['name', T('Name')]], fill);
+    const bar = teamBar(v, all.map(s => s.v[0].characters), [['time', T('Last changed')], ['dps', 'DPS'], ['name', T('Name')]], fill);
     fill();
     return [pageHead(T('My teams'), own.length, ...create), bar.row, box];
   }
@@ -203,4 +203,4 @@ function pageOwn(id, variant) {
   return pageEdit(x.id);
 }
 /** On a member's card: a way to their window, if the character is owned. */
-const wearsOwn = x => ({more: mineHero(x.key) && tool('user', T('In my inventory'), () => ownHero(inSquad(x.key)))});
+const wearsOwn = x => ({more: mineCharacter(x.key) && tool('user', T('In my inventory'), () => ownCharacter(teamKey(x.key)))});

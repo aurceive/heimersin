@@ -9,6 +9,7 @@ This file holds only what every task needs. Details live in the document or the 
 
 - Everything written to the repository is in English: commits, pull requests, comments, new
   documents. The Russian part of `docs/` is old text.
+- One thing has one name, listed in [docs/terms.md](docs/terms.md).
 - The interface is English first, Russian second, other languages third. The first two must be
   complete.
 

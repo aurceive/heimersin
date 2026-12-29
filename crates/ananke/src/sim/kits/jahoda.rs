@@ -1,5 +1,5 @@
 //! Jahoda (anemo, bow): her flask gathers the element that is on enemies, and under the Ascendant Gleam gives it back
-//! with meowballs; the robots of her burst heal the hero on the field and strike with such an element too.
+//! with meowballs; the robots of her burst heal the character on the field and strike with such an element too.
 
 use std::collections::BTreeMap;
 
@@ -210,7 +210,7 @@ fn bounce(sim: &mut Sim, a: &AttackCb<'_>, &c: &usize) {
     sim.queue_attack(ai, ap, 0, after, vec![]);
 }
 
-/// C6: critical hits for the heroes with a moonsign.
+/// C6: critical hits for the characters with a moonsign.
 fn c6(sim: &mut Sim, c: usize) {
     if sim.chars[c].cons < 6 {
         return;
@@ -237,7 +237,7 @@ struct Robots {
     quick: bool,
 }
 
-/// A1: by the element most heroes have. C2: by the next one too.
+/// A1: by the element most characters have. C2: by the next one too.
 fn robots(sim: &Sim, c: usize) -> Robots {
     let mut r = Robots::default();
     let ch = &sim.chars[c];

@@ -1,5 +1,5 @@
 //! Weapon passives ported from gcsim (`internal/weapons`), by weapon class. The older ones are in [`super::equip`].
-//! A hero holds one weapon, so all of them keep what they remember in one [`W`].
+//! A character holds one weapon, so all of them keep what they remember in one [`W`].
 //!
 //! Enemies of these fights never die and have no health, so what a passive does on a kill or by the enemy's health
 //! never happens.
@@ -166,7 +166,7 @@ pub(super) fn on_field(sim: &Sim, c: usize) -> bool {
     sim.player.active == c
 }
 
-/// The target and the tag of a hit or damage of hero `c`.
+/// The target and the tag of a hit or damage of character `c`.
 pub(super) fn own(a: &Args<'_>, c: usize) -> Option<(TargetRef, u8)> {
     match a {
         Args::Damage { target, atk, .. } if atk.info.actor == c => Some((*target, atk.info.attack_tag)),
@@ -216,7 +216,7 @@ pub(super) fn closest(sim: &Sim, r: f64) -> Option<usize> {
     sim.combat.closest_enemy_within(&area)
 }
 
-/// Healing by a share of max HP without a healer or a target: gcsim heals the first hero.
+/// Healing by a share of max HP without a healer or a target: gcsim heals the first character.
 pub(super) fn heal_first(sim: &mut Sim, share: f64) {
     let amount = sim.char_max_hp(0) * share;
     sim.heal_with(0, 0, amount, lit(0.0));
@@ -274,7 +274,7 @@ pub(super) fn wavebreaker(sim: &mut Sim, c: usize, r: f64) {
     dmg(sim, c, "wavebreaker", -1, BURST, v);
 }
 
-/// More for every hero from Liyue.
+/// More for every character from Liyue.
 pub(super) fn lithic(sim: &mut Sim, c: usize, r: f64) {
     let n = sim.chars.iter().filter(|x| from_liyue(&x.key)).count() as f64;
     always(sim, c, "lithic", stats(&[(st::CR, (0.02 + 0.01 * r) * n), (st::ATKP, (0.06 + 0.01 * r) * n)]));
