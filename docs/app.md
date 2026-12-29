@@ -45,7 +45,7 @@ editor says whose turns are missing and offers a fix. This works inside conditio
 
 | Place | What is there |
 | --- | --- |
-| `saved` | own teams: usual gcsim configs with a name and a result in the first lines. Not in git. Unfinished ones have a line `# черновик:` |
+| `saved` | own teams: usual gcsim configs with a name and a result in the first lines. Not in git. Unfinished ones and those with several rotations have a line `# черновик:` |
 | `saved/trash` | deleted ones: a file can be moved back to `saved` |
 | `.app` | the working version, `heimersin` and `engine.wasm`. Apart from `target`, so building the project does not disturb it |
 | browser | unsaved edits; own characters, weapons and artifacts |

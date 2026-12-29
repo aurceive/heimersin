@@ -13,14 +13,16 @@ const real = k => meta.alias[k] || k;
 /** The model as it is edited: always six rounds, seals by name. */
 function unpack(m) {
   const rounds = Array.from({length: 6}, (_, i) => m.rounds[i] || '');
-  return {...clone(m), rounds: rounds.map(c => sealNames(c, m.characters))};
+  return {...clone(m), rounds: rounds.map(c => sealNames(c, m.characters)), ...m.rotations && {rotations: m.rotations.map(r => r.rounds ? {name: r.name, rounds: unpack({characters: m.characters, rounds: r.rounds}).rounds} : {name: r.name})}};
 }
 const sealNames = (c, characters) => c.replace(/unseal=(\d+)/g, (s, n) => characters[n - 1] ? 'unseal=' + characters[n - 1].key : s);
 /** The model as it is stored and played. A seal of a character who is not on the team stays as written. */
 function pack(m) {
   const rounds = m.rounds.map(c => c.replace(/\s+/g, ' ').trim().replace(/[;\s]+$/, '').replace(/unseal=([a-z_]\w*)/gi, (s, k) => { const n = m.characters.findIndex(x => x.key === real(k)); return n < 0 ? s : 'unseal=' + (n + 1); }));
-  return {...clone(m), rounds: rounds.some(Boolean) ? rounds : []};
+  return {...clone(m), rounds: rounds.some(Boolean) ? rounds : [], ...m.rotations && {rotations: m.rotations.map(r => r.rounds ? {name: r.name, rounds: pack({characters: m.characters, rounds: r.rounds}).rounds} : {name: r.name})}};
 }
+/** What a fight depends on: the stored model without the rotations that are not chosen. */
+const played = m => { const {rotations, ...x} = pack(m); return x; };
 /** The order of fields differs between the server, the module and this page, so it must not matter. */
 const flat = m => JSON.stringify(pack(m), (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
 const sameModel = (a, b) => flat(a) === flat(b);
@@ -118,6 +120,39 @@ function sign(a) {
   return [label + (n && n > 1 ? (w === 'attack' ? '' : '×') + n : '') + (soft ? '?' : ''), seal ? T('Skill, seal {0}', isNaN(seal) ? character(seal).name : seal) : soft ? T('{0}, only if ready', name) : name];
 }
 
+/** The same in every rotation of the team, for a character who leaves it. */
+function handOverAll(m, from, to) {
+  handOver(m, from, to);
+  for (const r of m.rotations || []) if (r.rounds) { const x = {rounds: r.rounds}; handOver(x, from, to); r.rounds = x.rounds; }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Several rotations of one team. `rotations` is [{name, rounds}] in the user's order; the chosen one has no rounds there, they
+// are the `rounds` of the model. So whatever plays, edits or reads a team without knowing about this works with the chosen one.
+
+const MOST_ROTATIONS = 20;
+const chosenOf = m => m.rotations ? m.rotations.findIndex(r => !r.rounds) : 0;
+function chooseRotation(m, i) {
+  const now = m.rotations[chosenOf(m)], next = m.rotations[i];
+  if (now === next) return;
+  now.rounds = m.rounds;
+  m.rounds = next.rounds;
+  delete next.rounds;
+}
+/** Add a rotation and choose it. A team with one rotation has no list yet. */
+function addRotation(m, rounds) {
+  m.rotations ||= [{name: T('Rotation {0}', 1)}];
+  let n = m.rotations.length + 1;
+  while (m.rotations.some(r => r.name === T('Rotation {0}', n))) n++;
+  m.rotations.push({name: T('Rotation {0}', n), rounds});
+  chooseRotation(m, m.rotations.length - 1);
+}
+function removeRotation(m, i) {
+  if (i === chosenOf(m)) chooseRotation(m, i ? i - 1 : 1);
+  m.rotations.splice(i, 1);
+  if (m.rotations.length < 2) delete m.rotations;
+}
+
 // ---------------------------------------------------------------------------------------------
 // What is wrong with the team
 
@@ -175,17 +210,17 @@ function lowerMine(e, [k, top]) {
 }
 function play() {
   const e = ed, turn = e.turn, ok = () => ed === e && e.turn === turn;
-  if (trouble(e.model)) { e.result = null; return drawStatus(); }
+  if (trouble(e.model)) { e.result = null; drawRotations(); return drawStatus(); }
   const run = async () => {
     try {
-      const one = async (m, lag, detail) => { const [x] = await call('/api/eval', {items: [pack(m)], lag, rolls: 300, detail}); if (x.error) throw Object.assign(new Error(explain(x.error)), {limit: limitOf(x.error)}); return x; };
+      const one = async (m, lag, detail) => { const [x] = await call('/api/eval', {items: [played(m)], lag, rolls: 300, detail}); if (x.error) throw Object.assign(new Error(explain(x.error)), {limit: limitOf(x.error)}); return x; };
       const x = await one(e.model, e.lag, true);
       if (!ok()) return;
-      const m = pack(e.model);
+      const m = played(e.model);
       e.error = '';
       e.limit = null;
       e.result = {...x, model: m, lag: e.lag, vs: null};
-      if (!trouble(e.base) && !sameModel(e.model, e.base)) {
+      if (!trouble(e.base) && !sameModel(played(e.model), played(e.base))) {
         const key = e.lag + '';
         if (e.each?.key !== key || e.each.base !== e.base) e.each = {key, base: e.base, v: (await one(e.base, e.lag, false).catch(() => null))?.each};
         if (ok() && e.each.v) e.result.vs = versus(x.each, e.each.v);
@@ -213,7 +248,7 @@ function play() {
 function pickEdited(who) {
   const e = ed;
   if (who) picking.who = [who];
-  pickDialog({m: pack(e.model), lag: e.lag, detail: e.result?.detail, use: list => { if (ed === e) change(m => { for (const x of list) { const y = m.characters.find(y => y.key === x.key); Object.assign(y, {own: x.own, sets: x.sets, weapon: x.weapon, refine: x.refine, params: clone(x.params)}); setLevel(y, 'arm', x.arm || [90, 90]); } }); }});
+  pickDialog({m: played(e.model), lag: e.lag, detail: e.result?.detail, use: list => { if (ed === e) change(m => { for (const x of list) { const y = m.characters.find(y => y.key === x.key); Object.assign(y, {own: x.own, sets: x.sets, weapon: x.weapon, refine: x.refine, params: clone(x.params)}); setLevel(y, 'arm', x.arm || [90, 90]); } }); }});
 }
 /** Search from the team as it is now. Without a playable rotation the found one goes right into it. */
 function searchEdited() {
@@ -304,7 +339,7 @@ function chooseCharacter(n) {
       if (k === now) return;
       const x = await startGear(k);
       if (ed !== e) return;
-      change(m => { if (now) { m.characters[n] = x; handOver(m, now, k); } else m.characters.push(x); });
+      change(m => { if (now) { m.characters[n] = x; handOverAll(m, now, k); } else m.characters.push(x); });
     })});
 }
 const edit1 = (k, f, tag, redraw) => change(m => { const x = m.characters.find(x => x.key === k); f(x); x.free = x.free.map((r, i) => Math.min(r, room(x, i))); }, tag, redraw);
@@ -319,7 +354,7 @@ function chooseSets(x) {
 /** Take the whole team from a link, a file or a config. */
 function importHere() {
   const e = ed;
-  takeDialog(T('Import a rotation or a team'), T('A rotation in the notation of Stellar replaces only the rotation. A link, a file or a gcsim config replaces the team too. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => Object.assign(m, unpack(v.model))); if (v.notes?.length) say(v.notes.join('. ')); }, e.model);
+  takeDialog(T('Import a rotation or a team'), T('A rotation in the notation of Stellar replaces only the rotation. A link, a file or a gcsim config replaces the team too. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => { if (v.notes) { m.rounds = unpack(v.model).rounds; return; } delete m.rotations; Object.assign(m, unpack(v.model)); }); if (v.notes?.length) say(v.notes.join('. ')); }, e.model);
 }
 /** All the characters at once. Those who stay keep their gear, and a new one takes over the turns of the one they replace. */
 function chooseTeam() {
@@ -328,7 +363,7 @@ function chooseTeam() {
     off: k => got.includes(k) ? '' : got.length >= SLOTS ? T('the team is full') : got.some(y => teamKey(y) === teamKey(k)) ? T('already on the team') : '',
     on: guard(async keys => {
       const come = keys.filter(k => !was.includes(k)), gone = was.filter(k => !keys.includes(k)), gear = new Map(await Promise.all(come.map(async k => [k, await startGear(k)])));
-      if (ed === e) change(m => { m.characters = keys.map(k => m.characters.find(x => x.key === k) || gear.get(k)); gone.forEach((k, i) => { if (come[i]) handOver(m, k, come[i]); }); });
+      if (ed === e) change(m => { m.characters = keys.map(k => m.characters.find(x => x.key === k) || gear.get(k)); gone.forEach((k, i) => { if (come[i]) handOverAll(m, k, come[i]); }); });
     })});
 }
 

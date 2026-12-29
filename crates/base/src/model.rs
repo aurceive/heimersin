@@ -70,6 +70,17 @@ pub struct Model {
     /// The version of the game to play by; without it, the current one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub game: Option<Game>,
+    /// All rotations of an own team in the user's order, if there are several. Only the page uses them: a fight plays `rounds`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rotations: Vec<Named>,
+}
+
+/// One of several rotations of a team. The chosen one has no rounds here: they are the `rounds` of the model.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Named {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rounds: Option<Vec<String>>,
 }
 
 impl Character {
@@ -190,7 +201,7 @@ impl Model {
         if !plain && !rounds.is_empty() {
             rounds = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).rounds(src).map_err(|e| format!("ротация не сыгралась: {e}"))?;
         }
-        Ok(Model { characters, rounds: rounds.iter().map(|c| canonical(c)).collect(), dry, game: cfg.settings.game })
+        Ok(Model { characters, rounds: rounds.iter().map(|c| canonical(c)).collect(), dry, game: cfg.settings.game, rotations: vec![] })
     }
 }
 

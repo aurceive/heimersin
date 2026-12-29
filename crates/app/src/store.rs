@@ -1,6 +1,6 @@
 //! Where variants live. Records are in `rotations`, read only. The user's own are in `saved`: plain gcsim configs with
-//! the name and the last rating in the first lines. An unfinished variant (no team, some rounds missing, extra rolls)
-//! cannot be written as a config, so its file also has a `# черновик:` line with everything from the page.
+//! the name and the last rating in the first lines. A variant that is unfinished (no team, some rounds missing, extra rolls)
+//! or has several rotations cannot be written as a config, so its file also has a `# черновик:` line with everything from the page.
 //! The Russian line prefixes are the format of existing files and must stay.
 
 use std::path::{Path, PathBuf};

@@ -8,7 +8,7 @@ const tried = new WeakMap(); // by team: {bursts, levels}
 let trying = null; // {e, kind, done, all}
 
 /** What an answer depends on: the team and, for some questions, what was chosen beside the button. */
-const trialKey = (e, kind) => flat(pack(e.model)) + e.lag + (kind === 'mates' ? matesKey(e) : '');
+const trialKey = (e, kind) => flat(played(e.model)) + e.lag + (kind === 'mates' ? matesKey(e) : '');
 /** Run one question at a time for the open team; `work(run, going, step)` gives the answer that is kept with the team's key. */
 async function tryOut(kind, work) {
   const e = ed, key = trialKey(e, kind), run = trying = {e, kind, done: 0, all: 0}, going = () => trying === run, draw = drawTrials;
@@ -60,10 +60,10 @@ function burstsIn(rounds, k, marks) {
 const bursters = m => m.rounds.every(plain) ? m.characters.map(x => x.key).filter(k => m.rounds.some(c => casts(c, k))) : [];
 
 const tryBursts = () => tryOut('bursts', async (run, going, step) => {
-  const m = pack(ed.model), lag = ed.lag, list = [];
+  const m = played(ed.model), lag = ed.lag, list = [];
   for (const k of bursters(ed.model)) for (const [n] of OFTEN) {
     const rounds = burstsIn(ed.model.rounds, k, burstRounds(n));
-    if (rounds.join('|') !== ed.model.rounds.join('|')) list.push({k, n, rounds, model: pack({...ed.model, rounds})});
+    if (rounds.join('|') !== ed.model.rounds.join('|')) list.push({k, n, rounds, model: played({...ed.model, rounds})});
   }
   run.all = list.length;
   const was = await playOne(m, lag);
@@ -93,7 +93,7 @@ const GEAR_LEVELS = [[10, 'Casual'], [20, 'Good'], [30, 'Great']], ROLL_STEP = 5
 const roomAt = (x, i, all) => Math.round(room(x, i) * Math.max(1, all / ROLLS));
 
 const tryLevels = () => tryOut('levels', async (run, going, step) => {
-  const m = pack(ed.model), lag = ed.lag, base = {...m, characters: m.characters.map(x => ({...x, own: x.own || asSums(x)}))}, who = m.characters.map((x, i) => i).filter(i => m.characters[i].own);
+  const m = played(ed.model), lag = ed.lag, base = {...m, characters: m.characters.map(x => ({...x, own: x.own || asSums(x)}))}, who = m.characters.map((x, i) => i).filter(i => m.characters[i].own);
   const wearing = (i, free) => { const y = clone(m.characters[i]); y.own = asSums({...y, free}); return {...base, characters: base.characters.map((z, n) => n === i ? y : z)}; };
   const most = GEAR_LEVELS.at(-1)[0], steps = most / ROLL_STEP, picks = STEP_STATS.map(s => meta.subs.indexOf(s)), rolls = who.map(() => Array(meta.subs.length).fill(0)), kept = who.map(() => ({0: Array(meta.subs.length).fill(0)})), useful = who.map(() => picks);
   run.all = who.length * (steps * picks.length + GEAR_LEVELS.length) + 1;
@@ -163,7 +163,7 @@ const bought = (m, list) => ({...m, characters: m.characters.map((x, i) => {
   return y;
 })});
 const tryPulls = () => tryOut('pulls', async (run, going, step) => {
-  const m = pack(ed.model), lag = ed.lag, all = m.characters.flatMap(pullsOf), ASK = 3;
+  const m = played(ed.model), lag = ed.lag, all = m.characters.flatMap(pullsOf), ASK = 3;
   run.all = all.length + PULLS * ASK;
   const was = await playOne(m, lag);
   if (was.error) throw new Error(explain(was.error));
@@ -206,7 +206,7 @@ const stays = e => staying.get(e) || staying.set(e, new Set([e.model.characters[
 /** The team with other characters: `list` is [[who leaves, the build of who comes]]. The newcomer takes over the turns. */
 function withMates(m, list) {
   const next = clone(m);
-  for (const [out, x] of list) { next.characters[next.characters.findIndex(y => y.key === out)] = joinUpgrades(clone(x), m); handOver(next, out, x.key); }
+  for (const [out, x] of list) { next.characters[next.characters.findIndex(y => y.key === out)] = joinUpgrades(clone(x), m); handOverAll(next, out, x.key); }
   return next;
 }
 let onlyMates = false;
@@ -221,9 +221,9 @@ const tryMates = () => tryOut('mates', async (run, going, step) => {
   const gear = new Map(await Promise.all(come.map(async k => [k, await gearFor(k)]))), PAIRS = 12;
   const make = list => ({list, model: withMates(m, list)}), singles = out.flatMap(o => come.map(k => make([[o, gear.get(k)]]))).filter(s => !trouble(s.model));
   run.all = singles.length + (out.length > 1 ? PAIRS : 0);
-  const was = await playOne(pack(m), lag);
+  const was = await playOne(played(m), lag);
   if (was.error) throw new Error(explain(was.error));
-  const play = async some => { const got = await playMany(some.map(s => pack(s.model)), lag, going, step); some.forEach((s, i) => { s.gain = got[i] && versus(got[i].each, was.each); }); return some.filter(s => s.gain); };
+  const play = async some => { const got = await playMany(some.map(s => played(s.model)), lag, going, step); some.forEach((s, i) => { s.gain = got[i] && versus(got[i].each, was.each); }); return some.filter(s => s.gain); };
   const one = await play(singles);
   if (!going()) return;
   // pairs of the replacements that did best alone

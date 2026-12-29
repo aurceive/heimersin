@@ -12,7 +12,8 @@ const tell = v => T(...v);
 const searchTitle = () => job?.running ? T('Search: {0}', job.best ? int(job.best.mean) : '…') : T('Search');
 
 /** Start from a team: `model` and `lag` as they are played. `here`: the found rotation is written into the variant `into()`. */
-function searchDialog({model: m, name, lag = [0, 10], here, into}) {
+function searchDialog({model, name, lag = [0, 10], here, into}) {
+  const m = played(model), shared = !!model.rotations && here;
   const bad = unfit(m);
   if (bad) { say(bad.text); return; }
   const empty = !!trouble(unpack(m)), tag = T(', search'), all = m.characters.every(x => x.own), some = m.characters.some(x => x.own);
@@ -27,17 +28,18 @@ function searchDialog({model: m, name, lag = [0, 10], here, into}) {
     const k = Object.keys(t).sort((a, b) => t[b] - t[a])[0];
     if (k && !touched) who.querySelector('select').value = carry = k;
   }).catch(() => {});
+  let refit = form.gear && !all && !shared;
   const start = guard(async () => {
     if (job?.running) throw new Error(T('A search is already running: {0}.', job.name));
     const id = here ? await into() : null;
     shut();
-    startSearch({model: {...m, rounds: empty ? [] : m.rounds}, name: here || name.endsWith(tag) ? name : name + tag, into: id, minutes: +form.minutes, gear: form.gear && !all, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag});
+    startSearch({model: {...m, rounds: empty ? [] : m.rounds}, name: here || name.endsWith(tag) ? name : name + tag, into: id, minutes: +form.minutes, gear: refit, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag});
     go('#search');
   });
   dialog(dialogHead(empty ? T('Search for a rotation') : T('Find a better rotation')),
     h('p', {class: 'dim'}, T('The search takes this team with its gear and conditions. Weapons and sets stay the same.'), ' ', here ? T('The found rotation is written right into this team.') : T('The result becomes a new variant in My teams, this one does not change.')),
     h('div', {class: 'fields two'}, pickOne('se-minutes', T('Time'), [1, 5, 15, 30, 60, 180].map(n => [String(n), n < 60 ? many(n, 'minute', 'minutes') : many(n / 60, 'hour', 'hours')]), form.minutes, v => { form.minutes = v; }), who),
-    check('se-gear', T('Fit artifact stats too') + (some ? ' ' + T('(real artifacts stay as they are)') : ''), form.gear && !all, all, v => { form.gear = v; }),
+    check('se-gear', T('Fit artifact stats too') + (some ? ' ' + T('(real artifacts stay as they are)') : '') + (shared ? ' ' + T('(all rotations of the team share them)') : ''), refit, all, v => { refit = v; if (!shared) form.gear = v; }),
     check('se-scratch', T('Search from scratch as well, not only from the current rotation'), form.scratch || empty, empty, v => { form.scratch = v; }),
     h('p', {class: 'dim small'}, T('From scratch, a good answer usually takes 5–15 minutes.')),
     job?.running ? h('div', {class: 'note'}, h('span', {}, T('A search is already running: {0}.', job.name)), h('a', {class: 'btn', href: '#search'}, T('Open'))) : h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: start}, T('Start the search'))));
@@ -159,10 +161,12 @@ async function consider(m, what, order) {
 async function saveFound(order) {
   await keepNow();
   // whoever has written a rotation there meanwhile keeps it: the found one becomes a team of its own
-  const into = job.saved || order.into, now = own.find(x => x.id === into), theirs = into && (!now || now.model.rounds.length > 0 && !(job.wrote && sameModel(now.model, job.wrote)));
-  const {id} = await call('/api/save', {id: theirs ? null : into, name: order.name, model: job.model, rating: job.best});
+  const into = job.saved || order.into, now = own.find(x => x.id === into), theirs = into && (!now || now.model.rounds.length > 0 && !(job.wrote && sameModel(played(now.model), job.wrote)));
+  // the other rotations of that team stay in it
+  const model = !theirs && now?.model.rotations ? {...job.model, rotations: now.model.rotations} : job.model;
+  const {id} = await call('/api/save', {id: theirs ? null : into, name: order.name, model, rating: job.best});
   job.saved = id;
-  job.wrote = job.model;
+  job.wrote = played(model);
   await loadOwn();
   // the open page of the team takes the found rotation
   if (at().path[0] === 'edit' && ed?.id === id || at().path[0] === 'own' && !$('dialog')?.open) route();

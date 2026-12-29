@@ -97,6 +97,9 @@ the rotation and in the calculation. ananke now plays Lumine only.
 - **A condition asks the fight, not the build.** "Sacrificial has fired" is offered in two forms: the skill is off cooldown now, or the weapon is resting
   after a reset (`.x.status.sacrificial-cd > 0`, 16 s at R5). The second can also see a reset late in the round before.
 - Compare rotations of the base under your own conditions.
+- **An own team can keep several named rotations, and one of them is chosen** (2026-12-29). They share the characters, the gear, the energy and the
+  input delay, and every one shows its DPS. All numbers of the team, its card and the copied config belong to the chosen one. A variant is still a
+  copy of the whole team, for another gear. Why not variants for both: a change of gear had to be repeated in every copy.
 - A ranking on your own stats needs rules for how much stats are rebalanced when a weapon changes. The user will describe them (В9).
 - **Lapik,** a separate solver, is to pick artifacts from the inventory for the whole team and prove that nothing is better. It needs
   only the damage formula ([journal.md](journal.md)). A quick pick without proof already works.
