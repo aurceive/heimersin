@@ -7,7 +7,7 @@ const ranked = new WeakMap(); // by team: {character + kind: answer}
 let ranking = null, rankMine = false, rankAll = new Set();
 
 /** The rest of the team: a ranking stays true while only the ranked thing itself changes. */
-const rankKey = (k, kind) => { const m = pack(ed.model), x = m.characters.find(x => x.key === k); for (const f of kind === 'weapon' ? ['weapon', 'refine', 'arm', 'params'] : ['sets']) x[f] = 0; return JSON.stringify(m) + ed.lag; };
+const rankKey = (k, kind) => { const m = played(ed.model), x = m.characters.find(x => x.key === k); for (const f of kind === 'weapon' ? ['weapon', 'refine', 'arm', 'params'] : ['sets']) x[f] = 0; return JSON.stringify(m) + ed.lag; };
 /** The best copy of a weapon among the owned ones. */
 const bestArm = w => mine.weapons.filter(x => low(x.key) === w).sort((a, b) => b.refinement - a.refinement || b.level - a.level)[0];
 /** What to try: {key, name, put(x)}. Owned weapons have their own refinement and level, the rest are at 90. */
@@ -20,7 +20,7 @@ function contenders(x, kind) {
 }
 const wearsIt = (x, kind, r) => kind === 'sets' ? x.sets.length === 1 && x.sets[0].key === r.key && x.sets[0].count > 3 : x.weapon === r.key && x.refine === r.refine && (x.arm || [90, 90]) + '' === r.level + '';
 async function rank(k, kind) {
-  const e = ed, m = pack(e.model), i = m.characters.findIndex(x => x.key === k), key = rankKey(k, kind), list = contenders(m.characters[i], kind), run = ranking = {done: 0, all: list.length, e, k, kind};
+  const e = ed, m = played(e.model), i = m.characters.findIndex(x => x.key === k), key = rankKey(k, kind), list = contenders(m.characters[i], kind), run = ranking = {done: 0, all: list.length, e, k, kind};
   try {
     drawRanks();
     const got = await playMany(list.map(c => { const n = clone(m); c.put(n.characters[i]); return n; }), e.lag, () => ranking === run, () => { run.done++; drawRanks(); });
@@ -55,7 +55,7 @@ const weaponOrSet = (kind, key) => kind === 'sets' ? setName(key) : weapon(key).
 
 /** The team's damage with each of these artifacts (numbers in the inventory) in the slot: a map of gains against now. */
 async function slotGains(k, slot, five, list, going, step) {
-  const m = pack(ed.model), i = m.characters.findIndex(x => x.key === k), rest = five.filter(y => y.slotKey !== slot), was = await playOne(m, ed.lag);
+  const m = played(ed.model), i = m.characters.findIndex(x => x.key === k), rest = five.filter(y => y.slotKey !== slot), was = await playOne(m, ed.lag);
   if (was.error) throw new Error(explain(was.error));
   const got = await playMany(list.map(n => { const c = clone(m); wearArtifacts(c.characters[i], [...rest, mine.artifacts[n]]); return c; }), ed.lag, going, step);
   return new Map(list.map((n, j) => [n, got[j] ? versus(got[j].each, was.each)[0] : -1]));

@@ -122,7 +122,7 @@ fn any_two_elements_fight_together() {
     for (i, x) in all.iter().enumerate() {
         for y in &all[i + 1..] {
             let one = |k: &str| format!("{k} skill, burst?, attack:5");
-            let m = Model { rounds: vec![format!("{}; {}", one(&x.key), one(&y.key)); 6], characters: vec![x.clone(), y.clone()], dry: false, game: None };
+            let m = Model { rounds: vec![format!("{}; {}", one(&x.key), one(&y.key)); 6], characters: vec![x.clone(), y.clone()], dry: false, game: None, rotations: vec![] };
             let c = Measure::new(14400, 6);
             c.play(&mut c.fight(&m.text().unwrap()).unwrap()).unwrap_or_else(|e| panic!("{} and {}: {e}", x.key, y.key));
         }
@@ -250,6 +250,8 @@ fn the_server_serves_only_its_page() {
     keep(&|m| m["characters"][0]["free"][0] = json!(9));
     keep(&|m| m["rounds"][0] = json!("while 1 { danica attack; }"));
     keep(&|m| m["characters"] = json!([]));
+    // and so are several rotations, one of them still empty
+    keep(&|m| m["rotations"] = json!([{"name": "Ceremony", "rounds": m["rounds"]}, {"name": "Without it"}, {"name": "New", "rounds": []}]));
 
     // the user's variant: save, overwrite, remove; the record is untouched
     let id = s.post("/api/save", &json!({"name": "проба\n# имя: хитрость", "model": model})).unwrap()["id"].as_str().unwrap().to_string();

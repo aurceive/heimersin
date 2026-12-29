@@ -183,17 +183,23 @@ async function drop(x) {
   }));
 }
 function renameOwn(x) {
-  const input = h('input', {maxlength: 120, value: x.name, 'aria-label': T('Team name')}), save = guard(async () => {
-    const name = input.value.trim();
-    if (!name) return;
-    shut();
+  askName(T('Team name'), x.name, 120, async name => {
     if (ed?.id === x.id) ed = null;
     await call('/api/save', {id: x.id, name, model: x.model, rating: x.rating});
     await loadOwn();
     await route();
   });
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') save(); });
-  dialog(dialogHead(T('Team name')), input, h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: save}, T('Save'))));
+}
+/** A small window for a new name. */
+function askName(title, now, most, on) {
+  const input = h('input', {maxlength: most, value: now, 'aria-label': title}), save = guard(async () => {
+    const name = input.value.trim();
+    if (!name) return;
+    shut();
+    await on(name);
+  });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+  dialog(dialogHead(title), input, h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: save}, T('Save'))));
   $('dialog').classList.add('slim');
   input.select();
 }
@@ -207,7 +213,7 @@ function pageOwn(id, variant) {
     const by = {time: (a, b) => newest(a) - newest(b), dps: (a, b) => mean(a) - mean(b), name: (a, b) => -a.v[0].name.localeCompare(b.v[0].name, lang)};
     const fill = () => {
       const list = all.filter(s => teamFits(v, s.v[0].characters, s.v.map(x => x.name).join(' '))).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](a, b) || newest(b) - newest(a));
-      box.replaceChildren(list.length ? teamList(list.map(({id, v: [x, ...rest]}) => teamCard({cls: rest.length ? 'pile' : '', href: deskLink(x.id), to: k => deskLink(x.id, k), name: x.name, title: x.name, characters: x.model.characters, dps: x.rating?.mean ?? null, foot: [notes()[x.id] && h('span', {class: 'cut note-line', title: notes()[x.id]}, notes()[x.id]), notes()[x.id] && rest.length > 0 && ' · ', rest.length > 0 && many(rest.length + 1, 'variant', 'variants')],
+      box.replaceChildren(list.length ? teamList(list.map(({id, v: [x, ...rest]}) => teamCard({cls: rest.length ? 'pile' : '', href: deskLink(x.id), to: k => deskLink(x.id, k), name: x.name, title: x.name, characters: x.model.characters, dps: x.rating?.mean ?? null, foot: [notes()[x.id] && h('span', {class: 'cut note-line', title: notes()[x.id]}, notes()[x.id]), notes()[x.id] && rest.length > 0 && ' · ', rest.length > 0 && many(rest.length + 1, 'variant', 'variants'), x.model.rotations && (rest.length > 0 || notes()[x.id]) && ' · ', x.model.rotations && many(x.model.rotations.length, 'rotation', 'rotations')],
         acts: [tool('dots', T('Actions'), e => ownMenu(x, e.currentTarget), {'aria-haspopup': 'true'})]}))) : nothing(() => { Object.assign(v, listState(v.sort, v.up)); route(); }));
       bar.count(list.length, all.length);
     };

@@ -15,7 +15,7 @@ sections, and direct buttons lead across. Shared things have their own color.
 | **Characters** | `#characters` | the whole catalog, own characters marked |
 | **Weapons**, **Artifacts** | `#weapons`, `#artifacts` | the inventory |
 | **My teams** | `#own` | own teams; variants on the same characters are one stack |
-| An own team | `#edit/<variant>/<tab>` | tabs: Team, one per character, Rotation |
+| An own team | `#edit/<variant>/<tab>` | tabs: Team, one per character, Rotation; several rotations can be kept there, one is chosen |
 | **Search** | `#search` | the running search for a rotation |
 
 Settings are a menu in the header: theme, language, import, export and a backup.

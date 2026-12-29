@@ -14,7 +14,7 @@ function keepSoon() {
   writeAt = setTimeout(keepNow, 300);
 }
 const nameOf = e => e.name.trim() || (e.model.characters[0] ? character(e.model.characters[0].key).name : T('New team'));
-const fresh = e => !trouble(e.model) && e.result && sameModel(e.result.model, e.model) && e.result.lag + '' === e.lag + '';
+const fresh = e => !trouble(e.model) && e.result && sameModel(e.result.model, played(e.model)) && e.result.lag + '' === e.lag + '';
 /** A team needs a character to be kept. The number is kept with it when it belongs to exactly this version. */
 function keepNow(e = ed) {
   if (!e?.unsaved || !e.model.characters.length) return writing;
@@ -143,7 +143,7 @@ function drawStatus() {
   const to = (t, ...kids) => h('a', {id: 'ed-tab-' + (t || 'team'), href: deskLink(e.id, t), 'aria-current': t === tab && 'page', class: keys.includes(t) ? 'who' : ''}, kids), scroll = $('status').querySelector('.tabs')?.scrollLeft;
   $('status').replaceChildren(
     h('nav', {class: 'tabs', 'aria-label': T('Team')}, to('', icon('team'), T('Team')), e.model.characters.map(x => to(x.key, face(x.key, 'round'), h('span', {}, character(x.key).name))),
-      keys.length > 0 && keys.length < SLOTS && tool('plus', T('Add a character'), () => chooseCharacter(keys.length), {id: 'ed-more'}), keys.length > 0 && to('rotation', icon('sort'), T('Rotation'))),
+      keys.length > 0 && keys.length < SLOTS && tool('plus', T('Add a character'), () => chooseCharacter(keys.length), {id: 'ed-more'}), keys.length > 0 && to('rotation', icon('sort'), T('Rotation'), e.model.rotations && h('span', {class: 'cut dim'}, rotationShort(e.model)))),
     h('div', {class: 'row desk-dps'}, h('span', {class: 'row', 'aria-live': 'polite'}, (e.busy || old) && h('span', {class: 'dim small'}, T('Calculating…')),
       vs && moved && h('span', {class: 'num ' + kind, title: T('Compared with the start of this visit, in the same fights')}, (vs[0] > 0 ? '+' : '') + pct(vs[0])),
       h('b', {class: 'dps' + (old || e.busy && r ? ' old' : '')}, r ? whole ? int(r.mean) : T('unplayable') : '—'), h('span', {class: 'dim num small'}, whole ? `± ${int(r.se)} DPS` : !r && 'DPS')),
@@ -169,6 +169,7 @@ function drawResult() {
   if (!$('result')) return;
   const r = !trouble(ed.model) && ed.result, tab = tabNow();
   $('result').replaceChildren(...r && r.detail ? [h('section', {class: 'card'}, h('h2', {class: 'unseen'}, T('Round timeline')), timeline(r.model, r.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation'))] : []);
+  drawRotations();
   drawShare();
   drawRaise();
   drawImprove();
@@ -260,10 +261,10 @@ function rotationDesk() {
   const mode = (n, on, f) => h('button', {id: 'ed-mode' + n, 'aria-pressed': String(on), onclick: f}, n);
   const bar = h('div', {class: 'row spread'}, h('div', {class: 'row strip'},
     h('label', {title: T('Normal: the fight starts with full energy and enemies drop some. From zero: neither.')}, T('Energy'), h('select', {id: 'ed-dry', onchange: x => change(m => { m.dry = x.target.value === '1'; })}, [T('normal'), T('from zero')].map((t, i) => h('option', {value: i, selected: +m.dry === i}, t)))),
-    h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none')))))),
+    h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none'))))), !m.rotations && rotationPicker()),
     !begin && h('div', {class: 'row'}, h('button', {id: 'ed-find', type: 'button', onclick: searchEdited}, icon('search'), T('Find a better rotation')), h('button', {id: 'ed-text', type: 'button', class: 'press', 'aria-pressed': String(asText), onclick: () => { asText = !asText; localStorage.setItem('rotation', asText ? 'text' : 'keys'); drawEditor(); }}, icon('pencil'), T('As text')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rounds')},
       mode(T('First and the rest'), twin, () => { apart = false; change(m => { for (let i = 2; i < 6; i++) m.rounds[i] = m.rounds[1]; }); drawEditor(); }), mode(T('All six'), !twin, () => { apart = true; drawEditor(); }))));
-  return [bar, begin ? beginRotation() : [h('div', {class: 'rounds'}, twin ? [roundField(0, 0), roundField(1, 5)] : m.rounds.map((_, i) => roundField(i, i))),
+  return [m.rotations && rotationPicker(), bar, begin ? beginRotation() : [h('div', {class: 'rounds'}, twin ? [roundField(0, 0), roundField(1, 5)] : m.rounds.map((_, i) => roundField(i, i))),
     h('section', {id: 'ed-bursts', class: 'card stack', hidden: true}), h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q waits for the burst to be ready. Backspace takes the last action back. Turns can be dragged.')),
       h('p', {}, T('In text, turns are separated by semicolons, actions of one turn by commas: '), h('code', {}, 'yaemiko skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst')),
       h('p', {}, h('code', {}, 'burst?'), T(' is a burst only if it is ready, '), h('code', {}, 'attack:5'), T(' five normal attacks, '), h('code', {}, 'wait(20)'), T(' a pause of 20 frames.')),
