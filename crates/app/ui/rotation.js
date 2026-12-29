@@ -19,6 +19,7 @@ const looksBar = () => h('div', {class: 'toggles', role: 'group', 'aria-label': 
 }}, T(name))));
 
 const spots = {}; // the turn that new actions go to, by field: a path in the tree; the last turn if there is none
+const written = {}; // {code, text, notes}: Stellar text as it was typed, by field; good while the round is still what was read from it
 
 /** An action in parts: `burst?`, `attack:3`, `skill[hold=1]`. */
 const partsOf = a => { const [, w, p, soft, n] = a.match(/^(\w+)(?:\[(.*?)\])?(\?)?(?::(\d+))?$/) || []; return w && {w, p, soft: !!soft, n: +n || 1}; };
@@ -153,7 +154,9 @@ function roundField(from, to) {
   };
   const simple = tree(), on = k => looks.includes(k) || k === 'gcsl' && !simple, area = {}, notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true});
   const tell = list => { notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
-  const stellar = () => { const s = toStellar(code(), keys); area.stellar.value = s ?? ''; area.stellar.readOnly = s === null; tell(s === null ? [T('This round has something that Stellar has no words for, so it is written only in gcsl.')] : []); };
+  const own = ed.id + id;
+  // what could not be read stays in the text, or a typo in a name would take the whole turn away
+  const stellar = () => { const w = written[own]; if (w?.code === code()) { area.stellar.value = w.text; return tell(w.notes); } const s = toStellar(code(), keys); area.stellar.value = s ?? ''; area.stellar.readOnly = s === null; tell(s === null ? [T('This round has something that Stellar has no words for, so it is written only in gcsl.')] : []); };
   // typing in one of them changes the others in place: a full redraw would take the cursor away
   const typed = (k, name, read) => h('label', {class: 'look'}, h('span', {class: 'dim small'}, name), area[k] = h('textarea', {id: k === 'gcsl' ? id : `${id}-stellar`, rows: 3, spellcheck: 'false', autocapitalize: 'off', 'aria-label': `${T('Rotation text')}, ${name}`, oninput: () => {
     const s = read(area[k].value);
@@ -162,7 +165,7 @@ function roundField(from, to) {
     if (k !== 'stellar' && area.stellar) stellar();
     show();
   }}));
-  const texts = [on('stellar') && typed('stellar', 'Stellar', s => { const r = fromStellar(s, keys); tell(r.notes); return r.code; }), on('gcsl') && typed('gcsl', 'gcsl', s => s.replace(/\n/g, ' '))].filter(Boolean);
+  const texts = [on('stellar') && typed('stellar', 'Stellar', s => { const r = fromStellar(s, keys); written[own] = {...r, text: s}; tell(r.notes); return r.code; }), on('gcsl') && typed('gcsl', 'gcsl', s => s.replace(/\n/g, ' '))].filter(Boolean);
   if (area.gcsl) area.gcsl.value = code();
   if (area.stellar) stellar();
   show();

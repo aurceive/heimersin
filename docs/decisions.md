@@ -93,7 +93,7 @@ the rotation and in the calculation. ananke now plays Lumine only.
 
 - **A rotation has three looks: blocks, the notation of Stellar Optimizer, gcsl** (the user, 2026-12-29). Each is switched on and off by itself.
   Serves recognition and choice: people come with a notation they know. Only gcsl is stored; the Stellar text is made from it, so spacing and notes in
-  brackets are not kept. Its notation has no variables and functions, and a round with them is shown only as gcsl. What is read differently is said under the text.
+  brackets are kept only until the round is changed elsewhere or the page is left. Its notation has no variables and functions, and a round with them is shown only as gcsl. What is read differently is said under the text.
 - **A condition asks the fight, not the build.** "Sacrificial has fired" is offered in two forms: the skill is off cooldown now, or the weapon is resting
   after a reset (`.x.status.sacrificial-cd > 0`, 16 s at R5). The second can also see a reset late in the round before.
 - Compare rotations of the base under your own conditions.

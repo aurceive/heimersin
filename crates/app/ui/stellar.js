@@ -311,7 +311,7 @@ function fromStellar(text, team) {
     return out;
   };
   const code = codeOf(settle(steps(clean)));
-  if (lost.length) notes.unshift(T('Not on this team: {0}', [...new Set(lost)].join(', ')));
+  if (lost.length) notes.unshift(T('Not on this team, left out: {0}', [...new Set(lost)].join(', ')));
   if (/\.(yumemizuki)?mizuki\.skill\.ready|while [^{]*\{[^}]*yumemizukimizuki skill\?/.test(code)) say(T('In her stance the skill of Mizuki is always ready here, since it ends the stance. To see that it has reset, write .mizuki.skill.cd == 0'));
   return {code, notes};
 }

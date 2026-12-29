@@ -292,7 +292,7 @@ const RU = {
   'A loop has nothing after "|", it is left out.': 'У цикла не бывает части после «|», она пропущена.',
   'A block in braces needs a condition, or a skill or a burst with "?" in it.': 'Блоку в фигурных скобках нужно условие либо навык или взрыв с «?».',
   'A brace is not closed.': 'Фигурная скобка не закрыта.',
-  'Not on this team: {0}': 'Нет в отряде: {0}',
+  'Not on this team, left out: {0}': 'Нет в отряде, пропущено: {0}',
   'In her stance the skill of Mizuki is always ready here, since it ends the stance. To see that it has reset, write .mizuki.skill.cd == 0': 'В стойке навык Мидзуки здесь всегда готов: он её завершает. Чтобы узнать об откате, пишите .mizuki.skill.cd == 0',
   'How to write a round': 'Как записывать круг',
   ' is a burst only if it is ready, ': ' — взрыв, только если готов, ',

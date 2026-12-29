@@ -38,7 +38,7 @@ function openMenu(button, items, {label, search} = {}) {
   if (again) return;
   const list = h('div', {class: 'menu-list'}), box = h('div', {class: 'menu', role: 'dialog', 'aria-label': label || button.getAttribute('aria-label') || button.textContent});
   const draw = (w = '') => list.replaceChildren(...items.filter(x => !w || x && x.text.toLowerCase().includes(w)).map(x => x === null ? h('hr') : typeof x === 'string' ? h('p', {class: 'dim small'}, x)
-    : h(x.href ? 'a' : 'button', {type: !x.href && 'button', href: x.href, lang: x.lang, 'aria-pressed': x.now !== undefined && String(!!x.now), class: x.bad && 'bad', onclick: () => { close(); x.on?.(); }}, x.face || x.icon && icon(x.icon), h('span', {}, x.text), x.note && h('span', {class: 'dim small'}, x.note), x.now && icon('check'))));
+    : h(x.href ? 'a' : 'button', {type: !x.href && 'button', href: x.href, lang: x.lang, 'aria-pressed': x.now !== undefined && String(!!x.now), class: x.bad && 'bad', onclick: () => { close(); button.focus({preventScroll: true}); x.on?.(); }}, x.face || x.icon && icon(x.icon), h('span', {}, x.text), x.note && h('span', {class: 'dim small'}, x.note), x.now && icon('check'))));
   const place = () => {
     const r = button.getBoundingClientRect(), b = box.getBoundingClientRect();
     box.style.left = Math.max(8, Math.min(innerWidth - b.width - 8, r.right - b.width > 8 && r.left + b.width > innerWidth - 8 ? r.right - b.width : r.left)) + 'px';
