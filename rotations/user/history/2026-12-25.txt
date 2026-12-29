@@ -1,5 +1,6 @@
 # Лучшая сейчас пара «ротация + сборка» user: случайные энергия и задержка 0–10 кадров перед каждым действием (docs/search/lag.md). Строка — круг.
 # score -rot 6 — 253 317 ± 185 DPS (прежний рекорд, history/no-lag.txt, — 240 141); gcsim с той же задержкой — 253 173 ± 371 (250 боёв).
+# With the live game frames of Anastasya: 245 143 DPS (2026-12-26).
 	# Build assumptions
 tsaritsa char lvl=90/90 cons=0 talent=10,10,10;
 tsaritsa add weapon="jadevista" refine=1 lvl=90/90;

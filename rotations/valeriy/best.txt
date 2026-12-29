@@ -1,5 +1,6 @@
 # Лучшая сейчас пара «ротация + сборка» valeriy: шесть кругов, со второго по шестой одинаковые; случайные энергия и задержка 0–10 кадров перед каждым действием (docs/theory/rotation.md). Строка — круг.
 # score -rot 6 — 146 366 ± 136 DPS. Прежний рекорд с разными кругами — history/2026-12-26-uneven.txt, по нынешнему правилу он даёт 144 814.
+# Engine version 3 gave 155 325 ± 147 DPS for the same rotation and build.
 mitya char lvl=90/90 cons=0 talent=10,10,10;
 mitya add weapon="dawningfrost" refine=1 lvl=90/90;
 mitya add set="deepshadow" count=4;

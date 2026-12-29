@@ -1,5 +1,6 @@
 # Лучшая сейчас пара «ротация + сборка»: Анастасия, Одетта, Митя, Алёша с6; без энергии: пусто на старте, враги её не дают; случайная задержка 0–10 кадров перед каждым действием. Строка — круг.
 # score -rot 6 — 182 658 ± 84 DPS; gcsim с той же задержкой — 182 671 ± 46 (1 000 боёв).
+# By the end-of-fight rule of 2026-12-26 (six equal circles), engine version 3: 181 369 DPS.
 tsaritsa char lvl=90/90 cons=0 talent=10,10,10 +params=[start_energy=0];
 tsaritsa add weapon="jadevista" refine=1 lvl=90/90;
 tsaritsa add set="deepshadow" count=4;

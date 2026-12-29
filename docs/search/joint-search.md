@@ -1,14 +1,12 @@
 # Совместный поиск ротации и сборки
 
-> **Обновлено 2026-12-24.** Числа user ниже сняты, когда н5 Анастасии отменялся сразу, как в gcsim. В игре так нельзя ([registry.md](../registry.md), А23). Нынешний рекорд — 292 138, см. [solve.md](solve.md).
-
-> **Обновлено 2026-12-23.** Рекорд user теперь 296 895 ± 154, его нашёл пучок по всему бою ([wide.md](wide.md)). Файл этой пары — `user/history/early-n5.txt`, уже новее; числа ниже относятся к прежнему.
+Records are not kept here: the current ones are in the Base and in [rotations](../../rotations/README.md). The numbers below are from 2026-12-22. They compare ways to search, without the random delay ([lag.md](lag.md)) and with a cancel of Anastasya's fifth attack that the game does not allow ([registry.md](../registry.md), А23).
 
 Дата: 2026-12-22. Отряд user. Меняются ротация, артефакты, оружие и сеты всех четырёх героев.
 
 ## Коротко
 
-- **Лучшая пара — 296 478 ± 148 DPS, +5,4 % к конфигу** ([user/history/early-n5.txt](../../rotations/user/history/early-n5.txt)). gcsim с полной случайностью: 296 137 ± 175. Она лучше конфига при любой проверенной смене, от 8 до 20 кадров.
+- **Лучшая найденная тогда пара — 296 478 ± 148 DPS, +5,4 % к конфигу.** gcsim с полной случайностью: 296 137 ± 175. Она лучше конфига при любой проверенной смене, от 8 до 20 кадров.
 - **Оружие и сеты из конфига — лучшие из доступных.** Из всех замен ни одна не дала прироста, даже со своими статами. Ближайшие: `wintersheavyheart` у Яэ (−0,1 %), `ultimateoverlordsmegamagicsword` у Даники (−0,6 %), `silverlight` у Одетты (−0,8 %), сет `epochaladvent` у Анастасии (−0,9 %).
 - **Есть вторая пара, почти без разброса:** 294 947 ± 17 ([user/history/low-er.txt](../../rotations/user/history/low-er.txt)). В ней меньше ВЭ и длиннее круги.
 - **ВЭ надо перебирать с разных концов.** Начало с самым низким ВЭ было худшим, а закончило вторым.
