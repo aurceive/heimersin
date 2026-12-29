@@ -1,16 +1,17 @@
 # How work is organized
 
-## Eight kinds of knowledge
+## Nine kinds of knowledge
 
-They differ in what makes a line out of date. Think of an oven: we want an oven, we know how ovens are
+They differ in what makes a line out of date. Think of an oven: we want an oven, we chose a brick one with one door, we know how ovens are
 built, we know the laws of heat, we read how hot this wood burns, we test-fire, we built the oven, it bakes
 bread, and we remember why it has one door. The names are rare on purpose: as tags they do not collide
-with the words of the code. The user calls them Интенция, Органон, Номос, Эмпирика, Пейра, Эргон,
+with the words of the code. The user calls them Интенция, Прохайресис, Органон, Номос, Эмпирика, Пейра, Эргон,
 Карпос, Рацио.
 
 | Kind | What it is | Goes out of date when |
 | --- | --- | --- |
-| **Intention** | what we want to make and what it should be like: goals, tasks, the conditions we chose | we want something else |
+| **Intention** | what we want to make and what it should be like: goals and tasks | we want something else |
+| **Prohairesis** | what we chose to reach a goal: a solution, a condition, a standard | a better way is found, or the goal changes |
 | **Organon** | how to act: methods, pipeline, instructions, roles, design principles | a better way is found |
 | **Nomos** | general statements about how things work: the laws of a rotation | an experiment refutes it |
 | **Empirics** | what we found out about the world outside: frames, scalings, game mechanics, how other programs behave | a better source appears, or the game changes |
@@ -23,6 +24,13 @@ Where two kinds are easy to confuse:
 
 - **Intention, ergon or karpos.** Intention is the oven we want, ergon the oven that stands, karpos the bread. "A site
   where people add their rotations" is intention; a rotation found and its DPS are karpos, not a goal.
+- **Intention or prohairesis.** Ask "if we found a better way, would we give this up without wanting anything else?". If yes, it is
+  prohairesis. "Rotations are not fragile" is intention, the random delay before every action is prohairesis. How important or
+  how lasting the choice is does not matter: the standard for artifacts is prohairesis too.
+- **Prohairesis or organon.** Prohairesis is about the thing we make, organon about how we work. "A list is a window of tiles" is
+  prohairesis; "before making a feature, ask when a user needs it" is organon.
+- **Prohairesis or ergon.** Chosen or already made: a decision exists before it is built and can be replaced while the old one still runs.
+- **Prohairesis or rationale.** What was chosen, and why.
 - **Nomos or organon.** Ask "is it true?" or "is it a good way?". "A burst in one round takes energy from
   the next" is nomos. "Choose the period first, then the casts" is organon.
 - **Organon or ergon.** If it can be told without naming our program, it is organon. How `solve` divides its
@@ -42,6 +50,7 @@ Rules:
   documents link to it.
 - **Peira** always has a date and its conditions. It may keep an old DPS as evidence, but does not call it
   the current record.
+- **Prohairesis** names the goal it serves. A decision whose goal nobody can name is a reason to ask the user.
 - **Rationale** stays beside what it explains, under its own heading or a line that starts with "Why",
   with a date. It gets its own document only when it is long. Do not rewrite it when the choice changes:
   add the new one and say that the old one is replaced.
@@ -66,7 +75,7 @@ when it changes.
 
 ## A visible change to the interface
 
-1. Know which user task it serves.
+1. Ask in what situation a user needs it, and which user task it serves.
 2. Build it. The skills help where they fit: `ui-research` before building something new,
    `frontend-design` for its look, `break-ui` and `web-interface-guidelines` to check it.
 3. Go through the screen checklist in [design.md](design.md).
