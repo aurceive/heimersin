@@ -8,7 +8,6 @@ and pull requests refer to them.
 
 | № | Question | Proposal |
 | --- | --- | --- |
-| В7 | Which characters are in the event «Долгий путь совершенства»: the list is from Stellar Optimizer | compare with the game |
 | В9 | Rules for rebalancing stats on own squads | will be told when it comes to them |
 
 ## Order

@@ -32,10 +32,13 @@ The product is the site; the local program is for development ([app.md](app.md))
   | --- | --- |
   | Four stars; the Traveler of any element | C6 |
   | Standard five stars: Jean, Diluc, Mona, Keqing, Qiqi, Tighnari, Dehya, Mizuki | C2 |
-  | The event «Долгий путь совершенства»: the list is `EVENT` in `crates/base/src/rules.rs` | C1 |
+  | The event "To Temper Thyself and Journey Far" («Долгий путь совершенства»): the list is `EVENT` in `crates/base/src/rules.rs` | C1 |
   | Other five stars | C0 |
 
-  The event list is taken from Stellar Optimizer and not yet compared with the game (В7). When the event changes, the baseline of a character
+  The event list was compared on 2026-12-29 with two published rosters of the cycle that lasts until 2027-01-25
+  ([timesaver.gg](https://timesaver.gg/blog/genshin-temper-thyself-and-journey-far),
+  [gamerguidebooks.com](https://gamerguidebooks.com/blog/genshin-impact-stella-fortuna-event/)): the same 34 characters, with the eight standard
+  ones. The roster grew in August 2026, so check it when a new cycle starts. When the event changes, the baseline of a character
   changes, and their earlier rotations move to an additional level.
 - **Numbers come mostly from ananke.** Other engines are not ruled out, but numbers of different engines are not compared in one list.
 - **A rotation can be published without a number** if ananke does not know a character yet (a trial decision).
