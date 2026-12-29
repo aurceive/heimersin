@@ -143,7 +143,7 @@ const RU = {
   'Simulator': 'Симулятор',
   'Calculated by': 'Посчитал',
   'Six rounds, random energy and a delay of 0–10 frames before every action. ': 'Шесть кругов, случайная энергия и задержка 0–10 кадров перед каждым действием. ',
-  'The last round lasts as long as rounds two to five on average.': 'Последний круг длится столько, сколько в среднем круги со второго по пятый.',
+  'The last round lasts as long as one of rounds two to five, whichever gives the most DPS. The enemy is level 105.': 'Последний круг длится столько, сколько один из кругов со второго по пятый: тот, с которым DPS больше. Противник 105 уровня.',
   ' Repeating it gives the same number.': ' Повтор даёт то же число.',
   'My teams': 'Мои отряды',
   'Build a team': 'Собрать отряд',

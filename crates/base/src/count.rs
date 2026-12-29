@@ -50,7 +50,7 @@ pub fn play(r: &Rotation, m: &Model, by: &str) -> Result<Calc, String> {
     let k = measure();
     let text = m.text()?;
     if k.crowded(&text)? {
-        return Ok(calc(r, m, &Stats { mean: 0.0, se: 0.0, min: 0.0, each: vec![0.0; ROLLS as usize], whole: 0 }, by));
+        return Ok(calc(r, m, &Stats { mean: 0.0, se: 0.0, min: 0.0, each: vec![0.0; ROLLS as usize], end: 0, whole: 0 }, by));
     }
     let s = k.stats(&k.fight(&text)?);
     // не ротация на шесть кругов, если их нет хотя бы в половине раскладов: это тоже ответ, «не играется»

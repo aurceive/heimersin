@@ -26,8 +26,8 @@
 
 use std::time::Instant;
 
-use pronoia::search::beam::{self, Opts, Team, mean};
-use pronoia::search::measure::Measure;
+use pronoia::search::beam::{self, Opts, Team};
+use pronoia::search::measure::{Measure, mean as dps_of};
 
 fn main() {
     ananke::init_threads();
@@ -77,7 +77,7 @@ fn main() {
     let m = measure(energy.as_deref(), rolls);
     let check = measure(more.as_deref(), 4 * rolls);
     let (team, start) = Team::new(&m, &src, rounds, ready, all);
-    let base = mean(&team.each(&m, &start).expect("the rotation has no value"));
+    let base = dps_of(&team.each(&m, &start).expect("the rotation has no value"));
     println!("{}; начало {base:.0} DPS", m.name());
     if lam == 0.0 {
         lam = base;
@@ -103,6 +103,6 @@ fn main() {
     let (Some(o), Some(b)) = (out, best) else { return };
     let text = team.file(&b.rounds);
     std::fs::write(format!("{o}.txt"), &text).expect("write");
-    let again = mean(&team.each(&check, &beam::lines(&text)).expect("value"));
+    let again = dps_of(&team.each(&check, &beam::lines(&text)).expect("value"));
     println!("итог {:.1}, в файле {again:.1} DPS ({:+.2}% к началу)", b.dps, (b.dps / base - 1.0) * 100.0);
 }

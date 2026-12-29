@@ -14,8 +14,8 @@ use ananke::gcsl::names::Stat;
 use ananke::stats::FULL_STATS;
 use rayon::prelude::*;
 
-use super::journal::{Build, Journal, Look, SURE, build};
-use super::measure::{FAILED, Measure, Outcome};
+use super::journal::{Build, Journal, Look, SURE, build, dps};
+use super::measure::{FAILED, Measure, Outcome, best_end};
 use crate::build::{Art, TeamConfig};
 use crate::kqms::{CIRCLET, SANDS, sub};
 
@@ -114,21 +114,21 @@ impl<'a> Scorer<'a> {
         let (mut buf, mut adj) = (Vec::new(), Vec::new());
         let (mut roots, slow) = (None, grad.is_some());
         let n = j.parts.len() as f64;
-        let v = Measure::mean(j.parts.iter().enumerate().map(|(i, f)| {
-            let k = 60.0 / f.frames.max(1) as f64;
-            let d = match grad.as_deref_mut() {
-                Some(g) => f.gradient(&b, k / n, g, &mut buf, &mut adj),
-                None => f.damage(&b, &mut buf),
-            };
-            match d {
-                Some(d) => Some(Outcome { value: d * k, whole: j.whole[i] }),
+        let all: Vec<Option<Outcome>> = j.parts.iter().enumerate().map(|(i, f)| {
+            match dps(f, &b, &mut buf) {
+                Some(dps) => Some(Outcome { dps, whole: j.whole[i] }),
                 // ход боя мог измениться: этот расклад играется заново
                 None => {
                     let r = roots.get_or_insert_with(|| self.m.fight(&self.team.text(arts)).map(|f| self.m.roots(&f)).unwrap_or_default());
                     r.get(i).and_then(|f| self.m.outcome(f.clone()))
                 }
             }
-        }));
+        }).collect();
+        if let Some(g) = grad.as_deref_mut() {
+            let e = best_end(&all.iter().flatten().map(|o| o.dps).collect::<Vec<_>>()).0;
+            j.parts.iter().for_each(|f| _ = f.gradient(&b, e, 60.0 / f.frames(e).max(1) as f64 / n, g, &mut buf, &mut adj));
+        }
+        let v = Measure::mean(all);
         if roots.is_none() && !slow && self.worth.load(Ordering::Relaxed) && !j.count(&b, &self.still) {
             self.worth.store(false, Ordering::Relaxed);
         }

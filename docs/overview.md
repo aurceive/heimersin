@@ -9,7 +9,7 @@ in the [archive](archive/overview-2026-12-22.md).
 | Part | State |
 | --- | --- |
 | **Site** | The Base, own teams, inventory, artifact picking and rotation search, all calculated in the browser ([site.md](site.md)) |
-| **Base** | 28 teams, 54 rotations, 9 301 calculations by engine version 5 ([base.md](base.md)) |
+| **Base** | 28 teams, 54 rotations, 9 301 calculations by engine version 6 ([base.md](base.md)) |
 | **ananke** | 131 characters, 253 weapons and 34 sets with their four-piece bonus ([architecture.md](architecture.md)) |
 | **Damage formula** | Made from the fight itself and equal to it to the last bit ([journal.md](journal.md)) |
 | **Rotation search** | From nothing in a minute, the same code on the site ([search/solve.md](search/solve.md)) |

@@ -57,12 +57,12 @@ pub fn score(m: &Model, t: &Task) -> Result<Score, String> {
     let f = c.fight(&src)?;
     let one = |g: Fight| {
         let mut g = g;
-        c.play(&mut g).map(|_| (c.value(&g), g.sim.dropped > 0, g.sim.result().0))
+        c.play(&mut g).map(|_| (c.value(&g), g.sim.dropped > 0, g.sim.results()))
     };
     let v: Vec<_> = c.roots(&f).into_par_iter().map(one).collect::<Result<_, String>>()?;
     let skipped = v.iter().filter(|x| x.1).count();
-    let length: f64 = v.iter().map(|x| x.2 as f64).sum::<f64>() / v.len() as f64;
-    let s = c.stats_of(v.into_iter().map(|x| Some(x.0)).collect());
+    let s = c.stats_of(v.iter().map(|x| Some(x.0)).collect());
+    let length: f64 = v.iter().map(|x| x.2[s.end.min(x.2.len() - 1)].0 as f64).sum::<f64>() / v.len() as f64;
     Ok(Score {
         mean: s.mean,
         se: s.se,

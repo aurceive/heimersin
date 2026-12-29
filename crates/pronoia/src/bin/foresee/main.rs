@@ -94,7 +94,7 @@ impl<'a> Table<'a> {
         g.extend(self.empty.clone(), self.m.d).ok()?;
         self.m.play(&mut g).ok()?;
         let v = self.m.value(&g);
-        (g.sim.dropped == 0 && (v.whole || !g.sim.run.ended)).then_some(Played { dps: v.value, ends })
+        (g.sim.dropped == 0 && (v.whole || !g.sim.run.ended)).then_some(Played { dps: v.value(), ends })
     }
 
     fn all(&self, team: &Team, r: &Rot, n: usize) -> Option<Vec<Played>> {

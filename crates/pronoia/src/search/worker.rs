@@ -9,8 +9,8 @@ use std::collections::HashSet;
 use serde::{Deserialize, Serialize};
 
 use super::acts::{self, Act};
-use super::beam::{self, Team, mean};
-use super::measure::{LAG, Measure, SEARCH_SEED};
+use super::beam::{self, Team};
+use super::measure::{Dps, LAG, Measure, SEARCH_SEED, mean};
 use super::plan::{self, Carry, Round, Exit, Plan, Planner};
 use super::ready::unfold;
 use super::polish::{self, Around, Kick, Polish, Rot};
@@ -102,7 +102,7 @@ pub enum Done {
     /// Ничего лучше.
     Nothing,
     /// DPS каждой ротации в каждом раскладе.
-    Values(Vec<Vec<f64>>),
+    Values(Vec<Vec<Dps>>),
 }
 
 pub struct Worker {
@@ -181,15 +181,15 @@ impl Worker {
 
     /// DPS ротации в каждом раскладе меры. Невозможное действие обнуляет расклад, и программа, которая кончилась раньше
     /// шести кругов, — тоже: иначе короткий бой выглядел бы удачей. Бой, который встал без энергии, входит своим DPS.
-    fn values(&self, m: &Measure, r: &Rot) -> Vec<f64> {
+    fn values(&self, m: &Measure, r: &Rot) -> Vec<Dps> {
         let one = |mut g: Fight| {
             let ok = m.play(&mut g).is_ok() && g.sim.dropped == 0;
             let v = m.value(&g);
-            if ok && (v.whole || !g.sim.run.ended) { v.value } else { 0.0 }
+            if ok && (v.whole || !g.sim.run.ended) { v.dps } else { Dps::default() }
         };
         match m.fight(&self.file(r)) {
             Ok(f) => m.roots(&f).into_par_iter().map(one).collect(),
-            Err(_) => vec![0.0; m.rolls.len()],
+            Err(_) => vec![Dps::default(); m.rolls.len()],
         }
     }
 
@@ -364,8 +364,8 @@ mod tests {
         bad[5] = read("prune skill, attack:3");
         let m = w.measure(Fights::Search);
         let m = Measure { rolls: m.rolls[..3].to_vec(), ..m };
-        assert!(w.values(&m, &good).iter().all(|x| *x > 1000.0));
-        assert_eq!(w.values(&m, &bad), [0.0; 3]);
+        assert!(w.values(&m, &good).iter().all(|x| x[0] > 1000.0));
+        assert_eq!(w.values(&m, &bad), [Dps::default(); 3]);
     }
 
     /// Чистка ничего не убирает ценой круга, встряска и спуск отдают то, что сыграно на самом деле.

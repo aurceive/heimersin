@@ -31,7 +31,7 @@ fn found_rounds_replay_as_config() {
     m.play(&mut f).unwrap();
     let o = m.value(&f);
     assert!(o.whole && f.sim.dropped == 0);
-    assert!((o.value - found).abs() <= 1.0, "{} и {found}", o.value);
+    assert!((o.value() - found).abs() <= 1.0, "{} и {found}", o.value());
 }
 
 /// Даника, выходя на поле, сама делает навык. Он есть в следе, но в программу попасть не должен.
@@ -70,5 +70,5 @@ fn ready_bursts_and_other_rounds() {
     let m = Measure::new(4800, 2);
     let mut f = m.fight(&got).unwrap();
     m.play(&mut f).unwrap();
-    assert!((m.value(&f).value - found).abs() <= 1.0);
+    assert!((m.value(&f).value() - found).abs() <= 1.0);
 }

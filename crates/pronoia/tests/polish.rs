@@ -1,7 +1,7 @@
 //! Спуск правками кругов (`search/polish.rs`): результат — настоящая ротация с тем же DPS, что и при игре заново.
 
 use pronoia::search::beam::Team;
-use pronoia::search::measure::Measure;
+use pronoia::search::measure::{Measure, mean};
 use pronoia::search::polish::{Kick, Polish, even};
 
 /// Пара Прюн + Сахароза из доказательства, шесть одинаковых кругов.
@@ -24,7 +24,7 @@ fn descent_and_kicks_give_a_real_rotation() {
     assert!(d > was * 1.02, "{was} -> {d}");
     // тот же DPS, если сыграть заново с начала — и у пути, и у файла
     assert_eq!(p.value(&x), Some(d));
-    let each = |c: &[String]| team.each(&m, c).expect("six rounds")[0];
+    let each = |c: &[String]| mean(&team.each(&m, c).expect("six rounds"));
     assert!((each(&p.write(&x)) - d).abs() < 1e-6 * d);
     // встряски только улучшают
     let n = std::cell::Cell::new(0);

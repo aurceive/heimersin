@@ -12,7 +12,7 @@ use rayon::prelude::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 
-use super::measure::{FAILED, Measure, Outcome};
+use super::measure::{Dps, FAILED, Measure, Outcome, best_end};
 use super::taped::measure::Measure as Taped;
 
 /// Урон ротации по всем раскладам меры.
@@ -96,7 +96,7 @@ impl Journal {
     pub fn mean(&self, b: &Build, buf: &mut Vec<f64>) -> Option<f64> {
         let mut v = Vec::with_capacity(self.parts.len());
         for (f, &whole) in self.parts.iter().zip(&self.whole) {
-            v.push(Some(Outcome { value: f.damage(b, buf)? * 60.0 / f.frames.max(1) as f64, whole }));
+            v.push(Some(Outcome { dps: dps(f, b, buf)?, whole }));
         }
         Some(Measure::mean(v))
     }
@@ -107,7 +107,7 @@ impl Journal {
         if t.still.iter().zip(b).any(|(s, x)| s.is_some_and(|s| s.to_bits() != x.to_bits())) {
             return Look::Unknown;
         }
-        t.mean.damage(b, buf).map_or(Look::Broken, Look::About)
+        t.mean.damage(b, buf).map_or(Look::Broken, |_| Look::About((0..t.mean.ends()).map(|e| t.mean.by(e, buf)).fold(f64::MIN, f64::max)))
     }
 
     /// One more build is counted by the formulas. After enough of them the table is made, for builds that have the same
@@ -119,9 +119,10 @@ impl Journal {
         }
         let still: Vec<Option<f64>> = b.iter().zip(still).map(|(x, s)| s.then_some(*x)).collect();
         let n = self.parts.len() as f64;
-        let parts: Vec<(&Formula, f64)> = self.parts.iter().map(|f| (&**f, 60.0 / f.frames.max(1) as f64 / n)).collect();
+        let ends = self.parts.iter().map(|f| f.ends()).max().unwrap_or(1);
+        let parts: Vec<(&Formula, Vec<f64>)> = self.parts.iter().map(|f| (&**f, (0..ends).map(|e| 60.0 / f.frames(e).max(1) as f64 / n).collect())).collect();
         // a build that fails too often has no mean to look up, and says nothing about the others
-        if Measure::mean(self.whole.iter().map(|&whole| Some(Outcome { value: 0.0, whole }))) == FAILED {
+        if Measure::mean(self.whole.iter().map(|&whole| Some(Outcome { dps: Dps::default(), whole }))) == FAILED {
             return true;
         }
         let Some(mean) = Formula::collapse(&parts, &still, GAIN) else { return false };
@@ -135,11 +136,25 @@ impl Journal {
         self.parts.iter().map(|f| f.bytes()).sum::<usize>() + table
     }
 
-    /// Урон и длина боя в каждом раскладе; `None` — ход боя мог измениться.
-    pub fn each(&self, b: &Build) -> Vec<Option<(f64, i32)>> {
+    /// The possible ends of the fight in every roll, frames and damage; `None` — ход боя мог измениться.
+    pub fn each(&self, b: &Build) -> Vec<Option<Vec<(i32, f64)>>> {
         let mut buf = Vec::new();
-        self.parts.iter().map(|f| f.damage(b, &mut buf).map(|d| (d, f.frames))).collect()
+        self.parts.iter().map(|f| f.damage(b, &mut buf).map(|_| (0..f.ends()).map(|e| (f.frames(e), f.by(e, &buf))).collect())).collect()
     }
+
+    /// The derivatives of the mean DPS by the stats, added to `grad`; `false` if some fight may go another way.
+    pub fn gradient(&self, b: &Build, grad: &mut [f64], buf: &mut Vec<f64>) -> bool {
+        let Some(all) = self.parts.iter().map(|f| dps(f, b, buf)).collect::<Option<Vec<Dps>>>() else { return false };
+        let (e, n, mut adj) = (best_end(&all).0, all.len() as f64, vec![]);
+        self.parts.iter().for_each(|f| _ = f.gradient(b, e, 60.0 / f.frames(e).max(1) as f64 / n, grad, buf, &mut adj));
+        true
+    }
+}
+
+/// The DPS of one fight by its formula; `None` if it may go another way.
+pub fn dps(f: &Formula, b: &Build, buf: &mut Vec<f64>) -> Option<Dps> {
+    f.damage(b, buf)?;
+    Some(std::array::from_fn(|e| f.by(e, buf) * 60.0 / f.frames(e).max(1) as f64))
 }
 
 /// Имя стата по его номеру в сборке: герой и стат.
@@ -155,7 +170,7 @@ fn tail(t: ananke::sim::rotation::Tail) -> engine::sim::rotation::Tail {
     match t {
         A::None => engine::sim::rotation::Tail::None,
         A::Hits => engine::sim::rotation::Tail::Hits,
-        A::Even => engine::sim::rotation::Tail::Even,
+        A::Best => engine::sim::rotation::Tail::Best,
     }
 }
 
@@ -167,8 +182,7 @@ fn record(t: &Taped, src: &str, which: &[usize]) -> SimResult<Vec<(Formula, bool
         let one = if t.rolls.is_empty() { t.clone() } else { Taped { rolls: vec![t.rolls[i].clone()], ..t.clone() } };
         let mut f = one.roots(&root).swap_remove(0);
         one.play(&mut f)?;
-        let (frames, damage) = f.sim.result_num();
-        out.push((journal::formula(damage, frames), one.value(&f).whole));
+        out.push((journal::formula(&f.sim.results()), one.value(&f).whole));
         drop(f);
         journal::rollback(start);
     }

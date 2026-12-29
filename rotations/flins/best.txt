@@ -1,5 +1,5 @@
 # Лучшая сейчас пара «ротация + сборка» flins: шесть кругов, со второго по шестой одинаковые; случайные энергия и задержка 0–10 кадров перед каждым действием (docs/theory/rotation.md). Строка — круг.
-# score -rot 6 — 148 419 ± 138 DPS. Прежний рекорд с разными кругами — history/2026-12-26-uneven.txt, по нынешнему правилу он даёт 141 381.
+# score -rot 6 — 148 224 ± 135 DPS, engine version 6. The former record: history/2026-12-26-uneven.txt.
 options swap_delay=12 iteration=1000;
 
 flins char lvl=90/90 cons=0 talent=10,10,10;
@@ -26,7 +26,7 @@ sucrose add set="vv" count=4;
 sucrose add stats hp=4780 atk=311 em=186.5 em=186.5 em=186.5;
 sucrose add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*3 def=19.68*2 def%=0.062*2 em=19.82*6 er=0.0551*2 cr=0.0331*12 cd=0.0662*7;
 
-target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=999999999; # standard ST target
+target lvl=105 resist=0.1 radius=2 pos=0,2.4 hp=999999999; # standard ST target
 energy every interval=600,601 amount=1; # standard Energy drops
 
 active columbina;

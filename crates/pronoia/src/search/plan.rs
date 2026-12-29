@@ -4,7 +4,7 @@
 use rayon::prelude::*;
 
 use super::acts;
-use super::measure::Measure;
+use super::measure::{Dps, Measure};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Exit {
@@ -179,11 +179,12 @@ impl Planner {
         let mut v = m.roots(&f);
         v.truncate(k);
         let n = v.len() as f64;
-        v.into_iter().try_fold((0.0, 0.0), |(d, t), mut g| {
+        let (dps, time) = v.into_iter().try_fold((Dps::default(), 0.0), |(d, t), mut g| {
             m.play(&mut g).ok()?;
             let o = m.value(&g);
-            (o.whole && g.sim.dropped == 0).then(|| (d + o.value / n, t + g.sim.result().0 as f64 / 360.0 / n))
-        })
+            (o.whole && g.sim.dropped == 0).then(|| (std::array::from_fn(|e| d[e] + o.dps[e] / n), t + g.sim.result().0 as f64 / 360.0 / n))
+        })?;
+        Some((dps.into_iter().fold(f64::MIN, f64::max), time))
     }
 
     /// Лучший из вариантов, если он лучше нынешнего. Когда раскладов много, все варианты играют на

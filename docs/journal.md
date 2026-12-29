@@ -31,6 +31,9 @@ So the rules of damage are not written twice. Symbolic numbers inside the fight 
 | `crates/pronoia/src/bin/journal.rs` | comparison with the fight: `journal config.txt -near` |
 | `crates/pronoia/tests/journal.rs` | the same in tests, on six teams |
 
+**Several ends.** The last round may be as long as any of the second to the fifth ([rotation.md](theory/rotation.md#the-end-of-a-fight)), so a formula gives the damage by each
+of the four ends in one pass. Which one counts is decided by the mean over all rolls.
+
 ## What the course of a fight depends on
 
 Main stats and substats were changed, weapons and sets were not.

@@ -30,12 +30,27 @@ Decided by the user on 2026-12-26. A program is six records of a round, one reco
 
 ## The end of a fight
 
-**The last round lasts as long as the mean of the second to the fifth** in the same fight, to a frame. The end of the fifth plus this length is the end.
+**The last round lasts as long as the second, the third, the fourth or the fifth** in the same fight, to a frame, whichever gives the most DPS. The end of the fifth plus this length is the end.
 
+- **Which of the four** is chosen once for a rotation with its build, by the mean over all fights: "as long as round three", not "as long as the luckiest round of this fight".
 - **The actions ended earlier:** the fight waits, hits continue to land.
-- **The actions go on longer:** the damage after the end does not count. So there is no gain in cutting the last round short.
+- **The actions go on longer:** the damage after the end does not count.
 - **With random energy** every fight has its own length. A fight that stopped without energy counts whole.
 - **The result is DPS:** the damage divided by the length.
+
+### Why the best one, and what it costs
+
+Decided by the user on 2026-12-29. Before that it was the mean of the second to the fifth.
+
+- **The mean could be shorter than any usual round.** Neuvillette's second round lasts 14 s and the others 26 s; the mean of 23 s cut the last one short and gave 0.9 % too much.
+- **Chosen in every fight apart, it would pay for luck.** The delays make equal rounds differ by a few frames, and the best of four is always a little lucky: +0.1 to +0.2 % for almost every rotation of the base.
+  Chosen once for all fights, it changes nothing where the rounds are equal (within 0.03 %).
+- **It can still be gamed a little.** If "burst if ready" makes one round shorter than the rest, the last one is cut at that length after its strongest part. Of the 54 rotations of the base this gives Arlecchino 1.6 %,
+  a former one of Flins 1.2 % and Nilou 0.7 % over the old rule, the others 0.5 % at most. Searches of 45 s under the new rule found at most 1.9 %, and for Nilou one that is 0.3 % worse by the old rule and 0.2 % better by the new one.
+  The old rule was gamed too: a search under it made one round of 15 s among rounds of 25 s for 0.5 %.
+- **What bounds it:** the second to the sixth are the same letter by letter, so nothing can be saved up for the end; only actions "if ready" make rounds differ, and only one round of six is cut.
+
+Measured on 2026-12-29 on 300 rolls: the base with the enemy of level 100, the searches with level 105.
 
 Comparisons with gcsim use `score -notail`: both end with the last action, because gcsim has no such rule. The proofs (`prove`) and `score -hits` still
 use an older rule: count the hits of the last actions, 2 s at most.

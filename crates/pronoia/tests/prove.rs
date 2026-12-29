@@ -105,7 +105,7 @@ fn one_round_equals_brute_force() {
                 let (_, _, o) = play(*first, &text, true);
                 // круг полон — дальше бой только длиннее; смена его кончает
                 let more = end <= LIMIT && !(o.whole && *a == "swap");
-                Some((if o.whole { o.value } else { 0.0 }, more.then_some((*first, to, text))))
+                Some((if o.whole { o.value() } else { 0.0 }, more.then_some((*first, to, text))))
             };
             all.iter().filter_map(one).collect()
         };

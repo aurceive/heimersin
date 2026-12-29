@@ -3,8 +3,8 @@
 use ananke::sim::Flags;
 use ananke::sim::data::{Canon, Words};
 use ananke::sim::eval::Fight;
-use pronoia::search::measure::{FAILED, Measure, Outcome};
-use ananke::sim::rotation::Tail;
+use pronoia::search::measure::{Dps, FAILED, Measure, Outcome, best_end};
+use ananke::sim::rotation::{ENDS, Tail};
 use ananke::sim::run::Step;
 use ananke::sim::trace::new_fight_with;
 
@@ -111,9 +111,11 @@ fn energy_layouts_average_and_repeat() {
     let m = Measure::new(14400, 6).energy(480, 720, 4, 1);
     let f = m.fight(src).unwrap();
     assert_eq!((f.sim.energy.start, f.sim.energy.end), (480, 720));
-    let each: Vec<f64> = m.roots(&f).into_iter().map(|g| m.outcome(g).unwrap().value).collect();
+    let each: Vec<Dps> = m.roots(&f).into_iter().map(|g| m.outcome(g).unwrap().dps).collect();
     assert_eq!(each.len(), 4);
-    let mean = each.iter().sum::<f64>() / 4.0;
+    let (end, mean) = best_end(&each);
+    let each: Vec<f64> = each.iter().map(|x| x[end]).collect();
+    assert_eq!(mean, each.iter().sum::<f64>() / 4.0);
     assert_eq!(m.score(f.clone()), mean);
     assert_eq!(m.stats(&f).each, each);
     assert_eq!(Measure::new(14400, 6).energy(480, 720, 4, 1).score(f.clone()), mean);
@@ -134,7 +136,7 @@ fn check_layouts_are_not_the_search_ones() {
 /// Сорванный бой входит в среднее; оценки нет, когда сорвана больше чем половина или есть ошибка.
 #[test]
 fn broken_fights_count_in_the_mean() {
-    let o = |value, whole| Some(Outcome { value, whole });
+    let o = |value, whole| Some(Outcome { dps: [value; ENDS], whole });
     assert_eq!(Measure::mean([o(300.0, true), o(200.0, true), o(100.0, false)]), 200.0);
     assert_eq!(Measure::mean([o(300.0, true), o(200.0, false), o(100.0, false)]), FAILED);
     assert_eq!(Measure::mean([o(300.0, true), None]), FAILED);
@@ -287,30 +289,51 @@ fn teams_of_one_and_two_have_rounds() {
     assert_eq!(f.sim.rotation_count(), 0);
 }
 
-/// The last round lasts as long as rounds two to five do on average: damage after that does not count, and if the actions
+/// The last round may last as long as round two, three, four or five: damage after that does not count, and if the actions
 /// end earlier, the fight waits.
 #[test]
-fn the_last_round_is_as_long_as_the_average() {
+fn the_last_round_is_as_long_as_a_former_one() {
     let src = include_str!("../../../rotations/mizuki/best.txt");
     let m = Measure::new(15000, 6).energy(480, 720, 24, 5);
     let plain = m.clone().ending(Tail::None);
-    // the actions of the sixth round are shorter than the average round, then longer
+    // the actions of the sixth round are shorter than the others, then longer
     for more in ["", "wait(900);\n"] {
         let src = format!("{src}\n{more}");
         let long = plain.fight(&format!("{src}wait(2000);\n")).unwrap();
-        for (f, mut g) in m.roots(&m.fight(&src).unwrap()).into_iter().zip(plain.roots(&long)) {
+        for (f, g) in m.roots(&m.fight(&src).unwrap()).into_iter().zip(plain.roots(&long)) {
             let mut f = f;
             m.play(&mut f).unwrap();
             let c = &f.sim.rotations.closed;
-            let end = c[4] + ((c[4] - c[0]) as f64 / 4.0).round() as i32;
-            while g.sim.f < end {
-                assert_eq!(g.to_boundary().unwrap(), Step::Frame);
-                g.frame().unwrap();
-            }
-            assert_eq!(f.sim.result(), (end, g.sim.combat.total_damage), "{more}");
-            assert!(m.value(&f).whole);
+            let ends: Vec<(i32, f64)> = (0..4)
+                .map(|k| {
+                    let (mut g, end) = (g.clone(), c[4] + c[k + 1] - c[k]);
+                    while g.sim.f < end {
+                        assert_eq!(g.to_boundary().unwrap(), Step::Frame);
+                        g.frame().unwrap();
+                    }
+                    (end, g.sim.combat.total_damage)
+                })
+                .collect();
+            assert_eq!(f.sim.results(), ends, "{more}");
+            let o = m.value(&f);
+            assert!(o.whole);
+            assert_eq!(o.dps.to_vec(), ends.iter().map(|e| e.1 * 60.0 / e.0 as f64).collect::<Vec<_>>());
+            // alone, a fight has the end that is the best for it
+            let (len, damage) = f.sim.result();
+            assert!((damage * 60.0 / len as f64 - o.value()).abs() < 1e-6);
         }
     }
+}
+
+/// The length of the last round is chosen for the rotation, not in every fight: a fight where another round happened to be
+/// luckier does not raise the mean.
+#[test]
+fn the_end_is_chosen_once_for_all_fights() {
+    let o = |dps| Some(Outcome { dps, whole: true });
+    let fights = [o([100.0, 130.0, 90.0, 90.0]), o([120.0, 80.0, 90.0, 90.0])];
+    assert_eq!(Measure::mean(fights), 110.0);
+    let s = Measure::new(9000, 6).stats_of(fights.to_vec());
+    assert_eq!((s.mean, s.end, s.each), (110.0, 0, vec![100.0, 120.0]));
 }
 
 /// Two rotations in one line are not six rounds: the limit would cut the program at the third line.

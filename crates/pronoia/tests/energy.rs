@@ -32,7 +32,7 @@ fn bursts_wait_for_energy() {
         let mut f = m.roots(&m.fight(s).unwrap()).swap_remove(0);
         assert!(f.sim.chars.iter().all(|c| c.energy == 0.0) && !f.sim.energy.active, "пустой старт, выпадений нет");
         m.play(&mut f).unwrap();
-        (m.value(&f).value, f.sim.dropped)
+        (m.value(&f).value(), f.sim.dropped)
     };
     let ((was, _), (now, dropped)) = (play(&text), play(&got));
     assert!(now > was && dropped == 0, "{was} → {now}\n{got}");

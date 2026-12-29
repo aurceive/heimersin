@@ -84,13 +84,13 @@ fn main() {
             let by = j.each(&build(&text).expect("build"));
             let real = m.roots(&m.fight(&text).expect("fight")).into_iter().map(|mut f| {
                 m.play(&mut f).expect("fight");
-                f.sim.result_num()
+                f.sim.results()
             });
             let mut n = [0; 4];
-            for ((x, (len, dmg)), base) in by.iter().zip(real).zip(&j.parts) {
+            for ((x, ends), base) in by.iter().zip(real).zip(&j.parts) {
                 let k = match x {
-                    Some((d, l)) => (d.to_bits() != dmg.to_bits() || *l != len) as usize,
-                    None => 2 + (len == base.frames) as usize,
+                    Some(x) => (*x != ends) as usize,
+                    None => 2 + (ends.iter().enumerate().all(|(e, x)| x.0 == base.frames(e))) as usize,
                 };
                 n[k] += 1;
             }
@@ -116,7 +116,7 @@ fn main() {
         let t = Instant::now();
         let mut sum = 0.0;
         for b in &some {
-            sum += j.each(b).iter().flatten().map(|x| x.0).sum::<f64>();
+            sum += j.each(b).iter().flatten().map(|x| x[0].1).sum::<f64>();
         }
         let one = t.elapsed().as_secs_f64() / (some.len() * j.parts.len()) as f64;
         std::hint::black_box(sum);

@@ -124,7 +124,7 @@ impl Model {
                 }
             }
         }
-        out += "options swap_delay=12 iteration=1000;\ntarget lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;\n";
+        out += "options swap_delay=12 iteration=1000;\ntarget lvl=105 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;\n";
         if !self.dry {
             out += "energy every interval=600,601 amount=1;\n";
         }

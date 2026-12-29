@@ -3,7 +3,7 @@
 //! `score [-rot n] [-hits | -notail] [-gcsim] [-energy от,до,k | -fixed] [-lag от,до] [-d кадров] config.txt ...`
 //!
 //! Без `-rot` бой идёт до конца программы. Печатает число ротаций, их границы, длину боя, урон и
-//! DPS. Последняя ротация длится как средняя со второй до предпоследней (docs/theory/rotation.md); без `-rot` бой
+//! DPS. Последняя ротация длится как одна из второй–пятой, самая выгодная (docs/theory/rotation.md); без `-rot` бой
 //! кончается последним действием. `-hits` — прежним правилом, `-notail` — самим действием, как в gcsim.
 //! Первая строка — один бой без случайности. С `-rot` вторая — среднее по случайной энергии
 //! противника и атак (по умолчанию `-energy 480,720,300`), это и есть цель; расклады — проверочные,
@@ -17,7 +17,7 @@ use ananke::sim::run::Step;
 use rayon::prelude::*;
 
 fn main() {
-    let (mut rot, mut d, mut tail, mut gcsim) = (0u32, 30000, Tail::Even, false);
+    let (mut rot, mut d, mut tail, mut gcsim) = (0u32, 30000, Tail::Best, false);
     let (mut energy, mut fixed, mut lag): (Option<String>, bool, Option<String>) = (None, false, None);
     let mut first: Option<Stats> = None;
     let mut files = Vec::new();
