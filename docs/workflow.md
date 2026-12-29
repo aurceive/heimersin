@@ -2,15 +2,15 @@
 
 ## Eight kinds of knowledge
 
-They differ in what makes a line out of date. Think of an oven: we want bread, we know how ovens are
-built, we know the laws of heat, we read how hot this wood burns, we test-fire, we built an oven, it bakes
+They differ in what makes a line out of date. Think of an oven: we want an oven, we know how ovens are
+built, we know the laws of heat, we read how hot this wood burns, we test-fire, we built the oven, it bakes
 bread, and we remember why it has one door. The names are rare on purpose: as tags they do not collide
 with the words of the code. The user calls them Интенция, Органон, Номос, Эмпирика, Пейра, Эргон,
 Карпос, Рацио.
 
 | Kind | What it is | Goes out of date when |
 | --- | --- | --- |
-| **Intention** | the goal, the task, the conditions we chose | we want something else |
+| **Intention** | what we want to make and what it should be like: goals, tasks, the conditions we chose | we want something else |
 | **Organon** | how to act: methods, pipeline, instructions, roles, design principles | a better way is found |
 | **Nomos** | general statements about how things work: the laws of a rotation | an experiment refutes it |
 | **Empirics** | what we found out about the world outside: frames, scalings, game mechanics, how other programs behave | a better source appears, or the game changes |
@@ -21,6 +21,8 @@ with the words of the code. The user calls them Интенция, Органон
 
 Where two kinds are easy to confuse:
 
+- **Intention, ergon or karpos.** Intention is the oven we want, ergon the oven that stands, karpos the bread. "A site
+  where people add their rotations" is intention; a rotation found and its DPS are karpos, not a goal.
 - **Nomos or organon.** Ask "is it true?" or "is it a good way?". "A burst in one round takes energy from
   the next" is nomos. "Choose the period first, then the casts" is organon.
 - **Organon or ergon.** If it can be told without naming our program, it is organon. How `solve` divides its
