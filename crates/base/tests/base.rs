@@ -30,7 +30,7 @@ fn the_base_keeps_its_own_rules() {
     }
     for c in &b.calcs {
         let r = b.rotations.iter().find(|r| r.id == c.rotation).expect("rotation");
-        let m = r.with(&c.characters, c.energy);
+        let m = c.model(r);
         assert_eq!(problems(&m), Vec::<String>::new(), "{}", c.id);
         assert_eq!(Rotation::new(&m, "", "").id, r.id);
         assert_eq!(base::data::Calc::id(&r.id, &m, &c.engine, c.version), c.id);
@@ -81,6 +81,37 @@ fn conditions_are_strict() {
         let e = check(&t).unwrap_err().join("; ");
         assert!(e.contains(why), "{to}: {e}");
     }
+}
+
+/// An upgrade turned off survives a config, changes the damage and does not get into the base; the version of the game is in the record.
+#[test]
+fn upgrades_and_versions_of_the_game() {
+    let on = Model::parse(&config("varka/best.txt")).unwrap();
+    assert!(on.characters.iter().all(|h| h.off.is_empty()) && !on.text().unwrap().contains("hexerei"));
+    let mut off = on.clone();
+    for h in off.characters.iter_mut().filter(|h| ananke::game::upgrades(&h.key).any(|u| u.key == "hexerei")) {
+        h.off = vec!["hexerei".into()];
+    }
+    off.dry = true;
+    assert_eq!(Model::parse(&off.text().unwrap()).unwrap(), off);
+    off.dry = on.dry;
+    assert!(problems(&off).join("; ").contains("hexerei") && check(&off.text().unwrap()).is_err());
+    let r = Rotation::new(&on, "", "");
+    let (a, b) = (count(&r, &on, "").unwrap(), count(&r, &off, "").unwrap());
+    assert!(b.mean < 0.95 * a.mean, "{} and {}", a.mean, b.mean);
+    assert_ne!(a.id, b.id);
+
+    let mut odd = on.clone();
+    odd.characters[0].off = vec!["wings".into()];
+    assert!(odd.text().is_err());
+
+    assert_eq!((a.game, a.current()), (ananke::game::CURRENT, true));
+    let mut later = on.clone();
+    later.game = Some("99.0 v2".parse().unwrap());
+    assert_eq!(Model::parse(&later.text().unwrap()).unwrap(), later);
+    assert!(count(&r, &later, "").unwrap_err().contains("99.0 v2"));
+    let text = serde_json::to_string(&a).unwrap();
+    assert!(text.contains(&format!("\"game\":\"{}\"", ananke::game::CURRENT)));
 }
 
 /// Only the first round may differ, and one line holds exactly one round.

@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 
+use ananke::game::{Game, upgraded, upgrades};
 use ananke::gcsl::{self, config};
 use pronoia::search::beam;
 use pronoia::search::measure::Measure;
@@ -44,6 +45,9 @@ pub struct Character {
     /// above are only kept for a return to them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub own: Option<BTreeMap<String, f64>>,
+    /// Upgrades the character does not have, by the keys of [`ananke::game::UPGRADES`]. Usually none: everything is opened.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub off: Vec<String>,
 }
 
 pub const TOP: [i64; 2] = [90, 90];
@@ -63,6 +67,9 @@ pub struct Model {
     pub rounds: Vec<String>,
     /// Без энергии: пусто на старте, враги её не дают.
     pub dry: bool,
+    /// The version of the game to play by; without it, the current one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub game: Option<Game>,
 }
 
 impl Character {
@@ -108,8 +115,12 @@ impl Model {
                 return Err(format!("{n} в отряде дважды"));
             }
             let [a, b, c] = h.talents;
-            let dry = if self.dry { " +params=[start_energy=0]" } else { "" };
-            out += &format!("{n} char lvl={}/{} cons={} talent={a},{b},{c}{dry};\n", h.level[0], h.level[1], h.cons);
+            if let Some(u) = h.off.iter().find(|u| !upgrades(&h.key).any(|x| x.key == **u)) {
+                return Err(format!("{n}: no upgrade {u:?} to turn off"));
+            }
+            let p: Vec<String> = self.dry.then(|| "start_energy=0".to_string()).into_iter().chain(h.off.iter().map(|u| format!("{u}=0"))).collect();
+            let special = if p.is_empty() { String::new() } else { format!(" +params=[{}]", p.join(",")) };
+            out += &format!("{n} char lvl={}/{} cons={} talent={a},{b},{c}{special};\n", h.level[0], h.level[1], h.cons);
             let p: Vec<String> = h.params.iter().map(|(k, v)| Ok(format!("{}={v}", word(k)?))).collect::<Result<_, String>>()?;
             let p = if p.is_empty() { String::new() } else { format!(" +params=[{}]", p.join(",")) };
             out += &format!("{n} add weapon=\"{}\" refine={} lvl={}/{}{p};\n", word(&h.weapon)?, h.refine, h.arm[0], h.arm[1]);
@@ -124,7 +135,9 @@ impl Model {
                 }
             }
         }
-        out += "options swap_delay=12 iteration=1000;\ntarget lvl=105 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;\n";
+        let game = self.game.map_or(String::new(), |g| format!(" game=\"{g}\""));
+        out += &format!("options swap_delay=12 iteration=1000{game};\n");
+        out += "target lvl=105 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;\n";
         if !self.dry {
             out += "energy every interval=600,601 amount=1;\n";
         }
@@ -177,7 +190,7 @@ impl Model {
         if !plain && !rounds.is_empty() {
             rounds = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).rounds(src).map_err(|e| format!("ротация не сыгралась: {e}"))?;
         }
-        Ok(Model { characters, rounds: rounds.iter().map(|c| canonical(c)).collect(), dry })
+        Ok(Model { characters, rounds: rounds.iter().map(|c| canonical(c)).collect(), dry, game: cfg.settings.game })
     }
 }
 
@@ -218,5 +231,6 @@ fn character(c: &config::Character, team: &TeamConfig, arts: &[Art]) -> Result<C
         level: [c.level, c.max_level],
         arm: [c.weapon.level, c.weapon.max_level],
         own,
+        off: upgrades(&c.key).filter(|u| !upgraded(&c.params, u.key)).map(|u| u.key.to_string()).collect(),
     })
 }

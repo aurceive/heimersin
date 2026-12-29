@@ -287,7 +287,7 @@ async function gearFor(k) {
 async function startGear(k) {
   const x = await gearFor(k);
   if (geared(k)) wearMine(x);
-  return x;
+  return joinUpgrades(x, ed.model);
 }
 const gearWords = () => mine.characters.some(c => geared(low(c.key))) ? T('Yours come in what they wear in your inventory, the others in their best build in the Base.') : T('The gear is their best build in the Base; you can change it.');
 /** Free rolls that fit in one stat: two for every artifact whose main stat is another. */

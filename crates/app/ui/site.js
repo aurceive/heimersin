@@ -15,8 +15,9 @@ const kept = key => { try { return modern(JSON.parse(localStorage.getItem(key)))
 function keep(key, v) {
   try { localStorage.setItem(key, JSON.stringify(v)); } catch { throw new Error('This browser has no space left for saved data'); }
 }
-/** This browser's calculations of one rotation. Those by another engine version are not comparable and are left out. */
-const calcsOf = id => kept('calcs:' + id).filter(c => c.engine === about.engine && c.version === about.version);
+/** This browser's calculations of one rotation. Those by another version of the engine or of
+    the game are not comparable and are left out; the ones that do not name the game are from 7.3. */
+const calcsOf = id => kept('calcs:' + id).filter(c => c.engine === about.engine && c.version === about.version && (c.game || '7.3') === about.game);
 
 /** The team list with this browser's calculations: they may beat the best numbers of the Base. */
 async function teamIndex() {

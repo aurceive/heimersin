@@ -63,6 +63,7 @@ and pull requests refer to them.
 | Т2 | Anastasya's seals: "Doom" («Рок») ends 14 s after them in the game and never in ananke ([registry.md](registry.md), А16) | check whether rotations use it |
 | Т3 | A delay by the kind of press instead of 0–10 for all: repeating a button is almost free, alternating is expensive | needs a recording of real play or the table of Stellar Optimizer |
 | Т4 | A step after a normal attack of Mitya, Faruzan and Yelan | not measured, so the search does not use it |
+| Т11 | Beidou's Witch's Revelation and Albedo's Hexerei: ananke plays both without these upgrades ([game-versions.md](game-versions.md)) | not started |
 | Т10 | Talent tables of 13 older characters from the present gcsim: more digits, a difference of up to 0.007 % | with the next engine version, because the base is counted again |
 
 ## Pronoia

@@ -66,7 +66,7 @@ pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> 
     ch.normal_con = 3;
     ch.burst_con = 5;
     ch.body = super::body("wriothesley");
-    let revelation = p.get("revelation").copied().unwrap_or(1) > 0;
+    let revelation = super::revelation(p);
     ch.state = Box::new(State { revelation, ..State::default() });
     Ok(())
 }

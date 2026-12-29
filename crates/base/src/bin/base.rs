@@ -56,7 +56,7 @@ fn recount(teams: &[String]) {
     let new: Vec<_> = old.par_iter().map(|c| {
         let r = b.rotations.iter().find(|r| r.id == c.rotation).expect("rotation");
         // with some gear a line holds two rounds: that is stored as a rotation that cannot be played
-        play(r, &r.with(&c.characters, c.energy), &c.by).unwrap_or_else(|e| panic!("{}: {e}", c.id))
+        play(r, &c.model(r), &c.by).unwrap_or_else(|e| panic!("{}: {e}", c.id))
     }).collect();
     let up = old.iter().zip(&new).map(|(a, b)| if a.mean > 0.0 { b.mean / a.mean - 1.0 } else { 0.0 });
     let (lo, hi) = up.fold((0.0f64, 0.0f64), |s, x| (s.0.min(x), s.1.max(x)));
@@ -81,7 +81,7 @@ fn more(only: &[String]) {
         // the other levels are left to whoever needs them: the page can calculate the same swaps
         for (energy, level) in kinds.into_iter().filter(|k| k.1.is_empty()) {
             loop {
-                let of = |c: &&Calc| (c.energy, &c.level) == (energy, &level) && c.plays() && b.rotations.iter().any(|r| r.id == c.rotation && r.team == team);
+                let of = |c: &&Calc| (c.energy, &c.level) == (energy, &level) && c.plays() && c.current() && b.rotations.iter().any(|r| r.id == c.rotation && r.team == team);
                 let Some(best) = b.calcs.iter().filter(of).max_by(|x, y| x.mean.total_cmp(&y.mean)) else { break };
                 let r = b.rotations.iter().find(|r| r.id == best.rotation).expect("rotation").clone();
                 let known: Vec<&Calc> = b.calcs.iter().filter(|c| c.rotation == r.id).collect();
@@ -105,7 +105,7 @@ fn best(args: &[String]) {
     let energy = if args.iter().any(|a| a == "-dry") { rules::Energy::None } else { rules::Energy::Usual };
     let c = b.calcs.iter().filter(|c| c.energy == energy && c.level.is_empty() && c.plays()).max_by(|x, y| x.mean.total_cmp(&y.mean)).expect("no calculations");
     let r = b.rotations.iter().find(|r| r.id == c.rotation).expect("rotation");
-    print!("{}", r.with(&c.characters, c.energy).text().expect("config"));
+    print!("{}", c.model(r).text().expect("config"));
 }
 
 fn merge() {

@@ -144,6 +144,8 @@ pub struct Delays {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Settings {
+    /// The version of the game; gcsim has no such option. Without it, [`crate::game::CURRENT`].
+    pub game: Option<crate::game::Game>,
     pub damage_mode: bool,
     pub hitlag: bool,
     pub defhalt: bool,
@@ -187,6 +189,7 @@ impl Default for Config {
                 element: Element::None,
             },
             settings: Settings {
+                game: None,
                 damage_mode: false,
                 hitlag: true,
                 defhalt: true,

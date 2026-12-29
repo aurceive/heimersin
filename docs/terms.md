@@ -12,7 +12,12 @@ One thing has one name. Code, data, addresses, documents and both languages of t
 | R1–R5 of a weapon | refinement | пробуждение | ранг |
 | The attack that ends a fall | plunge | атака в падении | удар в падении |
 | One of the six repeats of a rotation | round | круг | circle |
+| A released version or a build of a beta | game version | версия игры | patch; version alone, if the engine could be meant |
+| Hexerei, Witch's Revelation: what a quest opens for an old character | upgrade | усиление | buff, бафф (a bonus in a fight) |
 | Trying other weapons and sets one change at a time | ranking | рейтинг замен | roster, ростер |
+
+The game calls the upgrades Hexerei, «Ведьмовство», and Witch's Revelation, «Пророчество ведьмы» (the item is Witch's Revelation Case, «Шкатулка
+пророчества ведьмы», checked on 2026-12-29).
 
 Where the game has an official word, it is the word here: отряд, персонаж, набор and «атака в падении» were checked against the game's
 texts on [gi.yatta.moe](https://gi.yatta.moe) (2026-12-29). The game's English word for a team is Party; we say team, as players and

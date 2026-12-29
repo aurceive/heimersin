@@ -19,6 +19,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 9 | Share a team | the team page | 2: the link button, Copy a link to the team |
 | 10 | Find the best known team with a character | any page | 3: Base, Characters in the team, the character |
 | 11 | Record an artifact leveled by +4 in the game | Artifacts | 3: the artifact, the new value, Save |
+| 12 | See the DPS without Hexerei or Witch's Revelation | the team page | 1: the switch |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

@@ -206,7 +206,7 @@ const stays = e => staying.get(e) || staying.set(e, new Set([e.model.characters[
 /** The team with other characters: `list` is [[who leaves, the build of who comes]]. The newcomer takes over the turns. */
 function withMates(m, list) {
   const next = clone(m);
-  for (const [out, x] of list) { next.characters[next.characters.findIndex(y => y.key === out)] = clone(x); handOver(next, out, x.key); }
+  for (const [out, x] of list) { next.characters[next.characters.findIndex(y => y.key === out)] = joinUpgrades(clone(x), m); handOver(next, out, x.key); }
   return next;
 }
 let onlyMates = false;

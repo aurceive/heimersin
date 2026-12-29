@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use ananke::game::{self, CURRENT, FIRST, Game};
 use serde::{Deserialize, Serialize};
 
 use crate::catalog::team_key;
@@ -39,6 +40,9 @@ pub struct Calc {
     pub characters: Vec<Character>,
     pub engine: String,
     pub version: u32,
+    /// The version of the game, apart from the version of the engine. Records from before 2026-12-29 do not name it.
+    #[serde(default = "first")]
+    pub game: Game,
     /// На скольких проверочных раскладах.
     pub rolls: u32,
     pub mean: f64,
@@ -50,6 +54,15 @@ pub struct Calc {
     pub exact: String,
     /// Кто посчитал.
     pub by: String,
+}
+
+fn first() -> Game {
+    FIRST
+}
+
+/// Everything in a team that a version of the game can change.
+fn things(characters: &[Character]) -> impl Iterator<Item = &str> {
+    characters.iter().flat_map(|h| [h.key.as_str(), &h.weapon].into_iter().chain(h.sets.iter().map(|p| p.key.as_str())))
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -154,13 +167,24 @@ impl Rotation {
         Rotation { id, team, author: author.into(), added: added.into(), order, rounds: m.rounds.clone() }
     }
 
-    /// Ротация с этой сборкой.
+    /// Ротация с этой сборкой, by the current version of the game. A stored calculation is played by its own: [`Calc::model`].
     pub fn with(&self, characters: &[Character], energy: Energy) -> Model {
-        Model { characters: characters.to_vec(), rounds: self.rounds.clone(), dry: energy == Energy::None }
+        Model { characters: characters.to_vec(), rounds: self.rounds.clone(), dry: energy == Energy::None, game: None }
     }
 }
 
 impl Calc {
+    /// What was played: the rotation `r` with this build, by the version of the game of the calculation.
+    pub fn model(&self, r: &Rotation) -> Model {
+        Model { game: Some(self.game).filter(|g| *g != CURRENT), ..r.with(&self.characters, self.energy) }
+    }
+
+    /// Nothing of this team has changed in the game since, so the number is about the present game. Others are kept, but not compared
+    /// with these.
+    pub fn current(&self) -> bool {
+        game::same(self.game, CURRENT, things(&self.characters))
+    }
+
     /// Ротация с этой сборкой играется.
     pub fn plays(&self) -> bool {
         2 * self.whole >= self.rolls
@@ -169,7 +193,7 @@ impl Calc {
     /// Расчёт годится для базы: условия соблюдены, номер, уровень и биты — те, что должны быть. Само число так не
     /// проверить, для этого есть повтор ([`crate::count::repeat`]).
     pub fn check(&self, r: &Rotation) -> Result<(), String> {
-        let m = r.with(&self.characters, self.energy);
+        let m = self.model(r);
         let keys = |v: Vec<&String>| team_id(v);
         if self.rotation != r.id || keys(m.characters.iter().map(|h| &h.key).collect()) != r.team || m.characters.iter().zip(&r.order).any(|(h, k)| h.key != *k) {
             return Err("расчёт не этой ротации".into());
@@ -186,9 +210,11 @@ impl Calc {
         Ok(())
     }
 
-    /// Номер расчёта: та же ротация, сборка, условия и версия — тот же расчёт.
+    /// Номер расчёта: та же ротация, сборка, условия и версия — тот же расчёт. Of the version of the game only what it changed in this
+    /// team counts.
     pub fn id(rotation: &str, m: &Model, engine: &str, version: u32) -> String {
-        hash(&format!("{rotation}|{:?}|{}|{engine}|{version}", Energy::of(m), serde_json::to_string(&m.characters).expect("json")))
+        let marks: String = game::marks(m.game.unwrap_or(CURRENT), things(&m.characters)).iter().map(|x| format!("|{x}")).collect();
+        hash(&format!("{rotation}|{:?}|{}|{engine}|{version}{marks}", Energy::of(m), serde_json::to_string(&m.characters).expect("json")))
     }
 
     pub fn level(m: &Model) -> Level {
@@ -241,10 +267,10 @@ impl Base {
         new
     }
 
-    /// Отряд целиком: его ротации и расчёты.
+    /// Отряд целиком: его ротации и расчёты. Calculations of a game that has changed since are left out: they are not comparable.
     pub fn team(&self, id: &str) -> Base {
         let rotations: Vec<Rotation> = self.rotations.iter().filter(|r| r.team == id).cloned().collect();
-        let calcs = self.calcs.iter().filter(|c| rotations.iter().any(|r| r.id == c.rotation)).cloned().collect();
+        let calcs = self.calcs.iter().filter(|c| c.current() && rotations.iter().any(|r| r.id == c.rotation)).cloned().collect();
         Base { rotations, calcs }
     }
 
@@ -291,8 +317,8 @@ mod tests {
     use super::*;
 
     fn rotation(names: [&str; 2], rounds: &[&str]) -> Rotation {
-        let character = |k: &str| Character { key: k.into(), cons: 0, talents: [10; 3], weapon: "x".into(), refine: 1, params: BTreeMap::new(), sets: vec![], sands: "atk%".into(), goblet: "atk%".into(), circlet: "cr".into(), free: [2; 10], level: crate::model::TOP, arm: crate::model::TOP, own: None };
-        Rotation::new(&Model { characters: names.map(character).to_vec(), rounds: rounds.iter().map(|c| c.to_string()).collect(), dry: false }, "я", "2026-12-26")
+        let character = |k: &str| Character { key: k.into(), cons: 0, talents: [10; 3], weapon: "x".into(), refine: 1, params: BTreeMap::new(), sets: vec![], sands: "atk%".into(), goblet: "atk%".into(), circlet: "cr".into(), free: [2; 10], level: crate::model::TOP, arm: crate::model::TOP, own: None, off: vec![] };
+        Rotation::new(&Model { characters: names.map(character).to_vec(), rounds: rounds.iter().map(|c| c.to_string()).collect(), dry: false, game: None }, "я", "2026-12-26")
     }
 
     #[test]
@@ -336,7 +362,7 @@ mod tests {
         for c in &b.calcs {
             let r = b.rotations.iter().find(|r| r.id == c.rotation).unwrap();
             c.check(r).unwrap_or_else(|e| panic!("{}: {e}", c.id));
-            assert_eq!(Rotation::new(&r.with(&c.characters, c.energy), &r.author, &r.added).id, r.id);
+            assert_eq!(Rotation::new(&c.model(r), &r.author, &r.added).id, r.id);
         }
     }
 }

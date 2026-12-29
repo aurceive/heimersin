@@ -1,11 +1,12 @@
 //! ananke: формульный симулятор боя Genshin Impact. Устройство — docs/architecture.md.
 
 /// Версия правил боя. Меняется, когда у той же ротации с той же сборкой получается другое число: по ней видно, какие
-/// расчёты базы устарели (тест `numbers_repeat` в крейте base).
+/// расчёты базы устарели (тест `numbers_repeat` в крейте base). The version of the game itself is another thing: [`game`].
 pub const VERSION: u32 = 6;
 
 pub mod data;
 pub mod effects;
+pub mod game;
 pub mod gcsl;
 #[cfg(feature = "journal")]
 pub mod journal;

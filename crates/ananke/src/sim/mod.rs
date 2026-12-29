@@ -131,6 +131,8 @@ pub struct Flags {
 #[derive(Clone)]
 pub struct Sim {
     pub f: i32,
+    /// The version of the game the fight is played by.
+    pub game: crate::game::Game,
     pub flags: Flags,
     /// `Flags.Custom` gcsim: важно и значение, и наличие ключа.
     pub custom: BTreeMap<String, f64>,
@@ -317,8 +319,11 @@ impl Sim {
         if p[2] == 0.0 {
             return Err("player cannot have 0 radius".into());
         }
+        let game = cfg.settings.game.unwrap_or(crate::game::CURRENT);
+        crate::game::check(game, cfg.characters.iter().flat_map(|c| [&c.key, &c.weapon.key].into_iter().chain(c.sets.keys())).map(String::as_str))?;
         let mut sim = Sim {
             f: 0,
+            game,
             flags,
             custom: BTreeMap::new(),
             tasks: Queue::default(),
@@ -669,6 +674,8 @@ impl data::Canon for Sim {
     fn canon(&self, w: &mut data::Words) {
         let Sim {
             f,
+            // the same through the whole fight
+            game: _,
             flags,
             custom,
             tasks,

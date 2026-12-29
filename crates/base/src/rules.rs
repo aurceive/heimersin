@@ -67,6 +67,9 @@ pub fn problems(m: &Model) -> Vec<String> {
         if !(0..=6).contains(&h.cons) {
             out.push(format!("{who}: созвездия с{} не бывает", h.cons));
         }
+        if !h.off.is_empty() {
+            out.push(format!("{who}: выключены усиления ({}), а в базе они у всех", h.off.join(", ")));
+        }
         let name = CATALOG.weapons.get(&h.weapon).map_or(h.weapon.as_str(), |w| w.name.as_str());
         match gear::WEAPONS.iter().find(|w| w.0 == h.weapon) {
             Some(w) => {
