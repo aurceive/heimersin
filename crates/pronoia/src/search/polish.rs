@@ -13,7 +13,7 @@ use rayon::prelude::*;
 use super::acts::{self, Act, WAIT, code};
 use super::beam::{self, Opts, Team};
 use ananke::sim::eval::{Code, Fight};
-use super::measure::Measure;
+use super::measure::{Dps, Measure, mean, with_best_end};
 
 /// A rotation: the actions of each round as indices into the team's list. All rounds from the second on are the same.
 pub type Rot = Vec<Vec<u8>>;
@@ -120,9 +120,9 @@ impl<'a> Polish<'a> {
     }
 
     /// DPS в раскладах `from..to`; невозможное действие обнуляет расклад.
-    fn each(&self, r: &Rot, from: usize, to: usize) -> Option<Vec<f64>> {
+    fn each(&self, r: &Rot, from: usize, to: usize) -> Option<Vec<Dps>> {
         let first = self.who(*r[0].first()?);
-        let one = |f: &Fight| -> Option<f64> {
+        let one = |f: &Fight| -> Option<Dps> {
             let mut g = f.clone();
             for a in r.iter().flatten() {
                 if !g.extend(self.acts[*a as usize].clone(), self.m.d).ok()? {
@@ -131,14 +131,14 @@ impl<'a> Polish<'a> {
             }
             g.extend(self.empty.clone(), self.m.d).ok()?;
             self.m.play(&mut g).ok()?;
-            (g.sim.dropped == 0).then(|| self.m.value(&g).value)
+            (g.sim.dropped == 0).then(|| self.m.value(&g).dps)
         };
-        Some(self.roots[first][from..to].par_iter().map(|f| one(f).unwrap_or(0.0)).collect())
+        Some(self.roots[first][from..to].par_iter().map(|f| one(f).unwrap_or_default()).collect())
     }
 
     /// Первый из лучших вариантов `v` (они по убыванию), который лучше `cur` и на раскладах судьи: выигрыш больше своей
     /// ошибки. `old` — оценки `cur` у судьи, они запоминаются.
-    fn confirm<T>(&self, cur: &Rot, old: &mut Option<Vec<f64>>, v: &[(f64, Rot, T)], best: f64) -> Option<usize> {
+    fn confirm<T>(&self, cur: &Rot, old: &mut Option<Vec<Dps>>, v: &[(f64, Rot, T)], best: f64) -> Option<usize> {
         const TRIES: usize = 6;
         let good = v.iter().take_while(|x| x.0 > best * (1.0 + 1e-9)).count();
         let Some(j) = &self.judge else { return (good > 0).then_some(0) };
@@ -152,11 +152,11 @@ impl<'a> Polish<'a> {
             // большинство мнимых удач видно по первым боям
             for to in [n / 4, n / 2, n] {
                 new.extend(j.each(&x.1, new.len(), to)?);
-                if beam::mean(&new) <= beam::mean(&was[..to]) {
+                if mean(&new) <= mean(&was[..to]) {
                     continue 'next;
                 }
             }
-            if surer(&new, was) {
+            if surer(&with_best_end(&new), &with_best_end(was)) {
                 *old = Some(new);
                 return Some(i);
             }
@@ -194,7 +194,7 @@ impl<'a> Polish<'a> {
     /// The same if all the rounds are already closed by then and only the swap that ends the fight is still to come. `None`
     /// if the last round has already begun.
     fn finish<'b>(&self, v: &[Fight], rest: impl Iterator<Item = &'b u8> + Clone, last: Option<usize>, pace: Option<&Pace>) -> Option<f64> {
-        let mut sum = 0.0;
+        let mut sum = Dps::default();
         // отставание от исходной на уже сыгранных раскладах, с весами
         let (mut behind, mut played) = (0.0, 0.0);
         for (i, (f, w)) in v.iter().zip(&self.weights).enumerate() {
@@ -230,17 +230,17 @@ impl<'a> Polish<'a> {
             if !x.whole || g.sim.dropped > 0 {
                 return None;
             }
-            sum += x.value * w;
+            sum.iter_mut().zip(x.dps).for_each(|(s, d)| *s += d * w);
             if let Some(p) = pace.filter(|_| v.len() > 1) {
                 played += w;
-                behind += (p.dps[i] - x.value) * w;
+                behind += (p.dps[i] - x.value()) * w;
                 // чем больше раскладов позади, тем строже; на последнем решает уже само среднее
                 if i + 1 < v.len() && behind > played * p.dps[i] * self.drop * (1.0 + (NOISE - 1.0) / (i + 1) as f64) {
                     return None;
                 }
             }
         }
-        Some(sum)
+        Some(sum.into_iter().fold(f64::MIN, f64::max))
     }
 
     pub fn value(&self, r: &Rot) -> Option<f64> {
@@ -290,7 +290,7 @@ impl<'a> Polish<'a> {
         let each = |mut f: Fight| {
             let _ = f.extend(self.empty.clone(), self.m.d);
             let _ = self.m.play(&mut f);
-            self.m.value(&f).value
+            self.m.value(&f).value()
         };
         let dps = if many { v.into_iter().map(each).collect() } else { vec![dps] };
         (out, Pace { lam, at, room, dps })

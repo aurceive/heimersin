@@ -7,7 +7,7 @@ use rayon::prelude::*;
 
 use super::acts::{self, Act, WAIT, code};
 use ananke::sim::eval::{Code, Fight};
-use super::measure::Measure;
+use super::measure::{Dps, Measure, mean as dps_of, with_best_end};
 use super::ready::{fold, unfold};
 use ananke::sim::types::Action;
 
@@ -101,16 +101,16 @@ impl Team {
 
     /// DPS в каждом раскладе. Без раскладов `None` — не все круги; в раскладе такой бой входит своим DPS: ротация
     /// встала без энергии, и это её цена.
-    pub fn each(&self, m: &Measure, rounds: &[String]) -> Option<Vec<f64>> {
+    pub fn each(&self, m: &Measure, rounds: &[String]) -> Option<Vec<Dps>> {
         let v = m.roots(&m.fight(&self.file(rounds)).ok()?);
         let one = |f: &Fight| {
             let mut g = f.clone();
             if m.play(&mut g).is_err() || !m.rolls.is_empty() && g.sim.dropped > 0 {
                 // в этом раскладе ротация невозможна: gcsim на таком действии останавливается
-                return (!m.rolls.is_empty()).then_some(0.0);
+                return (!m.rolls.is_empty()).then_some(Dps::default());
             }
             let x = m.value(&g);
-            (x.whole || !m.rolls.is_empty()).then_some(x.value)
+            (x.whole || !m.rolls.is_empty()).then_some(x.dps)
         };
         v.par_iter().map(one).collect()
     }
@@ -454,7 +454,7 @@ impl Search<'_> {
 /// лучше начала или `None`; кроме лучшей возвращаются ещё до `keep` − 1 следующих. Второе — число проб.
 pub fn pass(m: &Measure, check: &Measure, t: &Team, start: &[String], lam: f64, o: &Opts, keep: usize) -> (Vec<Found>, usize) {
     let empty = code("");
-    let now = if o.tail { t.each(m, start).unwrap_or_default() } else { vec![0.0; m.rolls.len().max(1)] };
+    let now = if o.tail { with_best_end(&t.each(m, start).unwrap_or_default()) } else { vec![0.0; m.rolls.len().max(1)] };
     if now.is_empty() {
         return (vec![], 0);
     }
@@ -528,7 +528,7 @@ pub fn pass(m: &Measure, check: &Measure, t: &Team, start: &[String], lam: f64, 
     let short = |body: &String| -> Option<(f64, Vec<String>)> {
         let rounds = split(&t.list, &t.names, body).filter(|c| c.len() == t.rounds)?;
         let all = m.roots(&m.fight(&t.file(&rounds)).ok()?);
-        let mut sum = 0.0;
+        let mut sum = Dps::default();
         for (&i, w) in chosen.iter().zip(&s.weights) {
             let mut g = all[i].clone();
             m.play(&mut g).ok()?;
@@ -536,20 +536,20 @@ pub fn pass(m: &Measure, check: &Measure, t: &Team, start: &[String], lam: f64, 
             if !x.whole {
                 return None;
             }
-            sum += x.value * w;
+            sum.iter_mut().zip(x.dps).for_each(|(s, d)| *s += d * w);
         }
-        Some((sum, rounds))
+        Some((sum.into_iter().fold(f64::MIN, f64::max), rounds))
     };
     let mut few: Vec<(f64, Vec<String>)> = played.par_iter().filter_map(short).collect();
     few.sort_by(|a, b| b.0.total_cmp(&a.0));
     few.dedup_by(|a, b| a.0 == b.0);
     if now.len() > 1 {
         few.truncate(100);
-        few = few.into_iter().filter_map(|(_, x)| Some((mean(&t.each(m, &x)?), x))).collect();
+        few = few.into_iter().filter_map(|(_, x)| Some((dps_of(&t.each(m, &x)?), x))).collect();
         few.sort_by(|a, b| b.0.total_cmp(&a.0));
     }
     few.truncate(if now.len() > 1 { 12 } else { 1 }.max(keep));
-    let late = |x: &[String]| t.each(check, x).map(|v| mean(&v));
+    let late = |x: &[String]| t.each(check, x).map(|v| dps_of(&v));
     let was = if o.tail { late(start).unwrap_or(0.0) } else { 0.0 };
     let mut out: Vec<Found> = few.into_iter().filter_map(|(_, x)| Some(Found { dps: late(&x)?, rounds: x })).collect();
     out.sort_by(|a, b| b.dps.total_cmp(&a.dps));

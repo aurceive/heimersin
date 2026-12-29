@@ -864,7 +864,7 @@ fn main() {
             let Ok(mut g) = m.fight(&program(&f, &x.rounds)) else { return };
             if m.play(&mut g).is_ok() {
                 let o = m.value(&g);
-                x.real = (o.whole && g.sim.dropped == 0).then_some((o.value / real - 1.0) * 100.0);
+                x.real = (o.whole && g.sim.dropped == 0).then_some((o.value() / real - 1.0) * 100.0);
             }
         });
         let slow = clock.elapsed().as_secs_f64();
@@ -899,7 +899,7 @@ fn main() {
                 let v: Option<Vec<f64>> = e.roots(&e.fight(s).expect("fight")).into_iter().map(|mut g| {
                     e.play(&mut g).ok()?;
                     let o = e.value(&g);
-                    (o.whole && g.sim.dropped == 0).then_some(o.value)
+                    (o.whole && g.sim.dropped == 0).then_some(o.value())
                 }).collect();
                 v.map_or(f64::NEG_INFINITY, |v| v.iter().sum::<f64>() / v.len() as f64)
             };

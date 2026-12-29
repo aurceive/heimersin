@@ -31,8 +31,8 @@ fn check(team: &str, builds: u64, same_er: bool) -> (usize, usize) {
             let fights = m.roots(&m.fight(&text).expect("fight"));
             by.iter().zip(fights).filter(|(x, _)| x.is_some()).map(|(x, mut f)| {
                 m.play(&mut f).expect("fight");
-                let ((d, l), (len, dmg)) = (x.unwrap(), f.sim.result_num());
-                assert_eq!((d.to_bits(), l), (dmg.to_bits(), len), "{team}, сборка {i}: {d} и {dmg}");
+                let (ends, played) = (x.clone().unwrap(), f.sim.results());
+                assert_eq!(ends, played, "{team}, сборка {i}");
             }).count()
         })
         .sum();
@@ -110,7 +110,7 @@ fn gradient_matches_differences() {
     let (mut buf, mut adj) = (vec![], vec![]);
     for f in &j.parts {
         let mut g = vec![0.0; b.len()];
-        let d = f.gradient(&b, 1.0, &mut g, &mut buf, &mut adj).unwrap();
+        let d = f.gradient(&b, 0, 1.0, &mut g, &mut buf, &mut adj).unwrap();
         assert_eq!(Some(d), f.damage(&b, &mut buf));
         let mut some = 0;
         for i in 0..b.len() {
@@ -147,7 +147,7 @@ fn table_equals_formulas() {
     all.par_iter().for_each(|team| {
         let m = Measure::new(14400, 6).energy(480, 720, 4, CHECK_SEED);
         let j = Journal::new(&m, &config(team)).expect("journal");
-        let parts: Vec<(&Formula, f64)> = j.parts.iter().enumerate().map(|(i, f)| (&**f, 1.0 + i as f64 / 7.0)).collect();
+        let parts: Vec<(&Formula, Vec<f64>)> = j.parts.iter().enumerate().map(|(i, f)| (&**f, (0..4).map(|e| 1.0 + (i + 3 * e) as f64 / 7.0).collect())).collect();
         let mut x = 1u64;
         let mut next = || {
             x = ananke::sim::data::mix(x.wrapping_add(0x9E37_79B9_7F4A_7C15));
@@ -165,12 +165,14 @@ fn table_equals_formulas() {
                 // one stat, half of them or all
                 let one = (next() * j.base.len() as f64) as usize;
                 let b: Vec<f64> = j.base.iter().enumerate().map(|(i, v)| if still[i] || k % 6 == 0 && i != one || k > 5 && next() < 0.5 { *v } else { v * (1.0 + far * (next() - 0.4)) + if v.abs() < 5.0 { far * (next() - 0.4) } else { 0.0 } }).collect();
-                let by: Option<Vec<f64>> = parts.iter().map(|(f, k)| f.damage(&b, &mut buf).map(|d| d * k)).collect();
+                let by: Option<Vec<Vec<f64>>> = parts.iter().map(|(f, k)| f.damage(&b, &mut buf).map(|_| (0..4).map(|e| f.by(e, &buf) * k[e]).collect())).collect();
                 let one = t.damage(&b, &mut buf);
                 assert_eq!(by.is_some(), one.is_some(), "{team} {what} {k}: guards");
-                if let (Some(v), Some(d)) = (by, one) {
-                    let v: f64 = v.iter().sum();
-                    assert!((d / v - 1.0).abs() < 1e-12, "{team} {what} {k}: {d}, not {v}");
+                if let (Some(v), Some(_)) = (by, one) {
+                    for e in 0..4 {
+                        let (d, v) = (t.by(e, &buf), v.iter().map(|x| x[e]).sum::<f64>());
+                        assert!((d / v - 1.0).abs() < 1e-12, "{team} {what} {k}, end {e}: {d}, not {v}");
+                    }
                     both += 1;
                 }
             }

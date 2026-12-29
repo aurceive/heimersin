@@ -107,8 +107,8 @@ impl Desk<'_> {
         self.play(own);
         let b = self.build(own);
         for j in self.known.iter().rev() {
-            let (mut g, mut adj, n) = (vec![0.0; b.len()], vec![], j.parts.len() as f64);
-            if j.parts.iter().all(|f| f.gradient(&b, 60.0 / f.frames.max(1) as f64 / n, &mut g, &mut self.buf, &mut adj).is_some()) {
+            let mut g = vec![0.0; b.len()];
+            if j.gradient(&b, &mut g, &mut self.buf) {
                 return Some(std::array::from_fn(|i| g[self.at + i]));
             }
         }

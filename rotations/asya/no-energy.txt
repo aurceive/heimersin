@@ -1,5 +1,5 @@
 # Лучшая сейчас пара «ротация + сборка» «Ася»: без энергии: пусто на старте, враги её не дают; шесть кругов, со второго по шестой одинаковые; случайные энергия и задержка 0–10 кадров перед каждым действием (docs/theory/rotation.md). Строка — круг.
-# score -rot 6 — 183 989 ± 138 DPS (191 910 по числам Алёши до версии 5 ананке; реестр, Г16). Поиск от неё лучшей не нашёл.
+# score -rot 6 — 183 788 ± 137 DPS, engine version 6. A search from it found nothing better (2026-12-27).
 tsaritsa char lvl=90/90 cons=0 talent=10,10,10 +params=[start_energy=0];
 tsaritsa add weapon="jadevista" refine=1 lvl=90/90;
 tsaritsa add set="deepshadow" count=4;
@@ -25,7 +25,7 @@ alyosha add stats hp=4780 atk=311 er=0.518 atk%=0.466 cr=0.311;
 alyosha add stats hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*4 def=19.68*2 def%=0.062*2 em=19.82*2 er=0.0551*2 cr=0.0331*10 cd=0.0662*12;
 
 options swap_delay=12 iteration=1000;
-target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
+target lvl=105 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
 
 active mitya;
 mitya skill; odette skill; alyosha skill, dash, burst; odette skill; anastasya skill[hold=1], attack:3, burst, attack:5, skill[unseal=2], attack:5, skill[unseal=4], attack:3;

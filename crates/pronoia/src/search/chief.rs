@@ -10,7 +10,8 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::beam::mean;
+use super::beam;
+use super::measure::{Dps, mean, with_best_end};
 use super::polish::Rot;
 use super::worker::{Done, Fights, Job, RARE, ROLLS, Seed, Worker, without};
 
@@ -107,7 +108,7 @@ pub struct Chief {
     stage: Stage,
     todo: Vec<(Whose, Job)>,
     /// Ответы шага: по вариантам и местам.
-    parts: Vec<Vec<Option<Vec<Vec<f64>>>>>,
+    parts: Vec<Vec<Option<Vec<Vec<Dps>>>>>,
     options: Vec<Rot>,
     /// Взрыв и «взрыв, если готов» каждого героя номерами действий.
     bursts: Vec<(u8, u8)>,
@@ -119,7 +120,11 @@ pub struct Chief {
     pub sure: Option<(f64, f64)>,
     /// Говорить о каждом ответе, а не только об удачах.
     pub loud: bool,
-    base: (Vec<f64>, Vec<f64>),
+    base: (Vec<Dps>, Vec<Dps>),
+}
+
+fn value(x: &Dps) -> f64 {
+    x.iter().copied().fold(f64::MIN, f64::max)
 }
 
 fn key(s: &Seed) -> String {
@@ -405,7 +410,7 @@ impl Chief {
         self.page(Stage::Rare, vec![Self::split(&rot, Fights::Search, ROLLS, 50), Self::split(&rot, Fights::Rare, RARE, 50)]);
     }
 
-    fn all(&self, i: usize) -> Vec<f64> {
+    fn all(&self, i: usize) -> Vec<Dps> {
         self.parts[i].iter().flatten().flat_map(|v| v[0].iter().copied()).collect()
     }
 
@@ -442,8 +447,8 @@ impl Chief {
                 self.page(Stage::Trim, vec![vec![Job::Trim { rot, places, spare: SPARE }]]);
             }
             Stage::Check => {
-                let v = self.all(0);
-                let (n, m) = (v.len() as f64, mean(&v));
+                let v = with_best_end(&self.all(0));
+                let (n, m) = (v.len() as f64, beam::mean(&v));
                 self.sure = Some((m, (v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (n * (n - 1.0))).sqrt()));
                 self.stage = Stage::Over;
             }
@@ -454,14 +459,14 @@ impl Chief {
     /// Редкие расклады, где лучшая ротация срывается.
     fn bad(&self) -> Vec<usize> {
         let floor = mean(&self.base.1) * 0.9;
-        (0..self.base.1.len()).filter(|&i| self.base.1[i] < floor).collect()
+        (0..self.base.1.len()).filter(|&i| value(&self.base.1[i]) < floor).collect()
     }
 
     /// Среднее, куда плохие расклады входят со своим весом, а обычные — без плохих среди них.
-    fn worth(&self, each: &[f64], bad: &[f64]) -> f64 {
+    fn worth(&self, each: &[Dps], bad: &[Dps]) -> f64 {
         let w = bad.len() as f64 / RARE as f64;
         let floor = mean(&self.base.1) * 0.9;
-        let good: Vec<f64> = each.iter().zip(&self.base.0).filter(|x| *x.1 >= floor).map(|x| *x.0).collect();
+        let good: Vec<Dps> = each.iter().zip(&self.base.0).filter(|x| value(x.1) >= floor).map(|x| *x.0).collect();
         mean(&good) * (1.0 - w) + if bad.is_empty() { 0.0 } else { mean(bad) * w }
     }
 

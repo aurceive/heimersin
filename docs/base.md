@@ -7,7 +7,7 @@ What is stored, how a number is checked and how the base is filled. What it is f
 - **Two things are stored:** rotations and calculations. A team is the set of characters of its rotations and has no record of its own.
 - **The program checks the conditions.** What does not fit them does not get in.
 - **Every number can be repeated to the last bit.**
-- **Now it holds** 28 teams, 54 rotations and 9 301 calculations, all by engine version 5 (2026-12-29).
+- **Now it holds** 28 teams, 54 rotations and 9 301 calculations, all by engine version 6 (2026-12-29).
 - **It is a file of the project,** `base/base.json`; the site is built from it.
 
 ## Records

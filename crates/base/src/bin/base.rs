@@ -14,7 +14,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use base::count::{calc, count, measure, repeat};
+use base::count::{calc, count, measure, play, repeat};
 use base::data::{Base, Calc, Rotation};
 use base::plan::{Job, next, run};
 use base::model::Model;
@@ -55,7 +55,8 @@ fn recount(teams: &[String]) {
     let t = Instant::now();
     let new: Vec<_> = old.par_iter().map(|c| {
         let r = b.rotations.iter().find(|r| r.id == c.rotation).expect("rotation");
-        count(r, &r.with(&c.characters, c.energy), &c.by).unwrap_or_else(|e| panic!("{}: {e}", c.id))
+        // with some gear a line holds two rounds: that is stored as a rotation that cannot be played
+        play(r, &r.with(&c.characters, c.energy), &c.by).unwrap_or_else(|e| panic!("{}: {e}", c.id))
     }).collect();
     let up = old.iter().zip(&new).map(|(a, b)| if a.mean > 0.0 { b.mean / a.mean - 1.0 } else { 0.0 });
     let (lo, hi) = up.fold((0.0f64, 0.0f64), |s, x| (s.0.min(x), s.1.max(x)));

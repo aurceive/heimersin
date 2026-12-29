@@ -289,29 +289,36 @@ impl Collapse {
         }
     }
 
-    fn finish(&mut self, guards: &[Guard], rows: &[(u32, f64)]) -> Formula {
-        let out = self.total(rows);
-        compile(&self.tape.nodes, guards, out, 0)
+    /// `rows`: products and how many times each is taken for every end.
+    fn finish(&mut self, guards: &[Guard], rows: &[(u32, Vec<f64>)], ends: usize) -> Formula {
+        let outs: Vec<(u32, i32)> = (0..ends)
+            .map(|e| {
+                let own: Vec<(u32, f64)> = rows.iter().filter(|r| r.1[e] != 0.0).map(|r| (r.0, r.1[e])).collect();
+                (self.total(&own), 0)
+            })
+            .collect();
+        compile(&self.tape.nodes, guards, &outs)
     }
 }
 
-/// The sum of `k · damage` over the formulas as one formula: it holds for a build only if all of them do. Stats with a
+/// The sum of `k · damage` over the formulas as one formula, for every end apart: it holds for a build only if all of them do. Stats with a
 /// value in `still` are taken as numbers. `None` if it would not be at least `gain` times shorter than all of them
 /// together, or if a guard is broken by `still` alone.
-pub(super) fn collapse(parts: &[(&Formula, f64)], still: &[Option<f64>], gain: usize) -> Option<Formula> {
+pub(super) fn collapse(parts: &[(&Formula, Vec<f64>)], still: &[Option<f64>], gain: usize) -> Option<Formula> {
     let mut c = Collapse::new();
     let (mut guards, mut met) = (vec![], Map::<Guard, ()>::default());
     // values of the nodes a hit has met, by node
     let mut of: Vec<Option<Val>> = vec![];
-    let mut rows: Vec<(u32, f64)> = vec![];
+    let ends = parts.first()?.1.len();
+    let mut rows: Vec<(u32, Vec<f64>)> = vec![];
     let mut row: Map<u32, usize> = Map::default();
     let was: usize = parts.iter().map(|p| p.0.steps.len() + p.0.guards.len()).sum();
     let size = |f: &Formula| f.steps.len() + f.guards.len();
     let mut early = 0;
-    for (done, &(f, k)) in parts.iter().enumerate() {
+    for (done, (f, ks)) in parts.iter().enumerate() {
         // some rotations have little in common between the rolls, and it shows early
         if done == EARLY || done == 2 * EARLY {
-            let now = size(&c.finish(&guards, &rows));
+            let now = size(&c.finish(&guards, &rows, ends));
             if done == 2 * EARLY && gain * (now + now.saturating_sub(early) * (parts.len() - done) / EARLY) > was {
                 return None;
             }
@@ -328,17 +335,20 @@ pub(super) fn collapse(parts: &[(&Formula, f64)], still: &[Option<f64>], gain: u
                 guards.push(g);
             }
         }
-        let hits = c.hits(at[f.out as usize], k, 2 * f.steps.len() + 1)?;
-        c.values(&hits, &mut of);
-        for (i, k) in hits {
-            let v = of[i as usize].expect("known");
-            let at = *row.entry(v.m).or_insert(rows.len());
-            if at == rows.len() {
-                rows.push((v.m, 0.0));
+        for (e, &k) in ks.iter().enumerate() {
+            let out = f.outs[e.min(f.outs.len() - 1)].0;
+            let hits = c.hits(at[out as usize], k, 2 * f.steps.len() + 1)?;
+            c.values(&hits, &mut of);
+            for (i, k) in hits {
+                let v = of[i as usize].expect("known");
+                let at = *row.entry(v.m).or_insert(rows.len());
+                if at == rows.len() {
+                    rows.push((v.m, vec![0.0; ends]));
+                }
+                rows[at].1[e] += k * v.k;
             }
-            rows[at].1 += k * v.k;
         }
     }
-    let all = c.finish(&guards, &rows);
+    let all = c.finish(&guards, &rows, ends);
     (gain * size(&all) <= was).then_some(all)
 }

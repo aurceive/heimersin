@@ -268,7 +268,7 @@ fn main() {
         let one = |f: &Fight| {
             let mut g = f.clone();
             let _ = g.extend(c.clone(), m.d).and_then(|_| g.extend(empty.clone(), m.d)).and_then(|_| m.play(&mut g));
-            m.value(&g).value
+            m.value(&g).value()
         };
         let v: Vec<f64> = base.par_iter().map(one).collect();
         let mut order: Vec<usize> = (0..v.len()).collect();

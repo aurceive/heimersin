@@ -81,9 +81,8 @@ pub struct Formula {
     /// Выборы: если первое место меньше второго — третье, иначе четвёртое.
     picks: Vec<[u32; 4]>,
     guards: Vec<Guard>,
-    out: u32,
-    /// Длина боя, кадры: одна, пока верны охраны.
-    pub frames: i32,
+    /// The damage by every possible end of the fight and the length of the fight then, frames: they stay while the guards hold.
+    outs: Vec<(u32, i32)>,
 }
 
 /// Место на ленте после подготовки боя: к нему возвращаются перед каждым следующим боем.
@@ -103,18 +102,19 @@ pub fn rollback(m: Mark) {
     tape::with(|t| t.rollback(m));
 }
 
-/// Формула урона `damage` из ленты этого потока.
-pub fn formula(damage: Num, frames: i32) -> Formula {
+/// The formula of a fight from the tape of this thread, by its possible ends: frames and damage
+/// ([`crate::sim::Sim::results`]).
+pub fn formula(ends: &[(i32, Num)]) -> Formula {
     tape::with(|t| {
-        let out = if damage.id == 0 { t.constant(damage.val()) } else { damage.id };
-        compile(&t.nodes, &t.guards, out, frames)
+        let outs: Vec<(u32, i32)> = ends.iter().map(|&(f, d)| (if d.id == 0 { t.constant(d.val()) } else { d.id }, f)).collect();
+        compile(&t.nodes, &t.guards, &outs)
     })
 }
 
-fn compile(nodes: &[Node], guards: &[Guard], out: u32, frames: i32) -> Formula {
+fn compile(nodes: &[Node], guards: &[Guard], outs: &[(u32, i32)]) -> Formula {
     // операнды стоят на ленте раньше результата, поэтому нужное отмечается одним проходом с конца
     let mut used = vec![false; nodes.len()];
-    used[out as usize] = true;
+    outs.iter().for_each(|o| used[o.0 as usize] = true);
     for g in guards {
         used[g.a as usize] = true;
         used[g.b as usize] = true;
@@ -153,22 +153,39 @@ fn compile(nodes: &[Node], guards: &[Guard], out: u32, frames: i32) -> Formula {
     }
     let guards = guards.iter().map(|g| Guard { rel: g.rel, a: at[g.a as usize], b: at[g.b as usize] }).collect();
     steps.shrink_to_fit();
-    Formula { consts, inputs, steps, picks, guards, out: at[out as usize], frames }
+    Formula { consts, inputs, steps, picks, guards, outs: outs.iter().map(|o| (at[o.0 as usize], o.1)).collect() }
 }
 
 impl Formula {
     /// The sum of `k · damage` over `parts` as one short formula ([`table`]): equal to theirs but for rounding, and holds
-    /// for a build exactly when all of them do. It is good only for builds whose stats are the numbers in `still` where there
+    /// for a build exactly when all of them do. Every part has a `k` for each end, and the table has as many ends.
+    /// It is good only for builds whose stats are the numbers in `still` where there
     /// is one. `None` if it would not be `gain` times shorter than all of them together.
-    pub fn collapse(parts: &[(&Formula, f64)], still: &[Option<f64>], gain: usize) -> Option<Formula> {
+    pub fn collapse(parts: &[(&Formula, Vec<f64>)], still: &[Option<f64>], gain: usize) -> Option<Formula> {
         table::collapse(parts, still, gain)
     }
 
-    /// Урон боя для сборки. `None` — охрана нарушена: ход боя мог измениться, нужен новый бой.
-    /// `buf` — место под промежуточные числа, чтобы не выделять его каждый раз.
+    /// Урон боя для сборки, by its first end. `None` — охрана нарушена: ход боя мог измениться, нужен новый бой.
+    /// `buf` — место под промежуточные числа, чтобы не выделять его каждый раз; [`Formula::by`] reads the other ends from it.
     pub fn damage(&self, b: &Build, buf: &mut Vec<f64>) -> Option<f64> {
         self.run(b, buf);
-        self.guards.iter().all(|g| g.rel.holds(buf[g.a as usize], buf[g.b as usize])).then(|| buf[self.out as usize])
+        self.guards.iter().all(|g| g.rel.holds(buf[g.a as usize], buf[g.b as usize])).then(|| self.by(0, buf))
+    }
+
+    /// The damage by end `e`, from the numbers [`Formula::damage`] left in `buf`. A fight with fewer ends has the last one
+    /// for the rest.
+    pub fn by(&self, e: usize, buf: &[f64]) -> f64 {
+        buf[self.outs[e.min(self.outs.len() - 1)].0 as usize]
+    }
+
+    /// The length of the fight with end `e`, frames.
+    pub fn frames(&self, e: usize) -> i32 {
+        self.outs[e.min(self.outs.len() - 1)].1
+    }
+
+    /// How many ends the fight may have.
+    pub fn ends(&self) -> usize {
+        self.outs.len()
     }
 
     /// Место, которое выбирает выбор `k`.
@@ -189,12 +206,13 @@ impl Formula {
         }
     }
 
-    /// Урон и его производные по статам, умноженные на `k`: прибавляются к `grad` (номера — как в сборке).
-    pub fn gradient(&self, b: &Build, k: f64, grad: &mut [f64], buf: &mut Vec<f64>, adj: &mut Vec<f64>) -> Option<f64> {
-        let d = self.damage(b, buf)?;
+    /// Урон by end `e` и его производные по статам, умноженные на `k`: прибавляются к `grad` (номера — как в сборке).
+    pub fn gradient(&self, b: &Build, e: usize, k: f64, grad: &mut [f64], buf: &mut Vec<f64>, adj: &mut Vec<f64>) -> Option<f64> {
+        self.damage(b, buf)?;
+        let d = self.by(e, buf);
         adj.clear();
         adj.resize(buf.len(), 0.0);
-        adj[self.out as usize] = k;
+        adj[self.outs[e.min(self.outs.len() - 1)].0 as usize] = k;
         let first = self.consts.len() + self.inputs.len();
         for (i, s) in self.steps.iter().enumerate().rev() {
             let w = adj[first + i];

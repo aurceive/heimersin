@@ -1,7 +1,7 @@
 //! Мера ротации — общая для всех программ поиска: подготовка боя, счёт и оценка.
 //!
 //! - `rot = 0`: бой ровно `d` кадров, оценка — урон.
-//! - `rot = n`: бой ровно в `n` ротаций (docs/theory/rotation.md), последняя длится как средняя, оценка — DPS;
+//! - `rot = n`: бой ровно в `n` ротаций (docs/theory/rotation.md), последняя длится как одна из прежних ([`Dps`]), оценка — DPS;
 //!   `d` — только предел: бой, который до него не кончился, обрывается на нём.
 //!
 //! **Без раскладов** бой один и детерминированный, как в т1: энергия противника по конфигу,
@@ -26,7 +26,7 @@ use engine::sim::eval::Fight;
 use engine::sim::pieces::{Cycle, Pieces, Plan};
 use engine::sim::run::Step;
 use engine::num::Real;
-use engine::sim::rotation::Tail;
+use engine::sim::rotation::{ENDS, Tail};
 use engine::sim::{EnergyRolls, Flags, Lag, SimResult};
 use rayon::prelude::*;
 use std::sync::Arc;
@@ -66,12 +66,42 @@ pub struct Measure {
     pub tail: Tail,
 }
 
+/// The value of a fight for every length its last round may have: that of round two, three, four or five. Which one, is
+/// chosen once for a rotation, by the mean over all fights ([`best_end`]). Chosen in every fight apart it would reward the
+/// luck of the delays: 0.1 to 0.2 % of DPS for nothing (docs/theory/rotation.md). A fight with a single end has the same
+/// value everywhere.
+pub type Dps = [f64; ENDS];
+
+/// The length of the last round that is the best on average: its number from zero, and the mean.
+pub fn best_end(v: &[Dps]) -> (usize, f64) {
+    let mean = |e: usize| v.iter().map(|x| x[e]).sum::<f64>() / v.len() as f64;
+    (0..ENDS).map(|e| (e, mean(e))).reduce(|a, b| if b.1 > a.1 { b } else { a }).expect("ends")
+}
+
+/// The DPS of a rotation: the mean with the best length of the last round.
+pub fn mean(v: &[Dps]) -> f64 {
+    best_end(v).1
+}
+
+/// Every fight with the length of the last round that is the best on average.
+pub fn with_best_end(v: &[Dps]) -> Vec<f64> {
+    let e = best_end(v).0;
+    v.iter().map(|x| x[e]).collect()
+}
+
 /// Оценка одного доигранного боя.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Outcome {
-    pub value: f64,
+    pub dps: Dps,
     /// Бой кончился сам и в нём ровно столько ротаций, сколько надо.
     pub whole: bool,
+}
+
+impl Outcome {
+    /// The value of this fight alone, with the best end for it: for screening and for a fight without chance.
+    pub fn value(&self) -> f64 {
+        self.dps.iter().copied().fold(f64::MIN, f64::max)
+    }
 }
 
 /// Оценка по раскладам с погрешностью.
@@ -83,6 +113,8 @@ pub struct Stats {
     pub min: f64,
     /// Оценка в каждом раскладе; [`FAILED`] — бой с ошибкой.
     pub each: Vec<f64>,
+    /// Which round the last one is as long as: 0 for the second.
+    pub end: usize,
     /// В скольких раскладах набрались все ротации.
     pub whole: usize,
 }
@@ -105,7 +137,7 @@ fn mean_se(v: &[f64]) -> (f64, f64) {
 
 impl Measure {
     pub fn new(d: i32, rot: u32) -> Measure {
-        Measure { d, rot, gcsim: false, span: (0, 0), rolls: vec![], cut: 0.0, lag: LAG, tail: Tail::Even }
+        Measure { d, rot, gcsim: false, span: (0, 0), rolls: vec![], cut: 0.0, lag: LAG, tail: Tail::Best }
     }
 
     /// Правила gcsim (сверка): и без задержки перед действиями.
@@ -187,14 +219,13 @@ impl Measure {
     /// Средняя оценка боёв (`None` — бой с ошибкой). Сорванные бои входят в неё; [`FAILED`] — если
     /// есть ошибка или все ротации набрались меньше чем в половине боёв.
     pub fn mean(v: impl IntoIterator<Item = Option<Outcome>>) -> f64 {
-        let (mut s, mut n, mut whole) = (0.0, 0usize, 0usize);
+        let (mut all, mut whole) = (vec![], 0usize);
         for x in v {
             let Some(x) = x else { return FAILED };
-            s += x.value;
-            n += 1;
+            all.push(x.dps);
             whole += x.whole as usize;
         }
-        if n == 0 || 2 * whole < n { FAILED } else { s / n as f64 }
+        if 2 * whole < all.len() || all.is_empty() { FAILED } else { mean(&all) }
     }
 
     /// Бой конфига под эту меру: правила игры, средний крит, невозможное пропускается; энергия атак
@@ -277,11 +308,11 @@ impl Measure {
 
     /// Оценка доигранного боя.
     pub fn value(&self, f: &Fight) -> Outcome {
-        let (len, dmg) = f.sim.result_num();
-        let dmg = dmg.val();
+        let ends = f.sim.results();
+        let end = |e: usize| ends[e.min(ends.len() - 1)];
         match self.rot {
-            0 => Outcome { value: dmg, whole: true },
-            n => Outcome { value: dmg * 60.0 / len.max(1) as f64, whole: f.sim.run.ended && f.sim.rotation_count() == n },
+            0 => Outcome { dps: [end(0).1.val(); ENDS], whole: true },
+            n => Outcome { dps: std::array::from_fn(|e| end(e).1.val() * 60.0 / end(e).0.max(1) as f64), whole: f.sim.run.ended && f.sim.rotation_count() == n },
         }
     }
 
@@ -303,11 +334,13 @@ impl Measure {
 
     /// То же по оценкам доигранных боёв.
     pub fn stats_of(&self, v: Vec<Option<Outcome>>) -> Stats {
-        let each: Vec<f64> = v.iter().map(|x| x.map_or(FAILED, |o| o.value)).collect();
+        let all: Vec<Dps> = v.iter().map(|x| x.map_or([FAILED; ENDS], |o| o.dps)).collect();
+        let end = best_end(&all).0;
+        let each: Vec<f64> = all.iter().map(|x| x[end]).collect();
         let whole = v.iter().flatten().filter(|o| o.whole).count();
         let (mean, se) = mean_se(&each);
         let min = each.iter().copied().fold(f64::INFINITY, f64::min);
-        Stats { mean, se, min, each, whole }
+        Stats { mean, se, min, each, end, whole }
     }
 
     /// The program has `rot` lines but more rounds: everyone casts twice within one line. The `rot` limit would cut such a

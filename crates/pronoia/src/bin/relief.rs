@@ -20,7 +20,7 @@ use std::time::Instant;
 
 use pronoia::search::acts::{Act, code};
 use pronoia::search::beam::{Team, lines, mean};
-use pronoia::search::measure::{Measure, SEARCH_SEED};
+use pronoia::search::measure::{Dps, mean as dps_of, Measure, SEARCH_SEED};
 use pronoia::search::polish::{Edit, Polish, Rot};
 use ananke::sim::data::mix;
 use rayon::prelude::*;
@@ -72,7 +72,7 @@ fn main() {
         }
         let play = |r: &String| -> Option<(f64, f64)> {
             let (all, end) = (code(r), code(""));
-            let v: Option<Vec<(f64, f64)>> = roots[&who(r)]
+            let v: Option<Vec<(Dps, f64)>> = roots[&who(r)]
                 .iter()
                 .map(|f| {
                     let mut f = f.clone();
@@ -83,11 +83,11 @@ fn main() {
                     m.play(&mut f).ok()?;
                     let o = m.value(&f);
                     // со случайной энергией сорванный бой входит в среднее, без неё это не ротация
-                    (energy > 0 || o.whole && f.sim.dropped == 0).then(|| (o.value, f.sim.result().0 as f64 / 60.0))
+                    (energy > 0 || o.whole && f.sim.dropped == 0).then(|| (o.dps, f.sim.result().0 as f64 / 60.0))
                 })
                 .collect();
-            let (d, t): (Vec<f64>, Vec<f64>) = v?.into_iter().unzip();
-            Some((mean(&d), mean(&t)))
+            let (d, t): (Vec<Dps>, Vec<f64>) = v?.into_iter().unzip();
+            Some((dps_of(&d), mean(&t)))
         };
         let v: Vec<Option<(f64, f64)>> = rots.par_iter().map(play).collect();
         for x in v {
