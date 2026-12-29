@@ -1,74 +1,186 @@
 'use strict';
 // Writing a rotation: turns with portraits and keys, the ways to begin, laid out after Stellar Optimizer
-// (docs/interface.md). The text of a round stays the only thing that is stored. Loaded before edit.js, whose model it changes.
+// (docs/interface.md). The gcsl text of a round stays the only thing that is stored. Loaded before edit.js, whose model it changes.
 
 const KEYBOARD = [['skill', 'E', 'KeyE'], ['skill[hold=1]', 'E↓', ''], ['burst', 'Q', 'KeyQ'], ['burst?', 'Q?', ''], ['attack', 'N', 'KeyN'], ['charge', 'C', 'KeyC'], ['dash', 'D', 'KeyD'], ['jump', 'J', 'KeyJ'], ['walk', 'W', 'KeyW']];
 // Only for those who can: the plunge of Kazuha after his skill
 const ONLY = {kaedeharakazuha: [['high_plunge', 'P', 'KeyP']]};
 const keyboard = who => [...KEYBOARD, ...who.flatMap(k => ONLY[k] || [])];
-let asText = localStorage.getItem('rotation') === 'text';
-const spots = {}; // the turn that new actions go to, by field; the last one if there is none
+// What a round is shown as: any of the three, at least one. They are three looks at the same gcsl text.
+const LOOKS = [['blocks', 'Blocks'], ['stellar', 'Stellar'], ['gcsl', 'gcsl']];
+let looks = LOOKS.map(x => x[0]).filter(k => (localStorage.getItem('rotation:looks') ?? (localStorage.getItem('rotation') === 'text' ? 'blocks,gcsl' : 'blocks')).split(',').includes(k));
+if (!looks.length) looks = ['blocks'];
+/** The switches of the three looks, for the bar above the rounds. */
+const looksBar = () => h('div', {class: 'toggles', role: 'group', 'aria-label': T('Show the rotation as')}, LOOKS.map(([k, name]) => h('button', {type: 'button', id: 'ed-look-' + k, 'aria-pressed': String(looks.includes(k)), onclick: () => {
+  if (looks.length === 1 && looks[0] === k) return say(T('At least one stays on.'));
+  looks = LOOKS.map(x => x[0]).filter(x => looks.includes(x) !== (x === k));
+  localStorage.setItem('rotation:looks', looks.join());
+  drawEditor();
+}}, T(name))));
+
+const spots = {}; // the turn that new actions go to, by field: a path in the tree; the last turn if there is none
+const written = {}; // {code, text, notes}: Stellar text as it was typed, by field; good while the round is still what was read from it
 
 /** An action in parts: `burst?`, `attack:3`, `skill[hold=1]`. */
 const partsOf = a => { const [, w, p, soft, n] = a.match(/^(\w+)(?:\[(.*?)\])?(\?)?(?::(\d+))?$/) || []; return w && {w, p, soft: !!soft, n: +n || 1}; };
 const joinParts = x => x.w + (x.p ? `[${x.p}]` : '') + (x.soft ? '?' : '') + (x.n > 1 || x.w === 'attack' ? ':' + x.n : '');
 const moved = (v, i, to) => { v.splice(to, 0, ...v.splice(i, 1)); };
 
+/** The list and the place that a path such as `2` or `3.then.0` leads to; a path to a branch leads to its end. */
+function placeOf(tree, path) {
+  let list = tree;
+  const p = String(path).split('.');
+  for (let j = 0; j < p.length; j += 2) {
+    const x = list[p[j]];
+    if (!x) return null;
+    if (j + 1 >= p.length) return {list, i: +p[j], node: x};
+    if (!x[p[j + 1]]) return null;
+    list = x[p[j + 1]];
+  }
+  return {list, i: list.length, node: null};
+}
+function pathOf(tree, node, at = '') {
+  for (const [i, x] of tree.entries()) {
+    if (x === node) return at + i;
+    for (const b of branchesOf(x)) { const p = x[b] === node ? `${at}${i}.${b}` : pathOf(x[b], node, `${at}${i}.${b}.`); if (p) return p; }
+  }
+}
+
+const SACRIFICIAL = /^sacrificial(fragments|sword|bow|greatsword)$/;
+/** How long a sacrificial weapon rests after it resets a skill, s. */
+const resetPause = r => r >= 4 ? 19 - (r - 4) * 3 : 34 - r * 4;
+/** The conditions offered for a character, and for whoever holds a sacrificial weapon: [text, what goes into the round]. */
+function offers(k) {
+  const name = character(k).name, choice = when => ({when, then: [], els: []});
+  return [[T('If the skill of {0} is off cooldown', name), choice(`.${k}.skill.cd == 0`)], [T('If the burst of {0} is ready', name), choice(`.${k}.burst.ready`)],
+    ...ed.model.characters.filter(x => SACRIFICIAL.test(x.weapon)).map(x => [T('If Sacrificial has reset the skill of {0} in the last {1} s', character(x.key).name, resetPause(x.refine)), choice(`.${x.key}.status.sacrificial-cd > 0`)]),
+    ...k === 'yumemizukimizuki' ? [[T('Stay in the stance until the skill is off cooldown or the stance ends'), {loop: `.${k}.status.dreamdrifter-state > 0 && .${k}.skill.cd > 0`, body: [{wait: 1}]}]] : [],
+    [T('Wait until the skill of {0} is off cooldown', name), {loop: `.${k}.skill.cd > 0`, body: [{wait: 1}]}]];
+}
+/** A condition in words if it is one of the common ones, or as it is written. */
+function condition(c) {
+  const [, who, rest] = /^\.(\w+)(\..+)$/.exec(c) || [], k = who && real(who), x = ed.model.characters.find(y => y.key === k), name = k && character(k).name;
+  const text = !x ? '' : rest === '.skill.cd == 0' ? T('the skill of {0} is off cooldown', name) : rest === '.skill.cd > 0' ? T('the skill of {0} is on cooldown', name) : /^\.(skill|burst)\.ready$/.test(rest) ? T(rest === '.burst.ready' ? 'the burst of {0} is ready' : 'the skill of {0} is ready', name)
+    : rest === '.status.sacrificial-cd > 0' ? T('Sacrificial has reset the skill of {0} in the last {1} s', name, resetPause(x.refine)) : /^\.status\.dreamdrifter-state > 0 && \.\w+\.skill\.cd > 0$/.test(rest) ? T('{0} is in the stance and the skill is on cooldown', name) : '';
+  return text ? h('span', {}, text) : h('code', {}, c);
+}
+/** Ask for one line of text; `done` returns what is wrong with it, if anything. */
+function askLine(title, value, note, done) {
+  const bad = h('p', {class: 'warn', role: 'alert', hidden: true}), input = h('input', {value, spellcheck: 'false', autocapitalize: 'off', 'aria-label': title}), go = e => { e.preventDefault(); const w = done(input.value.trim()); bad.hidden = !w; if (w) bad.textContent = w; else shut(); };
+  dialog(dialogHead(title), note, h('form', {class: 'row', onsubmit: go}, input, h('button', {type: 'submit', class: 'main'}, T('Done'))), bad);
+  input.select();
+}
+const askCondition = (title, value, use) => askLine(title, value, h('p', {class: 'dim'}, T('A gcsl condition, for example: '), h('code', {}, '.mizuki.skill.cd == 0'), ', ', h('code', {}, '.bennett.burst.ready && .xiangling.energy > 40')),
+  c => { const v = treeOf(`if ${c} { }`); if (!c || v?.length !== 1 || v[0].when !== c) return T('This is not a condition.'); use(c); });
+const askPause = (f, use) => askLine(T('Pause, frames'), f, h('p', {class: 'dim'}, T('60 frames are one second.')), s => { if (!/^\d+$/.test(s) || +s < 1 || +s > 3600) return T('Write a whole number from 1 to 3600.'); use(+s); });
+
 /** One round, or several equal ones from `from` to `to`. */
 function roundField(from, to) {
-  const keys = ed.model.characters.map(x => x.key), id = 'ed-round' + from, box = h('div', {class: 'turns'}), mark = h('span', {class: 'dim small'}), code = () => ed.model.rounds[from], simple = plain(code());
-  const put = f => change(m => { const v = turns(m.rounds[from]); f(v); const s = write(v); for (let i = from; i <= to; i++) m.rounds[i] = s; });
-  const spot = v => { const i = spots[id]; return i != null && v[i]?.who ? i : v.findLastIndex(e => e.who); };
-  const addTurn = k => put(v => { const i = v.length ? spot(v) + 1 || v.length : 0; v.splice(i, 0, {who: k, acts: []}); spots[id] = i; });
+  const keys = ed.model.characters.map(x => x.key), id = 'ed-round' + from, box = h('div', {class: 'turns'}), mark = h('span', {class: 'dim small'}), code = () => ed.model.rounds[from], tree = () => treeOf(code());
+  const store = (m, s) => { for (let i = from; i <= to; i++) m.rounds[i] = s; };
+  /** Change the tree. What `f` returns, a turn or a branch, is where the next actions go. */
+  const put = f => change(m => { const v = treeOf(m.rounds[from]), at = f(v); if (at !== undefined) spots[id] = at && pathOf(v, at) || null; store(m, codeOf(v)); });
+  /** Where new things go: the chosen turn or branch, or else the last turn. */
+  const spot = v => (spots[id] != null && placeOf(v, spots[id])) || {list: v, i: v.length - 1, node: v.at(-1)};
+  const drop = (v, x) => { const {list, i} = spot(v); list.splice(i + 1, 0, x); };
+  const addTurn = k => put(v => { const x = {who: k, acts: []}; drop(v, x); return x; });
   const addAct = a => {
-    const v = turns(code()), i = spot(v);
-    if (i < 0) return say(T('Add a character first.'));
+    const now = spot(tree()).node;
+    if (!now?.who) return say(T('Add a character first.'));
     put(v => {
-      const e = v[i], last = e.acts.length && partsOf(e.acts.at(-1));
+      const e = spot(v).node, last = e.acts.length && partsOf(e.acts.at(-1));
       if (a === 'attack' && last?.w === 'attack') e.acts[e.acts.length - 1] = joinParts({...last, n: last.n + 1}); else e.acts.push(a === 'attack' ? 'attack:1' : a);
     });
   };
   const back = () => put(v => {
-    const i = spot(v), e = v[i];
+    const {list, i, node: e} = spot(v);
     if (!e) return;
-    const last = e.acts.length && partsOf(e.acts.at(-1));
-    if (last?.w === 'attack' && last.n > 1) e.acts[e.acts.length - 1] = joinParts({...last, n: last.n - 1}); else if (e.acts.length) e.acts.pop(); else { v.splice(i, 1); spots[id] = i ? i - 1 : null; }
+    const last = e.acts?.length && partsOf(e.acts.at(-1));
+    if (last?.w === 'attack' && last.n > 1) { e.acts[e.acts.length - 1] = joinParts({...last, n: last.n - 1}); return; }
+    if (e.acts?.length) { e.acts.pop(); return; }
+    list.splice(i, 1);
+    return list[i - 1] || null;
   });
-  const turnMenu = (b, i, e, n) => openMenu(b, [...keys.filter(k => k !== e.who).map(k => ({face: face(k, 'round'), text: T('Give to {0}', character(k).name), on: () => put(v => { v[i].who = k; })})), null,
-    ...i > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => put(v => { moved(v, i, i - 1); spots[id] = i - 1; })}] : [], ...i < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => put(v => { moved(v, i, i + 1); spots[id] = i + 1; })}] : [],
-    {icon: 'copy', text: T('Duplicate'), on: () => put(v => { v.splice(i + 1, 0, {...v[i], acts: [...v[i].acts]}); })}, {icon: 'bin', text: T('Remove the turn'), bad: true, on: () => { spots[id] = null; put(v => v.splice(i, 1)); }}], {label: character(e.who).name});
-  const actMenu = (b, i, j, a, n) => {
-    const x = partsOf(a), set = y => put(v => { v[i].acts[j] = joinParts({...x, ...y}); });
+  /** What a menu can do with anything that has a place in the round. */
+  const steps = (path, list, i) => [...i > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => put(v => { const p = placeOf(v, path); moved(p.list, i, i - 1); return p.node; })}] : [], ...i < list.length - 1 ? [{icon: 'next', text: T('Move later'), on: () => put(v => { const p = placeOf(v, path); moved(p.list, i, i + 1); return p.node; })}] : [],
+    {icon: 'copy', text: T('Duplicate'), on: () => put(v => { const p = placeOf(v, path), x = clone(p.node); p.list.splice(i + 1, 0, x); return x; })}];
+  const remove = (path, text) => ({icon: 'bin', text, bad: true, on: () => put(v => { const p = placeOf(v, path); p.list.splice(p.i, 1); return null; })});
+  const turnMenu = (b, path, e, list, i) => openMenu(b, [...keys.filter(k => k !== e.who).map(k => ({face: face(k, 'round'), text: T('Give to {0}', character(k).name), on: () => put(v => { placeOf(v, path).node.who = k; })})), null, ...steps(path, list, i), remove(path, T('Remove the turn'))], {label: character(e.who).name});
+  const actMenu = (b, path, j, a, n) => {
+    const x = partsOf(a), acts = f => put(v => { f(placeOf(v, path).node.acts); }), set = y => acts(v => { v[j] = joinParts({...x, ...y}); });
     openMenu(b, [...x?.w === 'attack' ? Array.from({length: Math.max(6, x.n)}, (_, k) => ({text: T('N') + (k + 1), now: x.n === k + 1, on: () => set({n: k + 1})})) : [],
       ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft, on: () => set({soft: !x.soft})}] : [], null,
-      ...j > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => put(v => moved(v[i].acts, j, j - 1))}] : [], ...j < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => put(v => moved(v[i].acts, j, j + 1))}] : [],
-      {icon: 'bin', text: T('Remove'), bad: true, on: () => put(v => v[i].acts.splice(j, 1))}], {label: e2(a)});
+      ...j > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => acts(v => moved(v, j, j - 1))}] : [], ...j < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => acts(v => moved(v, j, j + 1))}] : [],
+      {icon: 'bin', text: T('Remove'), bad: true, on: () => acts(v => v.splice(j, 1))}], {label: sign(a)[1]});
   };
-  const e2 = a => sign(a)[1];
+  const newMenu = b => {
+    const v = tree(), k = spot(v).node?.who || turnsIn(v).at(-1)?.who || keys[0], add = x => put(v => { drop(v, x); return x.then || x; });
+    openMenu(b, [...keys.includes(k) ? offers(k).map(([text, x]) => ({icon: x.loop ? 'redo' : 'tune', text, on: () => add(x)})) : [], null, {icon: 'pencil', text: T('Another condition'), on: () => askCondition(T('Another condition'), '', when => add({when, then: [], els: []}))}, {icon: 'plus', text: T('Pause'), on: () => askPause(30, wait => add({wait}))}], {label: T('Condition or pause')});
+  };
   let drag = null;
+  /** Something can be dropped here: before or after a turn, or at the end of a branch. */
+  const target = path => ({ondragover: x => { if (drag !== null) { x.preventDefault(); x.stopPropagation(); } }, ondrop: x => {
+    if (drag === null) return;
+    x.preventDefault(); x.stopPropagation();
+    const a = drag;
+    drag = null;
+    if (a !== path) put(v => {
+      const p = placeOf(v, a), q = placeOf(v, path), on = q.node, later = p.list === q.list && p.i < q.i;
+      p.list.splice(p.i, 1);
+      q.list.splice(on ? q.list.indexOf(on) + later : q.list.length, 0, p.node);
+      return p.node;
+    });
+  }});
+  const turn = (e, path, list, i, here) => h('span', {class: 'turn' + (keys.includes(e.who) ? '' : ' odd') + (here === path ? ' here' : ''), style: tint(e.who, keys), draggable: 'true', ...target(path),
+    onclick: x => { x.stopPropagation(); if (x.target.closest('button')) return; spots[id] = path; show(); }, ondragstart: x => { x.stopPropagation(); drag = path; x.dataTransfer.effectAllowed = 'move'; x.dataTransfer.setData('text/plain', ''); }, ondragend: () => { drag = null; }},
+    h('button', {type: 'button', id: `${id}-t${path}`, class: 'turn-who', 'aria-haspopup': 'true', onclick: x => turnMenu(x.currentTarget, path, e, list, i)}, face(e.who, 'round'), h('b', {}, character(e.who).name)),
+    e.acts.map((a, j) => { const [t, n] = sign(a); return h('button', {type: 'button', id: `${id}-a${path}-${j}`, class: 'act', title: n, 'aria-label': n, 'aria-haspopup': 'true', onclick: x => actMenu(x.currentTarget, path, j, a, e.acts.length), onkeydown: x => { if (x.key === 'Delete') { x.stopPropagation(); put(v => { placeOf(v, path).node.acts.splice(j, 1); }); } }}, t); }),
+    !e.acts.length && h('span', {class: 'dim small'}, T('no actions yet')));
+  const blocks = (list, at, here) => list.map((x, i) => {
+    const path = at + i;
+    if (x.who) return turn(x, path, list, i, here);
+    if (!branchesOf(x).length) return h('span', {class: 'turn', ...target(path)}, h('button', {type: 'button', id: `${id}-t${path}`, class: 'act', 'aria-haspopup': 'true', title: x.wait != null ? T('Pause, frames') : null, onclick: b => openMenu(b.currentTarget, [...x.wait != null ? [{icon: 'pencil', text: T('Change the length'), on: () => askPause(x.wait, n => put(v => { placeOf(v, path).node.wait = n; }))}] : [], ...steps(path, list, i), remove(path, T('Remove'))], {label: T('Pause')})}, x.call || T('pause {0}', x.wait)));
+    const branch = (b, name) => h('div', {class: 'branch' + (here === `${path}.${b}` ? ' here' : ''), ...target(`${path}.${b}`), onclick: e => { e.stopPropagation(); if (e.target.closest('button')) return; spots[id] = `${path}.${b}`; show(); }}, h('button', {type: 'button', class: 'branch-name', id: `${id}-b${path}-${b}`, title: T('New turns go here'), onclick: () => { spots[id] = `${path}.${b}`; show(); $(`${id}-b${path}-${b}`)?.focus(); }}, name), x[b].length ? blocks(x[b], `${path}.${b}.`, here) : h('span', {class: 'dim small'}, T('nothing')));
+    return h('div', {class: 'when'}, h('button', {type: 'button', class: 'when-head', id: `${id}-t${path}`, 'aria-haspopup': 'true', onclick: b => openMenu(b.currentTarget, [{icon: 'pencil', text: T('Change the condition'), on: () => askCondition(T('Change the condition'), x.loop || x.when, c => put(v => { placeOf(v, path).node[x.loop ? 'loop' : 'when'] = c; }))},
+      ...x.when ? [{icon: 'swap', text: T('Swap the two branches'), on: () => put(v => { const n = placeOf(v, path).node; [n.then, n.els] = [n.els, n.then]; })}] : [], ...steps(path, list, i), {icon: 'close', text: T('Remove only the condition'), on: () => put(v => { const p = placeOf(v, path); p.list.splice(p.i, 1, ...p.node.body || p.node.then); return null; })}, remove(path, T('Remove with everything inside'))], {label: T('Condition')})},
+      h('b', {}, T(x.loop ? 'While' : 'If')), condition(x.loop || x.when)), x.loop ? branch('body', T('repeat')) : [branch('then', T('then')), branch('els', T('otherwise'))]);
+  });
   const show = () => {
-    const c = code(), v = turns(c), now = spot(v), twin = from > 0 && from === to && c.trim() ? ed.model.rounds.findIndex((x, i) => i < from && x.trim() === c.trim()) : -1;
+    const c = code(), v = tree(), twin = from > 0 && from === to && c.trim() ? ed.model.rounds.findIndex((x, i) => i < from && x.trim() === c.trim()) : -1;
     mark.textContent = twin >= 0 ? T('same as round {0}', twin + 1) : '';
-    if (!plain(c)) return box.replaceChildren(empty(T('This round has conditions, so it is edited as text.')));
-    box.replaceChildren(...v.length ? v.map((e, i) => !e.who ? h('span', {class: 'turn'}, e.acts.map(a => h('span', {class: 'act'}, a)), tool('close', T('Remove'), () => put(v => v.splice(i, 1)))) : h('span', {class: 'turn' + (keys.includes(e.who) ? '' : ' odd') + (i === now ? ' here' : ''), style: tint(e.who, keys), draggable: 'true',
-      onclick: x => { if (x.target.closest('button')) return; spots[id] = i; show(); },
-      ondragstart: x => { drag = i; x.dataTransfer.effectAllowed = 'move'; x.dataTransfer.setData('text/plain', ''); }, ondragover: x => { if (drag !== null) x.preventDefault(); }, ondrop: x => { x.preventDefault(); if (drag === null || drag === i) return; const a = drag; drag = null; spots[id] = i; put(v => moved(v, a, i)); }, ondragend: () => { drag = null; }},
-      h('button', {type: 'button', id: `${id}-t${i}`, class: 'turn-who', 'aria-haspopup': 'true', onclick: x => turnMenu(x.currentTarget, i, e, v.length)}, face(e.who, 'round'), h('b', {}, character(e.who).name)),
-      e.acts.map((a, j) => { const [t, n] = sign(a); return h('button', {type: 'button', id: `${id}-a${i}-${j}`, class: 'act', title: n, 'aria-label': n, 'aria-haspopup': 'true', onclick: x => actMenu(x.currentTarget, i, j, a, e.acts.length), onkeydown: x => { if (x.key === 'Delete') { x.stopPropagation(); put(v => v[i].acts.splice(j, 1)); } }}, t); }),
-      !e.acts.length && h('span', {class: 'dim small'}, T('no actions yet')))) : [empty(T('No turns yet.'))]);
+    if (!v) return box.replaceChildren(empty(T('This round has variables or functions, so it is edited as gcsl.')));
+    const saved = spots[id] != null && placeOf(v, spots[id]) ? spots[id] : String(v.length - 1);
+    box.replaceChildren(...v.length ? blocks(v, '', saved) : [empty(T('No turns yet.'))]);
   };
-  const area = (asText || !simple) && h('textarea', {id, rows: 3, spellcheck: 'false', autocapitalize: 'off', 'aria-label': T('Rotation text'), value: code(), oninput: () => { change(m => { for (let i = from; i <= to; i++) m.rounds[i] = area.value.replace(/\n/g, ' '); }, id, false); show(); }});
+  const simple = tree(), on = k => looks.includes(k) || k === 'gcsl' && !simple, area = {}, notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true});
+  const tell = list => { notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
+  const own = ed.id + id;
+  // what could not be read stays in the text, or a typo in a name would take the whole turn away
+  const stellar = () => { const w = written[own]; if (w?.code === code()) { area.stellar.value = w.text; return tell(w.notes); } const s = toStellar(code(), keys); area.stellar.value = s ?? ''; area.stellar.readOnly = s === null; tell(s === null ? [T('This round has something that Stellar has no words for, so it is written only in gcsl.')] : []); };
+  // typing in one of them changes the others in place: a full redraw would take the cursor away
+  const typed = (k, name, read) => h('label', {class: 'look'}, h('span', {class: 'dim small'}, name), area[k] = h('textarea', {id: k === 'gcsl' ? id : `${id}-stellar`, rows: 3, spellcheck: 'false', autocapitalize: 'off', 'aria-label': `${T('Rotation text')}, ${name}`, oninput: () => {
+    const s = read(area[k].value);
+    change(m => store(m, s), `${id}-${k}`, false);
+    if (k !== 'gcsl' && area.gcsl) area.gcsl.value = s;
+    if (k !== 'stellar' && area.stellar) stellar();
+    show();
+  }}));
+  const texts = [on('stellar') && typed('stellar', 'Stellar', s => { const r = fromStellar(s, keys); written[own] = {...r, text: s}; tell(r.notes); return r.code; }), on('gcsl') && typed('gcsl', 'gcsl', s => s.replace(/\n/g, ' '))].filter(Boolean);
+  if (area.gcsl) area.gcsl.value = code();
+  if (area.stellar) stellar();
   show();
   const press = e => {
-    if (e.target.matches('textarea,select,input') || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('.menu') || !plain(code())) return;
+    if (e.target.matches('textarea,select,input') || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('.menu') || !on('blocks') || !tree()) return;
     const key = keyboard(keys).find(k => k[2] && k[2] === e.code), n = /^Digit([1-4])$/.exec(e.code)?.[1];
     if (key) addAct(e.shiftKey && key[0] === 'skill' ? 'skill[hold=1]' : e.shiftKey && key[0] === 'burst' ? 'burst?' : key[0]); else if (n && keys[n - 1]) addTurn(keys[n - 1]); else if (e.key === 'Backspace') back(); else return;
     e.preventDefault();
   };
   return h('section', {class: 'card round', id: id + '-box', tabindex: '0', 'aria-label': from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1), onkeydown: press}, h('div', {class: 'row spread'}, h('h3', {}, from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1), ' ', mark),
-    h('div', {class: 'row'}, code().trim() && plain(code()) && tool('bin', T('Clear the round'), () => { spots[id] = null; put(v => v.splice(0)); }, {id: id + '-clear', class: 'risky'}), from === to && from < 5 && act('copy', T('Copy to the rounds below'), () => change(m => { for (let i = from + 1; i < 6; i++) m.rounds[i] = m.rounds[from]; }), 'quiet'))), box, area,
-  simple && h('div', {class: 'keys', role: 'group', 'aria-label': T('Add to the round')}, h('div', {class: 'key-characters'}, keys.map((k, i) => h('button', {type: 'button', id: `${id}-k${i}`, title: T('A turn of {0}, key {1}', character(k).name, i + 1), 'aria-label': T('A turn of {0}, key {1}', character(k).name, i + 1), style: tint(k, keys), onclick: () => addTurn(k)}, face(k, 'round'), icon('plus')))),
-    keyboard(keys).map(([a, t], i) => h('button', {type: 'button', id: `${id}-p${i}`, class: 'key', title: sign(a)[1], 'aria-label': sign(a)[1], onclick: () => addAct(a)}, t.length === 1 ? T(t) : t)), tool('undo', T('Remove the last action'), back, {id: id + '-back'})));
+    h('div', {class: 'row'}, code().trim() && simple && tool('bin', T('Clear the round'), () => { spots[id] = null; put(v => { v.splice(0); }); }, {id: id + '-clear', class: 'risky'}), from === to && from < 5 && act('copy', T('Copy to the rounds below'), () => change(m => { for (let i = from + 1; i < 6; i++) m.rounds[i] = m.rounds[from]; }), 'quiet'))),
+  on('blocks') && box, texts.length > 0 && h('div', {class: 'looks'}, texts), area.stellar && notes,
+  on('blocks') && simple && h('div', {class: 'keys', role: 'group', 'aria-label': T('Add to the round')}, h('div', {class: 'key-characters'}, keys.map((k, i) => h('button', {type: 'button', id: `${id}-k${i}`, title: T('A turn of {0}, key {1}', character(k).name, i + 1), 'aria-label': T('A turn of {0}, key {1}', character(k).name, i + 1), style: tint(k, keys), onclick: () => addTurn(k)}, face(k, 'round'), icon('plus')))),
+    keyboard(keys).map(([a, t], i) => h('button', {type: 'button', id: `${id}-p${i}`, class: 'key', title: sign(a)[1], 'aria-label': sign(a)[1], onclick: () => addAct(a)}, t.length === 1 ? T(t) : t)),
+    h('button', {type: 'button', id: id + '-if', class: 'key', 'aria-haspopup': 'true', onclick: e => newMenu(e.currentTarget)}, T('Condition or pause')), tool('undo', T('Remove the last action'), back, {id: id + '-back'})));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -79,7 +191,7 @@ const sideOf = i => { const r = ed.model.rotations[i]; return r.rounds ? {...ed.
 const sideKey = (m, lag) => flat(played(m)) + lag;
 /** Everything that belongs to the rotation on the screen starts anew with another one. */
 function turnTo(f) {
-  for (const k in spots) delete spots[k];
+  for (const x of [spots, written]) for (const k in x) delete x[k];
   ed.writing = false;
   change(f);
 }
@@ -146,11 +258,12 @@ async function ready4(keys) {
 /** Take only the rotation from a config of the same team: its other rotations and the gear stay. */
 function importRotation() {
   const e = ed, names = m => m.characters.map(x => x.key).sort().join();
-  takeDialog(T('Import a rotation'), T('It goes into the chosen rotation. The gear and the other rotations stay.'), v => {
+  takeDialog(T('Import a rotation'), T('The notation of Stellar for this team, or a whole gcsim config. It goes into the chosen rotation. The gear and the other rotations stay.'), v => {
     if (ed !== e) return;
     if (names(v.model) !== names(e.model)) throw new Error(T('This is a rotation of another team: {0}.', teamNames(v.model.characters.map(x => x.key))));
     change(m => { m.rounds = unpack(v.model).rounds; });
-  });
+    if (v.notes?.length) say(v.notes.join('. '));
+  }, e.model);
 }
 /** Instead of empty rounds: find, write, take a ready one or paste. */
 function beginRotation() {
@@ -164,5 +277,5 @@ function beginRotation() {
     way('first', [line(0, 84), line(1, 64), line(2, 48)], T('Find a rotation'), T('The search plays thousands of rotations in this browser and keeps the best.'), searchEdited),
     h('div', {class: 'ways'}, way('tall-way', h('span', {class: 'turns'}, few.map((k, i) => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), (i ? [T('N') + 2, T('C')] : [T('E'), 'Q']).map(t => h('span', {class: 'act'}, t))))), T('Write it myself'), T('Characters and keys, press by press.'), () => { e.writing = true; drawEditor(); $('ed-round0-box')?.focus(); }),
       way('tall-way', h('span', {class: 'turns'}, keys.map(k => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), h('span', {class: 'act'}, T('E')), h('span', {class: 'act'}, 'Q' + '?')))), T('Everyone uses skill and burst'), T('A simple start to change later.'), () => change(m => { m.rounds = m.rounds.map(() => write(keys.map(k => ({who: k, acts: ['skill', 'burst?']})))); }))),
-    way('', icon('download'), T('Paste a gcsim config'), ed.model.rotations ? T('The rotation is taken from its text, the gear stays.') : T('The team and the rotation are taken from its text.'), ed.model.rotations ? importRotation : importHere), box));
+    way('', icon('download'), T('Paste a rotation'), T('In the notation of Stellar for this team, or a whole gcsim config.'), ed.model.rotations ? importRotation : importHere), box));
 }

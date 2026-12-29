@@ -4,7 +4,7 @@
 
 Всего не больше 10 потоков. Что сколько шло — target/test-logs/times.json, вывод упавших — там же и на экране.
 """
-import concurrent.futures as cf, json, os, pathlib, re, subprocess, sys, time
+import concurrent.futures as cf, json, os, pathlib, re, shutil, subprocess, sys, time
 
 root = pathlib.Path(__file__).resolve().parent.parent
 packs = sys.argv[1:] or ["ananke", "ananke-journal", "pronoia", "base", "heimersin", "web"]
@@ -39,6 +39,11 @@ def run(x):
 with cf.ThreadPoolExecutor(JOBS) as ex:
     done = list(ex.map(run, bins))
 ok = no = skip = 0
+# the notation of rotations on the page; the only test that needs Node
+if "heimersin" in packs and (node := shutil.which("node")):
+    t = time.time()
+    r = subprocess.run([node, "tools/stellar_test.mjs"], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
+    done.append(("page/stellar", r.returncode, r.stdout + f"\ntest result: {'FAILED' if r.returncode else 'ok'}. {int(not r.returncode)} passed; {int(bool(r.returncode))} failed; 0 ignored", round(time.time() - t, 1)))
 for name, code, out, sec in done:
     old[name] = sec
     m = re.search(r"test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored", out)

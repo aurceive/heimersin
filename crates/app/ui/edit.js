@@ -97,8 +97,10 @@ function turns(c) {
 }
 const write = v => v.map(e => e.who ? `${e.who} ${e.acts.join(', ')}`.trim() : e.acts.join('')).join('; ');
 const plain = c => !c.includes('{');
-/** Rewrite the turns of one character in every round without conditions: `f(turn)` gives the new turn or nothing. */
-const rewrite = (m, f) => { m.rounds = m.rounds.map(c => plain(c) ? write(turns(c).map(f).filter(Boolean)) : c); };
+/** All turns of a round, those under conditions too; none if it has variables or functions. */
+const allTurns = c => turnsIn(treeOf(c) || []);
+/** Rewrite the turns in every round that has no variables or functions: `f(turn)` gives the new turn or nothing, `g(condition)` the new condition. */
+const rewrite = (m, f, g) => { m.rounds = m.rounds.map(c => { const v = treeOf(c); return v ? codeOf(mapTree(v, f, g)) : c; }); };
 
 /** Actions another character can take over: no parameters, and only what they are able to do. */
 const OTHER = {danica: /^(charge|dash|jump|walk)/, anastasya: /^charge/, faruzan: /^charge/, fischl: /^charge/};
@@ -107,7 +109,7 @@ function handOver(m, from, to) {
     if (e.who !== from) return {...e, acts: e.acts.map(a => a.replace('unseal=' + from, 'unseal=' + to))};
     const acts = e.acts.filter(a => !a.includes('unseal=') && !/^(aim|high_plunge)/.test(a) && !OTHER[to]?.test(a)).map(a => a.replace(/\[.*?\]/, '')).map(a => a === 'burst' ? 'burst?' : a);
     return acts.length && {who: to, acts};
-  });
+  }, c => c.replace(/\.(\w+)(?=\.)/g, (s, k) => real(k) === from ? '.' + to : s));
 }
 
 /** A readable action: [short sign, full name]. */
@@ -167,14 +169,14 @@ function unfit(m) {
 function trouble(m) {
   const bad = unfit(m);
   if (bad) return bad;
-  const keys = m.characters.map(x => x.key), at = k => m.rounds.findIndex(c => plain(c) && turns(c).some(e => e.who === k));
+  const keys = m.characters.map(x => x.key), at = k => m.rounds.findIndex(c => allTurns(c).some(e => e.who === k));
   if (!m.rounds.some(c => c.trim())) return {text: T('There is no rotation yet.'), fixes: [], begin: true};
   const none = m.rounds.findIndex(c => !c.trim());
   if (none >= 0) return {text: T('Round {0} is empty: a fight has exactly six rounds.', none + 1), fixes: none ? [[T('Repeat round {0}', none), m => { m.rounds[none] = m.rounds[none - 1]; }]] : []};
-  const bare = m.rounds.filter(plain).flatMap(turns).find(e => e.who && !e.acts.length);
+  const bare = m.rounds.flatMap(allTurns).find(e => e.who && !e.acts.length);
   if (bare) return {text: T('{0} has a turn without actions.', character(bare.who).name), fixes: [], quiet: true};
-  const idle = keys.find(k => m.rounds.every(plain) && at(k) < 0);
-  const odd = m.rounds.filter(plain).flatMap(turns).find(e => e.who && !keys.includes(e.who))?.who;
+  const idle = keys.find(k => m.rounds.every(treeOf) && at(k) < 0);
+  const odd = m.rounds.flatMap(allTurns).find(e => e.who && !keys.includes(e.who))?.who;
   if (odd) return {text: T('Round {0}: {1} is not on this team.', at(odd) + 1, character(odd).name), fixes: [idle && [T('Give these turns to {0}', character(idle).name), m => handOver(m, odd, idle)], [T('Remove these turns'), m => rewrite(m, e => e.who !== odd && {...e, acts: e.acts.filter(a => !a.includes('unseal=' + odd))})]].filter(Boolean)};
   const seal = m.rounds.join(' ').match(/unseal=([a-z_]\w*)/gi)?.map(s => real(s.slice(7))).find(k => !keys.includes(k));
   if (seal) return {text: T('A seal is meant for {0}, who is not on this team.', character(seal).name), fixes: [[T('Remove these actions'), m => rewrite(m, e => ({...e, acts: e.acts.filter(a => !a.includes('unseal=' + seal))}))]]};
@@ -354,7 +356,7 @@ function chooseSets(x) {
 /** Take the whole team from a link, a file or a config. */
 function importHere() {
   const e = ed;
-  takeDialog(T('Import a team'), T('It replaces the team and the rotation on this page. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => { delete m.rotations; Object.assign(m, unpack(v.model)); }); });
+  takeDialog(T('Import a rotation or a team'), T('A rotation in the notation of Stellar replaces only the rotation. A link, a file or a gcsim config replaces the team too. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => { if (v.notes) { m.rounds = unpack(v.model).rounds; return; } delete m.rotations; Object.assign(m, unpack(v.model)); }); if (v.notes?.length) say(v.notes.join('. ')); }, e.model);
 }
 /** All the characters at once. Those who stay keep their gear, and a new one takes over the turns of the one they replace. */
 function chooseTeam() {

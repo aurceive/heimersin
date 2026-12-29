@@ -185,10 +185,10 @@ function roundSpans(d) {
     return {len: to - from, acts};
   });
 }
-/** Identical consecutive rounds share one button, such as 2–6. */
-function sameRounds(rounds) {
+/** Identical consecutive rounds share one button, such as 2–6. In a played fight those with conditions may differ. */
+function sameRounds(rounds, played) {
   const out = [];
-  rounds.forEach((c, i) => { const l = out.at(-1); if (l && rounds[l.from] === c) l.to = i; else out.push({from: i, to: i}); });
+  rounds.forEach((c, i) => { const l = out.at(-1); if (l && rounds[l.from] === c && !(played && !plain(c))) l.to = i; else out.push({from: i, to: i}); });
   return out;
 }
 let round = 1;
@@ -203,7 +203,7 @@ function timeline(m, d, mean, href, each, brief = false) {
   const box = h('div', {class: 'stack'}), keys = m.characters.map(x => x.key), sec = f => point((f / 60).toFixed(1));
   let more; // sections about the whole fight do not change with the round
   const draw = () => {
-    const list = roundSpans(d), same = sameRounds(m.rounds).filter(g => g.from < list.length), g = same.find(g => round >= g.from && round <= g.to) || same.at(-1), c = list[g.from], pc = f => f / c.len * 100;
+    const list = roundSpans(d), same = sameRounds(m.rounds, true).filter(g => g.from < list.length), g = same.find(g => round >= g.from && round <= g.to) || same.at(-1), c = list[g.from], pc = f => f / c.len * 100;
     const order = keys.map(k => ({k, a: c.acts.find(x => x.who === k)?.a ?? 1e9})).sort((x, y) => x.a - y.a).map(x => x.k);
     const start = list.slice(0, g.from).reduce((a, x) => a + x.len, 0), extra = !brief && deep && d.ribbon && roundRows(m, d, g.from, start, c.len);
     const line = k => h('div', {class: 'lane', style: `${tint(k, keys)};--s:${pc(300)}%`}, h('span', {class: 'name'}, face(k, 'round'), h('b', {}, character(k).name)),

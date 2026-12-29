@@ -1,0 +1,58 @@
+// The notation of Stellar Optimizer both ways (crates/app/ui/stellar.js), without a browser: node tools/stellar_test.mjs
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const at = p => new URL('../' + p, import.meta.url), read = p => readFileSync(at(p), 'utf8');
+const base = JSON.parse(read('base/base.json')), edit = read('crates/app/ui/edit.js'), rotation = read('crates/app/ui/rotation.js');
+const names = {yumemizukimizuki: ['Yumemizuki Mizuki', 'Мидзуки'], mitya: ['Mitya', 'Митя'], anastasya: ['Anastasya', 'Анастасия'], odette: ['Odette', 'Одетта'], hutao: ['Hu Tao', 'Ху Тао']};
+const bows = ['fischl', 'chasca', 'ganyu', 'tighnari', 'lyney', 'sethos', 'yoimiya', 'venti', 'diona', 'faruzan', 'kujousara', 'yelan', 'ororon', 'jahoda', 'illuga', 'linnea', 'sigewinne', 'collei', 'amber', 'gorou', 'aloy', 'tartaglia'];
+const box = vm.createContext({meta: {alias: {mizuki: 'yumemizukimizuki', tsaritsa: 'anastasya'}}, character: k => ({en: names[k]?.[0] || k, ru: names[k]?.[1], name: names[k]?.[1] || k, weapon: bows.includes(k) ? 'bow' : 'x'}), T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i])});
+const line = (text, start) => text.split('\n').find(l => l.startsWith(start));
+vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), read('crates/app/ui/stellar.js'), 'this.x = {treeOf, codeOf, fromStellar, toStellar, looksStellar};'].join('\n'), box);
+const {treeOf, codeOf, fromStellar, toStellar, looksStellar} = box.x;
+
+const team = ['mitya', 'anastasya', 'yumemizukimizuki', 'odette'];
+const reads = (text, code, notes = 0) => { const r = fromStellar(text, team); assert.equal(r.code, code, text); assert.equal(r.notes.length, notes, `${text}: ${r.notes}`); };
+
+// the user's own rotation, 2026-12-29: names in two languages, a hyphen and a new line as arrows, steps without arrows
+reads(`Mitya E Anastasya E Одетта E
+Mizuki E - {while !.mizuki.attack.ready && .mizuki.skill.cd > 0: Mizuki W1f}
+Odette E -> Мидзуки E -> {while !.mizuki.attack.ready: Мидзуки Q?/W1f }`,
+'mitya skill; anastasya skill; odette skill; yumemizukimizuki skill; while !.mizuki.attack.ready && .mizuki.skill.cd > 0 { wait(1); } odette skill; yumemizukimizuki skill; while !.mizuki.attack.ready { if .yumemizukimizuki.burst.ready { yumemizukimizuki burst; } else { wait(1); } }');
+
+reads('Odette EQ N3 CA D J -> Mitya', 'odette skill, burst, attack:3, charge, dash, jump');
+reads('Mitya -> Odette E', 'mitya swap; odette skill');
+reads('Odette Q?/N3 E? W1.5', 'if .odette.burst.ready { odette burst; } else { odette attack:3; } odette skill?; wait(90)');
+reads('Odette [Q EE]?/[N3 N3]', 'if .odette.burst.ready { odette burst, skill, skill; } else { odette attack:3, attack:3; }');
+reads('Odette [Q? E : N2]', 'if .odette.burst.ready { odette burst, skill; } else { odette attack:2; }');
+reads('Odette (Q / N2 CA) E (then swap, -> away)', 'if .odette.burst.ready { odette burst; } else { odette attack:2, charge; } odette skill');
+reads('Odette EQ/EN2', 'odette skill; if .odette.burst.ready { odette burst; } else { odette attack:2; }');
+reads('Odette 2[N1 CA] 2N2D', 'odette attack:1, charge, attack:1, charge, attack:2, dash, attack:2, dash');
+reads('{Odette Q? -> Mitya E | Mitya N1}', 'if .odette.burst.ready { odette burst; mitya skill; } else { mitya attack:1; }');
+reads('{if .mizuki.skill.cd == 0: Mizuki E | {if .airborne: Odette E}} -> Mitya E', 'if .mizuki.skill.cd == 0 { yumemizukimizuki skill; } else { if .airborne { odette skill; } } mitya skill');
+reads('Mizuki W1', 'yumemizukimizuki swap; wait(60)');
+reads('Anastasya hE Q E E E', 'anastasya skill[hold=1], burst, skill[unseal=mitya], skill[unseal=yumemizukimizuki], skill[unseal=odette]');
+reads('Bennett E -> Odette E banana', 'odette skill', 2);
+reads('Mizuki E -> {if .mizuki.skill.ready: Mizuki E}', 'yumemizukimizuki skill; if .mizuki.skill.ready { yumemizukimizuki skill; }', 1);
+reads('Odette E -> {while 1', 'odette skill', 1);
+assert(looksStellar('Mitya E -> Odette Q', team) && !looksStellar('mitya char lvl=90/90 cons=0;', team) && !looksStellar('{"format": 1}', team));
+
+// gcsl beyond the notation is left to gcsl
+assert.equal(treeOf('let x = 1; mitya skill'), null);
+assert.equal(toStellar('while 1 { mitya skill', team), null);
+assert.equal(toStellar('if .a.b { } else { mitya skill; }', team), '{if !(.a.b): Mitya E}');
+
+// every round of the base there and back
+let n = 0;
+for (const r of base.rotations) for (const c of new Set(r.rounds)) {
+  const keys = r.order, named = c.replace(/unseal=(\d)/g, (_, i) => 'unseal=' + keys[i - 1]);
+  assert.equal(codeOf(treeOf(named)), named);
+  const s = toStellar(named, keys), back = s && fromStellar(s, keys);
+  const flat = x => x.replace(/\b(\w+)((?:\[[^\]]*\])?\??):(\d+)/g, (m, w, p, k) => w === 'attack' ? m : Array(+k).fill(w + p).join(', ')).replace(/attack(?!:)/g, 'attack:1').replace(/(\w+) ([^;]*); \1 /g, '$1 $2, ');
+  assert(s, named);
+  assert.equal(flat(back.code), flat(named), s);
+  assert.deepEqual([...back.notes], [], s);
+  n++;
+}
+console.log(`stellar: ${n} rounds of the base there and back`);
