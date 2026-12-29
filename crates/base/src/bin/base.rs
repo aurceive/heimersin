@@ -198,6 +198,10 @@ fn fill(args: &[String]) {
             let text = m.text().expect("text");
             let rows = if own_only { vec![] } else { ranking(&text, changes(&text, true, k < 2), &fit, &measure()).expect("ranking") };
             for row in rows {
+                // with some gear a line holds two rounds, and that build does not play this rotation
+                if measure().crowded(&row.text).expect("row") {
+                    continue;
+                }
                 let x = Model::parse(&row.text).expect("row");
                 if let Some(s) = row.check.filter(|s| 2 * s.whole >= s.each.len()) {
                     assert!(rules::problems(&x).is_empty(), "{:?}", rules::problems(&x));
