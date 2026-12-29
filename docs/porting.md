@@ -27,7 +27,7 @@ the game: [characters](characters/README.md).
    and `released.py`.
 8. **A team:** a config in `rotations/<name>/best.txt`, the name in `TEAMS` of `crates/base/src/bin/base.rs`, then `base fill <name>`.
 
-If the numbers of an existing calculation changed, raise `ananke::VERSION` and run `base recount` ([base.md](base.md)). A new character alone does not change them.
+If the game itself changed a character, a weapon or a set, follow [game-versions.md](game-versions.md#when-the-game-changes). If the numbers of an existing calculation changed for another reason, raise `ananke::VERSION` and run `base recount` ([base.md](base.md)). A new character alone does not change them.
 
 ## Rules for the code
 

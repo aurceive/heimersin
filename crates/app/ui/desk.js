@@ -81,7 +81,7 @@ function allMine() {
 }
 async function allBase() {
   const e = ed, gear = new Map(await Promise.all(e.model.characters.map(x => x.key).filter(geared).map(async k => [k, await gearFor(k)])));
-  if (ed === e) change(m => { m.characters = m.characters.map(x => gear.get(x.key) || x); });
+  if (ed === e) change(m => { m.characters = m.characters.map(x => gear.has(x.key) ? {...gear.get(x.key), ...x.off && {off: x.off}} : x); });
   $('ed-all-mine')?.focus();
 }
 /** What of the user's own gear is not counted as it is. It stands beside the number on every tab. */
@@ -196,7 +196,7 @@ function teamDesk() {
   return [
     h('div', {class: 'members desk-members'}, m.characters.map((x, i) => dragged(card(x, i), i, swap)), keys.length < SLOTS && h('button', {id: 'ed-add', class: 'card add', onclick: () => chooseCharacter(keys.length)}, h('b', {}, '+'), T('Add a character'))),
     h('div', {class: 'row spread'}, h('div', {class: 'row'}, beside.some(b => !b.same) && h('button', {id: 'ed-all-mine', type: 'button', title: T('Level, constellation, talents, weapon and artifacts from the game, with their real stats.'), onclick: allMine}, icon('user'), T('Use my builds')),
-      beside.some(b => b.gaps) && h('button', {id: 'ed-all-base', type: 'button', onclick: guard(allBase)}, icon('base'), T('Use builds from the Base')), resonanceLine(keys, true)), noteField(ed.id), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#base/' + shared.id}, T('Open in the Base'))))];
+      beside.some(b => b.gaps) && h('button', {id: 'ed-all-base', type: 'button', onclick: guard(allBase)}, icon('base'), T('Use builds from the Base')), upgradeSwitches(m), resonanceLine(keys, true)), noteField(ed.id), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#base/' + shared.id}, T('Open in the Base'))))];
 }
 /** The user's own words about the team. They stay in this browser, beside the team and not in it. */
 const notes = () => { try { return JSON.parse(localStorage.getItem('notes')) || {}; } catch { return {}; } };

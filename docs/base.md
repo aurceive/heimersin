@@ -15,7 +15,7 @@ What is stored, how a number is checked and how the base is filled. What it is f
 | Record | Fields |
 | --- | --- |
 | **Rotation** | id, team, author, day, characters by place, the text of six rounds |
-| **Calculation** | id, rotation, energy (usual or none), gear, stats and constellations of the characters, engine and version, DPS with its error, the worst fight, in how many fights all rounds came together, the exact bits of the number, who counted |
+| **Calculation** | id, rotation, energy (usual or none), gear, stats and constellations of the characters, engine and version, version of the game ([game-versions.md](game-versions.md)), DPS with its error, the worst fight, in how many fights all rounds came together, the exact bits of the number, who counted |
 
 **One rotation, one record.** The id is made from the actions. Other spaces, short names, `attack:3` instead of three attacks or other
 places of the characters give the same rotation, and it is not added twice. The first author stays.

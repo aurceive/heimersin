@@ -14,7 +14,7 @@ The Base for viewing, with calculations in the visitor's browser. It is static f
 | Characters by UID | The showcase of a player's game profile through [Enka.Network](https://enka.network), added to the inventory of that browser; on the site only |
 | Rotation search | Runs in the browser, in passes of rotation and artifact stats; the tab must stay open |
 
-Clearing the browser's site data deletes the visitor's teams and calculations. Calculations by another engine version are not shown.
+Clearing the browser's site data deletes the visitor's teams and calculations. Calculations by another version of the engine or of the game are not shown.
 
 ## How it is built
 

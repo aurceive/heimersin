@@ -15,6 +15,24 @@ function resonances(keys) {
 }
 const resonanceLine = (keys, full) => h('span', {class: 'resonance'}, resonances(keys).map(([e, text]) => h('span', {title: T('Resonance: {0}', text)}, e ? icon(e) : icon('team'), h('b', {}, e ? T(ELEMENT[e]) + ' ×2' : T('Four elements')), full && h('span', {class: 'dim'}, text))));
 
+// Upgrades the player opens by quests, such as Hexerei. A build names those the character is without: `off: ['hexerei']`.
+const holders = (m, u) => m.characters.filter(x => u.characters.includes(x.key)), has = (x, u) => !x.off?.includes(u.key);
+function setUpgrade(x, u, on) {
+  const off = (x.off || []).filter(k => k !== u.key).concat(on ? [] : u.key);
+  if (off.length) x.off = off; else delete x.off;
+}
+/** A newcomer is without the upgrades that are turned off for the whole team. */
+function joinUpgrades(x, m) {
+  for (const u of meta.upgrades) { const v = holders(m, u); if (u.characters.includes(x.key) && v.length && !v.some(y => has(y, u))) setUpgrade(x, u, false); }
+  return x;
+}
+/** One switch per upgrade that somebody on the team can have; it turns the upgrade on or off for all of them. */
+const upgradeSwitches = m => meta.upgrades.map(u => ({u, v: holders(m, u)})).filter(x => x.v.length).map(({u, v}) => {
+  const n = v.filter(x => has(x, u)).length, on = n === v.length;
+  return h('button', {id: 'ed-up-' + u.key, type: 'button', class: 'press', 'aria-pressed': on ? 'true' : n ? 'mixed' : 'false', title: T('Counted with this upgrade: {0}. Turned off: {1}.', teamNames(v.filter(x => has(x, u)).map(x => x.key)) || T('nobody'), teamNames(v.filter(x => !has(x, u)).map(x => x.key)) || T('nobody')),
+    onclick: () => change(m => { for (const x of holders(m, u)) setUpgrade(x, u, !on); })}, icon(on ? 'check' : 'close'), u[lang === 'ru' ? 'ru' : 'en'], !on && h('span', {class: 'dim'}, n ? T('{0} of {1}', n, v.length) : T('off')));
+});
+
 // ---------------------------------------------------------------------------------------------
 // Members
 

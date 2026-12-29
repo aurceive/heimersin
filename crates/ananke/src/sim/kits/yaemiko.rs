@@ -94,7 +94,7 @@ pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> 
     ch.burst_con = 5;
     ch.skill_con = 3;
     ch.body = super::body("yaemiko");
-    let revelation = p.get("revelation").copied().unwrap_or(1) > 0;
+    let revelation = super::revelation(p);
     ch.state = Box::new(State { revelation, ..State::default() });
     sim.set_num_charges(c, Action::Skill, 3);
     Ok(())

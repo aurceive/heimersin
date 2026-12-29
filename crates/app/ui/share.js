@@ -43,10 +43,12 @@ function cleanModel(m) {
     setLevel(y, 'level', level(x.level));
     setLevel(y, 'arm', level(x.arm));
     if (x.own && typeof x.own === 'object') y.own = Object.fromEntries(Object.entries(x.own).filter(([k, n]) => GOOD_OF[k] && Number.isFinite(n) && Math.abs(n) < 1e5));
+    const off = meta.upgrades.filter(u => u.characters.includes(x.key) && Array.isArray(x.off) && x.off.includes(u.key)).map(u => u.key);
+    if (off.length) y.off = off;
     return y;
   });
   if (new Set(characters.map(x => x.key)).size < characters.length) throw new Error(T('A character is in this team twice.'));
-  return {characters, rounds: m.rounds.slice(0, 6).map(c => String(c).slice(0, 5000)), dry: m.dry === true};
+  return {characters, rounds: m.rounds.slice(0, 6).map(c => String(c).slice(0, 5000)), dry: m.dry === true, ...typeof m.game === 'string' && /^\d+\.\d+( v\d+)?$/.test(m.game) && {game: m.game}};
 }
 /** A link, the text of a file or a gcsim config: {name, lag, model}. */
 async function readTeam(text) {

@@ -135,6 +135,7 @@ pub mod yelan;
 pub mod zhongli;
 pub mod zibai;
 
+use crate::game::{HEXEREI, REVELATION, upgraded};
 use crate::num::{Real, num};
 use std::collections::BTreeMap;
 
@@ -652,9 +653,12 @@ pub fn table(n: i32, v: &[(Action, i32)]) -> Frames {
     v.iter().fold(abil(n), |t, &(a, n)| set(t, a, n))
 }
 
-/// В ведьмином круге ли персонаж: по умолчанию — да.
+/// Whether the character has these upgrades: yes, unless the config turns them off.
 pub fn hexerei(p: &BTreeMap<String, i64>) -> bool {
-    p.get("hexerei").copied().unwrap_or(1) != 0
+    upgraded(p, HEXEREI)
+}
+pub fn revelation(p: &BTreeMap<String, i64>) -> bool {
+    upgraded(p, REVELATION)
 }
 
 pub fn abil_info(t: Frames, can_queue_after: i32, state: AnimState) -> ActionInfo {

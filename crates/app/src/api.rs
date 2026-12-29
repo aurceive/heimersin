@@ -75,8 +75,8 @@ impl App {
         self.fresh(&mut b)?;
         let r = b.1.rotations.iter().find(|r| r.id == c.rotation).ok_or("No such rotation in the Base")?;
         c.check(r)?;
-        if (c.engine.as_str(), c.version) != (base::count::ENGINE, ananke::VERSION) {
-            return Err(format!("calculated by {} version {}: reload the page", c.engine, c.version));
+        if (c.engine.as_str(), c.version, c.game) != (base::count::ENGINE, ananke::VERSION, ananke::game::CURRENT) {
+            return Err(format!("calculated by {} version {}, game {}: reload the page", c.engine, c.version, c.game));
         }
         let [_, added] = self.files();
         let mut own = if added.exists() { Base::read(&added)? } else { Base::default() };

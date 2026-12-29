@@ -77,7 +77,7 @@ fn allowed(v: &[Character]) -> bool {
 
 /// Следующие сборки для ротации в данных условиях; `known` — её расчёты. Пусто — считать больше нечего.
 pub fn next(known: &[&Calc], energy: Energy, level: &Level, most: usize) -> Vec<Job> {
-    let mine: Vec<&Calc> = known.iter().copied().filter(|c| c.energy == energy && c.level == *level).collect();
+    let mine: Vec<&Calc> = known.iter().copied().filter(|c| c.energy == energy && c.level == *level && c.current()).collect();
     let Some(best) = mine.iter().filter(|c| c.plays()).max_by(|a, b| a.mean.total_cmp(&b.mean)) else { return vec![] };
     let mut seen: HashSet<Gear> = mine.iter().map(|c| gear(&c.characters)).collect();
     let mut out: Vec<Job> = vec![];

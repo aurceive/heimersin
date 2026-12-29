@@ -76,7 +76,7 @@ pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> 
     ch.burst_con = 3;
     ch.skill_con = 5;
     ch.body = super::body("cyno");
-    ch.state = Box::new(State { revelation: p.get("revelation").copied().unwrap_or(1) > 0, since: -1, ..State::default() });
+    ch.state = Box::new(State { revelation: super::revelation(p), since: -1, ..State::default() });
     Ok(())
 }
 

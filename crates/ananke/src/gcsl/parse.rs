@@ -906,6 +906,13 @@ impl Parser {
                 "iteration" => self.cfg.settings.iterations = atoi(&self.expect_number()?)?,
                 "duration" => self.cfg.settings.duration = atof(&self.expect_number()?)?,
                 "workers" => self.cfg.settings.workers = atoi(&self.expect_number()?)?,
+                "game" => {
+                    let (name, t) = self.quoted_name()?;
+                    self.cfg.settings.game = match name.parse() {
+                        Ok(g) => Some(g),
+                        Err(e) => return self.err(&t, e),
+                    };
+                }
                 "mode" => {
                     self.expect(Kind::Assign, "=")?;
                     self.expect(Kind::Ident, "identifier")?;

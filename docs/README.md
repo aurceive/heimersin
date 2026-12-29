@@ -20,6 +20,7 @@ Older documents are in Russian.
 | --- | --- |
 | [decisions.md](decisions.md) | What was decided about the app, and which goal it serves |
 | [pages.md](pages.md) | The structure of the pages |
+| [game-versions.md](game-versions.md) | Versions of the game, upgrades of characters, and how they differ from the engine version |
 | [v1.md](v1.md) | The conditions of the fight, the builds and the measure |
 | [theory/rotation.md](theory/rotation.md) | What we count as one rotation |
 

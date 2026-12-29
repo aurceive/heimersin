@@ -26,6 +26,7 @@ pub fn calc(r: &Rotation, m: &Model, s: &Stats, by: &str) -> Calc {
         characters: m.characters.clone(),
         engine: ENGINE.into(),
         version: ananke::VERSION,
+        game: m.game.unwrap_or(ananke::game::CURRENT),
         rolls: s.each.len() as u32,
         mean: s.mean,
         se: s.se,
@@ -63,5 +64,5 @@ pub fn repeat(r: &Rotation, c: &Calc) -> Result<bool, String> {
     if (c.engine.as_str(), c.version) != (ENGINE, ananke::VERSION) {
         return Err(format!("посчитано {} версии {}, а здесь {ENGINE} версии {}", c.engine, c.version, ananke::VERSION));
     }
-    Ok(play(r, &r.with(&c.characters, c.energy), &c.by)?.exact == c.exact)
+    Ok(play(r, &c.model(r), &c.by)?.exact == c.exact)
 }

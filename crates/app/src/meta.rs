@@ -127,6 +127,9 @@ pub fn meta() -> Value {
         // every weapon and set in the game, for the user's inventory
         "arms": c.weapons.values().map(|x| json!({"key": x.key, "name": x.name, "en": x.en, "class": x.weapon, "rarity": x.rarity, "id": x.id})).collect::<Vec<_>>(),
         "suits": c.sets.values().map(|x| json!({"key": x.key, "name": x.name, "en": x.en})).collect::<Vec<_>>(),
+        // the version of the game, and the upgrades a character may be without
+        "game": ananke::game::CURRENT,
+        "upgrades": ananke::game::UPGRADES.iter().map(|u| json!({"key": u.key, "en": u.name, "ru": u.ru, "characters": u.characters})).collect::<Vec<_>>(),
         // other character names known to gcsim
         "alias": TABLES.chars.iter().filter(|x| kits::CHARACTERS.contains(&x.1.as_str())).collect::<std::collections::BTreeMap<_, _>>(),
         // every character in the game: searchable even without teams yet
