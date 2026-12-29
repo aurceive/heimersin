@@ -48,6 +48,21 @@ pub struct Character {
     /// Upgrades the character does not have, by the keys of [`ananke::game::UPGRADES`]. Usually none: everything is opened.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub off: Vec<String>,
+    /// Does the character of an own team follow the user's inventory? Absent: nobody has chosen. Only the page uses it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub linked: Option<bool>,
+    /// What the team has picked for a linked character out of the user's inventory. Only the page uses it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picked: Option<Picked>,
+}
+
+/// Owned things by what they are; an absent one means "as worn".
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Picked {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weapon: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifacts: Option<Vec<String>>,
 }
 
 pub const TOP: [i64; 2] = [90, 90];
@@ -259,5 +274,7 @@ fn character(c: &config::Character, team: &TeamConfig, arts: &[Art]) -> Result<C
         arm: [c.weapon.level, c.weapon.max_level],
         own,
         off: upgrades(&c.key).filter(|u| !upgraded(&c.params, u.key)).map(|u| u.key.to_string()).collect(),
+        linked: None,
+        picked: None,
     })
 }

@@ -65,7 +65,7 @@ async function slotGains(k, slot, five, list, going, step) {
 // Own teams side by side
 
 function compareDialog(first) {
-  const chosen = new Set(first.slice(0, 6).map(x => x.id)), box = h('div', {class: 'stack'}), playable = own.filter(finished), fights = new Map();
+  const chosen = new Set(first.slice(0, 6).map(x => x.id)), box = h('div', {class: 'stack'}), playable = own.map(current).filter(finished), fights = new Map();
   let turn = 0;
   const cell = (x, base) => {
     const same = base?.key === x.key ? base : null, diff = f => same && JSON.stringify(f(x) ?? null) !== JSON.stringify(f(same) ?? null) ? 'changed' : '';

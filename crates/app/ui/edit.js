@@ -21,8 +21,8 @@ function pack(m) {
   const rounds = m.rounds.map(c => c.replace(/\s+/g, ' ').trim().replace(/[;\s]+$/, '').replace(/unseal=([a-z_]\w*)/gi, (s, k) => { const n = m.characters.findIndex(x => x.key === real(k)); return n < 0 ? s : 'unseal=' + (n + 1); }));
   return {...clone(m), rounds: rounds.some(Boolean) ? rounds : [], ...m.rotations && {rotations: m.rotations.map(r => r.rounds ? {name: r.name, rounds: pack({characters: m.characters, rounds: r.rounds}).rounds} : {name: r.name})}};
 }
-/** What a fight depends on: the stored model without the rotations that are not chosen. */
-const played = m => { const {rotations, ...x} = pack(m); return x; };
+/** What a fight depends on: the stored model without the rotations that are not chosen and the kind of the team. */
+const played = m => { const {rotations, ...x} = bareModel(pack(m)); return x; };
 /** The order of fields differs between the server, the module and this page, so it must not matter. */
 const flat = m => JSON.stringify(pack(m), (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
 const sameModel = (a, b) => flat(a) === flat(b);
@@ -41,26 +41,28 @@ function openEditor(id) {
   const x = own.find(y => y.id === id), saved = x ? unpack(x.model) : unpack({characters: [], rounds: [], dry: false});
   if (ed?.id === id) {
     // written from elsewhere, such as by the search: it comes in as a change that can be undone
-    if (!ed.unsaved && ed.kept && !sameModel(ed.kept, saved)) { ed.past.push(JSON.stringify(ed.model)); Object.assign(ed, {model: saved, kept: pack(saved), next: [], tag: null, result: null, busy: null, error: '', turn: ed.turn + 1}); }
+    if (!ed.unsaved && ed.kept && !sameModel(bareModel(ed.kept), bareModel(saved))) { ed.past.push(JSON.stringify(ed.model)); Object.assign(ed, {model: saved, kept: pack(saved), next: [], tag: null, result: null, busy: null, error: '', turn: ed.turn + 1}); }
     return;
   }
   keepNow();
   const name = x ? x.name : '', lag = x?.rating?.lag || LAGS[0], start = x && startOf(id), d = draftOf(id);
   clearTimeout(waiting);
-  ed = {id, base: start?.model ?? saved, was: start?.name ?? name, wasLag: start?.lag ?? lag, name: d?.name ?? name, lag: d?.lag ?? lag, model: d?.model ?? clone(saved), kept: pack(saved), past: d ? [JSON.stringify(saved)] : [], next: [], tag: null, each: null, result: null, error: '', busy: null, turn: 0, follow: {}, place: 0, unsaved: false};
+  ed = {id, base: start?.model ?? saved, was: start?.name ?? name, wasLag: start?.lag ?? lag, name: d?.name ?? name, lag: d?.lag ?? lag, model: d?.model ?? clone(saved), kept: pack(saved), past: d ? [JSON.stringify(saved)] : [], next: [], tag: null, each: null, result: null, error: '', busy: null, turn: 0, place: 0, unsaved: false};
   if (x) keepStart(ed);
   if (d) keepSoon();
 }
 
 /** Change the model. Changes with the same `tag` in a row, such as typing in one field, are undone together. */
 function change(f, tag = null, redraw = true) {
-  const before = JSON.stringify(ed.model);
-  f(ed.model);
-  if (JSON.stringify(ed.model) === before) return;
+  const e = ed, before = JSON.stringify(e.model), was = e.model.characters.map(x => JSON.stringify(x));
+  f(e.model);
+  if (JSON.stringify(e.model) === before) return;
+  const loose = settleSources(e.model, was);
   if (!tag || ed.tag !== tag) ed.past.push(before);
   ed.tag = tag;
   ed.next = [];
   touched(redraw);
+  if (loose.length) say(T('Not as in your inventory, so it no longer follows it: {0}', teamNames(loose)), T('Undo'), () => { if (ed === e && e.past.at(-1) === before) undo(); });
 }
 function travel(from, to) {
   if (!from.length) return;
@@ -197,9 +199,9 @@ function versus(a, b) {
   return [k, Math.sqrt(d.reduce((x, y) => x + (y - k) ** 2, 0) / (n - 1) / n)];
 }
 /** The constellation came from the inventory and the simulator lacks it: go on with the highest one it has. It is a part of
-    the change that brought it, so Undo does not stop here. One chosen by hand is left alone: the page offers the change. */
+    the change that brought it, so Undo does not stop here. One chosen by hand, or of a theoretical character, is left alone: the page offers the change. */
 function lowerMine(e, [k, top]) {
-  const x = e.model.characters.find(x => x.key === k), theirs = !!x && !!mineCharacter(k) && [mineCharacter(k).constellation, consOf(k)].includes(x.cons);
+  const x = e.model.characters.find(x => x.key === k), theirs = !!x?.linked && !!mineCharacter(k) && [mineCharacter(k).constellation, consOf(k)].includes(x.cons);
   learnLimit(k, top);
   if (!theirs || x.cons <= top) return false;
   x.cons = top;

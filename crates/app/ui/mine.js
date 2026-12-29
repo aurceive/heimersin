@@ -122,9 +122,10 @@ function learnLimit(k, top) { try { sessionStorage.setItem('limits', JSON.string
 /** Does the character wear anything in the inventory? One who is only marked as owned has no build to count with. */
 const geared = k => !!mineCharacter(k) && ['weapons', 'artifacts'].some(p => wornBy(p, k).length > 0);
 /** Put the owned character's build into `x`, with the stats of the artifacts they wear. The names in the answer are what
-    the simulator does not support: such a weapon stays as it was, such a set gives no bonus. */
-function wearMine(x) {
-  const left = {weapon: [], sets: []}, c = mineCharacter(x.key), worn = wornBy('artifacts', x.key), w = wornBy('weapons', x.key)[0];
+    the simulator does not support: such a weapon stays as it was, such a set gives no bonus. `worn` and `w` are other owned
+    things instead of the worn ones. */
+function wearMine(x, worn = wornBy('artifacts', x.key), w = wornBy('weapons', x.key)[0]) {
+  const left = {weapon: [], sets: []}, c = mineCharacter(x.key);
   if (c) { x.cons = consOf(x.key); x.talents = ['auto', 'skill', 'burst'].map(t => Math.min(10, c.talent[t])); setLevel(x, 'level', levelOf(c)); }
   if (w && pick[low(w.key)]?.class === pick[x.key].class) { Object.assign(x, {weapon: low(w.key), refine: w.refinement, params: structuredClone(pick[low(w.key)].params)}); setLevel(x, 'arm', levelOf(w)); }
   else if (w) left.weapon.push(weapon(low(w.key)).name);
