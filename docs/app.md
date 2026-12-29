@@ -34,7 +34,7 @@ the rolls of standard artifacts, not weapons, sets or artifacts from the invento
 - bonuses that strengthen all damage all the time are not shown.
 
 **When a character is replaced,** the new one takes the turns of the old one: common actions stay, special ones are removed, bursts become "if ready". If someone is removed, the
-editor says whose turns are missing and offers a fix. A round with conditions or a loop is not changed, it is edited by hand.
+editor says whose turns are missing and offers a fix. This works inside conditions and loops too; only a round with variables or functions is left as it is.
 
 **An incomplete team** is counted by the same rules. Resonance needs four. One character has no swaps, and the round is from cast to cast that had both the skill and the burst
 ([theory/rotation.md](theory/rotation.md)).
@@ -45,7 +45,7 @@ editor says whose turns are missing and offers a fix. A round with conditions or
 
 | Place | What is there |
 | --- | --- |
-| `saved` | own teams: usual gcsim configs with a name and a result in the first lines. Not in git. Unfinished ones have a line `# черновик:` |
+| `saved` | own teams: usual gcsim configs with a name and a result in the first lines. Not in git. Unfinished ones and those with several rotations have a line `# черновик:` |
 | `saved/trash` | deleted ones: a file can be moved back to `saved` |
 | `.app` | the working version, `heimersin` and `engine.wasm`. Apart from `target`, so building the project does not disturb it |
 | browser | unsaved edits; own characters, weapons and artifacts |

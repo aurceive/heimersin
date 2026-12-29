@@ -13,14 +13,16 @@ const real = k => meta.alias[k] || k;
 /** The model as it is edited: always six rounds, seals by name. */
 function unpack(m) {
   const rounds = Array.from({length: 6}, (_, i) => m.rounds[i] || '');
-  return {...clone(m), rounds: rounds.map(c => sealNames(c, m.characters))};
+  return {...clone(m), rounds: rounds.map(c => sealNames(c, m.characters)), ...m.rotations && {rotations: m.rotations.map(r => r.rounds ? {name: r.name, rounds: unpack({characters: m.characters, rounds: r.rounds}).rounds} : {name: r.name})}};
 }
 const sealNames = (c, characters) => c.replace(/unseal=(\d+)/g, (s, n) => characters[n - 1] ? 'unseal=' + characters[n - 1].key : s);
 /** The model as it is stored and played. A seal of a character who is not on the team stays as written. */
 function pack(m) {
   const rounds = m.rounds.map(c => c.replace(/\s+/g, ' ').trim().replace(/[;\s]+$/, '').replace(/unseal=([a-z_]\w*)/gi, (s, k) => { const n = m.characters.findIndex(x => x.key === real(k)); return n < 0 ? s : 'unseal=' + (n + 1); }));
-  return {...clone(m), rounds: rounds.some(Boolean) ? rounds : []};
+  return {...clone(m), rounds: rounds.some(Boolean) ? rounds : [], ...m.rotations && {rotations: m.rotations.map(r => r.rounds ? {name: r.name, rounds: pack({characters: m.characters, rounds: r.rounds}).rounds} : {name: r.name})}};
 }
+/** What a fight depends on: the stored model without the rotations that are not chosen. */
+const played = m => { const {rotations, ...x} = pack(m); return x; };
 /** The order of fields differs between the server, the module and this page, so it must not matter. */
 const flat = m => JSON.stringify(pack(m), (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
 const sameModel = (a, b) => flat(a) === flat(b);
@@ -93,8 +95,10 @@ function turns(c) {
 }
 const write = v => v.map(e => e.who ? `${e.who} ${e.acts.join(', ')}`.trim() : e.acts.join('')).join('; ');
 const plain = c => !c.includes('{');
-/** Rewrite the turns of one character in every round without conditions: `f(turn)` gives the new turn or nothing. */
-const rewrite = (m, f) => { m.rounds = m.rounds.map(c => plain(c) ? write(turns(c).map(f).filter(Boolean)) : c); };
+/** All turns of a round, those under conditions too; none if it has variables or functions. */
+const allTurns = c => turnsIn(treeOf(c) || []);
+/** Rewrite the turns in every round that has no variables or functions: `f(turn)` gives the new turn or nothing, `g(condition)` the new condition. */
+const rewrite = (m, f, g) => { m.rounds = m.rounds.map(c => { const v = treeOf(c); return v ? codeOf(mapTree(v, f, g)) : c; }); };
 
 /** Actions another character can take over: no parameters, and only what they are able to do. */
 const OTHER = {danica: /^(charge|dash|jump|walk)/, anastasya: /^charge/, faruzan: /^charge/, fischl: /^charge/};
@@ -103,7 +107,7 @@ function handOver(m, from, to) {
     if (e.who !== from) return {...e, acts: e.acts.map(a => a.replace('unseal=' + from, 'unseal=' + to))};
     const acts = e.acts.filter(a => !a.includes('unseal=') && !/^(aim|high_plunge)/.test(a) && !OTHER[to]?.test(a)).map(a => a.replace(/\[.*?\]/, '')).map(a => a === 'burst' ? 'burst?' : a);
     return acts.length && {who: to, acts};
-  });
+  }, c => c.replace(/\.(\w+)(?=\.)/g, (s, k) => real(k) === from ? '.' + to : s));
 }
 
 /** A readable action: [short sign, full name]. */
@@ -114,6 +118,39 @@ function sign(a) {
   const seal = p?.match(/unseal=(\w+)/)?.[1];
   const label = seal && isNaN(seal) ? `${T('E')}→${character(seal).name}` : t;
   return [label + (n && n > 1 ? (w === 'attack' ? '' : '×') + n : '') + (soft ? '?' : ''), seal ? T('Skill, seal {0}', isNaN(seal) ? character(seal).name : seal) : soft ? T('{0}, only if ready', name) : name];
+}
+
+/** The same in every rotation of the team, for a character who leaves it. */
+function handOverAll(m, from, to) {
+  handOver(m, from, to);
+  for (const r of m.rotations || []) if (r.rounds) { const x = {rounds: r.rounds}; handOver(x, from, to); r.rounds = x.rounds; }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Several rotations of one team. `rotations` is [{name, rounds}] in the user's order; the chosen one has no rounds there, they
+// are the `rounds` of the model. So whatever plays, edits or reads a team without knowing about this works with the chosen one.
+
+const MOST_ROTATIONS = 20;
+const chosenOf = m => m.rotations ? m.rotations.findIndex(r => !r.rounds) : 0;
+function chooseRotation(m, i) {
+  const now = m.rotations[chosenOf(m)], next = m.rotations[i];
+  if (now === next) return;
+  now.rounds = m.rounds;
+  m.rounds = next.rounds;
+  delete next.rounds;
+}
+/** Add a rotation and choose it. A team with one rotation has no list yet. */
+function addRotation(m, rounds) {
+  m.rotations ||= [{name: T('Rotation {0}', 1)}];
+  let n = m.rotations.length + 1;
+  while (m.rotations.some(r => r.name === T('Rotation {0}', n))) n++;
+  m.rotations.push({name: T('Rotation {0}', n), rounds});
+  chooseRotation(m, m.rotations.length - 1);
+}
+function removeRotation(m, i) {
+  if (i === chosenOf(m)) chooseRotation(m, i ? i - 1 : 1);
+  m.rotations.splice(i, 1);
+  if (m.rotations.length < 2) delete m.rotations;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -130,14 +167,14 @@ function unfit(m) {
 function trouble(m) {
   const bad = unfit(m);
   if (bad) return bad;
-  const keys = m.characters.map(x => x.key), at = k => m.rounds.findIndex(c => plain(c) && turns(c).some(e => e.who === k));
+  const keys = m.characters.map(x => x.key), at = k => m.rounds.findIndex(c => allTurns(c).some(e => e.who === k));
   if (!m.rounds.some(c => c.trim())) return {text: T('There is no rotation yet.'), fixes: [], begin: true};
   const none = m.rounds.findIndex(c => !c.trim());
   if (none >= 0) return {text: T('Round {0} is empty: a fight has exactly six rounds.', none + 1), fixes: none ? [[T('Repeat round {0}', none), m => { m.rounds[none] = m.rounds[none - 1]; }]] : []};
-  const bare = m.rounds.filter(plain).flatMap(turns).find(e => e.who && !e.acts.length);
+  const bare = m.rounds.flatMap(allTurns).find(e => e.who && !e.acts.length);
   if (bare) return {text: T('{0} has a turn without actions.', character(bare.who).name), fixes: [], quiet: true};
-  const idle = keys.find(k => m.rounds.every(plain) && at(k) < 0);
-  const odd = m.rounds.filter(plain).flatMap(turns).find(e => e.who && !keys.includes(e.who))?.who;
+  const idle = keys.find(k => m.rounds.every(treeOf) && at(k) < 0);
+  const odd = m.rounds.flatMap(allTurns).find(e => e.who && !keys.includes(e.who))?.who;
   if (odd) return {text: T('Round {0}: {1} is not on this team.', at(odd) + 1, character(odd).name), fixes: [idle && [T('Give these turns to {0}', character(idle).name), m => handOver(m, odd, idle)], [T('Remove these turns'), m => rewrite(m, e => e.who !== odd && {...e, acts: e.acts.filter(a => !a.includes('unseal=' + odd))})]].filter(Boolean)};
   const seal = m.rounds.join(' ').match(/unseal=([a-z_]\w*)/gi)?.map(s => real(s.slice(7))).find(k => !keys.includes(k));
   if (seal) return {text: T('A seal is meant for {0}, who is not on this team.', character(seal).name), fixes: [[T('Remove these actions'), m => rewrite(m, e => ({...e, acts: e.acts.filter(a => !a.includes('unseal=' + seal))}))]]};
@@ -173,17 +210,17 @@ function lowerMine(e, [k, top]) {
 }
 function play() {
   const e = ed, turn = e.turn, ok = () => ed === e && e.turn === turn;
-  if (trouble(e.model)) { e.result = null; return drawStatus(); }
+  if (trouble(e.model)) { e.result = null; drawRotations(); return drawStatus(); }
   const run = async () => {
     try {
-      const one = async (m, lag, detail) => { const [x] = await call('/api/eval', {items: [pack(m)], lag, rolls: 300, detail}); if (x.error) throw Object.assign(new Error(explain(x.error)), {limit: limitOf(x.error)}); return x; };
+      const one = async (m, lag, detail) => { const [x] = await call('/api/eval', {items: [played(m)], lag, rolls: 300, detail}); if (x.error) throw Object.assign(new Error(explain(x.error)), {limit: limitOf(x.error)}); return x; };
       const x = await one(e.model, e.lag, true);
       if (!ok()) return;
-      const m = pack(e.model);
+      const m = played(e.model);
       e.error = '';
       e.limit = null;
       e.result = {...x, model: m, lag: e.lag, vs: null};
-      if (!trouble(e.base) && !sameModel(e.model, e.base)) {
+      if (!trouble(e.base) && !sameModel(played(e.model), played(e.base))) {
         const key = e.lag + '';
         if (e.each?.key !== key || e.each.base !== e.base) e.each = {key, base: e.base, v: (await one(e.base, e.lag, false).catch(() => null))?.each};
         if (ok() && e.each.v) e.result.vs = versus(x.each, e.each.v);
@@ -211,7 +248,7 @@ function play() {
 function pickEdited(who) {
   const e = ed;
   if (who) picking.who = [who];
-  pickDialog({m: pack(e.model), lag: e.lag, detail: e.result?.detail, use: list => { if (ed === e) change(m => { for (const x of list) { const y = m.characters.find(y => y.key === x.key); Object.assign(y, {own: x.own, sets: x.sets, weapon: x.weapon, refine: x.refine, params: clone(x.params)}); setLevel(y, 'arm', x.arm || [90, 90]); } }); }});
+  pickDialog({m: played(e.model), lag: e.lag, detail: e.result?.detail, use: list => { if (ed === e) change(m => { for (const x of list) { const y = m.characters.find(y => y.key === x.key); Object.assign(y, {own: x.own, sets: x.sets, weapon: x.weapon, refine: x.refine, params: clone(x.params)}); setLevel(y, 'arm', x.arm || [90, 90]); } }); }});
 }
 /** Search from the team as it is now. Without a playable rotation the found one goes right into it. */
 function searchEdited() {
@@ -302,7 +339,7 @@ function chooseCharacter(n) {
       if (k === now) return;
       const x = await startGear(k);
       if (ed !== e) return;
-      change(m => { if (now) { m.characters[n] = x; handOver(m, now, k); } else m.characters.push(x); });
+      change(m => { if (now) { m.characters[n] = x; handOverAll(m, now, k); } else m.characters.push(x); });
     })});
 }
 const edit1 = (k, f, tag, redraw) => change(m => { const x = m.characters.find(x => x.key === k); f(x); x.free = x.free.map((r, i) => Math.min(r, room(x, i))); }, tag, redraw);
@@ -317,7 +354,7 @@ function chooseSets(x) {
 /** Take the whole team from a link, a file or a config. */
 function importHere() {
   const e = ed;
-  takeDialog(T('Import a team'), T('It replaces the team and the rotation on this page. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => Object.assign(m, unpack(v.model))); });
+  takeDialog(T('Import a rotation or a team'), T('A rotation in the notation of Stellar replaces only the rotation. A link, a file or a gcsim config replaces the team too. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => { if (v.notes) { m.rounds = unpack(v.model).rounds; return; } delete m.rotations; Object.assign(m, unpack(v.model)); }); if (v.notes?.length) say(v.notes.join('. ')); }, e.model);
 }
 /** All the characters at once. Those who stay keep their gear, and a new one takes over the turns of the one they replace. */
 function chooseTeam() {
@@ -326,7 +363,7 @@ function chooseTeam() {
     off: k => got.includes(k) ? '' : got.length >= SLOTS ? T('the team is full') : got.some(y => teamKey(y) === teamKey(k)) ? T('already on the team') : '',
     on: guard(async keys => {
       const come = keys.filter(k => !was.includes(k)), gone = was.filter(k => !keys.includes(k)), gear = new Map(await Promise.all(come.map(async k => [k, await startGear(k)])));
-      if (ed === e) change(m => { m.characters = keys.map(k => m.characters.find(x => x.key === k) || gear.get(k)); gone.forEach((k, i) => { if (come[i]) handOver(m, k, come[i]); }); });
+      if (ed === e) change(m => { m.characters = keys.map(k => m.characters.find(x => x.key === k) || gear.get(k)); gone.forEach((k, i) => { if (come[i]) handOverAll(m, k, come[i]); }); });
     })});
 }
 

@@ -70,6 +70,17 @@ pub struct Model {
     /// The version of the game to play by; without it, the current one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub game: Option<Game>,
+    /// All rotations of an own team in the user's order, if there are several. Only the page uses them: a fight plays `rounds`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rotations: Vec<Named>,
+}
+
+/// One of several rotations of a team. The chosen one has no rounds here: they are the `rounds` of the model.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Named {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rounds: Option<Vec<String>>,
 }
 
 impl Character {
@@ -158,7 +169,7 @@ impl Model {
         if !self.characters.iter().any(|h| h.key == first) {
             return Err(format!("первый круг должен начинаться с персонажа отряда, а не с «{who}»"));
         }
-        Ok(format!("{head}active {first};\n{}", lines.iter().map(|c| if c.ends_with('}') { format!("{c}\n") } else { unfold(&format!("{c};")) + "\n" }).collect::<String>()))
+        Ok(format!("{head}active {first};\n{}", lines.iter().map(|c| unfold(&if c.ends_with('}') { c.clone() } else { format!("{c};") }) + "\n").collect::<String>()))
     }
 
     pub fn has_rotation(&self) -> bool {
@@ -184,12 +195,13 @@ impl Model {
         let characters = cfg.characters.iter().map(|c| character(c, &team, &arts)).collect::<Result<Vec<_>, String>>()?;
         let dry = cfg.characters.iter().all(|c| c.params.get("start_energy") == Some(&0)) && !cfg.energy.active;
         let mut rounds = beam::lines(src);
-        // циклы, функции и всё, что записано не шестью строками, — тем, что программа сыграла
-        let plain = rounds.len() == ROUNDS && !rounds.iter().any(|c| c.contains(['{', '}']));
+        // циклы, функции и всё, что записано не шестью строками, — тем, что программа сыграла.
+        // Six lines with whole conditions inside are kept: that is how a team with conditions is written out
+        let plain = rounds.len() == ROUNDS && rounds.iter().all(|c| whole(c));
         if !plain && !rounds.is_empty() {
             rounds = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).rounds(src).map_err(|e| format!("ротация не сыгралась: {e}"))?;
         }
-        Ok(Model { characters, rounds: rounds.iter().map(|c| canonical(c)).collect(), dry, game: cfg.settings.game })
+        Ok(Model { characters, rounds: rounds.iter().map(|c| canonical(c)).collect(), dry, game: cfg.settings.game, rotations: vec![] })
     }
 }
 
@@ -198,8 +210,24 @@ pub fn alias(name: &str) -> String {
     ananke::gcsl::names::TABLES.chars.get(name).cloned().unwrap_or_else(|| name.to_string())
 }
 
+/// Is this line a round by itself: every brace is closed in it, and it declares nothing and does not loop for ever?
+fn whole(c: &str) -> bool {
+    let mut depth = 0;
+    for x in c.chars() {
+        depth += (x == '{') as i32 - (x == '}') as i32;
+        if depth < 0 {
+            return false;
+        }
+    }
+    let words: Vec<&str> = c.split(|x: char| !x.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    depth == 0 && !words.iter().any(|w| ["let", "fn", "for", "switch", "break", "continue", "return"].contains(w)) && !words.windows(2).any(|w| w == ["while", "1"])
+}
+
 /// Круг с полными именами героев.
 fn canonical(c: &str) -> String {
+    if c.contains('{') {
+        return c.to_string();
+    }
     let one = |e: &str| match e.split_once(' ') {
         Some((w, r)) if !w.contains('(') => format!("{} {r}", alias(w)),
         _ => e.to_string(),

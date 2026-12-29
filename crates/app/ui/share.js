@@ -48,11 +48,16 @@ function cleanModel(m) {
     return y;
   });
   if (new Set(characters.map(x => x.key)).size < characters.length) throw new Error(T('A character is in this team twice.'));
-  return {characters, rounds: m.rounds.slice(0, 6).map(c => String(c).slice(0, 5000)), dry: m.dry === true, ...typeof m.game === 'string' && /^\d+\.\d+( v\d+)?$/.test(m.game) && {game: m.game}};
+  const clean = v => v.slice(0, 6).map(c => String(c).slice(0, 5000)), some = (Array.isArray(m.rotations) ? m.rotations : []).filter(r => r && typeof r === 'object').slice(0, MOST_ROTATIONS).map(r => ({name: String(r.name ?? '').slice(0, 60), ...Array.isArray(r.rounds) && {rounds: clean(r.rounds)}}));
+  // exactly one of them is the chosen one
+  const rotations = some.length > 1 && some.filter(r => !r.rounds).length === 1 && {rotations: some};
+  return {characters, rounds: clean(m.rounds), ...rotations, dry: m.dry === true, ...typeof m.game === 'string' && /^\d+\.\d+( v\d+)?$/.test(m.game) && {game: m.game}};
 }
-/** A link, the text of a file or a gcsim config: {name, lag, model}. */
-async function readTeam(text) {
+/** A link, the text of a file or a gcsim config: {name, lag, model}. With a team `into`, a rotation in the notation of Stellar too. */
+async function readTeam(text, into) {
   text = text.trim();
+  const keys = into?.characters.map(x => x.key);
+  if (keys?.length && looksStellar(text, keys)) { const {code, notes} = fromStellar(text, keys); return {name: '', lag: null, notes, model: {...pack(into), rounds: Array(6).fill(code)}}; }
   const code = text.match(/#take\/([\w-]+)/)?.[1];
   if (code) text = await unlink(code);
   if (!text || text.endsWith(LINK)) throw new Error(T('There is no team in it.'));
@@ -69,9 +74,10 @@ const shareItems = x => [
   {icon: 'upload', text: T('Save as a file'), on: () => saveFile(JSON.stringify(parcel(x), null, 1), x.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') + '.team.json')},
   ...finished(x) ? [{icon: 'copy', text: T('Copy the gcsim config'), on: guard(() => copyText(x.model))}] : []];
 
-/** The window that takes a team in any of the three forms. `on` gets it. */
-function takeDialog(title, note, on) {
-  const area = h('textarea', {rows: 9, spellcheck: 'false', 'aria-label': T('Link, team file or gcsim config'), placeholder: T('Link, team file or gcsim config')}), take = guard(async text => { const v = await readTeam(text); shut(); await on(v); });
+/** The window that takes a team in any of the three forms, or a rotation for the team `into`. `on` gets it. */
+function takeDialog(title, note, on, into) {
+  const forms = T(into ? 'Rotation, link, team file or gcsim config' : 'Link, team file or gcsim config');
+  const area = h('textarea', {rows: 9, spellcheck: 'false', 'aria-label': forms, placeholder: forms}), take = guard(async text => { const v = await readTeam(text, into); shut(); await on(v); });
   const file = h('input', {type: 'file', accept: '.json,.txt,application/json,text/plain', 'aria-label': T('Team file'), onchange: guard(async () => { if (file.files[0]) await take(await file.files[0].text()); })});
   area.addEventListener('dragover', e => e.preventDefault());
   area.addEventListener('drop', guard(async e => { const f = e.dataTransfer.files[0]; if (f) { e.preventDefault(); await take(await f.text()); } }));
@@ -89,7 +95,7 @@ const importTeam = () => takeDialog(T('Import a team'), T('Paste a link to a tea
 async function pageTake(code) {
   const v = await readTeam(LINK + code), name = v.name || teamNames(v.model.characters.map(x => x.key)), keys = v.model.characters.map(x => x.key);
   return [pageHead(name, null, act('plus', T('Copy to My teams'), guard(() => keepTeam(v, name)), 'main')), h('p', {class: 'dim'}, T('Somebody has shared this team with you. Its damage appears once it is in My teams.')), members(v.model.characters), h('div', {class: 'row'}, resonanceLine(keys, true)),
-    ...v.model.rounds.some(Boolean) ? [h('section', {class: 'card'}, h('h2', {}, T('Rotation')), v.model.rounds.filter((c, i, a) => i < 2 || c !== a[i - 1]).map(c => h('p', {class: 'mono'}, c)))] : []];
+    ...(v.model.rotations || [{name: T('Rotation')}]).map(r => ({name: r.name, rounds: r.rounds || v.model.rounds})).filter(r => r.rounds.some(Boolean)).map(r => h('section', {class: 'card'}, h('h2', {}, r.name), r.rounds.filter((c, i, a) => i < 2 || c !== a[i - 1]).map(c => h('p', {class: 'mono'}, c))))];
 }
 
 // ---------------------------------------------------------------------------------------------

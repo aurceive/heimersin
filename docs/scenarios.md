@@ -20,6 +20,9 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 10 | Find the best known team with a character | any page | 3: Base, Characters in the team, the character |
 | 11 | Record an artifact leveled by +4 in the game | Artifacts | 3: the artifact, the new value, Save |
 | 12 | See the DPS without Hexerei or Witch's Revelation | the team page | 1: the switch |
+| 13 | Add a second rotation to a team | the team page | 3: Rotation, Add a rotation, a copy or an empty one |
+| 14 | Switch to another rotation of the team | the team page | 2: Rotation, its name |
+| 15 | Bring a rotation written for Stellar | a new team, Rotation | 2: Paste a rotation, Import (the text is pasted) |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

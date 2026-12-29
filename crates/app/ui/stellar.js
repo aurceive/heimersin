@@ -1,0 +1,381 @@
+'use strict';
+// A round as a tree, and the notation of Stellar Optimizer for it, both ways. The gcsl text of a round stays the only thing that is
+// stored: the Stellar text is made from it when it is shown. What the notation means was read from the program's own description of
+// it (v2.0.17, 2026-12-29); the code is ours. Loaded before edit.js and uses pieces of base.js when called.
+//
+// A tree is a list of {who, acts}, {wait: frames}, {call: text}, {when: condition, then: tree, els: tree} and {loop: condition, body: tree}.
+
+const BRANCHES = ['then', 'els', 'body'];
+const branchesOf = x => BRANCHES.filter(b => x[b]);
+
+/** The tree of a gcsl round, or null if it holds something else, such as a variable or a function. */
+function treeOf(code) {
+  let i = 0;
+  const bad = () => { throw new SyntaxError(); };
+  const until = stops => { let j = i, deep = 0; for (; j < code.length && (deep || !stops.includes(code[j])); j++) deep += '[('.includes(code[j]) - ')]'.includes(code[j]); const s = code.slice(i, j).trim(); i = j; return s; };
+  const block = () => { if (code[i] !== '{') bad(); i++; const v = list(true); i++; return v; };
+  const when = () => {
+    const cond = until('{};');
+    if (!cond) bad();
+    const x = {when: cond, then: block(), els: []}, m = /^\s*else\b\s*(if\b)?/.exec(code.slice(i));
+    if (m) { i += m[0].length; x.els = m[1] ? [when()] : block(); }
+    return x;
+  };
+  const list = inner => {
+    const out = [];
+    for (;;) {
+      while (/[\s;]/.test(code[i] || '')) i++;
+      if (i >= code.length) { if (inner) bad(); return out; }
+      if (code[i] === '}') { if (!inner) bad(); return out; }
+      const m = /^(if|while)\b/.exec(code.slice(i));
+      if (m) {
+        i += m[0].length;
+        if (m[1] === 'if') out.push(when()); else { const loop = until('{};'); if (!loop) bad(); out.push({loop, body: block()}); }
+        continue;
+      }
+      const s = until(';{}'), pause = /^wait\(\s*(\d+)\s*\)$/.exec(s);
+      if (code[i] === '{' || /^(let|fn|for|switch|return|break|continue|else)\b|^\w+\s*=/.test(s)) bad();
+      if (pause) out.push({wait: +pause[1]});
+      else if (/^\w+\(.*\)$/.test(s)) out.push({call: s});
+      else { const n = s.search(/\s/); out.push({who: real(n < 0 ? s : s.slice(0, n)), acts: n < 0 ? [] : s.slice(n + 1).split(/,(?![^[]*\])/).map(a => a.trim()).filter(Boolean)}); }
+    }
+  };
+  try { return list(false); } catch (e) { if (e instanceof SyntaxError) return null; throw e; }
+}
+function codeOf(tree) {
+  const one = x => x.who ? `${x.who} ${x.acts.join(', ')}`.trim() : x.wait != null ? `wait(${x.wait})` : x.call ?? (x.loop ? `while ${x.loop} ${braces(x.body)}` : `if ${x.when} ${braces(x.then)}${x.els.length ? ' else ' + braces(x.els) : ''}`);
+  const braces = v => { const s = codeOf(v); return s ? `{ ${s}${s.endsWith('}') ? '' : ';'} }` : '{ }'; };
+  return tree.map((x, i) => one(x) + (i === tree.length - 1 ? '' : branchesOf(x).length ? ' ' : '; ')).join('');
+}
+/** Every turn of a tree, those under conditions too. */
+const turnsIn = tree => tree.flatMap(x => x.who ? [x] : branchesOf(x).flatMap(b => turnsIn(x[b])));
+/** The tree with other turns: `f(turn)` gives the new turn or nothing, `g(condition)` the new condition. */
+const mapTree = (tree, f, g = c => c) => tree.map(x => x.who ? f(x) : x.loop ? {loop: g(x.loop), body: mapTree(x.body, f, g)} : x.when ? {when: g(x.when), then: mapTree(x.then, f, g), els: mapTree(x.els, f, g)} : x).filter(Boolean);
+/** Who is on the field after a tree that starts with `on`; null if it depends on the fight. */
+function fieldAfter(tree, on) {
+  for (const x of tree) {
+    if (x.who) on = x.who;
+    else if (x.when) { const a = fieldAfter(x.then, on); on = a === fieldAfter(x.els, on) ? a : null; } else if (x.loop) on = fieldAfter(x.body, on) === on ? on : null;
+  }
+  return on;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Names
+
+const SHORT = {yumemizukimizuki: 'Mizuki', kaedeharakazuha: 'Kazuha', kamisatoayaka: 'Ayaka', kamisatoayato: 'Ayato', raidenshogun: 'Raiden', sangonomiyakokomi: 'Kokomi', kukishinobu: 'Shinobu', kujousara: 'Sara', yaemiko: 'Yae', shikanoinheizou: 'Heizou', aratakiitto: 'Itto'};
+const isTraveler = k => /^(lumine|aether|traveler)/.test(k);
+/** The name that Stellar reads in any of its languages. */
+const stellarName = k => SHORT[k] || (isTraveler(k) ? 'Traveler' : (character(k).en || k).replace(/\(.*?\)/g, '').replace(/[^\p{L}\p{N}]/gu, ''));
+const plainWord = s => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+/** The ways to write a character: [{words, any}], `any` if one word of it is enough. */
+function spellingsOf(k) {
+  const c = character(k), split = s => s.replace(/\(.*?\)/g, ' ').split(/[\s·・-]+/).map(plainWord).filter(Boolean);
+  return [...[c.en, c.ru, c.name].filter(Boolean).map(s => ({words: split(s), any: true})), ...[k, stellarName(k), ...Object.keys(meta.alias).filter(a => meta.alias[a] === k), ...isTraveler(k) ? ['traveler', 'lumine', 'aether'] : []].map(s => ({words: [plainWord(s)]}))];
+}
+/** Who `words` name, out of `team`: [character, how many words it took]. Without `exact` the start of a name is enough. */
+function nameIn(words, team, exact) {
+  for (let n = Math.min(3, words.length); n; n--) {
+    if (words.slice(0, n).some(w => /[()[\]{}?!/:]/.test(w))) continue;
+    const v = words.slice(0, n).map(plainWord), one = v.join('');
+    if (v.some(w => !w)) continue;
+    const fits = same => team.filter(k => spellingsOf(k).some(s => n > 1 ? s.words.length >= n && v.every((w, i) => i < n - 1 ? s.words[i] === w : same(s.words[i], w)) : same(s.words.join(''), one) || (s.any || s.words.length === 1) && one.length > 2 && s.words.some(w => same(w, one))));
+    const found = fits((a, b) => a === b), near = found.length || exact || one.length < 3 ? found : fits((a, b) => a.startsWith(b));
+    if (near.length === 1) return [near[0], n];
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Reading
+
+const PAIRS = {'(': ')', '[': ']', '{': '}'};
+/** The place of the bracket that closes the one at `i`, or -1. */
+function closing(s, i) {
+  const open = [];
+  for (let j = i; j < s.length; j++) {
+    if (s[j] === '"') { const q = s.indexOf('"', j + 1); if (q > 0) j = q; } else if (PAIRS[s[j]]) open.push(PAIRS[s[j]]); else if (s[j] === open.at(-1)) { open.pop(); if (!open.length) return j; }
+  }
+  return -1;
+}
+/** Places of `ch` outside brackets. */
+function outside(s, ch) {
+  const out = [];
+  for (let i = 0; i < s.length; i++) if (PAIRS[s[i]]) { const e = closing(s, i); if (e > 0) i = e; } else if (s[i] === ch) out.push(i);
+  return out;
+}
+const ARROW = /-+>|=+>|[→⇒⟶>,;\n]|(?<!\d)[–—](?!\d)|(?<=\s)-(?=\s)/y;
+/** Steps between arrows; a block in braces is always a step of its own. */
+function stepsOf(s) {
+  const out = [];
+  let from = 0;
+  const cut = to => { if (s.slice(from, to).trim()) out.push(s.slice(from, to).trim()); };
+  for (let i = 0; i < s.length;) {
+    const end = PAIRS[s[i]] ? closing(s, i) : -1;
+    if (s[i] === '{' && end > 0) { cut(i); from = i; i = end + 1; cut(i); from = i; continue; }
+    if (end > 0) { i = end + 1; continue; }
+    ARROW.lastIndex = i;
+    const m = ARROW.exec(s);
+    if (m) { cut(i); from = i += m[0].length; } else i++;
+  }
+  cut(s.length);
+  return out;
+}
+
+const WORD = /(?:(entry|swap)(?![a-z])|(pu)(?![a-z])|out\s*([\d.]+f?)|w\s*(k)?\s*([\d.]+f?)?|([ht])?(e)|(q)|n\s*(\d+)(?:[-–]n?(\d+))?|(ca|c)(\d+)?(f)?|([hl])?(p)|(d)|(j))/iy;
+const frames = s => Math.round(/f$/i.test(s) ? parseFloat(s) : parseFloat(s) * 60);
+/** Names of settings that differ from those of gcsl. */
+const SETTING = {cancel: 'early_cancel', pickup: 'pickup_droplets', stacks: 'counter'};
+
+/** The actions of one step as a piece of a tree. `state` follows the visit: {honor, burst, seals}. */
+function readActions(text, who, team, say) {
+  const bow = character(who).weapon === 'bow', others = team.filter(k => k !== who), visit = {}, gate = a => `.${who}.${partsOf(a).w}.ready`;
+  // pieces: an action {a}, a wait {wait}, a call {call} or a choice {gate, then, els}
+  const word = (s, i) => {
+    WORD.lastIndex = i;
+    const m = WORD.exec(s);
+    if (!m) return;
+    let j = WORD.lastIndex, soft = false, reset = false;
+    const set = {};
+    for (;; j++) {
+      if (s[j] === '?') soft = true; else if (s[j] === '!') reset = true;
+      else if (s[j] === '[' && closing(s, j) > 0 && /^\s*[a-z_]+\s*(=|$)/i.test(s.slice(j + 1, closing(s, j)))) { const e = closing(s, j), [k, v] = s.slice(j + 1, e).split('=').map(x => x.trim()); set[SETTING[k.toLowerCase()] || k.toLowerCase()] = v ?? '1'; j = e; } else break;
+    }
+    const raw = s.slice(i, j).trim(), done = (...pieces) => ({pieces, end: j});
+    const [, swap, pick, out, walk, time, how, skill, burst, n, to, charge, spins, finish, high, plunge, dash] = m;
+    const act = (w, p = {}, more = '') => { const v = Object.entries({...p, ...set}).map(([k, x]) => `${k}=${x}`).join(','); return {a: w + (v ? `[${v}]` : '') + ((soft || reset) && ['skill', 'burst', 'dash'].includes(w) ? '?' : '') + more}; };
+    if (swap) return done({a: 'swap'});
+    if (pick) return done({call: `pick_up_crystallize("${Object.keys(set)[0] || 'any'}")`});
+    if (out || walk || /^w/i.test(m[0])) {
+      const f = time ? frames(time) : out ? frames(out) : walk ? 1 : NaN;
+      if (!(f > 0 && f <= 3600)) { say(T('{0}: a pause needs a length, such as W1.5 or W90f', raw)); return done(); }
+      if (out) say(T('{0}: played as a walk, how far she is from the clouds is not followed here', raw));
+      return done(walk && !time ? {a: 'walk'} : out || walk ? {a: `walk[f=${f}]`} : {wait: f});
+    }
+    if (skill) {
+      if (reset) say(T('{0}: played as a skill if it is ready', raw));
+      if (set.foresight) { say(T('{0}: played without the order of bonuses', raw)); delete set.foresight; }
+      const hold = how?.toLowerCase() === 'h', seal = who === 'anastasya' && !hold && !how && !set.unseal && visit.burst && others[visit.seals];
+      if (hold && !visit.burst) visit.honor = true;
+      if (seal) visit.seals++;
+      return done(act('skill', hold && !set.counter && !set.short ? {hold: 1} : seal ? {unseal: seal} : {}));
+    }
+    if (burst) { if (visit.honor) { visit.burst = true; visit.seals ||= 0; } return done(act('burst')); }
+    if (n) {
+      const k = to ? to - n + 1 : +n;
+      if (!(k > 0 && k <= 20)) { say(T('{0}: write how many hits, such as N3', raw)); return done(); }
+      return done(act('attack', {}, `:${k}`));
+    }
+    if (charge) {
+      if (set.ground) { say(T('{0}: played as a plain aimed shot', raw)); delete set.ground; }
+      if (who === 'mavuika' && (spins || finish)) return done(act('charge', {}, spins > 1 ? `:${spins}` : ''), ...finish ? [...spins === '3' ? [{a: 'charge[hold=6]'}] : [], {a: 'charge[final=1]'}] : []);
+      if (spins || finish) say(T('{0}: played as one charged attack', raw));
+      return done(act(bow ? 'aim' : 'charge'));
+    }
+    if (plunge) return done(act(high?.toLowerCase() === 'l' ? 'low_plunge' : 'high_plunge'));
+    return done(act(dash ? 'dash' : 'jump'));
+  };
+  const lead = v => v[0]?.a && ['skill', 'burst', 'dash'].includes(partsOf(v[0].a)?.w);
+  const firm = v => [{...v[0], a: v[0].a.replace(/\?$/, '')}, ...v.slice(1)];
+  const choice = (v, els) => [{gate: gate(v[0].a), then: firm(v), els}];
+  const seq = s => {
+    const out = [];
+    let i = 0, start = 0; // `start`: the first piece of the word being read, for "EQ/EN2"
+    const skip = () => { while (/\s/.test(s[i] || '')) i++; };
+    const next = () => { let j = i; skip(); if (s[i] === '/') return true; i = j; return false; };
+    /** What stands after "/": brackets or the rest of the word. */
+    const fallback = () => {
+      i++; skip();
+      const e = '[('.includes(s[i] || ' ') ? closing(s, i) : -1;
+      if (e > 0) { const v = seq(s.slice(i + 1, e)); i = e + 1; return v; }
+      const j = i;
+      while (i < s.length && !/\s/.test(s[i])) i = '[('.includes(s[i]) && closing(s, i) > 0 ? closing(s, i) + 1 : i + 1;
+      return seq(s.slice(j, i));
+    };
+    const group = () => {
+      const e = closing(s, i), inside = s.slice(i + 1, e), colon = outside(inside, ':')[0], v = seq(colon >= 0 ? inside.slice(0, colon) : inside);
+      let els = colon >= 0 ? seq(inside.slice(colon + 1)) : [], soft = lead(v) && v[0].a.endsWith('?');
+      i = e + 1;
+      const j = i;
+      skip();
+      if (s[i] === '?') { i++; soft = true; } else i = j;
+      if (next()) { els = fallback(); soft = true; }
+      if (!soft) return v;
+      if (!lead(v)) { say(T('{0}: a group waits for the skill or the burst it begins with', s.slice(0, i).trim())); return v; }
+      return choice(v, els);
+    };
+    for (;;) {
+      const from = i;
+      skip();
+      if (i >= s.length) return out;
+      if (i > from || !from) start = out.length;
+      if (s[i] === '(' && closing(s, i) > 0) {
+        // a note, unless it is a choice, "(Q/N3)"
+        const e = closing(s, i), v = s.slice(i + 1, e), bar = outside(v, '/')[0];
+        if (bar > 0 && /^\s*[eqd]\??\s*$/i.test(v.slice(0, bar))) { const a = seq(v.slice(0, bar)); out.push(...choice(a, seq(v.slice(bar + 1)))); }
+        i = e + 1;
+        continue;
+      }
+      if (s[i] === '[' && closing(s, i) > 0) { out.push(...group()); start = out.length; continue; }
+      const times = /^(\d+)\s*[x×]?\s*(?=[[(])|^(\d+)(?=[a-z])/i.exec(s.slice(i));
+      if (times) {
+        const n = +(times[1] ?? times[2]);
+        i += times[0].length;
+        if (n < 1 || n > 20) say(T('{0}: repeat from 1 to 20 times', times[0]));
+        const at = i;
+        for (let k = 0; k < Math.max(1, Math.min(n, 20)); k++) {
+          i = at;
+          if (s[i] === '[') out.push(...group());
+          else if (s[i] === '(') { const e = closing(s, i); out.push(...seq(s.slice(i + 1, e < 0 ? s.length : e))); i = e < 0 ? s.length : e + 1; } else { while (i < s.length && !/\s/.test(s[i])) i = s[i] === '[' && closing(s, i) > 0 ? closing(s, i) + 1 : i + 1; out.push(...seq(s.slice(at, i))); }
+        }
+        start = out.length;
+        continue;
+      }
+      const w = word(s, i);
+      if (!w) { const j = i; while (i < s.length && !/\s/.test(s[i])) i++; say(T('{0} is not an action, it is left out', s.slice(j, i))); continue; }
+      i = w.end;
+      out.push(...w.pieces);
+      if (next()) {
+        let els = fallback();
+        const last = out.pop();
+        // "EQ/EN2": what both sides begin with is played either way
+        const same = out.slice(start);
+        if (same.length && same.every((x, k) => JSON.stringify(x) === JSON.stringify(els[k]))) els = els.slice(same.length);
+        if (last && lead([last])) out.push(...choice([last], els)); else { if (last) out.push(last); say(T('Only a skill, a burst or a dash can have another action after "/".')); }
+      }
+    }
+  };
+  const tree = v => {
+    const out = [];
+    for (const x of v) {
+      if (x.a) { if (out.at(-1)?.who) out.at(-1).acts.push(x.a); else out.push({who, acts: [x.a]}); } else if (x.gate) out.push(x.els.length || x.then.length > 1 ? {when: x.gate, then: tree(x.then), els: tree(x.els)} : {who, acts: [x.then[0].a + '?']}); else out.push({...x, by: who});
+    }
+    return out.reduce((v, x) => { if (x.who && v.at(-1)?.who === x.who) v.at(-1).acts.push(...x.acts); else v.push(x); return v; }, []);
+  };
+  return tree(seq(text));
+}
+/** Somebody waits in Stellar, but nobody does in gcsl: whoever has to be on the field for a pause comes out before it. */
+function settle(tree, on = null) {
+  const out = [];
+  for (const x of tree) {
+    const {by, ...y} = x;
+    if (by && by !== on) { const last = out.at(-1); out.push({who: by, acts: ['swap']}); on = by; }
+    if (y.when) { y.then = settle(y.then, on); y.els = settle(y.els, on); }
+    // a loop comes back to its start, so whoever ends it has to be who began it
+    if (y.loop) y.body = settle(y.body, fieldAfter(y.body.map(z => z.by ? {who: z.by, acts: []} : z), on) === on ? on : null);
+    out.push(y);
+    on = fieldAfter([y], on);
+  }
+  return out;
+}
+/** Stellar text → {code, notes}: a gcsl round for the team and what was read differently or left out. */
+function fromStellar(text, team) {
+  const notes = [], lost = [], say = s => { if (!notes.includes(s)) notes.push(s); };
+  const clean = text.replace(/[\uFF01-\uFF5E]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\u3000/g, ' ').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '');
+  const block = (s, deep) => {
+    const head = /^\s*(if|while)\s+/.exec(s), colon = head && outside(s, ':')[0], cond = colon > 0 && s.slice(head[0].length, colon).trim();
+    if (head && !cond) { say(T('{0}: a condition ends with a colon', s.trim().slice(0, 40))); return []; }
+    const body = cond ? s.slice(colon + 1) : s, bar = outside(body, '|')[0], then = steps(bar >= 0 ? body.slice(0, bar) : body, deep), els = bar >= 0 ? steps(body.slice(bar + 1), deep) : [];
+    if (cond && head[1] === 'while') { if (els.length) say(T('A loop has nothing after "|", it is left out.')); return [{loop: cond, body: then}]; }
+    if (cond) return [{when: cond, then, els}];
+    // without a condition the first skill or burst with "?" decides
+    let gate = null;
+    const firm = then.map(x => { const i = gate || !x.who ? -1 : x.acts.findIndex(a => /^(skill|burst|dash).*\?$/.test(a)); if (i < 0) return x; gate = `.${x.who}.${partsOf(x.acts[i]).w}.ready`; return {...x, acts: x.acts.with(i, x.acts[i].slice(0, -1))}; });
+    if (!gate) { say(T('A block in braces needs a condition, or a skill or a burst with "?" in it.')); return then; }
+    return [{when: gate, then: firm, els}];
+  };
+  const steps = (s, deep = 0) => {
+    const out = [], list = [];
+    if (deep > 20) return out;
+    for (const step of stepsOf(s)) {
+      if (step[0] === '{') { if (closing(step, 0) === step.length - 1) list.push({inside: step.slice(1, -1)}); else say(T('A brace is not closed.')); continue; }
+      // "Ineffa Q E Columbina E Q": a full name begins a step even without an arrow. Notes before a name are dropped
+      const words = step.replace(/^(\([^)]*\)\s*)+/, '').match(/(?:\[[^\]]*\]|\([^)]*\)|\S)+/g) || [];
+      if (!words.length) continue;
+      const first = nameIn(words, team);
+      if (!first) { lost.push(words[0]); continue; }
+      let now = {who: first[0], words: []};
+      list.push(now);
+      for (let i = first[1]; i < words.length;) {
+        const n = nameIn(words.slice(i, i + 3), team, true);
+        if (n) { list.push(now = {who: n[0], words: []}); i += n[1]; } else now.words.push(words[i++]);
+      }
+    }
+    list.forEach((x, i) => {
+      if (x.inside != null) out.push(...block(x.inside, deep + 1));
+      else {
+        const v = readActions(x.words.join(' '), x.who, team, say);
+        // a bare name at the end shows where the rotation repeats
+        if (v.length) out.push(...v); else if (!x.words.length && (deep || i < list.length - 1)) out.push({who: x.who, acts: ['swap']});
+      }
+    });
+    return out;
+  };
+  const code = codeOf(settle(steps(clean)));
+  if (lost.length) notes.unshift(T('Not on this team, left out: {0}', [...new Set(lost)].join(', ')));
+  if (/\.(yumemizuki)?mizuki\.skill\.ready|while [^{]*\{[^}]*yumemizukimizuki skill\?/.test(code)) say(T('In her stance the skill of Mizuki is always ready here, since it ends the stance. To see that it has reset, write .mizuki.skill.cd == 0'));
+  return {code, notes};
+}
+
+// ---------------------------------------------------------------------------------------------
+// Writing
+
+const pause = f => f >= 60 && f % 6 === 0 ? `W${f / 60}` : `W${f}f`;
+/** A gcsl round in the notation of Stellar, or null if it cannot be written there. */
+function toStellar(code, team) {
+  const tree = treeOf(code);
+  if (!tree) return null;
+  const no = () => { throw new RangeError(); };
+  /** Actions of one visit. */
+  const words = (who, acts, visit) => {
+    const out = [], others = team.filter(k => k !== who), bow = character(who).weapon === 'bow';
+    for (let i = 0; i < acts.length; i++) {
+      const x = partsOf(acts[i]);
+      if (!x) no();
+      const set = Object.fromEntries((x.p || '').split(',').filter(Boolean).map(s => s.split('=').map(y => y.trim()))), q = x.soft ? '?' : '';
+      const put = (t, n = x.n) => { const v = Object.entries(set).map(([k, y]) => `[${k}=${y}]`).join(''); for (let k = 0; k < n; k++) out.push(t + v + q); };
+      if (x.w === 'attack') { let n = x.n; const v = Object.entries(set).map(([k, y]) => `[${k}=${y}]`).join(''); for (; n > 20; n -= 20) out.push('N20' + v); out.push(`N${n}${v}`); } else if (x.w === 'skill') {
+        const hold = set.hold === '1';
+        if (hold) { delete set.hold; if (!visit.burst) visit.honor = true; }
+        const due = who === 'anastasya' && visit.burst && !hold ? others[visit.seals] : null;
+        if (due && real(set.unseal || '') === due) { visit.seals++; delete set.unseal; put('E'); } else put(hold ? 'hE' : due && !set.unseal ? 'tE' : 'E');
+      } else if (x.w === 'burst') { if (visit.honor) { visit.burst = true; visit.seals ||= 0; } put('Q'); } else if (x.w === 'charge' && who === 'mavuika' && !x.p) {
+        const hold = acts[i + 1] === 'charge[hold=6]' && x.n === 3, end = acts[i + 1 + hold] === 'charge[final=1]' && (hold || x.n !== 3);
+        out.push(`C${x.n}${end ? 'F' : ''}`);
+        if (end) i += 1 + hold;
+      } else if (x.w === 'aim' && bow || x.w === 'charge' && !bow) put('CA');
+      else if (x.w === 'walk') { const f = set.f; delete set.f; put(f ? `WK${f}f` : 'WK'); } else if (x.w === 'high_plunge') put('HP'); else if (x.w === 'low_plunge') put('LP'); else if (x.w === 'dash') put('D'); else if (x.w === 'jump') put('J'); else if (x.w === 'swap') put('swap'); else no();
+    }
+    return out;
+  };
+  const write = (list, on) => {
+    const out = []; // {who, words} or {text}
+    let visit = {};
+    const step = who => { let x = out.at(-1); if (x?.who !== who) { visit = {}; out.push(x = {who, words: []}); } on = who; return x.words; };
+    const single = v => v.length > 1 ? `[${v.join(' ')}]` : v[0];
+    for (const x of list) {
+      if (x.who) step(x.who).push(...words(x.who, x.acts, visit));
+      else if (x.wait != null || x.call) {
+        const shard = x.call && /^pick_up_crystallize\("?(\w+)"?\)$/.exec(x.call)?.[1];
+        if (!on || x.call && !shard) no();
+        step(on).push(shard ? 'PU' + (shard === 'any' ? '' : `[${shard}]`) : pause(x.wait));
+      } else if (x.loop) { out.push({text: `{while ${x.loop}: ${write(x.body, fieldAfter(x.body, on) === on ? on : null)}}`}); on = fieldAfter([x], on); } else {
+        const [, who, kind] = /^\.(\w+)\.(skill|burst|dash)\.ready$/.exec(x.when) || [], k = who && real(who), flat = v => v.every(y => y.who === k || y.wait != null), first = x.then[0]?.acts?.[0];
+        // a choice of one character, "Q?/N3" or "[Q E]?/[N3 N3]"; a pause needs them on the field already
+        const own = k && x.then[0]?.who === k && partsOf(first || '')?.w === kind && !partsOf(first).soft && partsOf(first).n === 1 && flat(x.then) && flat(x.els) && (x.els[0]?.who || !x.els.length || on === k);
+        if (own) {
+          const part = v => { const seen = {...visit}; return v.flatMap(y => y.who ? words(k, y.acts, seen) : [pause(y.wait)]); }, w = step(k), a = part(x.then), b = part(x.els);
+          w.push(single(a) + '?' + (b.length ? '/' + single(b) : ''));
+          visit = {};
+        } else {
+          const [then, els] = [x.then, x.els].map(v => write(v, on));
+          out.push({text: x.then.length || !x.els.length ? `{if ${x.when}: ${then}${x.els.length ? ` | ${els}` : ''}}` : `{if !(${x.when}): ${els}}`});
+          on = fieldAfter([x], on);
+        }
+      }
+    }
+    return out.map(x => x.text ?? `${stellarName(x.who)} ${x.words.join(' ')}`.trim()).join(' -> ');
+  };
+  try { return write(tree, null); } catch (e) { if (e instanceof RangeError) return null; throw e; }
+}
+/** Is this text a rotation in the notation of Stellar for the team? A config, a link and a file are not. */
+const looksStellar = (text, team) => !/#take\/|^\s*\{\s*"|\b(char|active|add)\b/.test(text) && !!fromStellar(text, team).code;
