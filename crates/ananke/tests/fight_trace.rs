@@ -4,7 +4,7 @@
 //! Конфиги — tests/fight/*.txt, эталоны `*-gcsim.jsonl` строит tests/fight/make.sh.
 //!
 //! `*-ananke.jsonl` are ananke's own traces, only to notice a change: gcsim has no Mitya, and the fork that these fights
-//! first matched treats his prisms differently from the game (docs/registry.md, Г11), and for
+//! first matched treats his prisms differently from the game (docs/characters/ported.md, Г11), and for
 //! Sandrone and Alyosha ananke follows the original gcsim, not the fork (tests/upstream). `ANANKE_RAND=ROLL trace` writes
 //! them.
 

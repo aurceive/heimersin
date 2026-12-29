@@ -1,5 +1,7 @@
 # Поиск ротации пучком по всему бою
 
+**A record of an experiment, not the way the search works now:** [solve.md](solve.md) replaced it. The rounds could be different then.
+
 Дата: 2026-12-23. Программа — `wide`, управляющие — `tools/search/wide.py` и `tools/search/jump.py`. Начало — вывод из [proof-lessons.md](../proof/proof-lessons.md): правка кругов по одному недобирает на паре с известным ответом 8 %.
 
 Records are not kept here: the current ones are in the Base and in [rotations](../../rotations/README.md). The numbers below are from 2026-12-23. They compare ways to search, without the random delay ([lag.md](lag.md)) and, for user, with a cancel of Anastasya's fifth attack that the game does not allow ([registry.md](../registry.md), А23). "Рекорд" below means the best pair known on that day.
@@ -128,13 +130,6 @@ ananke — 300 проверочных раскладов, gcsim — 250–300 б
 | `gear.py` | оружие и сеты в gcsim |
 
 Ни одна не принимает ротацию, которая не лучше на 300 раскладах, не виденных поиском. `jump.py` ни разу не улучшил рекорд: он полезен как проверка.
-
-## Что дальше
-
-1. **Довести слепую ротацию user** (`user/history/blind.txt`): она на 0,1 % ниже рекорда и ещё росла.
-2. **Длинная разведка от слепых начал для Варки и Флинса.** Мерило: слепое начало Варки должно само дойти до 144 тысяч.
-3. **Замены снаряжения у двух героев сразу** и другие варианты отряда.
-4. **`orders.py` для условий без энергии:** там рекорды росли легче всего.
 
 ## Как повторить
 

@@ -1,190 +1,69 @@
-# Другие отряды: Варка, Флинс, Сандроне, Митя, Мидзуки
+# The squads of the base
 
-> **Обновлено 2026-12-26.** Нынешние рекорды — в первых строках файлов [rotations](../rotations). Мидзуки и Митя исправлены (реестр, Г7 и Г11), рекорды с ними найдены заново; числа ниже — прежние.
+What the found rotations look like and why the squad is played this way. **The DPS and the gear are not repeated here:** the newest
+are in the [base](base.md), the pairs of the search in [rotations](../rotations/README.md). Which other squads were tried for a
+character and what they gave: [archive/squads-2026-12-23.md](archive/squads-2026-12-23.md).
 
-> **Обновлено 2026-12-23.** Рекорды теперь: Варка 144 801 ± 73, Флинс 153 783 ± 300 ([solve.md](search/solve.md), [wide.md](search/wide.md)). Там же — отбор оружия и сетов для обоих отрядов. Файлы `varka/best.txt` и `flins/best.txt` — уже новые; числа ниже относятся к прежним.
+Unless a constellation is given, a character is on the baseline ([product.md](product.md)).
 
-Дата: 2026-12-22. Составы и сборки — из базы KQM, те же, на которых мерили т1: [varka.txt](../crates/ananke/tests/fight/varka.txt), [flins.txt](../crates/ananke/tests/fight/flins.txt).
+## The first squads
 
-> **Обновлено 2026-12-25.** В условия добавлена случайная задержка перед действиями. Изменения в поиске — в [lag.md](search/lag.md), рекорды — в [rotations](../rotations/README.md). Числа ниже сняты без неё.
+Anastasya is `tsaritsa` in the configs. Their rotations came from the KQM database or from the first searches; how they changed is in the archive.
 
-## Коротко
-
-- **Оба отряда перенесены в ananke и сходятся с gcsim побайтно.** Восемь новых героев, семь видов оружия, шесть сетов.
-- **Поиск улучшил обе ротации из базы** — на 2,2 % у Варки и на 1,5 % у Флинса. gcsim подтверждает.
-- **Программы поиска не подогнаны под отряд user:** понадобился только список действий каждого героя.
-
-## Результаты
-
-Бой ровно в 6 кругов, случайная энергия, 300 проверочных раскладов. gcsim — полная случайность, 400 боёв у Варки и 800 у лучшей Флинса.
-
-| Отряд | Ротация базы | Лучшая найденная | Разница | gcsim: база → лучшая |
-| --- | ---: | ---: | ---: | --- |
-| Варка, Прюн, Николь, Дурин | 140 449 ± 31 | **143 532 ± 70** ([varka/best.txt](../rotations/varka/best.txt)) | **+2,2 %** | 140 528 ± 88 → 143 591 ± 113 |
-| Флинс, Инеффа, Коломбина, Сахароза | 149 175 ± 98 | **151 403 ± 118** ([flins/best.txt](../rotations/flins/best.txt)) | **+1,5 %** | 149 001 ± 94 → 151 727 ± 71 |
-
-т1 находил для Варки 140 780, для Флинса — 144 771 против 135 486 у базы. С Флинсом сравнивать нельзя: там база записана без пауз и с условиями на взрывах.
-
-**Весь прирост дала ротация.** Артефакты базы уже почти лучшие: у Варки поменялся один ролл Прюн, у Флинса — пять роллов Сахарозы (крит. шанс → атака). ВЭ не изменилось ни у кого.
-
-**Что изменилось у Варки.**
-- Перед заряженной атакой в начале круга две обычные вместо одной: «атака, атака, заряженная, шаг».
-- Между двумя особыми навыками — две-три заряженные вместо трёх.
-- Круг заканчивается шагами: они заменяют ожидание.
-- В первом круге Дурин сначала делает взрыв, а форму выбирает после него (чёрную), и у Николь взрыва нет.
-
-**Что изменилось у Флинса.**
-- Между сериями появились заряженные атаки и рывки.
-- Взрыв Сахарозы сразу после атаки или рывка.
-- Во втором круге Флинс выходит на поле дважды, в первом и третьем взрыв Коломбины — отдельным выходом.
-
-## Сандроне, Митя, Мидзуки
-
-Добавлены 2026-12-23. Новых героев шесть: Сандроне, Митя, Валерий, Мидзуки, Фарузан, крио-Люмин. Бои совпадают с gcsim побайтно, включая звёздное рассеивание с вихрем ([sandrone.txt](../crates/ananke/tests/fight/sandrone.txt), [mitya.txt](../crates/ananke/tests/fight/mitya.txt), [mizuki.txt](../crates/ananke/tests/upstream/mizuki.txt) и `*-moves.txt` со всеми действиями).
-
-| Отряд | Лучшая найденная пара | gcsim |
-| --- | ---: | ---: |
-| Сандроне с0, Одетта с0, Яэ с1, Даника с0 | 254 801 ± 212 ([sandrone/best.txt](../rotations/sandrone/best.txt)) | 255 640 ± 179 (800 боёв) |
-| Мидзуки с2, Одетта с0, крио-Люмин с6, Фарузан с6 | 174 784 ± 368 ([mizuki/best.txt](../rotations/mizuki/best.txt)) | 174 902 ± 256 (800 боёв) |
-| Митя с0, Одетта с0, Валерий с0, Сахароза с6 | 133 131 ± 86 ([mitya/best.txt](../rotations/mitya/best.txt)) | 133 024 ± 191 (500 боёв) |
-
-Готовой ротации не было ни у одного отряда. У Сандроне для сравнения есть круг из базы KQM: в той же черновой сборке с Яэ с0 он даёт 202 тысячи, а слепой поиск за минуту — 207.
-
-**Что принято по умолчанию.** В задании указаны созвездия только главных героев. Яэ взята с1, как в отряде user; четырёхзвёздочные и Путешественница — с6; остальные — с0. Люмин — крио: только у этой стихии в gcsim есть звёздный отблеск. Таланты у всех 10/10/10.
-
-**Снаряжение.** Всё доступное оружие и сеты перебраны в gcsim заменой у одного героя (`gear.py`), лучшие перенесены:
-
-| Герой | Стало | Чем лучше прежнего |
+| Folder | Squad | Who is on the field |
 | --- | --- | --- |
-| Сандроне | `bladeofatonement` R5 | +2,5 % к `mailedflower` R5 |
-| Митя | `dawningfrost` R1 | +7 % к `echoesoftheheart` R5; `wintersheavyheart` R1 — на 1 % хуже |
-| Валерий | «Церемония древней знати» | +1,6 % к «Стойкости Миллелита» |
-| Мидзуки | `thewidsith` R5 | +4,7 % к `echoesoftheheart` R5; `sacrificialjade` R1 — почти столько же |
-| Люмин | `exaiphanesblade` R5 | +5,3 %: у Путешественницы у него особый эффект |
-| Одетта у Мидзуки | `newbough` R1 | клинок озарения один на отряд и ушёл к Люмин |
+| [user](../rotations/user) | Anastasya, Yae C1, Danica, Odette | Anastasya; [characters/anastasya.md](characters/anastasya.md) |
+| [varka](../rotations/varka) | Varka, Prune C6, Nicole, Durin | Varka: normal attacks, charged attacks, and charged attacks again between two special skills |
+| [flins](../rotations/flins) | Flins, Ineffa, Columbina, Sucrose C6 | Flins: series of normal attacks with charged ones and dashes between them |
+| [sandrone](../rotations/sandrone) | Sandrone, Odette, Yae C1, Danica | Sandrone |
+| [mitya](../rotations/mitya), [valeriy](../rotations/valeriy) | Mitya, Odette, Valeriy C0 or C6, Sucrose C6. One squad on two levels | Mitya |
+| [mizuki](../rotations/mizuki) | Mizuki C2, Odette, Cryo Lumine C6, Faruzan C6 | Mizuki |
+| [asya](../rotations/asya) | Anastasya, Odette, Mitya, Alyosha C6 | Anastasya |
+| [national](../rotations/national) | Bennett, Xiangling, Xingqiu, Fischl, all C6 | nobody for long |
 
-**Осторожно:**
-- **Шаги.** Мите, Фарузан и Анастасии шаг после обычной атаки запрещён: его кадры в gcsim не измерены ([solve.md](search/solve.md)).
-- **`thewidsith` случаен** (одна из трёх песен). Числа — среднее, отдельный бой расходится сильно.
-- **Сеты и оружие у двух героев сразу** не перебирались.
-- **Ротации писал поиск,** в них есть лишние шаги и рывки: они заполняют ожидание и почти ничего не дают.
+## How the others play
 
-## К длительности смены
+- **[Raiden](../rotations/raiden)** — Xiangling, Xingqiu, Bennett.
+- **[Hu Tao C1](../rotations/hutao)** — Furina, Xingqiu, Bennett. Her best set is Marechaussee Hunter: Furina changes her HP all the time.
+- **[Hu Tao C1](../rotations/zhongli)** — Zhongli, Albedo C1, Xingqiu.
+- **[Hu Tao C1](../rotations/citlali)** — Citlali, Furina, Yelan. Citlali makes two normal attacks a round: the skill and the burst are enough,
+  and Itzpapa keeps hitting without her. Almost equal to Hu Tao with Xingqiu and Bennett.
+- **[Nahida](../rotations/nahida)** — Furina, Xingqiu, Shinobu. Skills and the burst of everyone, then Xingqiu attacks six times under his own
+  burst; the ring of Shinobu turns the blooms into hyperbloom.
+- **[Lauma](../rotations/lauma)** — Columbina, Nahida, Shinobu. Shinobu and Nahida place their skills, Lauma spends the dew with a long skill and
+  strengthens the blooms with her burst. The rest of the time Columbina is on the field: her charged attacks spend the new dew.
+- **[Linnea](../rotations/linnea)** — Columbina, Illuga, Zhongli. Columbina is on the field. Linnea comes out once a round: five presses of the skill
+  give the big hit of Lumi, who then attacks alone. Illuga strengthens Geo damage, Zhongli places his stele two or three times a round, and it also
+  hits from the moondrifts.
+- **[Zibai](../rotations/zibai)** — Columbina, Illuga, Linnea. The others quickly place skills and bursts, Zibai stays under her skill: four normal
+  attacks, a second press of the skill for the collected radiance, four attacks again.
+- **[Flins with Yelan](../rotations/yelan)** — Ineffa, Columbina. The best squad found for Yelan, but Flins himself does more with Sucrose in her place.
+- **[Arlecchino](../rotations/arlecchino)** — Furina, Bennett, Yelan. Uneven: the worst fight is far below the mean. A charged attack goes after almost
+  every series, because hers is fast and needs no normal attack before it.
+- **[Arlecchino with Xilonen](../rotations/xilonen)** — Yelan, Bennett. Better than the squad with Furina. Xilonen comes out once a round for the skill and two
+  attacks, which turns on all her samplers, and strengthens Pyro and Hydro with Scroll of the Hero of Cinder City.
+- **[Mavuika](../rotations/mavuika)** — Xilonen, Furina, Bennett. Mavuika is on the field: the burst, charged attacks on the motorcycle whose beginning a
+  dash cuts off, and the ring skill at the end. The others come out once a round.
+- **[Nilou C1](../rotations/nilou)** — Nahida, Lauma, Columbina. Nilou does the skill with steps and the burst, Lauma spends the dew with a long skill,
+  Columbina is on the field.
+- **[Skirk](../rotations/skirk)** — Escoffier, Furina, Xingqiu. Skirk makes normal attacks under her skill, Furina and Xingqiu give the freeze, Escoffier lowers
+  resistance and heals.
+- **[Neuvillette](../rotations/neuvillette)** — Nahida, Lauma, Furina. He blooms: Dendro from Nahida and Lauma, Hydro from him and Furina; the charged
+  attacks go under Furina's burst.
+- **[Varesa](../rotations/varesa)** — Iansan C6, Chevreuse C6, Mavuika. Overload. Chevreuse lowers resistance with a long skill, Iansan gives attack, Mavuika
+  rides. Varesa comes out twice a round: the skill, a charged attack with a plunge, the burst.
+- **[Ayaka C1](../rotations/ayaka)** — Shenhe C1, Furina, Escoffier. A round of two bursts. Shenhe strengthens Cryo, Escoffier and Furina hit from off the field, Ayaka
+  dashes between them for the Cryo blade and makes charged attacks.
+- **[Nefer](../rotations/nefer)** — Columbina, Nahida, Lauma. As in the KQM guide: skills and bursts of the three, then Nefer under two skills in
+  a row spends the dew on Phantasm Performances and cuts each off with a dash. The search came to this rotation and to the advised sets alone. **Her
+  frames are an estimate:** gcsim does not have her, so the number is approximate.
+- **[Diluc C2](../rotations/diluc)** — Furina, Bennett, Xilonen. Diluc is on the field: three hits of the skill between normal attacks and the burst among them.
+  Plunges with Xianyun were not tried: she was not in the simulator yet.
+- **[Heizou C6](../rotations/heizou)** — Furina, Bennett, Faruzan C6. Faruzan's burst strengthens Anemo; he collects charges with charged attacks, then a long
+  skill, the burst and another skill. The worst fight is noticeably weaker than the mean.
 
-К ротации базы с той же сменой:
+## Limits
 
-| `swap_delay`, кадров | 8 | 10 | 11 | **12** | 13 | 14 | 16 | 20 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Варка, % | −2,6 | +0,6 | +0,5 | **+2,1** | +1,1 | +0,8 | +0,1 | +0,1 |
-| Флинс, % | −1,8 | −0,2 | +1,0 | **+1,5** | +1,0 | −0,1 | −0,8 | −0,9 |
-
-Как и у отряда user, найденное подогнано под 12 кадров.
-
-## Как шёл поиск
-
-`tools/search/joint.py`, как в [joint-search.md](search/joint-search.md).
-
-| Отряд | Начало | Итог |
-| --- | --- | ---: |
-| Варка | связка базы (3 круга атак с шагом, особый навык, ещё 3) | 142 139 ± 58 |
-| Варка | вторая связка из того же конфига | 143 359 ± 70 |
-| Варка | она же, пересборка из кругов разных поисков (`mix.py`) | **143 532 ± 70** |
-| Варка | со взрывом самого Варки, ВЭ +6 | не играется: энергии не хватает |
-| Флинс | ротация базы, строгая энергия | 151 004 ± 147 |
-| Флинс | она же, дальше на случайных раскладах | **151 403 ± 118** |
-| Флинс | ротация базы, ВЭ +2 Флинсу и +1 Инеффе | 147 949 ± 126 |
-
-Ротация Флинса — программа с условиями («если взрыв готов»). `rounds` разворачивает её в круги по тому, что она сыграла. **Условий в найденной ротации нет**, хотя случайности в этом отряде больше, чем в других: ожидалось, что без них станет хуже.
-
-## Без энергии
-
-Пустой старт и никакой энергии от врагов: Варка — 129 133, Флинс — 135 113. Ротации там другие — [no-energy.md](search/no-energy.md).
-
-## Без готовой ротации
-
-Ротации этих отрядов построены и с нуля, программой `construct` по шагам теории. Насколько близко получилось — [rotation-theory.md](theory/rotation-theory.md), «Проверка построением».
-
-## Случайность умений
-
-У Флинса случайны частицы Инеффы и Коломбины, лишний удар лунного заряда и откат навыка Сахарозы.
-
-- **С раскладами** случайное событие разыгрывается из расклада, как энергия.
-- **Без случайности** оно происходит, когда накопится шанс.
-- **Криты вкладов в лунный заряд** не разыгрываются: считается точное ожидание по всем исходам.
-- **Сверка с gcsim** идёт с постоянным источником случайности: любой бросок в обоих симуляторах равен одному числу. Проверено на пяти числах; как собрать такой gcsim — `crates/ananke/tests/fight/make.sh`.
-
-## Чего нет
-
-- Созвездия героев, кроме Прюн и Сахарозы (у них все шесть).
-- Несколько врагов: часть умений там работает иначе, и ananke на таком бою останавливается с сообщением.
-- Осколки обычной кристаллизации поиск не подбирает: в ротации это можно написать командой `pick_up_crystallize`.
-- Оружие и сеты перебраны заменой у одного героя ([wide.md](search/wide.md)); замены у двоих сразу — почти нет.
-
-## Райдэн, Ху Тао, Нахида и Чжун Ли
-
-Добавлены 2026-12-27. Ротации найдены с нуля, снаряжение подобрано заменами по одной; бои этих ротаций совпадают с исходным gcsim удар за ударом.
-
-| Отряд | DPS |
-| --- | ---: |
-| Райдэн с0, Сян Лин, Син Цю, Беннет | 63 539 ± 90 ([raiden/best.txt](../rotations/raiden/best.txt)) |
-| Ху Тао с1, Фурина с0, Син Цю, Беннет | 77 743 ± 95 ([hutao/best.txt](../rotations/hutao/best.txt)) |
-| Нахида с0, Фурина с0, Син Цю, Синобу | 77 813 ± 121 ([nahida/best.txt](../rotations/nahida/best.txt)) |
-| Ху Тао с1, Чжун Ли с0, Альбедо с1, Син Цю | 56 307 ± 69 ([zhongli/best.txt](../rotations/zhongli/best.txt)) |
-| Лаума с0, Коломбина с0, Нахида с0, Синобу | 118 060 ± 57 ([lauma/best.txt](../rotations/lauma/best.txt)) |
-| Коломбина с0, Линнея с0, Иллуги, Чжун Ли с0 | 133 968 ± 164 ([linnea/best.txt](../rotations/linnea/best.txt)) |
-| Цзы Бай с0, Коломбина с0, Иллуги, Линнея с0 | 181 906 ± 102 ([zibai/best.txt](../rotations/zibai/best.txt)) |
-| Флинс с0, Е Лань с0, Инеффа с0, Коломбина с0 | 123 578 ± 116 ([yelan/best.txt](../rotations/yelan/best.txt)) |
-| Арлекино с0, Фурина с0, Беннет, Е Лань с0 | 79 437 ± 86 ([arlecchino/best.txt](../rotations/arlecchino/best.txt)) |
-| Ху Тао с1, Ситлали с0, Фурина с0, Е Лань с0 | 75 860 ± 78 ([citlali/best.txt](../rotations/citlali/best.txt)) |
-| Арлекино с0, Шилонен с0, Е Лань с0, Беннет | 92 300 ± 156 ([xilonen/best.txt](../rotations/xilonen/best.txt)) |
-| Мавуика с0, Шилонен с0, Фурина с0, Беннет | 117 597 ± 148 ([mavuika/best.txt](../rotations/mavuika/best.txt)) |
-| Нилу с1, Нахида с0, Лаума с0, Коломбина с0 | 119 622 ± 109 ([nilou/best.txt](../rotations/nilou/best.txt)) |
-| Скирк с0, Эскофье с0, Фурина с0, Син Цю | 106 089 ± 84 ([skirk/best.txt](../rotations/skirk/best.txt)) |
-| Нёвиллет с0, Нахида с0, Лаума с0, Фурина с0 | 91 549 ± 60 ([neuvillette/best.txt](../rotations/neuvillette/best.txt)) |
-| Вареса с0, Иансан с6, Шеврёз с6, Мавуика с0 | 105 715 ± 110 ([varesa/best.txt](../rotations/varesa/best.txt)) |
-| Аяка с1, Шэнь Хэ с1, Фурина с0, Эскофье с0 | 94 440 ± 91 ([ayaka/best.txt](../rotations/ayaka/best.txt)) |
-| Нефер с0, Коломбина с0, Нахида с0, Лаума с0 | 139 591 ± 131 ([nefer/best.txt](../rotations/nefer/best.txt)); кадры Нефер — оценка, её нет в gcsim |
-| Дилюк с2, Фурина с0, Беннет, Шилонен с0 | 50 699 ± 52 ([diluc/best.txt](../rotations/diluc/best.txt)) |
-| Хэйдзо с6, Фурина с0, Беннет, Фарузан с6 | 54 708 ± 130 ([heizou/best.txt](../rotations/heizou/best.txt)) |
-
-У Нахиды круг простой: взрыв и навыки всех четверых, потом Син Цю бьёт шесть раз под своим взрывом; бутонизация Нахиды и Син Цю становится вегетацией от кольца Синобу.
-
-У Лаумы круг начинают трое: Синобу и Нахида ставят навыки, Лаума долгим навыком тратит росу и сразу взрывом усиливает бутонизацию и лунное цветение отряда. Остальное время на поле Коломбина: её заряженные атаки тратят новую росу и бьют лунным цветением.
-
-У Линнеи на поле стоит Коломбина. Линнея выходит раз в круг: пять нажатий навыка подряд дают большой удар Луми, и дальше Луми бьёт сама. Иллуги навыком и взрывом усиливает урон Гео, Чжун Ли по два-три раза за круг ставит стелу, и та бьёт ещё и от конструкций лунной кристаллизации (moondrift). С Альбедо вместо Чжун Ли вышло 119 318, с Фуриной или Син Цю — ещё меньше (короткая проба).
-
-У Цзы Бай остальные трое быстро ставят навыки и взрывы, а она стоит на поле под своим навыком: четыре обычные атаки, повторное нажатие навыка за накопленное сияние, снова четыре атаки. Лучшее оружие у неё «Флейта Эспицаль». С Чжун Ли, Альбедо, Син Цю или Фуриной вместо одного из отряда короткая проба дала 109–122 тысячи против 154 у этого отряда.
-
-Из восьми коротких проб с Е Лань лучшая вышла с Флинсом, Инеффой и Коломбиной: 114 тысяч. Дальше идут Лаума, Нахида и Синобу (79), Ху Тао, Фурина и Беннет (73), Нахида, Синобу и Син Цю (68), остальные меньше 55. С Сахарозой вместо Е Лань Флинс наносит больше, 148 тысяч.
-
-У Арлекино из восьми коротких проб лучшая вышла с Фуриной, Беннетом и Е Лань (57 тысяч), остальные дали от 37 до 54 тысяч. Полный поиск ротации поднял её до 66 тысяч, а снаряжение — до 79: «Смертельный бой» у Арлекино, «Волчий клык» у Фурины. Бой неровный: в худшем из 300 раскладов энергии выходит 63 тысячи. Поиск вставляет заряженную атаку почти после каждой серии: у Арлекино она бьёт быстро и не требует обычной атаки перед собой.
-
-С Ситлали из тринадцати коротких проб лучшая вышла с Ху Тао, Фуриной и Е Лань (65 тысяч), остальные дали от 34 до 57 тысяч. Снаряжение подняло её до 76: у Ситлали «Эпос о драконоборцах» и «Свиток героя сожжённого города», у Фурины «Волчий клык» и «Золотая труппа», у Ху Тао «Горящая алая ведьма». Выходит почти столько же, сколько у Ху Тао с Син Цю и Беннетом. Обычных атак Ситлали делает две за круг: хватает навыка и взрыва, а огонь Ицпапы дальше бьёт без неё.
-
-Из десяти коротких проб с Шилонен лучшая с Арлекино, Е Лань и Беннетом (75 тысяч). Полный поиск дал 92, на 17 % больше прежнего лучшего отряда Арлекино с Фуриной. Шилонен снижает сопротивление врага пиро и гидро и «Свитком героя сожжённого города» усиливает обе стихии. Она выходит раз в круг: навык и две атаки, этого хватает, чтобы включить все сэмплеры. С Цзы Бай и с Флинсом она слабее Иллуги и Сахарозы: 131 и 119 тысяч.
-
-У Мавуики на поле стоит она сама: взрыв, потом заряженные атаки на мотоцикле, перед которыми рывок обрывается, и навык кольцами в конце. Шилонен, Фурина и Беннет выходят раз в круг. Лучшее оружие у неё «Меч драконьей кости», сет «Обсидиановый кодекс». Из четырнадцати коротких проб этот отряд был лучшим (80 тысяч), за ним Шеврёз, Иансан и Беннет (74) и Шилонен, Е Лань и Беннет (72).
-
-С Нилу из девяти коротких проб лучшая вышла с Нахидой, Лаумой и Коломбиной (110 тысяч), вторая с Лаумой, Коломбиной и Кокоми (79). Нилу ставит навык с шагами и взрыв, Лаума долгим навыком тратит росу, Коломбина стоит на поле. Это на полторы тысячи больше, чем у той же тройки с Синобу вместо Нилу.
-
-Скирк стоит на поле и бьёт обычными атаками под навыком, Фурина и Син Цю дают заморозку, Эскофье снижает сопротивление и лечит. Лучшее оружие у Скирк «Новая ветвь», сет «Финал галерей глубин». С исходным gcsim бои совпадают на двух раскладах из трёх, на третьем расходятся на 0,07 %: один тик лечения Фурины приходит в другой кадр.
-
-Нёвиллет в этом отряде цветёт: Нахида и Лаума дают дендро, Фурина и он сам гидро, а заряженные атаки он ставит под взрывом Фурины. Лучшее оружие у него «Жертвенный нефрит» с первой пробуждённостью, сет «Охотник Сумеречного двора». Из проб с Бай Чжу вместо Лаумы или Фурины вышло 50–61 тысяча. С исходным gcsim бои совпадают удар в удар.
-
-У Варесы перегрузка: Шеврёз долгим навыком снижает врагам сопротивление, Иансан усиливает атаку, Мавуика ездит на байке и бьёт заряженными атаками, прерывая рывок. Сама Вареса выходит на поле дважды за круг: навык, заряженная атака с падением и взрыв.
-
-У Аяки круг из двух взрывов: Шэнь Хэ навыком и взрывом усиливает её крио, Эскофье и Фурина бьют из-за поля, а Аяка между ними делает рывок ради ледяного клинка и бьёт заряженными атаками.
-
-У Нефер круг как в гайде KQM: Нахида, Коломбина и Лаума ставят навыки и взрывы, потом Нефер под двумя навыками подряд тратит росу на «Призрачные представления», обрывая каждое рывком. Поиск сам пришёл и к этой ротации, и к сетам, которые советуют ей и Коломбине. Кадров Нефер никто не измерял, поэтому число приблизительное.
-
-У Дилюка на поле стоит он сам: навык тремя ударами вперемежку с обычными атаками и взрыв между ними. Фурина, Беннет и Шилонен выходят раз в круг, Шилонен заодно снижает сопротивление пиро. Атаки в падении с Сянь Юнь в этом поиске не пробовались: её тогда ещё не было в симуляторе.
-
-У Хэйдзо круг держится на Фарузан: её взрыв усиливает анемо, а он копит заряды заряженными атаками, бьёт долгим навыком и взрывом, потом навыком ещё раз. Фурина и Беннет дают прибавку к урону и атаке, и два чужих элемента рассеиваются. Худший бой заметно слабее среднего (42 504).
-
-У Ху Тао лучший сет — «Охотник Сумеречного двора»: Фурина всё время меняет ей здоровье.
-
-## Как повторить
-
-```powershell
-python tools/search/joint.py out rotations/varka/best.txt
-```
+- **The rotations are written by the search.** Some steps and dashes only fill waiting and give almost nothing.
+- **They are fitted to a swap of 12 frames.** With another swap the advantage over a rotation written by hand shrinks (archive).
+- **The best among what was tried,** not proven: the gear was mostly changed one thing at a time.

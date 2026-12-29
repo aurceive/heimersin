@@ -1,149 +1,65 @@
-# Ротация с нуля за минуту
+# A rotation from nothing in a minute
 
-Дата: 2026-12-23. Программа — `solve`, вместе со сборкой — `tools/search/pair.py`. Прежний путь — [wide.md](wide.md).
+How the search for a rotation works now. The program is `solve`, together with artifacts `tools/search/pair.py`; the same code runs on the site
+([browser.md](../browser.md)). The measurements behind it: [solve-tests.md](solve-tests.md). The earlier way: [wide.md](wide.md).
 
-Records are not kept here: the current ones are in the Base and in [rotations](../../rotations/README.md), the earlier ones in `rotations/*/history`.
+- **It needs no example,** only a build of the squad.
+- **A minute gave 99.4 % of the known record on average** over six squads, the worst of 12 runs 95.9 % (Mitya). Measured on 2026-12-25, before equal rounds.
+- **It is a heuristic.** Runs differ by 1–3 %, and none proves anything. Several runs of a minute with different seeds are better than one long run.
 
-> **Перестроен 2026-12-25.** Поиск разбит на независимые задания и живёт в `pronoia`. Ниже — нынешнее устройство. Отряды и находки до случайной задержки — в конце, под заголовком «До задержки».
+## How it works
 
-## Коротко
+A rotation is six rounds, and the second to the sixth are the same ([rotation.md](../theory/rotation.md)). So an edit is one of three kinds: in all rounds, in all but the first, only in the first. Every character has two actions
+"if ready": `burst?` and `skill?`. The other actions of a character are in `crates/pronoia/src/search/acts.rs`.
 
-- **`solve` находит ротацию без примера, по одной сборке.** За минуту — в среднем 99,4 % рекорда на шести отрядах, худший из 12 запусков — 95,9 % (Митя). Прежний `solve` за ту же минуту давал 98,5 %.
-- **Тот же код работает в браузере** ([browser.md](../browser.md)).
-- **Это эвристика.** Один прогон не доказывает ничего: запуски расходятся на 1–3 %.
+**The chief** (`search/chief.rs`) gives out tasks and keeps what was found. **The workers** (`search/worker.rs`) do them: one task, one thread, no shared memory, files or clock. So the program runs workers in its own threads
+(`search/solve.rs`) and the page in the threads of the browser.
 
-## Как устроено
-
-Ротация — шесть кругов, круг — список действий. **С 2026-12-26 круги со второго по шестой одинаковы,** отличаться может только первый ([rotation.md](../theory/rotation.md)). Поэтому правка бывает трёх видов: во всех кругах, во всех кроме первого и только в первом. Действий по готовности два у каждого героя: `burst?` и `skill?`. Замеры ниже сняты раньше, когда круги могли быть разными.
-
-**Распорядитель** (`search/chief.rs`) раздаёт задания и хранит найденное. **Работники** (`search/worker.rs`) их выполняют: одно задание — один поток, без общей памяти, файлов и часов. Поэтому программа запускает работников своими потоками (`search/solve.rs`), а страница — потоками браузера.
-
-| Задание | Что делает |
+| Task | What it does |
 | --- | --- |
-| **Построить** | Круг для одного порядка поддержек из нескольких чисел: касты, связка, время поля главного героя ([rotation-theory.md](../theory/rotation-theory.md)). Варианты сначала играют полбоя, до конца — лучшая десятая часть. Двум лучшим порядкам — ещё и короткие круги |
-| **Подъём** | Правки всех кругов сразу, без случайности. Правка — вставить, убрать, заменить действие или перенести отрезок |
-| **Спуск** | То же и правки одного первого круга — на четырёх раскладах случайных энергии и задержек |
-| **Встряска** | Несколько случайных правок, короткий спуск, перенос готовых кусков из других находок, а если вышло близко — полный спуск |
-| **Оценка, чистка** | Редкие срывы среди 1 000 раскладов, лишние действия, проверка на 300 |
+| **Build** | a round for one order of supports from a few numbers: casts, the combo, the field time of the carry ([build-rotation.md](../theory/build-rotation.md)). Variants play half of the fight first, the best tenth plays all of it. The two best orders get short rounds too |
+| **Climb** | edits of all rounds at once, without chance. An edit inserts, removes or replaces an action or moves a piece |
+| **Descent** | the same and edits of the first round, on four rolls of energy and delays |
+| **Shake** | a few random edits, a short descent, pieces taken from other finds; if it came close, a full descent |
+| **Check, cleaning** | rare failures among 1 000 rolls, useless actions, the result on 300 rolls |
 
-**Кому сколько времени:**
-1. Первая треть — начала. От каждого по подъёму, потом до шести — от тех, где вышло лучше.
-2. Дальше — лучшие ротации отрезками по 7 с: сначала шесть, к концу одна. Одну и ту же поднимают несколько потоков с разными правками и раскладами, остаётся лучшее.
-3. Кто дошёл до вершины, тому встряски.
+**Who gets the time:**
 
-**Удача должна подтвердиться.** Поиск берёт лучшее из полутора тысяч правок по четырём боям, и проходит то, чему просто повезло. Поэтому правка принимается, только если она лучше ещё и на 48 других раскладах, с выигрышем больше своей ошибки. Большинство мнимых удач видно уже по первым двенадцати.
+1. The first third goes to the starts: one climb each, then up to six for the better ones.
+2. Then the best rotations in pieces of 7 s: six at first, one at the end. Several threads work on the same one with different edits and rolls.
+3. Whoever reached a peak gets shakes.
 
-### Что дало прибавку
+**Luck must be confirmed.** The best of fifteen hundred edits on four fights is often just lucky. So an edit is accepted only if it is also better on 48 other rolls by more than its error.
 
-Среднее по шести отрядам, два запуска по минуте, проценты от рекордов на 2026-12-25 (`rotations/*/history/2026-12-25.txt`, у Сандроне и Мидзуки `2026-12-26.txt`):
+**A program with fewer than six rounds is worth nothing.** Without this rule cleaning removed an action that a round needed, and the short fight looked better.
 
-| Вариант | Среднее | user | Варка | Флинс | Сандроне | Митя | Мидзуки |
-| --- | ---: | --- | --- | --- | --- | --- | --- |
-| прежний `solve` | 98,5 | 99,8 и 99,2 | 100,3 и 98,9 | 98,4 и 96,7 | 99,4 и 99,4 | 95,3 и 97,1 | 99,0 и 98,6 |
-| он же с подтверждением удач | 99,1 | 100,1 и 100,4 | 99,8 и 99,1 | 99,9 и 98,0 | 98,2 и 99,8 | 96,6 и 100,9 | 97,2 и 99,6 |
-| **независимые задания** | **99,4** | 99,9 и 100,2 | 100,4 и 100,2 | 99,7 и 100,3 | 99,8 и 99,9 | 99,1 и 95,9 | 99,1 и 97,9 |
+## Why it works
 
-К прежнему — +0,9 ± 0,4 %.
+**An edit of one round often does not pay, the same edit in all rounds does.** If the carry ends one round 20 frames earlier, the saved time goes to waiting for a cooldown in the next. All rounds have to become shorter. Earlier searches (`rounds`, `wide`) edited
+rounds one by one and stopped there.
 
-- **Первый подъём — лотерея.** От одного начала Мидзуки разный порядок правок даёт от 122 до 145 тысяч. Поэтому подъёмов много, а не один на начало.
-- **Размер пачки правок** (от 100 до 5 000), число боёв на вариант (2 или 4) и у судьи (48 или 96) — разницы не видно.
-- **Ротация может не сыграться на своих четырёх раскладах:** встала без энергии. Работник тогда берёт другие расклады. Пока он этого не делал, Флинс терял пять секунд из шестидесяти.
+## Lessons
 
-**Отменённый результат.** Сначала у Мидзуки вышло 161 348. Чистка убрала действие, без которого шестой круг не засчитывается, бой стал короче, а DPS — выше. Теперь программа, где набралось меньше шести кругов, не стоит ничего. Остальные находки перепроверены: шесть кругов есть у всех.
+- **The search first finds the place where the data are more generous than the game.** It found "shot, step, shot" for Anastasya, where the step was never measured, and an early cancel of her fifth attack. A fast combo that repeats in a new record is a reason to check it in the
+  game. The step after a normal attack is forbidden to characters for whom it was not measured (`acts::walks`); `-walk` brings it back.
+- **A weapon with a random reset** (`sacrificialfragments`) deceives the part of the search that has no chance. Better not to start with it.
+- **Trying likely edits first** is faster and ends on worse peaks, so the order is random.
+- **The number of shakes matters, their kind does not.**
 
-## Почему это работает
+## What it does not do
 
-**Правка одного круга часто не окупается, а та же правка во всех кругах — да.** Если носитель закончит круг на 20 кадров раньше, сэкономленное уйдёт на ожидание отката в следующем круге. Чтобы получить выигрыш, круги надо укоротить все. Прежние поиски (`rounds`, `wide`) правили круги по одному и упирались в это.
+- **Weapons and sets:** `pair.py` chooses artifacts, the rest is from the file. `roster` changes weapons and sets for a ready rotation ([journal.md](../journal.md)).
+- **Two turns of a support in a start,** and short rounds for orders other than the two best.
+- **Starts for unusual carries.** Mizuki does not attack in her dream, and the builder knows only combos of attacks.
+- **Memory between runs:** every run builds the starts again, 6–12 s.
 
-Пример — слепая Варка. Пучок остановился на 140 978. Правки всех кругов подняли её до 142 тысяч за полторы секунды, полный спуск — до 143 317 за 10 с.
+What is planned: [backlog.md](../backlog.md), "Pronoia".
 
-**Что ускорило поиск:**
+## Commands
 
-| Что | Сколько |
-| --- | --- |
-| бой: свой распределитель памяти, обработчики без счётчиков ссылок, сборка с LTO | в 1,7 раза |
-| бой обрывается, если на границе круга отстал от исходной ротации на 0,5 % | ещё примерно в полтора раза |
-| из пачки правок берутся все, что помогают, а не одна лучшая | примерно вдвое |
-| проверенные вершины не проверяются второй раз | вдвое больше встрясок |
-
-**Какие правки помогают** (1,5 млн проб на шести отрядах, удач на тысячу): вставка шага, рывка или атаки внутри своего выхода — 7–11; перенос на 1–3 места — 6–10; замена на своё же действие — 4; перенос к другому герою — 2; замена на чужое — 1; почти всё, что касается одного круга, — меньше 0,5.
-
-**Что не помогло:**
-- **Вероятные правки первыми.** Спуск быстрее, а вершины хуже: в среднем 97,1 % против 98,0 %. Порядок правок оставлен случайным.
-- **Запас энергии всем подряд** (частицы дают на 5 % меньше, чтобы ротация не срывалась). Флинсу и Мите +1–3 %, остальным −1 %. С подъёмом на раскладах запас больше не нужен и убран.
-- **Виды встрясок** почти равны, решает их число.
-
-## До задержки: отряды
-
-Числа сняты прежним `solve` 2026-12-23, до случайной задержки.
-
-Начало — только сборка. Проценты — от лучшей известной тогда пары (`rotations/*/history/no-lag.txt`, у user `early-n5.txt`), DPS на 300 раскладах, которых поиск не видел.
-
-| Отряд | Минута: худший и лучший из шести прогонов | Минута: среднее | Четыре минуты, один прогон |
-| --- | ---: | ---: | ---: |
-| user | 98,1–99,1 % | 98,7 % | 99,4 % |
-| Варка | 100,0–100,0 % | 100,0 % | 100,0 % |
-| Флинс | 96,1–97,1 % | 96,6 % | 98,1 % |
-| Сандроне | 97,7–99,9 % | 99,1 % | 99,5 % |
-| Митя | 87,3–96,5 % | 91,8 % | 96,2 % |
-| Мидзуки | 95,9–100,0 % | 98,0 % | 99,0 % |
-| **Среднее** | | **97,4 %** | **98,7 %** |
-
-- **Надёжнее всего несколько прогонов по минуте с разными зёрнами.** Разброс между ними больше, чем прибавка от лишних минут одному.
-- **user** в таблице — по старому правилу н5. По новому четыре зерна (90–100 с, пять потоков) дали 291 951, 289 173, 277 984 и 281 960 — 95–100 % лучшей. Разброс вырос.
-- **Варка** из любого зерна приходит в одну и ту же вершину. Её порядок поддержек — Прюн, Дурин, Николь.
-- **Флинс** хуже всех: в лучшей ротации у Сахарозы в части кругов два выхода, а построитель даёт один.
-
-- **Митя** растёт дольше всех: проценты у него низкие потому, что лучшую пару доводили несколькими прогонами подряд.
-
-## До задержки: пара с известным ответом
-
-Прюн + Сахароза, доказанная лучшая — 4 200,3 ([proof.md](../proof/proof.md)). Она показала слабость `solve` и помогла её поправить.
-
-| Способ | DPS | До лучшей |
-| --- | ---: | ---: |
-| `solve`, 25 с, начала с кругом одной длины | 3 923 | −6,6 % |
-| `solve`, 25 с, и начала с короткими кругами | **4 096** | **−2,5 %** |
-| свободный пучок (`wide` без опорной ротации) | 4 076 | −3,0 % |
-| он же, потом правки и встряски (`polish`) | 4 114 | −2,1 % |
-
-Причина — длина круга. У лучшей ротации круг 8 с, а построитель давал одно начало с кругом 18 с, и встряски так далеко не уходят. Теперь двум лучшим порядкам он строит ещё и круги, где носитель на поле вдвое и вчетверо меньше. Большим отрядам это не мешает, а у Мидзуки короткое начало и победило.
-
-## Анастасия: шаг после выстрела и отмена н5
-
-**Шаг.** Поиск сам нашёл приём «выстрел, шаг, выстрел», на 3,5 % выше тогдашнего рекорда ([user/history/walk.txt](../../rotations/user/history/walk.txt)). В gcsim шаг после её атаки не измерен: стоит то же число, что и до следующей атаки, и первый удар повторяется раз в 15 кадров. **В игре это не работает:** по логу пользователя между ударами 45–52 кадра.
-
-**Н5.** Тот же лог показал, что и рекорд держался на неверных кадрах. В gcsim н5 отменяется с 32-го кадра со всеми тремя ударами, в игре — с 50-го, иначе удары пропадают ([anastasya.md](../characters/anastasya.md)). По правилу игры прежний рекорд теряет 6 %. Новый поиск с нуля нашёл ротацию на 4 % лучше этого ([no-lag.txt](../../rotations/user/history/no-lag.txt)). Н5 в этой ротации по одному на круг, почти всегда перед взрывом, а после взрыва — связки до н3 и н4 с рывками.
-
-У Мити в режиме удержания и у Фарузан шаг тоже не измерен. Всем троим он запрещён (`acts::walks`), ключ `-walk` его возвращает. Прежняя «слепая» ротация user ([blind.txt](../../rotations/user/history/blind.txt)) построена на шаге и тоже не годится.
-
-**Урок:** поиск первым делом находит место, где данные симулятора щедрее игры. Повторяющаяся быстрая связка в новом рекорде — повод проверить её в игре.
-
-## Что ещё выяснилось
-
-- **Ожидание без конца.** Без раскладов действие, которое ждёт дольше 10 с, пропускается (правило т1). Со случайной энергией теперь ждут до конца, как в gcsim.
-- **Последнее действие.** Круг закрывается сменой героя, само действие после смены не играется. Поиск ставил туда что угодно, даже невозможное, и gcsim либо падал, либо ждал отката. Теперь там обычная атака.
-- **«Бесплатный» последний удар.** Мера засчитывает то, что долетит после конца боя, gcsim — нет. Поиск кончает ротацию выстрелом, который считается у нас и не считается там. Разница до 0,3 %. Из-за неё не засчитаны три ротации «без энергии»: у нас они выше рекордов на 0,04–0,9 %, а в gcsim две не лучше, третья встаёт без энергии.
-- **Оружие со случайным сбросом отката** (`sacrificialfragments`) обманывает поиск без случайности: он рассчитывает на сброс, а на раскладах срывается. В начальной сборке его лучше не ставить.
-- **Прыжок после взрыва звёздного вихря** подбрасывает героя, дальше возможна только атака в падении. Поиск такие ротации отбрасывает: атаки в падении не перенесены.
-
-## Чего нет
-
-- **Доказательства.** Разные зёрна дают разные ротации, см. таблицу. Разброс между ними показывает, сколько ещё может не хватать.
-- **Хорошего слепого поиска «без энергии»:** прежний за 75 с давал 95 % рекорда, новый так не проверялся.
-- **Оружия и сетов.** `pair.py` подбирает артефакты, а оружие и сеты берёт из файла.
-- **Разнообразия начал:** короткие круги строятся только двум лучшим порядкам, два выхода поддержки — никому.
-- **Памяти между запусками.** Каждый запуск строит начала заново, это 6–12 с.
-- **Построителя для необычных носителей.** Начала Мидзуки вдвое хуже найденного: во сне она не атакует, а построитель умеет только связки атак.
-
-## Как повторить
-
-```powershell
-target\release\solve.exe rotations\varka\best.txt -carry varka -s 60 -o D:\папка\varka
+```sh
+target/release/solve rotations/varka/best.txt -carry varka -s 60 -o out/varka
+python tools/search/pair.py out rotations/mitya/base.txt -carry mitya -turns 3 -s 60
 ```
 
-```powershell
-python tools/search/pair.py D:\папка rotations\mitya\base.txt -carry mitya -turns 3 -s 60
-```
-
-Из файла берётся только сборка. `-seed` — другое зерно, `-from файл` — начать с готовой ротации, `-loud` — рассказывать о каждом задании.
+Only the build is taken from the file. `-seed` is another start of chance, `-from file` starts from a ready rotation, `-loud` reports every task.

@@ -1,120 +1,116 @@
-# Журнал урона
+# The damage journal
 
-Дата: 2026-12-26. Задача Д1 из [backlog.md](backlog.md): бой играется один раз, а урон для других статов считается по формуле, без нового боя.
+The fight is played once, and the damage for other stats is counted by a formula, without a new fight. Measured on 2026-12-26 and 2026-12-27.
 
-## Коротко
+## In short
 
-- **Формула совпадает с боем до последнего бита.** Девять ротаций шести отрядов, по 300 случайных сборок: около 36 тысяч ответов сверены с новым боем, ни одного расхождения.
-- **Она в 40–200 раз быстрее боя:** 9–18 мкс на расклад против 1,5–2,4 мс; у Мидзуки 50 мкс.
-- **Если ход боя мог стать другим, формула отвечает «не знаю»** и называет стат, из-за которого так вышло. Тогда нужен новый бой.
-- **Обычный ананке не изменился:** скорость та же, вывод тот же до байта, все сверки с gcsim проходят.
+- **The formula equals the fight to the last bit.** Nine rotations of six squads, 300 random builds each: about 36 thousand answers were compared with
+  new fights, no difference.
+- **It is 40–200 times faster than a fight:** 9–18 µs per roll of chance against 1.5–2.4 ms; 50 µs for Mizuki.
+- **If the course of the fight could change, the formula says "I don't know"** and names the stat. Then a new fight is needed.
+- **The usual ananke has not changed:** same speed, same output to the byte.
 
-## Как устроено
+## How it works
 
-**Число помнит, как получено.** Всё, что выведено из статов, имеет тип `Num`. В обычной сборке ананке это просто `f64`. Крейт `ananke-journal` собирается из тех же исходников, но в нём `Num` записывает каждое действие на ленту. После боя с ленты берётся только то, от чего зависит урон.
+**A number remembers how it was made.** Everything derived from stats has the type `Num`. In the usual build of ananke it is `f64`. The
+crate `ananke-journal` is built from the same sources, but there `Num` writes every operation to a tape. After the fight only what the damage depends on
+is taken from the tape.
 
-**Сравнения становятся охранами.** Если бой спрашивает «полна ли энергия», журнал запоминает исход. Формула верна, пока все такие исходы прежние.
+**Comparisons become guards.** When the fight asks "is the energy full", the journal remembers the answer. The formula is right while all such
+answers are the same.
 
-Поэтому правила урона не написаны второй раз: формула получается из того же кода, что и бой. Раньше символьные числа внутри боя отвергли, потому что они замедлили бы поиск ([proof/closed-paths.md](proof/closed-paths.md)). Здесь поиск их не видит: у него своя сборка.
+So the rules of damage are not written twice. Symbolic numbers inside the fight were once rejected because they would slow the search
+([proof/closed-paths.md](proof/closed-paths.md)); here the search has its own build and does not see them.
 
-| Где | Что |
+| Where | What |
 | --- | --- |
-| `crates/ananke/src/num.rs` | Тип `Num` и правила для умений |
-| `crates/ananke/src/journal` | Лента, охраны, формула |
-| `crates/ananke/src/journal/table.rs` | Одна короткая формула на все расклады |
-| `crates/pronoia/src/search/journal.rs` | Формулы всех раскладов ротации |
-| `crates/pronoia/src/bin/journal.rs` | Сверка с боем: `journal конфиг.txt -near` |
-| `crates/pronoia/tests/journal.rs` | То же в тестах, на шести отрядах |
+| `crates/ananke/src/num.rs` | the type `Num` and the rules for kits ([porting.md](porting.md)) |
+| `crates/ananke/src/journal` | the tape, the guards, the formula |
+| `crates/ananke/src/journal/table.rs` | one short formula for all rolls |
+| `crates/pronoia/src/search/journal.rs` | the formulas of all rolls of a rotation |
+| `crates/pronoia/src/bin/journal.rs` | comparison with the fight: `journal config.txt -near` |
+| `crates/pronoia/tests/journal.rs` | the same in tests, on six squads |
 
-## От чего зависит ход боя
+## What the course of a fight depends on
 
-Меняли основные статы и сабстаты артефактов, оружие и сеты прежние.
+Main stats and substats were changed, weapons and sets were not.
 
-| Стат | Где |
+| Stat | Where |
 | --- | --- |
-| **ВЭ** | У всех отрядов. Чаще всего решает ВЭ Даники |
-| **Крит. шанс носителя «Фавония»** | Митя (Валерий), Мидзуки (Фарузан). От крита зависит, сработает ли энергия |
-| **Почти все статы троих героев** | Мидзуки, 6 случаев из 2 400: у общего звёздного рассеивания носитель «Фавония» то главный, то нет |
+| **Energy recharge** | every squad, most often Danica's |
+| **Crit rate of whoever holds Favonius** | Mitya (Valeriy), Mizuki (Faruzan): a crit decides whether the energy comes |
+| **Almost all stats of three characters** | Mizuki, 6 cases of 2 400: in a common stellar swirl the holder of Favonius is the main one or not |
 
-Если закрепить ВЭ и крит. шанс носителя «Фавония», формула ответила в 14 394 случаях из 14 400.
+With energy recharge and that crit rate fixed the formula answered in 14 394 cases of 14 400. With any energy recharge it answers seldom:
+5 % of cases for user, 77 % for Flins. So energy recharge is tried separately, with a record for every set of it. Recording 300 rolls takes 0.25–0.5 s.
 
-Если ВЭ любое, отвечает она редко: у user — в 5 % случаев, у Флинса — в 77 %. Поэтому при подборе статов ВЭ перебирается отдельно, со своей записью на каждый набор ВЭ. Записать 300 раскладов — 0,25–0,5 с.
+## Choosing stats: `artsearch`
 
-## Подбор статов
+A move is one roll from substat to substat, or another main stat.
 
-`artsearch` теперь считает сборки по журналу. Ходы те же: ролл из сабстата в сабстат или другой основной стат. Прежний способ, где каждая сборка играет бои, остался под ключом `-fights`.
+- **Derivatives of the formula** show which roll is better. The 16 best moves are counted exactly first, the rest only if none of those helps.
+- **Another energy recharge is another record,** but the rolls whose course did not change are reused. This made the roster four times faster
+  with the same accuracy.
+- **Check:** the old way, where every build plays fights (`-fights`), started from six such builds and found nothing better.
 
-- **Производные формулы** показывают, какой ролл выгоднее. Точно считаются сначала 16 лучших ходов, остальные — когда среди этих улучшения нет.
-- **Другое ВЭ — другая запись.** Но расклады, в которых ход боя от этого не изменился, берутся готовыми: их охраны верны. Это ускорило ростер в четыре раза без потери точности.
-- **Проверка:** прежний подбор, начатый с шести таких сборок, не нашёл ни одного хода лучше.
+## Roster: `roster rotation.txt`
 
-## Ростер
+It changes a weapon or a set of one character and chooses the stats of the whole squad again. Chosen on 32 rolls, reported on 300 others.
 
-`roster ротация.txt` меняет оружие или сет у одного героя и заново подбирает статы всего отряда, вместе с ВЭ. Подбор — на 32 раскладах, числа — на 300 других.
-
-| Отряд | Замен | Время |
+| Squad | Changes | Time |
 | --- | ---: | ---: |
-| user | 57 | 20 с |
-| Варка | 64 | 17 с |
-| Флинс | 44 | 8 с |
-| Сандроне | 59 | 16 с |
-| Митя | 65 | 12 с |
-| Мидзуки, только оружие | 17 | 32 с |
+| user | 57 | 20 s |
+| Varka | 64 | 17 s |
+| Flins | 44 | 8 s |
+| Sandrone | 59 | 16 s |
+| Mitya | 65 | 12 s |
+| Mizuki, weapons only | 17 | 32 s |
 
-Раньше на 60 замен уходило 3–40 минут ([product.md](product.md)).
+- **Every change is a new record,** not a record with the buffs of all weapons at once as at Stellar Optimizer. It takes a fraction of a second, and it works for weapons that
+  change the course of the fight, such as Favonius and the sacrificial ones.
+- **One thing changes at a time.** Combinations are tried by `base more` and "Calculate more" ([base.md](base.md)).
+- **The rotation stays the same,** it is not rebuilt for the new weapon.
+- **The result is a local optimum,** not a proven limit.
 
-**Всё оружие в одном бою не понадобилось.** У stellar-optimizer бой записывает баффы сразу всего оружия. Мы записываем бой заново для каждой замены: это доли секунды, зато годится любое оружие, даже то, что меняет ход боя, — «Фавоний», церемониальное. Приём может вернуться для перебора всех сочетаний, их десятки тысяч.
+## Artifacts from the inventory
 
-**Что нашлось:** у Сандроне «Застывшее сердце зимы» у Яэ даёт +0,20 % к рекорду, gcsim подтверждает. У Флинса лопата старателя (`prospectorsshovel`) почти равна «Смертельному бою», +0,07 %.
+`crates/pronoia/src/search/pick.rs` chooses five pieces for one character. The rotation, the weapon and the sets are given.
 
-**Оговорки:**
-- меняется что-то одно; сочетания замен ещё не перебираются;
-- ротация остаётся прежней, под новое оружие она не перестраивается;
-- только то, что ананке умеет: 24 вида оружия и 11 сетов;
-- результат — местный оптимум, а не доказанный предел.
+- **Prices.** The derivatives say what a unit of each stat is worth in DPS. By them the list of the best fives with the needed sets is built exactly, the formula counts
+  them, and the best gives new prices. At the end changes of one and two pieces are tried.
+- **Energy recharge has no price:** it only decides whether a burst is ready. So the list is built for several prices of it, and fives with another course
+  are played.
+- **Check:** for five characters of four squads with inventories of 20 pieces the answer equals a full search (`tests/pick.rs`). On a big inventory
+  it is a local optimum.
 
-## Артефакты из инвентаря
+The page goes through the squad (`crates/app/ui/pick.js`): one character at a time, all sets of four and pairs of two; one pass starts from what is worn, another from
+nothing. A squad with a choice of sets takes about two minutes on two threads, with the present sets about ten seconds.
 
-`crates/pronoia/src/search/pick.rs` выбирает одному герою пять предметов из его инвентаря. Ротация, оружие и сеты заданы.
+**It does not** level pieces to +20 (they count as they are), and does not look for a rotation to fit the artifacts.
 
-- **Цены.** Производные формулы говорят, сколько DPS стоит единица каждого стата. По ценам точно строится список лучших пятёрок с нужными сетами, пятёрки из списка считает формула, от лучшей берутся новые цены. В конце пробуются замены одного и двух предметов.
-- **ВЭ** цены не имеет: оно решает только, готов ли взрыв. Поэтому список строится при нескольких ценах ВЭ, а пятёрки с другим ходом боя играются.
-- **Проверка:** на пяти героях четырёх отрядов и инвентарях по 20 предметов ответ совпал с полным перебором (`tests/pick.rs`). На большом инвентаре это местный оптимум, а не доказанный.
+## One formula for all rolls
 
-По отряду ходит страница (`crates/app/ui/pick.js`): герои по очереди, у каждого — все сеты из четырёх предметов и пары по два. Один проход начинается с надетого, другой — с нуля, берётся лучший. Весь отряд с перебором сетов — около двух минут на двух потоках, с прежними сетами — около десяти секунд.
+Hits differ between rolls mostly in numbers, and their factors are common. So the formulas are folded into a table: a row is a number times a set of
+factors, and hits with the same set share a row.
 
-**Чего нет:** прокачки предметов до +20 (считаются как есть), подбора оружия, поиска ротации под найденные артефакты.
+- **What is the same is decided by the record of operations,** not by equal values on trial builds.
+- **Guards are not rebuilt.** The table says "I don't know" exactly when the formulas do.
+- **The damage differs only by rounding,** at most 10⁻¹⁴ in trials. The table only screens; what is closer than 10⁻¹⁰ is decided by the
+  formulas, so the answers are the same to the bit.
+- **Stats that do not change become numbers,** and most guards disappear.
+- **It is built after 24 builds of one record** and only if it is at least six times shorter. For Hu Tao, Nahida and Mizuki it is not.
 
-## Одна формула на все расклады
+One build on 300 rolls, one thread: 1–4 µs instead of 1.5–4.2 ms for user, Varka, Sandrone, national and Raiden; 43–68 µs for Flins, Yelan and Zibai.
+The whole choice gains much less, because recording and checking take most of the time:
 
-У разных раскладов удары отличаются в основном числами, а множители у них общие. Поэтому формулы всех раскладов сворачиваются в таблицу: строка — это число, умноженное на набор множителей, и удары с одинаковым набором занимают одну строку.
-
-- **Что одинаково, решает запись действий**, а не совпадение значений на пробных сборках. Числа считаются равными, если совпадают примерно до двенадцатого знака.
-- **Охраны не перестраиваются**, в них те же действия в том же порядке. Таблица отвечает «не знаю» ровно тогда же, когда формулы.
-- **Урон отличается от формул только округлением**, в пробах не больше 10⁻¹⁴. Поэтому таблица лишь отсеивает: всё, что она оставляет спорным (разница меньше 10⁻¹⁰), считают сами формулы. Ответы подбора прежние до бита.
-- **Статы, которые не меняются**, становятся числами: ВЭ при одном ходе боя, а в подборе из инвентаря — статы остальных героев. От этого пропадает большая часть охран.
-- **Когда не помогает.** Таблица строится после 24 сборок с одной записью и только если она хотя бы в шесть раз короче формул. У Ху Тао, Нахиды и Мидзуки не выходит, они считаются как раньше.
-
-Одна сборка на 300 раскладах, один поток: 1–4 мкс вместо 1,5–4,2 мс у user, Варки, Сандроне, national и Райдэн; 43–68 мкс у Флинса, Е Лань и Цзы Бая.
-
-**Подбор целиком ускорился гораздо меньше**, потому что основное время уходит на запись боёв и на проверку, а их таблица не касается:
-
-| Что | Во сколько раз быстрее |
+| What | Times faster |
 | --- | ---: |
-| `artsearch -starts 3`: user, Сандроне | 1,8 и 1,6 |
-| Артефакты из инвентаря: Варка, Флинс | 3,6 и 1,5 |
-| То же, user: Даника, Царица | 1,3 |
-| То же, Мидзуки, Ху Тао | 0,9: немного медленнее, проба таблицы не окупается |
-| `roster -weapons`: user, Флинс | 1,03 и 1,04, в пределах шума |
+| `artsearch -starts 3`: user, Sandrone | 1.8 and 1.6 |
+| Artifacts from the inventory: Varka, Flins | 3.6 and 1.5 |
+| The same, user: Danica, Anastasya | 1.3 |
+| The same, Mizuki, Hu Tao | 0.9, a little slower |
+| `roster -weapons`: user, Flins | 1.03 and 1.04, within noise |
 
-## Правила для новых героев, оружия и сетов
+## Not possible
 
-1. Всё, что посчитано из статов, хранить как `Num`. Компилятор не даст забыть.
-2. Предел писать через `min` и `max`, а не через `if`: так он останется в формуле, а не станет охраной.
-3. `pin()` — если от числа зависит ход боя. `val()` — только для вывода и того, что на урон не влияет (щиты).
-4. После переноса — `journal конфиг.txt -near`: «НЕ СОВПАЛО» должно быть 0. Если ход боя зависит от здоровья (Фурина, Ху Тао), случайные сборки почти всегда уходят на другой ход, и проверять нечего: тогда ещё `-close`. Округление, от которого зависит ход, — `num::round` и `num::floor`, а не `pin()`: формула верна, пока целое число то же.
-
-## Чего пока нет
-
-- **Сочетания замен** у нескольких героев сразу.
-- **Энергия от потерянных врагом HP** в журнале запрещена: она зависит от урона. В наших условиях её нет.
+- **Energy from HP lost by the enemy** is forbidden in the journal: it depends on damage. Our conditions do not have it.

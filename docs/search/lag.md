@@ -1,5 +1,7 @@
 # Случайная задержка перед действиями
 
+**A record of an experiment.** The condition itself is in [v1.md](../v1.md), the search in [solve.md](solve.md).
+
 Дата: 2026-12-25. Условие предложено пользователем, чтобы поиск не создавал слишком хрупкие ротации. С этого дня оно входит в цель проекта ([v1.md](../v1.md)).
 
 Records are not kept here: the current ones are in the Base and in [rotations](../../rotations/README.md), the earlier ones in `rotations/*/history`. The percentages and tables below were measured on 2026-12-25 and compare ways to search.

@@ -1,97 +1,81 @@
-# Устройство
+# How the engines are built
 
-Что в проекте как устроено и почему. Постановка — [v1.md](v1.md), состояние — [overview.md](overview.md). Какое устройство подходит задаче и что менять — [architecture-options.md](architecture-options.md). Исходный полный текст с подробностями — [archive/architecture.md](archive/architecture.md).
+The task is in [v1.md](v1.md), the state in [overview.md](overview.md). Why it is built this way:
+[architecture-options.md](architecture-options.md). The first plan with all details: [archive/architecture.md](archive/architecture.md).
 
-## Две части
+## Parts
 
-| Часть | Вход | Выход |
+| Crate | Gets | Gives |
 | --- | --- | --- |
-| **ananke** — симулятор (`crates/ananke`) | Конфиг gcsim: отряд, ротация, условия боя | DPS и урон, разбор по ударам; позже — формула урона от сборки |
-| **pronoia** — оптимизатор (`crates/pronoia`) | Отряд, переменные и их правила | Лучшая пара «сборка + ротация» и оценка разрыва |
+| **ananke** | a gcsim config: squad, rotation, conditions | the fight hit by hit |
+| **ananke-journal** | the same | the same, and the damage as a formula of the stats ([journal.md](journal.md)) |
+| **pronoia** | a squad and the rules of its build | the best found rotation, artifacts, weapons and sets |
+| **base** | rotations and builds | checked records of the [base](base.md) |
+| **app**, **web** | | the page, the local server, the browser module ([site.md](site.md), [app.md](app.md)) |
 
-**Почему ananke — свой движок** (подтверждено 2026-12-25). Проект считает сразу всё матожидание по всем сценариям боя, а это другая архитектура, чем у gcsim с его отдельными боями. Главное — pronoia, то есть поиск ротаций: устройство ananke подстраивается под то, что нужно ей для скорости. Поэтому движок gcsim и его сборка из giplest в проект не входят, gcsim остаётся только эталоном для сверки.
+Everything about the fight lives in ananke, everything about trying variants in pronoia.
 
-Всё, что знает о бое, живёт в ananke; всё, что знает о переборе и правилах, — в pronoia (`src/search` — ротации, `src/bin` — программы). С 2026-12-25 так и есть: раньше поиск ротаций лежал в ananke.
+## ananke
 
-| Слой | Где | Состояние |
-| --- | --- | --- |
-| 1. Данные: статы, множители, кадры | `data/`, `sim/kits`, `sim/equip.rs` | 4 персонажа, 4 оружия, 3 сета |
-| 2. Модель боя | `sim/` | Сделана для отряда user |
-| 3. Формула при фиксированной ротации | — | Решено: журнал урона ([closed-paths.md](proof/closed-paths.md)) |
-| 4. Оценка и границы на коробке сборок | — | Не начато |
-| 5. Решатель | `src/bin` (поиск ротаций), `artsearch` (артефакты) | Эвристики, вместе их ведёт `tools/search/joint.py`; оружие и сеты отбирает `gear.py` |
-| 6. Сверка с gcsim | `tests/`, `gcsimcheck` | Работает |
+**Language.** `src/gcsl` parses and runs the language of gcsim: lexer, tree, constant folding, bytecode and a virtual
+machine. All 6 064 configs of the KQM base are parsed as in gcsim. One deliberate difference: an unclosed bracket is
+an error.
 
-## Язык и статы
+**Stats.** `src/stats.rs` gives base stats equal to gcsim bit by bit. The data are exports: `data/gcsim-names.json` and
+`data/gcsim-data.json`.
 
-- **`gcsl`** — свой разбор и исполнение языка gcsim: лексер, дерево, свёртка констант, байткод и ВМ. Все 6 064 конфига базы KQM разбираются как в gcsim. Одно сознательное расхождение: незакрытую скобку ananke отвергает.
-- **`stats.rs`** — базовые статы. Совпадают побитово на всей базе и на 136 персонажах и 256 оружиях.
-- **Данные** — выгрузки `gcsimref` из giplest: `gcsim-names.json`, `gcsim-data.json`. Героев, которых в gcsim нет, дописывает `tools/stellar/add_hero.py`. Команды пересборки — в архивном тексте.
-- **Правило чистой реализации.** gcsim под AGPLv3: из него берутся числа и правила механики, код не копируется и не переводится.
+**Heroes and gear.** `src/sim/kits` has a file per hero, `src/sim/equip.rs` and `src/sim/weapons` the weapons and sets,
+`src/sim/tables` the generated multipliers. How to add one: [porting.md](porting.md).
 
-## Бой
+**The fight is data.** Everything postponed (tasks, subscriptions, modifiers, callbacks) is a function without captures and
+its data. Therefore:
 
-`Fight` — бой вместе с программой. `to_boundary` идёт до границы кадра, `frame` делает кадр, `run` доигрывает.
+- a fight can be copied at any frame and played on as the original;
+- equal states have an equal canonical form, which lets branches be merged;
+- `Fight::to_boundary` goes to the edge of a frame, `frame` makes one, `run` plays to the end.
 
-**Бой — данные.** Всё отложенное (задачи, подписки, модификаторы, обратные вызовы) — пара «функция без захвата и её данные». Отсюда три свойства:
-- бой можно скопировать и доиграть так же, как оригинал;
-- у состояния есть **канонический вид**: равные состояния дают равный вид, на нём держится слияние ветвей;
-- копия стоит 12–16 мкс, вид — 14–19 мкс, это 25–35 кадров счёта. Поэтому точки возврата ставятся редко.
+**Where actions come from:** the program of the config, a plan of pieces (`sim/pieces.rs`) or free choice (`sim/choose.rs`).
 
-Бой user занимает 3,4 мс.
+**Rounds** are counted by `sim/rotation.rs`; the definition is in [theory/rotation.md](theory/rotation.md).
 
-**Источник действий** — один из трёх: программа конфига, план из кусочков (`sim/pieces.rs`), свободный выбор (`sim/choose.rs`).
+**What ananke cannot do stops the fight with a message.** It never counts approximately in silence.
 
-**Счёт ротаций** — `sim/rotation.rs`, определение — [rotation.md](theory/rotation.md). С пределом `limit` бой кончается вместе с последней ротацией.
+**Two modes.** To compare with gcsim it repeats gcsim. For everything else the rules of the game win where they are known
+([registry.md](registry.md)).
 
-**Сверка.** События пяти боёв совпадают с gcsim побайтно (`tests/fight`). Новые герои сверяются с исходным gcsim: `tests/upstream`, каждый удар и каждая прибавка энергии; след пишет `tools/gcsim/upstream/make.sh`. Где gcsim сам не эталон — [registry.md](registry.md). Чего нет в ananke, то останавливает бой с ошибкой, а не считается приближённо.
+## Chance
 
-## Случайность
+The search and the base use the **average over prepared rolls** (`pronoia`, `search/measure.rs`): each roll fixes the delay
+before every action, the energy from the enemy and from attacks, and other random events. The search and the final
+check use different rolls. 300 rolls give an error of about 0.05–0.2 %.
 
-Цель — точное матожидание по всем исходам, а не среднее многих боёв. `sim/explore.rs`, программа `exact`.
+Critical hits are counted by their mean, and rolled only where an effect depends on them.
 
-| Приём | Как |
+`exact` is another way: it walks through every branch and merges equal states. It does not finish a squad fight with
+the usual energy and does not know the delay, so it is only for checks without them.
+
+## pronoia
+
+| Place | What it does |
 | --- | --- |
-| Ветвление через оракул | Бросок получает исход от обхода; без обхода бросок — ошибка |
-| Крит — только когда его читают | Удар идёт со средним уроном; эффект «при крите» разыгрывает исход, урон поправляется точно |
-| Энергия — распределение | Ветвь хранит точки энергии; бой ветвится, только когда энергию читают |
-| Слияние равных | По 128-битному хешу канонического вида, раз в 60 кадров |
-| Строгий остаток | Маловероятные ветви можно отбросить, ответ тогда — интервал |
+| `search/chief.rs`, `search/worker.rs` | the rotation search: the chief gives out tasks, workers play them ([search/solve.md](search/solve.md)) |
+| `search/fit.rs`, `search/journal.rs` | artifact stats by the formula |
+| `search/roster.rs` | other weapons and sets |
+| `search/pick.rs` | artifacts from an inventory |
+| `src/bin` | programs; the list is in [tools](../tools/README.md) |
 
-**Поиск считает иначе**: не обходом, а средним по заранее разыгранным раскладам энергии (`pronoia`, `search/measure.rs`). Расклады поиска и проверки разные, сорванный бой входит в среднее.
+The chief and the workers have no threads, files or clocks of their own. This is why the same code runs in the program
+and in the browser.
 
-Ответы `exact` совпадают со средним gcsim: energy, honor, love, drops. Самый ветвистый, love, считается 0,32 с.
+## Checks
 
-**Не сделано:**
-- бой user с энергией противника раз в 480–720 кадров не досчитывается: ветви сдвинуты во времени и не сливаются;
-- крит не входит в распределение накопленного урона;
-- гибель цели при обходе — ошибка.
+- `crates/ananke/tests/upstream`: heroes and weapons against the original gcsim, every hit, energy change and HP.
+- `crates/ananke/tests/fight`: older byte-by-byte logs.
+- `crates/pronoia/tests/journal.rs`: the formula against new fights.
+- `crates/base/tests`: two calculations of every squad repeat to the last bit. If they do not, `ananke::VERSION` must go up.
 
-## Формула от сборки
+## Why our own engine
 
-**Первая часть сделана 2026-12-26:** бой записывается формулой от статов и совпадает с новым боем до бита — [journal.md](journal.md). Границы на коробке сборок ещё нет.
-
-- Ход боя зависит от сборки через немногие решения: готовность взрыва (ВЭ), пороги HP, скорость атаки. Остальное меняет только урон.
-- Урон боя — сумма членов «персонаж, стат, набор баффов» с суммарным множителем.
-- Граница на коробке сборок — аффинная: она видит, что статы делят одни роллы. Работает в движке областей genshin-optimizer.
-
-Подробнее о числах и выражениях — [archive/expressions.md](archive/expressions.md).
-
-## Этапы
-
-| Этап | Что | Готово, когда |
-| --- | --- | --- |
-| 1 | Бой отряда user | Сделано: лучшая ротация т1 даёт 285 472,5, как в giplest |
-| 2 | Формула при фиксированной ротации | Совпадает с gcsim на 300 случайных сборках; замерено число областей по ВЭ |
-| 2а | Случайность | Досчитывается бой user с энергией 480–720 |
-| 2б | Весь gcsl и персонажи | Все 6 064 конфига базы исполняются как в gcsim |
-| 3 | Сборка при фиксированной ротации | Доказанная лучшая сборка для лучшей ротации user |
-| 4 | Ротации | Лучшая найденная с оценкой разрыва ([v1.md](v1.md)) |
-| 5 | Совместный поиск | Лучшая пара отряда user, подтверждённая gcsim |
-| 6 | Остальные отряды | То же для них |
-
-## Риски
-
-- **Объём механики.** Каждый персонаж, оружие и сет — ручная работа с проверкой.
-- **Число областей по ВЭ** не замерено.
-- **Совпадение с gcsim.** Нужны допуск и список известных отличий.
+Confirmed 2026-12-25. The search needs to continue a fight from any place, to copy it in microseconds, to play by the rules of
+the game where gcsim differs, and to run in a browser. gcsim stays the reference. It is under AGPL-3.0: numbers
+and rules of the mechanics are taken from it, code is neither copied nor translated.

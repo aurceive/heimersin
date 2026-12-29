@@ -11,7 +11,7 @@ pub const ENGINE: &str = "ananke";
 /// Расклады каждого расчёта: одни для всех.
 pub const ROLLS: u32 = 300;
 
-/// Мера базы (docs/v1.md, «Цель»): ровно шесть кругов, случайные энергия и задержка, проверочные расклады.
+/// Мера базы (docs/v1.md, "Measure"): ровно шесть кругов, случайные энергия и задержка, проверочные расклады.
 pub fn measure() -> Measure {
     Measure::new(2400 * ROUNDS as i32 + 600, ROUNDS as u32).energy(480, 720, ROLLS, CHECK_SEED)
 }

@@ -1,5 +1,7 @@
 # Второй вариант условий: без энергии
 
+**A record of an experiment.** The condition itself is in [v1.md](../v1.md). The search was rebuilt later, and this condition has not been measured with it (backlog, И6).
+
 Records are not kept here: the current ones are in the Base and in [rotations](../../rotations/README.md). The numbers below are from 2026-12-22. They compare ways to search, without the random delay ([lag.md](lag.md)) and, for user, with a cancel of Anastasya's fifth attack that the game does not allow ([registry.md](../registry.md), А23).
 
 Дата: 2026-12-22. Каждый отряд теперь считается в двух условиях:

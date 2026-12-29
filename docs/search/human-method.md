@@ -1,5 +1,7 @@
 # Поиск ротаций из кусочков
 
+**A record of an earlier search,** replaced by [solve.md](solve.md). The rounds could be different then.
+
 Так ротацию собирают люди: для каждого героя — несколько заготовок, из них, как пазл, складывается ротация отряда. Полный разбор с таблицами — [archive/human-method.md](../archive/human-method.md). Почему ротация устроена именно так — [rotation-theory.md](../theory/rotation-theory.md).
 
 ## Кусочек

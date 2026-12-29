@@ -11,7 +11,7 @@
 # Teams with Mitya have ananke's own traces (tests/fight_trace.rs); Mizuki's team is in tests/upstream.
 #
 # Не перезаписывать пять эталонов flins-moves, flins-sac и flins-shovel: в них исправлено «Восходящее сияние» по
-# исходному gcsim (docs/registry.md, Г9).
+# исходному gcsim (docs/characters/ported.md, Г9).
 set -e
 cd "$(dirname "$0")"
 for c in *.txt; do

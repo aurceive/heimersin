@@ -25,6 +25,6 @@ Not counted yet: what to farm for a character, and comparing two variants of one
 ## What gets in the way
 
 - Picking artifacts (task 5) takes long, and the result shows one character at a time.
-- Not everything the user owns can be used: some characters and weapons are missing from the simulator.
+- Not everything the user owns can be used: the simulator does not know every character, weapon and set yet.
 
 How the counts were taken and how they compare: [interface.md](interface.md#user-tasks-compared).

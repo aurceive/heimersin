@@ -1,107 +1,57 @@
-# Что такое одна ротация
+# What one rotation is
 
-**У слова два значения.** «Ротация» — программа действий gcsl на весь бой: любое изменение действий, условий, циклов или ожиданий даёт другую ротацию. «Одна ротация» — часть боя, которых в нём шесть. Этот документ — о втором значении; где их легко спутать, часть боя называется **кругом**.
+The definition the whole project counts by. The measurements that led to it: [theory-tests.md](theory-tests.md), «Проверка определения ротации».
 
-Определение нужно, чтобы бой длился ровно 6 ротаций и чтобы их число не зависело от того, как записана программа.
+**The word has two meanings.** "The rotation" of a squad is the program of all its actions. "One rotation" is a part of the fight, of which there are
+six. This document is about the second; where they could be confused, the part is called a **round**.
 
-## Определение
+## Definition
 
-Бой — последовательность выполненных действий. Пропущенные действия не считаются.
+A fight is a sequence of performed actions. Skipped actions do not count.
 
-1. **Каст** — выполненный навык или взрыв. Каст, который сработал сам, тоже считается: например, навык Даники при выходе на поле.
-2. **Выход** — всё, что герой делает на поле от смены до смены.
-3. **Одна ротация** — кратчайший ряд целых выходов подряд, за который каждый герой отряда сделал хотя бы один каст. Следующая ротация начинается со следующего выхода.
+1. **A cast** is a performed skill or burst. A cast that happens by itself counts too, such as Danica's skill when she comes on the field.
+2. **A turn** is everything a character does on the field from swap to swap.
+3. **One round** is the shortest row of whole turns in which every character of the squad has made at least one cast. The next round starts with the next turn.
 
-**Один герой в отряде** не меняется, и выход у него один на весь бой. Поэтому его ротация — от каста до каста: кратчайший ряд действий, где были и навык, и взрыв. Следующая начинается со следующего каста, а бой в n ротаций кончается вместо него. Одного навыка мало: иначе круг был бы короче отката взрыва, и стартовой энергии хватало бы на весь бой.
+**One character alone** never swaps, so the round is from cast to cast: the shortest row of actions that had both the skill and the burst. The next starts with the next
+cast. A skill alone is not enough: the round would be shorter than the cooldown of the burst, and the energy of the start would last for the whole fight.
 
-**Бой в n ротаций** кончается вместе с n-й ротацией: вместо смены, которая открыла бы следующую. Разгон в начале входит в первую ротацию. Последний выход длится, сколько хочет программа. Результат боя — DPS: урон, делённый на длительность.
+**The count is unambiguous.** Every round closes as early as possible, so no other division gives more of them; and only actions count, so loops, functions and
+conditions of the program do not matter.
 
-**С 2026-12-26 круги одинаковы.** Программа — шесть записей круга. Со второй по шестую они совпадают буква в букву, отличаться может только первая. Одна запись — ровно один круг. Последний круг длится столько же, сколько в среднем круги со второго по пятый. Почему так — ниже, «Одинаковые круги».
+## Equal rounds
 
-Пример, отряд user (Я — Яэ, О — Одетта, Д — Даника, А — Анастасия):
+Decided by the user on 2026-12-26. A program is six records of a round, one record is exactly one round.
 
-| Ротация | Как делится | Число | Время |
-| --- | --- | ---: | ---: |
-| из конфига | Д Я О Д А · Я О Д А · … | 6 | 138,0 с |
-| лучшая т1 (правила gcsim) | второй навык Одетты посреди поля А | 6 | 136,8 с |
-| лучшая, найденная на 100 с | Я О Д А · Я О Д А · Я О Д А · О Я Д А · О Д Я А | 5 | 105 с |
-| лучшая, найденная на 6 ротациях | Я О Д А, все шесть раз | 6 | 123,6 с |
+- **The second to the sixth are the same letter by letter.** The first may differ: in it the energy is full and nothing is active yet.
+- **What is played may still differ,** because actions "if ready" look at the fight: `burst?` is a burst if it is ready, `skill?` a skill if it is ready.
+- **Why:** such a rotation is easier to write down and to play, and "if ready" covers most of what different rounds were for.
+- **If one record closes two rounds,** the program would end on the third record, and it does not count as a rotation.
 
-## Почему счёт однозначен
+## The end of a fight
 
-- **Число наибольшее.** Каждая ротация закрывается так рано, как можно. Поэтому никакое другое деление на непересекающиеся ряды с кастом каждого героя не даст больше.
-- **Начало почти не важно.** Если отбросить выходы в пределах первой ротации, число останется тем же или станет на 1 меньше: все ротации после первой на месте.
-- **Запись программы не важна.** Циклы, функции и условия не видны, считаются только действия.
+**The last round lasts as long as the mean of the second to the fifth** in the same fight, to a frame. The end of the fifth plus this length is the end.
 
-## Проверка на базе KQM
+- **The actions ended earlier:** the fight waits, hits continue to land.
+- **The actions go on longer:** the damage after the end does not count. So there is no gain in cutting the last round short.
+- **With random energy** every fight has its own length. A fight that stopped without energy counts whole.
+- **The result is DPS:** the damage divided by the length.
 
-Взяты 2 123 конфига, где весь бой — один цикл `for` на известное число кругов. Автор сам написал, сколько у него ротаций, и с этим числом сравнивается счёт.
+Comparisons with gcsim use `score -notail`: both end with the last action, because gcsim has no such rule. The proofs (`prove`) and `score -hits` still
+use an older rule: count the hits of the last actions, 2 s at most.
 
-| Что должно случиться за ротацию | Точно | ±1 | Меньше | Больше |
-| --- | ---: | ---: | ---: | ---: |
-| **каст каждого героя (принято)** | **90,3 %** | 90,6 % | 1,2 % | 8,4 % |
-| каждый герой вышел на поле | 89,0 % | 89,3 % | 0,3 % | 10,7 % |
-| каждый навык и взрыв, что были ≥ 3 раз | 89,7 % | 96,4 % | 10,1 % | 0,1 % |
-| каст каждого и все регулярные взрывы | 73,5 % | 76,4 % | 26,3 % | 0,1 % |
-| каждый навык и взрыв, что были хоть раз | 70,2 % | 75,8 % | 29,7 % | 0,1 % |
+## Why a cast of everyone
 
-Ещё проверено требование «каст каждого и не короче отката взрыва». Оно хуже: точно 78–84 %. Откат в базе известен приблизительно, и ротация чуть короче отката сливается со следующей.
+- **It agrees with authors.** On 2 123 configs of the KQM database whose number of rounds the author wrote down, the count is the same in 90.3 %. In most of the rest the author calls two full
+  circles of 12–14 s one rotation.
+- **It is decided at once.** Rules like "every ability used three times or more" err less, but need the whole fight: one extra press changes the count.
+- **It is hard to cheat with short rounds.** For user no rounds under 16 s worked at all, and the best length was the cooldown of the bursts. A squad where everyone has a
+  short skill should be checked again.
 
-**Почему выбран каст каждого, а не «≥ 3 раз».** Второе правило ошибается реже чем на 1, но набор способностей в нём известен только после боя: одно лишнее нажатие меняет весь счёт. Правило с кастом решает на ходу и не зависит от будущего.
+## Where it is in the code
 
-**Где расходится с автором.** Из 205 несовпадений в 160 получается ровно вдвое больше. Там авторская ротация — два полных круга по 12–14 с, а взрывы в основном идут раз в два круга. По нашему определению это две короткие ротации.
+- `crates/ananke/src/sim/rotation.rs`: the count of rounds and the end of the fight.
+- `crates/pronoia/src/search/measure.rs`: the common measure of all search programs.
+- `score -rot 6 config.txt`: the result of a given rotation.
 
-Повторить: `python tools/study/definition.py <папка базы>`.
-
-## Можно ли обмануть счёт короткими ротациями
-
-В т1 правило «6 повторов» обманывали ротации по секунде: они сжигали стартовую энергию. Проверка на user: 1 265 циклов из нарочно коротких кусочков, бой ровно 6 ротаций.
-
-| Средняя длина ротации, с | Лучший DPS к конфигу |
-| --- | ---: |
-| 16–18 | −32,3 % |
-| 18–20 | −10,8 % |
-| **20–22** | **−1,6 %** |
-| 22–24 | −14,4 % |
-| 24–26 | −34,9 % |
-
-Короче 16 с шесть ротаций не получились ни разу: откаты не дают каста каждому. Лучшая длина — у отката взрывов, так что порог по секундам для user не нужен. На другом отряде, где у всех короткие навыки, это надо проверить заново.
-
-## Что меняется
-
-- **Мера.** В бою ровно на 6 ротаций у конфига 281 594 DPS, у лучшей т1 — 281 489 (по правилам gcsim; по правилам игры — 180 481, реестр, А17). На 100 с лучшая т1 была впереди на 4,3 %: конфиг, оборванный на 100 с, попадал в невыгодное место.
-- **Поиск повторён в этой мере**, но без случайной энергии атак. С ней лучшее, что есть, — +3,6 % к конфигу, вместе с правкой сборки. Подробно — в [overview.md](../overview.md).
-- **Простые циклы конфиг не обходят.** Лучший из ручных кусочков — 280 924 (−0,2 %, без хвоста), а не +1,45 %, как на 100 с. Для выигрыша нужны сгенерированные кусочки.
-
-## Одинаковые круги
-
-**Решение пользователя от 2026-12-26.** Раньше все шесть кругов могли быть разными: так поиск покрывал ротации, где герой в каждом круге делает своё, как Сахароза у Флинса. Но то же самое даёт один круг с действиями по готовности: `burst?` — взрыв, если готов, `skill?` — навык, если готов. Записать и сыграть такую ротацию проще.
-
-- **Первый круг** может быть другим: в нём полная энергия и ничего не висит.
-- **Условия смотрят на бой,** поэтому сыграно в разных кругах может быть разное.
-- **В одной записи — один круг.** Если за неё каждый сделал каст дважды, программа кончилась бы на третьей записи, и такая ротация не считается.
-
-## Конец боя
-
-**С 2026-12-26 последний круг длится как средний со второго по пятый** — в этом же бою, с точностью до кадра. Конец пятого круга плюс эта длина и есть конец боя.
-
-- **Действия кончились раньше** — бой ждёт, удары продолжают падать.
-- **Действия идут дольше** — урон после конца не в счёт.
-- **Поэтому обрывать последний круг нет смысла,** и ротации больше не кончаются на полпути ради DPS.
-- **Со случайной энергией** длина у каждого боя своя. Встал без энергии и не доиграл — считается целиком, как раньше.
-
-**Прежние правила.** Из т1: досчитать удары последних действий, но не дольше 2 с; осталось у доказательств (`prove`) и в `score -hits`. С утра 26 декабря, один день: самая выгодная задержка от 0 до 10 с. С ней последний круг бывал неполным: у Мидзуки в нём не было полёта, потому что полёт слабее среднего. По новому правилу та же ротация даёт 154 018 вместо 162 169.
-
-**Сверка с gcsim** — через `score -notail`: оба кончают бой последним действием. Нового правила в gcsim нет.
-
-## Где в коде
-
-- `sim/rotation.rs` — счёт ротаций и конец боя. По прежнему правилу каждая отложенная задача помнит действие, от которого пошла.
-- `search/measure.rs` — общая мера для всех программ поиска: подготовка боя, доигрывание, оценка.
-- `score -rot 6 config.txt` — оценка готовой ротации: один бой без случайности и среднее по случайной энергии. `-rot 6` есть и у `cycles`, `seqpolish`, `seqsearch`.
-
-**Сверка хвоста с т1.** Лучшая ротация т1, повторённая 5 раз: 278 084,3 с хвостом и 278 298,3 без него. Повторённая до 100 с: 285 472,5 и 285 447,2. Все четыре числа те же, что у `rot score` в giplest. Тест — `tests/rotation.rs`.
-
-**Не сделано:**
-- хвост при обходе ветвей случайности (`exact`): обход с ним не сочетается и останавливается с ошибкой;
-- герой, который за весь бой ни разу не кастует. Такой бой не содержит ни одной ротации (22 из 5 969 в базе).
+**Not made:** the end of the fight in `exact`, which stops with an error. A fight where somebody never casts has no rounds at all.
