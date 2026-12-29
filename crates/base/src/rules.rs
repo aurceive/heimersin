@@ -12,7 +12,8 @@ use crate::model::{Model, ROUNDS, TOP};
 
 /// Стандартные пятизвёздочные: базовая линия с2.
 const STANDARD: [&str; 8] = ["jean", "diluc", "mona", "keqing", "qiqi", "tighnari", "dehya", "yumemizukimizuki"];
-/// Ивент «Долгий путь совершенства»: с1. Состав — из stellar-optimizer, с игрой не сверен (backlog, В7).
+/// The event "To Temper Thyself and Journey Far" («Долгий путь совершенства»): C1. Its roster of the cycle of 2 November 2026 is these
+/// 26 and the eight standard ones (docs/product.md).
 const EVENT: [&str; 26] = [
     "klee", "albedo", "nilou", "baizhu", "hutao", "yaemiko", "xiao", "kamisatoayaka", "shenhe", "ganyu", "wanderer", "cyno", "aratakiitto",
     "sangonomiyakokomi", "kamisatoayato", "yoimiya", "tartaglia", "eula", "lyney", "wriothesley", "navia", "xianyun", "chiori", "sigewinne",
