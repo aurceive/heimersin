@@ -137,14 +137,15 @@ pub fn marks<'a>(game: Game, keys: impl IntoIterator<Item = &'a str>) -> Vec<Str
     v
 }
 
-/// An upgrade of characters that the game itself has in two states: the player opens it for every character by a quest. All
+/// An upgrade that the game gave to old characters after their release: the player opens it for every character by a quest. All
 /// characters have it unless a parameter of their line turns it off: `mona char … +params=[hexerei=0]`.
 pub struct Upgrade {
     /// The name of the parameter.
     pub key: &'static str,
     pub name: &'static str,
     pub ru: &'static str,
-    /// Those whose kits have it.
+    /// Those who were released without it and got it later. Durin or Varka came with Hexerei as a part of their kit, so there is no
+    /// other variant of them to switch to, and they are not here.
     pub characters: &'static [&'static str],
 }
 
@@ -156,7 +157,7 @@ pub const UPGRADES: &[Upgrade] = &[
         key: HEXEREI,
         name: "Hexerei",
         ru: "Ведьмовство",
-        characters: &["durin", "varka", "nicole", "prune", "lohen", "klee", "venti", "mona", "fischl", "sucrose", "razor"],
+        characters: &["klee", "venti", "mona", "fischl", "sucrose", "razor"],
     },
     Upgrade {
         key: REVELATION,
@@ -200,6 +201,16 @@ mod tests {
         for k in UPGRADES.iter().flat_map(|u| u.characters) {
             assert!(crate::sim::kits::CHARACTERS.contains(k), "{k}");
         }
+    }
+
+    /// Those who came with the mechanic have no variant without it.
+    #[test]
+    fn only_a_later_gift_is_an_upgrade() {
+        let keys = |c: &str| upgrades(c).map(|u| u.key).collect::<Vec<_>>();
+        for c in ["durin", "varka", "nicole", "prune", "lohen", "sandrone"] {
+            assert!(keys(c).is_empty(), "{c}");
+        }
+        assert_eq!((keys("mona"), keys("yaemiko")), (vec![HEXEREI], vec![REVELATION]));
     }
 
     #[test]

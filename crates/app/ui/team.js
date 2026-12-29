@@ -15,7 +15,7 @@ function resonances(keys) {
 }
 const resonanceLine = (keys, full) => h('span', {class: 'resonance'}, resonances(keys).map(([e, text]) => h('span', {title: T('Resonance: {0}', text)}, e ? icon(e) : icon('team'), h('b', {}, e ? T(ELEMENT[e]) + ' ×2' : T('Four elements')), full && h('span', {class: 'dim'}, text))));
 
-// Upgrades the player opens by quests, such as Hexerei. A build names those the character is without: `off: ['hexerei']`.
+// Upgrades that old characters got after their release, such as Hexerei of Klee. A build names those the character is without: `off: ['hexerei']`.
 const holders = (m, u) => m.characters.filter(x => u.characters.includes(x.key)), has = (x, u) => !x.off?.includes(u.key);
 function setUpgrade(x, u, on) {
   const off = (x.off || []).filter(k => k !== u.key).concat(on ? [] : u.key);

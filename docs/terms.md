@@ -13,7 +13,7 @@ One thing has one name. Code, data, addresses, documents and both languages of t
 | The attack that ends a fall | plunge | атака в падении | удар в падении |
 | One of the six repeats of a rotation | round | круг | circle |
 | A released version or a build of a beta | game version | версия игры | patch; version alone, if the engine could be meant |
-| Hexerei, Witch's Revelation: what a quest opens for an old character | upgrade | усиление | buff, бафф (a bonus in a fight) |
+| Hexerei, Witch's Revelation: what an old character got after the release | upgrade | усиление | buff, бафф (a bonus in a fight) |
 | Trying other weapons and sets one change at a time | ranking | рейтинг замен | roster, ростер |
 
 The game calls the upgrades Hexerei, «Ведьмовство», and Witch's Revelation, «Пророчество ведьмы» (the item is Witch's Revelation Case, «Шкатулка

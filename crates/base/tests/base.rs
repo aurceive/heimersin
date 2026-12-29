@@ -86,24 +86,24 @@ fn conditions_are_strict() {
 /// An upgrade turned off survives a config, changes the damage and does not get into the base; the version of the game is in the record.
 #[test]
 fn upgrades_and_versions_of_the_game() {
-    let on = Model::parse(&config("varka/best.txt")).unwrap();
-    assert!(on.characters.iter().all(|h| h.off.is_empty()) && !on.text().unwrap().contains("hexerei"));
+    let on = Model::parse(&config("user/best.txt")).unwrap();
+    assert!(on.characters.iter().all(|h| h.off.is_empty()) && !on.text().unwrap().contains("revelation"));
     let mut off = on.clone();
-    for h in off.characters.iter_mut().filter(|h| ananke::game::upgrades(&h.key).any(|u| u.key == "hexerei")) {
-        h.off = vec!["hexerei".into()];
-    }
+    off.characters.iter_mut().find(|h| h.key == "yaemiko").unwrap().off = vec!["revelation".into()];
     off.dry = true;
     assert_eq!(Model::parse(&off.text().unwrap()).unwrap(), off);
     off.dry = on.dry;
-    assert!(problems(&off).join("; ").contains("hexerei") && check(&off.text().unwrap()).is_err());
+    assert!(problems(&off).join("; ").contains("revelation") && check(&off.text().unwrap()).is_err());
     let r = Rotation::new(&on, "", "");
     let (a, b) = (count(&r, &on, "").unwrap(), count(&r, &off, "").unwrap());
     assert!(b.mean < 0.95 * a.mean, "{} and {}", a.mean, b.mean);
     assert_ne!(a.id, b.id);
 
-    let mut odd = on.clone();
-    odd.characters[0].off = vec!["wings".into()];
-    assert!(odd.text().is_err());
+    // Hexerei is a part of Varka from the release: a saved team that turns it off is the same team
+    let varka = Model::parse(&config("varka/best.txt")).unwrap();
+    let mut odd = varka.clone();
+    odd.characters.iter_mut().for_each(|h| h.off = vec!["hexerei".into()]);
+    assert_eq!(odd.text().unwrap(), varka.text().unwrap());
 
     assert_eq!((a.game, a.current()), (ananke::game::CURRENT, true));
     let mut later = on.clone();
