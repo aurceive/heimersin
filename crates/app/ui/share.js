@@ -15,7 +15,8 @@ async function pump(data, stream) {
     out.push(value);
   }
 }
-const parcel = x => ({format: TEAM_FILE, version: 1, name: x.name, lag: x.rating?.lag, model: x.model});
+/** What a team is made of, without its tie to this inventory: nobody else has it. */
+const parcel = x => ({format: TEAM_FILE, version: 1, name: x.name, lag: x.rating?.lag, model: bareModel(current(x).model)});
 async function linkOf(x) {
   const v = await pump(JSON.stringify(parcel(x)), new CompressionStream('deflate-raw'));
   return location.href.split('#')[0] + LINK + btoa(String.fromCharCode(...v)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
@@ -101,18 +102,26 @@ async function pageTake(code) {
 const BACKUP = 'heimersin-backup';
 function backUp() {
   const n = notes();
-  saveFile(JSON.stringify({format: BACKUP, version: 1, made: new Date().toISOString(), inventory: mine, favorites: [...favs], builds: savedBuilds(), teams: own.map(x => ({...parcel(x), rating: x.rating, note: n[x.id]}))}), `heimersin-${new Date().toISOString().slice(0, 10)}.backup.json`);
+  saveFile(JSON.stringify({format: BACKUP, version: 1, made: new Date().toISOString(), inventory: mine, favorites: [...favs], builds: savedBuilds(), teams: own.map(x => ({...parcel(x), model: x.model, rating: x.rating, note: n[x.id]}))}), `heimersin-${new Date().toISOString().slice(0, 10)}.backup.json`);
   localStorage.removeItem('mine:copy');
   drawFrame();
+}
+/** The tie to the inventory, which only a backup of one's own brings. */
+function tieBack(model, from) {
+  const word = s => typeof s === 'string' && s.length < 300;
+  return {...model, characters: model.characters.map((x, i) => {
+    const {linked, picked: p} = from.characters[i], picked = {...word(p?.weapon) && {weapon: p.weapon}, ...Array.isArray(p?.artifacts) && {artifacts: p.artifacts.filter(word).slice(0, 5)}};
+    return {...x, ...typeof linked === 'boolean' && {linked}, ...linked === true && Object.keys(picked).length && {picked}};
+  })};
 }
 /** What a backup would bring: {inventory, builds, teams, favorites}. Teams and builds that are here already are left out. */
 function readBackup(raw) {
   const v = modern(raw);
-  const teams = [], builds = [], have = new Set(own.map(x => x.name + flat(x.model))), kept = savedBuilds(), old = new Set(kept.map(b => b.character + b.name + buildKey(b.gear)));
+  const teams = [], builds = [], have = new Set(own.map(x => x.name + flat(bareModel(x.model)))), kept = savedBuilds(), old = new Set(kept.map(b => b.character + b.name + buildKey(b.gear)));
   let bad = 0;
   for (const x of Array.isArray(v.teams) ? v.teams : []) try {
     const model = cleanModel(x.model), name = String(x.name || T('New team')).slice(0, 120), r = x.rating;
-    if (!have.has(name + flat(model))) teams.push({name, model, note: String(x.note || '').slice(0, 500), rating: r && [r.mean, r.se].every(Number.isFinite) && LAGS.some(l => l + '' === r.lag + '') ? {mean: r.mean, se: r.se, lag: r.lag} : null});
+    if (!have.has(name + flat(model))) teams.push({name, model: tieBack(model, x.model), note: String(x.note || '').slice(0, 500), rating: r && [r.mean, r.se].every(Number.isFinite) && LAGS.some(l => l + '' === r.lag + '') ? {mean: r.mean, se: r.se, lag: r.lag} : null});
   } catch { bad++; }
   for (const b of Array.isArray(v.builds) ? v.builds : []) try {
     const gear = gearOf(cleanModel({characters: [{key: b.character, ...b.gear}], rounds: []}).characters[0]), name = String(b.name).slice(0, 120);

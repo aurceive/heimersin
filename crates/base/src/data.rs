@@ -317,7 +317,7 @@ mod tests {
     use super::*;
 
     fn rotation(names: [&str; 2], rounds: &[&str]) -> Rotation {
-        let character = |k: &str| Character { key: k.into(), cons: 0, talents: [10; 3], weapon: "x".into(), refine: 1, params: BTreeMap::new(), sets: vec![], sands: "atk%".into(), goblet: "atk%".into(), circlet: "cr".into(), free: [2; 10], level: crate::model::TOP, arm: crate::model::TOP, own: None, off: vec![] };
+        let character = |k: &str| Character { key: k.into(), cons: 0, talents: [10; 3], weapon: "x".into(), refine: 1, params: BTreeMap::new(), sets: vec![], sands: "atk%".into(), goblet: "atk%".into(), circlet: "cr".into(), free: [2; 10], level: crate::model::TOP, arm: crate::model::TOP, own: None, off: vec![], linked: None, picked: None };
         Rotation::new(&Model { characters: names.map(character).to_vec(), rounds: rounds.iter().map(|c| c.to_string()).collect(), dry: false, game: None, rotations: vec![] }, "я", "2026-12-26")
     }
 

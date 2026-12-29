@@ -195,6 +195,7 @@ impl App {
             "/edit.js" => page("edit.js", "text/javascript; charset=utf-8", include_str!("../ui/edit.js")),
             "/fight.js" => page("fight.js", "text/javascript; charset=utf-8", include_str!("../ui/fight.js")),
             "/mine.js" => page("mine.js", "text/javascript; charset=utf-8", include_str!("../ui/mine.js")),
+            "/linked.js" => page("linked.js", "text/javascript; charset=utf-8", include_str!("../ui/linked.js")),
             "/icons.js" => page("icons.js", "text/javascript; charset=utf-8", include_str!("../ui/icons.js")),
             "/stats.js" => page("stats.js", "text/javascript; charset=utf-8", include_str!("../ui/stats.js")),
             "/lists.js" => page("lists.js", "text/javascript; charset=utf-8", include_str!("../ui/lists.js")),

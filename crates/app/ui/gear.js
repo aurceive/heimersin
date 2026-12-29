@@ -112,7 +112,7 @@ async function newTeam(k) {
   openEditor('new');
   const key = meta.characters.find(x => teamKey(x.key) === k)?.key;
   if (!key || ed.model.characters.length) return;
-  const x = await gearFor(key);
+  const x = await startGear(key);
   if (ed?.id === 'new' && !ed.model.characters.length) change(m => m.characters.push(x));
 }
 
@@ -128,9 +128,11 @@ function swapWindow(k, title, ic, actions, bar, box, back = () => ownCharacter(k
   $('dialog').classList.add('wide-dialog', 'tall');
   $('dialog').back = back;
 }
-function swapArm(k) {
-  const v = armSwap, box = h('div', {class: 'cards'}), cls = everyone[k].weapon, of = x => arms[low(x.key)] || {name: x.key, rarity: 1, ru: '', en: x.key}, now = mine.weapons.findIndex(y => y.location && wearer(y.location) === wearer(k)), before = characterStats(k), worn = wornBy('artifacts', k);
-  const take = i => { putMine(m => giveTo(m, 'weapons', i, goodName(k)), () => {}); behind = true; ownCharacter(k); };
+/** `any` opens the choice out of every weapon of the game; it, `take`, `now` and `back` are for a linked character of a team, as in swapPiece. */
+function swapArm(k, opts = {}) {
+  const {back = () => ownCharacter(k)} = opts;
+  const v = armSwap, box = h('div', {class: 'cards'}), cls = everyone[k].weapon, of = x => arms[low(x.key)] || {name: x.key, rarity: 1, ru: '', en: x.key}, now = opts.now ?? mine.weapons.findIndex(y => y.location && wearer(y.location) === wearer(k)), before = characterStats(k), worn = wornBy('artifacts', k);
+  const take = opts.take || (i => { putMine(m => giveTo(m, 'weapons', i, goodName(k)), () => {}); behind = true; back(); });
   const card = i => { const x = mine.weapons[i]; return h('article', {class: 'gear-card' + (i === now ? ' current' : '')}, h('button', {type: 'button', class: 'cover', 'aria-label': T('Equip: {0}', of(x).name), onclick: () => i === now ? shut() : take(i)}), armFace(x), i !== now && before && changes(before, characterStats(k, worn, x), 3), holder(x, k)); };
   const by = {level: (a, b) => a.level - b.level || of(a).rarity - of(b).rarity, star: (a, b) => of(a).rarity - of(b).rarity || a.level - b.level, atk: (a, b) => (armStats(a)[0]?.[1] || 0) - (armStats(b)[0]?.[1] || 0), age: (a, b) => -newer(low(a.key), low(b.key))};
   const all = mine.weapons.map((x, i) => i).filter(i => of(mine.weapons[i]).class === cls);
@@ -139,10 +141,10 @@ function swapArm(k) {
     bar.count(list.length, all.length);
     if (list.length) grow(box, list, card); else box.replaceChildren(all.length ? nothing(reset) : blank(cls, T('No weapons of this type yet'), T('Import your inventory from a GOOD file or add weapons by hand.')));
   };
-  const reset = () => { Object.assign(v, {q: '', star: new Set(), free: false}); swapArm(k); };
+  const reset = () => { Object.assign(v, {q: '', star: new Set(), free: false}); swapArm(k, opts); };
   const bar = listBar([searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), starToggles([5, 4, 3], v.star, fill), freeToggle(v, fill)], sorter([['level', T('Level')], ['star', T('Rarity')], ['atk', T('Base ATK')], ['age', T('Release')]], v, fill), reset);
   fill();
-  swapWindow(k, T('Change the weapon'), cls, act('plus', T('Add weapon'), () => armGrid(T('Add weapon'), {cls, back: () => swapArm(k), on: w => { putMine(m => { m.weapons.push(newArm(w)); giveTo(m, 'weapons', m.weapons.length - 1, goodName(k)); }, () => {}); behind = true; editArm(mine.weapons.length - 1, characterDone(k), () => ownCharacter(k)); }})), bar.row, box);
+  swapWindow(k, T('Change the weapon'), cls, [!!opts.any && act('blade', T('Try any weapon'), opts.any), act('plus', T('Add weapon'), () => armGrid(T('Add weapon'), {cls, back: () => swapArm(k, opts), on: w => { putMine(m => { m.weapons.push(newArm(w)); giveTo(m, 'weapons', m.weapons.length - 1, goodName(k)); }, () => {}); behind = true; editArm(mine.weapons.length - 1, characterDone(k), back); }}))], bar.row, box, back);
 }
 /** `take` and `list` are for a team whose five pieces are not the worn ones: `list` is what it has now. `team` is the key of the
     character in the open team: pieces can then be ordered by its damage, and `gains` is that answer. */

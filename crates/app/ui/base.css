@@ -220,3 +220,4 @@ main:has(.desk-top){padding-top:8px;gap:10px}main:has(.desk-top) .card{padding:1
 /* several rotations of a team */
 .rotation-tab{display:flex;max-width:100%}.rotations .press .cut{max-width:300px}.rotations .press .num{flex:none}.tabs a .cut{max-width:130px;font-weight:400}
 @media(max-width:640px){.tabs a .cut{display:none}}
+.score .old{opacity:.45}

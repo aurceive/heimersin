@@ -388,12 +388,12 @@ addEventListener('hashchange', e => {
   try {
     let v;
     [meta, baseTeams, v] = await Promise.all([call('/api/meta'), call('/api/teams'), call('/api/variants')]);
-    own = v.items.filter(x => x.mine);
     for (const x of meta.everyone) everyone[x.key] = x;
     for (const x of [...meta.characters, ...meta.weapons, ...meta.sets]) pick[x.key] = x;
     for (const x of meta.arms) arms[x.key] = x;
     for (const x of meta.suits) suits[x.key] = x;
     nameAll();
+    own = settleOwn(v.items.filter(x => x.mine));
     oldDrafts();
     await route();
   } catch (e) {

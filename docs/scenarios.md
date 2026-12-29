@@ -22,6 +22,9 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 12 | See the DPS without Hexerei or Witch's Revelation | the team page | 1: the switch |
 | 13 | Add a second rotation to a team | the team page | 3: Rotation, Add a rotation, a copy or an empty one |
 | 14 | Switch to another rotation of the team | the team page | 2: Rotation, its name |
+| 15 | Make a character of a team follow the inventory, or stop | the character's page | 1: From my inventory, or Theoretical |
+| 16 | The same for the whole team | the team page | 1: the same switch |
+| 17 | Try a weapon you do not have on a character from the inventory | the character's page | 3: the weapon, Try any weapon, the new one |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

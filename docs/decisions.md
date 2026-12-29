@@ -30,7 +30,7 @@ The conditions are first choices, not the only possible ones: other artifact sta
 | **Rotation** | a text of actions in the style of gcsim and its author; a team can have several |
 | **Calculation** | a rotation + weapons, sets, stats and constellations → DPS, with the engine and its version |
 | **Ranking** | for a character in a team: every weapon and the best that was counted with it |
-| **Own team** | the same characters under any conditions of its owner |
+| **Own team** | characters under any conditions of its owner; each is linked to the inventory or theoretical ([pages.md](pages.md#kinds-of-teams)) |
 | **User** | an email to sign in with a code, a nickname to show |
 
 ## Shared teams

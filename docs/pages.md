@@ -5,7 +5,7 @@ and what other variants there were: [archive/pages-choice.md](archive/pages-choi
 
 ## Two halves
 
-**The Base is shared, the rest is the user's own.** There is no switch "theory / mine": shared things live in the Base, own things in their
+**The Base is shared, the rest is the user's own.** There is no switch "theory / mine" for the whole site: shared things live in the Base, own things in their
 sections, and direct buttons lead across. Shared things have their own color.
 
 | Section | Address | What is there |
@@ -14,11 +14,31 @@ sections, and direct buttons lead across. Shared things have their own color.
 | A team of the base | `#base/<team>/<tab>` | tabs: Team, one per character, Calculations |
 | **Characters** | `#characters` | the whole catalog, own characters marked |
 | **Weapons**, **Artifacts** | `#weapons`, `#artifacts` | the inventory |
-| **My teams** | `#own` | own teams; variants on the same characters are one stack |
+| **My teams** | `#own` | own teams in three groups by their [kind](#kinds-of-teams); variants of one kind on the same characters are one stack |
 | An own team | `#edit/<variant>/<tab>` | tabs: Team, one per character, Rotation; several rotations can be kept there, one is chosen |
 | **Search** | `#search` | the running search for a rotation |
 
 Settings are a menu in the header: theme, language, import, export and a backup.
+
+## Kinds of teams
+
+A team of the Base is shared. In an own team **every character has a source**, and the kind of the team follows from its characters:
+
+| Kind | Its characters | What happens when the inventory changes |
+| --- | --- | --- |
+| **From the inventory** | all linked | the team changes with it |
+| **Mixed** | some linked | the linked ones change, the others stay |
+| **Theoretical** | none linked | nothing |
+
+- **A linked character** has the level, constellation, talents, weapon and artifacts of the inventory: what they wear, or owned things picked for this
+  team. A change on their page is a change of the inventory. Picked things stay picked when they are leveled.
+- **A theoretical character** is a free copy: nothing on their page touches the inventory.
+- **The source settles by itself:** a character who is exactly as in the inventory is linked, and one who gets something the user does not own stops being
+  linked, with a message and Undo. The switch is for choosing otherwise: a character set to "Theoretical" is never linked by itself.
+- Teams saved before 2026-12-29 were sorted by the same rule. Links and team files carry no source, a backup does.
+
+Why the source is of a character and not of a team: the user wanted linked and theoretical teams, then saw that a mixed one is a kind of its own
+(2026-12-29). One rule for a character gives all three kinds without a rule for each. The details of the mixed kind are a first proposal.
 
 ## What it stands on
 
