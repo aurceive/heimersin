@@ -66,7 +66,7 @@ fn st_of(sim: &mut Sim, c: usize) -> &mut State {
     sim.kit_state::<State>(c)
 }
 
-/// Her own hexerei gifts need another hexerei hero in the party.
+/// Her own hexerei gifts need another hexerei character in the party.
 fn coven(sim: &Sim, c: usize) -> bool {
     sim.chars[c].is_hexerei && sim.hexerei_count() >= 2
 }
@@ -140,7 +140,7 @@ fn glow(sim: &mut Sim, _: &AttackCb<'_>, &c: &usize) {
     sim.queue_char_task(c, (c, At(f)), fades, 480);
 }
 
-/// Another hero's vaporize takes all of it; of several enemies hit at once the first one gets it.
+/// Another character's vaporize takes all of it; of several enemies hit at once the first one gets it.
 fn glow_init(sim: &mut Sim, c: usize) {
     if !coven(sim, c) {
         return;

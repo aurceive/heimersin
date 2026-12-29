@@ -1,6 +1,6 @@
 //! Which edits are worth a fight (docs/theory/no-fights.md): a guess learned from the fights the search has already played.
 //!
-//! A circle is described by which actions stand next to each other: single actions, pairs and triples in a row, the last
+//! A round is described by which actions stand next to each other: single actions, pairs and triples in a row, the last
 //! action being followed by the first. An edit changes a dozen of those, and its gain is guessed as the sum of their
 //! prices. The prices are a ridge regression over the latest variants; learning them takes less time than one fight.
 
@@ -26,7 +26,7 @@ pub struct Guess {
     price: Vec<f64>,
 }
 
-/// Features of a circle; `salt` keeps the first circle apart from the others.
+/// Features of a round; `salt` keeps the first round apart from the others.
 fn count(c: &[u8], salt: u64, sign: f32, out: &mut HashMap<u32, f32>) {
     let n = c.len();
     let mut add = |kind: u64, a: u8, b: u8, d: u8, v: f32| {

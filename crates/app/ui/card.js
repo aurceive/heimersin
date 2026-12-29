@@ -31,7 +31,7 @@ function easel(W, H) {
 }
 /** The color of a character's element: a picture is dark in both themes. */
 function glowOf(k) {
-  const probe = h('i', {style: `color-scheme:dark;color:var(--${hero(k).element})`});
+  const probe = h('i', {style: `color-scheme:dark;color:var(--${character(k).element})`});
   document.body.append(probe);
   const v = getComputedStyle(probe).color;
   probe.remove();
@@ -39,14 +39,14 @@ function glowOf(k) {
 }
 /** `x` is a build of a model, `list` its real pieces if they are known, `team` what it does in a team: {name, keys, dps, share}. */
 async function drawCard(x, list, inTeam) {
-  const [W, H] = CARD, {c, g, INK, DIM, box, text, image, rare, statOf} = easel(W, H), k = inSquad(x.key), who = hero(x.key), v = buildStats(x), glow = glowOf(x.key);
+  const [W, H] = CARD, {c, g, INK, DIM, box, text, image, rare, statOf} = easel(W, H), k = teamKey(x.key), who = character(x.key), v = buildStats(x), glow = glowOf(x.key);
   // the background
   box(0, 0, W, H, '#111114', 0);
   g.save(); g.globalAlpha = .34; image(await shotOf('cards', twinKey(k)), 0, 0, W, H, 0, true); g.restore();
   const shade = g.createLinearGradient(0, 0, W, 0); shade.addColorStop(0, '#0008'); shade.addColorStop(1, '#000b'); box(0, 0, W, H, shade, 0);
   // the character
   rare(who.rarity || 5, 28, 28, 168, 168, 18);
-  image(await shotOf('heroes', twinKey(x.key)), 28, 28, 168, 168, 18, true);
+  image(await shotOf('characters', twinKey(x.key)), 28, 28, 168, 168, 18, true);
   text(who.name + twin(x.key), 216, 56, {size: 32, bold: 700, max: 250});
   box(216, 82, 84, 28, '#000a', 14); text(`${T('Lv.')} ${(x.level || [90])[0]}`, 258, 97, {bold: 650, center: true});
   box(308, 82, 50, 28, x.cons ? glow : '#000a', 14); text(T('C{0}', x.cons), 333, 97, {bold: 700, center: true, color: x.cons ? '#111' : INK});
@@ -86,7 +86,7 @@ async function drawCard(x, list, inTeam) {
   else if (list) { text(`CV ${point(list.reduce((a, y) => a + critOf(y), 0).toFixed(1))}`, 474, 514, {size: 17, bold: 700}); text(`${T('Roll value')}: ${percent(list.reduce((a, y) => a + worth(y), 0))}`, 600, 514, {size: 15, color: DIM}); } else text(T('Real artifacts'), 474, 514, {color: DIM});
   // the team
   if (inTeam) {
-    for (const [i, y] of inTeam.keys.entries()) { const a = 28 + i * 44; rare(hero(y).rarity || 5, a, 562, 38, 38, 19); image(await shotOf('heroes', twinKey(y)), a, 562, 38, 38, 19, true); }
+    for (const [i, y] of inTeam.keys.entries()) { const a = 28 + i * 44; rare(character(y).rarity || 5, a, 562, 38, 38, 19); image(await shotOf('characters', twinKey(y)), a, 562, 38, 38, 19, true); }
     const a = 40 + inTeam.keys.length * 44; text(inTeam.name, a, 581, {size: 16, bold: 600, max: 420});
     if (inTeam.dps) { const w = text('DPS', 1172, 581, {size: 15, color: DIM, right: true}); const n = text(int(inTeam.dps * inTeam.share), 1164 - w, 581, {size: 26, bold: 750, right: true}); text(T('{0} of the team', pct(inTeam.share)) + ' ·', 1152 - w - n, 581, {color: DIM, right: true}); }
   }
@@ -94,7 +94,7 @@ async function drawCard(x, list, inTeam) {
 }
 /** The whole team in one picture: what each wears, what it adds and a round of the rotation. `list` is [{x, pieces, share}]. */
 async function drawTeamCard(m, name, list, dps) {
-  const W = 1600, PAD = 24, GAP = 14, wide = (W - 2 * PAD - (list.length - 1) * GAP) / list.length, circle = m.circles[1] || m.circles[0] || '', round = plain(circle) ? turns(circle).filter(t => t.who) : [];
+  const W = 1600, PAD = 24, GAP = 14, wide = (W - 2 * PAD - (list.length - 1) * GAP) / list.length, written = m.rounds[1] || m.rounds[0] || '', round = plain(written) ? turns(written).filter(t => t.who) : [];
   // the round is laid out first: its lines make the height
   const ruler = document.createElement('canvas').getContext('2d');
   ruler.font = `650 14px ${getComputedStyle(document.body).fontFamily}`;
@@ -111,7 +111,7 @@ async function drawTeamCard(m, name, list, dps) {
   text(name, PAD, 46, {size: 32, bold: 700, max: 1050});
   if (dps) { const w = text('DPS', W - PAD, 48, {size: 18, color: DIM, right: true}); text(int(dps), W - PAD - w - 10, 46, {size: 38, bold: 750, right: true}); }
   for (const [n, {x, pieces, share}] of list.entries()) {
-    const a = PAD + n * (wide + GAP), k = inSquad(x.key), glow = glowOf(x.key), v = buildStats(x), arm = {key: x.weapon, level: x.arm?.[0] ?? 90, ascension: x.arm ? CAPS.indexOf(x.arm[1]) : 6, refinement: x.refine}, inner = a + 14, room = wide - 28;
+    const a = PAD + n * (wide + GAP), k = teamKey(x.key), glow = glowOf(x.key), v = buildStats(x), arm = {key: x.weapon, level: x.arm?.[0] ?? 90, ascension: x.arm ? CAPS.indexOf(x.arm[1]) : 6, refinement: x.refine}, inner = a + 14, room = wide - 28;
     g.save(); g.beginPath(); g.roundRect(a, TOP, wide, BODY, 16); g.clip();
     box(a, TOP, wide, BODY, '#1b1b1f', 0);
     g.globalAlpha = .55; image(await shotOf('cards', twinKey(k)), a, TOP, wide, 176, 1, true); g.globalAlpha = 1;
@@ -119,8 +119,8 @@ async function drawTeamCard(m, name, list, dps) {
     g.restore();
     box(a, TOP, wide, 4, glow, 2);
     // who it is
-    image(await shotOf('heroes', twinKey(x.key)), inner, TOP + 18, 84, 84, 14, true);
-    text(hero(x.key).name + twin(x.key), inner + 98, TOP + 38, {size: 22, bold: 700, max: room - 98});
+    image(await shotOf('characters', twinKey(x.key)), inner, TOP + 18, 84, 84, 14, true);
+    text(character(x.key).name + twin(x.key), inner + 98, TOP + 38, {size: 22, bold: 700, max: room - 98});
     box(inner + 98, TOP + 60, 66, 26, '#000a', 13); text(`${T('Lv.')} ${(x.level || [90])[0]}`, inner + 131, TOP + 74, {size: 14, bold: 650, center: true});
     box(inner + 170, TOP + 60, 44, 26, x.cons ? glow : '#000a', 13); text(T('C{0}', x.cons), inner + 192, TOP + 74, {size: 14, bold: 700, center: true, color: x.cons ? '#111' : INK});
     text(x.talents.join(' · '), inner + 224, TOP + 74, {size: 14, bold: 600, color: DIM, max: room - 224});
@@ -149,7 +149,7 @@ async function drawTeamCard(m, name, list, dps) {
   for (const {t, signs, w, x, y} of chips) {
     const b = low0 + y, glow = glowOf(t.who);
     box(x, b, w, 36, '#1f1f24', 18); g.strokeStyle = glow; g.lineWidth = 1.5; g.beginPath(); g.roundRect(x, b, w, 36, 18); g.stroke();
-    image(await shotOf('heroes', twinKey(inSquad(t.who))), x + 3, b + 3, 30, 30, 15, true);
+    image(await shotOf('characters', twinKey(teamKey(t.who))), x + 3, b + 3, 30, 30, 15, true);
     let p = x + 42;
     for (const s of signs) p += text(s, p, b + 19, {size: 14, bold: 650}) + 12;
   }
@@ -167,15 +167,15 @@ async function cardDialog(title, file, draw) {
   c.setAttribute('aria-label', title);
   place.replaceChildren(c);
 }
-const buildCard = (x, list, inTeam) => cardDialog(T('Build card: {0}', hero(x.key).name), hero(x.key).en, () => drawCard(x, list, inTeam));
+const buildCard = (x, list, inTeam) => cardDialog(T('Build card: {0}', character(x.key).name), character(x.key).en, () => drawCard(x, list, inTeam));
 /** The damage of the open team once it is calculated: {dps, shares}. */
-const damageNow = () => { const r = fresh(ed) && ed.result, d = r?.detail; return {dps: d && 2 * r.whole >= r.each.length ? r.mean : 0, shares: d?.heroes || {}}; };
-const wholeTeamCard = () => guard(() => { const m = clone(ed.model), name = nameOf(ed), {dps, shares} = damageNow(); return cardDialog(T('Team card: {0}', name), m.heroes.map(x => hero(x.key).en).join('-'), () => drawTeamCard(m, name, m.heroes.map(x => ({x, pieces: piecesOf(x)?.list, share: dps ? shares[x.key] || 0 : 0})), dps)); })();
+const damageNow = () => { const r = fresh(ed) && ed.result, d = r?.detail; return {dps: d && 2 * r.whole >= r.each.length ? r.mean : 0, shares: d?.characters || {}}; };
+const wholeTeamCard = () => guard(() => { const m = clone(ed.model), name = nameOf(ed), {dps, shares} = damageNow(); return cardDialog(T('Team card: {0}', name), m.characters.map(x => character(x.key).en).join('-'), () => drawTeamCard(m, name, m.characters.map(x => ({x, pieces: piecesOf(x)?.list, share: dps ? shares[x.key] || 0 : 0})), dps)); })();
 /** The build of the open team, with its damage once it is calculated. */
-const teamCardOf = x => guard(() => { const {dps, shares} = damageNow(); return buildCard(clone(x), piecesOf(x)?.list, {name: nameOf(ed), keys: ed.model.heroes.map(y => y.key), dps, share: shares[x.key] || 0}); })();
+const teamCardOf = x => guard(() => { const {dps, shares} = damageNow(); return buildCard(clone(x), piecesOf(x)?.list, {name: nameOf(ed), keys: ed.model.characters.map(y => y.key), dps, share: shares[x.key] || 0}); })();
 /** What the character wears in the inventory. */
 const mineCardOf = k => guard(() => {
-  const c = mineHero(k), worn = wornBy('artifacts', k), w = wornBy('weapons', k)[0], n = {};
+  const c = mineCharacter(k), worn = wornBy('artifacts', k), w = wornBy('weapons', k)[0], n = {};
   for (const y of worn) n[low(y.setKey)] = (n[low(y.setKey)] || 0) + 1;
   const x = {key: k, cons: c.constellation, talents: ['auto', 'skill', 'burst'].map(t => c.talent[t]), level: levelOf(c), weapon: w ? low(w.key) : '', refine: w?.refinement || 1, arm: w ? levelOf(w) : [1, 20], sets: Object.entries(n).filter(([, n]) => n > 1).map(([key, n]) => ({key, count: n > 3 ? 4 : 2})), own: sumOf(worn), free: []};
   return buildCard(x, worn, null);

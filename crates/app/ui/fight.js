@@ -16,11 +16,11 @@ const opened = new Set(), whole = new Set(); // open sections, lists shown in fu
 
 /** Rows for the timeline: `from` and `len` are the round's place in the fight, in frames. */
 function roundRows(m, d, i, from, len) {
-  const R = d.ribbon, keys = m.heroes.map(x => x.key), pc = f => Math.max(0, Math.min(100, (f - from) / len * 100)), sec = f => point((f / 60).toFixed(1)), N = 60;
+  const R = d.ribbon, keys = m.characters.map(x => x.key), pc = f => Math.max(0, Math.min(100, (f - from) / len * 100)), sec = f => point((f / 60).toFixed(1)), N = 60;
   const bins = Array.from({length: N}, () => ({}));
   for (const [f, c, , v] of R.hits) if (f >= from && f < from + len) { const b = bins[Math.min(N - 1, Math.floor((f - from) / len * N))], k = R.chars[c]; b[k] = (b[k] || 0) + v; }
   const top = Math.max(1, ...bins.map(b => Object.values(b).reduce((x, y) => x + y, 0)));
-  const bars = bins.map((b, n) => h('div', {title: [`${sec(n * len / N)}–${sec((n + 1) * len / N)} ${T('s')}`, ...keys.filter(k => b[k]).map(k => `${hero(k).name}: ${int(b[k])}`)].join('\n')}, keys.filter(k => b[k]).map(k => h('i', {style: `${tint(k, keys)};height:${b[k] / top * 100}%`}))));
+  const bars = bins.map((b, n) => h('div', {title: [`${sec(n * len / N)}–${sec((n + 1) * len / N)} ${T('s')}`, ...keys.filter(k => b[k]).map(k => `${character(k).name}: ${int(b[k])}`)].join('\n')}, keys.filter(k => b[k]).map(k => h('i', {style: `${tint(k, keys)};height:${b[k] / top * 100}%`}))));
   const all = R.buffs.map(b => ({...b, share: b.by[i]})).filter(b => b.share > .02).sort((a, b) => b.share - a.share);
   // a bar as wide as the round says nothing, so only bonuses that come and go get one
   const steady = b => b.spans.some(([a, z]) => a <= from + 60 && z >= from + len - 120), timed = all.filter(b => !steady(b)), rest = all.filter(steady), list = whole.has('bonus') ? timed : timed.slice(0, 10);
@@ -36,7 +36,7 @@ function roundRows(m, d, i, from, len) {
 }
 /** The energy of those who burst in this fight, over the round: a filled line up to the cost of the burst, and what they had when they burst. */
 function energyRows(m, d, from, len) {
-  const keys = m.heroes.map(x => x.key), pc = f => (f - from) / len * 100, sec = f => point(((f - from) / 60).toFixed(1));
+  const keys = m.characters.map(x => x.key), pc = f => (f - from) / len * 100, sec = f => point(((f - from) / 60).toFixed(1));
   return keys.filter(k => d.energy?.[k]?.bursts.length).map(k => {
     const {max, steps, bursts} = d.energy[k], before = steps.findLast(s => s[0] <= from) || steps[0], inside = steps.filter(s => s[0] > from && s[0] < from + len), y = e => 100 - e / max * 100;
     let now = before[1], path = `M0 100V${y(now)}`;
@@ -45,7 +45,7 @@ function energyRows(m, d, from, len) {
     for (const [a, v] of Object.entries({viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true'})) line.setAttribute(a, v);
     shape.setAttribute('d', path + 'H100V100Z');
     line.append(shape);
-    const tell = T('Energy of {0}: {1} at the start of the round, {2} at the end, {3} to burst', hero(k).name, Math.round(before[1]), Math.round(now), int(max));
+    const tell = T('Energy of {0}: {1} at the start of the round, {2} at the end, {3} to burst', character(k).name, Math.round(before[1]), Math.round(now), int(max));
     return h('div', {class: 'lane energy', style: tint(k, keys)}, h('span', {class: 'name'}, face(k, 'round'), h('span', {class: 'told'}, T('energy'), ' ', h('b', {class: 'num'}, int(max)))),
       h('div', {class: 'track', role: 'img', 'aria-label': tell, title: tell}, line, used.map(([f, e]) => h('i', {class: 'cast', style: `left:${pc(f)}%`, title: `Q, ${sec(f)} ${T('s')}: ${Math.round(e)}/${int(max)}`}))));
   });
@@ -63,7 +63,7 @@ function stretch(m, R, from, len) {
     mark.hidden = note.hidden = false;
     mark.style = `left:${x * 100}%;width:${(y - x) * 100}%`;
     note.style = x + y > 1 ? 'left:0' : 'right:0';
-    note.replaceChildren(h('b', {}, `${int(sum / s)} DPS`), ` · ${point(s.toFixed(1))} ${T('s')} · ${int(sum)}`, ...m.heroes.filter(z => by[z.key]).map(z => h('span', {}, face(z.key, 'round'), pct(by[z.key] / sum))));
+    note.replaceChildren(h('b', {}, `${int(sum / s)} DPS`), ` · ${point(s.toFixed(1))} ${T('s')} · ${int(sum)}`, ...m.characters.filter(z => by[z.key]).map(z => h('span', {}, face(z.key, 'round'), pct(by[z.key] / sum))));
   };
   box.addEventListener('pointerdown', e => { a = where(e); mark.hidden = note.hidden = true; box.setPointerCapture(e.pointerId); e.preventDefault(); });
   box.addEventListener('pointermove', e => { if (a !== null && box.hasPointerCapture(e.pointerId)) show(where(e)); });
@@ -73,7 +73,7 @@ function stretch(m, R, from, len) {
 /** Every hit of the shown fight as a table for a spreadsheet. */
 function hitsTable(m, d) {
   const R = d.ribbon, cell = x => `"${String(x).replaceAll('"', '""')}"`;
-  saveFile(new Blob(['\ufeff' + [['Second', 'Round', 'Character', 'Hit', 'Damage'].map(x => T(x)), ...R.hits.map(([f, c, a, v]) => [(f / 60).toFixed(2), d.closed.filter(x => x <= f).length + 1, hero(R.chars[c]).name, R.abils[a], Math.round(v)])].map(r => r.map(cell).join(',')).join('\r\n')], {type: 'text/csv'}), hero(m.heroes[0].key).en.replace(/[^\w]+/g, '-') + '-hits.csv');
+  saveFile(new Blob(['\ufeff' + [['Second', 'Round', 'Character', 'Hit', 'Damage'].map(x => T(x)), ...R.hits.map(([f, c, a, v]) => [(f / 60).toFixed(2), d.closed.filter(x => x <= f).length + 1, character(R.chars[c]).name, R.abils[a], Math.round(v)])].map(r => r.map(cell).join(',')).join('\r\n')], {type: 'text/csv'}), character(m.characters[0].key).en.replace(/[^\w]+/g, '-') + '-hits.csv');
 }
 const toggle = (set, k) => { if (set.has(k)) set.delete(k); else set.add(k); };
 
@@ -81,7 +81,7 @@ const toggle = (set, k) => { if (set.has(k)) set.delete(k); else set.add(k); };
 /** One source of damage as a bar; the longest is `top`. */
 const hitBar = (top, keys) => x => h('div', {class: 'hit', style: tint(x.char, keys)}, face(x.char, 'round'), h('span', {}, x.abil, h('span', {class: 'dim small'}, ` ×${point(x.count.toFixed(x.count % 1 ? 1 : 0))}`)), h('b', {class: 'num'}, pct(x.share)), h('u', {}, h('i', {style: `width:${x.share / top * 100}%`})));
 function fightSections(m, d, each) {
-  const keys = m.heroes.map(x => x.key), hits = d.hits.filter(x => x.share >= .001);
+  const keys = m.characters.map(x => x.key), hits = d.hits.filter(x => x.share >= .001);
   const section = (key, name, fill) => {
     const box = h('div', {class: 'stack'}), draw = () => box.replaceChildren(...[fill(draw)].flat(9).filter(Boolean));
     const e = h('details', {open: opened.has(key), ontoggle: () => { if (e.open) { opened.add(key); if (!box.childNodes.length) draw(); } else opened.delete(key); }}, h('summary', {}, name), box);

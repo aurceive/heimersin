@@ -59,7 +59,7 @@ const WINDUP: i32 = 2;
 const RUIN_HITMARKS: [i32; 5] = [109, 111, 114, 125, 135];
 const RUIN_FINAL: i32 = 158;
 
-/// A4 by the number of other hydro and cryo heroes whose hits she has seen.
+/// A4 by the number of other hydro and cryo characters whose hits she has seen.
 const A4_ATTACK: [f64; 4] = [1.0, 1.1, 1.2, 1.7];
 const A4_BURST: [f64; 4] = [1.0, 1.05, 1.15, 1.6];
 const C4_ATK: [f64; 4] = [0.0, 0.1, 0.2, 0.4];
@@ -421,7 +421,7 @@ impl Kit for Skirk {
                 }
             });
         }
-        // nobody but hydro and cryo heroes, both there: everyone's skill is a level higher
+        // nobody but hydro and cryo characters, both there: everyone's skill is a level higher
         let has = |e| sim.chars.iter().any(|x| x.element == e);
         if sim.chars.iter().all(|x| matches!(x.element, Element::Hydro | Element::Cryo)) && has(Element::Hydro) && has(Element::Cryo) {
             sim.chars.iter_mut().for_each(|x| {

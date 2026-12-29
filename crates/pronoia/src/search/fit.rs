@@ -16,7 +16,7 @@ use rayon::prelude::*;
 
 use super::journal::{Build, Journal, Look, SURE, build};
 use super::measure::{FAILED, Measure, Outcome};
-use crate::build::{Art, Squad};
+use crate::build::{Art, TeamConfig};
 use crate::kqms::{CIRCLET, SANDS, sub};
 
 /// От чего зависит ход боя: у каждого героя роллы ВЭ и пески ВЭ, у носителя «Фавония» — ещё крит. шанс.
@@ -25,7 +25,7 @@ type Course = Vec<[u8; 4]>;
 /// Оценка сборок отряда с одной ротацией, оружием и сетами.
 pub struct Scorer<'a> {
     pub m: &'a Measure,
-    pub squad: &'a Squad,
+    pub team: &'a TeamConfig,
     favonius: Vec<bool>,
     /// Stats that are the same in all builds with one course of the fight.
     still: Vec<bool>,
@@ -42,8 +42,8 @@ pub struct Scorer<'a> {
 const KEEP: usize = 64 << 20;
 
 impl<'a> Scorer<'a> {
-    pub fn new(m: &'a Measure, squad: &'a Squad, arts: &[Art]) -> Result<Scorer<'a>, String> {
-        let text = squad.text(arts);
+    pub fn new(m: &'a Measure, team: &'a TeamConfig, arts: &[Art]) -> Result<Scorer<'a>, String> {
+        let text = team.text(arts);
         let f = m.fight(&text)?;
         let favonius: Vec<bool> = f.sim.chars.iter().map(|c| c.weapon.key.starts_with("favonius")).collect();
         let mut bare = build(&text)?;
@@ -54,7 +54,7 @@ impl<'a> Scorer<'a> {
         }
         let at = |k: &str| Stat::from_name(k).expect("stat").0 as usize;
         let still = (0..bare.len()).map(|i| i % FULL_STATS == at("er") || i % FULL_STATS == at("cr") && favonius[i / FULL_STATS]).collect();
-        Ok(Scorer { m, squad, favonius, still, worth: AtomicBool::new(true), bare, known: Mutex::default(), made: Mutex::default() })
+        Ok(Scorer { m, team, favonius, still, worth: AtomicBool::new(true), bare, known: Mutex::default(), made: Mutex::default() })
     }
 
     fn course(&self, arts: &[Art]) -> Course {
@@ -84,7 +84,7 @@ impl<'a> Scorer<'a> {
         self.record(arts, k)
     }
 
-    /// Records the fights of `arts` anew where the formulas no longer hold for them. A squad whose fight depends on HP
+    /// Records the fights of `arts` anew where the formulas no longer hold for them. A team whose fight depends on HP
     /// (Furina, Hu Tao) leaves the recorded course after a few steps, and without this every later build would be fought.
     fn renew(&self, arts: &[Art]) {
         let k = self.course(arts);
@@ -96,7 +96,7 @@ impl<'a> Scorer<'a> {
 
     fn record(&self, arts: &[Art], k: Course) -> Option<Arc<Journal>> {
         let old: Vec<Arc<Journal>> = self.known.lock().unwrap().values().cloned().collect();
-        let j = Arc::new(Journal::reusing(self.m, &self.squad.text(arts), &old).ok()?);
+        let j = Arc::new(Journal::reusing(self.m, &self.team.text(arts), &old).ok()?);
         let mut all = self.known.lock().unwrap();
         if all.values().map(|j| j.bytes()).sum::<usize>() + j.bytes() > KEEP {
             all.clear();
@@ -124,7 +124,7 @@ impl<'a> Scorer<'a> {
                 Some(d) => Some(Outcome { value: d * k, whole: j.whole[i] }),
                 // ход боя мог измениться: этот расклад играется заново
                 None => {
-                    let r = roots.get_or_insert_with(|| self.m.fight(&self.squad.text(arts)).map(|f| self.m.roots(&f)).unwrap_or_default());
+                    let r = roots.get_or_insert_with(|| self.m.fight(&self.team.text(arts)).map(|f| self.m.roots(&f)).unwrap_or_default());
                     r.get(i).and_then(|f| self.m.outcome(f.clone()))
                 }
             }
@@ -171,7 +171,7 @@ impl<'a> Scorer<'a> {
     }
 }
 
-/// A change of one hero's artifacts.
+/// A change of one character's artifacts.
 type Move = (usize, Art);
 
 fn with(arts: &[Art], (c, a): Move) -> Vec<Art> {
@@ -199,7 +199,7 @@ pub fn climb(s: &Scorer, arts: &mut Vec<Art>, er: &[Option<u8>], say: &mut dyn F
             .enumerate()
             .flat_map(|(c, a)| {
                 let ok = move |b: &Art| er[c].is_none_or(|k| b.free[e] == k && SANDS[b.sands as usize] != "er");
-                let free = s.squad.fixed[c].is_none();
+                let free = s.team.fixed[c].is_none();
                 a.moves().into_iter().filter(move |_| free).filter(ok).map(move |b| (c, b))
             })
             .collect();

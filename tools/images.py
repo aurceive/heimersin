@@ -64,11 +64,11 @@ def fetch(job):
     return why
 
 
-heroes, weapons, jobs = icons("avatar"), icons("weapon"), {}
+characters, weapons, jobs = icons("avatar"), icons("weapon"), {}
 for x in catalog["characters"]:
     # the twins have one face for all elements and no name card
     key, id = re.sub(r"^(aether|lumine).+", r"\1", x["key"]), x["enka"].split("-")[0]
-    jobs["heroes", key] = heroes.get(id), 256
+    jobs["characters", key] = characters.get(id), 256
     if key == x["key"]:
         jobs["cards", key] = lambda id=id: card(id), 480
     if key != "aether":

@@ -1,5 +1,5 @@
 //! Zhongli (geo, polearm): his stele strikes every two seconds, alone and through the other constructs around it;
-//! his shield lowers every resistance of the enemies near the active hero.
+//! his shield lowers every resistance of the enemies near the active character.
 
 use std::collections::BTreeMap;
 
@@ -170,7 +170,7 @@ pub(crate) fn shield_hit(sim: &mut Sim, c: usize, damage: Num) {
     }
 }
 
-/// While the shield holds, everything near the active hero loses resistance for a second.
+/// While the shield holds, everything near the active character loses resistance for a second.
 fn shred(sim: &mut Sim) {
     if !sim.has_shield(ShieldType::ZhongliJadeShield) {
         return;

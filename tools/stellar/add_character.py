@@ -1,6 +1,6 @@
-"""Heroes that gcsim does not have: their numbers from Stellar Optimizer go to the data and the tables of ananke.
+"""Characters that gcsim does not have: their numbers from Stellar Optimizer go to the data and the tables of ananke.
 
-    python tools/stellar/add_hero.py path/to/stellar-optimizer Name...
+    python tools/stellar/add_character.py path/to/stellar-optimizer Name...
 
 Base stats go to crates/ananke/data/gcsim-names.json and gcsim-data.json, talent multipliers to
 crates/ananke/src/sim/tables/<name>.rs. After a new export from gcsim, run it again.
@@ -46,13 +46,13 @@ for name in sys.argv[2:]:
     for i, level in enumerate(MAX_LEVELS):
         props = [[STATS[s], bits(bonus[s][i])] for s in [*("hp", "def", "atk"), *(s for s in bonus if s not in ("hp", "def", "atk"))] if bonus[s][i]]
         promo.append({"max_level": level, "props": props or None})
-    hero = {"atk_curve": curves[0], "base_atk": bits(base["atk"]), "base_def": bits(base["def"]), "base_hp": bits(base["hp"]), "def_curve": curves[1],
+    character = {"atk_curve": curves[0], "base_atk": bits(base["atk"]), "base_def": bits(base["def"]), "base_hp": bits(base["hp"]), "def_curve": curves[1],
             "em": bits(float(x["baseStats"].get("eleMas", 0))), "hp_curve": curves[1], "promo": promo, "rarity": x["rarity"]}
-    change("gcsim-data.json", lambda d: insert(d["chars"], key, hero))
+    change("gcsim-data.json", lambda d: insert(d["chars"], key, character))
     change("gcsim-names.json", lambda d: (insert(d["char_elements"], key, x["ele"]), insert(d["chars"], key, key)))
 
     talents = json.load(open(os.path.join(folder, "skillParam.json"), encoding="utf8"))
-    out = [f"// Made by tools/stellar/add_hero.py from the data of Stellar Optimizer; do not edit.\n\n//! Talent numbers of {name}, in the order of the game: by number, then by talent level minus one.\n"]
+    out = [f"// Made by tools/stellar/add_character.py from the data of Stellar Optimizer; do not edit.\n\n//! Talent numbers of {name}, in the order of the game: by number, then by talent level minus one.\n"]
     for part in ("auto", "skill", "burst"):
         rows = ["&[" + ", ".join(str(float(v)) for v in row) + "]" for row in talents[part]]
         out.append(f"\npub const {part.upper()}: &[&[f64]] = &[" + ", ".join(rows) + "];\n")

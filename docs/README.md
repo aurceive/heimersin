@@ -24,6 +24,7 @@ Older documents are in Russian.
 | [CLAUDE.md](../CLAUDE.md), [workflow.md](workflow.md) | Rules of work, roles, skills |
 | [design.md](design.md) | Principles of the interface and the screen checklist |
 | [porting.md](porting.md) | Adding a character, a weapon or a set |
+| [terms.md](terms.md) | One name for each thing, in English and Russian |
 | [theory/build-rotation.md](theory/build-rotation.md) | How to build a rotation |
 
 ## Nomos: how things work
@@ -62,7 +63,7 @@ Dated records. They are true for the conditions of their day; what is used now i
 | --- | --- |
 | [overview.md](overview.md) | The state of the project and its criticism |
 | [architecture.md](architecture.md) | How the engines are built |
-| [journal.md](journal.md) | Damage as a formula, choosing stats, the roster, artifacts from the inventory |
+| [journal.md](journal.md) | Damage as a formula, choosing stats, ranking weapons and sets, artifacts from the inventory |
 | [search/solve.md](search/solve.md) | The search: a rotation from nothing in a minute |
 | [base.md](base.md) | The base of rotations: records, conditions, commands |
 | [site.md](site.md) | The site: how it is built and published |
@@ -75,7 +76,7 @@ Dated records. They are true for the conditions of their day; what is used now i
 | Document | About |
 | --- | --- |
 | [rotations](../rotations/README.md), `base/base.json` | The rotations found and their numbers |
-| [squads.md](squads.md) | How the found rotations are played |
+| [teams.md](teams.md) | How the found rotations are played |
 | [proof/proof.md](proof/proof.md) | The proven best rotation of one pair |
 
 ## Rationale: why it is so

@@ -1,4 +1,4 @@
-//! Diona (cryo, bow): her paws bring a shield, her field heals the hero in it and gives them mastery. After the
+//! Diona (cryo, bow): her paws bring a shield, her field heals the character in it and gives them mastery. After the
 //! revelation the paws also fly out when the team swirls cryo or superconducts.
 
 use std::collections::BTreeMap;
@@ -125,7 +125,7 @@ fn field_tick(sim: &mut Sim, (c, ai, snap, ap, heal): &(usize, AttackInfo, Snaps
     }
 }
 
-/// C6: mastery for a healthy hero in the field and better healing for a hurt one; in Radiance also stronger reactions.
+/// C6: mastery for a healthy character in the field and better healing for a hurt one; in Radiance also stronger reactions.
 fn c6_tick(sim: &mut Sim, &c: &usize) {
     if !in_field(sim, c) {
         return;

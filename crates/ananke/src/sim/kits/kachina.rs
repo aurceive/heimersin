@@ -204,7 +204,7 @@ fn c1(sim: &mut Sim, c: usize) {
     }
 }
 
-/// C6: the shield of the active hero is gone, or another one has taken its place.
+/// C6: the shield of the active character is gone, or another one has taken its place.
 fn c6(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Shield(s) = a else { return };
     if (s.target != -1 && s.target != sim.player.active as i32) || sim.status_active(c, C6_ICD_KEY) {

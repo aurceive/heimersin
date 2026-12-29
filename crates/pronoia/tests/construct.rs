@@ -23,7 +23,7 @@ fn built_rotation_replays_and_needs_no_program() {
     let built: f64 = text[at..].split(',').next().unwrap().trim().parse().unwrap();
     assert!(built > 110_000.0, "{text}");
     let m = Measure::new(15000, 6);
-    for f in ["", "-circles"] {
+    for f in ["", "-rounds"] {
         let src = std::fs::read_to_string(format!("{}{f}.txt", out.display())).unwrap();
         let d = m.score(m.fight(&src).unwrap());
         assert!((d - built).abs() <= 1.0, "{f}: {d} и {built}");

@@ -1,4 +1,4 @@
-//! Nilou (hydro, sword): three dance steps after the skill; in a squad of hydro and dendro only, bloom then makes
+//! Nilou (hydro, sword): three dance steps after the skill; in a team of hydro and dendro only, bloom then makes
 //! Bountiful Cores, which burst at once and grow with her HP.
 
 use std::collections::BTreeMap;
@@ -77,7 +77,7 @@ fn st_of(sim: &mut Sim, c: usize) -> &mut State {
     sim.kit_state::<State>(c)
 }
 
-/// Only hydro and dendro in the squad, and someone of dendro.
+/// Only hydro and dendro in the team, and someone of dendro.
 fn bloom_team(sim: &Sim) -> bool {
     sim.chars.iter().any(|x| x.element == Element::Dendro) && sim.chars.iter().all(|x| matches!(x.element, Element::Dendro | Element::Hydro))
 }

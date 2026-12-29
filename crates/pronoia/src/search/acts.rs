@@ -98,7 +98,7 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "mualani" => v.extend([("walk[f=43]", false), ("walk[f=85]", false), ("charge", false)]),
         // the held skill ends in the air, and the plunge from there is his cheapest way to a mirror
         "alhaitham" => v.extend([("skill[hold=1], low_plunge", true), ("charge", false)]),
-        // she lands with a blow after the held skill; the second press of the skill gives the field to the next hero
+        // she lands with a blow after the held skill; the second press of the skill gives the field to the next character
         "chiori" => v.extend([("skill[hold=1], low_plunge", true), ("charge", false)]),
         // a full charge, or one with three kindling arrows
         "yoimiya" => v.extend([("aim", false), ("aim[hold=4]", false)]),

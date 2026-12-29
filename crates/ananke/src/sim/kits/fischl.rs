@@ -1,4 +1,4 @@
-//! Fischl (electro, bow): Oz shoots from off the field and answers the active hero's electro reactions.
+//! Fischl (electro, bow): Oz shoots from off the field and answers the active character's electro reactions.
 //! A1 (a charged shot through Oz) is not in gcsim.
 
 use std::collections::BTreeMap;

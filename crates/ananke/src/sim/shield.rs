@@ -1,5 +1,5 @@
 //! Щиты на игроке: тот же тип на ту же цель заменяет старый; срок истёк — щит снимается.
-//! The only damage to them comes from reactions that hurt the active hero too.
+//! The only damage to them comes from reactions that hurt the active character too.
 
 use super::event::{Args, Ev};
 use super::types::Element;
@@ -86,7 +86,7 @@ impl Sim {
             None => b.push((key.to_string(), e, amount)),
         }
     }
-    /// Every shield of the hero takes the whole damage; what the best of them let through is left.
+    /// Every shield of the character takes the whole damage; what the best of them let through is left.
     pub(super) fn damage_shields(&mut self, c: usize, damage: Num, ele: Element) -> Num {
         let (f, active) = (self.f, self.player.active);
         let bonus: f64 = self.shields.bonus.iter().filter(|m| m.1 > f || m.1 == -1).map(|m| m.2).sum();
@@ -110,7 +110,7 @@ impl Sim {
         let f = self.f;
         self.shields_end(|s| s.expires == f);
     }
-    /// Takes away the shields that are over. What a hero does at the end of a shield comes while it still counts.
+    /// Takes away the shields that are over. What a character does at the end of a shield comes while it still counts.
     fn shields_end(&mut self, over: impl Fn(&Shield) -> bool) {
         if !self.shields.list.iter().any(&over) {
             return;

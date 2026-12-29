@@ -1,5 +1,5 @@
 //! Nahida (dendro, catalyst): her skill marks the enemies, and every reaction on a marked one is answered by
-//! Tri-Karma; her burst strengthens it by the elements of the party and shares mastery with the active hero.
+//! Tri-Karma; her burst strengthens it by the elements of the party and shares mastery with the active character.
 
 use std::collections::BTreeMap;
 
@@ -22,11 +22,11 @@ struct State {
     /// Frames between two Tri-Karmas.
     interval: i32,
     burst_src: i32,
-    /// Heroes of pyro, electro and hydro, two at most.
+    /// Characters of pyro, electro and hydro, two at most.
     pyro: usize,
     electro: usize,
     hydro: usize,
-    /// Mastery that A1 gives the active hero.
+    /// Mastery that A1 gives the active character.
     a1: Num,
     /// Damage bonus and crit rate of Tri-Karma from A4.
     a4: (Num, Num),
@@ -104,7 +104,7 @@ fn mark_cb(c: usize) -> Option<CbFn> {
     })
 }
 
-/// Electro heroes shorten the interval while Nahida is in her shrine; she notices it once a second.
+/// Electro characters shorten the interval while Nahida is in her shrine; she notices it once a second.
 fn update_interval(sim: &mut Sim, c: usize) {
     let lvl = sim.chars[c].talent_burst() as usize;
     let electro = state(sim, c).electro;

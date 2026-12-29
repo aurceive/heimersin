@@ -1,5 +1,5 @@
 //! Illuga (geo, polearm): his skill and burst raise the crit of the party's geo damage. Under the burst a song adds
-//! his mastery to the geo hits of the active hero; every hit spends a quill, and constructs bring more of them.
+//! his mastery to the geo hits of the active character; every hit spends a quill, and constructs bring more of them.
 
 use std::collections::BTreeMap;
 
@@ -152,7 +152,7 @@ fn sing(sim: &mut Sim, c: usize) {
     }
 }
 
-/// C4: more defense for the active hero while the song lasts.
+/// C4: more defense for the active character while the song lasts.
 fn c4(sim: &mut Sim, c: usize, src: i32) {
     if st_of(sim, c).c4_src != src || !sim.status_active(c, BURST_KEY) {
         return;
@@ -182,10 +182,10 @@ fn song(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     if atk.info.element != Element::Geo || atk.info.actor != sim.player.active || !sim.status_active(c, BURST_KEY) || st_of(sim, c).quills <= 0 {
         return;
     }
-    let (lvl, heroes) = (sim.chars[c].talent_burst() as usize, a4_count(sim, c));
+    let (lvl, characters) = (sim.chars[c].talent_burst() as usize, a4_count(sim, c));
     let k = match atk.info.attack_tag {
-        tag::ELEMENTAL_BURST | tag::ELEMENTAL_ART | tag::ELEMENTAL_ART_HOLD | tag::NORMAL | tag::EXTRA | tag::PLUNGE => t::BURST_BUFF_GEO[lvl] + A4_GEO[heroes],
-        tag::DIRECT_LUNAR_CRYSTALLIZE => t::BURST_BUFF_LCR[lvl] + A4_LUNAR[heroes],
+        tag::ELEMENTAL_BURST | tag::ELEMENTAL_ART | tag::ELEMENTAL_ART_HOLD | tag::NORMAL | tag::EXTRA | tag::PLUNGE => t::BURST_BUFF_GEO[lvl] + A4_GEO[characters],
+        tag::DIRECT_LUNAR_CRYSTALLIZE => t::BURST_BUFF_LCR[lvl] + A4_LUNAR[characters],
         _ => return,
     };
     atk.info.flat_dmg += k * sim.char_stat(c, st::EM);

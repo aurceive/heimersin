@@ -15,12 +15,12 @@ use super::beam::{self, Opts, Team};
 use ananke::sim::eval::{Code, Fight};
 use super::measure::Measure;
 
-/// A rotation: the actions of each circle as indices into the team's list. All circles from the second on are the same.
+/// A rotation: the actions of each round as indices into the team's list. All rounds from the second on are the same.
 pub type Rot = Vec<Vec<u8>>;
 
-/// All circles from the second on are the same.
-pub fn even<T: PartialEq>(circles: &[T]) -> bool {
-    circles.iter().skip(2).all(|c| *c == circles[1])
+/// All rounds from the second on are the same.
+pub fn even<T: PartialEq>(rounds: &[T]) -> bool {
+    rounds.iter().skip(2).all(|c| *c == rounds[1])
 }
 
 /// Правка на месте круга.
@@ -88,7 +88,7 @@ pub fn surer(new: &[f64], old: &[f64]) -> bool {
     a > 1e-6 && a > (d.iter().map(|x| (x - a).powi(2)).sum::<f64>() / (n * n)).sqrt()
 }
 
-/// Where the last circle starts.
+/// Where the last round starts.
 fn start(r: &Rot) -> usize {
     r[..r.len() - 1].iter().map(Vec::len).sum()
 }
@@ -164,8 +164,8 @@ impl<'a> Polish<'a> {
         None
     }
 
-    pub fn read(&self, circles: &[String]) -> Option<Rot> {
-        circles.iter().map(|c| acts::actions(&self.team.list, &self.team.names, c)).collect()
+    pub fn read(&self, rounds: &[String]) -> Option<Rot> {
+        rounds.iter().map(|c| acts::actions(&self.team.list, &self.team.names, c)).collect()
     }
     pub fn write(&self, r: &Rot) -> Vec<String> {
         r.iter().map(|c| acts::text(&self.team.list, &self.team.names, c)).collect()
@@ -191,8 +191,8 @@ impl<'a> Polish<'a> {
 
     /// Доиграть бой действиями `rest`; DPS или `None`, если что-то невозможно, кругов меньше или бой кончился раньше, чем
     /// началось действие `last` — первое в последнем круге: значит, в одной записи кругов больше одного.
-    /// The same if all the circles are already closed by then and only the swap that ends the fight is still to come. `None`
-    /// if the last circle has already begun.
+    /// The same if all the rounds are already closed by then and only the swap that ends the fight is still to come. `None`
+    /// if the last round has already begun.
     fn finish<'b>(&self, v: &[Fight], rest: impl Iterator<Item = &'b u8> + Clone, last: Option<usize>, pace: Option<&Pace>) -> Option<f64> {
         let mut sum = 0.0;
         // отставание от исходной на уже сыгранных раскладах, с весами
@@ -248,7 +248,7 @@ impl<'a> Polish<'a> {
         self.legal(r).then(|| self.finish(&self.roots[first], r.iter().flatten(), Some(start(r)), None))?
     }
 
-    /// Makes the circles of any rotation the same: repeats the one that gives the most DPS, after the original first circle
+    /// Makes the rounds of any rotation the same: repeats the one that gives the most DPS, after the original first round
     /// or after itself. If none is playable, tries again with bursts only when ready. With DPS; `None` if nothing works.
     pub fn level(&self, r: &Rot) -> Option<(f64, Rot)> {
         let soft = |c: &Vec<u8>| -> Vec<u8> {
@@ -664,7 +664,7 @@ impl<'a> Polish<'a> {
             k += 1;
             idle += 1;
             let found = beam::pass(self.m, self.m, self.team, &self.write(&x), d, o, 1).0.into_iter().next();
-            if let Some((b, r)) = found.and_then(|b| self.level(&self.read(&b.circles)?)).filter(|b| b.0 > d) {
+            if let Some((b, r)) = found.and_then(|b| self.level(&self.read(&b.rounds)?)).filter(|b| b.0 > d) {
                 log("пучок", b);
                 idle = 0;
                 (d, x) = self.descend(&r, true, 0, late, log)?;

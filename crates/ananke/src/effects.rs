@@ -89,9 +89,9 @@ pub struct Effect {
     /// Ключ модификатора или статуса в ananke; эффект без модификатора — со знаком `~`.
     pub id: String,
     pub name: String,
-    /// Откуда: `char:<герой>:<талант>`, `set:<сет>:<число>`, `weapon:<оружие>`, `squad:<что>`.
+    /// Откуда: `char:<герой>:<талант>`, `set:<сет>:<число>`, `weapon:<оружие>`, `team:<что>`.
     pub source: String,
-    /// Чей это эффект: герой, а у сетов и оружия — носитель (по умолчанию из `source`); `squad` —
+    /// Чей это эффект: герой, а у сетов и оружия — носитель (по умолчанию из `source`); `team` —
     /// эффект отряда (поле, реакции, резонанс).
     #[serde(default)]
     pub owner: Option<String>,
@@ -212,7 +212,7 @@ impl Effect {
 
 /// Что доступно отряду: способности и эффекты; у недоступных — недостающие требования.
 #[derive(Debug, Default)]
-pub struct Squad {
+pub struct TeamEffects {
     pub caps: std::collections::BTreeSet<String>,
     /// Кто что даёт: способность → герои или эффекты.
     pub by: BTreeMap<String, std::collections::BTreeSet<String>>,
@@ -224,11 +224,11 @@ pub struct Squad {
 /// (`capability`, `apply`), резонанс (`resonance:<стихия>` — два героя одной стихии в отряде из
 /// четырёх) и от доступных эффектов (`provides`), до неподвижной точки. Эффект доступен, если его
 /// хозяин в отряде и есть все требуемые способности.
-pub fn resolve(lib: &File, chars: &[(String, String)]) -> Squad {
-    let mut sq = Squad::default();
-    // `squad` — эффекты отряда (поле, реакции, резонанс): хозяин всегда в отряде
-    let inside = |c: &str| c == "squad" || chars.iter().any(|x| x.0 == c);
-    let add = |sq: &mut Squad, cap: String, who: String| {
+pub fn resolve(lib: &File, chars: &[(String, String)]) -> TeamEffects {
+    let mut sq = TeamEffects::default();
+    // `team` — эффекты отряда (поле, реакции, резонанс): хозяин всегда в отряде
+    let inside = |c: &str| c == "team" || chars.iter().any(|x| x.0 == c);
+    let add = |sq: &mut TeamEffects, cap: String, who: String| {
         sq.caps.insert(cap.clone());
         sq.by.entry(cap).or_default().insert(who);
     };
@@ -249,7 +249,7 @@ pub fn resolve(lib: &File, chars: &[(String, String)]) -> Squad {
         }
         for (e, k) in n {
             if k >= 2 {
-                add(&mut sq, format!("resonance:{e}"), "squad".into());
+                add(&mut sq, format!("resonance:{e}"), "team".into());
             }
         }
     }

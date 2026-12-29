@@ -1,5 +1,5 @@
 //! Baizhu (dendro, catalyst): the sprite of his skill strikes three times and heals everyone; the shields of his burst
-//! come one after another, and each heals, strikes and strengthens the dendro reactions of the hero on the field.
+//! come one after another, and each heals, strikes and strengthens the dendro reactions of the character on the field.
 
 use std::collections::BTreeMap;
 
@@ -88,7 +88,7 @@ fn spiritvein(sim: &mut Sim, c: usize) {
     sim.queue_attack(ai, ap, 21, 29, vec![]);
 }
 
-/// The hero on the field is healed and gets A4.
+/// The character on the field is healed and gets A4.
 fn shield_heal(sim: &mut Sim, c: usize) {
     let l = sim.chars[c].talent_burst() as usize;
     let (hp, to) = (sim.char_max_hp(c) * t::BURST_HEAL_P_P[l] + t::BURST_HEAL_FLAT[l], sim.player.active);
@@ -154,7 +154,7 @@ fn fly_on((c, ai, snap, struck): (usize, AttackInfo, Snapshot, i32)) -> Option<C
     })
 }
 
-/// C2: once in five seconds a hit of the hero on the field sends one more sprite.
+/// C2: once in five seconds a hit of the character on the field sends one more sprite.
 fn c2(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Damage { target, atk, .. } = a else { return };
     if atk.info.actor != sim.player.active || sim.status_active(c, "baizhu-c2-icd") {

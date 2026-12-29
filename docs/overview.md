@@ -9,19 +9,19 @@ in the [archive](archive/overview-2026-12-22.md).
 | Part | State |
 | --- | --- |
 | **Site** | The Base, own teams, inventory, artifact picking and rotation search, all calculated in the browser ([site.md](site.md)) |
-| **Base** | 28 squads, 54 rotations, 9 301 calculations by engine version 5 ([base.md](base.md)) |
-| **ananke** | 131 heroes, 253 weapons and 34 sets with their four-piece bonus ([architecture.md](architecture.md)) |
+| **Base** | 28 teams, 54 rotations, 9 301 calculations by engine version 5 ([base.md](base.md)) |
+| **ananke** | 131 characters, 253 weapons and 34 sets with their four-piece bonus ([architecture.md](architecture.md)) |
 | **Damage formula** | Made from the fight itself and equal to it to the last bit ([journal.md](journal.md)) |
 | **Rotation search** | From nothing in a minute, the same code on the site ([search/solve.md](search/solve.md)) |
 | **Proof** | The best rotation is proven for one pair without reactions ([proof/proof.md](proof/proof.md)) |
 
-Not made: sign-in and publishing by users, proof for large squads, conditions of private squads.
+Not made: sign-in and publishing by users, proof for large teams, conditions of private teams.
 
 ## How solid it is
 
 **Checked independently**
 
-- Fights of ported heroes match the original gcsim hit by hit. Kachina, Nefer, Vesna and Lohen are not in gcsim, and it
+- Fights of ported characters match the original gcsim hit by hit. Kachina, Nefer, Vesna and Lohen are not in gcsim, and it
   treats Mitya differently from the game: they have no such reference ([characters/ported.md](characters/ported.md)).
 - The formula and the browser module give the same numbers as the ordinary fight.
 - Every number of the base can be repeated to the last bit.
@@ -30,7 +30,7 @@ Not made: sign-in and publishing by users, proof for large squads, conditions of
 
 - Every rotation and build of the base. Two runs of the search from nothing differ by 1–3 %.
 - Weapons and sets were mostly tried one at a time, with the rotation staying the same.
-- On the pair with a known answer the search from nothing stopped 2.5 % below it. For large squads the gap is unknown.
+- On the pair with a known answer the search from nothing stopped 2.5 % below it. For large teams the gap is unknown.
 
 **Known to differ from the game**
 

@@ -1,6 +1,6 @@
 # Общие эффекты отряда: поле Полярной звезды (звёздные реакции) и резонанс стихий.
 # Схема записи — crates/ananke/src/effects.rs; сверка с боем — `effects check config.txt`;
-# что доступно отряду по составу — `effects squad config.txt`.
+# что доступно отряду по составу — `effects team config.txt`.
 
 # Поле открывается, если в отряде есть: преобразователь сверхпроводимости в звёздную проводимость,
 # нанесение электро и нанесение крио (на поле или вне поля — любое).
@@ -26,8 +26,8 @@ evidence = { kind = "code", note = "kits/odette.rs, init" }
 [[effect]]
 id = "~superconduct"
 name = "Сверхпроводимость: электро по крио или крио по электро"
-source = "squad:reaction"
-owner = "squad"
+source = "team:reaction"
+owner = "team"
 trigger = { on = "element_applied", by = "any" }
 target = "enemy"
 requires = ["apply:electro", "apply:cryo"]
@@ -38,8 +38,8 @@ evidence = { kind = "code", note = "react.rs; со звёздными реакц
 [[effect]]
 id = "~polestar-field-open"
 name = "Поле Полярной звезды: открытие"
-source = "squad:stellar-conduct"
-owner = "squad"
+source = "team:stellar-conduct"
+owner = "team"
 trigger = { on = "superconduct", by = "any" }
 target = "field"
 requires = ["enable:stellar_conduct", "reaction:superconduct"]
@@ -53,8 +53,8 @@ note = "Поле стоит там, где был игрок в момент р�
 [[effect]]
 id = "~polestar-field-stacks"
 name = "Поле Полярной звезды: стаки и множитель Stellar-Conduct"
-source = "squad:stellar-conduct"
-owner = "squad"
+source = "team:stellar-conduct"
+owner = "team"
 trigger = { on = "field_refresh", by = "any" }
 target = "field"
 requires = ["field:polestar"]
@@ -68,8 +68,8 @@ evidence = { kind = "code", note = "react.rs: счёт раз в 240 кадро�
 [[effect]]
 id = "polestar-field"
 name = "Поле Полярной звезды: отметка у героя"
-source = "squad:stellar-conduct"
-owner = "squad"
+source = "team:stellar-conduct"
+owner = "team"
 trigger = { on = "field_refresh", by = "any" }
 target = "team"
 requires = ["field:polestar"]
@@ -81,8 +81,8 @@ evidence = { kind = "code" }
 [[effect]]
 id = "polestar-field-cryo"
 name = "Поле Полярной звезды: крио урон"
-source = "squad:stellar-conduct"
-owner = "squad"
+source = "team:stellar-conduct"
+owner = "team"
 trigger = { on = "field_refresh", by = "any" }
 target = "team"
 requires = ["field:polestar"]
@@ -95,8 +95,8 @@ evidence = { kind = "code" }
 [[effect]]
 id = "polestar-field-electro"
 name = "Поле Полярной звезды: электро урон"
-source = "squad:stellar-conduct"
-owner = "squad"
+source = "team:stellar-conduct"
+owner = "team"
 trigger = { on = "field_refresh", by = "any" }
 target = "team"
 requires = ["field:polestar"]
@@ -109,8 +109,8 @@ evidence = { kind = "code" }
 [[effect]]
 id = "polestar-field-phys-shred"
 name = "Поле Полярной звезды: физ. сопротивление врага"
-source = "squad:stellar-conduct"
-owner = "squad"
+source = "team:stellar-conduct"
+owner = "team"
 trigger = { on = "field_refresh", by = "any" }
 target = "enemy"
 requires = ["field:polestar"]
@@ -124,8 +124,8 @@ evidence = { kind = "code" }
 [[effect]]
 id = "cryo-res"
 name = "Резонанс крио: крит. шанс"
-source = "squad:resonance-cryo"
-owner = "squad"
+source = "team:resonance-cryo"
+owner = "team"
 trigger = { on = "always", by = "any" }
 target = "team"
 requires = ["resonance:cryo"]

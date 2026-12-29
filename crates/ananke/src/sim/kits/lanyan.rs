@@ -75,7 +75,7 @@ fn new_shield(sim: &mut Sim, c: usize, ele: Element) {
     shield(sim, c, ele, hp, sim.f + 750);
 }
 
-/// C2: normal attacks of the shielded hero mend the shield.
+/// C2: normal attacks of the shielded character mend the shield.
 fn mend(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Hit { atk, .. } = a else { return };
     if atk.info.actor != sim.player.active || atk.info.attack_tag != tag::NORMAL {

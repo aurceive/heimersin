@@ -2,7 +2,7 @@
 
     python tools/study/relief.py отряд папка ротация.txt [-starts папка_ротаций] [-o страница.html]
 
-Отряды — `user` и `flins`: места круга, паузы и роллы заданы для них в `SQUADS`, страница — `relief/отряд.html`. Каждый
+Отряды — `user` и `flins`: места круга, паузы и роллы заданы для них в `TEAMS`, страница — `relief/отряд.html`. Каждый
 шаг пишет свой файл в `папка` и пропускается, если файл уже есть. Без `-starts` карта вершин строится от самой ротации,
 отойдя на 2–16 правок. Считает `relief` и `score`: из `target/release`, а если их нет — из `target/quick`.
 """
@@ -12,7 +12,7 @@ import numpy as np
 
 sys.stdout.reconfigure(encoding="utf-8")
 ap = argparse.ArgumentParser()
-ap.add_argument("squad", choices=["user", "flins"])
+ap.add_argument("team", choices=["user", "flins"])
 ap.add_argument("dir")
 ap.add_argument("rotation")
 ap.add_argument("-starts")
@@ -156,12 +156,12 @@ def trade(who, er, stats):
     return n
 
 
-SQUADS = {
+TEAMS = {
     # условия, для которых рельеф user снят: без задержки перед действиями
     "user": dict(circle=user, first=True, carry="anastasya", gear=user_gear, lag=["-lag", "0,0"], mode=["-lag", "0,0"], peaks=["-lag", "0,0"], waits=[], check=[]),
     "flins": dict(circle=flins, first=False, carry="flins", gear=lambda e, d: {"flins": trade("flins", e, ["atk%", "cr", "cd"]), "sucrose": trade("sucrose", d, ["atk%", "em", "cr"])}, lag=[], mode=["-energy", 6], peaks=["-rolls", 4], waits=["-energy", 24], check=["-energy", 100]),
 }
-Q = SQUADS[a.squad]
+Q = TEAMS[a.team]
 
 
 def tokens(c):
@@ -246,7 +246,7 @@ def pauses(tag, name, mode):
 
 sixth("", "six.out")
 pauses("", "wait", Q["waits"] or Q["mode"])
-if a.squad != "user":
+if a.team != "user":
     # то же без задержки и без случайности: чтобы увидеть, что она меняет
     sixth("0", "six_det.out", ["-lag", "0,0"])
     pauses("0", "wait_det", ["-lag", "0,0"])
@@ -300,7 +300,7 @@ for z, e in zip(Z, E):
     cells.setdefault((z.count(0), z.count(1), z.count(2)), []).append(e)
 J["tri"] = {"cells": [[*k, None if np.isnan(e).all() else round(np.nanmax(e))] for k, e in cells.items()]}
 
-page = open(os.path.join(here, "relief", a.squad + ".html"), encoding="utf8").read()
+page = open(os.path.join(here, "relief", a.team + ".html"), encoding="utf8").read()
 for k, f in (("/*CSS*/", "lib.css"), ("/*LIB*/", "lib.js")):
     page = page.replace(k, open(os.path.join(here, "relief", f), encoding="utf8").read())
 page = page.replace("/*DATA*/", json.dumps(J, separators=(",", ":"), ensure_ascii=False))

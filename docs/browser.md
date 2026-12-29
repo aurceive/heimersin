@@ -25,7 +25,7 @@ sh tools/web.sh
 python -m http.server 4777 --bind 127.0.0.1 --directory target/web
 ```
 
-Open <http://127.0.0.1:4777/>, paste the build of a squad and press «Искать». The page is `crates/web/page`.
+Open <http://127.0.0.1:4777/>, paste the build of a team and press «Искать». The page is `crates/web/page`.
 
 ## Measurements
 
@@ -41,9 +41,9 @@ Open <http://127.0.0.1:4777/>, paste the build of a squad and press «Искат
 - **Memory:** 9–15 MB per thread. The limit of the browser is about 4 GB per thread.
 - **Vector instructions** (SIMD) hardly help, 0–6 %.
 
-**The search from nothing,** a minute and 8–12 s more for the last steps, 10 threads, one run per squad:
+**The search from nothing,** a minute and 8–12 s more for the last steps, 10 threads, one run per team:
 
-| Squad | Browser | Record | Share |
+| Team | Browser | Record | Share |
 | --- | ---: | ---: | ---: |
 | user | 251 756 ± 198 | 253 317 | 99.4 % |
 | Varka | 123 449 ± 61 | 124 027 | 99.5 % |

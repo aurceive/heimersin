@@ -10,7 +10,7 @@
 | [expressions.md](expressions.md) | Как урон сделать выражением от сборки | [closed-paths.md](../proof/closed-paths.md) |
 | [overview-2026-12-22.md](overview-2026-12-22.md) | The overview of the project up to 2026-12-23, with cancelled results | [overview.md](../overview.md) |
 | [session-2026-12-26.md](session-2026-12-26.md) | The log of one long session, 2026-12-26 and 2026-12-27 | [backlog.md](../backlog.md) |
-| [squads-2026-12-23.md](squads-2026-12-23.md) | How the squads were ported and searched, trials of other squads | [squads.md](../squads.md) |
+| [squads-2026-12-23.md](squads-2026-12-23.md) | How the squads were ported and searched, trials of other squads | [squads.md](../teams.md) |
 | [pages-choice.md](pages-choice.md) | Variants of the structure of the pages and the choice | [pages.md](../pages.md) |
 | [interface-2026-12-27.md](interface-2026-12-27.md) | The screen-by-screen comparison with Stellar Optimizer | [interface.md](../interface.md) |
 | [architecture.md](architecture.md) | Исходное устройство ananke и pronoia с подробностями сделанного | [architecture.md](../architecture.md) |

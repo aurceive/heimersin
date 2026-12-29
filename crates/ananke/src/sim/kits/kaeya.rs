@@ -1,5 +1,5 @@
-//! Kaeya (cryo, sword): icicles circle the active hero. Enemies here never die and
-//! nobody attacks the heroes, so C2 and C4 (a shield below 20% HP) are left out.
+//! Kaeya (cryo, sword): icicles circle the active character. Enemies here never die and
+//! nobody attacks the characters, so C2 and C4 (a shield below 20% HP) are left out.
 
 use std::collections::BTreeMap;
 

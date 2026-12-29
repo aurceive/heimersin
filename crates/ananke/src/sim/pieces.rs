@@ -93,7 +93,7 @@ impl Pieces {
             }
             let Some(c) = acts.first().map(|a| a.char) else { return Err(format!("line {}: no actions", n + 1)) };
             if acts.iter().any(|a| a.char != c) {
-                return Err(format!("line {}: a piece is one hero's actions", n + 1));
+                return Err(format!("line {}: a piece is one character's actions", n + 1));
             }
             list.push(Piece { name: name.trim().to_string(), char: c, code, acts });
         }

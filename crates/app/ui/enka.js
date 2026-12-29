@@ -14,7 +14,7 @@ function readShowcase(v) {
   for (const a of v?.avatarInfoList || []) {
     const id = AVATARS[a.avatarId] || AVATARS[`${a.avatarId}-${a.skillDepotId}`], [key, ...talents] = id || [];
     if (!everyone[key]) { odd++; continue; }
-    const prop = n => +(a.propMap?.[n]?.val ?? 0), location = mineHero(key) || wearer(key) === 'traveler' ? goodName(key) : newHero(key).key, one = {key, artifacts: [], character: {key: newHero(key).key, level: prop(4001) || 1, ascension: prop(1002), constellation: Math.min(6, a.talentIdList?.length || 0),
+    const prop = n => +(a.propMap?.[n]?.val ?? 0), location = mineCharacter(key) || wearer(key) === 'traveler' ? goodName(key) : newCharacter(key).key, one = {key, artifacts: [], character: {key: newCharacter(key).key, level: prop(4001) || 1, ascension: prop(1002), constellation: Math.min(6, a.talentIdList?.length || 0),
       talent: Object.fromEntries(['auto', 'skill', 'burst'].map((t, n) => [t, a.skillLevelMap?.[talents[n]] || 1]))}};
     for (const e of a.equipList || []) {
       if (e.weapon) {
@@ -72,8 +72,8 @@ function showcaseForm() {
       localStorage.setItem('uid', uid);
       if (!list.length) return box.replaceChildren(h('div', {class: 'note calm'}, T('No characters are shown. In the game open your profile, put characters on display and allow their details to be seen. It takes a few minutes to appear.')));
       const add = h('button', {type: 'button', class: 'main', onclick: () => { const some = list.filter(x => on.has(x)); shut(); putMine(m => { for (const p of PARTS) m[p] ||= []; addShowcase(m, some); }, route, T('Added from the game: {0}', many(some.length, 'character', 'characters'))); }}, T('Add to mine'));
-      box.replaceChildren(...[h('div', {class: 'shown'}, list.map(x => h('button', {type: 'button', class: 'shown-hero', 'aria-pressed': 'true', style: tint(x.key), onclick: e => { if (!on.delete(x)) on.add(x); e.currentTarget.setAttribute('aria-pressed', String(on.has(x))); add.disabled = !on.size; }},
-        face(x.key, 'round'), h('span', {class: 'cut'}, h('b', {}, hero(x.key).name), h('span', {class: 'dim small'}, `${x.character.level} · C${x.character.constellation} · ${Object.values(x.character.talent).join('/')}`))))),
+      box.replaceChildren(...[h('div', {class: 'shown'}, list.map(x => h('button', {type: 'button', class: 'shown-character', 'aria-pressed': 'true', style: tint(x.key), onclick: e => { if (!on.delete(x)) on.add(x); e.currentTarget.setAttribute('aria-pressed', String(on.has(x))); add.disabled = !on.size; }},
+        face(x.key, 'round'), h('span', {class: 'cut'}, h('b', {}, character(x.key).name), h('span', {class: 'dim small'}, `${x.character.level} · C${x.character.constellation} · ${Object.values(x.character.talent).join('/')}`))))),
         empty(T('Their weapons and artifacts are added too. What you have already is updated, nothing else changes.')), odd > 0 && empty(T('Not in the catalog yet and left out: {0}', odd)), h('div', {class: 'row'}, add)].filter(Boolean));
     } catch (err) { box.replaceChildren(h('div', {class: 'note'}, err.message)); } finally { go.disabled = false; }
   }}, input, go);

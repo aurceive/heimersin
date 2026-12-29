@@ -1,4 +1,4 @@
-//! Yaoyao (dendro, polearm): her Yuegui throws radishes that hit an enemy or, when the active hero has 70 % HP or less,
+//! Yaoyao (dendro, polearm): her Yuegui throws radishes that hit an enemy or, when the active character has 70 % HP or less,
 //! fall at their feet and heal. No plunging attacks: gcsim has none.
 
 use std::collections::BTreeMap;
@@ -22,7 +22,7 @@ pub struct Yaoyao;
 struct State {
     /// The Yuegui of the burst, all of them leave with it.
     jumping: Vec<i32>,
-    /// A4 of every hero: the radish that the healing counts from.
+    /// A4 of every character: the radish that the healing counts from.
     a4: [i32; 4],
 }
 

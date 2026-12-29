@@ -55,7 +55,7 @@ struct Member {
     /// Mean frames from the summoning to the first strike and between strikes.
     first: f64,
     every: f64,
-    /// Share of HP a strike takes from every hero above half.
+    /// Share of HP a strike takes from every character above half.
     price: f64,
     travel: i32,
     radius: f64,
@@ -193,7 +193,7 @@ fn salon_strike(sim: &mut Sim, &(c, i, At(src), n): &(usize, usize, At, i32)) {
             continue;
         }
         payers += 1;
-        // the hero is out of reach during the burst animation, but the strike is as strong
+        // the character is out of reach during the burst animation, but the strike is as strong
         if sim.player.active != h || sim.current_state() != AnimState::Burst {
             sim.drain(h, m.price);
         }
@@ -270,7 +270,7 @@ fn fanfare(sim: &Sim, c: usize) -> Num {
     if sim.status_active(c, BURST_KEY) { state(sim, c).fanfare.min(max_fanfare(sim, c)) } else { lit(0.0) }
 }
 
-/// A change of a hero's HP by a share. Changes come in waves: those within half a second wait for its end.
+/// A change of a character's HP by a share. Changes come in waves: those within half a second wait for its end.
 fn hp_changed(sim: &mut Sim, c: usize, share: Num) {
     if !sim.status_active(c, BURST_KEY) {
         return;
@@ -552,7 +552,7 @@ impl Kit for Furina {
     }
 
     fn next_queue_item_is_valid(&self, sim: &Sim, c: usize, _k: usize, a: Action, _p: &Params) -> KResult<()> {
-        // unlike most sword heroes, she can start with a charged attack
+        // unlike most sword characters, she can start with a charged attack
         if a == Action::Charge { Ok(()) } else { sim.default_next_queue_item_is_valid(c, a) }
     }
 

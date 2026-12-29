@@ -1,4 +1,4 @@
-// Made by tools/stellar/add_hero.py from the data of Stellar Optimizer; do not edit.
+// Made by tools/stellar/add_character.py from the data of Stellar Optimizer; do not edit.
 
 //! Talent numbers of Vesna, in the order of the game: by number, then by talent level minus one.
 

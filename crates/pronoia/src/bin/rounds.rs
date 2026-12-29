@@ -234,14 +234,14 @@ fn main() {
     let src = std::fs::read_to_string(&files[0]).expect("read rotation");
     let head: String = src.lines().take_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect();
     let active = src.lines().find(|l| l.starts_with("active")).expect("active").to_string();
-    let circles = |src: &str| -> Vec<String> {
+    let split = |src: &str| -> Vec<String> {
         src.lines().skip_while(|l| !l.starts_with("active")).skip(1).map(|l| fold(l.trim()).trim_end_matches(';').to_string()).filter(|l| !l.is_empty()).collect()
     };
-    let mut rot = circles(&src);
-    let more: Vec<String> = more.iter().flat_map(|p| circles(&std::fs::read_to_string(p).expect("read -more"))).collect();
+    let mut rot = split(&src);
+    let more: Vec<String> = more.iter().flat_map(|p| split(&std::fs::read_to_string(p).expect("read -more"))).collect();
     let m = |n: usize| Measure::new(2400 * n as i32, n as u32).with_energy_arg(energy.as_deref(), fixed, 64);
     if rot.len() != rounds {
-        rot = m(rounds).circles(&src).expect("fight");
+        rot = m(rounds).rounds(&src).expect("fight");
         println!("программа развёрнута в круги:");
         rot.iter().for_each(|r| println!("  {r}"));
     }

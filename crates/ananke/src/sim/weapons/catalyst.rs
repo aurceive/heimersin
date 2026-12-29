@@ -200,7 +200,7 @@ pub(super) fn new(sim: &mut Sim, c: usize, key: &str, r: f64, ck: &str) -> bool 
                             continue;
                         }
                         marked.push(e);
-                        let stat = e.dmg_stat().expect("a hero's element");
+                        let stat = e.dmg_stat().expect("a character's element");
                         sim.add_mod(i, Mod::stat_const(&format!("hakushin-{}-buff", e.name()), 360, Some(stat), stats(&[(stat, v)])).hitlag());
                     }
                     for e in marked {
@@ -638,7 +638,7 @@ pub(super) fn init(sim: &mut Sim, c: usize, key: &str, r: f64, ck: &str) {
                 always(sim, i, &format!("a-thousand-floating-dreams-party-{ck}"), stats(&[(st::EM, 38.0 + 2.0 * r)]));
             }
             let mut m = stats(&[(st::EM, (24.0 + 8.0 * r) * same)]);
-            m[e.dmg_stat().expect("a hero's element")] = num((0.06 + 0.04 * r) * other);
+            m[e.dmg_stat().expect("a character's element")] = num((0.06 + 0.04 * r) * other);
             always(sim, c, "a-thousand-floating-dreams", m);
         }
         "hymnofthemaelstrom" => {
@@ -777,7 +777,7 @@ fn jade_falls(sim: &mut Sim, c: usize, r: f64) {
     sim.queue_char_task(c, (c, f, energy), give, 142);
     let k = 0.001 + 0.002 * r;
     let v = (sim.char_max_hp(c) * 0.001 * k).min(0.04 + 0.08 * r);
-    let stat = sim.chars[c].element.dmg_stat().expect("a hero's element");
+    let stat = sim.chars[c].element.dmg_stat().expect("a character's element");
     let mut m = zero_stats();
     m[stat] = v;
     sim.add_mod(c, Mod::stat_const("jadefall-buff", 180, Some(stat), m).hitlag());

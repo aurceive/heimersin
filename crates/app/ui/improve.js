@@ -22,10 +22,10 @@ const suitsKept = (list, next) => {
 };
 
 async function improve(k) {
-  const e = ed, m = pack(e.model), i = m.heroes.findIndex(x => x.key === k), x = m.heroes[i], list = piecesOf(e.model.heroes[i])?.list;
+  const e = ed, m = pack(e.model), i = m.characters.findIndex(x => x.key === k), x = m.characters[i], list = piecesOf(e.model.characters[i])?.list;
   if (!list) return;
-  const run = improving = {done: 0, all: 0, e, k}, base = {...m, heroes: m.heroes.map(y => ({...y, own: y.own || asSums(y)}))}, key = flat(m) + e.lag;
-  const dressed = next => { const y = clone(x); wearArtifacts(y, next); return {...base, heroes: base.heroes.map((z, n) => n === i ? y : z)}; };
+  const run = improving = {done: 0, all: 0, e, k}, base = {...m, characters: m.characters.map(y => ({...y, own: y.own || asSums(y)}))}, key = flat(m) + e.lag;
+  const dressed = next => { const y = clone(x); wearArtifacts(y, next); return {...base, characters: base.characters.map((z, n) => n === i ? y : z)}; };
   const instead = (old, piece) => [...list.filter(y => y !== old), piece];
   try {
     drawImprove();
@@ -37,13 +37,13 @@ async function improve(k) {
       return (await playMany(models, e.lag, () => improving === run, () => { run.done++; drawImprove(); })).map(r => r && versus(r.each, was.each));
     };
     const stats = [...TRY_STATS, ...DAMAGE.filter(d => list.some(y => y.mainStatKey === d)).map(d => GOOD_STAT[d])], size = s => HALF * (ROLL[GOOD_OF[s]] || 5.83);
-    const rolls = await all(stats.map(s => { const y = clone(x), n = size(s); y.own[s] = (y.own[s] || 0) + (GOOD_OF[s].endsWith('_') ? n / 100 : n); return {...base, heroes: base.heroes.map((z, j) => j === i ? y : z)}; }));
+    const rolls = await all(stats.map(s => { const y = clone(x), n = size(s); y.own[s] = (y.own[s] || 0) + (GOOD_OF[s].endsWith('_') ? n / 100 : n); return {...base, characters: base.characters.map((z, j) => j === i ? y : z)}; }));
     if (improving !== run) return;
     // the use of one roll, and of a whole piece by adding its stats up
     const gain = Object.fromEntries(stats.map((s, n) => [GOOD_OF[s], Math.max(0, rolls[n]?.[0] || 0)])), per = k => (gain[k] || 0) / size(GOOD_STAT[k]);
     const value = y => per(y.mainStatKey) * mainValue(y) + y.substats.reduce((a, s) => a + (s.key ? per(s.key) * s.value : 0), 0);
     const five = Object.keys(SLOT).map(s => list.find(y => y.slotKey === s)).filter(Boolean), raw = five.filter(y => y.rarity === 5 && y.level < 20);
-    const spare = mine.artifacts.map((y, n) => n).filter(n => { const y = mine.artifacts[n]; return y.rarity === 5 && y.level < 20 && !list.includes(y) && !picking.out.has(pieceKey(y)) && (!y.location || wearer(y.location) === wearer(inSquad(k))); }).map(n => {
+    const spare = mine.artifacts.map((y, n) => n).filter(n => { const y = mine.artifacts[n]; return y.rarity === 5 && y.level < 20 && !list.includes(y) && !picking.out.has(pieceKey(y)) && (!y.location || wearer(y.location) === wearer(teamKey(k))); }).map(n => {
       const y = mine.artifacts[n], old = list.find(z => z.slotKey === y.slotKey), up = grown(y), next = instead(old, up);
       return {n, old, next, hope: value(up) - (old ? value(old) : 0), fits: suitsKept(list, next)};
     }).filter(y => y.fits && y.hope > 0).sort((a, b) => b.hope - a.hope).slice(0, 8);

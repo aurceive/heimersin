@@ -18,7 +18,7 @@ use std::time::Instant;
 
 use pronoia::search::fit::{self, Scorer};
 use pronoia::search::measure::{FAILED, Measure, SEARCH_SEED};
-use pronoia::build::{Art, Squad};
+use pronoia::build::{Art, TeamConfig};
 use pronoia::kqms::{SANDS, sub};
 use rayon::prelude::*;
 
@@ -77,11 +77,11 @@ fn main() {
         }
     }
     let src = std::fs::read_to_string(&files[0]).expect("read rotation");
-    let (squad, mut arts) = Squad::parse(&src).expect("builds");
+    let (team, mut arts) = TeamConfig::parse(&src).expect("builds");
     let m = Measure::new(14400, 6).with_lag_arg(lag.as_deref()).energy(energy.0, energy.1, energy.2, SEARCH_SEED);
-    let score = |m: &Measure, a: &[Art]| m.fight(&squad.text(a)).map_or(FAILED, |f| m.score(f));
+    let score = |m: &Measure, a: &[Art]| m.fight(&team.text(a)).map_or(FAILED, |f| m.score(f));
     let f = |a: &[Art]| score(&m, a);
-    let names: Vec<&str> = squad.at.iter().map(|x| x.0.as_str()).collect();
+    let names: Vec<&str> = team.at.iter().map(|x| x.0.as_str()).collect();
     let mut er: Vec<Option<u8>> = vec![None; names.len()];
     for x in fix.iter().flat_map(|f| f.split(',')) {
         let (n, k) = x.split_once('=').expect("-er имя=k");
@@ -104,7 +104,7 @@ fn main() {
         if fights {
             return climb(a, &er, &f, &names, &t, verbose);
         }
-        let s = Scorer::new(&m, &squad, a).expect("journal");
+        let s = Scorer::new(&m, &team, a).expect("journal");
         let v = fit::climb(&s, a, &er, &mut |v, k, b| {
             if verbose {
                 println!("  {v:.1}  {}: {}  ({:.0} с, проб {})", names[k], b.show(), t.elapsed().as_secs_f64(), s.made.lock().unwrap().1);
@@ -140,13 +140,13 @@ fn main() {
     }
     if check > 0 {
         let c = m.check(check);
-        let stats = |a: &[Art]| c.stats(&c.fight(&squad.text(a)).expect("fight"));
+        let stats = |a: &[Art]| c.stats(&c.fight(&team.text(a)).expect("fight"));
         let (s0, s1) = (stats(&start), stats(&arts));
         let (p, e) = s1.versus(&s0);
         println!("проверка, {check} других раскладов: начало {:.0} ± {:.0}, итог {:.0} ± {:.0} ({p:+.2} ± {e:.2}%), все ротации в {}", s0.mean, s0.se, s1.mean, s1.se, s1.whole);
     }
     if let Some(p) = out {
-        std::fs::write(&p, squad.text(&arts)).expect("write -o");
+        std::fs::write(&p, team.text(&arts)).expect("write -o");
         println!("сборка записана в {p}");
     }
 }

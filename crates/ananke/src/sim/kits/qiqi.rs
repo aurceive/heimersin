@@ -1,5 +1,5 @@
-//! Qiqi (cryo, sword): the herald of her skill circles the active hero, hits and heals; her talismans heal whoever hits
-//! the enemy. After her revelation (`revelation=0` turns it off) the herald strikes with the active hero and gives
+//! Qiqi (cryo, sword): the herald of her skill circles the active character, hits and heals; her talismans heal whoever hits
+//! the enemy. After her revelation (`revelation=0` turns it off) the herald strikes with the active character and gives
 //! particles, and Stellar reactions grow.
 
 use std::collections::BTreeMap;
@@ -186,7 +186,7 @@ fn heal_by_hit(sim: &mut Sim, a: &AttackCb<'_>, &c: &usize) {
     }
 }
 
-/// With the revelation the herald strikes the enemy that the active hero hits.
+/// With the revelation the herald strikes the enemy that the active character hits.
 fn strike_together(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Hit { target: TargetRef::Enemy(e), atk } = a else { return };
     let who = sim.player.active;

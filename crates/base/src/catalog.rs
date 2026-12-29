@@ -34,7 +34,7 @@ struct Raw {
 }
 
 pub struct Catalog {
-    pub heroes: HashMap<String, Item>,
+    pub characters: HashMap<String, Item>,
     pub weapons: HashMap<String, Item>,
     pub sets: HashMap<String, Item>,
 }
@@ -42,20 +42,20 @@ pub struct Catalog {
 pub static CATALOG: LazyLock<Catalog> = LazyLock::new(|| {
     let raw: Raw = serde_json::from_str(SOURCE).expect("the catalog");
     let by_key = |v: Vec<Item>| v.into_iter().map(|x| (x.key.clone(), x)).collect();
-    Catalog { heroes: by_key(raw.characters), weapons: by_key(raw.weapons), sets: by_key(raw.sets) }
+    Catalog { characters: by_key(raw.characters), weapons: by_key(raw.weapons), sets: by_key(raw.sets) }
 });
 
-pub fn hero_name(key: &str) -> &str {
+pub fn character_name(key: &str) -> &str {
     match key {
         // в каталоге у них только английские имена
         "anastasya" => "Анастасия",
         "danica" => "Даника",
-        k => CATALOG.heroes.get(k).map_or(k, |x| x.name.as_str()),
+        k => CATALOG.characters.get(k).map_or(k, |x| x.name.as_str()),
     }
 }
 
 /// Герой в составе отряда: у Путешественника важна только стихия, близнец — нет (`luminecryo` → `travelercryo`).
-pub fn in_squad(key: &str) -> String {
+pub fn team_key(key: &str) -> String {
     match key.strip_prefix("aether").or_else(|| key.strip_prefix("lumine")).filter(|e| !e.is_empty()) {
         Some(e) => format!("traveler{e}"),
         None => key.to_string(),
@@ -63,9 +63,9 @@ pub fn in_squad(key: &str) -> String {
 }
 
 /// Имя героя в составе отряда.
-pub fn squad_name(key: &str) -> String {
+pub fn team_name(key: &str) -> String {
     match key.strip_prefix("traveler") {
-        Some(e) => hero_name(&format!("lumine{e}")).replace("Люмин", "Путешественник"),
-        None => hero_name(key).to_string(),
+        Some(e) => character_name(&format!("lumine{e}")).replace("Люмин", "Путешественник"),
+        None => character_name(key).to_string(),
     }
 }

@@ -1,8 +1,8 @@
-//! A whole group of rotations scored at once (docs/theory/no-fights.md). A group is a frame, the casts of a circle in their
+//! A whole group of rotations scored at once (docs/theory/no-fights.md). A group is a frame, the casts of a round in their
 //! order, with every way to fill the gaps between them with attacks, dashes and the like.
 //!
-//! The price of a circle is a sum over neighbouring actions, over how many casts ago each cast was, and over how many
-//! actions a gap holds. All of these are known while the circle is being written from left to right, so the best filling
+//! The price of a round is a sum over neighbouring actions, over how many casts ago each cast was, and over how many
+//! actions a gap holds. All of these are known while the round is being written from left to right, so the best filling
 //! of a frame is found exactly (for these prices) by dynamic programming, without listing the fillings.
 
 use std::collections::HashMap;
@@ -51,7 +51,7 @@ impl Kinds {
         c.iter().copied().filter(|&a| self.cast[a as usize]).collect()
     }
 
-    /// Whether the circle is one of the fillings of its frame: every gap holds actions of the character before it, then of
+    /// Whether the round is one of the fillings of its frame: every gap holds actions of the character before it, then of
     /// the one after it, at most [`LONG`] each.
     pub fn fits(&self, c: &[u8]) -> bool {
         self.parts(c).is_some_and(|v| v.iter().all(|x| x.2 <= LONG))
@@ -91,7 +91,7 @@ fn step(f: &[u8], gap: usize, cast: bool, p2: u8, p1: u8, a: u8, mut add: impl F
     add(cell(3, p2, p1, a));
     let m = f.len();
     for k in 1..=if cast { BACK.1 } else { BACK.0 } {
-        // the circle repeats, so the casts before the first one are the last ones
+        // the round repeats, so the casts before the first one are the last ones
         add(cell(if cast { 5 } else { 4 } + 8 * k as u64, a, f[(gap + BACK.1 * m - k) % m], 0));
     }
 }
@@ -105,7 +105,7 @@ impl Prices {
         Prices { price: vec![0.0; CELLS], seen: vec![0; CELLS], rows: vec![], base: 0.0, doubt }
     }
 
-    /// Features of a circle, each with the number of times it occurs.
+    /// Features of a round, each with the number of times it occurs.
     fn row(k: &Kinds, c: &[u8]) -> Vec<(u32, f64)> {
         let f = k.frame(c);
         let (mut v, mut g, mut p2, mut p1) = (vec![], 0, NONE, NONE);
@@ -120,7 +120,7 @@ impl Prices {
         v.chunk_by(|a, b| a == b).map(|x| (x[0], x.len() as f64)).collect()
     }
 
-    /// Learns from circles and their DPS as a share of some constant.
+    /// Learns from rounds and their DPS as a share of some constant.
     pub fn learn(&mut self, k: &Kinds, data: &[(Vec<u8>, f64)]) {
         for (c, y) in data {
             let r = Self::row(k, c);
@@ -145,7 +145,7 @@ impl Prices {
         self.price[x as usize] - self.doubt / (1.0 + n as f64)
     }
 
-    pub fn circle(&self, k: &Kinds, c: &[u8]) -> f64 {
+    pub fn round(&self, k: &Kinds, c: &[u8]) -> f64 {
         self.base + Self::row(k, c).into_iter().map(|(x, v)| self.of(x) * v).sum::<f64>()
     }
 
@@ -225,7 +225,7 @@ impl Prices {
 mod tests {
     use super::*;
 
-    /// Two characters, one filler each: the answer agrees with the price of the circle it returns, and no other filling
+    /// Two characters, one filler each: the answer agrees with the price of the round it returns, and no other filling
     /// is dearer.
     #[test]
     fn the_best_filling_is_the_best() {
@@ -258,7 +258,7 @@ mod tests {
         let (s, c, size) = p.best(&k, &f);
         assert_eq!(k.frame(&c), f);
         assert!(k.fits(&c) && size > 1e9);
-        assert!((s - p.circle(&k, &c)).abs() < 1e-9);
-        assert!((0..3000).all(|_| p.circle(&k, &random()) <= s + 1e-9));
+        assert!((s - p.round(&k, &c)).abs() < 1e-9);
+        assert!((0..3000).all(|_| p.round(&k, &random()) <= s + 1e-9));
     }
 }

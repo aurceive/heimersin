@@ -4,17 +4,17 @@ What is stored, how a number is checked and how the base is filled. What it is f
 
 ## In short
 
-- **Two things are stored:** rotations and calculations. A squad is the set of characters of its rotations and has no record of its own.
+- **Two things are stored:** rotations and calculations. A team is the set of characters of its rotations and has no record of its own.
 - **The program checks the conditions.** What does not fit them does not get in.
 - **Every number can be repeated to the last bit.**
-- **Now it holds** 28 squads, 54 rotations and 9 301 calculations, all by engine version 5 (2026-12-29).
+- **Now it holds** 28 teams, 54 rotations and 9 301 calculations, all by engine version 5 (2026-12-29).
 - **It is a file of the project,** `base/base.json`; the site is built from it.
 
 ## Records
 
 | Record | Fields |
 | --- | --- |
-| **Rotation** | id, squad, author, day, characters by place, the text of six rounds |
+| **Rotation** | id, team, author, day, characters by place, the text of six rounds |
 | **Calculation** | id, rotation, energy (usual or none), gear, stats and constellations of the characters, engine and version, DPS with its error, the worst fight, in how many fights all rounds came together, the exact bits of the number, who counted |
 
 **One rotation, one record.** The id is made from the actions. Other spaces, short names, `attack:3` instead of three attacks or other
@@ -23,7 +23,7 @@ places of the characters give the same rotation, and it is not added twice. The 
 **Places are stored all the same:** Anastasya's seals are written by the number of a place. In the id a seal is named by the character, so
 moving characters does not change it.
 
-**The Traveler** is `travelercryo` in the squad, without a twin, and Aether or Lumine in the rotation and the gear.
+**The Traveler** is `travelercryo` in the team, without a twin, and Aether or Lumine in the rotation and the gear.
 
 **"Cannot be played" is an answer too:** the calculation is stored with a DPS of zero.
 
@@ -35,12 +35,12 @@ moving characters does not change it.
 | What | How it must be |
 | --- | --- |
 | Levels, talents | 90, 90, 10/10/10 |
-| Weapon | from the list of available ones, with its refinement; single ones once per squad |
+| Weapon | from the list of available ones, with its refinement; single ones once per team |
 | Sets | 4, 2 + 2, 2 or nothing |
 | Artifacts | KQMS: 20 free rolls within limits |
 | Enemy, energy, rules of the fight | standard |
 | Rotation | six rounds, the second to the sixth the same, one round per record |
-| **Constellations** | any: another constellation is another level of the squad, not a violation |
+| **Constellations** | any: another constellation is another level of the team, not a violation |
 
 ## Commands
 
@@ -48,20 +48,20 @@ The program is `target/release/base` (`cargo build --release -p base`).
 
 | Command | What it does | When |
 | --- | --- | --- |
-| `base fill [-own] [folder …]` | collects rotations from `rotations`, counts them and their rosters; what is recorded is kept. `-own`: without rosters | a new squad or rotation |
-| `base more [squad …]` | tries the gear that the best build of each squad has not been tried with, one change at a time | ananke has learned a weapon or a set |
-| `base best squad [-dry]` | prints the config of the best calculation of a squad; `-dry`: without energy | |
-| `base recount [squad …]` | counts the records of older engine versions again with the same builds | `ananke::VERSION` went up |
+| `base fill [-own] [folder …]` | collects rotations from `rotations`, counts them and their rankings; what is recorded is kept. `-own`: without rankings | a new team or rotation |
+| `base more [team …]` | tries the gear that the best build of each team has not been tried with, one change at a time | ananke has learned a weapon or a set |
+| `base best team [-dry]` | prints the config of the best calculation of a team; `-dry`: without energy | |
+| `base recount [team …]` | counts the records of older engine versions again with the same builds | `ananke::VERSION` went up |
 | `base merge` | repeats what was counted on the local page (`base/added.json`) and moves it to the base | |
 | `base check` | repeats everything and compares the bits | |
 | `base rules config.txt …` | checks conditions | |
 
-**A squad is named** by the keys of its characters in alphabetical order with a dash between them, such as `anastasya-danica-odette-yaemiko`. Only `base fill` takes the names of folders.
+**A team is named** by the keys of its characters in alphabetical order with a dash between them, such as `anastasya-danica-odette-yaemiko`. Only `base fill` takes the names of folders.
 
-A new folder in `rotations` must be added to `SQUADS` in `crates/base/src/bin/base.rs`.
+A new folder in `rotations` must be added to `TEAMS` in `crates/base/src/bin/base.rs`.
 
 **The engine version.** `ananke::VERSION` goes up when the same rotation with the same build gives another number. The test
-`numbers_repeat` repeats two calculations of every squad and fails when that happens unnoticed.
+`numbers_repeat` repeats two calculations of every team and fails when that happens unnoticed.
 
 ## "Calculate more" on the page
 

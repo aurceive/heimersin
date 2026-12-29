@@ -70,7 +70,7 @@ impl Dew {
 const CORE_DELAY: i32 = 30;
 const CORE_LIFE: i32 = 300;
 const BOUNTIFUL_LIFE: i32 = 24;
-/// The share of the damage the active hero takes from the burst next to them.
+/// The share of the damage the active character takes from the burst next to them.
 const SELF_DAMAGE: f64 = 0.02;
 
 impl Sim {
@@ -181,7 +181,7 @@ impl Sim {
         self.emit(ev, &mut Args::Hit { target: TargetRef::Gadget(key), atk });
     }
 
-    /// Damage of a core: hero `c` and their mastery at this moment, a circle at `at`.
+    /// Damage of a core: character `c` and their mastery at this moment, a circle at `at`.
     fn burst_core(&mut self, name: &str, c: usize, key: i32, at: Point, r: f64) {
         let (attack_tag, icd_tag, mult) = match name {
             "bloom" => (tag::BLOOM, icd::TAG_BLOOM_DAMAGE, 2.0),

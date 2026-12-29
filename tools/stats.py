@@ -53,12 +53,12 @@ with cf.ThreadPoolExecutor(8) as ex:
     got = list(ex.map(load, jobs))
     skills = dict(sorted(ex.map(named_talents, [x for x in catalog["characters"] if not x["key"].startswith("aether")])))
 bad = [f"{k}: {why}" for _, k, _, why in got if why]
-arms, heroes = ({k: v for g, k, v, _ in sorted(got, key=lambda x: x[1]) if g == kind and v} for kind in ["weapon", "avatar"])
+arms, characters = ({k: v for g, k, v, _ in sorted(got, key=lambda x: x[1]) if g == kind and v} for kind in ["weapon", "avatar"])
 
 used = sorted({p[2] for v in arms.values() for p in v[0] if p[1]})
 steps = sorted({tuple(round(s.get("BASE_ATTACK", 0), 1) for s in v[1]) for v in arms.values()})
 curves, grown = get("static/weaponCurve"), get("static/avatarCurve")
-grow = sorted({p[2] for v in heroes.values() for p in v[0]})
+grow = sorted({p[2] for v in characters.values() for p in v[0]})
 
 
 def arm(v):
@@ -104,15 +104,15 @@ const ARM_STEPS = [
 {rows(steps)}
 ];
 /** [HP, its curve, added by all ascensions, the same for ATK and for DEF, ascension stat, its value] */
-const HERO_STATS = {{
-{named({k: person(v) for k, v in heroes.items()})}
+const CHARACTER_STATS = {{
+{named({k: person(v) for k, v in characters.items()})}
 }};
 /** Names of the normal attack, the skill and the burst: [English, Russian] each. */
-const HERO_TALENTS = {{
+const CHARACTER_TALENTS = {{
 {named(skills)}
 }};
 /** Growth of characters by level from 1. */
-const HERO_CURVES = [
+const CHARACTER_CURVES = [
 {table(grown, grow, top)}
 ];
 /** Two pieces of a set that simply add a stat. */
@@ -120,5 +120,5 @@ const SET_STATS = {{
 {named(sets)}
 }};
 """, encoding="utf-8", newline="\n")
-print(f"weapons: {len(arms)}, characters: {len(heroes)}, sets: {len(sets)}, levels: {top}", *bad, sep="\n")
+print(f"weapons: {len(arms)}, characters: {len(characters)}, sets: {len(sets)}, levels: {top}", *bad, sep="\n")
 sys.exit(bool(bad))

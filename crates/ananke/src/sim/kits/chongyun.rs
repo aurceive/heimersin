@@ -1,4 +1,4 @@
-//! Chongyun (cryo, claymore): his frost field gives cryo to the melee weapon of the hero inside, and quickens it.
+//! Chongyun (cryo, claymore): his frost field gives cryo to the melee weapon of the character inside, and quickens it.
 
 use std::collections::BTreeMap;
 
@@ -71,7 +71,7 @@ fn c4(sim: &Sim, c: usize) -> Option<CbFn> {
     })
 }
 
-/// The field touches the active hero.
+/// The field touches the active character.
 fn infuse(sim: &mut Sim, c: usize) {
     let who = sim.player.active;
     let dur = (t::INFUSE_DUR[sim.chars[c].talent_skill() as usize] * 60.0) as i32;

@@ -67,7 +67,7 @@ fn main() {
     let lib = Arc::new(Pieces::parse(&base.sim, &text, d).expect("pieces"));
     let fill = lib.list.iter().position(|p| p.name == filler).expect("filler piece") as u16;
     // кусочки по героям; у каждого героя — один из его кусочков или ни одного
-    let heroes: Vec<usize> = {
+    let characters: Vec<usize> = {
         let mut h: Vec<usize> = lib.list.iter().map(|p| p.char).collect();
         h.sort();
         h.dedup();
@@ -93,7 +93,7 @@ fn main() {
         (Measure::mean(all), len / n)
     };
     let own_of = |h: usize| -> Vec<u16> { (0..lib.list.len() as u16).filter(|&k| lib.list[k as usize].char == h).collect() };
-    let mut sets: Vec<Vec<u16>> = heroes.iter().map(|&h| own_of(h)).collect();
+    let mut sets: Vec<Vec<u16>> = characters.iter().map(|&h| own_of(h)).collect();
     if screen > 0 {
         let pool = sets.clone();
         for s in sets.iter_mut() {
@@ -104,7 +104,7 @@ fn main() {
             let cycles = all_cycles(&sets);
             let best = cycles.par_iter().map(|c| (run(&[], c).0, c.clone())).max_by(|a, b| a.0.partial_cmp(&b.0).unwrap()).unwrap();
             let mut next = Vec::new();
-            for (i, &h) in heroes.iter().enumerate() {
+            for (i, &h) in characters.iter().enumerate() {
                 let at = best.1.iter().position(|&k| lib.list[k as usize].char == h);
                 let mut scored: Vec<(f64, u16)> = pool[i]
                     .par_iter()
@@ -149,7 +149,7 @@ fn main() {
     let mut cycles = all_cycles(&sets);
     if rot > 0 {
         // без каста каждого героя ротации нет: цикл без кого-то из них не годится
-        cycles.retain(|c| c.len() == heroes.len());
+        cycles.retain(|c| c.len() == characters.len());
     }
     let pieces_in: Vec<u16> = sets.concat();
     // открытия: до `open` кусочков подряд
@@ -163,7 +163,7 @@ fn main() {
     println!(
         "кусочков {}, героев {}, циклов {}, открытий {}, всего {}; {}; ротация из конфига {cfg_dmg:.0}",
         lib.list.len(),
-        heroes.len(),
+        characters.len(),
         cycles.len(),
         openers.len(),
         plans.len(),

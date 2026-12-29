@@ -1,5 +1,5 @@
 //! Citlali (cryo, catalyst): her skill gives a shield and nightsoul points; with enough of them Itzpapa turns to
-//! opal fire and strikes around the active hero until the points run out.
+//! opal fire and strikes around the active character until the points run out.
 
 use std::collections::BTreeMap;
 
@@ -163,7 +163,7 @@ fn a1(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     sim.enemy_add_resist_mod(e, "citlali-a1-pyro", 720, true, Element::Pyro, by);
 }
 
-/// The skill is out: the blessing, Itzpapa and a touch of cryo on the hero.
+/// The skill is out: the blessing, Itzpapa and a touch of cryo on the character.
 fn summon(sim: &mut Sim, c: usize) {
     sim.set_cd(c, Action::Skill, 16 * 60);
     let points = sim.nightsoul(c) + 24.0;
@@ -200,7 +200,7 @@ impl Kit for Citlali {
             sim.subscribe(Ev::NightsoulBurst, "citlali-a4-ns-gain", c, |sim, _, &c| gain(sim, c, 4.0));
         }
         if cons >= 1 {
-            // a stellar blade strengthens a hit of the active hero
+            // a stellar blade strengthens a hit of the active character
             sim.subscribe(Ev::EnemyHit, "citlali-c1-on-dmg", c, |sim, a, &c| {
                 let Args::Hit { atk, .. } = a else { return };
                 let by_active = atk.info.actor != c && atk.info.actor == sim.player.active;

@@ -1,6 +1,6 @@
 //! Venti (anemo, bow): the Stormeye, which takes one element and hits with it too. With two witches in the party
-//! (Hexerei: Secret Rite) his arrows turn into wind while it lasts and prolong it, and a swirl of the hero on the field
-//! makes that hero and the Stormeye stronger. gcsim does not have the Hexerei part: its numbers and rules come from the
+//! (Hexerei: Secret Rite) his arrows turn into wind while it lasts and prolong it, and a swirl of the character on the field
+//! makes that character and the Stormeye stronger. gcsim does not have the Hexerei part: its numbers and rules come from the
 //! talent texts and Stellar Optimizer.
 
 use std::collections::BTreeMap;
@@ -163,7 +163,7 @@ fn a4(sim: &mut Sim, &(c, At(cast)): &(usize, At)) {
     }
 }
 
-/// C4 of the witch: his skill and burst give the bonus to him and to the hero on the field.
+/// C4 of the witch: his skill and burst give the bonus to him and to the character on the field.
 fn c4_rite(sim: &mut Sim, c: usize) {
     if sim.chars[c].cons < 4 || !sim.chars[c].is_hexerei {
         return;

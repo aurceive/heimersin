@@ -118,7 +118,7 @@ struct Exit {
     who: usize,
     acts: Vec<usize>,
 }
-type Circles = Vec<Vec<Exit>>;
+type Rounds = Vec<Vec<Exit>>;
 /// Вид действия: герой, что делает и номер атаки в серии; `swap` — выход на поле.
 type Kind3 = (usize, String, usize);
 
@@ -136,7 +136,7 @@ struct Gain {
 struct Fight {
     names: Vec<String>,
     acts: Vec<Act>,
-    circles: Circles,
+    rounds: Rounds,
     hits: Vec<Hit>,
     lines: Vec<Line>,
     sets: Vec<Set>,
@@ -175,7 +175,7 @@ fn spans(on: &[bool]) -> Vec<(i32, i32)> {
 }
 
 fn record(m: &Measure, src: &str) -> Fight {
-    let program = m.circles(src).expect("circles");
+    let program = m.rounds(src).expect("rounds");
     let mut f = m.roots(&m.fight(src).expect("fight")).swap_remove(0);
     f.sim.attach_ledger();
     f.sim.attach_causes();
@@ -233,7 +233,7 @@ fn record(m: &Measure, src: &str) -> Fight {
     // действия: программа по кругам; что в ней не записано, герой сделал сам
     let mut acts: Vec<Act> = vec![];
     let mut of_cause: HashMap<u32, usize> = HashMap::new();
-    let mut circles: Circles = vec![];
+    let mut rounds: Rounds = vec![];
     let mut raw = log.acts.iter().peekable();
     let mut series = 0;
     let mut gaps: HashMap<(String, Kind3, String), i32> = HashMap::new();
@@ -243,10 +243,10 @@ fn record(m: &Measure, src: &str) -> Fight {
     let mut before: Option<usize> = None;
     let mut arrive = 1;
     for line in &program {
-        let mut circle: Vec<Exit> = vec![];
+        let mut round: Vec<Exit> = vec![];
         for exit in line.split("; ") {
             let (who, list) = exit.split_once(' ').expect("exit");
-            let who = names.iter().position(|x| x == who).expect("hero");
+            let who = names.iter().position(|x| x == who).expect("character");
             let mut e = Exit { who, acts: vec![] };
             for want in list.split(", ") {
                 loop {
@@ -300,9 +300,9 @@ fn record(m: &Measure, src: &str) -> Fight {
                     break;
                 }
             }
-            circle.push(e);
+            round.push(e);
         }
-        circles.push(circle);
+        rounds.push(round);
     }
     // откат каста — самый короткий из виденных: у второго заряда он длиннее
     let mut cds: HashMap<(usize, String), i32> = HashMap::new();
@@ -382,7 +382,7 @@ fn record(m: &Measure, src: &str) -> Fight {
         if v["ev"] != "hit" {
             continue;
         }
-        let who = names.iter().position(|x| v["char"] == x.as_str()).expect("hero");
+        let who = names.iter().position(|x| v["char"] == x.as_str()).expect("character");
         let elem = v["ele"].as_str().unwrap_or("").to_string();
         let mut parts = vec![];
         for (k, p) in v["parts"].as_object().expect("parts") {
@@ -430,7 +430,7 @@ fn record(m: &Measure, src: &str) -> Fight {
         });
     }
     let _ = n;
-    Fight { names, acts, circles, hits, lines, sets, gaps, opens, energy, full, len, damage, tail: len - last }
+    Fight { names, acts, rounds, hits, lines, sets, gaps, opens, energy, full, len, damage, tail: len - last }
 }
 
 /// Множитель урона удара с прибавками `d` и сменой сопротивления `r`.
@@ -477,7 +477,7 @@ impl Fight {
             .unwrap_or(30)
     }
 
-    fn plan(&self, c: &Circles) -> Plan {
+    fn plan(&self, c: &Rounds) -> Plan {
         let mut p = Plan { at: vec![], field: vec![], len: 0 };
         // первый герой уже на поле или на него ещё надо сменить
         let mut t = if c[0][0].who == self.opens { 1 } else { 1 + SWAP };
@@ -587,7 +587,7 @@ impl Fight {
         };
         let who = |f: i32| p.field.iter().rev().find(|x| x.0 <= f).map_or(p.field[0].1, |x| x.1);
         let mut was_field: Vec<(i32, usize)> = vec![];
-        for e in self.circles.iter().flatten() {
+        for e in self.rounds.iter().flatten() {
             was_field.push((self.acts[e.acts[0]].f, e.who));
         }
         let was_who = |f: i32| was_field.iter().rev().find(|x| x.0 <= f).map_or(was_field[0].1, |x| x.1);
@@ -650,23 +650,23 @@ impl Fight {
     }
 
     /// Откуда ошибка предсказания: своё время и баффы; время боя; время и баффы боя. В процентах к `real`.
-    fn blame(&self, c: &Circles, g: &Fight) -> [f64; 3] {
+    fn blame(&self, c: &Rounds, g: &Fight) -> [f64; 3] {
         let own = self.plan(c);
         let mut real = self.plan(c);
         real.at.iter_mut().zip(&g.acts).for_each(|(x, a)| x.1 = a.f);
-        real.field = g.circles.iter().flatten().map(|e| (g.acts[e.acts[0]].f, e.who)).collect();
+        real.field = g.rounds.iter().flatten().map(|e| (g.acts[e.acts[0]].f, e.who)).collect();
         real.len = g.len;
         let truth = g.damage / g.len as f64;
         let e = |d: f64, len: i32| (d / len as f64 / truth - 1.0) * 100.0;
         [e(self.damage(&own), own.len), e(self.damage(&real), real.len), e(self.damage_with(&real, Some(g), &[]), real.len)]
     }
 
-    fn dps(&self, c: &Circles) -> f64 {
+    fn dps(&self, c: &Rounds) -> f64 {
         let p = self.plan(c);
         self.damage(&p) * 60.0 / p.len as f64
     }
 
-    fn text(&self, c: &Circles) -> String {
+    fn text(&self, c: &Rounds) -> String {
         let exit = |e: &Exit| format!("{} {}", self.names[e.who], e.acts.iter().map(|&a| self.acts[a].text.as_str()).collect::<Vec<_>>().join(", "));
         c.iter().map(|x| x.iter().map(exit).collect::<Vec<_>>().join("; ") + ";\n").collect()
     }
@@ -751,7 +751,7 @@ fn apply(f: &Fight, c: &[Exit], m: &Move) -> Option<Vec<Exit>> {
     (out != c).then_some(out)
 }
 
-fn joined(c: &Circles) -> bool {
+fn joined(c: &Rounds) -> bool {
     c.windows(2).all(|w| w[0].last().map(|e| e.who) != w[1].first().map(|e| e.who))
 }
 
@@ -763,7 +763,7 @@ fn say(f: &Fight, m: &Move, where_: &str) -> String {
 
 struct Tried {
     name: String,
-    circles: Circles,
+    rounds: Rounds,
     guess: f64,
     real: Option<f64>,
 }
@@ -807,14 +807,14 @@ fn main() {
     let src = std::fs::read_to_string(&files[0]).expect("read rotation");
     let head: String = src.lines().take_while(|l| !l.starts_with("active")).map(|l| format!("{l}\n")).collect();
     let m = Measure::new(15000, 6).with_lag_arg(lag.as_deref());
-    let program = |f: &Fight, c: &Circles| format!("{head}active {};\n{}", f.names[f.opens], f.text(c));
+    let program = |f: &Fight, c: &Rounds| format!("{head}active {};\n{}", f.names[f.opens], f.text(c));
     let mut now = src.clone();
     let start = m.check(check).stats(&m.check(check).fight(&src).expect("fight"));
     for step in 1..=steps {
         let f = record(&m, &now);
-        let base = f.dps(&f.circles);
+        let base = f.dps(&f.rounds);
         let real = f.damage * 60.0 / f.len as f64;
-        let p0 = f.plan(&f.circles);
+        let p0 = f.plan(&f.rounds);
         let got: f64 = f.hits.iter().map(|h| h.dmg).sum();
         println!("шаг {step}: бой {real:.0} DPS, {:.1} с; по линиям без перестановок {base:.0} ({:+.1}%, длина {:+.1}%, урон {:+.1}%); ударов {}, линий {}, урона с известной причиной {:.1}%", f.len as f64 / 60.0, (base / real - 1.0) * 100.0, (p0.len as f64 / f.len as f64 - 1.0) * 100.0, (f.damage(&p0) / f.damage - 1.0) * 100.0, f.hits.len(), f.lines.len(), got / f.damage * 100.0);
         if std::env::var("DBG").is_ok() {
@@ -831,25 +831,25 @@ fn main() {
         }
         // перестановки: в одном круге и во всех таких же
         let mut list: Vec<Tried> = vec![];
-        let mut seen: Vec<Circles> = vec![f.circles.clone()];
+        let mut seen: Vec<Rounds> = vec![f.rounds.clone()];
         let mut done: Vec<Move> = vec![];
-        for (k, c) in f.circles.iter().enumerate() {
+        for (k, c) in f.rounds.iter().enumerate() {
             for mv in moves(&f, c) {
-                let mut add = |v: Circles, name: String| {
+                let mut add = |v: Rounds, name: String| {
                     if joined(&v) && !seen.contains(&v) {
                         seen.push(v.clone());
-                        list.push(Tried { name, circles: v, guess: 0.0, real: None });
+                        list.push(Tried { name, rounds: v, guess: 0.0, real: None });
                     }
                 };
                 if let Some(x) = apply(&f, c, &mv) {
-                    let mut v = f.circles.clone();
+                    let mut v = f.rounds.clone();
                     v[k] = x;
                     add(v, say(&f, &mv, &format!("круг {}", k + 1)));
                 }
                 if !done.contains(&mv) {
                     done.push(mv.clone());
-                    let v: Circles = f.circles.iter().map(|c| apply(&f, c, &mv).unwrap_or_else(|| c.clone())).collect();
-                    let n = v.iter().zip(&f.circles).filter(|(a, b)| a != b).count();
+                    let v: Rounds = f.rounds.iter().map(|c| apply(&f, c, &mv).unwrap_or_else(|| c.clone())).collect();
+                    let n = v.iter().zip(&f.rounds).filter(|(a, b)| a != b).count();
                     if n > 1 {
                         add(v, say(&f, &mv, &format!("кругов {n}")));
                     }
@@ -857,11 +857,11 @@ fn main() {
             }
         }
         let clock = std::time::Instant::now();
-        list.par_iter_mut().for_each(|x| x.guess = (f.dps(&x.circles) / base - 1.0) * 100.0);
+        list.par_iter_mut().for_each(|x| x.guess = (f.dps(&x.rounds) / base - 1.0) * 100.0);
         let fast = clock.elapsed().as_secs_f64();
         let clock = std::time::Instant::now();
         list.par_iter_mut().for_each(|x| {
-            let Ok(mut g) = m.fight(&program(&f, &x.circles)) else { return };
+            let Ok(mut g) = m.fight(&program(&f, &x.rounds)) else { return };
             if m.play(&mut g).is_ok() {
                 let o = m.value(&g);
                 x.real = (o.whole && g.sim.dropped == 0).then_some((o.value / real - 1.0) * 100.0);
@@ -876,7 +876,7 @@ fn main() {
         println!("  перестановок {}, сыграно {}; предсказание {fast:.2} с, бои {slow:.2} с", list.len(), ok.len());
         println!("  связь предсказания с боем: {:.2}, по порядку {:.2}; ошибка в среднем {:.1} % DPS", corr(&g, &r), corr(&ranks(&g), &ranks(&r)), miss(&pairs));
         if why {
-            let v: Vec<[f64; 3]> = ok.par_iter().map(|x| f.blame(&x.circles, &record(&m, &program(&f, &x.circles)))).collect();
+            let v: Vec<[f64; 3]> = ok.par_iter().map(|x| f.blame(&x.rounds, &record(&m, &program(&f, &x.rounds)))).collect();
             let mean = |k: usize| v.iter().map(|x| x[k].abs()).sum::<f64>() / v.len() as f64;
             println!("  ошибка урона в секунду в среднем: {:.1} %; с настоящим временем {:.1} %; ещё и с настоящими баффами {:.1} %", mean(0), mean(1), mean(2));
         }
@@ -906,7 +906,7 @@ fn main() {
             let was = mean(&now);
             pick.sort_by(|a, b| b.1.total_cmp(&a.1));
             pick.truncate(60);
-            pick = pick.into_par_iter().map(|(x, _)| (x, if was > 0.0 { (mean(&program(&f, &x.circles)) / was - 1.0) * 100.0 } else { mean(&program(&f, &x.circles)) })).collect();
+            pick = pick.into_par_iter().map(|(x, _)| (x, if was > 0.0 { (mean(&program(&f, &x.rounds)) / was - 1.0) * 100.0 } else { mean(&program(&f, &x.rounds)) })).collect();
         }
         let next = pick.into_iter().max_by(|a, b| a.1.total_cmp(&b.1)).filter(|x| x.1 > 0.05).map(|x| x.0);
         let Some(x) = next else {
@@ -914,7 +914,7 @@ fn main() {
             break;
         };
         println!("  берём: {}", x.name);
-        now = program(&f, &x.circles);
+        now = program(&f, &x.rounds);
     }
     let end = m.check(check).stats(&m.check(check).fight(&now).expect("fight"));
     let (p, e) = end.versus(&start);
@@ -951,7 +951,7 @@ fn print_lines(f: &Fight) {
             println!("    {who:10} {:32} время {:3.0}%  урон {:3.0}%  отрезков {}", l.key.name, time * 100.0, if all > 0.0 { under / all * 100.0 } else { 0.0 }, spans(&on).len());
         }
     }
-    let p = Plan { at: f.acts.iter().enumerate().map(|(i, a)| (i, a.f)).collect(), field: f.circles.iter().flatten().map(|e| (f.acts[e.acts[0]].f, e.who)).collect(), len: f.len };
+    let p = Plan { at: f.acts.iter().enumerate().map(|(i, a)| (i, a.f)).collect(), field: f.rounds.iter().flatten().map(|e| (f.acts[e.acts[0]].f, e.who)).collect(), len: f.len };
     let mut names: Vec<&str> = f.lines.iter().filter(|l| f.sets.iter().any(|s| s.line == l.driver)).map(|l| l.key.name.as_str()).collect();
     names.sort();
     names.dedup();

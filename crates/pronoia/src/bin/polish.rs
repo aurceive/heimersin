@@ -45,8 +45,8 @@ fn main() {
     p.drop = drop;
     p.deep = deep;
     let r = p.read(&start).expect("unknown action");
-    // all circles but the first are the same
-    let r = if even(&r) { r } else { p.level(&r).expect("no circle can be repeated").1 };
+    // all rounds but the first are the same
+    let r = if even(&r) { r } else { p.level(&r).expect("no round can be repeated").1 };
     let t = Instant::now();
     println!("начало {:.0}", p.value(&r).expect("the rotation has no value"));
     let log = |what: &str, d: f64| println!("[{:5.1} с] {what}: {d:.0}", t.elapsed().as_secs_f64());

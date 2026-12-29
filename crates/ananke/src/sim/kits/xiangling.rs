@@ -1,4 +1,4 @@
-//! Xiangling (pyro, polearm): Guoba breathes fire four times, the pyronado circles the active hero.
+//! Xiangling (pyro, polearm): Guoba breathes fire four times, the pyronado circles the active character.
 
 use std::collections::BTreeMap;
 

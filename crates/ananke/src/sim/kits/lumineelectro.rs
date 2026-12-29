@@ -1,5 +1,5 @@
 //! Traveler (electro, sword): blades of the skill leave amulets that give energy to who picks them up; after the burst
-//! normal and charged attacks of the hero on the field call lightning. No plunging attacks: gcsim has none.
+//! normal and charged attacks of the character on the field call lightning. No plunging attacks: gcsim has none.
 
 use std::collections::BTreeMap;
 
@@ -53,7 +53,7 @@ fn st_of(sim: &mut Sim, c: usize) -> &mut State {
     sim.kit_state::<State>(c)
 }
 
-/// The hero on the field picks up all the amulets.
+/// The character on the field picks up all the amulets.
 fn collect(sim: &mut Sim, &c: &usize) {
     let n = std::mem::take(&mut st_of(sim, c).amulets);
     if n == 0 {
@@ -76,7 +76,7 @@ fn collect(sim: &mut Sim, &c: &usize) {
     sim.add_mod(who, Mod::new("abundance-amulet", 360, Kind::Stat { stat: Some(st::ER), extra: true, amount }).hitlag());
 }
 
-/// Lightning Shroud: a blow of the hero on the field calls a lightning, twice a second at most.
+/// Lightning Shroud: a blow of the character on the field calls a lightning, twice a second at most.
 fn call(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Damage { target, atk, .. } = a else { return };
     let blow = matches!(atk.info.attack_tag, tag::NORMAL | tag::EXTRA) && atk.info.actor == sim.player.active;

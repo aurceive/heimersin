@@ -1,4 +1,4 @@
-//! Chiori (geo, sword): her dolls strike near the hero on the field, and a construct or another geo hero gives a second one.
+//! Chiori (geo, sword): her dolls strike near the character on the field, and a construct or another geo character gives a second one.
 
 use std::collections::BTreeMap;
 
@@ -327,7 +327,7 @@ impl Kit for Chiori {
     fn skill(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
         use Action::*;
         if sim.status_active(c, WINDOW_KEY) {
-            // the second press gives the field to the next hero
+            // the second press gives the field to the next character
             follow_up(sim, c, true);
             let next = (c + 1) % sim.chars.len();
             let leave = |sim: &mut Sim, &next: &usize| {

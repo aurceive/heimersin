@@ -1,0 +1,25 @@
+# Terms
+
+One thing has one name. Code, data, addresses, documents and both languages of the interface use it. A new concept gets its line here.
+
+| Thing | English | Russian | Not |
+| --- | --- | --- | --- |
+| Up to four characters who fight together | team | отряд | squad; party (only when retelling the text of a game effect) |
+| One of them | character | персонаж | hero, герой |
+| A set of artifacts | artifact set | набор | сет |
+| The numbers of a character or an artifact | stats | характеристики | статы |
+| One upgrade of a substat | roll | бросок | ролл |
+| R1–R5 of a weapon | refinement | пробуждение | ранг |
+| The attack that ends a fall | plunge | атака в падении | удар в падении |
+| One of the six repeats of a rotation | round | круг | circle |
+| Trying other weapons and sets one change at a time | ranking | рейтинг замен | roster, ростер |
+
+Where the game has an official word, it is the word here: отряд, персонаж, набор and «атака в падении» were checked against the game's
+texts on [gi.yatta.moe](https://gi.yatta.moe) (2026-12-29). The game's English word for a team is Party; we say team, as players and
+the interface do (chosen 2026-12-29).
+
+## Earlier names
+
+The fields `squad`, `circles`, `heroes` and `hero` were stored until 2026-12-29 in the base, saved teams, backups, team files and links.
+They are still read: `serde(alias)` in `crates/base` and `crates/app/ui/old.js`, which also forwards the old addresses `#squads`,
+`#squad/…` and `#heroes`. Records under `docs/archive` and dated measurements keep the words of their day.

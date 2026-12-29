@@ -61,7 +61,7 @@ enum On {
     OwnerForTeam,
 }
 
-struct Hero {
+struct Character {
     c: usize,
     key: String,
     /// Имя в программе: ключ героя.
@@ -114,21 +114,21 @@ fn main() {
     base.sim.flags.damage_mode = false;
     base.sim.flags.skip_invalid = true;
     let n = base.sim.chars.len();
-    let heroes: Vec<Hero> = (0..n).map(|c| hero(&base, &lib, c)).collect();
+    let characters: Vec<Character> = (0..n).map(|c| character(&base, &lib, c)).collect();
     let contexts = contexts(&base, o.ctx);
     let mut text = String::from(
         "# Кусочки, сгенерированные `genpieces` по словарю действий и записям библиотеки эффектов.\n# Признаки: поле — секунды на поле; урон — свой за кусочек и хвост; дальше — кадры эффектов у других, нанесения, ресурсы.\n",
     );
     let mut filler = String::new();
     let mut best_rate = 0.0;
-    for h in &heroes {
+    for h in &characters {
         let ctx = &contexts[h.c];
         if ctx.is_empty() {
             println!("{}: в бою ротации из конфига не выходит на поле — пропуск", h.key);
             continue;
         }
         let t = std::time::Instant::now();
-        let (names, all, evals) = search(&base, h, &heroes, ctx, &o);
+        let (names, all, evals) = search(&base, h, &characters, ctx, &o);
         let front = pareto(&all);
         let kept = select(&front, o.keep);
         println!(
@@ -149,7 +149,7 @@ fn main() {
                 if p.char != h.c {
                     continue;
                 }
-                let next = &heroes[(h.c + 1) % heroes.len()];
+                let next = &characters[(h.c + 1) % characters.len()];
                 let probe_src = format!("{}; {} swap;", line.1, next.name);
                 let (_, block) = ananke::gcsl::parse(&probe_src).expect("parse");
                 let code = ananke::sim::eval::compile(&block);
@@ -206,7 +206,7 @@ fn main() {
 }
 
 /// Словарь и что считать у героя по библиотеке.
-fn hero(base: &Fight, lib: &ananke::effects::File, c: usize) -> Hero {
+fn character(base: &Fight, lib: &ananke::effects::File, c: usize) -> Character {
     let key = base.sim.chars[c].key.clone();
     let n = base.sim.chars.len();
     let raw = lib.actions.get(&key).cloned().unwrap_or_else(|| {
@@ -252,7 +252,7 @@ fn hero(base: &Fight, lib: &ananke::effects::File, c: usize) -> Hero {
     }
     let mut seen = BTreeSet::new();
     tracks.retain(|t| seen.insert(t.0.clone()));
-    Hero { c, key: key.clone(), name: key, tokens, tracks, own }
+    Character { c, key: key.clone(), name: key, tokens, tracks, own }
 }
 
 /// Места выхода героев на поле в бою ротации из конфига — бой ждёт действия, и конфиг даёт смену
@@ -291,7 +291,7 @@ fn contexts(base: &Fight, k: usize) -> Vec<Vec<Fight>> {
         .collect()
 }
 
-fn program(h: &Hero, seq: &[usize], pos: bool, o: &Opts) -> String {
+fn program(h: &Character, seq: &[usize], pos: bool, o: &Opts) -> String {
     let acts: Vec<&str> = seq.iter().map(|&i| h.tokens[i].as_str()).collect();
     let body = format!("{} {}", h.name, acts.join(", "));
     match (pos, o.pos) {
@@ -301,9 +301,9 @@ fn program(h: &Hero, seq: &[usize], pos: bool, o: &Opts) -> String {
 }
 
 /// Перебор по длине с пучком на каждом наборе не-атакующих действий.
-fn search(base: &Fight, h: &Hero, heroes: &[Hero], ctx: &[Fight], o: &Opts) -> (Vec<String>, Vec<Cand>, usize) {
+fn search(base: &Fight, h: &Character, characters: &[Character], ctx: &[Fight], o: &Opts) -> (Vec<String>, Vec<Cand>, usize) {
     let names = feature_names(h, base);
-    let next = (h.c + 1) % heroes.len();
+    let next = (h.c + 1) % characters.len();
     let mut all: Vec<Cand> = Vec::new();
     let mut evals = 0;
     let poss: Vec<bool> = if o.pos.is_some() { vec![false, true] } else { vec![false] };
@@ -313,7 +313,7 @@ fn search(base: &Fight, h: &Hero, heroes: &[Hero], ctx: &[Fight], o: &Opts) -> (
         evals += layer.len() * ctx.len();
         let got: Vec<Cand> = layer
             .par_iter()
-            .filter_map(|(seq, pos)| probe_all(base, h, &heroes[next], ctx, seq, *pos, o).map(|v| Cand { seq: seq.clone(), pos: *pos, v }))
+            .filter_map(|(seq, pos)| probe_all(base, h, &characters[next], ctx, seq, *pos, o).map(|v| Cand { seq: seq.clone(), pos: *pos, v }))
             .filter(|c| c.v[0] <= o.field as f64)
             .collect();
         // пучок: по набору не-атакующих действий — фронт, не больше beam
@@ -351,7 +351,7 @@ fn rate(c: &Cand) -> f64 {
     c.v[1] / c.v[0].max(1.0)
 }
 
-fn feature_names(h: &Hero, base: &Fight) -> Vec<String> {
+fn feature_names(h: &Character, base: &Fight) -> Vec<String> {
     let mut v = vec!["поле".to_string(), "урон".to_string()];
     for (k, _) in &h.tracks {
         v.push(k.clone());
@@ -375,7 +375,7 @@ fn elements(base: &Fight) -> Vec<String> {
 }
 
 /// Среднее признаков по обстановкам; `None`, если хоть в одной кусочек не прошёл целиком.
-fn probe_all(base: &Fight, h: &Hero, next: &Hero, ctx: &[Fight], seq: &[usize], pos: bool, o: &Opts) -> Option<Vec<f64>> {
+fn probe_all(base: &Fight, h: &Character, next: &Character, ctx: &[Fight], seq: &[usize], pos: bool, o: &Opts) -> Option<Vec<f64>> {
     let prog = program(h, seq, pos, o);
     let text = format!("p: {prog}");
     let probe_src = format!("{prog}; {} swap;", next.name);
@@ -403,7 +403,7 @@ fn probe_all(base: &Fight, h: &Hero, next: &Hero, ctx: &[Fight], seq: &[usize], 
     sum.map(|s| s.into_iter().map(|x| x / ctx.len() as f64).collect())
 }
 
-fn probe(ctx: &Fight, h: &Hero, code: &Code, base: &Fight, tail: i32) -> Option<Vec<f64>> {
+fn probe(ctx: &Fight, h: &Character, code: &Code, base: &Fight, tail: i32) -> Option<Vec<f64>> {
     match probe_r(ctx, h, code, base, tail) {
         Ok(v) => v,
         Err(e) => {
@@ -417,7 +417,7 @@ fn probe(ctx: &Fight, h: &Hero, code: &Code, base: &Fight, tail: i32) -> Option<
 
 type Code = std::sync::Arc<ananke::sim::eval::Code>;
 
-fn probe_r(ctx: &Fight, h: &Hero, code: &Code, base: &Fight, tail: i32) -> Result<Option<Vec<f64>>, String> {
+fn probe_r(ctx: &Fight, h: &Character, code: &Code, base: &Fight, tail: i32) -> Result<Option<Vec<f64>>, String> {
     let mut f = ctx.clone();
     let c = h.c;
     // ресурсы героя восполнены

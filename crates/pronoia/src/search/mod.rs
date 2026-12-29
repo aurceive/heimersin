@@ -8,7 +8,7 @@
 //! - [`journal`] — урон ротации формулой от статов: сборки считаются без новых боёв;
 //! - [`fit`] — артефакты под ротацию по этим формулам;
 //! - [`pick`] — artifacts out of a real inventory;
-//! - [`roster`] — чем заменить оружие и сеты: каждая замена со своими статами;
+//! - [`ranking`] — чем заменить оружие и сеты: каждая замена со своими статами;
 //! - [`worker`], [`chief`] — поиск с нуля: задания для одного потока и распорядитель, который их раздаёт.
 
 /// Обычный ананке: чем считает [`measure`].
@@ -24,7 +24,7 @@ pub mod pick;
 pub mod plan;
 pub mod polish;
 pub mod ready;
-pub mod roster;
+pub mod ranking;
 pub mod solve;
 pub mod taped;
 pub mod worker;

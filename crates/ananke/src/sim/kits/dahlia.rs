@@ -1,4 +1,4 @@
-//! Dahlia (hydro, sword): his burst shields the hero on the field and quickens their normal attacks.
+//! Dahlia (hydro, sword): his burst shields the character on the field and quickens their normal attacks.
 
 use std::collections::BTreeMap;
 
@@ -124,7 +124,7 @@ fn on_hit(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
 
 // --- attack speed ---
 
-/// While the hero stays on the field, the bonus follows his max HP every half a second.
+/// While the character stays on the field, the bonus follows his max HP every half a second.
 fn follow_hp(sim: &mut Sim, &(c, who): &(usize, usize)) {
     if sim.player.active != who || !sim.status_active(c, FAVOR_KEY) {
         return;

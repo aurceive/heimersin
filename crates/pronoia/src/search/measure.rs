@@ -230,7 +230,7 @@ impl Measure {
     /// Круги программы конфига строками: что она сыграла в первом раскладе. Циклы и условия при этом
     /// разворачиваются, а `wait` и `set_player_pos` теряются. Навык, который герой делает сам при выходе на поле
     /// (Даника), — не действие программы: в следе он стоит раньше смены.
-    pub fn circles(&self, src: &str) -> SimResult<Vec<String>> {
+    pub fn rounds(&self, src: &str) -> SimResult<Vec<String>> {
         let mut f = self.roots(&self.fight(src)?).swap_remove(0);
         f.sim.attach_trace();
         let first = f.sim.chars[f.sim.player.active].key.clone();
@@ -310,7 +310,7 @@ impl Measure {
         Stats { mean, se, min, each, whole }
     }
 
-    /// The program has `rot` lines but more circles: everyone casts twice within one line. The `rot` limit would cut such a
+    /// The program has `rot` lines but more rounds: everyone casts twice within one line. The `rot` limit would cut such a
     /// program halfway.
     pub fn crowded(&self, src: &str) -> SimResult<bool> {
         let m = Measure { rolls: vec![], ..self.clone() };

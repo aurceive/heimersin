@@ -2,11 +2,11 @@
 //!
 //! - `base fill [-own] [отряд …]` — собрать `base/base.json` из `rotations`: ротации, их расчёты и ростеры (`-own` —
 //!   без ростеров);
-//! - `base more [squad …]` — calculate what the best baseline build of each squad has not been tried with yet, one weapon or set at a
+//! - `base more [team …]` — calculate what the best baseline build of each team has not been tried with yet, one weapon or set at a
 //!   time: needed after ananke learns new gear;
-//! - `base best squad [-dry]` — print the config of the best baseline calculation of the squad (`-dry` — without energy);
+//! - `base best team [-dry]` — print the config of the best baseline calculation of the team (`-dry` — without energy);
 //! - `base merge` — перенести досчитанное на странице (`base/added.json`) в общую базу, повторив каждый расчёт;
-//! - `base recount [squad …]` — count the calculations of earlier versions of ananke again with the same builds; with squads (ids like
+//! - `base recount [team …]` — count the calculations of earlier versions of ananke again with the same builds; with teams (ids like
 //!   `escoffier-furina-skirk-xingqiu`) — all their calculations;
 //! - `base check` — повторить все расчёты и сверить до бита;
 //! - `base rules конфиг.txt …` — подходит ли конфиг под условия теоретических отрядов.
@@ -21,13 +21,13 @@ use base::model::Model;
 use base::rules;
 use pronoia::search::measure::{Measure, SEARCH_SEED};
 use pronoia::search::polish::even;
-use pronoia::search::roster::{changes, roster};
+use pronoia::search::ranking::{changes, ranking};
 use rayon::prelude::*;
 
 const FILE: &str = "base/base.json";
 /// Ротации, найденные поиском.
 const AUTHOR: &str = "Пронойя";
-const SQUADS: [&str; 29] = ["national", "raiden", "hutao", "nahida", "zhongli", "lauma", "linnea", "zibai", "yelan", "arlecchino", "citlali", "xilonen", "mavuika", "nilou", "skirk", "neuvillette", "varesa", "ayaka", "nefer", "diluc", "heizou", "user", "varka", "flins", "sandrone", "mitya", "mizuki", "asya", "valeriy"];
+const TEAMS: [&str; 29] = ["national", "raiden", "hutao", "nahida", "zhongli", "lauma", "linnea", "zibai", "yelan", "arlecchino", "citlali", "xilonen", "mavuika", "nilou", "skirk", "neuvillette", "varesa", "ayaka", "nefer", "diluc", "heizou", "user", "varka", "flins", "sandrone", "mitya", "mizuki", "asya", "valeriy"];
 
 fn main() {
     ananke::init_threads();
@@ -47,15 +47,15 @@ fn main() {
     }
 }
 
-fn recount(squads: &[String]) {
+fn recount(teams: &[String]) {
     let path = Path::new(FILE);
     let mut b = Base::read(path).expect("base");
-    let of: std::collections::BTreeSet<_> = b.rotations.iter().filter(|r| squads.contains(&r.squad.to_string())).map(|r| r.id.clone()).collect();
-    let old: Vec<_> = b.calcs.extract_if(.., |c| if squads.is_empty() { c.version != ananke::VERSION } else { of.contains(&c.rotation) }).collect();
+    let of: std::collections::BTreeSet<_> = b.rotations.iter().filter(|r| teams.contains(&r.team.to_string())).map(|r| r.id.clone()).collect();
+    let old: Vec<_> = b.calcs.extract_if(.., |c| if teams.is_empty() { c.version != ananke::VERSION } else { of.contains(&c.rotation) }).collect();
     let t = Instant::now();
     let new: Vec<_> = old.par_iter().map(|c| {
         let r = b.rotations.iter().find(|r| r.id == c.rotation).expect("rotation");
-        count(r, &r.with(&c.heroes, c.energy), &c.by).unwrap_or_else(|e| panic!("{}: {e}", c.id))
+        count(r, &r.with(&c.characters, c.energy), &c.by).unwrap_or_else(|e| panic!("{}: {e}", c.id))
     }).collect();
     let up = old.iter().zip(&new).map(|(a, b)| if a.mean > 0.0 { b.mean / a.mean - 1.0 } else { 0.0 });
     let (lo, hi) = up.fold((0.0f64, 0.0f64), |s, x| (s.0.min(x), s.1.max(x)));
@@ -66,26 +66,26 @@ fn recount(squads: &[String]) {
     b.write(path).expect("write");
 }
 
-/// One-item swaps missing around the best build of every squad at the baseline, for both kinds of energy. A swap that wins becomes the
+/// One-item swaps missing around the best build of every team at the baseline, for both kinds of energy. A swap that wins becomes the
 /// next starting point.
 fn more(only: &[String]) {
     let path = Path::new(FILE);
     let mut b = Base::read(path).expect("base");
     let t = Instant::now();
-    let squads: Vec<String> = b.squads().iter().map(|s| s.to_string()).filter(|s| only.is_empty() || only.contains(s)).collect();
-    for squad in squads {
-        let mut kinds: Vec<_> = b.calcs.iter().filter(|c| b.rotations.iter().any(|r| r.id == c.rotation && r.squad == squad)).map(|c| (c.energy, c.level.clone())).collect();
+    let teams: Vec<String> = b.teams().iter().map(|s| s.to_string()).filter(|s| only.is_empty() || only.contains(s)).collect();
+    for team in teams {
+        let mut kinds: Vec<_> = b.calcs.iter().filter(|c| b.rotations.iter().any(|r| r.id == c.rotation && r.team == team)).map(|c| (c.energy, c.level.clone())).collect();
         kinds.sort();
         kinds.dedup();
         // the other levels are left to whoever needs them: the page can calculate the same swaps
         for (energy, level) in kinds.into_iter().filter(|k| k.1.is_empty()) {
             loop {
-                let of = |c: &&Calc| (c.energy, &c.level) == (energy, &level) && c.plays() && b.rotations.iter().any(|r| r.id == c.rotation && r.squad == squad);
+                let of = |c: &&Calc| (c.energy, &c.level) == (energy, &level) && c.plays() && b.rotations.iter().any(|r| r.id == c.rotation && r.team == team);
                 let Some(best) = b.calcs.iter().filter(of).max_by(|x, y| x.mean.total_cmp(&y.mean)) else { break };
                 let r = b.rotations.iter().find(|r| r.id == best.rotation).expect("rotation").clone();
                 let known: Vec<&Calc> = b.calcs.iter().filter(|c| c.rotation == r.id).collect();
                 let jobs: Vec<Job> = next(&known, energy, &level, usize::MAX).into_iter().filter(|j| j.hope == 0.0).collect();
-                println!("{squad} {energy:?} {level:?}: {:.0}, swaps to try {}, {:.0} s", best.mean, jobs.len(), t.elapsed().as_secs_f64());
+                println!("{team} {energy:?} {level:?}: {:.0}, swaps to try {}, {:.0} s", best.mean, jobs.len(), t.elapsed().as_secs_f64());
                 if jobs.is_empty() {
                     break;
                 }
@@ -100,11 +100,11 @@ fn more(only: &[String]) {
 }
 
 fn best(args: &[String]) {
-    let b = Base::read(Path::new(FILE)).expect("base").squad(&args[0]);
+    let b = Base::read(Path::new(FILE)).expect("base").team(&args[0]);
     let energy = if args.iter().any(|a| a == "-dry") { rules::Energy::None } else { rules::Energy::Usual };
     let c = b.calcs.iter().filter(|c| c.energy == energy && c.level.is_empty() && c.plays()).max_by(|x, y| x.mean.total_cmp(&y.mean)).expect("no calculations");
     let r = b.rotations.iter().find(|r| r.id == c.rotation).expect("rotation");
-    print!("{}", r.with(&c.heroes, c.energy).text().expect("config"));
+    print!("{}", r.with(&c.characters, c.energy).text().expect("config"));
 }
 
 fn merge() {
@@ -150,8 +150,8 @@ fn check() {
 }
 
 /// Конфиги отряда: нынешние рекорды, потом прежние.
-fn files(squad: &str) -> Vec<PathBuf> {
-    let d = Path::new("rotations").join(squad);
+fn files(team: &str) -> Vec<PathBuf> {
+    let d = Path::new("rotations").join(team);
     let mut old: Vec<PathBuf> = std::fs::read_dir(d.join("history")).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| {
         // ранние рекорды user сняты с невозможными отменами, их не берём
         p.file_stem().and_then(|s| s.to_str()).is_some_and(|s| s.starts_with("2026-12-") || s.starts_with("no-lag"))
@@ -166,14 +166,14 @@ fn fill(args: &[String]) {
     let path = Path::new(FILE);
     let mut b = if path.exists() { Base::read(path).expect("base") } else { Base::default() };
     let fit = Measure::new(measure().d, 6).energy(480, 720, 32, SEARCH_SEED);
-    for squad in SQUADS.iter().filter(|s| only.is_empty() || only.iter().any(|o| o.as_str() == **s)) {
+    for team in TEAMS.iter().filter(|s| only.is_empty() || only.iter().any(|o| o.as_str() == **s)) {
         let t = Instant::now();
-        for (k, p) in files(squad).iter().enumerate() {
+        for (k, p) in files(team).iter().enumerate() {
             let mut m = Model::parse(&std::fs::read_to_string(p).expect("read")).expect("config");
             // прежние рекорды Варки и Флинса — с талантами 9
-            m.heroes.iter_mut().for_each(|h| h.talents = [10; 3]);
-            // before 26 December the circles could differ
-            if !even(&m.circles) {
+            m.characters.iter_mut().for_each(|h| h.talents = [10; 3]);
+            // before 26 December the rounds could differ
+            if !even(&m.rounds) {
                 println!("{}: круги разные, пропущен", p.display());
                 continue;
             }
@@ -183,9 +183,9 @@ fn fill(args: &[String]) {
             b.add_rotation(r.clone());
             // своя сборка в обоих условиях; у Яэ — ещё и без созвездия
             let mut own = vec![m.clone(), Model { dry: !m.dry, ..m.clone() }];
-            if m.heroes.iter().any(|h| h.key == "yaemiko") {
+            if m.characters.iter().any(|h| h.key == "yaemiko") {
                 let mut x = m.clone();
-                x.heroes.iter_mut().filter(|h| h.key == "yaemiko").for_each(|h| h.cons = 0);
+                x.characters.iter_mut().filter(|h| h.key == "yaemiko").for_each(|h| h.cons = 0);
                 own.push(x);
             }
             let made: Vec<_> = own.par_iter().map(|m| count(&r, m, AUTHOR)).collect();
@@ -195,7 +195,7 @@ fn fill(args: &[String]) {
             });
             // ростер: у нынешних рекордов — оружие и сеты, у прежних — оружие
             let text = m.text().expect("text");
-            let rows = if own_only { vec![] } else { roster(&text, changes(&text, true, k < 2), &fit, &measure()).expect("roster") };
+            let rows = if own_only { vec![] } else { ranking(&text, changes(&text, true, k < 2), &fit, &measure()).expect("ranking") };
             for row in rows {
                 let x = Model::parse(&row.text).expect("row");
                 if let Some(s) = row.check.filter(|s| 2 * s.whole >= s.each.len()) {
@@ -207,5 +207,5 @@ fn fill(args: &[String]) {
             b.write(path).expect("write");
         }
     }
-    println!("отрядов {}, ротаций {}, расчётов {}", b.squads().len(), b.rotations.len(), b.calcs.len());
+    println!("отрядов {}, ротаций {}, расчётов {}", b.teams().len(), b.rotations.len(), b.calcs.len());
 }

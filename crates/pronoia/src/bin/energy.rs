@@ -22,7 +22,7 @@ use std::time::Instant;
 
 use pronoia::search::measure::{FAILED, Measure, SEARCH_SEED};
 use pronoia::search::ready::{fold, unfold};
-use pronoia::build::{Art, Squad};
+use pronoia::build::{Art, TeamConfig};
 use rayon::prelude::*;
 
 /// Что решено для героя: круги со взрывом (биты), роллы ВЭ и пески ВЭ.
@@ -46,7 +46,7 @@ fn same(a: &str, b: &str) -> bool {
 }
 
 /// Круг `k` без взрывов тех, кому они в нём не положены.
-fn circle(line: &str, k: usize, names: &[String], picks: &[Pick]) -> String {
+fn round(line: &str, k: usize, names: &[String], picks: &[Pick]) -> String {
     let mut out = String::new();
     for cmd in line.split(';').map(str::trim).filter(|c| !c.is_empty()) {
         let Some((who, acts)) = cmd.split_once(' ') else {
@@ -71,7 +71,7 @@ fn circle(line: &str, k: usize, names: &[String], picks: &[Pick]) -> String {
 }
 
 struct Task {
-    squad: Squad,
+    team: TeamConfig,
     arts: Vec<Art>,
     names: Vec<String>,
     /// Конфиг до кругов и сами круги.
@@ -82,8 +82,8 @@ struct Task {
 impl Task {
     fn text(&self, p: &[Pick]) -> String {
         let arts: Vec<Art> = self.arts.iter().zip(p).map(|(a, p)| a.with_er(p.er, p.sands)).collect();
-        let body: String = self.lines.iter().enumerate().map(|(k, l)| circle(l, k, &self.names, p) + "\n").collect();
-        self.squad.text(&arts) + &body
+        let body: String = self.lines.iter().enumerate().map(|(k, l)| round(l, k, &self.names, p) + "\n").collect();
+        self.team.text(&arts) + &body
     }
 
     fn score(&self, p: &[Pick]) -> f64 {
@@ -166,11 +166,11 @@ fn main() {
     let at = src.lines().position(|l| l.starts_with("active")).expect("active");
     let head: String = src.lines().take(at + 1).map(|l| format!("{l}\n")).collect();
     let lines: Vec<String> = src.lines().skip(at + 1).map(|l| fold(l.trim())).filter(|l| !l.is_empty()).collect();
-    assert!(lines.len() <= 8 && !lines.iter().any(|l| l.contains('{')), "one line — one circle, no conditions");
-    let (squad, arts) = Squad::parse(&head).expect("builds");
-    let names: Vec<String> = squad.at.iter().map(|x| x.0.clone()).collect();
+    assert!(lines.len() <= 8 && !lines.iter().any(|l| l.contains('{')), "one line — one round, no conditions");
+    let (team, arts) = TeamConfig::parse(&head).expect("builds");
+    let names: Vec<String> = team.at.iter().map(|x| x.0.clone()).collect();
     let m = Measure::new(2400 * lines.len() as i32, lines.len() as u32).energy(energy.0, energy.1, energy.2, SEARCH_SEED);
-    let t = Task { squad, arts, names, lines, m };
+    let t = Task { team, arts, names, lines, m };
     let clock = Instant::now();
     let n = t.names.len();
     let full: Vec<Pick> = (0..n).map(|i| Pick { bursts: t.wanted(i), ready: false, er: 6, sands: true }).collect();

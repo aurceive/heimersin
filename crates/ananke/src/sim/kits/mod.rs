@@ -149,7 +149,7 @@ pub(crate) use super::equip::one_stat;
 use super::{Sim, SimResult};
 
 /// Все герои, которых умеет ананке.
-pub const HEROES: [&str; 131] = [
+pub const CHARACTERS: [&str; 131] = [
     "anastasya", "yaemiko", "danica", "odette", "varka", "prune", "nicole", "durin", "flins", "ineffa", "columbina", "sucrose", "sandrone",
     "mitya", "valeriy", "yumemizukimizuki", "luminecryo", "faruzan", "alyosha", "bennett", "xiangling", "xingqiu", "fischl", "kaedeharakazuha",
     "kaeya", "raidenshogun", "furina", "hutao", "nahida", "kukishinobu", "albedo", "zhongli", "lauma", "illuga", "linnea", "zibai", "yelan",
@@ -397,17 +397,17 @@ pub fn weapon_class(key: &str) -> Option<WeaponClass> {
     })
 }
 
-/// Heroes of Natlan: they set off Nightsoul Bursts.
+/// Characters of Natlan: they set off Nightsoul Bursts.
 pub fn from_natlan(key: &str) -> bool {
     matches!(key, "citlali" | "xilonen" | "mavuika" | "iansan" | "kinich" | "ororon" | "varesa" | "mualani" | "chasca" | "ifa" | "kachina")
 }
 
-/// Direct Lunar-Bloom damage of the hero's mastery.
+/// Direct Lunar-Bloom damage of the character's mastery.
 pub(super) fn lunar_bloom(c: usize, abil: &str, mult: f64) -> AttackInfo {
     AttackInfo { durability: 0.0, use_em: true, ignore_def_percent: 1.0, ..hit(c, abil, tag::DIRECT_LUNAR_BLOOM, Element::Dendro, mult) }
 }
 
-/// Heroes of Fontaine.
+/// Characters of Fontaine.
 pub fn from_fontaine(key: &str) -> bool {
     matches!(key, "charlotte" | "chevreuse" | "clorinde" | "emilie" | "escoffier" | "freminet" | "furina" | "lynette" | "lyney" | "navia" | "neuvillette" | "wriothesley")
 }
@@ -563,7 +563,7 @@ pub(crate) fn body(key: &str) -> Body {
 
 // --- stacks that run out one by one ---
 
-/// Stacks of a hero: whose they are and when each was gained.
+/// Stacks of a character: whose they are and when each was gained.
 #[derive(Clone, Default)]
 struct Stacks {
     gained: Vec<(&'static str, At)>,
@@ -704,7 +704,7 @@ pub fn ring_share(at: Point, (from, to): (f64, f64), enemy: Point, reach: f64) -
     near.count() as f64 / N as f64
 }
 
-/// Queues the hit on the hero's own time, which hitlag stops; stats are taken at the hit.
+/// Queues the hit on the character's own time, which hitlag stops; stats are taken at the hit.
 pub fn queue_own_hit(sim: &mut Sim, c: usize, ai: AttackInfo, ap: AttackPattern, delay: i32, cbs: Vec<Option<CbFn>>) {
     sim.queue_char_task(c, (ai, ap, cbs), |sim, (ai, ap, cbs)| sim.queue_attack(ai.clone(), ap.clone(), 0, 0, cbs.clone()), delay);
 }

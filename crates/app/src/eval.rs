@@ -160,7 +160,7 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
     buffs.sort_by(|a, b| b["share"].as_f64().unwrap_or(0.0).total_cmp(&a["share"].as_f64().unwrap_or(0.0)));
     let (len, dmg) = f.sim.result();
     Ok(json!({
-        "heroes": own.iter().map(|(k, v)| (k.clone(), share(*v))).collect::<BTreeMap<_, _>>(),
+        "characters": own.iter().map(|(k, v)| (k.clone(), share(*v))).collect::<BTreeMap<_, _>>(),
         "hits": hits, "buffs": buffs, "rolls": n, "ribbon": ribbon(&log, &f.sim.rotations.closed, len, &ranges),
         "line": line, "energy": energy(&log, f.sim.chars.iter().map(|c| (&*c.key, c.energy_max))), "closed": f.sim.rotations.closed, "end": len, "calm": dmg * 60.0 / len.max(1) as f64,
     }))
@@ -208,7 +208,7 @@ fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges) -> Value {
     /// А столько без единого удара — перерыв: действовала ли прибавка, пока её героя нет на поле, не видно.
     const LONG: i64 = 240;
     let hits: Vec<(i64, &Value)> = log.iter().filter(|v| v["ev"] == "hit").map(|v| (v["f"].as_i64().unwrap_or(0), v)).filter(|x| x.0 <= end as i64).collect();
-    let circle = |f: i64| closed.iter().filter(|&&c| c as i64 <= f).count().min(ROUNDS - 1);
+    let round = |f: i64| closed.iter().filter(|&&c| c as i64 <= f).count().min(ROUNDS - 1);
     let dmg = |h: &Value| h["dmg"].as_f64().unwrap_or(0.0);
     let mut total = [0.0; ROUNDS];
     let (mut chars, mut abils): (Vec<&str>, Vec<&str>) = (vec![], vec![]);
@@ -221,7 +221,7 @@ fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges) -> Value {
         })
     }
     for (f, h) in &hits {
-        total[circle(*f)] += dmg(h);
+        total[round(*f)] += dmg(h);
         list.push(json!([f, place(&mut chars, h["char"].as_str().unwrap_or("?")), place(&mut abils, h["abil"].as_str().unwrap_or("?")), dmg(h).round()]));
         keys.extend(h["parts"].as_object().into_iter().flatten().map(|(k, v)| (k.as_str(), v)));
     }
@@ -245,7 +245,7 @@ fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges) -> Value {
             }
         }
         let mut part = [0.0; ROUNDS];
-        hits.iter().filter(|x| own(x.1, k)).for_each(|(f, h)| part[circle(*f)] += dmg(h));
+        hits.iter().filter(|x| own(x.1, k)).for_each(|(f, h)| part[round(*f)] += dmg(h));
         let by: Vec<f64> = part.iter().zip(&total).map(|(a, b)| if *b > 0.0 { a / b } else { 0.0 }).collect();
         buffs.push(json!({"id": k, "name": source(k), "en": source_en(k), "give": most(&ranges[k]), "range": ranges[k], "spans": spans, "by": by}));
     }

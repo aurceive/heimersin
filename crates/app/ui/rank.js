@@ -7,7 +7,7 @@ const ranked = new WeakMap(); // by team: {character + kind: answer}
 let ranking = null, rankMine = false, rankAll = new Set();
 
 /** The rest of the team: a ranking stays true while only the ranked thing itself changes. */
-const rankKey = (k, kind) => { const m = pack(ed.model), x = m.heroes.find(x => x.key === k); for (const f of kind === 'weapon' ? ['weapon', 'refine', 'arm', 'params'] : ['sets']) x[f] = 0; return JSON.stringify(m) + ed.lag; };
+const rankKey = (k, kind) => { const m = pack(ed.model), x = m.characters.find(x => x.key === k); for (const f of kind === 'weapon' ? ['weapon', 'refine', 'arm', 'params'] : ['sets']) x[f] = 0; return JSON.stringify(m) + ed.lag; };
 /** The best copy of a weapon among the owned ones. */
 const bestArm = w => mine.weapons.filter(x => low(x.key) === w).sort((a, b) => b.refinement - a.refinement || b.level - a.level)[0];
 /** What to try: {key, name, put(x)}. Owned weapons have their own refinement and level, the rest are at 90. */
@@ -20,10 +20,10 @@ function contenders(x, kind) {
 }
 const wearsIt = (x, kind, r) => kind === 'sets' ? x.sets.length === 1 && x.sets[0].key === r.key && x.sets[0].count > 3 : x.weapon === r.key && x.refine === r.refine && (x.arm || [90, 90]) + '' === r.level + '';
 async function rank(k, kind) {
-  const e = ed, m = pack(e.model), i = m.heroes.findIndex(x => x.key === k), key = rankKey(k, kind), list = contenders(m.heroes[i], kind), run = ranking = {done: 0, all: list.length, e, k, kind};
+  const e = ed, m = pack(e.model), i = m.characters.findIndex(x => x.key === k), key = rankKey(k, kind), list = contenders(m.characters[i], kind), run = ranking = {done: 0, all: list.length, e, k, kind};
   try {
     drawRanks();
-    const got = await playMany(list.map(c => { const n = clone(m); c.put(n.heroes[i]); return n; }), e.lag, () => ranking === run, () => { run.done++; drawRanks(); });
+    const got = await playMany(list.map(c => { const n = clone(m); c.put(n.characters[i]); return n; }), e.lag, () => ranking === run, () => { run.done++; drawRanks(); });
     if (ranking === run) ranked.set(e, {...ranked.get(e), [k + kind]: {key, out: got.filter(r => !r).length, rows: list.map((c, n) => got[n] && {...c, dps: got[n].mean}).filter(Boolean).sort((a, b) => b.dps - a.dps)}});
   } finally {
     if (ranking === run) ranking = null;
@@ -31,7 +31,7 @@ async function rank(k, kind) {
   }
 }
 function drawRanks() {
-  const box = $('ed-ranks'), k = tabNow(), e = ed, x = e?.model.heroes.find(y => y.key === k);
+  const box = $('ed-ranks'), k = tabNow(), e = ed, x = e?.model.characters.find(y => y.key === k);
   if (!box || !x) return;
   const can = !trouble(e.model) && !e.error, kinds = [['weapon', T('Weapons')], ...x.own ? [] : [['sets', T('Artifact sets')]]];
   const part = ([kind, name]) => {
@@ -55,9 +55,9 @@ const weaponOrSet = (kind, key) => kind === 'sets' ? setName(key) : weapon(key).
 
 /** The team's damage with each of these artifacts (numbers in the inventory) in the slot: a map of gains against now. */
 async function slotGains(k, slot, five, list, going, step) {
-  const m = pack(ed.model), i = m.heroes.findIndex(x => x.key === k), rest = five.filter(y => y.slotKey !== slot), was = await playOne(m, ed.lag);
+  const m = pack(ed.model), i = m.characters.findIndex(x => x.key === k), rest = five.filter(y => y.slotKey !== slot), was = await playOne(m, ed.lag);
   if (was.error) throw new Error(explain(was.error));
-  const got = await playMany(list.map(n => { const c = clone(m); wearArtifacts(c.heroes[i], [...rest, mine.artifacts[n]]); return c; }), ed.lag, going, step);
+  const got = await playMany(list.map(n => { const c = clone(m); wearArtifacts(c.characters[i], [...rest, mine.artifacts[n]]); return c; }), ed.lag, going, step);
   return new Map(list.map((n, j) => [n, got[j] ? versus(got[j].each, was.each)[0] : -1]));
 }
 
@@ -69,14 +69,14 @@ function compareDialog(first) {
   let turn = 0;
   const cell = (x, base) => {
     const same = base?.key === x.key ? base : null, diff = f => same && JSON.stringify(f(x) ?? null) !== JSON.stringify(f(same) ?? null) ? 'changed' : '';
-    return h('div', {class: 'versus-hero', style: tint(x.key)}, h('div', {class: 'row tight ' + (base && !same ? 'changed' : '')}, face(x.key, 'round'), h('b', {class: 'cut'}, hero(x.key).name)), h('div', {class: 'row tight'}, h('span', {class: diff(y => y.cons)}, consBadge(x.cons)), h('span', {class: diff(y => y.talents)}, talentTag(x.talents))),
+    return h('div', {class: 'versus-character', style: tint(x.key)}, h('div', {class: 'row tight ' + (base && !same ? 'changed' : '')}, face(x.key, 'round'), h('b', {class: 'cut'}, character(x.key).name)), h('div', {class: 'row tight'}, h('span', {class: diff(y => y.cons)}, consBadge(x.cons)), h('span', {class: diff(y => y.talents)}, talentTag(x.talents))),
       h('div', {class: 'row tight'}, h('span', {class: diff(y => [y.weapon, y.refine, y.arm])}, armTile(x)), h('span', {class: 'row tight ' + diff(y => y.sets)}, (x.sets || []).map(suitTile)), h('span', {class: 'row tight ' + diff(y => [y.sands, y.goblet, y.circlet])}, ['sands', 'goblet', 'circlet'].map(s => h('span', {title: stat(x[s])}, statIcon(x[s]))))), x.own && h('span', {class: 'tag'}, T('Real artifacts')));
   };
   const draw = () => {
     const list = playable.filter(x => chosen.has(x.id)).sort((a, b) => (fights.get(b.id)?.mean || 0) - (fights.get(a.id)?.mean || 0)), base = list[0], best = fights.get(base?.id);
     box.replaceChildren(list.length < 2 ? empty(T('Choose at least two teams.')) : h('div', {class: 'versus-teams'}, list.map(x => { const r = fights.get(x.id), d = r && best && x !== base && versus(r.each, best.each); return h('section', {class: 'card'}, h('a', {class: 'cut', href: deskLink(x.id)}, h('b', {}, x.name)),
-      h('div', {class: 'row spread'}, h('b', {class: 'dps'}, r === undefined ? '…' : r ? int(r.mean) : T('unplayable')), d ? h('span', {class: 'num bad'}, pct(d[0])) : r && list.length > 1 && h('span', {class: 'good'}, T('best'))), h('div', {class: 'versus-heroes'}, x.model.heroes.map((y, i) => cell(y, x === base ? null : base.model.heroes.find(z => z.key === y.key) || base.model.heroes[i]))),
-      h('p', {class: 'dim small'}, x.model.dry ? T('no starting energy') : '', x !== base && base.model.circles.join() !== x.model.circles.join() ? h('span', {class: 'changed'}, T('another rotation')) : '')); })));
+      h('div', {class: 'row spread'}, h('b', {class: 'dps'}, r === undefined ? '…' : r ? int(r.mean) : T('unplayable')), d ? h('span', {class: 'num bad'}, pct(d[0])) : r && list.length > 1 && h('span', {class: 'good'}, T('best'))), h('div', {class: 'versus-characters'}, x.model.characters.map((y, i) => cell(y, x === base ? null : base.model.characters.find(z => z.key === y.key) || base.model.characters[i]))),
+      h('p', {class: 'dim small'}, x.model.dry ? T('no starting energy') : '', x !== base && base.model.rounds.join() !== x.model.rounds.join() ? h('span', {class: 'changed'}, T('another rotation')) : '')); })));
   };
   const count = guard(async () => {
     const t = ++turn, need = playable.filter(x => chosen.has(x.id) && !fights.has(x.id)), lag = LAGS[0];

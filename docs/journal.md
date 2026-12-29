@@ -4,7 +4,7 @@ The fight is played once, and the damage for other stats is counted by a formula
 
 ## In short
 
-- **The formula equals the fight to the last bit.** Nine rotations of six squads, 300 random builds each: about 36 thousand answers were compared with
+- **The formula equals the fight to the last bit.** Nine rotations of six teams, 300 random builds each: about 36 thousand answers were compared with
   new fights, no difference.
 - **It is 40–200 times faster than a fight:** 9–18 µs per roll of chance against 1.5–2.4 ms; 50 µs for Mizuki.
 - **If the course of the fight could change, the formula says "I don't know"** and names the stat. Then a new fight is needed.
@@ -29,7 +29,7 @@ So the rules of damage are not written twice. Symbolic numbers inside the fight 
 | `crates/ananke/src/journal/table.rs` | one short formula for all rolls |
 | `crates/pronoia/src/search/journal.rs` | the formulas of all rolls of a rotation |
 | `crates/pronoia/src/bin/journal.rs` | comparison with the fight: `journal config.txt -near` |
-| `crates/pronoia/tests/journal.rs` | the same in tests, on six squads |
+| `crates/pronoia/tests/journal.rs` | the same in tests, on six teams |
 
 ## What the course of a fight depends on
 
@@ -37,7 +37,7 @@ Main stats and substats were changed, weapons and sets were not.
 
 | Stat | Where |
 | --- | --- |
-| **Energy recharge** | every squad, most often Danica's |
+| **Energy recharge** | every team, most often Danica's |
 | **Crit rate of whoever holds Favonius** | Mitya (Valeriy), Mizuki (Faruzan): a crit decides whether the energy comes |
 | **Almost all stats of three characters** | Mizuki, 6 cases of 2 400: in a common stellar swirl the holder of Favonius is the main one or not |
 
@@ -49,15 +49,15 @@ With energy recharge and that crit rate fixed the formula answered in 14 394 cas
 A move is one roll from substat to substat, or another main stat.
 
 - **Derivatives of the formula** show which roll is better. The 16 best moves are counted exactly first, the rest only if none of those helps.
-- **Another energy recharge is another record,** but the rolls whose course did not change are reused. This made the roster four times faster
+- **Another energy recharge is another record,** but the rolls whose course did not change are reused. This made the ranking four times faster
   with the same accuracy.
 - **Check:** the old way, where every build plays fights (`-fights`), started from six such builds and found nothing better.
 
-## Roster: `roster rotation.txt`
+## Ranking: `ranking rotation.txt`
 
-It changes a weapon or a set of one character and chooses the stats of the whole squad again. Chosen on 32 rolls, reported on 300 others.
+It changes a weapon or a set of one character and chooses the stats of the whole team again. Chosen on 32 rolls, reported on 300 others.
 
-| Squad | Changes | Time |
+| Team | Changes | Time |
 | --- | ---: | ---: |
 | user | 57 | 20 s |
 | Varka | 64 | 17 s |
@@ -80,11 +80,11 @@ It changes a weapon or a set of one character and chooses the stats of the whole
   them, and the best gives new prices. At the end changes of one and two pieces are tried.
 - **Energy recharge has no price:** it only decides whether a burst is ready. So the list is built for several prices of it, and fives with another course
   are played.
-- **Check:** for five characters of four squads with inventories of 20 pieces the answer equals a full search (`tests/pick.rs`). On a big inventory
+- **Check:** for five characters of four teams with inventories of 20 pieces the answer equals a full search (`tests/pick.rs`). On a big inventory
   it is a local optimum.
 
-The page goes through the squad (`crates/app/ui/pick.js`): one character at a time, all sets of four and pairs of two; one pass starts from what is worn, another from
-nothing. A squad with a choice of sets takes about two minutes on two threads, with the present sets about ten seconds.
+The page goes through the team (`crates/app/ui/pick.js`): one character at a time, all sets of four and pairs of two; one pass starts from what is worn, another from
+nothing. A team with a choice of sets takes about two minutes on two threads, with the present sets about ten seconds.
 
 **It does not** level pieces to +20 (they count as they are), and does not look for a rotation to fit the artifacts.
 
@@ -109,7 +109,7 @@ The whole choice gains much less, because recording and checking take most of th
 | Artifacts from the inventory: Varka, Flins | 3.6 and 1.5 |
 | The same, user: Danica, Anastasya | 1.3 |
 | The same, Mizuki, Hu Tao | 0.9, a little slower |
-| `roster -weapons`: user, Flins | 1.03 and 1.04, within noise |
+| `ranking -weapons`: user, Flins | 1.03 and 1.04, within noise |
 
 ## Not possible
 

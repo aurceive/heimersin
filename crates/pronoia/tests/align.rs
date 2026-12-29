@@ -36,8 +36,8 @@ fn fight_is_rebuilt_from_lines() {
 
 #[test]
 fn finds_the_second_exit_blind() {
-    let circle = |s: &str| s.lines().skip_while(|l| !l.starts_with("active")).skip(1).map(|l| l.matches("sucrose ").count()).collect::<Vec<_>>();
-    assert_eq!(circle(START), vec![1; 6]);
+    let round = |s: &str| s.lines().skip_while(|l| !l.starts_with("active")).skip(1).map(|l| l.matches("sucrose ").count()).collect::<Vec<_>>();
+    assert_eq!(round(START), vec![1; 6]);
     let (text, out) = align(&["-steps", "3"]);
-    assert!(circle(&out).iter().filter(|&&n| n > 1).count() >= 3, "{text}\n{out}");
+    assert!(round(&out).iter().filter(|&&n| n > 1).count() >= 3, "{text}\n{out}");
 }

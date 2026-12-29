@@ -95,7 +95,7 @@ fn ball(sim: &mut Sim, (c, fast, area): &(usize, bool, AttackPattern)) {
     sim.queue_attack(ai, ap, 0, BALL_DELAY, vec![]);
 }
 
-/// C2: hits of the active hero call one more ball.
+/// C2: hits of the active character call one more ball.
 fn c2(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Hit { target: TargetRef::Enemy(e), atk } = a else { return };
     let active = sim.player.active;

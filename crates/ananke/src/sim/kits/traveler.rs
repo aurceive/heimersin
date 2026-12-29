@@ -1,5 +1,5 @@
 //! What the Travelers of every element have in common: rewards for the story and the sword. Lumine only: the element
-//! matters for a squad, and which of the twins it is does not.
+//! matters for a team, and which of the twins it is does not.
 
 use std::collections::BTreeMap;
 

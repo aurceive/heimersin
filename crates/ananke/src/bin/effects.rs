@@ -8,7 +8,7 @@
 //!
 //! `effects applies config.txt` — нанесения стихий в бою записями `[[apply]]`.
 //!
-//! `effects squad config.txt [каталог]` — что доступно отряду по составу: способности, кто их
+//! `effects team config.txt [каталог]` — что доступно отряду по составу: способности, кто их
 //! даёт, доступные и недоступные эффекты (с недостающими требованиями).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -74,7 +74,7 @@ fn applications(f: &ananke::sim::eval::Fight) -> Applied {
     out
 }
 
-fn squad_of(f: &ananke::sim::eval::Fight) -> Vec<(String, String)> {
+fn team_of(f: &ananke::sim::eval::Fight) -> Vec<(String, String)> {
     f.sim.chars.iter().map(|c| (c.key.clone(), format!("{:?}", c.element).to_lowercase())).collect()
 }
 
@@ -140,7 +140,7 @@ fn observe(path: &str) -> (BTreeMap<(String, String), Seen>, Applied, Vec<(Strin
             }
         }
     }
-    (seen, applications(&f), squad_of(&f))
+    (seen, applications(&f), team_of(&f))
 }
 
 fn main() {
@@ -148,7 +148,7 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mode = args.first().map(|s| s.as_str()).unwrap_or("");
     let cfg = args.get(1).expect("config");
-    let (seen, applied, squad) = observe(cfg);
+    let (seen, applied, team) = observe(cfg);
     let chars: BTreeSet<String> = seen.keys().map(|k| k.1.clone()).filter(|h| h != "enemy").collect();
     match mode {
         "observe" => {
@@ -170,11 +170,11 @@ fn main() {
                 );
             }
         }
-        "squad" => {
+        "team" => {
             let dir = args.get(2).cloned().unwrap_or_else(|| concat!(env!("CARGO_MANIFEST_DIR"), "/data/effects").to_string());
             let lib = load_dir(std::path::Path::new(&dir)).expect("library");
-            let sq = resolve(&lib, &squad);
-            println!("отряд: {}", squad.iter().map(|(c, e)| format!("{c} ({e})")).collect::<Vec<_>>().join(", "));
+            let sq = resolve(&lib, &team);
+            println!("отряд: {}", team.iter().map(|(c, e)| format!("{c} ({e})")).collect::<Vec<_>>().join(", "));
             println!("способности:");
             for (cap, who) in &sq.by {
                 println!("  {cap}: {}", who.iter().cloned().collect::<Vec<_>>().join(", "));
@@ -231,7 +231,7 @@ fn main() {
                 }
             }
             // эффект, который был в бою, должен быть доступен отряду по составу
-            let sq = resolve(&lib, &squad);
+            let sq = resolve(&lib, &team);
             for (id, miss) in &sq.unavailable {
                 if seen.keys().any(|k| &k.0 == id) {
                     println!("{id}: был в бою, но по требованиям недоступен (нет {})", miss.join(", "));

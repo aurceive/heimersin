@@ -8,34 +8,34 @@ and pull requests refer to them.
 
 | № | Question | Proposal |
 | --- | --- | --- |
-| В9 | Rules for rebalancing stats on own squads | will be told when it comes to them |
+| В9 | Rules for rebalancing stats on own teams | will be told when it comes to them |
 
 ## Order
 
 | Stage | What it gives | State |
 | --- | --- | --- |
 | Pages, damage formula, base for reading | the site as it is | done |
-| **Roster and own squads** | everything about a squad on your own conditions | mostly done, the rest is below |
+| **Ranking and own teams** | everything about a team on your own conditions | mostly done, the rest is below |
 | **Users** | sign-in, publishing, checking calculations of others | not started |
 | **Lapik** | proven best artifacts from the inventory | a quick pick without proof works |
-| **More squads in the base** | every character ananke plays has a squad | all the time, in parallel |
+| **More teams in the base** | every character ananke plays has a team | all the time, in parallel |
 
 ## Base
 
 | № | Task | Done when |
 | --- | --- | --- |
-| С6 | Not urgent: different squads of the base on the same characters, by the main one | |
+| С6 | Not urgent: different teams of the base on the same characters, by the main one | |
 | Д7 | Confirm picked stats on other rolls: for Mizuki a fit to 32 rolls lost 0.4 % on the check | a pick never makes the check worse |
-| Д8 | Squads for new characters. 28 squads are in the base, ananke plays 131 characters | |
+| Д8 | Teams for new characters. 28 teams are in the base, ananke plays 131 characters | |
 | Д9 | Write the source and refinement of the available weapons that ananke has learned but `gear.rs` does not list ([v1.md](v1.md)) | the Base accepts them |
-| Д10 | Four-star sets in the search and the roster | |
+| Д10 | Four-star sets in the search and the ranking | |
 
-## Own squads
+## Own teams
 
 | № | Task | Done when |
 | --- | --- | --- |
 | Р4 | Rotations for other constellations: edit the main one instead of searching from nothing | Yae C0 from the rotation of Yae C1 |
-| Р5 | Roster and rotations of the base on the conditions of an own squad | one switch changes the numbers and the order |
+| Р5 | Ranking and rotations of the base on the conditions of an own team | one switch changes the numbers and the order |
 
 ## Users
 
@@ -52,7 +52,7 @@ and pull requests refer to them.
 | № | Task | Done when |
 | --- | --- | --- |
 | Л1 | The formula in the form that the solver of lapik understands | the damage equals the fight |
-| Л2 | Proven artifacts for the whole squad with a chosen rotation and energy recharge | the answer is confirmed by a fight |
+| Л2 | Proven artifacts for the whole team with a chosen rotation and energy recharge | the answer is confirmed by a fight |
 
 ## Accuracy of the game
 
@@ -68,13 +68,13 @@ and pull requests refer to them.
 
 | № | Task |
 | --- | --- |
-| И1 | Build the starts once per squad: every run spends 6–12 s on them |
+| И1 | Build the starts once per team: every run spends 6–12 s on them |
 | И2 | Remember which edits help and try them more often. Here it made the descent faster and the peaks worse; at Stellar Optimizer it works |
-| И3 | Cryo resonance of the user squad: it covered 46 % of the damage, the ceiling was +6.1 % (2026-12-25) |
+| И3 | Cryo resonance of the user team: it covered 46 % of the damage, the ceiling was +6.1 % (2026-12-25) |
 | И4 | "The burst waits for its cooldown but not for energy": there is no such action |
 | И5 | Mitya and Mizuki: their runs differ the most, by 2–3 % |
 | И6 | The search without energy from nothing has not been measured since it was rebuilt |
-| И7 | **Cleaner rotations, as at Stellar Optimizer.** Play its rotations here and ours there for a few squads, find what exactly is cleaner, then decide what to change ([stellar-optimizer.md](stellar-optimizer.md)) |
+| И7 | **Cleaner rotations, as at Stellar Optimizer.** Play its rotations here and ours there for a few teams, find what exactly is cleaner, then decide what to change ([stellar-optimizer.md](stellar-optimizer.md)) |
 
 ## Put off
 
@@ -85,7 +85,7 @@ Not thrown away, but the base does not need it now.
 - **The exact mean over all branches.** With the random delay it is useless for the search.
 - **Theory:** laws 1, 4 and 5 on the full set of pieces and on the new frames of Anastasya; what to check next is in
   [theory/rotation-theory.md](theory/rotation-theory.md).
-- **Gear of two characters changed at once** on the squads of the project, and all orders of supports without energy ([search/wide.md](search/wide.md)).
+- **Gear of two characters changed at once** on the teams of the project, and all orders of supports without energy ([search/wide.md](search/wide.md)).
 - **Lines of buffs** as a source of variants for the search ([theory/lines.md](theory/lines.md)).
 - **Screening orders of casts** in addition to shakes, for weak starts ([theory/no-fights.md](theory/no-fights.md)).
-- **A faster fight:** a state built for one squad. Try on one squad first.
+- **A faster fight:** a state built for one team. Try on one team first.

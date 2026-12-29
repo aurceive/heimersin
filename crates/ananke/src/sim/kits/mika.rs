@@ -1,5 +1,5 @@
 //! Mika (cryo, polearm): the wind of his skill makes the party attack faster and hit harder with physical damage, his
-//! burst heals the hero whose normal attacks land. No plunging attacks: gcsim has none.
+//! burst heals the character whose normal attacks land. No plunging attacks: gcsim has none.
 
 use std::collections::BTreeMap;
 
@@ -131,7 +131,7 @@ fn flare_cb(c: usize) -> Option<CbFn> {
     })
 }
 
-/// Eagleplume: a normal attack that lands heals its hero. The wind makes it come sooner at C1.
+/// Eagleplume: a normal attack that lands heals its character. The wind makes it come sooner at C1.
 fn plume(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     const ICD: &str = "eagleplume-icd";
     let Args::Damage { atk, .. } = a else { return };

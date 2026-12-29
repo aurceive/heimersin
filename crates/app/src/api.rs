@@ -146,12 +146,12 @@ impl App {
             ("GET", "/api/ping") => Ok(json!({"app": "heimersin"})),
             ("GET", "/api/meta") => {
                 let mut m = meta::meta();
-                m["img"] = json!({"heroes": self.pictures("heroes"), "cards": self.pictures("cards"), "weapons": self.pictures("weapons"), "sets": self.pictures("sets"), "talents": self.pictures("talents")});
+                m["img"] = json!({"characters": self.pictures("characters"), "cards": self.pictures("cards"), "weapons": self.pictures("weapons"), "sets": self.pictures("sets"), "talents": self.pictures("talents")});
                 Ok(m)
             }
-            ("GET", "/api/squads") => Ok(json!(self.base()?.summary())),
-            ("GET", "/api/squad") => {
-                let b = self.base()?.squad(arg.strip_prefix("id=").unwrap_or(""));
+            ("GET", "/api/teams") => Ok(json!(self.base()?.summary())),
+            ("GET", "/api/team") => {
+                let b = self.base()?.team(arg.strip_prefix("id=").unwrap_or(""));
                 if b.rotations.is_empty() { Err("No such team in the Base".into()) } else { Ok(json!(b)) }
             }
             ("GET", "/api/variants") => {
@@ -190,6 +190,7 @@ impl App {
             // the previous page was at /old
             "/" | "/old" => page("index.html", HTML, include_str!("../ui/index.html")),
             "/base.js" => page("base.js", "text/javascript; charset=utf-8", include_str!("../ui/base.js")),
+            "/old.js" => page("old.js", "text/javascript; charset=utf-8", include_str!("../ui/old.js")),
             "/i18n.js" => page("i18n.js", "text/javascript; charset=utf-8", include_str!("../ui/i18n.js")),
             "/edit.js" => page("edit.js", "text/javascript; charset=utf-8", include_str!("../ui/edit.js")),
             "/fight.js" => page("fight.js", "text/javascript; charset=utf-8", include_str!("../ui/fight.js")),

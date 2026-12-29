@@ -236,7 +236,7 @@ fn snack(sim: &mut Sim, c: usize) {
     g.duration = 4 * 60;
     g.touch_from = sim.f + 18;
     g.on_touch = Some(gadget_fn((ai, snap), |sim, key, (ai, snap)| {
-        // a healthy hero makes the snack explode, a hurt one eats it; with C4 both happen
+        // a healthy character makes the snack explode, a hurt one eats it; with C4 both happen
         let c = ai.actor;
         let a = sim.player.active;
         let healthy = sim.hp_ratio(a) > 0.7;

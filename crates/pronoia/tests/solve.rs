@@ -4,7 +4,7 @@ use std::process::Command;
 
 /// Начало — только сборка. Начала с одной длиной круга давали здесь 3 923; с короткими кругами — около 4 100.
 #[test]
-fn finds_a_short_circle_from_scratch() {
+fn finds_a_short_round_from_scratch() {
     let cfg = concat!(env!("CARGO_MANIFEST_DIR"), "/../ananke/tests/fight/pair-even.txt");
     let out = std::env::temp_dir().join(format!("solve-{}", std::process::id()));
     let run = Command::new(env!("CARGO_BIN_EXE_solve")).args([cfg, "-carry", "prune", "-lag", "0,0", "-s", "20", "-o", out.to_str().unwrap()]).output().unwrap();

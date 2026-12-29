@@ -105,7 +105,7 @@ fn blossom(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     }
 }
 
-/// C4: the plunges of the active hero near the flower are stronger.
+/// C4: the plunges of the active character near the flower are stronger.
 fn c4(sim: &mut Sim, c: usize, src: i32) {
     if !sim.has_construct(src) || !flower_is_on(sim) {
         return;
@@ -117,7 +117,7 @@ fn c4(sim: &mut Sim, c: usize, src: i32) {
     sim.add_task((c, At(src)), |sim, &(c, At(src))| c4(sim, c, src), 18);
 }
 
-/// C6: the active hero under a crystallize shield near the flower deals more damage.
+/// C6: the active character under a crystallize shield near the flower deals more damage.
 fn c6(sim: &mut Sim, c: usize, src: i32) {
     if !sim.has_construct(src) || !flower_is_on(sim) {
         return;

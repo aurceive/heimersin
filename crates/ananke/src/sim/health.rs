@@ -1,7 +1,7 @@
-//! Health of the heroes: draining and healing. Everything is counted in shares of the hero's max HP: what
+//! Health of the characters: draining and healing. Everything is counted in shares of the character's max HP: what
 //! drains or heals by a share then never depends on the build, and the damage formula has less to check.
-//! Until a hero loses HP, healing changes nothing but still tells who listens to it. Nobody attacks the
-//! heroes, so HP is lost only to their own abilities and reactions.
+//! Until a character loses HP, healing changes nothing but still tells who listens to it. Nobody attacks the
+//! characters, so HP is lost only to their own abilities and reactions.
 
 use super::Sim;
 use super::event::{Args, Ev};
@@ -18,13 +18,13 @@ impl Sim {
         self.chars[c].hp_ratio
     }
 
-    /// Whether HP is above a threshold of a talent or a set. Shares are added and subtracted, so a hero
+    /// Whether HP is above a threshold of a talent or a set. Shares are added and subtracted, so a character
     /// left with exactly half can read a hair above it: that hair does not count.
     pub fn hp_above(&self, c: usize, share: f64) -> bool {
         self.hp_ratio(c) > share + ROUNDING
     }
 
-    /// Bonus to healing the hero receives.
+    /// Bonus to healing the character receives.
     pub fn incoming_healing(&self, c: usize) -> Num {
         let mut out = lit(0.0);
         for m in self.chars[c].mods.iter().filter(|m| m.active(self.f)) {
@@ -35,7 +35,7 @@ impl Sim {
         out
     }
 
-    /// Hero `by` restores `amount` HP to hero `to` with the healing bonus `by` has now.
+    /// Character `by` restores `amount` HP to character `to` with the healing bonus `by` has now.
     pub fn heal(&mut self, by: usize, to: usize, amount: Num) {
         let bonus = self.char_stat(by, st::HEAL);
         self.heal_with(by, to, amount, bonus);
@@ -43,7 +43,7 @@ impl Sim {
 
     /// One healing of the whole party. It differs from healing them one by one: who listens sees a
     /// healing of everyone, whoever is on the field (Furina's A1 answers only to that one or to the
-    /// active hero's).
+    /// active character's).
     pub fn heal_all(&mut self, by: usize, amount: Num) {
         let bonus = self.char_stat(by, st::HEAL);
         self.heal_all_with(by, amount, bonus);
@@ -57,7 +57,7 @@ impl Sim {
         }
     }
 
-    /// One hero's healing with a given healing bonus.
+    /// One character's healing with a given healing bonus.
     pub fn heal_with(&mut self, by: usize, to: usize, amount: Num, bonus: Num) {
         let share = amount / self.char_max_hp(to);
         self.restore_by(by, to, false, share, bonus);
@@ -71,7 +71,7 @@ impl Sim {
         }
     }
 
-    /// The hero heals themselves by a share of their max HP even if nobody else can.
+    /// The character heals themselves by a share of their max HP even if nobody else can.
     pub fn heal_self_through(&mut self, c: usize, share: Num) {
         let bonus = self.char_stat(c, st::HEAL);
         self.restore(c, c, false, share, bonus, true);
@@ -104,7 +104,7 @@ impl Sim {
         healed - debt
     }
 
-    /// Healing that the hero may refuse or turn into a Bond of Life.
+    /// Healing that the character may refuse or turn into a Bond of Life.
     fn restore_by(&mut self, by: usize, to: usize, all: bool, share: Num, bonus: Num) {
         let kit = self.chars[to].kit;
         let Some(part) = kit.heals_into_debt(self, to) else {
@@ -128,7 +128,7 @@ impl Sim {
         self.emit(Ev::Heal, &mut Args::Heal { by, to, all, healed: left, gained });
     }
 
-    /// The hero loses a share of their max HP. Subscribers of `PlayerPreHpDrain` may change it.
+    /// The character loses a share of their max HP. Subscribers of `PlayerPreHpDrain` may change it.
     pub fn drain(&mut self, c: usize, share: impl Into<Num>) {
         self.lose(c, share.into(), false);
     }

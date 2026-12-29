@@ -18,9 +18,9 @@ fn wide(args: &[&str], name: &str) -> (f64, f64) {
 
 /// Ровные круги дают 3 690; правка кругов по одному доходит до 3 877. Лучшая не больше 4 200,3126.
 #[test]
-fn whole_fight_beam_beats_circle_edits_on_the_solved_pair() {
+fn whole_fight_beam_beats_round_edits_on_the_solved_pair() {
     let (dps, file) = wide(&["-lambda", "4100", "-cap", "70", "-width", "100", "-bin", "30", "-s", "1"], "free");
-    // The beam does not keep the circles the same, and since rules version 3 a longer last circle is cut: 3 933 instead of 4 076.
+    // The beam does not keep the rounds the same, and since rules version 3 a longer last round is cut: 3 933 instead of 4 076.
     assert!(dps > 3900.0 && dps < 4200.3126, "{dps}");
     assert!((dps - file).abs() < 0.2, "в файле другая ротация: {dps} и {file}");
 }

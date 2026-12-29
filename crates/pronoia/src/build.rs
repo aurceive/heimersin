@@ -229,7 +229,7 @@ impl Art {
 }
 
 /// Конфиг с артефактами отряда: на месте строк `add stats` каждого героя — его сборка.
-pub struct Squad {
+pub struct TeamConfig {
     /// Строки конфига.
     pub lines: Vec<String>,
     /// У каждого героя: имя в конфиге и номера строк основных статов и сабстатов.
@@ -239,18 +239,18 @@ pub struct Squad {
     pub fixed: Vec<Option<String>>,
 }
 
-impl Squad {
+impl TeamConfig {
     /// Every character must have a KQMS build.
-    pub fn parse(src: &str) -> Result<(Squad, Vec<Art>), String> {
-        let (squad, arts) = Squad::mixed(src);
-        match squad.fixed.iter().flatten().next() {
+    pub fn parse(src: &str) -> Result<(TeamConfig, Vec<Art>), String> {
+        let (team, arts) = TeamConfig::mixed(src);
+        match team.fixed.iter().flatten().next() {
             Some(e) => Err(e.clone()),
-            None => Ok((squad, arts)),
+            None => Ok((team, arts)),
         }
     }
 
     /// Characters may also have any other stats, such as those of real artifacts.
-    pub fn mixed(src: &str) -> (Squad, Vec<Art>) {
+    pub fn mixed(src: &str) -> (TeamConfig, Vec<Art>) {
         let lines: Vec<String> = src.lines().map(String::from).collect();
         let mut of: Vec<(String, Vec<usize>)> = Vec::new();
         for (i, l) in lines.iter().map(|l| l.trim()).enumerate() {
@@ -271,7 +271,7 @@ impl Squad {
             fixed.push(art.as_ref().err().cloned());
             arts.push(art.unwrap_or(Art { sands: 0, goblet: 0, circlet: 0, free: [FREE / 10; 10] }));
         }
-        (Squad { lines, at, fixed }, arts)
+        (TeamConfig { lines, at, fixed }, arts)
     }
 
     pub fn text(&self, arts: &[Art]) -> String {

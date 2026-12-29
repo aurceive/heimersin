@@ -121,7 +121,7 @@ fn marked(sim: &Sim, e: usize, held: bool) -> bool {
 
 // --- healing ---
 
-/// Healing by a photo, of one hero or of all.
+/// Healing by a photo, of one character or of all.
 fn photo_heal(sim: &mut Sim, c: usize, who: Option<usize>, amount: Num, bonus: Num) {
     st_of(sim, c).photo = true;
     match who {
@@ -131,7 +131,7 @@ fn photo_heal(sim: &mut Sim, c: usize, who: Option<usize>, amount: Num, bonus: N
     st_of(sim, c).photo = false;
 }
 
-/// C1: a hero healed by her photos is healed every two seconds for six more.
+/// C1: a character healed by her photos is healed every two seconds for six more.
 fn c1(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Heal { to, .. } = *a else { return };
     if st_of(sim, c).photo && !sim.status_active(to, C1_KEY) {
@@ -148,7 +148,7 @@ fn verify(sim: &mut Sim, &(c, who): &(usize, usize)) {
     }
 }
 
-/// C6: a hit of the active hero on an enemy with the mark of a held skill calls one more photo.
+/// C6: a hit of the active character on an enemy with the mark of a held skill calls one more photo.
 fn c6(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Damage { target: TargetRef::Enemy(e), atk, .. } = a else { return };
     if atk.info.actor != sim.player.active

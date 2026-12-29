@@ -12,14 +12,14 @@ const real = k => meta.alias[k] || k;
 
 /** The model as it is edited: always six rounds, seals by name. */
 function unpack(m) {
-  const circles = Array.from({length: 6}, (_, i) => m.circles[i] || '');
-  return {...clone(m), circles: circles.map(c => sealNames(c, m.heroes))};
+  const rounds = Array.from({length: 6}, (_, i) => m.rounds[i] || '');
+  return {...clone(m), rounds: rounds.map(c => sealNames(c, m.characters))};
 }
-const sealNames = (c, heroes) => c.replace(/unseal=(\d+)/g, (s, n) => heroes[n - 1] ? 'unseal=' + heroes[n - 1].key : s);
+const sealNames = (c, characters) => c.replace(/unseal=(\d+)/g, (s, n) => characters[n - 1] ? 'unseal=' + characters[n - 1].key : s);
 /** The model as it is stored and played. A seal of a character who is not on the team stays as written. */
 function pack(m) {
-  const circles = m.circles.map(c => c.replace(/\s+/g, ' ').trim().replace(/[;\s]+$/, '').replace(/unseal=([a-z_]\w*)/gi, (s, k) => { const n = m.heroes.findIndex(x => x.key === real(k)); return n < 0 ? s : 'unseal=' + (n + 1); }));
-  return {...clone(m), circles: circles.some(Boolean) ? circles : []};
+  const rounds = m.rounds.map(c => c.replace(/\s+/g, ' ').trim().replace(/[;\s]+$/, '').replace(/unseal=([a-z_]\w*)/gi, (s, k) => { const n = m.characters.findIndex(x => x.key === real(k)); return n < 0 ? s : 'unseal=' + (n + 1); }));
+  return {...clone(m), rounds: rounds.some(Boolean) ? rounds : []};
 }
 /** The order of fields differs between the server, the module and this page, so it must not matter. */
 const flat = m => JSON.stringify(pack(m), (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
@@ -31,12 +31,12 @@ const sameModel = (a, b) => flat(a) === flat(b);
 let ed = null;
 // unsaved copies of the previous editor: they are read once and kept as ordinary changes
 const draftKey = id => 'edit:' + id;
-const draftOf = id => { try { return JSON.parse(localStorage.getItem(draftKey(id))); } catch { return null; } };
+const draftOf = id => { try { return modern(JSON.parse(localStorage.getItem(draftKey(id)))); } catch { return null; } };
 /** Is it different from where this visit began? */
 const changed = e => !sameModel(e.model, e.base) || e.name !== e.was || e.lag + '' !== e.wasLag + '';
 
 function openEditor(id) {
-  const x = own.find(y => y.id === id), saved = x ? unpack(x.model) : unpack({heroes: [], circles: [], dry: false});
+  const x = own.find(y => y.id === id), saved = x ? unpack(x.model) : unpack({characters: [], rounds: [], dry: false});
   if (ed?.id === id) {
     // written from elsewhere, such as by the search: it comes in as a change that can be undone
     if (!ed.unsaved && ed.kept && !sameModel(ed.kept, saved)) { ed.past.push(JSON.stringify(ed.model)); Object.assign(ed, {model: saved, kept: pack(saved), next: [], tag: null, result: null, busy: null, error: '', turn: ed.turn + 1}); }
@@ -94,7 +94,7 @@ function turns(c) {
 const write = v => v.map(e => e.who ? `${e.who} ${e.acts.join(', ')}`.trim() : e.acts.join('')).join('; ');
 const plain = c => !c.includes('{');
 /** Rewrite the turns of one character in every round without conditions: `f(turn)` gives the new turn or nothing. */
-const rewrite = (m, f) => { m.circles = m.circles.map(c => plain(c) ? write(turns(c).map(f).filter(Boolean)) : c); };
+const rewrite = (m, f) => { m.rounds = m.rounds.map(c => plain(c) ? write(turns(c).map(f).filter(Boolean)) : c); };
 
 /** Actions another character can take over: no parameters, and only what they are able to do. */
 const OTHER = {danica: /^(charge|dash|jump|walk)/, anastasya: /^charge/, faruzan: /^charge/, fischl: /^charge/};
@@ -112,8 +112,8 @@ function sign(a) {
   if (!w) return [a, a];
   const [t, name] = keyName({action: w, params: Object.fromEntries((p || '').split(',').filter(Boolean).map(x => x.split('=')))});
   const seal = p?.match(/unseal=(\w+)/)?.[1];
-  const label = seal && isNaN(seal) ? `${T('E')}→${hero(seal).name}` : t;
-  return [label + (n && n > 1 ? (w === 'attack' ? '' : '×') + n : '') + (soft ? '?' : ''), seal ? T('Skill, seal {0}', isNaN(seal) ? hero(seal).name : seal) : soft ? T('{0}, only if ready', name) : name];
+  const label = seal && isNaN(seal) ? `${T('E')}→${character(seal).name}` : t;
+  return [label + (n && n > 1 ? (w === 'attack' ? '' : '×') + n : '') + (soft ? '?' : ''), seal ? T('Skill, seal {0}', isNaN(seal) ? character(seal).name : seal) : soft ? T('{0}, only if ready', name) : name];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -121,34 +121,34 @@ function sign(a) {
 
 /** What is wrong with the team itself, whatever the rotation: {text, fixes}, or nothing. */
 function unfit(m) {
-  const keys = m.heroes.map(x => x.key);
+  const keys = m.characters.map(x => x.key);
   if (!keys.length) return {text: T('Choose one to four characters.'), fixes: []};
-  const over = m.heroes.find(x => !x.own && x.free.reduce((a, b) => a + b) !== ROLLS);
-  if (over) return {text: T('{0}: {1} free rolls instead of 20.', hero(over.key).name, over.free.reduce((a, b) => a + b)), fixes: []};
+  const over = m.characters.find(x => !x.own && x.free.reduce((a, b) => a + b) !== ROLLS);
+  if (over) return {text: T('{0}: {1} free rolls instead of 20.', character(over.key).name, over.free.reduce((a, b) => a + b)), fixes: []};
 }
 /** What prevents a calculation: {text, fixes: [[label, change]]}, or nothing. */
 function trouble(m) {
   const bad = unfit(m);
   if (bad) return bad;
-  const keys = m.heroes.map(x => x.key), at = k => m.circles.findIndex(c => plain(c) && turns(c).some(e => e.who === k));
-  if (!m.circles.some(c => c.trim())) return {text: T('There is no rotation yet.'), fixes: [], begin: true};
-  const none = m.circles.findIndex(c => !c.trim());
-  if (none >= 0) return {text: T('Round {0} is empty: a fight has exactly six rounds.', none + 1), fixes: none ? [[T('Repeat round {0}', none), m => { m.circles[none] = m.circles[none - 1]; }]] : []};
-  const bare = m.circles.filter(plain).flatMap(turns).find(e => e.who && !e.acts.length);
-  if (bare) return {text: T('{0} has a turn without actions.', hero(bare.who).name), fixes: [], quiet: true};
-  const idle = keys.find(k => m.circles.every(plain) && at(k) < 0);
-  const odd = m.circles.filter(plain).flatMap(turns).find(e => e.who && !keys.includes(e.who))?.who;
-  if (odd) return {text: T('Round {0}: {1} is not on this team.', at(odd) + 1, hero(odd).name), fixes: [idle && [T('Give these turns to {0}', hero(idle).name), m => handOver(m, odd, idle)], [T('Remove these turns'), m => rewrite(m, e => e.who !== odd && {...e, acts: e.acts.filter(a => !a.includes('unseal=' + odd))})]].filter(Boolean)};
-  const seal = m.circles.join(' ').match(/unseal=([a-z_]\w*)/gi)?.map(s => real(s.slice(7))).find(k => !keys.includes(k));
-  if (seal) return {text: T('A seal is meant for {0}, who is not on this team.', hero(seal).name), fixes: [[T('Remove these actions'), m => rewrite(m, e => ({...e, acts: e.acts.filter(a => !a.includes('unseal=' + seal))}))]]};
-  if (idle) return {text: T('{0} has no turns in the rotation.', hero(idle).name), fixes: [[T('Add a turn to every round'), m => { m.circles = m.circles.map(c => `${idle} skill, burst?; ${c}`); }]]};
+  const keys = m.characters.map(x => x.key), at = k => m.rounds.findIndex(c => plain(c) && turns(c).some(e => e.who === k));
+  if (!m.rounds.some(c => c.trim())) return {text: T('There is no rotation yet.'), fixes: [], begin: true};
+  const none = m.rounds.findIndex(c => !c.trim());
+  if (none >= 0) return {text: T('Round {0} is empty: a fight has exactly six rounds.', none + 1), fixes: none ? [[T('Repeat round {0}', none), m => { m.rounds[none] = m.rounds[none - 1]; }]] : []};
+  const bare = m.rounds.filter(plain).flatMap(turns).find(e => e.who && !e.acts.length);
+  if (bare) return {text: T('{0} has a turn without actions.', character(bare.who).name), fixes: [], quiet: true};
+  const idle = keys.find(k => m.rounds.every(plain) && at(k) < 0);
+  const odd = m.rounds.filter(plain).flatMap(turns).find(e => e.who && !keys.includes(e.who))?.who;
+  if (odd) return {text: T('Round {0}: {1} is not on this team.', at(odd) + 1, character(odd).name), fixes: [idle && [T('Give these turns to {0}', character(idle).name), m => handOver(m, odd, idle)], [T('Remove these turns'), m => rewrite(m, e => e.who !== odd && {...e, acts: e.acts.filter(a => !a.includes('unseal=' + odd))})]].filter(Boolean)};
+  const seal = m.rounds.join(' ').match(/unseal=([a-z_]\w*)/gi)?.map(s => real(s.slice(7))).find(k => !keys.includes(k));
+  if (seal) return {text: T('A seal is meant for {0}, who is not on this team.', character(seal).name), fixes: [[T('Remove these actions'), m => rewrite(m, e => ({...e, acts: e.acts.filter(a => !a.includes('unseal=' + seal))}))]]};
+  if (idle) return {text: T('{0} has no turns in the rotation.', character(idle).name), fixes: [[T('Add a turn to every round'), m => { m.rounds = m.rounds.map(c => `${idle} skill, burst?; ${c}`); }]]};
 }
 /** A fight's error in plain words, if it is a known one. */
 /** [character, the highest constellation the simulator supports], if that is what the error is about. */
 const limitOf = e => { const c = e.match(/(\w+) c(\d)\+? is not implemented/); return c && [real(c[1]), c[2] - 1]; };
 function explain(e) {
   const c = limitOf(e);
-  return c ? T('{0}: the simulator does not support constellation {1} yet.', hero(c[0]).name, c[1] + 1) : T('The fight failed: {0}', T(e.replace(/^parse: ln\d+: /, '')));
+  return c ? T('{0}: the simulator does not support constellation {1} yet.', character(c[0]).name, c[1] + 1) : T('The fight failed: {0}', T(e.replace(/^parse: ln\d+: /, '')));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -162,7 +162,7 @@ function versus(a, b) {
 /** The constellation came from the inventory and the simulator lacks it: go on with the highest one it has. It is a part of
     the change that brought it, so Undo does not stop here. One chosen by hand is left alone: the page offers the change. */
 function lowerMine(e, [k, top]) {
-  const x = e.model.heroes.find(x => x.key === k), theirs = !!x && !!mineHero(k) && [mineHero(k).constellation, consOf(k)].includes(x.cons);
+  const x = e.model.characters.find(x => x.key === k), theirs = !!x && !!mineCharacter(k) && [mineCharacter(k).constellation, consOf(k)].includes(x.cons);
   learnLimit(k, top);
   if (!theirs || x.cons <= top) return false;
   x.cons = top;
@@ -211,7 +211,7 @@ function play() {
 function pickEdited(who) {
   const e = ed;
   if (who) picking.who = [who];
-  pickDialog({m: pack(e.model), lag: e.lag, detail: e.result?.detail, use: list => { if (ed === e) change(m => { for (const x of list) { const y = m.heroes.find(y => y.key === x.key); Object.assign(y, {own: x.own, sets: x.sets, weapon: x.weapon, refine: x.refine, params: clone(x.params)}); setLevel(y, 'arm', x.arm || [90, 90]); } }); }});
+  pickDialog({m: pack(e.model), lag: e.lag, detail: e.result?.detail, use: list => { if (ed === e) change(m => { for (const x of list) { const y = m.characters.find(y => y.key === x.key); Object.assign(y, {own: x.own, sets: x.sets, weapon: x.weapon, refine: x.refine, params: clone(x.params)}); setLevel(y, 'arm', x.arm || [90, 90]); } }); }});
 }
 /** Search from the team as it is now. Without a playable rotation the found one goes right into it. */
 function searchEdited() {
@@ -273,13 +273,13 @@ const words = x => [x.ru, x.en, x.key].join(' ');
 
 /** A character's starting gear: their best build in the Base, or a simple one. */
 async function gearFor(k) {
-  const q = inSquad(k), s = squads.filter(s => s.heroes.includes(q)).sort((a, b) => peak(b).mean - peak(a).mean)[0];
+  const q = teamKey(k), s = baseTeams.filter(s => s.characters.includes(q)).sort((a, b) => peak(b).mean - peak(a).mean)[0];
   if (s) {
-    const d = await squad(s.id), c = d.calcs.filter(c => c.energy === 'usual').sort((a, b) => levelKey(a.level).length - levelKey(b.level).length || b.mean - a.mean)[0], x = c?.heroes.find(x => x.key === k);
+    const d = await baseTeam(s.id), c = d.calcs.filter(c => c.energy === 'usual').sort((a, b) => levelKey(a.level).length - levelKey(b.level).length || b.mean - a.mean)[0], x = c?.characters.find(x => x.key === k);
     if (x) return clone(x);
   }
   const w = meta.weapons.find(w => w.class === pick[k].class);
-  const x = {key: k, cons: hero(k).cons || 0, talents: [10, 10, 10], weapon: w.key, refine: w.refine, params: clone(w.params), sets: [], sands: 'atk%', goblet: 'atk%', circlet: 'cd', free: Array(10).fill(0)};
+  const x = {key: k, cons: character(k).cons || 0, talents: [10, 10, 10], weapon: w.key, refine: w.refine, params: clone(w.params), sets: [], sands: 'atk%', goblet: 'atk%', circlet: 'cd', free: Array(10).fill(0)};
   for (const s of ['cr', 'cd', 'atk%', 'er']) { const i = meta.subs.indexOf(s); x.free[i] = Math.min(room(x, i), ROLLS - x.free.reduce((a, b) => a + b)); }
   return x;
 }
@@ -293,21 +293,21 @@ const gearWords = () => mine.characters.some(c => geared(low(c.key))) ? T('Yours
 /** Free rolls that fit in one stat: two for every artifact whose main stat is another. */
 const room = (x, i) => 2 * ['hp', 'atk', x.sands, x.goblet, x.circlet].filter(k => k !== meta.subs[i]).length;
 
-function chooseHero(n) {
-  const keys = ed.model.heroes.map(x => x.key), now = keys[n], rest = keys.filter(k => k !== now), e = ed;
-  heroGrid(now ? T('Replace {0}', hero(now).name) : T('Add a character'), {now, mineFirst: true, note: (now ? T('The new character takes over the turns.') + ' ' : '') + gearWords(),
-    list: meta.heroes.map(x => ({...hero(x.key), key: x.key, name: hero(x.key).name + twin(x.key)})), off: k => rest.includes(k) ? T('already on the team') : '',
+function chooseCharacter(n) {
+  const keys = ed.model.characters.map(x => x.key), now = keys[n], rest = keys.filter(k => k !== now), e = ed;
+  characterGrid(now ? T('Replace {0}', character(now).name) : T('Add a character'), {now, mineFirst: true, note: (now ? T('The new character takes over the turns.') + ' ' : '') + gearWords(),
+    list: meta.characters.map(x => ({...character(x.key), key: x.key, name: character(x.key).name + twin(x.key)})), off: k => rest.includes(k) ? T('already on the team') : '',
     on: guard(async k => {
       shut();
       if (k === now) return;
       const x = await startGear(k);
       if (ed !== e) return;
-      change(m => { if (now) { m.heroes[n] = x; handOver(m, now, k); } else m.heroes.push(x); });
+      change(m => { if (now) { m.characters[n] = x; handOver(m, now, k); } else m.characters.push(x); });
     })});
 }
-const edit1 = (k, f, tag, redraw) => change(m => { const x = m.heroes.find(x => x.key === k); f(x); x.free = x.free.map((r, i) => Math.min(r, room(x, i))); }, tag, redraw);
+const edit1 = (k, f, tag, redraw) => change(m => { const x = m.characters.find(x => x.key === k); f(x); x.free = x.free.map((r, i) => Math.min(r, room(x, i))); }, tag, redraw);
 function chooseWeapon(x) {
-  armGrid(T('Weapon'), {cls: hero(x.key).weapon, now: x.weapon, list: meta.weapons.filter(w => w.class === pick[x.key].class).map(w => ({...w, ...arms[w.key]})),
+  armGrid(T('Weapon'), {cls: character(x.key).weapon, now: x.weapon, list: meta.weapons.filter(w => w.class === pick[x.key].class).map(w => ({...w, ...arms[w.key]})),
     on: k => { shut(); if (k !== x.weapon) edit1(x.key, x => Object.assign(x, {weapon: k, refine: pick[k].refine, params: clone(pick[k].params), arm: undefined})); }});
 }
 function chooseSets(x) {
@@ -321,12 +321,12 @@ function importHere() {
 }
 /** All the characters at once. Those who stay keep their gear, and a new one takes over the turns of the one they replace. */
 function chooseTeam() {
-  const e = ed, was = e.model.heroes.map(x => x.key), got = [...was];
-  heroGrid(T('Choose the team'), {mineFirst: true, team: got, note: T('Up to four characters.') + ' ' + gearWords(), list: meta.heroes.map(x => ({...hero(x.key), key: x.key, name: hero(x.key).name + twin(x.key)})),
-    off: k => got.includes(k) ? '' : got.length >= SLOTS ? T('the team is full') : got.some(y => inSquad(y) === inSquad(k)) ? T('already on the team') : '',
+  const e = ed, was = e.model.characters.map(x => x.key), got = [...was];
+  characterGrid(T('Choose the team'), {mineFirst: true, team: got, note: T('Up to four characters.') + ' ' + gearWords(), list: meta.characters.map(x => ({...character(x.key), key: x.key, name: character(x.key).name + twin(x.key)})),
+    off: k => got.includes(k) ? '' : got.length >= SLOTS ? T('the team is full') : got.some(y => teamKey(y) === teamKey(k)) ? T('already on the team') : '',
     on: guard(async keys => {
       const come = keys.filter(k => !was.includes(k)), gone = was.filter(k => !keys.includes(k)), gear = new Map(await Promise.all(come.map(async k => [k, await startGear(k)])));
-      if (ed === e) change(m => { m.heroes = keys.map(k => m.heroes.find(x => x.key === k) || gear.get(k)); gone.forEach((k, i) => { if (come[i]) handOver(m, k, come[i]); }); });
+      if (ed === e) change(m => { m.characters = keys.map(k => m.characters.find(x => x.key === k) || gear.get(k)); gone.forEach((k, i) => { if (come[i]) handOver(m, k, come[i]); }); });
     })});
 }
 

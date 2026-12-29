@@ -42,7 +42,7 @@ const RES_REACH: f64 = 16.0;
 #[derive(Debug, Clone, Default)]
 pub struct Harmony {
     reactions: i32,
-    /// Heroes the next harmony counts.
+    /// Characters the next harmony counts.
     who: [bool; MAX_CHARS],
     /// Whether the resonance has noticed a moondrift, and since when it looks.
     res_near: bool,
@@ -171,7 +171,7 @@ impl Sim {
         Self::spend(a, used);
     }
 
-    /// Three strikes of the moondrifts, shared by the heroes of `who`.
+    /// Three strikes of the moondrifts, shared by the characters of `who`.
     pub(super) fn strike_harmony(&mut self, t: TargetRef, owner: usize, who: [bool; MAX_CHARS]) {
         for d in HARMONY_STRIKES {
             self.strike_once(t, owner, who, d);
@@ -245,7 +245,7 @@ impl Sim {
         l.push(Shard { ready: f + SHARD_READY, expires: f + SHARD_LIFE, hp, em_bonus, ..s });
     }
 
-    /// The active hero picks up the oldest shard of the element, or of any; `false` when none is ready.
+    /// The active character picks up the oldest shard of the element, or of any; `false` when none is ready.
     pub fn pick_up_shard(&mut self, ele: Option<Element>) -> bool {
         let f = self.f;
         let fits = |s: &Shard| ele.is_none_or(|e| s.ele == e) && s.is_ready(f);
@@ -255,7 +255,7 @@ impl Sim {
         true
     }
 
-    /// The shard has reached the active hero.
+    /// The shard has reached the active character.
     pub fn shield_of_shard(&mut self, s: &Shard) {
         self.add_shield(Shield {
             owner: s.owner,
@@ -270,7 +270,7 @@ impl Sim {
         });
     }
 
-    /// Geo resonance: a hero under a shield deals more damage and lowers geo resistance.
+    /// Geo resonance: a character under a shield deals more damage and lowers geo resistance.
     pub(super) fn setup_geo_resonance(&mut self) {
         self.add_shield_bonus(RES_KEY, -1, 0.15);
         self.subscribe(Ev::EnemyDamage, RES_KEY, (), |sim, a, _| {

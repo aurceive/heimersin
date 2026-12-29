@@ -7,9 +7,9 @@ The task is in [v1.md](v1.md), the state in [overview.md](overview.md). Why it i
 
 | Crate | Gets | Gives |
 | --- | --- | --- |
-| **ananke** | a gcsim config: squad, rotation, conditions | the fight hit by hit |
+| **ananke** | a gcsim config: team, rotation, conditions | the fight hit by hit |
 | **ananke-journal** | the same | the same, and the damage as a formula of the stats ([journal.md](journal.md)) |
-| **pronoia** | a squad and the rules of its build | the best found rotation, artifacts, weapons and sets |
+| **pronoia** | a team and the rules of its build | the best found rotation, artifacts, weapons and sets |
 | **base** | rotations and builds | checked records of the [base](base.md) |
 | **app**, **web** | | the page, the local server, the browser module ([site.md](site.md), [app.md](app.md)) |
 
@@ -24,7 +24,7 @@ an error.
 **Stats.** `src/stats.rs` gives base stats equal to gcsim bit by bit. The data are exports: `data/gcsim-names.json` and
 `data/gcsim-data.json`.
 
-**Heroes and gear.** `src/sim/kits` has a file per hero, `src/sim/equip.rs` and `src/sim/weapons` the weapons and sets,
+**Characters and gear.** `src/sim/kits` has a file per character, `src/sim/equip.rs` and `src/sim/weapons` the weapons and sets,
 `src/sim/tables` the generated multipliers. How to add one: [porting.md](porting.md).
 
 **The fight is data.** Everything postponed (tasks, subscriptions, modifiers, callbacks) is a function without captures and
@@ -51,7 +51,7 @@ check use different rolls. 300 rolls give an error of about 0.05–0.2 %.
 
 Critical hits are counted by their mean, and rolled only where an effect depends on them.
 
-`exact` is another way: it walks through every branch and merges equal states. It does not finish a squad fight with
+`exact` is another way: it walks through every branch and merges equal states. It does not finish a team fight with
 the usual energy and does not know the delay, so it is only for checks without them.
 
 ## pronoia
@@ -60,7 +60,7 @@ the usual energy and does not know the delay, so it is only for checks without t
 | --- | --- |
 | `search/chief.rs`, `search/worker.rs` | the rotation search: the chief gives out tasks, workers play them ([search/solve.md](search/solve.md)) |
 | `search/fit.rs`, `search/journal.rs` | artifact stats by the formula |
-| `search/roster.rs` | other weapons and sets |
+| `search/ranking.rs` | other weapons and sets |
 | `search/pick.rs` | artifacts from an inventory |
 | `src/bin` | programs; the list is in [tools](../tools/README.md) |
 
@@ -69,10 +69,10 @@ and in the browser.
 
 ## Checks
 
-- `crates/ananke/tests/upstream`: heroes and weapons against the original gcsim, every hit, energy change and HP.
+- `crates/ananke/tests/upstream`: characters and weapons against the original gcsim, every hit, energy change and HP.
 - `crates/ananke/tests/fight`: older byte-by-byte logs.
 - `crates/pronoia/tests/journal.rs`: the formula against new fights.
-- `crates/base/tests`: two calculations of every squad repeat to the last bit. If they do not, `ananke::VERSION` must go up.
+- `crates/base/tests`: two calculations of every team repeat to the last bit. If they do not, `ananke::VERSION` must go up.
 
 ## Why our own engine
 

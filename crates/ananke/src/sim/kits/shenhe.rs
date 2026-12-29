@@ -1,5 +1,5 @@
 //! Shenhe (cryo, spear): her skill gives everyone quills that add a share of her ATK to cryo damage; her burst brings
-//! a field that weakens the enemies against cryo and physical damage and strengthens the cryo damage of the hero in it.
+//! a field that weakens the enemies against cryo and physical damage and strengthens the cryo damage of the character in it.
 
 use std::collections::BTreeMap;
 
@@ -18,7 +18,7 @@ pub struct Shenhe;
 
 #[derive(Clone, Default)]
 struct State {
-    /// Quills left on every hero.
+    /// Quills left on every character.
     quills: [i32; MAX_CHARS],
     /// The press of the skill has yet to bring particles.
     particles: bool,

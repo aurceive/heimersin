@@ -15,15 +15,15 @@ const searchTitle = () => job?.running ? T('Search: {0}', job.best ? int(job.bes
 function searchDialog({model: m, name, lag = [0, 10], here, into}) {
   const bad = unfit(m);
   if (bad) { say(bad.text); return; }
-  const empty = !!trouble(unpack(m)), tag = T(', search'), all = m.heroes.every(x => x.own), some = m.heroes.some(x => x.own);
+  const empty = !!trouble(unpack(m)), tag = T(', search'), all = m.characters.every(x => x.own), some = m.characters.some(x => x.own);
   const pickOne = (id, label, list, now, on) => h('label', {}, h('span', {}, label), h('select', {id, onchange: e => on(e.target.value)}, list.map(([v, t]) => h('option', {value: v, selected: v === now}, t))));
   const check = (id, label, on, off, put) => h('label', {class: 'check'}, h('input', {id, type: 'checkbox', checked: on, disabled: off, onchange: e => put(e.target.checked)}), label);
   let carry = 'any', touched = false;
-  const who = pickOne('se-carry', T('Main character on the field'), [['any', T('try everyone')], ...m.heroes.map(x => [x.key, hero(x.key).name])], carry, v => { carry = v; touched = true; });
+  const who = pickOne('se-carry', T('Main character on the field'), [['any', T('try everyone')], ...m.characters.map(x => [x.key, character(x.key).name])], carry, v => { carry = v; touched = true; });
   // the one who acts longest now
   if (!empty) fight(m, lag).then(d => {
     const t = {};
-    for (const r of rounds(d)) for (const a of r.acts) t[a.who] = (t[a.who] || 0) + a.b - a.a;
+    for (const r of roundSpans(d)) for (const a of r.acts) t[a.who] = (t[a.who] || 0) + a.b - a.a;
     const k = Object.keys(t).sort((a, b) => t[b] - t[a])[0];
     if (k && !touched) who.querySelector('select').value = carry = k;
   }).catch(() => {});
@@ -31,7 +31,7 @@ function searchDialog({model: m, name, lag = [0, 10], here, into}) {
     if (job?.running) throw new Error(T('A search is already running: {0}.', job.name));
     const id = here ? await into() : null;
     shut();
-    startSearch({model: {...m, circles: empty ? [] : m.circles}, name: here || name.endsWith(tag) ? name : name + tag, into: id, minutes: +form.minutes, gear: form.gear && !all, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag});
+    startSearch({model: {...m, rounds: empty ? [] : m.rounds}, name: here || name.endsWith(tag) ? name : name + tag, into: id, minutes: +form.minutes, gear: form.gear && !all, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag});
     go('#search');
   });
   dialog(dialogHead(empty ? T('Search for a rotation') : T('Find a better rotation')),
@@ -53,7 +53,7 @@ function searchOwn(x) {
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function pageSearch() {
   if (!job?.name) return [h('h1', {}, T('Rotation search')), h('section', {class: 'card none'}, h('h2', {}, T('Nothing is being searched')),
-    empty(T('The search looks for a better rotation for a team and can refit its artifacts. Open a team and press “Find a better rotation”.')), h('div', {class: 'row'}, h('a', {class: 'btn main', href: '#own'}, T('My teams')), h('a', {class: 'btn', href: '#squads'}, T('Open the Base'))))];
+    empty(T('The search looks for a better rotation for a team and can refit its artifacts. Open a team and press “Find a better rotation”.')), h('div', {class: 'row'}, h('a', {class: 'btn main', href: '#own'}, T('My teams')), h('a', {class: 'btn', href: '#base'}, T('Open the Base'))))];
   setTimeout(drawSearch, 0);
   return [h('h1', {}, T('Rotation search')), h('div', {class: 'split', id: 'search'})];
 }
@@ -64,7 +64,7 @@ function drawSearch() {
   const note = x => h('tr', {class: x.better ? '' : 'dim'}, h('td', {class: 'num'}, clock(x.at)), h('td', {}, tell(x.what), x.error && h('span', {class: 'small', style: 'display:block'}, x.error.length > 1 || x.mean != null ? tell(x.error) : explain(x.error[0]))), h('td', {class: 'num'}, x.mean == null ? '—' : int(x.mean)), h('td', {}, x.better ? T('new best') : ''));
   box.replaceChildren(
     h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, j.name), h('span', {class: 'dim'}, [j.dry && T('no starting energy'), j.lag + '' !== '0,10' && (j.lag[1] ? T('delay {0}–{1} frames', ...j.lag) : T('no input delay'))].filter(Boolean).join(', '))),
-      four(found ? found.model.heroes : j.heroes.map(key => ({key}))),
+      four(found ? found.model.characters : j.characters.map(key => ({key}))),
       h('div', {class: 'progress', role: 'img', 'aria-label': T('{0} of {1}', clock(j.elapsed), clock(total))}, h('i', {style: `width:${j.running ? Math.min(100, j.elapsed / total * 100) : 100}%`})),
       h('div', {class: 'row spread'}, h('span', {}, j.running ? tell(j.step) : tell(j.end), j.running && j.elapsed > total && h('span', {class: 'dim'}, ' ' + T('Time is up, finishing this step.'))), h('span', {class: 'num dim'}, T('{0} of {1}', clock(j.elapsed), clock(total)))),
       j.running && j.trying && h('span', {class: 'dim small num'}, T('Best of this pass so far: about {0}', int(j.trying))),
@@ -159,7 +159,7 @@ async function consider(m, what, order) {
 async function saveFound(order) {
   await keepNow();
   // whoever has written a rotation there meanwhile keeps it: the found one becomes a team of its own
-  const into = job.saved || order.into, now = own.find(x => x.id === into), theirs = into && (!now || now.model.circles.length > 0 && !(job.wrote && sameModel(now.model, job.wrote)));
+  const into = job.saved || order.into, now = own.find(x => x.id === into), theirs = into && (!now || now.model.rounds.length > 0 && !(job.wrote && sameModel(now.model, job.wrote)));
   const {id} = await call('/api/save', {id: theirs ? null : into, name: order.name, model: job.model, rating: job.best});
   job.saved = id;
   job.wrote = job.model;
@@ -174,14 +174,14 @@ async function passes(order) {
     const secs = Math.round(Math.max(SLICE[0], Math.min(SLICE[1], order.minutes * 60 - elapsed())));
     const file = await solve({src, carry: order.carry, ready, lag: order.lag, secs, seed});
     if (!file) { if (!job.stop) job.log.push({at: elapsed(), what, mean: null, better: false, error: ['no rotation could be played']}); return false; }
-    const m = await call('/api/parse', {text: file}), had = (job.model || order.model).heroes;
+    const m = await call('/api/parse', {text: file}), had = (job.model || order.model).characters;
     // a config holds only the real stats, not the standard ones kept beside them
-    m.heroes = m.heroes.map(x => { const y = had.find(y => y.key === x.key); return y?.own ? y : x; });
+    m.characters = m.characters.map(x => { const y = had.find(y => y.key === x.key); return y?.own ? y : x; });
     if (await consider(m, what, order)) await saveFound(order);
     return true;
   };
-  let {scratch} = order, start = await text({...order.model, circles: []});
-  if (order.model.circles.length) {
+  let {scratch} = order, start = await text({...order.model, rounds: []});
+  if (order.model.rounds.length) {
     if (await consider(order.model, step('Current rotation'), order)) job.start = job.best;
   }
   for (let k = 1; !over(); k++) {
@@ -200,12 +200,12 @@ async function passes(order) {
       const what = step('Pass {0}: artifacts', k);
       if (await consider(await engineAsk({refit: {model: job.model, lag: order.lag}}), what, order)) await saveFound(order);
       // the next rotation is built for the new gear
-      start = await text({...job.model, circles: []});
+      start = await text({...job.model, rounds: []});
     }
   }
 }
 async function startSearch(order) {
-  const j = job = {running: true, stop: false, begun: performance.now(), elapsed: 0, name: order.name, heroes: order.model.heroes.map(x => x.key), dry: order.model.dry, lag: order.lag, minutes: order.minutes, step: ['Starting'], start: null, best: null, model: null, points: [], log: [], saved: null, end: [], trying: null};
+  const j = job = {running: true, stop: false, begun: performance.now(), elapsed: 0, name: order.name, characters: order.model.characters.map(x => x.key), dry: order.model.dry, lag: order.lag, minutes: order.minutes, step: ['Starting'], start: null, best: null, model: null, points: [], log: [], saved: null, end: [], trying: null};
   const tick = setInterval(() => {
     j.elapsed = elapsed();
     if ($('searching')) $('searching').querySelector('span').textContent = searchTitle();
@@ -227,7 +227,7 @@ async function startSearch(order) {
 function oldDrafts() {
   for (const k of Object.keys(localStorage).filter(k => k.startsWith('draft:mine:'))) try {
     const id = k.slice(6), x = own.find(y => y.id === id);
-    if (x && !draftOf(id)) localStorage.setItem(draftKey(id), JSON.stringify({model: unpack(JSON.parse(localStorage.getItem(k)))}));
+    if (x && !draftOf(id)) localStorage.setItem(draftKey(id), JSON.stringify({model: unpack(modern(JSON.parse(localStorage.getItem(k))))}));
     localStorage.removeItem(k);
   } catch { /* unreadable: leave it */ }
 }

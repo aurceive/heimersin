@@ -52,7 +52,7 @@ fn grows(src: &str, who: &str) {
     assert!(d.windows(2).all(|w| w[1] >= w[0] * 0.99) && d[6] > d[0] * 1.1, "{who}: {d:?}");
 }
 
-/// Only the hero's own lines, with this rotation: nobody else's buffs.
+/// Only the character's own lines, with this rotation: nobody else's buffs.
 fn alone(src: &str, who: &str, cons: u8, rotation: &str) -> (Fight, usize) {
     let own = [who, "options", "target", "active"];
     let active = format!("active {who};");
@@ -61,7 +61,7 @@ fn alone(src: &str, who: &str, cons: u8, rotation: &str) -> (Fight, usize) {
     fight(&text.join("\n"), who, cons, Some(rotation))
 }
 
-/// Plays the fight and takes these stats of the hero at frame `at`.
+/// Plays the fight and takes these stats of the character at frame `at`.
 fn stats(f: &mut Fight, c: usize, at: i32) -> impl Fn(usize) -> f64 + use<> {
     let mut v = vec![0.0; 64];
     watch(f, |s| {
@@ -164,7 +164,7 @@ fn windsunder_arrows() {
     assert_eq!((count(&witches, "Wind's Grand Ode"), count(&one, "Wind's Grand Ode")), (25, 20));
     // fifteen and six more, unless the Stormeye is over first
     assert_eq!((count(&witches, "Wind's Grand Ode (Absorbed)"), count(&one, "Wind's Grand Ode (Absorbed)")), (21, 15));
-    // a swirl of the hero on the field: 35% for the wind of the Stormeye, and half as much damage again for the hero
+    // a swirl of the character on the field: 35% for the wind of the Stormeye, and half as much damage again for the character
     let (a, b) = (hits(&witches, "Wind's Grand Ode"), hits(&one, "Wind's Grand Ode"));
     near(a[0].1, b[0].1);
     near(a[1].1, b[1].1 * 1.35);

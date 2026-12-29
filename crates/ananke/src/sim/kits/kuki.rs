@@ -1,4 +1,4 @@
-//! Kuki Shinobu (electro, sword): for some of her HP she puts a ring around the active hero that strikes and
+//! Kuki Shinobu (electro, sword): for some of her HP she puts a ring around the active character that strikes and
 //! heals; her burst strikes longer when her HP is low.
 
 use std::collections::BTreeMap;
@@ -85,7 +85,7 @@ fn ring_tick(sim: &mut Sim, c: usize, src: i32) {
     }
 }
 
-/// C4: once in five seconds an attack of the hero under the ring calls a strike.
+/// C4: once in five seconds an attack of the character under the ring calls a strike.
 fn c4(sim: &mut Sim, a: &mut Args<'_>, &c: &usize) {
     let Args::Damage { target, atk, .. } = a else { return };
     if sim.status_active(c, C4_ICD_KEY)

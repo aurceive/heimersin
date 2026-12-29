@@ -25,7 +25,7 @@ log = get(f"{YATTA}/static/changelog")["data"]
 unknown = []
 
 
-def hero(x):
+def character(x):
     """The Traveler has a date for every element; the twins got it together."""
     number = x["enka"].split("-")[0]
     v = people.get(f"{number}-{x['element']}") or people.get(number) or {}
@@ -53,7 +53,7 @@ def newest(items, order):
 
 
 lists = {
-    "characters": newest(catalog["characters"], hero),
+    "characters": newest(catalog["characters"], character),
     "weapons": newest(catalog["weapons"], thing("weapon", get(f"{VERSIONS}/weapons.json"))),
     "sets": newest(catalog["sets"], thing("reliquary", get(f"{VERSIONS}/artifacts.json"))),
 }

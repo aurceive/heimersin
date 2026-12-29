@@ -1,4 +1,4 @@
-//! Traveler (pyro, sword): the tapped skill burns everything near the hero on the field, the held one answers to the
+//! Traveler (pyro, sword): the tapped skill burns everything near the character on the field, the held one answers to the
 //! hits of the party; both last while there are points of nightsoul.
 
 use std::collections::BTreeMap;

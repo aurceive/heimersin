@@ -109,7 +109,7 @@ pub trait Kit: Send + Sync {
     fn keeps_series(&self, _sim: &Sim, _c: usize) -> bool {
         false
     }
-    /// Others can heal the hero.
+    /// Others can heal the character.
     fn takes_healing(&self) -> bool {
         true
     }
@@ -117,7 +117,7 @@ pub trait Kit: Send + Sync {
     fn heals_into_debt(&self, _sim: &Sim, _c: usize) -> Option<f64> {
         None
     }
-    /// The Nightsoul's Blessing cannot end during this animation of the hero on the field.
+    /// The Nightsoul's Blessing cannot end during this animation of the character on the field.
     fn blessing_holds(&self, _s: super::types::AnimState) -> bool {
         false
     }

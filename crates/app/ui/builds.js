@@ -7,7 +7,7 @@
 
 const GEAR = ['weapon', 'refine', 'arm', 'params', 'sets', 'sands', 'goblet', 'circlet', 'free', 'own'];
 const gearOf = x => clone(Object.fromEntries(GEAR.filter(k => x[k] !== undefined).map(k => [k, x[k]])));
-const savedBuilds = () => { try { return JSON.parse(localStorage.getItem('builds')) || []; } catch { return []; } };
+const savedBuilds = () => { try { return modern(JSON.parse(localStorage.getItem('builds'))) || []; } catch { return []; } };
 const storeBuilds = v => { try { localStorage.setItem('builds', JSON.stringify(v)); } catch { throw new Error(T('This browser has no space left for saved data')); } };
 /** The order of fields and stats must not matter. */
 const buildKey = x => JSON.stringify(gearOf(x), (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
@@ -16,20 +16,20 @@ const dress = (k, gear) => edit1(k, x => { for (const f of GEAR) delete x[f]; Ob
 const gearNote = g => [weapon(g.weapon).name, setsName(g)].join(' · ');
 
 function buildMenu(x, button) {
-  const k = x.key, now = buildKey(x), e = ed, wear = g => { if (ed === e) dress(k, g); }, saved = savedBuilds().filter(b => b.hero === k);
-  const others = own.filter(t => t.id !== e.id).flatMap(t => { const y = t.model.heroes.find(y => y.key === k); return y && y.weapon ? [{name: t.name, gear: gearOf(y), key: buildKey(y)}] : []; }).filter((b, i, a) => b.key !== now && a.findIndex(c => c.key === b.key) === i).slice(0, 8);
+  const k = x.key, now = buildKey(x), e = ed, wear = g => { if (ed === e) dress(k, g); }, saved = savedBuilds().filter(b => b.character === k);
+  const others = own.filter(t => t.id !== e.id).flatMap(t => { const y = t.model.characters.find(y => y.key === k); return y && y.weapon ? [{name: t.name, gear: gearOf(y), key: buildKey(y)}] : []; }).filter((b, i, a) => b.key !== now && a.findIndex(c => c.key === b.key) === i).slice(0, 8);
   const row = b => ({face: armFaceSmall(b.gear.weapon), text: b.name, note: setsName(b.gear), now: buildKey(b.gear) === now, on: () => wear(b.gear)});
   openMenu(button, [
-    ...mineHero(k) ? [{icon: 'user', text: T('What they wear in the game'), on: () => wearReal(k)}] : [],
+    ...mineCharacter(k) ? [{icon: 'user', text: T('What they wear in the game'), on: () => wearReal(k)}] : [],
     {icon: 'base', text: T('Their best build in the Base'), on: guard(async () => { const g = await gearFor(k); wear(gearOf(g)); })},
     ...saved.length ? [null, T('Saved builds'), ...saved.map(row)] : [], ...others.length ? [null, T('From my other teams'), ...others.map(row)] : [],
-    null, {icon: 'plus', text: T('Save this build'), on: guard(() => { const n = nameBuild(k, x); storeBuilds([...savedBuilds(), {id: Date.now().toString(36), hero: k, name: n, gear: gearOf(x)}]); say(T('The build is saved: {0}', n), T('Rename'), () => buildsDialog(k)); })},
+    null, {icon: 'plus', text: T('Save this build'), on: guard(() => { const n = nameBuild(k, x); storeBuilds([...savedBuilds(), {id: Date.now().toString(36), character: k, name: n, gear: gearOf(x)}]); say(T('The build is saved: {0}', n), T('Rename'), () => buildsDialog(k)); })},
     ...saved.length ? [{icon: 'tune', text: T('All saved builds'), on: () => buildsDialog(k)}] : []], {label: T('Build')});
 }
 const armFaceSmall = w => h('span', {class: 'tile small-tile'}, picture('weapons', w) || icon('blade'));
 /** The first free name out of what the build is made of. */
 function nameBuild(k, x) {
-  const base = weapon(x.weapon).name, taken = savedBuilds().filter(b => b.hero === k).map(b => b.name);
+  const base = weapon(x.weapon).name, taken = savedBuilds().filter(b => b.character === k).map(b => b.name);
   let n = base;
   for (let i = 2; taken.includes(n); i++) n = `${base} ${i}`;
   return n.slice(0, 120);
@@ -38,7 +38,7 @@ function nameBuild(k, x) {
 function buildsDialog(k) {
   const e = ed, box = h('div', {class: 'stack'}), put = f => { try { storeBuilds(f(savedBuilds())); } catch (err) { say(err.message); } };
   const draw = () => {
-    const list = savedBuilds().filter(b => b.hero === k), x = e.model.heroes.find(y => y.key === k), now = x && buildKey(x);
+    const list = savedBuilds().filter(b => b.character === k), x = e.model.characters.find(y => y.key === k), now = x && buildKey(x);
     box.replaceChildren(...list.length ? list.map(b => h('section', {class: 'card build-line'}, h('div', {class: 'row spread'},
       h('label', {class: 'title'}, h('input', {value: b.name, maxlength: 120, 'aria-label': T('Name of the build'), onchange: y => { const n = y.target.value.trim(); if (n) put(v => v.map(c => c.id === b.id ? {...c, name: n} : c)); else y.target.value = b.name; }}), icon('pencil')),
       h('div', {class: 'row tight'}, buildKey(b.gear) === now ? h('b', {class: 'tag now'}, T('Now')) : x && act('check', T('Use'), () => { shut(); if (ed === e) dress(k, b.gear); }),
@@ -54,15 +54,15 @@ function buildsDialog(k) {
 // Putting picked artifacts on
 
 /** Characters of the open team whose artifacts are picked but not worn. */
-const unworn = () => ed.model.heroes.filter(x => { const f = piecesOf(x); return f && !f.worn; }).map(x => x.key);
+const unworn = () => ed.model.characters.filter(x => { const f = piecesOf(x); return f && !f.worn; }).map(x => x.key);
 /** Who loses what: a window with the changes, and a checkbox for every character. */
 function putOnDialog(keys) {
-  const five = Object.fromEntries(keys.map(k => [k, piecesOf(ed.model.heroes.find(x => x.key === k)).list])), on = new Set(keys), box = h('div', {class: 'stack'});
+  const five = Object.fromEntries(keys.map(k => [k, piecesOf(ed.model.characters.find(x => x.key === k)).list])), on = new Set(keys), box = h('div', {class: 'stack'});
   const tiny = x => h('span', {class: 'row tight piece-tiny'}, suitFace(low(x.setKey)), statIcon(GOOD_STAT[x.mainStatKey]), h('b', {class: 'num'}, '+' + x.level));
   const go = act('check', '', () => { shut(); putMine(m => { for (const k of on) for (const x of five[k]) giveTo(m, 'artifacts', mine.artifacts.indexOf(x), goodName(k)); }, () => { behind = false; route(); }, T('The artifacts are put on here. Nothing changes in the game itself.')); }, 'main');
   const draw = () => { go.disabled = !on.size; go.lastChild.textContent = T('Put on: {0}', many(on.size, 'character', 'characters')); };
   box.append(...keys.map(k => { const worn = wornBy('artifacts', k), moved = five[k].filter(x => !worn.includes(x)), from = [...new Set(moved.filter(x => x.location).map(whose))];
-    return h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('label', {class: 'check'}, h('input', {type: 'checkbox', checked: true, onchange: e => { if (e.target.checked) on.add(k); else on.delete(k); draw(); }}), face(k, 'round'), h('b', {}, hero(k).name)), from.length > 0 && h('span', {class: 'row tight dim small'}, T('Takes from'), from.map(f => h('span', {class: 'row tight'}, face(f, 'round'), hero(f).name)))),
+    return h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('label', {class: 'check'}, h('input', {type: 'checkbox', checked: true, onchange: e => { if (e.target.checked) on.add(k); else on.delete(k); draw(); }}), face(k, 'round'), h('b', {}, character(k).name)), from.length > 0 && h('span', {class: 'row tight dim small'}, T('Takes from'), from.map(f => h('span', {class: 'row tight'}, face(f, 'round'), character(f).name)))),
       h('div', {class: 'swaps'}, moved.map(x => { const old = worn.find(y => y.slotKey === x.slotKey); return h('span', {class: 'row tight'}, icon(x.slotKey), old ? tiny(old) : h('span', {class: 'dim'}, '—'), icon('next'), tiny(x)); }))); }));
   draw();
   dialog(dialogHead(T('Put the artifacts on')), empty(T('In the inventory of this site. Whoever loses a piece gets the one it is swapped for.')), box, h('div', {class: 'row foot'}, go, h('button', {type: 'button', onclick: shut}, T('Cancel'))));
@@ -83,9 +83,9 @@ function asSums(x) {
 }
 /** Every step worth trying: {who, icon, name, note, model}. */
 function stepsUp(m) {
-  const out = [], base = {...m, heroes: m.heroes.map(x => ({...x, own: x.own || asSums(x)}))};
-  const step = (i, ic, name, f, note) => { const heroes = base.heroes.map(clone); f(heroes[i]); out.push({who: m.heroes[i].key, icon: ic, name, note, model: {...base, heroes}}); };
-  m.heroes.forEach((x, i) => {
+  const out = [], base = {...m, characters: m.characters.map(x => ({...x, own: x.own || asSums(x)}))};
+  const step = (i, ic, name, f, note) => { const characters = base.characters.map(clone); f(characters[i]); out.push({who: m.characters[i].key, icon: ic, name, note, model: {...base, characters}}); };
+  m.characters.forEach((x, i) => {
     for (const s of STEP_STATS) { const good = GOOD_OF[s], n = HALF * ROLL[good]; step(i, s, stat(s).replace(/%$/, ''), y => { y.own[s] = (y.own[s] || 0) + (good.endsWith('_') ? n / 100 : n); }, '+' + figure(good, n)); }
     Object.entries(TALENTS).forEach(([t, kind], n) => { if (x.talents[n] < 10) step(i, 'star', T(kind), y => { y.talents[n]++; }, `${x.talents[n]} → ${x.talents[n] + 1}`); });
     if (x.refine < 5) step(i, 'blade', weapon(x.weapon).name, y => { y.refine++; }, `R${x.refine} → R${x.refine + 1}`);
@@ -131,7 +131,7 @@ let allSteps = false, stepKind = 'all';
 function drawRaise() {
   const box = $('ed-raise');
   if (!box) return;
-  box.hidden = tabNow() !== '' || !ed.model.heroes.length;
+  box.hidden = tabNow() !== '' || !ed.model.characters.length;
   const e = ed, r = raised.get(e), run = raising?.e === e && raising, can = !trouble(e.model) && !e.error, old = r && r.key !== flat(pack(e.model)) + e.lag;
   const kinds = {all: () => true, rolls: s => STEP_STATS.includes(s.icon), rest: s => !STEP_STATS.includes(s.icon)}, rows = r ? r.rows.filter(kinds[stepKind]) : [], good = rows.filter(s => s.gain[0] > s.gain[1] && s.gain[0] >= .0005), top = good[0]?.gain[0] || 1, some = allSteps ? rows : good.slice(0, 12);
   const line = s => h('a', {class: 'step', href: deskLink(e.id, s.who), style: tint(s.who), title: `± ${pct(s.gain[1])}`}, face(s.who, 'round'), h('span', {class: 'cut'}, STEP_STATS.includes(s.icon) ? statIcon(s.icon) : icon(s.icon), ' ', s.name, ' ', h('span', {class: 'dim num'}, s.note)), h('b', {class: 'num ' + (good.includes(s) ? 'good' : 'dim')}, (s.gain[0] > 0 ? '+' : '') + pct(s.gain[0])), h('i', {class: 'bar', style: `width:${Math.max(0, Math.min(1, s.gain[0] / top)) * 100}%`}));

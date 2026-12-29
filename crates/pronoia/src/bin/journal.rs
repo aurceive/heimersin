@@ -2,13 +2,13 @@
 //!
 //! Бой конфига записывается формулой, потом для случайных сборок всего отряда урон по формуле сравнивается с настоящим
 //! боем. Где формула говорит «ход боя тот же», урон и длина боя обязаны совпасть до бита. `-near` — сборки, у которых
-//! ход боя, скорее всего, тот же: ВЭ как в конфиге, а у носителя «Фавония» — ещё и крит. шанс. `-close` is for squads
+//! ход боя, скорее всего, тот же: ВЭ как в конфиге, а у носителя «Фавония» — ещё и крит. шанс. `-close` is for teams
 //! whose fight depends on HP (Furina, Hu Tao): the build of the config with a few rolls moved between attack, elemental
 //! mastery and crits.
 
 use std::time::Instant;
 
-use pronoia::build::{Art, Squad};
+use pronoia::build::{Art, TeamConfig};
 use pronoia::kqms::{SANDS, sub};
 use pronoia::search::journal::{Journal, build, stat_name};
 use pronoia::search::measure::{CHECK_SEED, Measure};
@@ -54,7 +54,7 @@ fn main() {
     let mut bad = 0;
     for p in files {
         let src = std::fs::read_to_string(&p).expect("read config");
-        let (squad, own) = Squad::parse(&src).expect("squad");
+        let (team, own) = TeamConfig::parse(&src).expect("team");
         let fight = Measure::new(30000, 6).fight(&src).expect("fight");
         let favonius: Vec<bool> = fight.sim.chars.iter().map(|c| c.weapon.key.starts_with("favonius")).collect();
         let m = Measure::new(30000, 6).energy(480, 720, rolls, CHECK_SEED);
@@ -80,7 +80,7 @@ fn main() {
         };
         // [совпало, не совпало, ход мог измениться и изменился, мог измениться, но тот же]
         let sums: Vec<[usize; 4]> = (0..builds).into_par_iter().map(|i| {
-            let text = squad.text(&arts(i));
+            let text = team.text(&arts(i));
             let by = j.each(&build(&text).expect("build"));
             let real = m.roots(&m.fight(&text).expect("fight")).into_iter().map(|mut f| {
                 m.play(&mut f).expect("fight");
@@ -99,7 +99,7 @@ fn main() {
         // из-за чего ход мог измениться
         let mut why = std::collections::BTreeMap::<Vec<u32>, usize>::new();
         for i in 0..builds.min(100) {
-            let b = build(&squad.text(&arts(i))).expect("build");
+            let b = build(&team.text(&arts(i))).expect("build");
             for f in &j.parts {
                 let w = f.why(&b);
                 if !w.is_empty() {
@@ -112,7 +112,7 @@ fn main() {
         let n = sums.iter().fold([0; 4], |a, b| std::array::from_fn(|i| a[i] + b[i]));
         bad += n[1];
         // скорость: одна сборка на всех раскладах, один поток
-        let some: Vec<_> = (0..20).map(|i| build(&squad.text(&arts(i))).expect("build")).collect();
+        let some: Vec<_> = (0..20).map(|i| build(&team.text(&arts(i))).expect("build")).collect();
         let t = Instant::now();
         let mut sum = 0.0;
         for b in &some {

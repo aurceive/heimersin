@@ -14,16 +14,16 @@ The product is the site; the local program is for development ([app.md](app.md))
 
 | Thing | What it is |
 | --- | --- |
-| **Character** | a way into the base: from a character to their squads, those with other constellations too |
-| **Squad** | a set of characters; the order does not matter. Squads of fewer than four are allowed |
-| **Level of a squad** | its constellations: the baseline is the main level, others are additional |
-| **Rotation** | a text of actions in the style of gcsim and its author; a squad can have several |
+| **Character** | a way into the base: from a character to their teams, those with other constellations too |
+| **Team** | a set of characters; the order does not matter. Teams of fewer than four are allowed |
+| **Level of a team** | its constellations: the baseline is the main level, others are additional |
+| **Rotation** | a text of actions in the style of gcsim and its author; a team can have several |
 | **Calculation** | a rotation + weapons, sets, stats and constellations → DPS, with the engine and its version |
-| **Roster** | for a character in a squad: every weapon and the best that was counted with it |
-| **Own squad** | the same characters under any conditions of its owner |
+| **Ranking** | for a character in a team: every weapon and the best that was counted with it |
+| **Own team** | the same characters under any conditions of its owner |
 | **User** | an email to sign in with a code, a nickname to show |
 
-## Shared squads
+## Shared teams
 
 - **The conditions are the same for all** and are checked by the program: [v1.md](v1.md).
 - **Constellations of the baseline:**
@@ -35,10 +35,10 @@ The product is the site; the local program is for development ([app.md](app.md))
   | The event "To Temper Thyself and Journey Far" («Долгий путь совершенства»): the list is `EVENT` in `crates/base/src/rules.rs` | C1 |
   | Other five stars | C0 |
 
-  The event list was compared on 2026-12-29 with two published rosters of the cycle that lasts until 2027-01-25
+  The event list was compared on 2026-12-29 with two published lists of the cycle that lasts until 2027-01-25
   ([timesaver.gg](https://timesaver.gg/blog/genshin-temper-thyself-and-journey-far),
   [gamerguidebooks.com](https://gamerguidebooks.com/blog/genshin-impact-stella-fortuna-event/)): the same 34 characters, with the eight standard
-  ones. The roster grew in August 2026, so check it when a new cycle starts. When the event changes, the baseline of a character
+  ones. The list grew in August 2026, so check it when a new cycle starts. When the event changes, the baseline of a character
   changes, and their earlier rotations move to an additional level.
 - **Numbers come mostly from ananke.** Other engines are not ruled out, but numbers of different engines are not compared in one list.
 - **A rotation can be published without a number** if ananke does not know a character yet (a trial decision).
@@ -49,21 +49,21 @@ A trial decision: how a rotation depends on a weapon or a constellation is found
 
 - A rotation is stored once and counted with any weapon.
 - "Cannot be played" is a result like DPS: six rounds did not come together.
-- The level of constellations is a filter, not another squad. Only the difference from the baseline is shown: "Yae C0".
+- The level of constellations is a filter, not another team. Only the difference from the baseline is shown: "Yae C0".
 
-**Why.** On three squads one weapon was changed 54 times in a rotation: 51 played as well as before, 3 did not play at all (Valeriy
-without Favonius). Without Yae's C1 three rotations of one squad all played, kept their order and lost about 16 %. Rotations built
-around a sacrificial weapon were not among them: for those, compare with other rotations of the squad.
+**Why.** On three teams one weapon was changed 54 times in a rotation: 51 played as well as before, 3 did not play at all (Valeriy
+without Favonius). Without Yae's C1 three rotations of one team all played, kept their order and lost about 16 %. Rotations built
+around a sacrificial weapon were not among them: for those, compare with other rotations of the team.
 
 ## The Traveler
 
-One squad per element, because players see one character. Aether and Lumine have different frames, so the twin is written in
+One team per element, because players see one character. Aether and Lumine have different frames, so the twin is written in
 the rotation and in the calculation. ananke now plays Lumine only.
 
 ## Calculations by users
 
 - **Looking and counting need no sign-in.** Publishing will.
-- **All combinations cannot be tried:** four characters with their weapons give about 50 000. So a roster is the best of what was
+- **All combinations cannot be tried:** four characters with their weapons give about 50 000. So a ranking is the best of what was
   counted, and the page says how much that was. "Calculate more" takes the next portion: single changes first, then
   combinations of the best ones.
 - **Trust (proposed).** The same rotation, build, rolls and engine version give the same number to the last bit. A new best number is
@@ -75,15 +75,15 @@ the rotation and in the calculation. ananke now plays Lumine only.
 
 - Sign-in by a code sent to an email, no password.
 - A nickname is only a label and can be changed; nobody but the owner sees the email.
-- Own characters, gear and squads stay in the browser and in files, not on the server. This may be reopened.
+- Own characters, gear and teams stay in the browser and in files, not on the server. This may be reopened.
 - **Proposed:** a published rotation does not change, because calculations of others hang on it; an edit is a new rotation with a link to
-  the old one. The same text in the same squad is not added twice, the first author stays.
+  the old one. The same text in the same team is not added twice, the first author stays.
 
-## Own squads
+## Own teams
 
 - Compare rotations of the base under your own conditions.
-- A roster on your own stats needs rules for how much stats are rebalanced when a weapon changes. The user will describe them (В9).
-- **Lapik,** a separate solver, is to pick artifacts from the inventory for the whole squad and prove that nothing is better. It needs
+- A ranking on your own stats needs rules for how much stats are rebalanced when a weapon changes. The user will describe them (В9).
+- **Lapik,** a separate solver, is to pick artifacts from the inventory for the whole team and prove that nothing is better. It needs
   only the damage formula ([journal.md](journal.md)). A quick pick without proof already works.
 
 ## Hosting

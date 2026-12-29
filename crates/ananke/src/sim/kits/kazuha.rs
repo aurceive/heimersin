@@ -90,7 +90,7 @@ fn q_check(sim: &mut Sim, c: usize, left: i32) {
     }
 }
 
-/// C2: mastery to the hero in the field and to Kazuha himself.
+/// C2: mastery to the character in the field and to Kazuha himself.
 fn c2_tick(sim: &mut Sim, c: usize, src: i32) {
     if st_of(sim, c).q_src != src || sim.status_duration(BURST_KEY) == 0 {
         return;

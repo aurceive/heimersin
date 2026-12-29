@@ -10,9 +10,9 @@ sections, and direct buttons lead across. Shared things have their own color.
 
 | Section | Address | What is there |
 | --- | --- | --- |
-| **Base** | `#squads` | squads of the base with their best DPS, filtered by character |
-| A squad of the base | `#squad/<squad>/<tab>` | tabs: Team, one per character, Calculations |
-| **Characters** | `#heroes` | the whole catalog, own characters marked |
+| **Base** | `#base` | teams of the base with their best DPS, filtered by character |
+| A team of the base | `#base/<team>/<tab>` | tabs: Team, one per character, Calculations |
+| **Characters** | `#characters` | the whole catalog, own characters marked |
 | **Weapons**, **Artifacts** | `#weapons`, `#artifacts` | the inventory |
 | **My teams** | `#own` | own teams; variants on the same characters are one stack |
 | An own team | `#edit/<variant>/<tab>` | tabs: Team, one per character, Rotation |
@@ -46,5 +46,5 @@ The cost: clearing the browser deletes everything of the user's, so the page rem
 
 ## Open
 
-- **Squads on the same characters with different roles** are one squad in the Base now (backlog, С6).
+- **Teams on the same characters with different roles** are one team in the Base now (backlog, С6).
 - **Where users' rotations will stand** beside those of the search: with the stage of users.

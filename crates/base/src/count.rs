@@ -23,7 +23,7 @@ pub fn calc(r: &Rotation, m: &Model, s: &Stats, by: &str) -> Calc {
         rotation: r.id.clone(),
         energy: Energy::of(m),
         level: level(m),
-        heroes: m.heroes.clone(),
+        characters: m.characters.clone(),
         engine: ENGINE.into(),
         version: ananke::VERSION,
         rolls: s.each.len() as u32,
@@ -44,7 +44,7 @@ pub fn count(r: &Rotation, m: &Model, by: &str) -> Result<Calc, String> {
     play(r, m, by)
 }
 
-/// The same for a build of a known rotation. With other gear a line may hold more than one circle: then the build does
+/// The same for a build of a known rotation. With other gear a line may hold more than one round: then the build does
 /// not play this rotation, and that is an answer too.
 pub fn play(r: &Rotation, m: &Model, by: &str) -> Result<Calc, String> {
     let k = measure();
@@ -63,5 +63,5 @@ pub fn repeat(r: &Rotation, c: &Calc) -> Result<bool, String> {
     if (c.engine.as_str(), c.version) != (ENGINE, ananke::VERSION) {
         return Err(format!("посчитано {} версии {}, а здесь {ENGINE} версии {}", c.engine, c.version, ananke::VERSION));
     }
-    Ok(play(r, &r.with(&c.heroes, c.energy), &c.by)?.exact == c.exact)
+    Ok(play(r, &r.with(&c.characters, c.energy), &c.by)?.exact == c.exact)
 }
