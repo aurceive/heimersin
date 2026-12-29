@@ -1,10 +1,10 @@
 # Поиск ротации пучком по всему бою
 
-> **Обновлено 2026-12-24.** Числа user ниже сняты, когда н5 Анастасии отменялся сразу, как в gcsim. В игре так нельзя ([registry.md](../registry.md), А23). Нынешний рекорд — 292 138, см. [solve.md](solve.md).
-
 Дата: 2026-12-23. Программа — `wide`, управляющие — `tools/search/wide.py` и `tools/search/jump.py`. Начало — вывод из [proof-lessons.md](../proof/proof-lessons.md): правка кругов по одному недобирает на паре с известным ответом 8 %.
 
-> **Обновлено 2026-12-23, вечер.** Нынешние рекорды user и Варки найдены с нуля другой программой — [solve.md](solve.md). Вывод «обычные условия исчерпаны» оказался неверным: правки всех кругов сразу за минуту дали больше, чем здесь дни. Рекорд Варки теперь с порядком Прюн, Дурин, Николь, который `orders.py` ставил на 3 % ниже. Слепая ротация user держалась на шаге после выстрела, которого в gcsim никто не мерил, — [там же](solve.md).
+Records are not kept here: the current ones are in the Base and in [rotations](../../rotations/README.md). The numbers below are from 2026-12-23. They compare ways to search, without the random delay ([lag.md](lag.md)) and, for user, with a cancel of Anastasya's fifth attack that the game does not allow ([registry.md](../registry.md), А23). "Рекорд" below means the best pair known on that day.
+
+> **Вывод «обычные условия исчерпаны» оказался неверным:** правки всех кругов сразу за минуту дали больше, чем здесь дни ([solve.md](solve.md)). У Варки победил порядок Прюн, Дурин, Николь, который `orders.py` ставил на 3 % ниже. Слепая ротация user держалась на шаге после выстрела, которого в gcsim никто не мерил.
 
 ## Коротко
 

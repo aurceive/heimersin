@@ -27,11 +27,11 @@ explains the four kinds. Many older documents mix them: the last column says wha
 | [architecture.md](architecture.md), [architecture-options.md](architecture-options.md) | How the engines are built and why | empirics: measurements |
 | [journal.md](journal.md) | Damage as a formula; rules for new characters | |
 | [browser.md](browser.md) | The engines in the browser | synthesis: speed |
-| [search/solve.md](search/solve.md) | A rotation from scratch in a minute | synthesis: records |
-| [search/joint-search.md](search/joint-search.md) | Rotation and build together | synthesis: records |
-| [search/lag.md](search/lag.md) | The random delay before actions | intention: the condition; synthesis: records |
-| [search/no-energy.md](search/no-energy.md) | The conditions without energy | intention: the condition; synthesis: records |
-| [search/wide.md](search/wide.md), [search/human-method.md](search/human-method.md) | Earlier ways to search | synthesis: records |
+| [search/solve.md](search/solve.md) | A rotation from scratch in a minute | |
+| [search/joint-search.md](search/joint-search.md) | Rotation and build together | |
+| [search/lag.md](search/lag.md) | The random delay before actions | intention: the condition |
+| [search/no-energy.md](search/no-energy.md) | The conditions without energy | intention: the condition |
+| [search/wide.md](search/wide.md), [search/human-method.md](search/human-method.md) | Earlier ways to search | |
 | [proof/closed-paths.md](proof/closed-paths.md), [proof/proof-lessons.md](proof/proof-lessons.md) | Ways to a proof that were tried, and what they taught | |
 
 ## Empirics: what is true regardless of us
