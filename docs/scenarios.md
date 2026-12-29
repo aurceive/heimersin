@@ -12,7 +12,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 2 | Make a team of four owned characters | any page | 7: My teams, Build from scratch, four characters, Done |
 | 3 | See team DPS with a ready rotation | the new team | 2: Rotation, a rotation from the Base |
 | 4 | See team DPS with **your own** gear | the new team | 2: the same as task 3, the gear worn in the inventory is used |
-| 5 | Pick the best artifacts and put them on | a team with a DPS | 4: More, Pick my artifacts, Pick, Put into the team |
+| 5 | Pick the best artifacts and put them on | a team with a DPS | 3: Pick my artifacts, Pick, Put into the team |
 | 6 | Change a character's weapon | the team page | 2: the weapon, the new one |
 | 7 | Show artifacts of one set | Artifacts | 2: Set, the set |
 | 8 | Narrow them by main stat | Artifacts | 2: Filters, the stat |
@@ -31,7 +31,7 @@ Not counted yet: what to farm for a character, and comparing two variants of one
 
 ## What gets in the way
 
-- Picking artifacts (task 5) takes long, and the result shows one character at a time.
+- Picking artifacts (task 5) takes a minute or two with all sets. The best team found so far is on screen all the while and can be taken at any moment.
 - Not everything the user owns can be used: the simulator does not know every character, weapon and set yet.
 
 How the counts were taken and how they compare: [interface.md](interface.md#user-tasks-compared).

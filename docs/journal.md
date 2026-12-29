@@ -81,13 +81,27 @@ It changes a weapon or a set of one character and chooses the stats of the whole
 
 - **Prices.** The derivatives say what a unit of each stat is worth in DPS. By them the list of the best fives with the needed sets is built exactly, the formula counts
   them, and the best gives new prices. At the end changes of one and two pieces are tried.
-- **Energy recharge has no price:** it only decides whether a burst is ready. So the list is built for several prices of it, and fives with another course
-  are played.
+- **Energy recharge has no price and no required amount:** it only decides whether a burst is ready. So the most damage is found for every amount of it: a curve,
+  built exactly by the prices of the other stats. Builds along the whole curve are played, then those around the best one. CRIT Rate of whoever holds Favonius is treated alike.
 - **Check:** for five characters of four teams with inventories of 20 pieces the answer equals a full search (`tests/pick.rs`). On a big inventory
   it is a local optimum.
 
 The page goes through the team (`crates/app/ui/pick.js`): one character at a time, all sets of four and pairs of two; one pass starts from what is worn, another from
-nothing. A team with a choice of sets takes about two minutes on two threads, with the present sets about ten seconds.
+nothing. Then several characters change at once: someone takes the best pieces whoever has them, or wears another amount of energy, and the rest are fitted to that.
+It ends when no such change helps or the time is up. The best team so far is checked in 300 fights and shown at once, so stopping loses nothing.
+
+**Why several at once.** Measured on 2026-12-29, the present sets, made-up inventories of 250 good pieces, 1,000 fights each. Mizuki is a rotation with `burst?` and loops
+(`crates/pronoia/tests/mizuki-loops.txt`); the second one has Elegy for the End instead of Favonius for Anastasya, so energy is short.
+
+| Rotation, inventory | One by one | Several at once |
+| --- | ---: | ---: |
+| Mizuki, 1–5 | 148,228; 142,632; 149,722; 148,852; 147,400 | 148,228; 146,657; 151,388; 149,318; 147,265 |
+| Mizuki without Favonius, 1–2 | 171,588; 166,295 | 173,674; 171,056 |
+| Mitya, 1 | 99,801 | 99,363 |
+| user, 1 | 260,774 | 264,011 |
+
+The two losses come from choosing on 24 fights; the numbers are from before the page began to keep the best by 300 fights. For Mizuki 1–3 about a dozen climbs from random
+builds found nothing better. With four threads it took 10–50 s instead of 2–8 s.
 
 **It does not** level pieces to +20 (they count as they are), and does not look for a rotation to fit the artifacts.
 

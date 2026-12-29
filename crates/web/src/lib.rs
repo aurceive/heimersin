@@ -119,8 +119,7 @@ impl State {
             Ask::Pick { model, lag, who, items, start, most } => {
                 let h = model.characters.iter().find(|h| h.key == who).ok_or(format!("{who}: no such character"))?;
                 let need: Vec<(String, usize)> = h.sets.iter().map(|p| (p.key.clone(), p.count.clamp(0, 5) as usize)).collect();
-                let got = pick::pick(&fights(lag), &model.text()?, &who, &need, &items, start, most)?;
-                json!(got.map(|(dps, five)| json!({"dps": dps, "five": five})))
+                json!(pick::pick(&fights(lag), &model.text()?, &who, &need, &items, start, most)?)
             }
             Ask::Site(b) => {
                 let mut about = meta::meta();

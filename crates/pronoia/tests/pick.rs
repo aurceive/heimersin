@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use pronoia::gear;
 use pronoia::kqms::{CIRCLET, GOBLET, SANDS, SUBS, main_value};
 use pronoia::search::measure::{Measure, SEARCH_SEED};
-use pronoia::search::pick::{Item, pick};
+use pronoia::search::pick::{Found, Item, pick};
 
 /// `n` artifacts for every slot, every second one of `set`.
 fn inventory(n: usize, set: &str, seed: u64) -> Vec<Item> {
@@ -58,12 +58,15 @@ fn played(m: &Measure, src: &str, who: &str, items: &[Item], five: &[usize]) -> 
 
 #[test]
 fn nothing_better_among_all_fives() {
-    for (team, who, set) in [("flins", "flins", "nightoftheskysunveiling"), ("varka", "varka", "adaycarvedfromrisingwinds"), ("mizuki", "yumemizukimizuki", "viridescentvenerer"), ("user", "danica", "tenacityofthemillelith"), ("user", "tsaritsa", "disenchantmentindeepshadow")] {
-        let path = format!("{}/../../rotations/{team}/best.txt", env!("CARGO_MANIFEST_DIR"));
+    for (team, who, set) in [("flins", "flins", "nightoftheskysunveiling"), ("varka", "varka", "adaycarvedfromrisingwinds"), ("mizuki", "yumemizukimizuki", "viridescentvenerer"), ("user", "danica", "tenacityofthemillelith"), ("user", "tsaritsa", "disenchantmentindeepshadow"), ("loops", "mitya", "disenchantmentindeepshadow"), ("loops", "anastasya", "tenacityofthemillelith"), ("loops", "odette", "heartofthefurnace")] {
+        let path = match team {
+            "loops" => concat!(env!("CARGO_MANIFEST_DIR"), "/tests/mizuki-loops.txt").to_string(),
+            _ => format!("{}/../../rotations/{team}/best.txt", env!("CARGO_MANIFEST_DIR")),
+        };
         let src = gear::with_set(&std::fs::read_to_string(path).unwrap(), who, set).unwrap();
         let m = Measure::new(14400, 6).energy(480, 720, 4, SEARCH_SEED);
         let items = inventory(4, set, 7);
-        let (v, five) = pick(&m, &src, who, &[(set.into(), 4)], &items, None, 24).unwrap().unwrap();
+        let Found { dps: v, five, .. } = pick(&m, &src, who, &[(set.into(), 4)], &items, None, 24).unwrap().unwrap();
         let five: Vec<usize> = five.into_iter().flatten().collect();
         assert!(five.iter().filter(|i| items[**i].set == set).count() >= 4);
         assert!((played(&m, &src, who, &items, &five) / v - 1.0).abs() < 1e-9, "{team}: the answer differs from the fight");
@@ -97,8 +100,25 @@ fn a_big_inventory() {
     let set = "nightoftheskysunveiling";
     let items = inventory(200, set, 3);
     let t = std::time::Instant::now();
-    let (v, five) = pick(&m, &src, "flins", &[(set.into(), 4)], &items, None, 24).unwrap().unwrap();
+    let Found { dps: v, five, .. } = pick(&m, &src, "flins", &[(set.into(), 4)], &items, None, 24).unwrap().unwrap();
     println!("{v:.0} in {:?}", t.elapsed());
-    let (again, _) = pick(&m, &src, "flins", &[(set.into(), 4)], &items, Some(five), 60).unwrap().unwrap();
+    let Found { dps: again, .. } = pick(&m, &src, "flins", &[(set.into(), 4)], &items, Some(five), 60).unwrap().unwrap();
     assert!(again >= v && again < v * 1.002, "{again} {v}");
+}
+
+/// The answer comes with builds of other amounts of energy, and starting from a build tells what that build gives.
+#[test]
+fn other_amounts_of_energy() {
+    let src = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/mizuki-loops.txt")).unwrap();
+    let m = Measure::new(14400, 6).energy(480, 720, 4, SEARCH_SEED);
+    let set = "disenchantmentindeepshadow";
+    let items = inventory(30, set, 5);
+    let a = pick(&m, &src, "mitya", &[(set.into(), 4)], &items, None, 24).unwrap().unwrap();
+    assert!(a.was.is_none() && !a.other.is_empty());
+    let er = |f: &[Option<usize>]| f.iter().flatten().filter_map(|i| items[*i].stats.get("er")).sum::<f64>();
+    assert!(a.other.iter().all(|f| (er(f) - er(&a.five)).abs() > 0.05));
+    let start = a.other[0];
+    let b = pick(&m, &src, "mitya", &[(set.into(), 4)], &items, Some(start), 24).unwrap().unwrap();
+    let five: Vec<usize> = start.into_iter().flatten().collect();
+    assert!((b.was.unwrap() / played(&m, &src, "mitya", &items, &five) - 1.0).abs() < 1e-9 && b.dps >= b.was.unwrap());
 }

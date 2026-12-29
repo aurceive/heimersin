@@ -93,6 +93,8 @@ function follow() {
   const next = clone(ed.model.characters), left = next.filter(x => x.linked).map(syncMine);
   if (sameBuild(next, ed.model.characters)) return;
   ed.model.characters = next;
+  // the pick knows the pieces of a build by their sum, and a leveled one has another
+  for (const x of next) if (x.picked?.artifacts) rememberFive(heldPieces(x));
   ed.tag = null;
   unknownSets([...new Set(left.flatMap(l => l.sets))]);
   touched(false);
