@@ -1,5 +1,28 @@
 # How work is organized
 
+## Four kinds of knowledge
+
+They differ in what can prove a line wrong.
+
+| Kind | What it is | Changes when |
+| --- | --- | --- |
+| **Intention** | the goal, the task, what we want | we want something else |
+| **Organon** | the method that turns an intention into a synthesis: pipeline, process, instructions, roles, engines | a better way is found |
+| **Empirics** | frames, scalings, game mechanics, how other programs behave | a better source or measurement appears |
+| **Synthesis** | the result: the site, the base, rotations, their numbers | it is made again |
+
+- The kinds are for written knowledge. Code and tests stay where they are.
+- **Reasons and rejected options** stay beside what they justify: why we want it with the intention, why
+  we do it this way with the method. If a reason rests on a fact, link the fact.
+- **Measured numbers:** would it still be true if our programs disappeared? Then it is empirics, such as a
+  frame count or a mistake in gcsim. Otherwise it is synthesis, such as the DPS of a team or the speed of a
+  search. It needs its conditions and version, lives in one place, and other documents link to it.
+- A law of rotations found with our engine is empirics too, but its numbers depend on the engine: say
+  under what conditions they were measured.
+- A comparison with gcsim is a check of our synthesis. What it teaches about gcsim or the game is empirics.
+- A new document holds one kind. An old mixed one is split when someone is changing it anyway. The list by
+  kind is in [README.md](README.md).
+
 ## Where a rule lives
 
 | What | Where |
