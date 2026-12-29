@@ -3,7 +3,8 @@
 //! The formula of the rotation tells how much damage each stat is worth. By these prices the best sets of five are listed
 //! exactly, and the listed ones are then counted by the formula itself. The best becomes the new starting point with new
 //! prices, until nothing improves. Energy Recharge has no price of its own, because it only decides whether bursts are
-//! ready, so several prices are tried. Artifacts that change the course of the fight are played.
+//! ready. So the most damage is found for every amount of it ([`front`]), and builds from end to end of that curve are
+//! played: no amount is asked for in advance. The same goes for CRIT Rate with a Favonius weapon, which makes energy.
 //!
 //! The answer is a local optimum: no listed five and no swap of one or two artifacts tried is better. It is not a proof.
 
@@ -30,10 +31,33 @@ pub struct Item {
 /// Numbers of the chosen artifacts by slot; `None` where the inventory has nothing.
 pub type Five = [Option<usize>; SLOTS];
 
+/// The answer of [`pick`].
+#[derive(Debug, serde::Serialize)]
+pub struct Found {
+    pub dps: f64,
+    pub five: Five,
+    /// What the build it started from gives in the same fights.
+    pub was: Option<f64>,
+    /// The best other fives for clearly less or more energy. Alone they are worse, but a teammate with other artifacts may
+    /// change that.
+    pub other: Vec<Five>,
+}
+
 /// How many fives to list for one price of Energy Recharge.
 const LIST: usize = 64;
 /// Prices of Energy Recharge, as shares of the price of the best substat roll.
-const PRICES: [f64; 4] = [0.0, 0.4, 1.2, 4.0];
+const PRICES: [f64; 6] = [0.0, 0.3, 0.7, 1.2, 2.0, 4.0];
+/// The same for CRIT Rate beyond what its damage is worth, for whoever holds a Favonius weapon.
+const LUCK: [f64; 3] = [0.0, 1.0, 3.0];
+/// How many records to keep: every amount of energy has its own course of the fight.
+const KNOWN: usize = 10;
+/// How many builds of one curve to keep at every step.
+const POINTS: usize = 300;
+/// What another amount of energy is: this much Energy Recharge away, and the share of the damage it may cost alone.
+const STEP: f64 = 0.06;
+const LOSS: f64 = 0.1;
+/// How many of them to answer with.
+const OTHER: usize = 4;
 
 struct Desk<'a> {
     m: &'a Measure,
@@ -44,6 +68,8 @@ struct Desk<'a> {
     bare: Build,
     at: usize,
     items: Vec<[f64; FULL_STATS]>,
+    /// Where Energy Recharge is among the stats.
+    er: usize,
     known: Vec<Arc<Journal>>,
     /// Stats that stay as they are: those of the other characters.
     still: Vec<bool>,
@@ -96,7 +122,7 @@ impl Desk<'_> {
         }
         let Ok(j) = Journal::reusing(self.m, &text(&self.text, self.who, own), &self.known) else { return FAILED };
         // the last few are enough: they are the closest to what is being tried
-        if self.known.len() > 5 {
+        if self.known.len() >= KNOWN {
             self.known.remove(1);
         }
         self.known.push(Arc::new(j));
@@ -184,10 +210,107 @@ fn list(items: &[Item], value: &[f64], need: &[(String, usize)], k: usize) -> Ve
     now.remove(&full).unwrap_or_default().into_iter().map(|x| x.1).collect()
 }
 
+/// The most `value` for every amount of `energy`: fives with enough pieces of the sets in `need` such that no other has
+/// at least as much of both. In order of growing energy.
+fn front(items: &[Item], value: &[f64], energy: &[f64], need: &[(String, usize)]) -> Vec<Five> {
+    type Point = (f64, f64, Five);
+    fn thin(v: &mut Vec<Point>) {
+        v.sort_by(|a, b| b.0.total_cmp(&a.0).then(b.1.total_cmp(&a.1)).then(a.2.cmp(&b.2)));
+        let mut top = f64::NEG_INFINITY;
+        v.retain(|p| p.1 > top + 1e-9 && {
+            top = p.1;
+            true
+        });
+        // both ends stay
+        if v.len() > POINTS {
+            *v = (0..POINTS).map(|i| v[i * (v.len() - 1) / (POINTS - 1)]).collect();
+        }
+    }
+    let mut now: BTreeMap<Vec<usize>, Vec<Point>> = BTreeMap::from([(vec![0; need.len()], vec![(0.0, 0.0, [None; SLOTS])])]);
+    for slot in 0..SLOTS {
+        let mut sorts: Vec<Vec<Point>> = vec![vec![]; need.len() + 1];
+        for (i, x) in items.iter().enumerate().filter(|(_, x)| x.slot == slot) {
+            let mut f = [None; SLOTS];
+            f[slot] = Some(i);
+            sorts[need.iter().position(|n| n.0 == x.set).unwrap_or(need.len())].push((energy[i], value[i], f));
+        }
+        if sorts.iter().all(|s| s.is_empty()) {
+            continue;
+        }
+        sorts.iter_mut().for_each(thin);
+        let mut next: BTreeMap<Vec<usize>, Vec<Point>> = BTreeMap::new();
+        for (have, some) in &now {
+            for (t, sort) in sorts.iter().enumerate() {
+                let mut have = have.clone();
+                if t < need.len() {
+                    have[t] = (have[t] + 1).min(need[t].1);
+                }
+                if need.iter().zip(&have).map(|(n, h)| n.1 - h).sum::<usize>() > SLOTS - 1 - slot {
+                    continue;
+                }
+                let out = next.entry(have).or_default();
+                for p in some {
+                    out.extend(sort.iter().map(|x| {
+                        let mut f = p.2;
+                        f[slot] = x.2[slot];
+                        (p.0 + x.0, p.1 + x.1, f)
+                    }));
+                }
+            }
+        }
+        next.values_mut().for_each(thin);
+        now = next;
+    }
+    let full: Vec<usize> = need.iter().map(|n| n.1).collect();
+    now.remove(&full).unwrap_or_default().into_iter().rev().map(|x| x.2).collect()
+}
+
+/// Play builds along the curve `all`, at most `most` of them: first at even steps from one end to the other, then between
+/// the best one and its neighbours. Builds with a known course cost nothing.
+fn walk(d: &mut Desk, best: &mut Option<(f64, Five)>, all: &[Five], most: usize, played: &mut Vec<(f64, Five)>) {
+    if all.is_empty() {
+        return;
+    }
+    let mut seen: BTreeMap<usize, f64> = BTreeMap::new();
+    let mut left = most;
+    let mut look = |d: &mut Desk, seen: &mut BTreeMap<usize, f64>, i: usize| {
+        if !seen.contains_key(&i) && left > 0 {
+            let own = d.own(&all[i]);
+            let v = d.quick(&own).unwrap_or_else(|| {
+                left -= 1;
+                d.play(&own)
+            });
+            if v > best.map_or(FAILED, |b| b.0 * (1.0 + 1e-9)) {
+                *best = Some((v, all[i]));
+            }
+            seen.insert(i, v);
+            played.push((v, all[i]));
+            return true;
+        }
+        false
+    };
+    let (last, steps) = (all.len() - 1, (most / 2).max(2) - 1);
+    let energy: Vec<f64> = all.iter().map(|f| d.own(f)[d.er]).collect();
+    for k in 0..=steps {
+        let e = energy[0] + (energy[last] - energy[0]) * k as f64 / steps as f64;
+        look(d, &mut seen, energy.partition_point(|x| *x < e - 1e-9).min(last));
+    }
+    loop {
+        let Some((&top, _)) = seen.iter().max_by(|a, b| a.1.total_cmp(b.1).then(b.0.cmp(a.0))) else { return };
+        let below = seen.range(..top).next_back().map_or(0, |x| *x.0);
+        let above = seen.range(top + 1..).next().map_or(last, |x| *x.0);
+        let a = look(d, &mut seen, (below + top) / 2);
+        let b = look(d, &mut seen, (top + above).div_ceil(2));
+        if !a && !b {
+            return;
+        }
+    }
+}
+
 /// The best five for `who` in the config `src`, whose set lines say which sets it must keep (`need`). `most` limits how many
 /// fives are played at every step when the formula cannot tell. `None` if the inventory lacks the pieces or the rotation
 /// does not play with any of them.
-pub fn pick(m: &Measure, src: &str, who: &str, need: &[(String, usize)], items: &[Item], start: Option<Five>, most: usize) -> Result<Option<(f64, Five)>, String> {
+pub fn pick(m: &Measure, src: &str, who: &str, need: &[(String, usize)], items: &[Item], start: Option<Five>, most: usize) -> Result<Option<Found>, String> {
     let mark = format!("{who} add stats");
     let mut parts = [String::new(), String::new()];
     let mut met = false;
@@ -213,41 +336,50 @@ pub fn pick(m: &Measure, src: &str, who: &str, need: &[(String, usize)], items: 
         stats.push(v);
     }
     let still = (0..bare.len()).map(|i| i / FULL_STATS != at / FULL_STATS).collect();
-    let mut d = Desk { m, text: parts, who, bare, at, items: stats, known: vec![], still, worth: true, buf: vec![] };
+    let at_stat = |k: &str| Stat::from_name(k).expect("stat").0 as usize;
+    let (er, cr) = (at_stat("er"), at_stat("cr"));
+    let luck: &[f64] = if crate::gear::worn(src, who, "weapon").is_some_and(|w| w.starts_with("favonius")) { &LUCK } else { &LUCK[..1] };
+    let mut d = Desk { m, text: parts, who, bare, at, items: stats, er, known: vec![], still, worth: true, buf: vec![] };
     let fits = |f: &Five| need.iter().all(|(k, n)| f.iter().flatten().filter(|i| items[**i].set == *k).count() >= *n);
     let mut best: Option<(f64, Five)> = None;
     if let Some(f) = start.filter(|f| fits(f) && f.iter().enumerate().all(|(s, i)| i.is_none_or(|i| items.get(i).is_some_and(|x| x.slot == s)))) {
         let v = d.play(&d.own(&f));
         best = (v > FAILED).then_some((v, f));
     }
-    let er = Stat::from_name("er").expect("er").0 as usize;
+    let was = best.map(|b| b.0);
     let mut tried: HashSet<Five> = HashSet::new();
     let mut from = best.map_or(worn, |b| d.own(&b.1));
+    let mut played = vec![];
     for _ in 0..12 {
         // a rotation that does not play has no prices: usual ones are better than nothing
         let g = d.prices(&from).filter(|g| g.iter().any(|x| *x > 0.0)).unwrap_or_else(|| std::array::from_fn(|i| SUBS.iter().find(|s| s.0 == Stat(i as u8).name()).map_or(0.0, |s| 1.0 / s.1)));
         let roll = SUBS.iter().map(|(k, v)| g[Stat::from_name(k).expect("substat").0 as usize] * v).fold(0.0, f64::max);
-        let price = |x: &Own, k: f64| x.iter().zip(&g).map(|(a, b)| a * b).sum::<f64>() + x[er] * k * roll / 0.0551;
-        let was = best.map(|b| b.1);
-        let mut unknown: Vec<Vec<Five>> = vec![];
-        for k in PRICES {
-            let value: Vec<f64> = d.items.iter().map(|x| price(x, k)).collect();
-            let all = list(items, &value, need, LIST);
-            unknown.push(all.into_iter().filter(|f| tried.insert(*f)).filter(|f| !take(&mut d, &mut best, *f, false)).collect());
+        let price = |x: &Own, k: f64, l: f64| x.iter().zip(&g).map(|(a, b)| a * b).sum::<f64>() + x[er] * k * roll / 0.0551 + x[cr] * l * roll / 0.0331;
+        let before = best.map(|b| b.1);
+        for &l in luck {
+            for k in PRICES {
+                let value: Vec<f64> = d.items.iter().map(|x| price(x, k, l)).collect();
+                for f in list(items, &value, need, LIST) {
+                    if !tried.contains(&f) && take(&mut d, &mut best, f, false) {
+                        tried.insert(f);
+                    }
+                }
+            }
         }
-        // fights are expensive: the first of every list in turn
-        let longest = unknown.iter().map(Vec::len).max().unwrap_or(0);
-        for f in (0..longest).flat_map(|i| unknown.iter().filter_map(move |u| u.get(i))).take(most) {
-            take(&mut d, &mut best, *f, true);
+        // fights are expensive: only the curve of damage against energy is played
+        for &l in luck {
+            let value: Vec<f64> = d.items.iter().map(|x| price(x, 0.0, l)).collect();
+            let energy: Vec<f64> = d.items.iter().map(|x| x[er]).collect();
+            walk(&mut d, &mut best, &front(items, &value, &energy, need), most / luck.len(), &mut played);
         }
         let now = best.map(|b| b.1);
-        if now != was {
+        if now != before {
             from = d.own(&now.expect("better"));
             continue;
         }
         let Some(now) = now else { break };
         // swaps of one or two artifacts, the most promising of every slot
-        let value: Vec<f64> = d.items.iter().map(|x| price(x, 0.0)).collect();
+        let value: Vec<f64> = d.items.iter().map(|x| price(x, 0.0, 0.0)).collect();
         let near: Vec<Vec<usize>> = (0..SLOTS)
             .map(|s| {
                 let mut v: Vec<usize> = (0..items.len()).filter(|&i| items[i].slot == s && now[s] != Some(i)).collect();
@@ -280,5 +412,15 @@ pub fn pick(m: &Measure, src: &str, who: &str, need: &[(String, usize)], items: 
         }
         from = d.own(&best.expect("better").1);
     }
-    Ok(best)
+    let Some((dps, five)) = best else { return Ok(None) };
+    played.retain(|p| p.0 > dps * (1.0 - LOSS));
+    played.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+    let mut other = vec![five];
+    for (_, f) in played {
+        if other.len() <= OTHER && other.iter().all(|x| (d.own(x)[er] - d.own(&f)[er]).abs() > STEP) {
+            other.push(f);
+        }
+    }
+    other.remove(0);
+    Ok(Some(Found { dps, five, was, other }))
 }
