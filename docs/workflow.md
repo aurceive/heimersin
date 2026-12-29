@@ -42,6 +42,10 @@ Where two kinds are easy to confuse:
 - **Peira or nomos.** The numbers are peira, the general conclusion from them is nomos.
 - **Peira or rationale.** The numbers are peira, the choice made because of them is rationale.
 
+**The version of the game is not the version of ananke.** The game itself has versions (7.4 v2), and empirics always speaks about one of
+them: a new version of the game does not make the old line false, it stays true for its own. Empirics can also be corrected while the
+game stays the same. The version of ananke belongs to ergon. Karpos depends on all of these.
+
 Rules:
 
 - The kinds are for written knowledge. Code and tests stay where they are.
