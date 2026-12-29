@@ -6,7 +6,7 @@ The documents are grouped by the kind of knowledge they hold; [workflow.md](work
 choice stay beside the choice. The documents about the present state were checked against the code and the data on 2026-12-29. Old measurements were not run again.
 Older documents are in Russian.
 
-## Intention: what we want
+## Intention: what we want to make
 
 | Document | About |
 | --- | --- |
