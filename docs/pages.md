@@ -33,9 +33,10 @@ A team of the Base is shared. In an own team **every character has a source**, a
 - **A linked character** has the level, constellation, talents, weapon and artifacts of the inventory: what they wear, or owned things picked for this
   team. A change on their page is a change of the inventory. Picked things stay picked when they are leveled.
 - **A theoretical character** is a free copy: nothing on their page touches the inventory.
-- **The source settles by itself:** a character who is exactly as in the inventory is linked, and one who gets something the user does not own stops being
+- **The source settles by itself:** a character who joins a team with their gear from the inventory is linked, and one who gets something the user does not own stops being
   linked, with a message and Undo. The switch is for choosing otherwise: a character set to "Theoretical" is never linked by itself.
-- Teams saved before 2026-12-29 were sorted by the same rule. Links and team files carry no source, a backup does.
+- **Following replaces the build:** after a change of the inventory the earlier build of a linked character is not kept. So teams saved without a
+  source, such as all from before 2026-12-29, stay theoretical until their owner links them. Links and team files carry no source, a backup does.
 
 Why the source is of a character and not of a team: the user wanted linked and theoretical teams, then saw that a mixed one is a kind of its own
 (2026-12-29). One rule for a character gives all three kinds without a rule for each. The details of the mixed kind are a first proposal.

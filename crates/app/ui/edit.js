@@ -41,7 +41,7 @@ function openEditor(id) {
   const x = own.find(y => y.id === id), saved = x ? unpack(x.model) : unpack({characters: [], rounds: [], dry: false});
   if (ed?.id === id) {
     // written from elsewhere, such as by the search: it comes in as a change that can be undone
-    if (!ed.unsaved && ed.kept && !sameModel(ed.kept, saved)) { ed.past.push(JSON.stringify(ed.model)); Object.assign(ed, {model: saved, kept: pack(saved), next: [], tag: null, result: null, busy: null, error: '', turn: ed.turn + 1}); }
+    if (!ed.unsaved && ed.kept && !sameModel(bareModel(ed.kept), bareModel(saved))) { ed.past.push(JSON.stringify(ed.model)); Object.assign(ed, {model: saved, kept: pack(saved), next: [], tag: null, result: null, busy: null, error: '', turn: ed.turn + 1}); }
     return;
   }
   keepNow();
@@ -199,9 +199,9 @@ function versus(a, b) {
   return [k, Math.sqrt(d.reduce((x, y) => x + (y - k) ** 2, 0) / (n - 1) / n)];
 }
 /** The constellation came from the inventory and the simulator lacks it: go on with the highest one it has. It is a part of
-    the change that brought it, so Undo does not stop here. One chosen by hand is left alone: the page offers the change. */
+    the change that brought it, so Undo does not stop here. One chosen by hand, or of a theoretical character, is left alone: the page offers the change. */
 function lowerMine(e, [k, top]) {
-  const x = e.model.characters.find(x => x.key === k), theirs = !!x && !!mineCharacter(k) && [mineCharacter(k).constellation, consOf(k)].includes(x.cons);
+  const x = e.model.characters.find(x => x.key === k), theirs = !!x?.linked && !!mineCharacter(k) && [mineCharacter(k).constellation, consOf(k)].includes(x.cons);
   learnLimit(k, top);
   if (!theirs || x.cons <= top) return false;
   x.cons = top;

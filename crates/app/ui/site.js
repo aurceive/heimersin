@@ -60,8 +60,8 @@ async function answer(path, body) {
       return {new: fresh};
     }
     case '/api/save': {
-      const {name, model, rating, time = Math.floor(Date.now() / 1000)} = body, id = body.id || `mine:v${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      const x = {id, name, mine: true, characters: model.characters.map(h => h.key), dry: model.dry, rating, time, model};
+      const {name, model, rating} = body, id = body.id || `mine:v${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const x = {id, name, mine: true, characters: model.characters.map(h => h.key), dry: model.dry, rating, time: Math.floor(Date.now() / 1000), model};
       keep('own', [x, ...kept('own').filter(y => y.id !== id)]);
       return {id};
     }

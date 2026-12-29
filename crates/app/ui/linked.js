@@ -2,7 +2,7 @@
 // Every character of an own team has a source (docs/pages.md). A linked one (`linked`) follows the inventory: level, constellation,
 // talents, the weapon and the artifacts are read from there every time, and what is changed on their page changes the inventory. A
 // theoretical one is a free copy that never follows anything. While `linked` is absent nobody has chosen, and the character becomes
-// linked by itself once they are exactly as in the inventory; only a choice on the page writes `false`. The kind of the team
+// linked by itself once they are exactly as in the inventory. `false` is a choice on the page or a team that was stored without a source. The kind of the team
 // follows from its characters: all linked, some or none.
 //
 // A linked character has what they wear, or what this team has picked for them: then `picked` names the things,
@@ -110,18 +110,9 @@ function current(x) {
   });
   return {...x, model: {...x.model, characters}, old: characters.some((y, i) => buildSum(y) !== buildSum(x.model.characters[i]))};
 }
-/** Teams from before the sources: a character made of the inventory is linked. It is written down at once, since after the next
-    change of the inventory it could not be told any more. */
-function settleOwn(items) {
-  if (!hasMine()) return items;
-  return items.map(x => {
-    const model = clone(x.model);
-    if (!model.characters.filter(y => y.linked === undefined && fits(y)).length) return x;
-    const y = {...x, model};
-    writing = writing.then(() => own.includes(y) && call('/api/save', {id: y.id, name: y.name, model, rating: y.rating, time: y.time})).catch(() => { /* it is found out again next time */ });
-    return y;
-  });
-}
+/** Stored teams as they are read. A character without a source, such as any from before there were sources, stays theoretical: a
+    linked one would lose the saved build at the next change of the inventory, and nobody has asked for that. */
+const settleOwn = items => items.map(x => ({...x, model: {...x.model, characters: x.model.characters.map(y => ({...y, linked: y.linked ?? false}))}}));
 
 // ---------------------------------------------------------------------------------------------
 // On the page
