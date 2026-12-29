@@ -22,7 +22,7 @@ const suitsKept = (list, next) => {
 };
 
 async function improve(k) {
-  const e = ed, m = pack(e.model), i = m.characters.findIndex(x => x.key === k), x = m.characters[i], list = piecesOf(e.model.characters[i])?.list;
+  const e = ed, m = played(e.model), i = m.characters.findIndex(x => x.key === k), x = m.characters[i], list = piecesOf(e.model.characters[i])?.list;
   if (!list) return;
   const run = improving = {done: 0, all: 0, e, k}, base = {...m, characters: m.characters.map(y => ({...y, own: y.own || asSums(y)}))}, key = flat(m) + e.lag;
   const dressed = next => { const y = clone(x); wearArtifacts(y, next); return {...base, characters: base.characters.map((z, n) => n === i ? y : z)}; };
@@ -60,7 +60,7 @@ async function improve(k) {
 function drawImprove() {
   const box = $('ed-improve'), k = tabNow();
   if (!box) return;
-  const e = ed, r = improved.get(e)?.[k], run = improving?.e === e && improving.k === k && improving, busy = improving && !run, can = !trouble(e.model) && !e.error, old = r && r.key !== flat(pack(e.model)) + e.lag, plus = g => (g[0] > 0 ? '+' : '') + pct(g[0]);
+  const e = ed, r = improved.get(e)?.[k], run = improving?.e === e && improving.k === k && improving, busy = improving && !run, can = !trouble(e.model) && !e.error, old = r && r.key !== flat(played(e.model)) + e.lag, plus = g => (g[0] > 0 ? '+' : '') + pct(g[0]);
   const top = r?.slots[0]?.good?.[0] || 1, first = r?.slots[0], names = v => v.map(s => h('span', {class: 'row tight', title: stat(GOOD_STAT[s])}, statIcon(GOOD_STAT[s])));
   const slot = s => h('div', {class: 'step slot-line', style: tint(k)}, h('span', {class: 'tile small-tile r' + s.piece.rarity}, setPicture(s.piece)), h('span', {class: 'cut'}, T(SLOT[s.piece.slotKey]), h('span', {class: 'dim num'}, ` +${s.piece.level} · CV ${point(critOf(s.piece).toFixed(1))}`), s.up && h('span', {class: 'num ' + (s.up[0] > s.up[1] ? 'good' : 'dim')}, ' ', T('at +20: {0}', plus(s.up)))),
     h('b', {class: 'num ' + (s.good && s.good[0] > s.good[1] ? 'good' : 'dim')}, s.good ? plus(s.good) : '—'), h('i', {class: 'bar', style: `width:${Math.max(0, Math.min(1, (s.good?.[0] || 0) / top)) * 100}%`}));

@@ -113,7 +113,7 @@ async function playMany(models, lag, going, step) {
   return out;
 }
 async function raise() {
-  const e = ed, m = pack(e.model), key = flat(m) + e.lag, run = raising = {done: 0, all: 0, e}, going = () => raising === run;
+  const e = ed, m = played(e.model), key = flat(m) + e.lag, run = raising = {done: 0, all: 0, e}, going = () => raising === run;
   try {
     const {base, out} = stepsUp(m);
     run.all = out.length;
@@ -132,7 +132,7 @@ function drawRaise() {
   const box = $('ed-raise');
   if (!box) return;
   box.hidden = tabNow() !== '' || !ed.model.characters.length;
-  const e = ed, r = raised.get(e), run = raising?.e === e && raising, can = !trouble(e.model) && !e.error, old = r && r.key !== flat(pack(e.model)) + e.lag;
+  const e = ed, r = raised.get(e), run = raising?.e === e && raising, can = !trouble(e.model) && !e.error, old = r && r.key !== flat(played(e.model)) + e.lag;
   const kinds = {all: () => true, rolls: s => STEP_STATS.includes(s.icon), rest: s => !STEP_STATS.includes(s.icon)}, rows = r ? r.rows.filter(kinds[stepKind]) : [], good = rows.filter(s => s.gain[0] > s.gain[1] && s.gain[0] >= .0005), top = good[0]?.gain[0] || 1, some = allSteps ? rows : good.slice(0, 12);
   const line = s => h('a', {class: 'step', href: deskLink(e.id, s.who), style: tint(s.who), title: `± ${pct(s.gain[1])}`}, face(s.who, 'round'), h('span', {class: 'cut'}, STEP_STATS.includes(s.icon) ? statIcon(s.icon) : icon(s.icon), ' ', s.name, ' ', h('span', {class: 'dim num'}, s.note)), h('b', {class: 'num ' + (good.includes(s) ? 'good' : 'dim')}, (s.gain[0] > 0 ? '+' : '') + pct(s.gain[0])), h('i', {class: 'bar', style: `width:${Math.max(0, Math.min(1, s.gain[0] / top)) * 100}%`}));
   box.replaceChildren(...[h('div', {class: 'row spread'}, h('h2', {}, T('What raises the team’s damage')), h('div', {class: 'row'},
