@@ -12,8 +12,8 @@ Other decisions stand with their topic: the conditions of the fight and the meas
 | Goal | Decisions |
 | --- | --- |
 | A shared base that other people fill | sign-in by a code, publishing, repeating the numbers of others |
-| Numbers of different teams can be compared | the same conditions for all: levels, artifacts by KQMS, one enemy, one measure |
-| A team of the base is within reach without paying much (proposed goal) | the baseline of constellations, the list of available weapons |
+| Teams and characters can be compared | the same conditions for all: levels, artifacts by KQMS, one enemy, one measure |
+| The numbers are about the most frequent and accessible case | the baseline of constellations, the list of available weapons |
 | Rotations a person can play | the random delay before every action, equal rounds |
 | The base covers the ways the game is played | two sets of conditions, usual energy and without energy |
 

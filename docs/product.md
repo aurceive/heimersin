@@ -1,7 +1,7 @@
 # What we want
 
 The goals of the app. How we chose to reach them: [decisions.md](decisions.md); what is made of it: [overview.md](overview.md); what is
-next: [backlog.md](backlog.md). Where a line says **proposed**, the user has not confirmed it.
+next: [backlog.md](backlog.md).
 
 ## The main thing
 
@@ -24,8 +24,8 @@ By nature it is a tool much like Stellar Optimizer, with something of our own: t
 ## What the numbers and rotations should be
 
 - Rotations are not fragile: a person can play them.
-- The numbers of different teams can be compared (**proposed** wording).
-- A team of the base is within reach without paying much: its strength comes from the characters and the rotation (**proposed**: it would
-  explain why five-star weapons are left out).
+- Teams and characters can be compared with each other.
+- The numbers are relevant: they are about the most frequent and accessible case, so the level of investment is chosen by that
+  (the user, 2026-12-29).
 - The base covers the ways the game is played, now with energy from enemies and without it.
 - The rotation and the build are looked for together. The measure may change, and there may be several to choose from.
