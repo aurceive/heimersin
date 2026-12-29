@@ -115,10 +115,9 @@ impl Model {
                 return Err(format!("{n} в отряде дважды"));
             }
             let [a, b, c] = h.talents;
-            if let Some(u) = h.off.iter().find(|u| !upgrades(&h.key).any(|x| x.key == **u)) {
-                return Err(format!("{n}: no upgrade {u:?} to turn off"));
-            }
-            let p: Vec<String> = self.dry.then(|| "start_energy=0".to_string()).into_iter().chain(h.off.iter().map(|u| format!("{u}=0"))).collect();
+            // a saved team may name an upgrade that is not one for this character: they play as they are
+            let off = upgrades(&h.key).filter(|u| h.off.iter().any(|x| x == u.key));
+            let p: Vec<String> = self.dry.then(|| "start_energy=0".to_string()).into_iter().chain(off.map(|u| format!("{}=0", u.key))).collect();
             let special = if p.is_empty() { String::new() } else { format!(" +params=[{}]", p.join(",")) };
             out += &format!("{n} char lvl={}/{} cons={} talent={a},{b},{c}{special};\n", h.level[0], h.level[1], h.cons);
             let p: Vec<String> = h.params.iter().map(|(k, v)| Ok(format!("{}={v}", word(k)?))).collect::<Result<_, String>>()?;
