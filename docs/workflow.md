@@ -1,27 +1,31 @@
 # How work is organized
 
-## Four kinds of knowledge
+## Six kinds of knowledge
 
-They differ in what can prove a line wrong.
+They differ in what makes a line out of date. Think of an oven: we want bread, we know how ovens are
+built, we know how fire behaves, we built an oven, it bakes bread, and we remember why it has one door.
 
-| Kind | What it is | Changes when |
+| Kind | What it is | Goes out of date when |
 | --- | --- | --- |
-| **Intention** | the goal, the task, what we want | we want something else |
-| **Organon** | the method that turns an intention into a synthesis: pipeline, process, instructions, roles, engines | a better way is found |
+| **Intention** | the goal, the task, the conditions we chose | we want something else |
+| **Organon** | how to turn an intention into a synthesis: theory of rotations, methods of search, pipeline, instructions, roles | a better way is found, or a check refutes it |
 | **Empirics** | frames, scalings, game mechanics, how other programs behave | a better source or measurement appears |
-| **Synthesis** | the result: the site, the base, rotations, their numbers | it is made again |
+| **Synthesis** | what we made: the engines, the search, the site | we change it |
+| **Ergon** | what our synthesis produces: rotations found, builds, the DPS of a team | the engine, the game data or the conditions change |
+| **Rationale** | why a choice was made, what was tried and rejected | never: it is a dated record, a new choice adds a new one |
 
 - The kinds are for written knowledge. Code and tests stay where they are.
-- **Reasons and rejected options** stay beside what they justify: why we want it with the intention, why
-  we do it this way with the method. If a reason rests on a fact, link the fact.
-- **Measured numbers:** would it still be true if our programs disappeared? Then it is empirics, such as a
-  frame count or a mistake in gcsim. Otherwise it is synthesis, such as the DPS of a team or the speed of a
-  search. It needs its conditions and version, lives in one place, and other documents link to it.
-- A law of rotations found with our engine is empirics too, but its numbers depend on the engine: say
-  under what conditions they were measured.
-- A comparison with gcsim is a check of our synthesis. What it teaches about gcsim or the game is empirics.
-- A new document holds one kind. An old mixed one is split when someone is changing it anyway. The list by
-  kind is in [README.md](README.md).
+- A kind is not a folder. **Rationale** stays beside what it explains, under its own heading or a line that
+  starts with "Why", with a date. It gets its own document only when it is long. Do not rewrite it when
+  the choice changes: add the new one and say that the old one is replaced.
+- **Ergon** lives only in the base and in `rotations`, with its conditions and engine version. Other
+  documents link to it. An old number may stay in a rationale as evidence, with its date.
+- Speed and quality of a search describe the oven, not the bread: they are synthesis.
+- The theory of rotations is organon. The game facts under it are empirics, and the numbers our engine gave
+  while it was being tested are evidence, so they are rationale.
+- A comparison with gcsim checks our synthesis. What it teaches about gcsim or the game is empirics.
+- A new document holds one kind, with its rationale if needed. An old mixed one is split when someone is
+  changing it anyway. The list by kind is in [README.md](README.md).
 
 ## Where a rule lives
 
