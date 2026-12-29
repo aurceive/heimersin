@@ -1,29 +1,48 @@
 # How work is organized
 
-## Six kinds of knowledge
+## Eight kinds of knowledge
 
 They differ in what makes a line out of date. Think of an oven: we want bread, we know how ovens are
-built, we know how fire behaves, we built an oven, it bakes bread, and we remember why it has one door.
+built, we know the laws of heat, we read how hot this wood burns, we test-fire, we built an oven, it bakes
+bread, and we remember why it has one door. The names are rare on purpose: as tags they do not collide
+with the words of the code. The user calls them Интенция, Органон, Номос, Эмпирика, Пейра, Эргон,
+Карпос, Рацио.
 
 | Kind | What it is | Goes out of date when |
 | --- | --- | --- |
 | **Intention** | the goal, the task, the conditions we chose | we want something else |
-| **Organon** | how to turn an intention into a synthesis: theory of rotations, methods of search, pipeline, instructions, roles | a better way is found, or a check refutes it |
-| **Empirics** | frames, scalings, game mechanics, how other programs behave | a better source or measurement appears |
-| **Synthesis** | what we made: the engines, the search, the site | we change it |
-| **Ergon** | what our synthesis produces: rotations found, builds, the DPS of a team | the engine, the game data or the conditions change |
-| **Rationale** | why a choice was made, what was tried and rejected | never: it is a dated record, a new choice adds a new one |
+| **Organon** | how to act: methods, pipeline, instructions, roles, design principles | a better way is found |
+| **Nomos** | general statements about how things work: the laws of a rotation | an experiment refutes it |
+| **Empirics** | what we found out about the world outside: frames, scalings, game mechanics, how other programs behave | a better source appears, or the game changes |
+| **Peira** | our own experiments and measurements: what was run, under what conditions, what came out | the record never; its use ends when the engine or the conditions change |
+| **Ergon** | what we made: the engines, the search, the site | we change it |
+| **Karpos** | what our ergon produces for its user: rotations found, builds, the DPS of a team | the engine, the game data or the conditions change |
+| **Rationale** | why a choice was made, what was considered and rejected | never: it is a dated record, a new choice adds a new one |
+
+Where two kinds are easy to confuse:
+
+- **Nomos or organon.** Ask "is it true?" or "is it a good way?". "A burst in one round takes energy from
+  the next" is nomos. "Choose the period first, then the casts" is organon.
+- **Organon or ergon.** If it can be told without naming our program, it is organon. How `solve` divides its
+  work is ergon.
+- **Empirics or peira.** Empirics is about something that exists without us, peira about a run we set up
+  in our own programs. A comparison with gcsim is peira; what it teaches about gcsim or the game is empirics.
+- **Peira or karpos.** Karpos is the result someone uses, peira a run made to learn something. The speed and
+  quality of a search are peira.
+- **Peira or nomos.** The numbers are peira, the general conclusion from them is nomos.
+- **Peira or rationale.** The numbers are peira, the choice made because of them is rationale.
+
+Rules:
 
 - The kinds are for written knowledge. Code and tests stay where they are.
-- A kind is not a folder. **Rationale** stays beside what it explains, under its own heading or a line that
-  starts with "Why", with a date. It gets its own document only when it is long. Do not rewrite it when
-  the choice changes: add the new one and say that the old one is replaced.
-- **Ergon** lives only in the base and in `rotations`, with its conditions and engine version. Other
-  documents link to it. An old number may stay in a rationale as evidence, with its date.
-- Speed and quality of a search describe the oven, not the bread: they are synthesis.
-- The theory of rotations is organon. The game facts under it are empirics, and the numbers our engine gave
-  while it was being tested are evidence, so they are rationale.
-- A comparison with gcsim checks our synthesis. What it teaches about gcsim or the game is empirics.
+- A kind is not a folder: a folder is a topic, and one topic can have several kinds.
+- **Karpos** lives only in the base and in `rotations`, with its conditions and engine version. Other
+  documents link to it.
+- **Peira** always has a date and its conditions. It may keep an old DPS as evidence, but does not call it
+  the current record.
+- **Rationale** stays beside what it explains, under its own heading or a line that starts with "Why",
+  with a date. It gets its own document only when it is long. Do not rewrite it when the choice changes:
+  add the new one and say that the old one is replaced.
 - A new document holds one kind, with its rationale if needed. An old mixed one is split when someone is
   changing it anyway. The list by kind is in [README.md](README.md).
 
