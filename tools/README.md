@@ -1,31 +1,51 @@
-# Инструменты
+# Tools
 
-Скрипты запускаются из корня проекта. Нужен Python 3, для `landscape.py` ещё и numpy. Программы на Rust собирает `cargo build --release`, лежат они в `target/release`. Как запускать, сказано в начале каждого файла.
+Scripts run from the root of the project with Python 3 (`landscape.py` also needs numpy, `images.py` Pillow). Programs in Rust are built by `cargo build --release` into `target/release`.
+How to run each is written at the beginning of its file.
 
-## Скрипты
+## Every day
 
-| Папка | Что внутри |
+| What | Command |
 | --- | --- |
-| [search](search) | Поиск лучшей пары. Главный — `pair.py`: ротация и артефакты по очереди. `gear.py`, `gear_energy.py` — отбор оружия и сетов в gcsim; `dry.py` — конфиг для условий «без энергии» |
-| [study](study) | Изучение: `laws.py` и `definition.py` — проверка теории на базе KQM, `landscape.py` и `space_pool.py` — пространство ротаций, `relief.py` — рельеф и страница с графиками (страницы отрядов — в `relief/`), `experiments/` — правки для замеров, в рабочий код не входят, `decompose.py` — урон по вкладам баффов (вход — `ledger`), `foresee.py` — порядок правок без боя (вход — `foresee`) |
-| [gcsim](gcsim) | Связь с gcsim: `gen_gcsim.py`, `gen_tables.py` — таблицы талантов; `tracediff.sh`, `tracerand.sh`, `trace_diff.py` — сверка следов боя; `lag.py` — ротация с явной случайной задержкой перед каждым действием, чтобы gcsim считал в условиях проекта |
-| [proof](proof) | Доказательство для пары Прюн + Сахароза: `prove.py`, цены и лучшие ротации |
-| `web.sh` | Поиск в браузере: собрать модуль и страницу в `target/web` ([docs/browser.md](../docs/browser.md)) |
-| `site.sh`, `site.mjs` | Сайт без сервера: собрать в `target/site` ([docs/site.md](../docs/site.md)) |
-| `images.py` | Портреты героев и иконки оружия для страниц; запускать, когда в каталоге появились новые (нужен Pillow) |
-| `released.py` | The order of release of characters, weapons and sets for the lists of the page; run it when the catalog grows |
-| `test.py` | Все тесты параллельно, около полутора минут; часть крейтов — `python tools/test.py ananke` |
+| Tests | `python tools/test.py`, or with a crate name for a part of them |
+| The site without a server | `site.sh`, `site.mjs`: built into `target/site` ([docs/site.md](../docs/site.md)) |
+| The search in the browser apart from the site | `web.sh`: built into `target/web` ([docs/browser.md](../docs/browser.md)) |
+| A rotation from nothing with artifacts | `search/pair.py` ([docs/search/solve.md](../docs/search/solve.md)) |
 
-Остальное в `search` — прежние способы, `solve` их обогнал, но они ещё нужны: `joint.py` (порядок «ротация → энергия → статы»), `wide.py`, `both.py`, `jump.py`, `lean.py`, `orders.py` (пучок и спуски), `mix.py` и `pool_space.py` (пересборка из кругов). Они и программы `wide`, `rounds`, `construct`, `align`, `seqpolish`, `seqsearch` не держат круги одинаковыми, как теперь требуется ([rotation.md](../docs/theory/rotation.md)). Их находку выравнивает `solve сборка.txt -from находка.txt` или `polish`.
+## Data of the page
 
-## Программы
+Run them when the catalog `crates/base/data/catalog.json` grows ([docs/porting.md](../docs/porting.md)).
 
-| Задача | Программы |
+| Script | What it writes |
 | --- | --- |
-| **Ротация** | `solve` — с нуля за минуту; `polish` — улучшить готовую; `wide`, `rounds` — пучок и правка кругов; `construct` — построить по теории; `align` — по линиям баффов |
-| **Ротация из кусочков** | `genpieces`, `cycles`, `seqpolish`, `seqsearch` |
-| **Сборка** | `artsearch` — артефакты; `energy` — взрывы и ВЭ |
-| **Оценка** | `score` — DPS; `exact` — точное матожидание; `cover`, `ledger`, `effects` — баффы и вклады; `space` — пространство ротаций; `relief` — замеры рельефа; `foresee` — данные для оценки без боя |
-| **Проверка** | `trace`, `gcsimcheck` — сверка с gcsim; `bench` — скорость; `prove` — доказательство |
+| `images.py` | portraits, icons of talents, weapons and artifacts |
+| `stats.py` | stats of characters, weapons and sets for showing what the user owns |
+| `enka.py` | numbers of the game for import by UID |
+| `released.py` | the order of release for the lists |
 
-`exact`, `effects`, `trace`, `gcsimcheck` и `bench` — из крейта ananke, остальные — из pronoia.
+## Folders
+
+| Folder | What is inside |
+| --- | --- |
+| [gcsim](gcsim) | **Tables** from gcsim: `gen_gcsim.py`, `gen_tables.py`, `gen_falls.py`. **Comparison** with the original gcsim, hit by hit: `upstream/compare.py`, `upstream/make.sh`, `upstream/upstream.patch`. Comparison with the former reference: `ref.sh`, `kit.sh`, `tracediff.sh`, `tracerand.sh`, `trace_diff.py`. `lag.py` writes a rotation with an explicit random delay before every action, so that gcsim counts in our conditions |
+| [stellar](stellar) | `add_hero.py`: numbers of a character that gcsim lacks |
+| [search](search) | `pair.py` and, in gcsim, `gear.py`, `gear_energy.py`: a choice of weapons and sets; `dry.py`: a config for the conditions without energy. The rest are earlier ways, below |
+| [study](study) | `laws.py`, `definition.py`: the theory against the KQM database; `landscape.py`, `space_pool.py`: the space of rotations; `relief.py`: the relief and a page with charts; `decompose.py`: damage by contributions of buffs (input: `ledger`); `foresee.py`: the order of edits without a fight (input: `foresee`); `experiments`: patches for measurements, not in the working code |
+| [proof](proof) | the proof for Prune + Sucrose: `prove.py`, the prices and the best rotations |
+
+**Earlier ways in `search`,** which `solve` has overtaken: `joint.py`, `wide.py`, `both.py`, `jump.py`, `lean.py`, `orders.py`, `mix.py`, `pool_space.py`. They and the programs `wide`, `rounds`, `construct`, `align`, `seqpolish`, `seqsearch` do
+not keep the rounds equal, as is required now ([rotation.md](../docs/theory/rotation.md)). `solve build.txt -from found.txt` or `polish` evens out what they find.
+
+## Programs
+
+| Task | Programs |
+| --- | --- |
+| **The base** | `base` ([docs/base.md](../docs/base.md)) |
+| **The app** | `heimersin` ([docs/app.md](../docs/app.md)) |
+| **A rotation** | `solve`: from nothing in a minute; `polish`: improves a ready one; `wide`, `rounds`: a beam and edits of rounds; `construct`: by the steps of the theory; `align`: by lines of buffs |
+| **A rotation from pieces** | `genpieces`, `cycles`, `seqpolish`, `seqsearch` |
+| **A build** | `artsearch`: artifacts; `roster`: weapons and sets, one change at a time; `energy`: bursts and energy recharge |
+| **Measuring** | `score`: DPS; `exact`: the exact mean over all branches; `cover`, `ledger`, `effects`: buffs and contributions; `space`: a small space of rotations; `relief`: the relief; `foresee`: data for judging without a fight |
+| **Checking** | `trace`, `gcsimcheck`: comparison with gcsim; `journal`: the damage formula against the fight; `bench`: speed; `prove`: the proof |
+
+`exact`, `effects`, `trace`, `gcsimcheck` and `bench` are from the crate `ananke`, `base` from `base`, `heimersin` from `app`, the others from `pronoia`.

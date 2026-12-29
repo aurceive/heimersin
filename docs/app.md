@@ -1,81 +1,64 @@
-# Приложение для локальной проверки
+# The local app
 
-Дата: 2026-12-25. Страница в браузере поверх программ проекта: посмотреть рекорды, поправить ротацию и сборку, найти новую ротацию.
+The pages of the site on your own computer, for development and checking. **The product is the site** ([site.md](site.md)), so a new feature must work
+there; nothing is made only for the app.
 
-> **Продукт — сайт** ([site.md](site.md)), решено 2026-12-26. Приложение — те же страницы на своём компьютере, оно нужно для разработки и проверки. **Новая возможность должна работать на сайте;** только в приложении ничего не делается.
-
-> **2026-12-26.** Прежняя страница убрана: всё перенесено на новые, `/old` открывает главную. Как устроены страницы — [pages.md](pages.md), база ротаций — [base.md](base.md).
-
-## Запуск
+## Start
 
 ```powershell
 heimersin
 ```
 
-- **Команда работает в любой папке.** Она запускает сервер и открывает <http://127.0.0.1:4774/>. Если сервер уже запущен, она только открывает страницу.
-- **Остановить** — `Ctrl+C` в окне сервера или закрыть это окно.
-- **Обновить рабочую версию** после изменений в проекте — `heimersin update`, это несколько минут. Работающий сервер доживёт на старой версии, потом его надо перезапустить.
-- **Вернуть команду,** если она пропала: `.\heimersin.cmd install` из папки проекта.
+- **It works from any folder:** it starts the server and opens <http://127.0.0.1:4774/>. If the server already runs, it only opens the page.
+- **To stop:** `Ctrl+C` in its window, or close the window.
+- **To update** after changes in the project: `heimersin update`, a few minutes. A running server stays on the old version until it is restarted.
+- **To bring the command back** if it is lost: `.\heimersin.cmd install` from the folder of the project.
 
-| Ключ | Что делает |
+| Flag | What it does |
 | --- | --- |
-| `-port 4774` | другой порт |
-| `-quiet` | не открывать браузер |
-| `-dev` | брать страницу из `crates/app/ui`, а не из программы: для правки |
+| `-port 4774` | another port |
+| `-quiet` | does not open the browser |
+| `-dev` | takes the page from `crates/app/ui`, not from the program: for editing |
 
-## Что умеет
+## How it behaves
 
-| Раздел | Что в нём |
+**DPS** is the mean of 300 check rolls, the same number as `score -rot 6` gives, under the conditions of [v1.md](v1.md). An own team can change them.
+
+**The search** starts with "Find a better rotation" and runs in the browser ([browser.md](browser.md)), so the tab must stay open. It changes the rotation and
+the rolls of standard artifacts, not weapons, sets or artifacts from the inventory. Every improvement is written to "My teams" at once. One search runs at a time.
+
+**The breakdown of a fight,** under the timeline of the round, has three limits:
+
+- the time of a bonus is seen by hits, from the first strengthened to the last. If its owner does not hit for 4 s, the line breaks although the bonus may still work;
+- the share is the damage of the round that the bonus strengthened, not what it added;
+- bonuses that strengthen all damage all the time are not shown.
+
+**When a character is replaced,** the new one takes the turns of the old one: common actions stay, special ones are removed, bursts become "if ready". If someone is removed, the
+editor says whose turns are missing and offers a fix. A round with conditions or a loop is not changed, it is edited by hand.
+
+**An incomplete team** is counted by the same rules. Resonance needs four. One character has no swaps, and the round is from cast to cast that had both the skill and the burst
+([theory/rotation.md](theory/rotation.md)).
+
+**Unfinished work is saved as it is:** an empty team, a part of the rounds, extra rolls.
+
+## Where things are
+
+| Place | What is there |
 | --- | --- |
-| **База** | Отряды с ротациями и расчётами. Ротацию можно скопировать к себе или искать от неё лучшую |
-| **Персонажи, Оружие, Артефакты** | Весь каталог, своё отмечено. Своё загружается файлом GOOD или отмечается вручную. В своём отряде героя можно одеть в его сборку из игры: уровни, созвездие, таланты, оружие и настоящие статы артефактов (`own` у героя в `crates/base/src/model.rs`). В базу такие сборки не идут: там только стандартные артефакты |
-| **Мои отряды** | Свои варианты и редактор: герои, сборка, шесть кругов, чужой конфиг gcsim |
-| **Поиск** | Ротация и статы артефактов (настоящие не меняются), как `tools/search/pair.py`: проходами, пока не выйдет время |
+| `saved` | own teams: usual gcsim configs with a name and a result in the first lines. Not in git. Unfinished ones have a line `# черновик:` |
+| `saved/trash` | deleted ones: a file can be moved back to `saved` |
+| `.app` | the working version, `heimersin` and `engine.wasm`. Apart from `target`, so building the project does not disturb it |
+| browser | unsaved edits; own characters, weapons and artifacts |
 
-**Поиск** начинается с кнопки «Найти ротацию лучше» у отряда в базе, у своего и в редакторе. Он идёт прямо в браузере ([browser.md](browser.md)), поэтому вкладку надо держать открытой. Оружие и сеты он не меняет. Каждое улучшение сразу записывается в «Мои отряды» новым вариантом; у отряда без ротации — в него самого. Идёт один поиск за раз.
+## How it is made
 
-**Разбор боя** — под шкалой круга. Три оговорки:
-- срок бонуса виден по ударам: от первого усиленного удара до последнего. Если герой бонуса 4 с не бьёт, линия обрывается, хотя бонус мог ещё действовать;
-- доля — урон круга, который бонус усилил, а не прибавка к урону;
-- бонусы, которые весь бой усиливают весь урон, не показаны.
+`crates/app`: the server is on the standard library, the page has no build step.
 
-DPS — среднее 300 проверочных раскладов, то же число, что у `score -rot 6`. Условия — как в проекте: случайная энергия и задержка 0–10 кадров ([search/lag.md](search/lag.md)). Их можно сменить в редакторе.
+- **A result is counted by a separate process** (`heimersin eval`), 90 s at most. An error in the fight, an endless loop or a lack of memory does not stop the server.
+- **The search and the calculations for the base run in the browser.**
+- **Only this computer:** the server listens on 127.0.0.1 and refuses requests with another `Host` or `Origin`.
+- **Translation both ways is exact:** a record taken apart by the page and put together again gives the same DPS in every fight (`tests/app.rs`).
+- **The catalog** is `crates/base/data/catalog.json`: 138 characters, 256 weapons, 57 sets with their names, elements, types and rarity. The page marks what ananke does not know; a test compares the catalog
+  with the simulator. A new thing has only to appear in ananke ([porting.md](porting.md)).
 
-## Когда состав меняется
-
-При замене новый герой занимает выходы прежнего: общие действия остаются, особые убраны, взрывы становятся «если готов». Если герой убран, редактор говорит, чьих выходов не хватает, и предлагает исправление. Круг с условиями или циклом не меняется: его правят руками.
-
-**Неполный отряд** считается по тем же правилам. Резонанс есть только у четверых. У одного героя смен нет, и круг у него свой: от каста до каста, где были и навык, и взрыв ([theory/rotation.md](theory/rotation.md)).
-
-**Недоделанное сохраняется** как есть: пустой отряд, часть кругов, лишние роллы. В файле тогда есть строка `# черновик:`.
-
-## Где что лежит
-
-| Место | Что там |
-| --- | --- |
-| `saved` | Свои варианты: обычные конфиги gcsim с именем и оценкой в первых строках. В git не попадают |
-| `saved/trash` | Удалённые: файл можно вернуть обратно в `saved` |
-| `.app` | Рабочая версия: `heimersin` и модуль `engine.wasm`. Отдельно от `target`, поэтому правка и сборка проекта ей не мешают |
-| браузер | Несохранённые правки; свои герои, оружие и артефакты |
-
-## Устройство
-
-`crates/app`, без новых зависимостей: сервер — на стандартной библиотеке, страница — без сборки.
-
-- **Оценка — отдельным процессом** (`heimersin eval`). Ошибка в бою, бесконечный цикл в ротации или нехватка памяти не роняют сервер. Дольше 90 с она не идёт.
-- **Поиск и расчёты для базы — в браузере,** сервер в них не участвует.
-- **Только своя машина.** Сервер слушает 127.0.0.1 и отвечает только своей странице: запросы с чужим `Host` или `Origin` отклоняет.
-- **Перевод туда и обратно точный:** рекорд, разобранный страницей и собранный заново, даёт тот же DPS в каждом бою (`tests/app.rs`).
-
-## Что взято из giplest
-
-Giplest — прежняя версия проекта (решено 2026-12-25). Из неё сюда перенесены каталог (`crates/app/data/catalog.json`: русские названия, стихии, типы и редкость), окно выбора и вид главной страницы. Каталог полный, страница показывает из него только то, что умеет ананке. Новому герою, оружию или сету достаточно появиться в ананке; тест сверяет каталог с боем.
-
-Движок giplest не используется: ананке пишется с нуля под нужды пронои ([architecture.md](architecture.md)). Обновления giplest сюда не переносятся.
-
-## Чего нет
-
-- Оружия, сетов и героев сверх тех, что есть в ананке.
-- Созвездий, которые ананке не умеет: бой остановится с сообщением.
-- Перебора оружия и сетов.
-- Расчёта в самом gcsim. Скопированный конфиг там даст другой DPS: в нём нет случайной задержки. Её добавляет `tools/gcsim/lag.py`.
+**A copied config gives another DPS in gcsim itself,** because gcsim has no random delay. `tools/gcsim/lag.py` adds it.

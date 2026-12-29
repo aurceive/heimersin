@@ -1,70 +1,52 @@
-# Расчёт в браузере
+# Counting in the browser
 
-Дата: 2026-12-25. Ананке и пронойя собраны для браузера (WebAssembly) и ищут ротацию с нуля прямо на странице, без сервера. С 2026-12-26 на этом модуле работают расчёты для базы ([base.md](base.md)), редактор и поиск на [сайте](site.md).
+Ananke and pronoia are built for the browser (WebAssembly). The calculations of the base ([base.md](base.md)), the editor and the search on the
+[site](site.md) work on this module, without a server.
 
-## Коротко
+## How it is made
 
-- **Считать всё в браузере можно.** Ананке собралась без единой правки.
-- **Числа те же до последнего бита:** по 300 боёв у шести рекордов. Поиск приходит к той же ротации.
-- **В браузере медленнее в 1,6–1,8 раза.** Оценка на 300 боях занимает 0,14–0,23 с.
-- **Поиск с нуля работает,** тем же кодом, что `solve`: за минуту — 98,7–99,5 % рекорда на трёх отрядах.
+`crates/web` is the module: questions and answers are lines of JSON. Every thread of the browser has its own copy. In the search one is the
+chief and the others are workers; all the logic is in `pronoia` ([search/solve.md](search/solve.md)), the page only passes messages
+(`crates/app/ui/search.js`) and replaces threads that failed.
 
-## Замеры
+- **The numbers are the same to the last bit** as in the program.
+- **A failure in a fight** stops only its own thread. The rest go on.
+- **Threads:** all cores but two, ten at most.
 
-Машина — 6 ядер, 12 потоков; браузер — встроенный, Chromium 156.
+**Traps.** The module has no clock: `Instant` stops the program in the browser, so the page tells the time. `usize` is 32 bits in the browser and 64 in
+the program: a random choice made from it sends the search another way. Take the remainder from `u64`.
 
-| Что | Программа | Браузер | Во сколько раз дольше |
-| --- | ---: | ---: | ---: |
-| Один бой user, один поток | 2,0 мс | 3,2–3,6 мс | 1,6–1,8 |
-| 300 боёв user, 10 потоков | 0,13 с | 0,22 с | 1,6 |
-| 10 цепочек поиска сразу, user | 6,3 с | 9,9–10,1 с | 1,6 |
+## Trying it apart from the site
 
-- **Цепочка** — спуск правками всех кругов до вершины, без случайности, от рекорда с убранными действиями. Все десять дали одинаковый DPS в обеих сборках.
-- **Размер** вместе с поиском — 3,3 МБ, сжатый — 0,76 МБ. Десять потоков запускаются за 0,2 с.
-- **Память** — 9–15 МБ на поток. Предел браузера — около 4 ГБ на поток.
-- **Векторные команды** (SIMD) почти не помогают, 0–6 %.
-- **Сбой в бою** роняет только свой поток. Остальные считают дальше, замена всех потоков занимает 0,2 с.
+The target `wasm32-unknown-unknown` is needed (`rustup target add wasm32-unknown-unknown`).
 
-### Поиск с нуля
-
-Минута и ещё 8–12 с на последние шаги, 10 потоков, один запуск на отряд:
-
-| Отряд | Браузер | Рекорд | Доля |
-| --- | ---: | ---: | ---: |
-| user | 251 756 ± 198 | 253 317 | 99,4 % |
-| Варка | 123 449 ± 61 | 124 027 | 99,5 % |
-| Мидзуки | 157 952 ± 365 | 160 107 | 98,7 % |
-
-Ротация Варки из браузера, сыгранная обычной программой, даёт то же число.
-
-## Устройство
-
-`crates/web` — модуль: вопросы и ответы строками JSON. У каждого потока браузера свой экземпляр. Один — распорядитель, остальные — работники; всю логику держит `pronoia` ([search/solve.md](search/solve.md)), страница только передаёт сообщения (`crates/app/ui/search.js`, проба — `crates/web/page/search.js`) и заменяет упавшие потоки.
-
-## Что осталось сделать
-
-| Что | Почему |
-| --- | --- |
-| **Выгрузка и загрузка своих отрядов файлом** | На сайте они хранятся только в браузере; герои, оружие и артефакты файлом уже переносятся |
-
-**Ловушки.** Часов у модуля нет: `Instant` в браузере останавливает программу, поэтому время говорит страница. Число `usize` в браузере 32-битное, в программе — 64-битное. Если получить из него случайный выбор, поиск пойдёт другим путём. Остаток надо брать от `u64`.
-
-## Чего проба не показала
-
-- Телефоны и другие браузеры не проверялись.
-- Поиск с нуля — по одному запуску на трёх отрядах.
-- Во вкладке на заднем плане браузер может замедлять расчёт. Сколько — не измерено.
-
-## Как повторить
-
-Нужен компонент `rustup target add wasm32-unknown-unknown` (23 МБ, на этой машине уже стоит).
-
-```powershell
+```sh
 sh tools/web.sh
-```
-
-```powershell
 python -m http.server 4777 --bind 127.0.0.1 --directory target/web
 ```
 
-Открыть <http://127.0.0.1:4777/>, вставить сборку отряда и нажать «Искать».
+Open <http://127.0.0.1:4777/>, paste the build of a squad and press «Искать». The page is `crates/web/page`.
+
+## Measurements
+
+2026-12-25, 6 cores and 12 threads, Chromium 156. Records and numbers of DPS are of that day.
+
+| What | Program | Browser | Times longer |
+| --- | ---: | ---: | ---: |
+| One fight of user, one thread | 2.0 ms | 3.2–3.6 ms | 1.6–1.8 |
+| 300 fights of user, 10 threads | 0.13 s | 0.22 s | 1.6 |
+| 10 descents of the search at once, user | 6.3 s | 9.9–10.1 s | 1.6 |
+
+- **Size** with the search: 3.3 MB, compressed 0.76 MB. Ten threads start in 0.2 s.
+- **Memory:** 9–15 MB per thread. The limit of the browser is about 4 GB per thread.
+- **Vector instructions** (SIMD) hardly help, 0–6 %.
+
+**The search from nothing,** a minute and 8–12 s more for the last steps, 10 threads, one run per squad:
+
+| Squad | Browser | Record | Share |
+| --- | ---: | ---: | ---: |
+| user | 251 756 ± 198 | 253 317 | 99.4 % |
+| Varka | 123 449 ± 61 | 124 027 | 99.5 % |
+| Mizuki | 157 952 ± 365 | 160 107 | 98.7 % |
+
+**Not known:** phones and other browsers were not measured; how much a browser slows a tab in the background was not either.

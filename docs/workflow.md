@@ -43,8 +43,8 @@ Rules:
 - **Rationale** stays beside what it explains, under its own heading or a line that starts with "Why",
   with a date. It gets its own document only when it is long. Do not rewrite it when the choice changes:
   add the new one and say that the old one is replaced.
-- A new document holds one kind, with its rationale if needed. An old mixed one is split when someone is
-  changing it anyway. The list by kind is in [README.md](README.md).
+- A new document holds one kind, with its rationale if needed. The old mixed ones were split on 2026-12-29;
+  if a document mixes kinds again, split it. The list by kind is in [README.md](README.md).
 
 ## Where a rule lives
 

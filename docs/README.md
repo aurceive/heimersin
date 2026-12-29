@@ -2,91 +2,89 @@
 
 Start with the [overview](overview.md): what exists, what is proven, what is missing.
 
-The documents are grouped by what kind of knowledge they mostly hold; [workflow.md](workflow.md#eight-kinds-of-knowledge)
-explains the eight kinds. Many older documents mix them: the last column says what else is inside.
+The documents are grouped by the kind of knowledge they hold; [workflow.md](workflow.md#eight-kinds-of-knowledge) explains the eight kinds. The reasons for a
+choice stay beside the choice. The documents about the present state were checked against the code and the data on 2026-12-29. Old measurements were not run again.
+Older documents are in Russian.
 
 ## Intention: what we want
 
-| Document | About | Also holds |
-| --- | --- | --- |
-| [product.md](product.md) | What the app is for, its parts, what is still to decide | rationale |
-| [scenarios.md](scenarios.md) | The tasks of a user | ergon: how many actions each takes now |
-| [pages.md](pages.md) | The structure of the pages | rationale: the variants and the choice |
-| [v1.md](v1.md) | The task of the optimizer: input, variables, goal | rationale |
-| [theory/rotation.md](theory/rotation.md) | What we count as one rotation | rationale; ergon: where it is in the code |
-| [search/lag.md](search/lag.md) | The condition of a random delay before actions | peira: what it costs; ergon: what it changed in the search |
-| [search/no-energy.md](search/no-energy.md) | The conditions without energy | peira; nomos: how the rotation changes |
-| [backlog.md](backlog.md) | Tasks and decisions | rationale |
-| [questions.md](questions.md) | Open questions about the optimizer | |
+| Document | About |
+| --- | --- |
+| [product.md](product.md) | What the app is and what was decided about it |
+| [pages.md](pages.md) | The structure of the pages |
+| [scenarios.md](scenarios.md) | The tasks of a user, and how many actions each takes |
+| [v1.md](v1.md) | The conditions of the fight, the builds and the measure |
+| [theory/rotation.md](theory/rotation.md) | What we count as one rotation |
+| [backlog.md](backlog.md) | Tasks, open questions, what is put off |
 
 ## Organon: how we act
 
-| Document | About | Also holds |
-| --- | --- | --- |
-| [CLAUDE.md](../CLAUDE.md), [workflow.md](workflow.md) | Rules of work, roles, skills | |
-| [design.md](design.md) | Principles of the interface and the screen checklist | |
-
-How to build a rotation by hand is a section of [theory/rotation-theory.md](theory/rotation-theory.md), and the
-rules for porting a new character are a section of [journal.md](journal.md).
+| Document | About |
+| --- | --- |
+| [CLAUDE.md](../CLAUDE.md), [workflow.md](workflow.md) | Rules of work, roles, skills |
+| [design.md](design.md) | Principles of the interface and the screen checklist |
+| [porting.md](porting.md) | Adding a character, a weapon or a set |
+| [theory/build-rotation.md](theory/build-rotation.md) | How to build a rotation |
 
 ## Nomos: how things work
 
-| Document | About | Also holds |
-| --- | --- | --- |
-| [theory/rotation-theory.md](theory/rotation-theory.md) | The laws of a rotation | organon: how to build one; peira: how the laws were tested |
-| [theory/rotation-space.md](theory/rotation-space.md) | How the space of rotations is arranged | peira |
+| Document | About |
+| --- | --- |
+| [theory/rotation-theory.md](theory/rotation-theory.md) | The laws of a rotation |
 
 ## Empirics: what is true regardless of us
 
-| Document | About | Also holds |
-| --- | --- | --- |
-| [registry.md](registry.md) | Differences between gcsim and the game, assumptions of the model | ergon: our debts; rationale: what we keep and why |
-| [characters](characters/README.md) | Mechanics of single characters | |
-| [stellar-optimizer.md](stellar-optimizer.md), [stellar-pages.md](stellar-pages.md) | How another program works | rationale: what to take from it |
+| Document | About |
+| --- | --- |
+| [registry.md](registry.md) | Which sources we trust, errors of gcsim, assumptions of the model, what ananke does not do |
+| [characters](characters/README.md) | Mechanics of single characters; [ported.md](characters/ported.md): what every ported character was compared with |
+| [stellar-optimizer.md](stellar-optimizer.md), [stellar-pages.md](stellar-pages.md) | How Stellar Optimizer works and what pages it has, 2026-12-26 |
+| [interface.md](interface.md) | The interface next to other programs: differences, what we do not take, tasks compared |
 
 ## Peira: what we tried and measured
 
-| Document | About | Also holds |
-| --- | --- | --- |
-| [proof/proof-lessons.md](proof/proof-lessons.md) | What the proof taught the search | nomos |
-| [theory/relief.md](theory/relief.md) | The relief of the space of rotations | nomos |
-| [theory/lines.md](theory/lines.md) | Buffs and damage as lines | nomos; ergon: the `align` tool |
-| [theory/no-fights.md](theory/no-fights.md) | Judging rotations without a fight | nomos |
-| [search/joint-search.md](search/joint-search.md) | Searching for a rotation and a build together | ergon: the earlier search |
-| [search/wide.md](search/wide.md) | A beam search over the whole fight | ergon: the earlier search |
+Dated records. They are true for the conditions of their day; what is used now is in the documents above and below.
+
+| Document | About |
+| --- | --- |
+| [search/solve-tests.md](search/solve-tests.md) | Measurements of the present search |
+| [search/lag.md](search/lag.md) | The random delay: what it cost and changed |
+| [search/no-energy.md](search/no-energy.md) | The search without energy |
+| [search/joint-search.md](search/joint-search.md), [search/wide.md](search/wide.md), [search/human-method.md](search/human-method.md) | Earlier searches: rotation and build together, a beam, pieces |
+| [theory/theory-tests.md](theory/theory-tests.md) | How the laws and the definition of a rotation were checked |
+| [theory/rotation-space.md](theory/rotation-space.md), [theory/relief.md](theory/relief.md) | The space of rotations and its relief |
+| [theory/lines.md](theory/lines.md), [theory/no-fights.md](theory/no-fights.md) | Buffs as lines; judging rotations without a fight |
+| [proof/proof-lessons.md](proof/proof-lessons.md) | What the proof taught the search |
 
 ## Ergon: what we made
 
-| Document | About | Also holds |
-| --- | --- | --- |
-| [overview.md](overview.md) | The state of the project and its criticism | karpos: old results |
-| [architecture.md](architecture.md) | How the engines are built | rationale |
-| [journal.md](journal.md) | Damage as a formula | organon: rules for new characters |
-| [search/solve.md](search/solve.md) | The search: a rotation from scratch in a minute | nomos: why it works; peira |
-| [search/human-method.md](search/human-method.md) | An earlier search, from pieces | organon: how people do it; peira |
-| [browser.md](browser.md) | The engines in the browser | peira |
-| [site.md](site.md) | The site: what works, how it is built and published | |
-| [app.md](app.md) | The local app for development | |
-| [base.md](base.md) | How the base of rotations works and checks a record | |
-| [tools](../tools/README.md) | Scripts and programs | |
-| [interface.md](interface.md) | Our screens next to other programs | empirics: what the others do; rationale: what we left out |
+| Document | About |
+| --- | --- |
+| [overview.md](overview.md) | The state of the project and its criticism |
+| [architecture.md](architecture.md) | How the engines are built |
+| [journal.md](journal.md) | Damage as a formula, choosing stats, the roster, artifacts from the inventory |
+| [search/solve.md](search/solve.md) | The search: a rotation from nothing in a minute |
+| [base.md](base.md) | The base of rotations: records, conditions, commands |
+| [site.md](site.md) | The site: how it is built and published |
+| [browser.md](browser.md) | The engines in the browser |
+| [app.md](app.md) | The local app for development |
+| [tools](../tools/README.md) | Scripts and programs |
 
 ## Karpos: what it produces
 
-| Document | About | Also holds |
-| --- | --- | --- |
-| [rotations](../rotations/README.md), `base/base.json` | The rotations found and their numbers | |
-| [squads.md](squads.md) | Ported teams and their first results, older than the current ones | ergon: what was ported; peira |
-| [proof/proof.md](proof/proof.md) | The proven best rotation of one pair | ergon: how it was proven; peira: how it was checked |
+| Document | About |
+| --- | --- |
+| [rotations](../rotations/README.md), `base/base.json` | The rotations found and their numbers |
+| [squads.md](squads.md) | How the found rotations are played |
+| [proof/proof.md](proof/proof.md) | The proven best rotation of one pair |
 
 ## Rationale: why it is so
 
-Mostly it stays beside what it explains. These documents hold little else.
+Only what is too long to stay beside its choice.
 
-| Document | About | Also holds |
-| --- | --- | --- |
-| [architecture-options.md](architecture-options.md) | Variants of the engines and why this one | peira |
-| [proof/closed-paths.md](proof/closed-paths.md) | Ways to a proof that were tried and closed | peira |
-| [progress.md](progress.md) | The log of one long session | peira |
+| Document | About |
+| --- | --- |
+| [architecture-options.md](architecture-options.md) | Variants of the engines and why this one, 2026-12-25 |
+| [proof/closed-paths.md](proof/closed-paths.md) | Ways to a proof that were tried and closed |
 
-Finished studies with full tables, and removed code: [archive](archive/README.md).
+Finished studies, earlier states of documents and removed code: [archive](archive/README.md).

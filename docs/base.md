@@ -1,96 +1,78 @@
-# База ротаций
+# The base of rotations
 
-Дата: 2026-12-26. Этап 3 из [backlog.md](backlog.md): база, которую можно читать. Зачем она — [product.md](product.md), как устроены страницы — [pages.md](pages.md).
+What is stored, how a number is checked and how the base is filled. What it is for: [product.md](product.md).
 
-## Коротко
+## In short
 
-- **Хранятся две вещи:** ротации и расчёты. Отряд — это набор героев ротации, отдельно он не записан.
-- **Условия теоретических отрядов проверяет программа.** Не по условиям — расчёт в базу не попадает.
-- **Каждое число можно повторить до бита.** Поэтому чужой расчёт проверяется повтором.
-- **Сейчас в ней** восемь отрядов, 32 ротации и 2 187 расчётов, все по версии правил 4.
-- **Пока база — файл в проекте:** `base/base.json`. На сервер в интернете она ещё не выложена.
+- **Two things are stored:** rotations and calculations. A squad is the set of characters of its rotations and has no record of its own.
+- **The program checks the conditions.** What does not fit them does not get in.
+- **Every number can be repeated to the last bit.**
+- **Now it holds** 28 squads, 54 rotations and 9 301 calculations, all by engine version 5 (2026-12-29).
+- **It is a file of the project,** `base/base.json`; the site is built from it.
 
-## Что записано
+## Records
 
-| Запись | Поля |
+| Record | Fields |
 | --- | --- |
-| **Ротация** | номер, отряд, автор, день, герои по местам, шесть кругов текста |
-| **Расчёт** | номер, ротация, энергия (обычная или без неё), созвездия не как на базовой линии, снаряжение и статы героев, симулятор и его версия, DPS с погрешностью, худший бой, в скольких боях собрались все круги, точные биты числа, кто посчитал |
+| **Rotation** | id, squad, author, day, characters by place, the text of six rounds |
+| **Calculation** | id, rotation, energy (usual or none), gear, stats and constellations of the characters, engine and version, DPS with its error, the worst fight, in how many fights all rounds came together, the exact bits of the number, who counted |
 
-**Одна ротация — одна запись.** Номер ротации считается из её действий. Другие пробелы, короткие имена, `attack:3` вместо трёх атак, другие места героев — та же ротация, и второй раз она не добавляется. Автором остаётся первый.
+**One rotation, one record.** The id is made from the actions. Other spaces, short names, `attack:3` instead of three attacks or other
+places of the characters give the same rotation, and it is not added twice. The first author stays.
 
-**Места героев всё же хранятся:** печати Анастасии записаны номером места. В номере ротации печать названа героем, поэтому перестановка мест его не меняет.
+**Places are stored all the same:** Anastasya's seals are written by the number of a place. In the id a seal is named by the character, so
+moving characters does not change it.
 
-**Путешественник:** в составе отряда — `travelercryo`, без близнеца. В ротации и снаряжении — Итэр или Люмин. Ротации близнецов разные, отряд один.
+**The Traveler** is `travelercryo` in the squad, without a twin, and Aether or Lumine in the rotation and the gear.
 
-**«Не играется»** — тоже ответ: расчёт записан, а DPS в нём ноль. Так видно, что ротация с обычной энергией без неё не работает.
+**"Cannot be played" is an answer too:** the calculation is stored with a DPS of zero.
 
-## Проверка условий
+## Conditions
 
-`base rules конфиг.txt` говорит, подходит ли конфиг, а если нет — почему.
+`base rules config.txt` says whether a config fits, and if not, why. The conditions are in [v1.md](v1.md), the check is
+`crates/base/src/rules.rs`.
 
-| Что | Как должно быть |
+| What | How it must be |
 | --- | --- |
-| Уровни, таланты | 90, 90, 10/10/10 |
-| Оружие | из списка доступного, с пробуждением по базовой линии; одиночное — одно на отряд |
-| Сеты | 4, 2 + 2, 2 или ничего |
-| Артефакты | KQMS: 20 свободных роллов в пределах |
-| Враг, энергия, правила боя | стандартные |
-| Ротация | ровно шесть кругов, со второго по шестой одинаковые; в одной записи — один круг |
-| **Созвездия** | любые: не базовая линия — это другой уровень отряда, а не нарушение |
+| Levels, talents | 90, 90, 10/10/10 |
+| Weapon | from the list of available ones, with its refinement; single ones once per squad |
+| Sets | 4, 2 + 2, 2 or nothing |
+| Artifacts | KQMS: 20 free rolls within limits |
+| Enemy, energy, rules of the fight | standard |
+| Rotation | six rounds, the second to the sixth the same, one round per record |
+| **Constellations** | any: another constellation is another level of the squad, not a violation |
 
-Базовая линия — в `crates/base/src/rules.rs`. Состав ивента с игрой ещё не сверен (В7).
+## Commands
 
-## Когда меняется симулятор
+The program is `target/release/base` (`cargo build --release -p base`).
 
-У ананке есть номер версии правил, `ananke::VERSION`. Тест `numbers_repeat` повторяет по два расчёта на отряд. Если числа стали другими, он упадёт: номер надо поднять, а базу пересчитать. Старые расчёты остаются с прежним номером.
+| Command | What it does | When |
+| --- | --- | --- |
+| `base fill [-own] [folder …]` | collects rotations from `rotations`, counts them and their rosters; what is recorded is kept. `-own`: without rosters | a new squad or rotation |
+| `base more [squad …]` | tries the gear that the best build of each squad has not been tried with, one change at a time | ananke has learned a weapon or a set |
+| `base best squad [-dry]` | prints the config of the best calculation of a squad; `-dry`: without energy | |
+| `base recount [squad …]` | counts the records of older engine versions again with the same builds | `ananke::VERSION` went up |
+| `base merge` | repeats what was counted on the local page (`base/added.json`) and moves it to the base | |
+| `base check` | repeats everything and compares the bits | |
+| `base rules config.txt …` | checks conditions | |
 
-## Команды
+**A squad is named** by the keys of its characters in alphabetical order with a dash between them, such as `anastasya-danica-odette-yaemiko`. Only `base fill` takes the names of folders.
 
-```powershell
-target/release/base fill
-```
+A new folder in `rotations` must be added to `SQUADS` in `crates/base/src/bin/base.rs`.
 
-Собрать базу из `rotations`: рекорды, прежние рекорды, расчёты в обоих условиях и ростеры. Около восьми минут; уже записанное не теряется. С `-own` — без ростеров.
+**The engine version.** `ananke::VERSION` goes up when the same rotation with the same build gives another number. The test
+`numbers_repeat` repeats two calculations of every squad and fails when that happens unnoticed.
 
-```powershell
-target/release/base more
-```
+## "Calculate more" on the page
 
-Досчитать у лучшей сборки каждого отряда замены по одной, которых в базе ещё нет. Нужно после каждого нового оружия или сета в ананке. Можно назвать отряды: `base more bennett-fischl-xiangling-xingqiu`.
+The Calculations tab counts missing builds in the browser, on all cores but two and ten at most.
 
-```powershell
-target/release/base check
-```
+- **Order:** single changes from the best build, weapons before sets. Then combinations of what alone lost
+  no more than 3 % to the best (`crates/base/src/plan.rs`).
+- **Stats are picked anew for every build** and kept only if they are better on the check rolls.
+- **On the site** the results stay in that browser. **In the local app** the server checks the rotation, conditions, id, bits and version and
+  writes to `base/added.json`.
 
-Повторить все расчёты и сверить до бита.
+## Not made
 
-```powershell
-target/release/base recount
-```
-
-Пересчитать расчёты прежних версий ананке теми же сборками. Нужно после каждого повышения `ananke::VERSION`.
-
-## Где что
-
-| Место | Что там |
-| --- | --- |
-| `crates/base` | записи, правила, расчёт, программа `base` |
-| `base/base.json` | сама база, по записи на строку |
-| `crates/app/ui/base.js` | новые страницы |
-
-## «Считать дальше» на странице
-
-Вкладка «Расчёты» считает недостающие сборки прямо в браузере, на всех ядрах, кроме двух.
-
-- **Порядок:** сначала замены по одной от лучшей сборки, оружие раньше сетов. Потом сочетания: остальным героям пробуют то, что само по себе уступало лучшему не больше 2,7 %.
-- **Каждой сборке статы подбираются заново** и принимаются, только если на проверочных раскладах они лучше исходных.
-- **Сервер принимает расчёт после проверки:** ротация есть в базе, условия соблюдены, номер и биты сходятся, версия ананке нынешняя. Само число проверяет повтор.
-- **Посчитанное ложится в `base/added.json`,** отдельно от общей базы. `base merge` повторяет каждый расчёт до бита и переносит.
-- **Скорость:** 60 сборок Варки за полминуты.
-
-## Чего пока нет
-
-- **Общей базы в интернете:** хостинг, вход, публикация — этап 5.
-- **Своего инвентаря.** «Моё» показывает варианты из прежнего редактора.
-- **Ротаций с героями, которых ананке не знает.** Записать их можно, но пополняется база пока только командой.
+- Publishing by users: the base grows only through the project.

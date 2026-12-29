@@ -76,7 +76,7 @@ impl Sim {
 /// Сколько кадров самое большее бой ждёт урона после последнего действия по правилу т1.
 pub const TAIL_CAP: i32 = 120;
 
-/// Чем кончается бой в n ротаций (docs/theory/rotation.md, «Конец боя»).
+/// Чем кончается бой в n ротаций (docs/theory/rotation.md, "The end of a fight").
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub enum Tail {
     /// Последним действием, как в gcsim.

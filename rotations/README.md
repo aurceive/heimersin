@@ -1,29 +1,42 @@
-# Ротации
+# Rotations
 
-Конфиги gcsim: сборка отряда и ротация, строка после `active` — один круг. Числа — в первых строках каждого файла: DPS на 300 раскладах случайной энергии и сверка с gcsim. У части новых отрядов первых строк нет, их числа — в базе. Если gcsim в строке не назван, сверка здесь не записана. Рекорды записаны только здесь и в [базе](../docs/base.md) (условия, версия движка), другие документы на них ссылаются. Что с ними делать и как искать новые — [docs/search/solve.md](../docs/search/solve.md), сами отряды — [docs/squads.md](../docs/squads.md).
+Configs of gcsim: the build of a squad and its rotation, one line after `active` is one round. The numbers are in the first lines of each file: the DPS on 300 rolls and, if it was done,
+the comparison with gcsim. Newer files have no such lines, their numbers are in the base.
 
-| Файл в папке отряда | Что это |
+**The base can be ahead.** These files are the start; "Calculate more" and `base more` find better gear and write it to the [base](../docs/base.md) only. `base best anastasya-danica-odette-yaemiko` prints the config of
+the best calculation ([docs/base.md](../docs/base.md) says how squads are named).
+
+How the squads play: [docs/squads.md](../docs/squads.md). How to look for new ones: [docs/search/solve.md](../docs/search/solve.md).
+
+| File in a folder | What it is |
 | --- | --- |
-| `best.txt` | Лучшая найденная пара «ротация + сборка» в обычных условиях |
-| `no-energy.txt` | То же без энергии: пусто на старте, враги её не дают ([no-energy.md](../docs/search/no-energy.md)) |
-| `history/2026-12-25*.txt` | Рекорды до 26 декабря. У user они сняты по кадрам Анастасии из gcsim, у Варки и Флинса — с талантами 9 |
-| `history/2026-12-26-uneven*.txt` | Рекорды с разными кругами, до правила шести одинаковых ([rotation.md](../docs/theory/rotation.md)) |
-| `history/2026-12-26-second*.txt` | Вторая ротация с одинаковыми кругами, найденная с нуля; уступает лучшей |
-| Прочие `history/2026-12-26*.txt` | Рекорды с той же ротацией до ростера: у Сандроне, Мидзуки, Варки и Флинса без энергии другое оружие или сет |
-| `history/2026-12-26-version-3*.txt` | Рекорды, найденные до исправления Мидзуки и Мити. Числа в них — уже по исправленному симулятору |
-| `history/2026-12-27-version-4*.txt` | У Сандроне и Аси — рекорды по прежним числам Сандроне и Алёши (реестр, Г16) |
-| `history/2026-12-26-second-version-4.txt` | У Мидзуки — вторая ротация, найденная с нуля после исправления |
-| `history/2026-12-26-roster.txt` | У Мидзуки — рекорд до нового правила конца боя |
-| `base.txt` | Начальная сборка, от которой шёл поиск. У user, Варки и Флинса она в `crates/ananke/tests/fight` |
+| `best.txt` | the best found pair of a rotation and a build in the usual conditions |
+| `no-energy.txt` | the same without energy: empty at the start, nothing from enemies ([no-energy.md](../docs/search/no-energy.md)) |
+| `base.txt` | the build the search started from. For user, Varka and Flins it is in `crates/ananke/tests/fight` |
+| `history` | former records; the first lines of each say what changed since |
 
-Отряды: [user](user) (Анастасия, Яэ, Даника, Одетта), [varka](varka), [flins](flins), [sandrone](sandrone), [mitya](mitya) (Валерий с0), [valeriy](valeriy) (те же, Валерий с6), [mizuki](mizuki), [asya](asya) (Анастасия, Одетта, Митя, Алёша с6), [national](national) (Беннет, Сян Лин, Син Цю, Фишль, все с6), [raiden](raiden) (Райдэн, Сян Лин, Син Цю, Беннет), [hutao](hutao) (Ху Тао с1, Фурина, Син Цю, Беннет), [nahida](nahida) (Нахида, Фурина, Син Цю, Синобу), [zhongli](zhongli) (Ху Тао с1, Чжун Ли, Альбедо, Син Цю), [lauma](lauma) (Лаума, Коломбина, Нахида, Синобу), [linnea](linnea) (Коломбина, Линнея, Иллуги, Чжун Ли), [zibai](zibai) (Цзы Бай, Коломбина, Иллуги, Линнея), [yelan](yelan) (Флинс, Е Лань, Инеффа, Коломбина), [arlecchino](arlecchino) (Арлекино, Фурина, Беннет, Е Лань), [citlali](citlali) (Ху Тао с1, Ситлали, Фурина, Е Лань), [xilonen](xilonen) (Арлекино, Шилонен, Е Лань, Беннет), [mavuika](mavuika) (Мавуика, Шилонен, Фурина, Беннет), [nilou](nilou) (Нилу с1, Нахида, Лаума, Коломбина), [skirk](skirk) (Скирк, Эскофье, Фурина, Син Цю), [neuvillette](neuvillette) (Нёвиллет, Нахида, Лаума, Фурина), [varesa](varesa) (Вареса, Иансан, Шеврёз, Мавуика), [ayaka](ayaka) (Аяка, Шэнь Хэ, Фурина, Эскофье), [nefer](nefer) (Нефер, Коломбина, Нахида, Лаума), [diluc](diluc) (Дилюк с2, Фурина, Беннет, Шилонен), [heizou](heizou) (Хэйдзо, Фурина, Беннет, Фарузан). Доказанная пара Прюн + Сахароза лежит рядом со своими ценами: [tools/proof](../tools/proof).
+There are 29 folders for 28 squads: [mitya](mitya) and [valeriy](valeriy) are one squad on two levels, with Valeriy C0 and C6.
+The names of the folders are used only by `base fill`. The proven pair Prune + Sucrose is beside its prices, in [tools/proof](../tools/proof).
 
-В каждой папке есть `history/no-lag.txt` — прежний рекорд, найденный до случайной задержки перед действиями (2026-12-25), и `no-lag-no-energy.txt` — он же без энергии. С новыми числами их не сравнивать: на задержке они теряют от 11 до 39 %.
+## Names in `history`
 
-## Только у user
+Do not compare their numbers with new ones: the conditions were different.
 
-| Файл | Что это |
+| Name | What it is |
 | --- | --- |
-| [history](user/history) | Прежние лучшие, по ним сверяется мера: `t1` → `free` → `robust` → `fixed` → `er` → `rounds` → `early-n5`. В них н5 Анастасии отменяется раньше, чем можно в игре. `walk` и `blind` — с шагом после выстрела, в игре он не работает |
-| [pieces](user/pieces) | Кусочки: `hand` — ручные, `short` и `search` — отобранные поиском, `carry` и `exits` — для проверки законов |
-| [space](user/space) | Небольшие пространства ротаций для программы `space` |
+| `no-lag*.txt` | before the random delay (2026-12-25). With the delay they lose 11 to 39 % |
+| `2026-12-25*.txt` | before 26 December. For user with the frames of Anastasya from gcsim, for Varka and Flins with talents of level 9 |
+| `2026-12-26-uneven*.txt` | with different rounds, before the rule of equal ones ([rotation.md](../docs/theory/rotation.md)) |
+| `2026-12-26-second*.txt` | a second rotation found from nothing, weaker than the best |
+| `2026-12-26-version-3*.txt` | found before the correction of Mizuki and Mitya; the numbers are by the corrected simulator |
+| `2026-12-27-version-4*.txt` | by the former numbers of Sandrone and Alyosha ([Г16](../docs/characters/ported.md)) |
+| `2026-12-26-roster.txt` | Mizuki before the new rule of the end of a fight |
+| other `2026-12-26*.txt` | the same rotation with the gear before the roster |
+
+## Only for user
+
+| Folder | What it is |
+| --- | --- |
+| [history](user/history) | former best ones, the measure is checked by them: `t1` → `free` → `robust` → `fixed` → `er` → `rounds` → `early-n5`. In them the fifth attack of Anastasya is cancelled earlier than the game allows. `walk` and `blind` have a step after a shot, which does not work in the game |
+| [pieces](user/pieces) | pieces: `hand` by hand, `short` and `search` chosen by the search, `carry` and `exits` for checking the laws |
+| [space](user/space) | small spaces of rotations for the program `space` |

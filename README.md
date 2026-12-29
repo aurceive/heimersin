@@ -1,44 +1,43 @@
 # heimersin
 
-Формульные движки для Genshin Impact (т2) и приложение к ним. Открыть приложение в браузере — команда `heimersin` ([docs/app.md](docs/app.md)).
+Damage engines for Genshin Impact and a site on top of them: a shared base of rotations, your own teams, and a search
+for better rotations and artifacts. The site is <https://heimersin.aurceive.workers.dev>.
 
-Два крейта с расчётом:
+- **ananke** is the simulator. It plays a fight from a gcsim config, and can also return the damage as a formula of the build.
+- **pronoia** is the optimizer. With ananke it searches for the best rotation and build. Its answers are the best found,
+  not proven, except for one small case ([docs/proof/proof.md](docs/proof/proof.md)).
 
-- **ananke** — симулятор. Бой отряда по конфигу он считает формулой: при заданной ротации урон — точная формула от оружия, сетов и характеристик, со всеми ветками развития событий.
-- **pronoia** — оптимизатор. По ananke он ищет лучшую пару «сборка + ротация» и оценивает разрыв; доказательство топ-1 — только внутри заданных наборов.
+What exists, how solid it is and what is missing: [docs/overview.md](docs/overview.md).
 
-Т1 — поиск ротаций поверх обычных симуляций gcsim. Он живёт в [giplest](../giplest), ветка `aarum-worktree-20261218`, и для heimersin служит эталоном и источником стартов.
+## Where things are
 
-## Состояние
-
-ananke считает бои семи отрядов (user, Варка, Флинс, Сандроне, Митя, Мидзуки, Ася) как gcsim, побайтно, а для user — и точное матожидание. Ротацию с нуля за минуту находит `solve`, подъём по артефактам — `artsearch` из pronoia; вместе их ведёт `tools/search/pair.py`. Оружие и сеты отбирает в gcsim `tools/search/gear.py`. Критический разбор — [docs/overview.md](docs/overview.md).
-
-## Где что лежит
-
-| Папка | Что внутри |
+| Folder | What is inside |
 | --- | --- |
-| [rotations](rotations/README.md) | Лучшие найденные ротации и сборки, по папке на отряд |
-| [docs](docs/README.md) | Документы: проект, `search` — поиск, `theory` — теория, `proof` — доказательство |
-| [tools](tools/README.md) | Скрипты и список всех программ |
-| [crates/ananke](crates/ananke) | Симулятор: `src/sim` — бой, `src/gcsl` — язык конфигов, `src/bin` — программы, `tests/fight` — эталоны gcsim |
-| [crates/pronoia](crates/pronoia) | Поиск: `src/search` — ротации, рядом артефакты, энергия, доказательство |
-| [crates/web](crates/web) | Поиск в браузере: модуль WebAssembly и пробная страница |
-| [crates/app](crates/app) | Приложение: сервер и страница. Свои варианты — в `saved` |
+| [docs](docs/README.md) | Documents, listed by kind of knowledge |
+| [base](docs/base.md) | The shared base of rotations and calculations |
+| [rotations](rotations/README.md) | Rotation and build files, one folder per squad |
+| [tools](tools/README.md) | Scripts and the list of all programs |
+| [crates/ananke](crates/ananke) | The simulator: `src/sim` is the fight, `src/gcsl` the config language, `tests` the references from gcsim |
+| [crates/ananke-journal](crates/ananke-journal) | The same sources built so that they record the damage formula ([docs/journal.md](docs/journal.md)) |
+| [crates/pronoia](crates/pronoia) | The search: `src/search` and its programs in `src/bin` |
+| [crates/base](crates/base) | Records, rules and calculations of the base |
+| [crates/app](crates/app) | The page (`ui`) and the local server for development |
+| [crates/web](crates/web) | The WebAssembly module and the small server code of the site |
 
-Начать лучше с [обзора](docs/overview.md), а найти ротацию своему отряду — с [docs/search/solve.md](docs/search/solve.md).
+## Build and test
 
-## Сборка
+Rust (stable) and Python 3 are needed.
 
-Нужен Rust (stable) с инструментами сборки MSVC.
-
-```powershell
-python tools/test.py
+```sh
+python tools/test.py            # everything
+python tools/test.py ananke     # one crate
 ```
 
-Около полутора минут: сборка без LTO, тесты параллельно. Только часть крейтов — `python tools/test.py ananke pronoia`.
+Programs take up to 10 threads (`RAYON_NUM_THREADS`; by default two fewer than the machine has) and up to 5.5 GB of
+heap. At the limit a program stops with `memory limit reached`; `ANANKE_MEM_GB` changes the limit.
 
-Программы занимают не больше 10 потоков (`RAYON_NUM_THREADS`, по умолчанию на два меньше, чем у машины) и не больше 5,5 ГБ кучи. Когда куча доходит до предела, программа останавливается с сообщением `memory limit reached`. Предел меняет переменная `ANANKE_MEM_GB`, в гигабайтах.
+The app on your own computer: [docs/app.md](docs/app.md). The site: [docs/site.md](docs/site.md).
 
-## Лицензия
+## License
 
-Пока нет: код не распространяется, все права у автора.
+None yet: the code is not for distribution, all rights are reserved.

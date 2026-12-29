@@ -1,5 +1,7 @@
 # Совместный поиск ротации и сборки
 
+**A record of an experiment, not the way the search works now:** [solve.md](solve.md) and `artsearch` replaced it. The rounds could be different then.
+
 Records are not kept here: the current ones are in the Base and in [rotations](../../rotations/README.md). The numbers below are from 2026-12-22. They compare ways to search, without the random delay ([lag.md](lag.md)) and with a cancel of Anastasya's fifth attack that the game does not allow ([registry.md](../registry.md), А23).
 
 Дата: 2026-12-22. Отряд user. Меняются ротация, артефакты, оружие и сеты всех четырёх героев.
