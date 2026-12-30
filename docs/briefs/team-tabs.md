@@ -53,7 +53,7 @@ Analysis  +-- What is calculated -------------+  +-- Calculate more ------+
 | Block | Now: Base | Now: own | Then: both |
 | --- | --- | --- | --- |
 | Members, shares of damage, full timeline | Team | Team | **Team**, unchanged: task 20 stays at 1 action |
-| Choice of a rotation | row above all tabs; list on Team | Rotation | **Team** in both. Own: a select in the row of actions, only with two or more rotations. The buttons on Rotation stay |
+| Choice of a rotation | row above all tabs; list on Team | Rotation | Base: a select in the row above all tabs, as before, and the list on Team. Own: a select in the row of actions on Team; the buttons on Rotation stay. Either select only with two or more rotations |
 | Energy, constellations | row above all tabs | energy and delay on Rotation; constellations per character | unchanged |
 | Pick my artifacts, Find a better rotation, source, note, "In the Base" | search as an icon | Team | unchanged |
 | Rounds of the rotation | behind a press in the list | Rotation, editable | **Rotation**. Base: the same blocks, read only, with "Copy config" |
@@ -128,14 +128,7 @@ New in `terms.md`: Analysis, «Анализ» (not Calculations, «Расчёт�
 
 **Step 1. Analysis in an own team:** built, see [pages](../pages.md#where-things-are).
 
-**Step 2. The same skeleton in the Base, and the tab is kept** (medium).
-
-1. The Base has the same tabs in the same order. `/calc` leads to Analysis with its query kept.
-2. The full text of the chosen rotation is 1 action from Team, and nothing on it can be edited.
-3. Copy from Team, a character, Rotation and Analysis opens the same tab. Checked also with the Traveler.
-4. "Open mine" and "Open in the Base" keep the tab.
-5. "Calculate more" still shows its progress on Analysis and in the header.
-6. A character's tab shows 8 weapons and 8 sets, with "Show all".
+**Step 2. The same skeleton in the Base, and the tab is kept:** built, see [pages](../pages.md#where-things-are).
 
 **Step 3. The Base's rankings in a copy** (medium to large).
 

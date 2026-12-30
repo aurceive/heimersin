@@ -123,7 +123,7 @@ function drawHead() {
 }
 /** Where the tabs do not fit, or the head could be one line without the names, the characters who are not open show their portrait alone. */
 function fitTabs() {
-  const bar = $('status'), head = $('desk-head'), tabs = bar?.querySelector('.tabs');
+  const bar = document.querySelector('.desk-top .desk-bar'), head = document.querySelector('.desk-top .desk-head'), tabs = bar?.querySelector('.tabs');
   if (!tabs) return;
   tabs.classList.remove('faces');
   const error = $('ed-se');
@@ -249,10 +249,19 @@ function teamDesk() {
       h('button', {id: 'ed-find', type: 'button', title: T('The search plays thousands of rotations in this browser and keeps the best.'), onclick: searchEdited}, icon('search'), T('Find a better rotation'))]),
     h('div', {class: 'members desk-members'}, m.characters.map((x, i) => dragged(card(x, i), i, swap)), keys.length < SLOTS && h('button', {id: 'ed-add', class: 'card add', onclick: () => chooseCharacter(keys.length)}, h('b', {}, '+'), T('Add a character'))),
     h('div', {class: 'row spread'}, h('div', {class: 'row'}, sourceSwitch(m), m.characters.some(x => x.picked) && h('button', {id: 'ed-all-mine', type: 'button', onclick: allMine}, icon('user'), T('Take what is worn')),
-      m.characters.some(x => geared(x.key) && (x.linked || besideMine(x).gaps)) && h('button', {id: 'ed-all-base', type: 'button', onclick: guard(allBase)}, icon('base'), T('Use builds from the Base')), upgradeSwitches(m), resonanceLine(keys, true)), noteField(ed.id), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#base/' + shared.id}, T('Open in the Base'))))];
+      m.characters.some(x => geared(x.key) && (x.linked || besideMine(x).gaps)) && h('button', {id: 'ed-all-base', type: 'button', onclick: guard(allBase)}, icon('base'), T('Use builds from the Base')), upgradeSwitches(m), resonanceLine(keys, true)), noteField(ed.id), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), baseLink(shared.id)))];
 }
 /** The questions stand below the editor, in their own sections; without a rotation there is nothing to ask. */
 const analysisDesk = () => ed.model.rounds.some(c => c.trim()) ? [] : [blank('sort', T('These questions need a rotation'), '', h('a', {class: 'btn main', href: deskLink(ed.id, 'rotation')}, T('Write a rotation')))];
+/** "Open in the Base": with the rotation on the screen if the Base has it. */
+function baseLink(id) {
+  const a = h('a', {class: 'btn', href: '#base/' + id}, T('Open in the Base')), mine = unpack(pack(ed.model)).rounds.join('|'), dry = !!ed.model.dry;
+  baseTeam(id).then(d => {
+    const r = d.rotations.find(r => unpack({characters: d.calcs.find(c => c.rotation === r.id)?.characters || [], rounds: r.rounds}).rounds.join('|') === mine);
+    if (r) a.href = `#base/${id}?r=${r.id}${dry ? '&e=none' : ''}`;
+  }).catch(() => {});
+  return a;
+}
 /** The user's own words about the team. They stay in this browser, beside the team and not in it. */
 const notes = () => { try { return JSON.parse(localStorage.getItem('notes')) || {}; } catch { return {}; } };
 const putNote = (id, text) => { const v = notes(); if (text) v[id] = text; else delete v[id]; try { localStorage.setItem('notes', JSON.stringify(v)); } catch { say(T('This browser has no space left for saved data')); } };

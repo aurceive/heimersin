@@ -270,3 +270,6 @@ main:has(.desk-top){padding-top:8px;gap:10px}main:has(.desk-top) .card{padding:1
 .desk-bar .tabs.faces a.who:not([aria-current]){padding:0 3px}.desk-bar .tabs.faces a.who:not([aria-current])>span:last-child{display:none}@media(max-width:374px){.desk-bar .tabs a.who{width:32px}.desk-bar .tabs a.who .face.round{width:24px;height:24px}.desk-bar .tabs a:not(.who){font-size:11px;padding:0 1px}}
 #ed-levels{container-type:inline-size}@container (min-width:420px) and (max-width:760px){#ed-levels .try-row{grid-template-columns:repeat(3,minmax(0,1fr))}#ed-levels .try-row>:first-child,#ed-levels .try-row>span:last-child:not(.try){grid-column:1/-1}}
 .optimizers label{display:flex;align-items:center;gap:8px}
+span.turn-who,span.when-head,span.branch-name{display:inline-flex;align-items:center}.look>code{overflow-wrap:anywhere}
+@media(max-width:640px){.desk-dps.row{display:flex;align-items:baseline}}
+ul.plain{list-style:none;margin:0;padding:0}.desk-head>.chip{flex:none}.desk-head>h1{min-width:0}
