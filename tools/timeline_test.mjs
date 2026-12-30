@@ -23,7 +23,7 @@ assert.deepEqual(gap('a E, b Q', 'a E Q, b Q'), ['A does not burst']);
 assert.deepEqual(gap('a E Q', 'a Q'), ['A uses a skill']);
 assert.deepEqual(gap('a E E E', 'a E E'), ['A: skills 3, not 2']);
 assert.deepEqual(gap('a H', 'a E'), ['A: E↓, not E']);
-assert.deepEqual(gap('a Q E', 'a E Q'), ['another order']);
+assert.deepEqual(gap('a Q E', 'a E Q'), ['skills and bursts in another order']);
 // attacks in a row are one block, and a round ends its last block
 const [one, two] = roundSpans(fight('a N N N', 'a E'));
 assert.deepEqual(plain(one.acts.map(x => [x.t, x.n, x.a, x.b])), [['N', 3, 0, 100]]);
