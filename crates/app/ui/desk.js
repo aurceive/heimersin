@@ -163,6 +163,7 @@ function drawStatus() {
   const fix = guard(async f => { const g = await f(clone(e.model)); if (ed === e) change(typeof g === 'function' ? g : f); });
   const saved = f => guard(async () => { await keepNow(e); const y = own.find(y => y.id === e.id); if (y) await f(y); });
   const to = (t, ...kids) => h('a', {id: 'ed-tab-' + (t || 'team'), title: keys.includes(t) && character(t).name, 'aria-label': keys.includes(t) && character(t).name, href: deskLink(e.id, t), 'aria-current': t === tab && 'page', class: keys.includes(t) ? 'who' : ''}, kids), scroll = $('status').querySelector('.tabs')?.scrollLeft;
+  const still = holdStill();
   $('status').replaceChildren(
     h('nav', {class: 'tabs', 'aria-label': T('Team')}, to('', icon('team'), h('span', {}, T('Team'))), e.model.characters.map(x => to(x.key, face(x.key, 'round'), h('span', {}, character(x.key).name))),
       keys.length > 0 && keys.length < SLOTS && tool('plus', T('Add a character'), () => chooseCharacter(keys.length), {id: 'ed-more'}), keys.length > 0 && [to('rotation', icon('sort'), h('span', {}, T('Rotation'))), to('analysis', icon('tune'), h('span', {}, T('Analysis')))]),
@@ -175,7 +176,23 @@ function drawStatus() {
   $('notes').replaceChildren(...[
     no && !no.quiet && !((tab === 'rotation' || tab === 'analysis') && no.begin) && keys.length > 0 && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), no.begin ? h('a', {class: 'btn main', href: deskLink(e.id, 'rotation')}, T('Write a rotation')) : !unfit(e.model) && h('button', {id: 'ed-search', onclick: searchEdited}, T('Search for a rotation')))),
     !no && e.error && h('div', {class: 'note'}, h('span', {}, e.error), e.limit && e.model.characters.some(x => x.key === e.limit[0] && x.cons > e.limit[1]) && h('button', {id: 'ed-fix0', onclick: () => edit1(e.limit[0], x => { x.cons = e.limit[1]; })}, T('Calculate with C{0}', e.limit[1]))), ...notes.map(t => h('div', {class: 'note'}, t)), ...gapsNote()].filter(Boolean));
+  still();
   if (was?.startsWith('ed-') && document.activeElement?.id !== was) $(was)?.focus();
+}
+/** On a narrow screen the line of the comparison takes room only when there is one, and it comes with the new number, a while
+    after a press. The page is scrolled by as much, so that the next press finds the same button. Returns what to call once
+    the head is drawn. */
+function holdStill() {
+  const shows = () => $('status').querySelector('.against')?.offsetHeight > 0, was = shows(), top = () => $('editor').getBoundingClientRect().top, root = document.documentElement;
+  // nothing is being pressed before the first number
+  if (!/\d/.test($('status').querySelector('.dps')?.textContent)) return () => {};
+  // the browser would do some of this by itself when the page is scrolled, and the two would add up
+  root.style.overflowAnchor = 'none';
+  const from = top();
+  return () => {
+    if (shows() !== was) scrollBy({top: top() - from, behavior: 'instant'});
+    requestAnimationFrame(() => { root.style.overflowAnchor = ''; });
+  };
 }
 /** The line under the damage: the difference and what it is with. A press chooses another version to compare with. */
 const VERSUS = {last: ['before the change', 'Before the last change'], start: ['start of the visit', 'Start of this visit'], mark: ['chosen version', 'Chosen version']};
