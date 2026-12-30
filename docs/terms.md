@@ -24,6 +24,7 @@ One thing has one name. Code, data, addresses, documents and both languages of t
 | The tab of a team with the questions about the whole of it | Analysis | Анализ | Calculations, «Расчёты» |
 | A calculation that makes a new team or rotation and is started to be left: a strongest team, a better rotation | run | запуск | job, task, задача |
 | The order in which long calculations go, one at a time | line | очередь | queue |
+| The shared teams of the site with their rankings | the Base | База, with a capital | база (that is a database), base (the stats without artifacts) |
 
 The game calls the upgrades Hexerei, «Ведьмовство», and Witch's Revelation, «Пророчество ведьмы» (the item is Witch's Revelation Case, «Шкатулка
 пророчества ведьмы», checked on 2026-12-29).
