@@ -188,7 +188,11 @@ function asShown(e) {
 function drawResult() {
   if (!$('result')) return;
   const r = !trouble(ed.model) && ed.result, tab = tabNow(), now = r && r.detail && asShown(ed);
-  $('result').replaceChildren(...now ? [h('section', {class: 'card'}, h('h2', {class: 'unseen'}, T('Fight timeline')), timeline(now.model, now.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation'))] : []);
+  // while the team is the same, a version that cannot be played leaves the last timeline on the screen
+  const e = ed, who = v => v.characters.map(x => x.key).sort().join(), title = h('h2', {class: 'unseen'}, T('Fight timeline'));
+  if (now) e.shown = now;
+  const past = !now && (e.error || trouble(e.model)) && e.shown && who(e.shown.model) === who(e.model) && e.shown;
+  $('result').replaceChildren(...now ? [h('section', {class: 'card'}, title, timeline(now.model, now.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation'))] : past ? [h('section', {class: 'card stack past'}, title, h('p', {class: 'note'}, T('This version cannot be played. Below is the last one that could.')), timeline(past.model, past.detail, null, null, null, true))] : []);
   drawRotations();
   drawShare();
   drawRaise();

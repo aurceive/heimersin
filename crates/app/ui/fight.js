@@ -28,7 +28,7 @@ function roundRows(m, d, i, from, len, end) {
   const row = b => h('div', {class: 'lane bonus'}, h('span', {class: 'name'}, name(b)),
     h('div', {class: 'track'}, b.spans.filter(([a]) => a < end).map(([a, z]) => h('i', {style: `left:${pc(a)}%;width:${Math.max(.15, pc(z) - pc(a))}%`, title: `${sec(a)}–${sec(Math.min(z, end))} ${T('s')}`}))));
   return {
-    rows: [h('div', {class: 'lane'}, h('span', {class: 'name plain'}, h('b', {}, T('Damage over time'))), h('div', {class: 'track damage', role: 'img', 'aria-label': T('Damage over time')}, bars, stretch(m, R, end))), energyRows(m, d, end), list.map(row)],
+    rows: [h('div', {class: 'lane'}, h('span', {class: 'name plain'}, h('b', {}, T('Damage over time'))), h('div', {class: 'track damage', role: 'img', 'aria-label': T('Damage over time')}, bars)), energyRows(m, d, end), list.map(row)],
     after: [timed.length > 10 && h('div', {}, h('button', {'data-keep': 'bonus', onclick: () => { toggle(whole, 'bonus'); }}, whole.has('bonus') ? T('Show fewer') : T('Show all bonuses: {0}', timed.length))),
       h('p', {class: 'dim small'}, T('A bar shows when the bonus acts on whoever is hitting; the number is the share of the round\'s damage it boosts.')),
       rest.length > 0 && h('div', {}, h('h3', {}, T('Active the whole round')), h('div', {class: 'steady'}, rest.map(b => h('div', {}, name(b)))))],
@@ -49,28 +49,6 @@ function energyRows(m, d, end) {
     return h('div', {class: 'lane energy', style: tint(k, keys)}, h('span', {class: 'name'}, face(k, 'round'), h('span', {class: 'told'}, T('energy'), ' ', h('b', {class: 'num'}, int(max)))),
       h('div', {class: 'track', role: 'img', 'aria-label': tell, title: tell}, line, used.map(([f, e]) => h('i', {class: 'cast', style: `left:${pc(f)}%`, title: `Q, ${sec(f)} ${T('s')}: ${Math.round(e)}/${int(max)}`}))));
   });
-}
-/** Drag over the damage to see what is dealt in that stretch and by whom. */
-function stretch(m, R, end) {
-  const mark = h('i', {class: 'stretch', hidden: true}), note = h('span', {class: 'stretch-note num', role: 'status', hidden: true}), box = h('div', {class: 'stretch-area', title: T('Drag to see the damage of a stretch')}, mark, note);
-  let a = null;
-  const where = e => { const r = box.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
-  const show = b => {
-    const [x, y] = [Math.min(a, b), Math.max(a, b)], f = x * end, t = y * end, by = {};
-    if (t - f < 6) return;
-    for (const [n, c, , v] of R.hits) if (n >= f && n < t) by[R.chars[c]] = (by[R.chars[c]] || 0) + v;
-    const sum = Object.values(by).reduce((p, q) => p + q, 0), s = (t - f) / 60;
-    mark.hidden = note.hidden = false;
-    mark.style = `left:${x * 100}%;width:${(y - x) * 100}%`;
-    // beside the stretch, on the side with more room in view
-    const view = box.closest('.fight-scroll')?.getBoundingClientRect(), own = box.getBoundingClientRect(), right = !view || own.left + own.width * (x + y) / 2 < (view.left + view.right) / 2;
-    note.style = right ? `left:${y * 100}%` : `right:${(1 - x) * 100}%`;
-    note.replaceChildren(h('b', {}, `${int(sum / s)} DPS`), ` · ${point(s.toFixed(1))} ${T('s')} · ${int(sum)}`, ...m.characters.filter(z => by[z.key]).map(z => h('span', {}, face(z.key, 'round'), pct(by[z.key] / sum))));
-  };
-  box.addEventListener('pointerdown', e => { a = where(e); mark.hidden = note.hidden = true; box.setPointerCapture(e.pointerId); e.preventDefault(); });
-  box.addEventListener('pointermove', e => { if (a !== null && box.hasPointerCapture(e.pointerId)) show(where(e)); });
-  box.addEventListener('pointerup', () => { a = null; });
-  return box;
 }
 /** Every hit of the shown fight as a table for a spreadsheet. */
 function hitsTable(m, d) {
