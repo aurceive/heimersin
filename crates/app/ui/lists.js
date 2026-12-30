@@ -232,7 +232,7 @@ function pageCharacters() {
     const own = some.filter(x => mineCharacter(x.key)), rest = some.filter(x => !mineCharacter(x.key));
     box.replaceChildren(...[own.length > 0 && rest.length > 0 && h('h2', {}, T('Mine'), h('span', {class: 'dim num'}, ' ' + own.length)), own.length > 0 && h('div', {class: 'cards'}, own.map(card)), own.length > 0 && rest.length > 0 && h('h2', {}, T('Others'), h('span', {class: 'dim num'}, ' ' + rest.length)), rest.length > 0 && h('div', {class: 'cards'}, rest.map(card)), !some.length && (list.length ? nothing(reset) : blank('people', T('No characters yet'), T('Import your inventory from a GOOD file or add characters by hand. The Base works without it.'), act('upload', T('Import'), importMine, 'main'), act('plus', T('Add character'), addCharacter)))].filter(Boolean));
   };
-  const which = h('div', {class: 'seg', role: 'group', 'aria-label': T('Show')}, [[T('Mine'), false], [T('All'), true]].map(([n, a]) => h('button', {type: 'button', 'aria-pressed': String(all === a), onclick: () => { v.all = a; route(); }}, n)));
+  const which = whichSwitch(v, all);
   const bar = listBar([which, searchField(T('Search characters'), v.q, q => { v.q = q; fill(); }), elementToggles(v.el, fill), classToggles(v.kind, fill), starToggles([5, 4], v.star, fill)], sorter([['level', T('Level')], ['cons', T('Constellation')], ['star', T('Rarity')], ['base', T('DPS in the Base')], ['age', T('Release')]], v, fill), reset);
   fill();
   return [inventoryTabs('characters'), pageHead(T('Characters'), list.length, fileButtons(), act('plus', T('Add character'), addCharacter, 'main')), bar.row, box];
@@ -271,17 +271,68 @@ function armStats(x) {
 /** A value the way the game writes it: 46.6% or 4,780. */
 const figure = (k, v) => k.endsWith('_') ? point(v.toFixed(1)) + (lang === 'ru' ? '\u00a0%' : '%') : int(v);
 const statLine = (k, v, cls, ...more) => h('span', {class: 'stat ' + (cls || ''), title: stat(GOOD_STAT[k])?.replace(/%$/, '')}, statIcon(GOOD_STAT[k]), figure(k, v), more);
-const armFace = x => h('div', {class: 'gear-face arm-face'}, h('div', {class: `pic r${arms[low(x.key)]?.rarity || 1}`}, picture('weapons', low(x.key)), h('span', {class: 'chip-level'}, levelOf(x).join('/')), (arms[low(x.key)]?.rarity || 3) > 2 && h('span', {class: 'chip-refine'}, 'R' + x.refinement)),
+const armFace = (x, plain) => h('div', {class: 'gear-face arm-face'}, h('div', {class: `pic r${arms[low(x.key)]?.rarity || 1}`}, picture('weapons', low(x.key)), !plain && [h('span', {class: 'chip-level'}, levelOf(x).join('/')), (arms[low(x.key)]?.rarity || 3) > 2 && h('span', {class: 'chip-refine'}, 'R' + x.refinement)]),
   h('div', {class: 'arm-text'}, h('b', {}, weapon(low(x.key)).name), arms[low(x.key)] && h('span', {class: 'dim small'}, icon(arms[low(x.key)].class), T(KIND[arms[low(x.key)].class])), h('div', {class: 'row'}, armStats(x).map(([k, v]) => statLine(k, v)))));
 const KIND = {sword: 'Sword', claymore: 'Claymore', polearm: 'Polearm', bow: 'Bow', catalyst: 'Catalyst'};
-const armView = {q: '', kind: new Set(), star: new Set(), worn: new Set(), lock: new Set(), sort: 'level', up: false, open: false};
+const armView = {all: null, order: 'age', q: '', kind: new Set(), star: new Set(), worn: new Set(), lock: new Set(), sort: 'level', up: false, open: false};
+
+/** A weapon as it is in the game: at the highest level, not anybody's copy. */
+const gameArm = k => { const top = arms[k].rarity > 2; return {key: k, level: top ? 90 : 70, ascension: top ? 6 : 4, refinement: 1}; };
+const armCopies = k => mine.weapons.map((x, i) => i).filter(i => low(mine.weapons[i].key) === k);
+/** Teams of the Base whose best build has this weapon, with who holds it. */
+const armTeams = k => baseTeams.map(s => ({s, holders: (peak(s).gear || []).filter(x => x.weapon === k).map(x => x.key)})).filter(x => x.holders.length).sort((a, b) => peak(b.s).mean - peak(a.s).mean);
+/** "Mine" and "All" above a list; `all` is what is shown now. */
+const whichSwitch = (v, all) => h('div', {class: 'seg', role: 'group', 'aria-label': T('Show')}, [[T('Mine'), false], [T('All'), true]].map(([n, a]) => h('button', {type: 'button', 'aria-pressed': String(all === a), onclick: () => { v.all = a; route(); }}, n)));
+
+/** Everything about one weapon: the own copies, each changed right here, and who plays it in the Base. */
+function weaponWindow(k) {
+  const a = arms[k], about = 'weapon:' + k, open = $('dialog')?.open && $('dialog').about === about, focus = open && document.activeElement?.dataset.f, top = open ? $('dialog').scrollTop : 0;
+  const done = () => { if ($('dialog')?.open) { behind = true; if ($('dialog').about === about) weaponWindow(k); } else route(); };
+  const add = () => putMine(m => m.weapons.push(newArm(k)), done);
+  const copy = i => {
+    const x = {...mine.weapons[i]}, keep = () => putMine(m => { m.weapons[i] = x; }, done);
+    return h('article', {class: 'gear-card arm-copy'}, armFace(x), lockButton('weapons', i, done),
+      h('div', {class: 'stack arm-set'}, levelField(x, a.rarity > 2 ? 90 : 70, keep), a.rarity > 2 && steps(T('Refinement'), range(1, 5, n => 'R' + n), x.refinement, n => { x.refinement = n; keep(); }, `r${i}-`)),
+      h('div', {class: 'gear-bar'}, wearerButton('weapons', i, done), deleteButton('weapons', i, a.name, done)));
+  };
+  const copies = armCopies(k), teams = armTeams(k);
+  dialog(h('div', {class: 'dialog-head'}, h('div', {class: 'row'}, h('h2', {class: 'row'}, icon(a.class), a.name), stars(a.rarity)), tool('close', T('Close'), shut)),
+    h('div', {class: 'stack'},
+      h('div', {class: 'gear-card arm-about'}, armFace(gameArm(k), true), h('p', {class: 'dim small'}, T('At level {0}.', gameArm(k).level)), passive({key: k})),
+      h('div', {class: 'row spread'}, h('h3', {}, T('Your copies'), h('span', {class: 'dim num'}, ' ' + copies.length)), act('plus', T('Add to inventory'), add)),
+      copies.length ? h('div', {class: 'gear-six'}, copies.map(copy)) : empty(T('You do not have this weapon. The Base and your teams can use it all the same.')),
+      h('h3', {title: T('Only the best build of every team is looked at.')}, T('In the best builds of the Base'), h('span', {class: 'dim num'}, ' ' + teams.length)),
+      teams.length ? h('div', {class: 'team-lines'}, teams.map(({s, holders}) => h('a', {class: 'team-line', href: '#base/' + s.id + '/' + teamKey(holders[0])}, h('span', {class: 'faces'}, s.characters.map(y => face(y, 'round'))), h('span', {class: 'cut'}, holders.map(y => character(y).name).join(', ')), h('b', {class: 'num'}, int(peak(s).mean))))) : empty(T('No team of the Base has it in its best build.'))));
+  Object.assign($('dialog'), {about, scrollTop: top}).classList.add('wide-dialog');
+  if (focus) $('dialog').querySelector(`[data-f="${focus}"]`)?.focus();
+}
+
+/** Every weapon of the game. */
+function catalogArms(head) {
+  const v = armView, box = h('div', {class: 'cards'}), all = Object.values(arms), atk = x => armStats(gameArm(x.key))[0]?.[1] || 0;
+  const by = {age: (a, b) => -newer(a.key, b.key), star: (a, b) => a.rarity - b.rarity, atk: (a, b) => atk(a) - atk(b)};
+  const order = {get sort() { return v.order; }, set sort(x) { v.order = x; }, get up() { return v.up; }, set up(x) { v.up = x; }};
+  const card = x => { const n = armCopies(x.key).length; return h('article', {class: 'gear-card' + (n ? '' : ' far')}, h('a', {class: 'cover', href: weaponHref(x.key) + listHref('weapons').slice('#weapons'.length), 'aria-label': x.name}), armFace(gameArm(x.key), true), n > 0 && h('div', {class: 'gear-bar still'}, h('span', {class: 'tag now'}, T('Yours: {0}', n)))); };
+  const reset = () => { Object.assign(v, {q: '', kind: new Set(), star: new Set()}); route(); };
+  const fill = () => {
+    const list = all.filter(x => called(x, v.q) && (!v.kind.size || v.kind.has(x.class)) && (!v.star.size || v.star.has(x.rarity))).sort((a, b) => (v.up ? 1 : -1) * by[v.order](a, b) || newer(a.key, b.key));
+    bar.count(list.length, all.length);
+    keepList();
+    if (list.length) grow(box, list, card); else box.replaceChildren(nothing(reset));
+  };
+  const bar = listBar([whichSwitch(v, true), searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), classToggles(v.kind, fill), starToggles([5, 4, 3, 2, 1], v.star, fill)], sorter([['age', T('Release')], ['star', T('Rarity')], ['atk', T('Base ATK')]], order, fill), reset);
+  fill();
+  return [inventoryTabs('weapons'), head(all.length), bar.row, box];
+}
 
 function pageArms() {
   const v = armView, n = mine.weapons.length, box = h('div', {class: 'cards'}), add = () => armGrid(T('Add weapon'), {on: k => { shut(); putMine(m => m.weapons.push(newArm(k)), () => mine.weapons.length > 1 ? fill() : route()); editArm(mine.weapons.length - 1, fill); }});
+  const title = count => pageHead(T('Weapons'), count, fileButtons(), act('plus', T('Add weapon'), add, 'main'));
+  if (v.all ?? !n) return catalogArms(title);
   let shown = [];
-  if (!n) return [inventoryTabs('weapons'), pageHead(T('Weapons'), 0, fileButtons(), act('plus', T('Add weapon'), add, 'main')), blank('blade', T('No weapons yet'), T('Import your inventory from a GOOD file or add weapons by hand.'), act('upload', T('Import'), importMine, 'main'), act('plus', T('Add weapon'), add))];
+  if (!n) return [inventoryTabs('weapons'), title(0), h('div', {class: 'row'}, whichSwitch(v, false)), blank('blade', T('No weapons yet'), T('Import your inventory from a GOOD file or add weapons by hand.'), act('upload', T('Import'), importMine, 'main'), act('plus', T('Add weapon'), add))];
   const of = x => arms[low(x.key)] || {name: x.key, rarity: 1, en: x.key};
-  const card = i => { const x = mine.weapons[i]; return h('article', {class: 'gear-card'}, h('button', {type: 'button', class: 'cover', 'aria-label': T('{0}: level and refinement', of(x).name), onclick: () => editArm(i, fill)}), armFace(x), lockButton('weapons', i, fill), h('div', {class: 'gear-bar'}, wearerButton('weapons', i, fill), deleteButton('weapons', i, of(x).name, fill))); };
+  const card = i => { const x = mine.weapons[i]; return h('article', {class: 'gear-card'}, arms[low(x.key)] ? h('a', {class: 'cover', href: weaponHref(low(x.key)) + listHref('weapons').slice('#weapons'.length), 'aria-label': of(x).name}) : h('button', {type: 'button', class: 'cover', 'aria-label': T('{0}: level and refinement', of(x).name), onclick: () => editArm(i, fill)}), armFace(x), lockButton('weapons', i, fill), h('div', {class: 'gear-bar'}, wearerButton('weapons', i, fill), deleteButton('weapons', i, of(x).name, fill))); };
   const by = {level: (a, b) => a.level - b.level || of(a).rarity - of(b).rarity, star: (a, b) => of(a).rarity - of(b).rarity || a.level - b.level, refine: (a, b) => a.refinement - b.refinement || of(a).rarity - of(b).rarity, atk: (a, b) => (armStats(a)[0]?.[1] || 0) - (armStats(b)[0]?.[1] || 0), age: (a, b) => -newer(low(a.key), low(b.key))};
   const reset = () => { Object.assign(v, {q: '', kind: new Set(), star: new Set(), worn: new Set(), lock: new Set()}); route(); };
   const groups = {}, fits = (x, skip) => called({name: '', ru: '', en: '', ...of(x)}, v.q) && (skip === 'kind' || !v.kind.size || v.kind.has(of(x).class)) && (skip === 'star' || !v.star.size || v.star.has(of(x).rarity)) && (!v.worn.size || v.worn.has(!!x.location)) && (!v.lock.size || v.lock.has(!!x.lock));
@@ -298,8 +349,8 @@ function pageArms() {
   };
   const tallies = () => { for (const [k, f] of [['kind', x => of(x).class], ['star', x => of(x).rarity]]) if (groups[k]) tally(groups[k], mine.weapons.filter(x => fits(x, k)), x => [f(x)]); };
   const filters = filterPanel(v, () => [h('div', {class: 'filter'}, h('h3', {}, T('Rarity')), groups.star = starToggles([5, 4, 3, 2, 1], v.star, fill)), h('div', {class: 'filter'}, h('h3', {}, T('Inventory')), usedToggles('weapons', v, fill))], () => tallies());
-  const bar = listBar([searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), groups.kind = classToggles(v.kind, fill), filters.button], sorter([['level', T('Level')], ['star', T('Rarity')], ['refine', T('Refinement')], ['atk', T('Base ATK')], ['age', T('Release')]], v, fill), reset, bulkButton('weapons', () => shown, fill));
-  const head = pageHead(T('Weapons'), n, fileButtons(), act('plus', T('Add weapon'), add, 'main'));
+  const bar = listBar([whichSwitch(v, false), searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), groups.kind = classToggles(v.kind, fill), filters.button], sorter([['level', T('Level')], ['star', T('Rarity')], ['refine', T('Refinement')], ['atk', T('Base ATK')], ['age', T('Release')]], v, fill), reset, bulkButton('weapons', () => shown, fill));
+  const head = title(n);
   fill();
   return [inventoryTabs('weapons'), head, bar.row, filters.panel, box];
 }

@@ -53,7 +53,6 @@ The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.
 | М5 | Search as a place for questions and runs, and one rule for all long calculations. Steps 2–4 of [briefs/search.md](briefs/search.md); step 1 is У3 | the brief says |
 | М6 | A team of the Base and an own one have different tabs | the same tabs in the same order, copying keeps the tab |
 | М7 | A copy of a Base team shows "Calculate" where the Base already has rankings | the numbers of the Base are there at once and marked as its own |
-| М8 | Weapons shows only owned ones, though [pages.md](pages.md) promises a catalog; no way from a weapon to those who play it | Mine / All, and the teams of the Base in the weapon's window |
 
 ## Own teams
 
