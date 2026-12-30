@@ -307,8 +307,7 @@ function play() {
 function pickEdited(who) {
   const e = ed;
   if (who) picking.who = [who];
-  // the team may have changed while the pick went on: what it did not choose stays as it is now
-  const use = (list, guns) => { if (ed === e) change(m => { for (const x of list) { const y = m.characters.find(y => y.key === x.key); if (!y) continue; Object.assign(y, {own: x.own, sets: x.sets}); if (guns[x.key] == null) continue; Object.assign(y, {weapon: x.weapon, refine: x.refine, params: clone(x.params)}); setLevel(y, 'arm', x.arm || [90, 90]); } }); };
+  const use = (list, guns) => { if (ed === e) change(m => putFound(m, list, guns)); };
   pickDialog({e, m: played(e.model), lag: e.lag, detail: e.result?.detail, use});
 }
 /** Search from the team as it is now. Without a playable rotation the found one goes right into it. */

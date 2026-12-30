@@ -55,8 +55,8 @@ leads to the character in that team, and one button there leads here. A card of 
 - **An answer belongs to the team.** The last one to each question is kept in this browser for the 20 teams used last, long lists cut to the best 24. When the browser has no
   space, the oldest answers go first, never teams or the inventory.
 - **"Pick my artifacts" goes on behind its closed window.** The sign in the header leads back to the team and opens the window, also at the end. The window offers the last pick of
-  the team while the team, the inventory and the simulator are the same, also after a reload. If something has changed while it went, the answer says so, and only what it
-  chose is put on.
+  the team while the team, the inventory and the simulator are the same, also after a reload. If the team has changed while it went, the found pieces are
+  counted again on the team as it is now, and the answer says so.
 - **An answer for something else stays and says so:** the team, the inventory or the simulator has changed since. Such numbers are not continued, only counted again.
 
 **One line for all of them**, because each takes all the threads. Nothing is refused:
