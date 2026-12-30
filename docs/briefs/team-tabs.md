@@ -126,14 +126,7 @@ New in `terms.md`: Analysis, «Анализ» (not Calculations, «Расчёт�
 
 ## 3. Steps, one pull request each
 
-**Step 1. Analysis in an own team** (medium).
-
-1. The tabs are Team, characters, Rotation, Analysis. The four questions stand only on Analysis, in two columns at 1440 px and one at 375 px.
-2. At 1440×900 the headings of all questions are visible without scrolling before anything is calculated.
-3. The header is one line at 1440 px for the Nefer team in English and the Sandrone team in Russian. At 375 px all seven tabs are visible without sideways scroll, and Team, Rotation and Analysis are named, in both languages.
-4. A question started on Analysis goes on when the tab changes, and the link "Another calculation is running" leads to it.
-5. With two rotations, another one is chosen on Team in 2 actions. With one rotation there is no select.
-6. The answers of all four questions, filled, fit half the width at 1440 px; one that does not takes the full width.
+**Step 1. Analysis in an own team:** built, see [pages](../pages.md#where-things-are).
 
 **Step 2. The same skeleton in the Base, and the tab is kept** (medium).
 

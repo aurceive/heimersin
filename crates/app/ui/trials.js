@@ -6,7 +6,10 @@
 
 // They share the engine of answers.js.
 
-const trial = (name, title, more) => { QUESTIONS[name] = {title: () => T(title), box: 'ed-' + name, key: e => flat(played(e.model)) + e.lag, ...more}; };
+/** Whether the questions about the whole team are on the screen. */
+const asksNow = () => tabNow() === 'analysis' && ed.model.rounds.some(c => c.trim());
+
+const trial = (name, title, more) => { QUESTIONS[name] = {title: () => T(title), box: 'ed-' + name, tab: () => 'analysis', key: e => flat(played(e.model)) + e.lag, ...more}; };
 /** A gain against now: coloured only when it is larger than its error. */
 const gainText = g => g ? h('b', {class: 'num ' + (Math.abs(g[0]) < .0005 ? 'dim' : g[0] > g[1] ? 'good' : g[0] < -g[1] ? 'bad' : 'dim'), title: `± ${pct(g[1])}`}, (g[0] > 0 ? '+' : '') + pct(g[0])) : h('span', {class: 'dim', title: T('Cannot be played: not enough energy or something the simulator lacks.')}, '—');
 
@@ -106,7 +109,7 @@ function drawLevels() {
   const box = $('ed-levels');
   if (!box) return;
   const who = ed.model.characters.filter(x => x.own);
-  box.hidden = tabNow() !== '' || !who.length;
+  box.hidden = !asksNow() || !who.length;
   if (box.hidden) return;
   const x = askHead('levels', T('How good the artifacts are'));
   /** The highest level the worn artifacts are not worse than. */
@@ -166,7 +169,7 @@ let openPulls = 0;
 function drawPulls() {
   const box = $('ed-pulls');
   if (!box) return;
-  box.hidden = tabNow() !== '' || !ed.model.characters.length;
+  box.hidden = !asksNow() || !ed.model.characters.length;
   if (box.hidden) return;
   const x = askHead('pulls', T('What to pull for')), e = ed, top = Math.max(.001, ...(x.data?.rows || []).map(v => v[0].gain[0]));
   const what = p => { const y = e.model.characters.find(x => x.key === p.k); return y && h('span', {class: 'pull'}, face(y.key, 'round'), p.weapon ? [h('span', {class: 'cut'}, weapon(p.weapon).name), h('span', {class: 'dim num'}, `R${p.refine}`)] : h('b', {}, T('C{0}', p.cons))); };
@@ -221,7 +224,7 @@ function drawMates() {
   const box = $('ed-mates');
   if (!box) return;
   const e = ed, m = e.model;
-  box.hidden = tabNow() !== '' || m.characters.length < 2;
+  box.hidden = !asksNow() || m.characters.length < 2;
   if (box.hidden) return;
   const x = askHead('mates', T('Who else could play')), rows = x.data?.rows || [], shown = allMates ? rows : rows.slice(0, 8), choice = matesOfTeam(e), locked = choice.stay;
   const who = h('div', {class: 'row'}, h('span', {class: 'dim small'}, T('Stay:')), m.characters.map(y => h('button', {type: 'button', class: 'press', 'aria-pressed': String(locked.has(y.key)), disabled: !!x.run, onclick: () => { if (!locked.delete(y.key)) locked.add(y.key); drawMates(); }}, face(y.key, 'round'), character(y.key).name)),

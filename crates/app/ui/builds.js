@@ -111,7 +111,7 @@ async function playMany(models, lag, going, step) {
   }));
   return out;
 }
-QUESTIONS.raise = {title: () => T('What raises the team’s damage'), box: 'ed-raise', key: e => flat(played(e.model)) + e.lag, draw: () => drawRaise(), work: async run => {
+QUESTIONS.raise = {title: () => T('What raises the team’s damage'), box: 'ed-raise', tab: () => 'analysis', key: e => flat(played(e.model)) + e.lag, draw: () => drawRaise(), work: async run => {
   const {base, out} = stepsUp(played(run.e.model)), got = [];
   run.all = out.length;
   run.show = () => got.length ? {rows: out.map(({model, ...s}, n) => got[n] && {...s, gain: got[n].gain}).filter(Boolean).sort((a, b) => b.gain[0] - a.gain[0])} : null;
@@ -125,7 +125,7 @@ let allSteps = false, stepKind = 'all';
 function drawRaise() {
   const box = $('ed-raise');
   if (!box) return;
-  box.hidden = tabNow() !== '' || !ed.model.characters.length;
+  box.hidden = !asksNow() || !ed.model.characters.length;
   if (box.hidden) return;
   const e = ed;
   const seg = answered => answered && h('div', {class: 'seg', role: 'group', 'aria-label': T('Show')}, [['all', T('Everything')], ['rolls', T('Artifact rolls')], ['rest', T('Levels')]].map(([k, n]) => h('button', {type: 'button', 'aria-pressed': String(k === stepKind), onclick: () => { stepKind = k; drawRaise(); }}, n)));

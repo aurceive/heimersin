@@ -200,8 +200,6 @@ function turnTo(f) {
   ed.writing = false;
   change(f);
 }
-/** The name for the tab, which says “Rotation” already. */
-const rotationShort = m => { const {name} = m.rotations[chosenOf(m)], word = T('Rotation') + ' '; return name.startsWith(word) ? name.slice(word.length) : name; };
 /** The rotations to choose from; for a team with one, only the button that adds another. */
 function rotationPicker() {
   const e = ed, m = e.model, list = m.rotations, now = chosenOf(m);
