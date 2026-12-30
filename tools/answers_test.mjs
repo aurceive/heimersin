@@ -4,20 +4,20 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const code = readFileSync(new URL('../crates/app/ui/answers.js', import.meta.url), 'utf8');
+const code = ['line.js', 'answers.js'].map(f => readFileSync(new URL('../crates/app/ui/' + f, import.meta.url), 'utf8')).join('\n');
 /** A page with a storage of `room` characters. `played` lists the models that were really played. */
 function page(data = new Map(), room = 1e6) {
   const size = () => [...data].reduce((a, [k, v]) => a + k.length + v.length, 0), fired = {};
   const target = {getItem: k => data.get(k) ?? null, removeItem: k => data.delete(k), setItem: (k, v) => { const was = data.get(k); data.set(k, v); if (size() > room) { if (was === undefined) data.delete(k); else data.set(k, was); throw new Error('full'); } }};
   const localStorage = new Proxy(target, {ownKeys: () => [...data.keys()], getOwnPropertyDescriptor: () => ({enumerable: true, configurable: true})});
-  const box = vm.createContext({localStorage, performance, console, document: {}, matchMedia: () => ({matches: false}), addEventListener: (n, f) => { fired[n] = f; }, $: () => null, T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]), said: [], played: [],
+  const box = vm.createContext({localStorage, performance, console, setInterval: () => {}, deskLink: id => '#edit/' + id, nameOf: () => '', document: {}, matchMedia: () => ({matches: false}), addEventListener: (n, f) => { fired[n] = f; }, $: () => null, T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]), said: [], played: [],
     meta: {engine: 'ananke', version: 7, game: '7.3'}, mine: {weapons: [{key: 'A', refinement: 1, level: 90, ascension: 6}]}, ed: {id: 'one', lag: [0, 10], model: 'team'}, flat: m => JSON.stringify(m), trouble: () => null, keepNow: async () => {}, explain: e => e});
   vm.runInContext(code + `
     const say = s => said.push(s);
     const versus = (a, b) => [a[0] / b[0] - 1, 0];
     const playOne = async m => ({mean: 100, each: [100]});
     async function playMany(models, lag, going, step) { for (let i = 0; i < models.length && going(); i++) { await null; played.push(models[i]); step(i, models[i] === 3 ? null : {mean: 100 + models[i], each: [100 + models[i]]}); } }
-    QUESTIONS.q = {group: 'q', title: () => 'Q', box: 'q', key: e => e.model, stock: () => 'weapons', draw: () => {}, work: async run => {
+    QUESTIONS.q = {title: () => 'Q', box: 'q', key: e => e.model, stock: () => 'weapons', draw: () => {}, work: async run => {
       const list = [1, 2, 3, 4, 5, 6], got = [];
       run.all = list.length;
       run.show = () => got.length ? {rows: got.filter(Boolean).map(r => r.mean)} : null;
@@ -31,7 +31,7 @@ const why = (p, a) => p.whyStale(p.box.ed, a, p.questionOf('q'));
 
 // stopped in the middle: what is done stays, and Continue plays only the rest
 const a = page();
-a.box.played.push = function (m) { Array.prototype.push.call(this, m); if (m === 2 && this.length === 2) [...a.asking.values()][0].stop = true; };
+a.box.played.push = function (m) { Array.prototype.push.call(this, m); if (m === 2 && this.length === 2) [...a.asking][0].stop = true; };
 await a.askTeam('q');
 let got = a.answersOf('one').q;
 assert.equal(got.state, 'stopped');

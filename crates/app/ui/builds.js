@@ -111,7 +111,7 @@ async function playMany(models, lag, going, step) {
   }));
   return out;
 }
-QUESTIONS.raise = {group: 'raise', title: () => T('What raises the team’s damage'), box: 'ed-raise', key: e => flat(played(e.model)) + e.lag, draw: () => drawRaise(), work: async run => {
+QUESTIONS.raise = {title: () => T('What raises the team’s damage'), box: 'ed-raise', key: e => flat(played(e.model)) + e.lag, draw: () => drawRaise(), work: async run => {
   const {base, out} = stepsUp(played(run.e.model)), got = [];
   run.all = out.length;
   run.show = () => got.length ? {rows: out.map(({model, ...s}, n) => got[n] && {...s, gain: got[n].gain}).filter(Boolean).sort((a, b) => b.gain[0] - a.gain[0])} : null;

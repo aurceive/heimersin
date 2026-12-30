@@ -19,7 +19,7 @@ const suitsKept = (list, next) => {
   return Object.entries(a).every(([k, n]) => (n > 3 ? 4 : n > 1 ? 2 : 0) <= (b[k] || 0));
 };
 
-QUESTIONS.improve = {group: 'improve', title: ([k]) => `${T('What to farm and level')}, ${character(k).name}`, box: 'ed-improve', tab: ([k]) => k, key: e => flat(played(e.model)) + e.lag, stock: () => 'artifacts', draw: () => drawImprove(), work: async (run, [k]) => {
+QUESTIONS.improve = {title: ([k]) => `${T('What to farm and level')}, ${character(k).name}`, box: 'ed-improve', tab: ([k]) => k, key: e => flat(played(e.model)) + e.lag, stock: () => 'artifacts', draw: () => drawImprove(), work: async (run, [k]) => {
   const e = run.e, m = played(e.model), i = m.characters.findIndex(x => x.key === k), x = m.characters[i], list = piecesOf(e.model.characters.find(x => x.key === k))?.list;
   if (!list) return;
   const base = {...m, characters: m.characters.map(y => ({...y, own: y.own || asSums(y)}))};

@@ -41,6 +41,7 @@ Found by the `design-lead` agent on 2026-12-30, in order of importance. A brief 
 | У5 | "Pick my artifacts" is the main button even for a visitor without artifacts, who can only import there | without artifacts the main button is one that works |
 | У6 | Small: a press on the weapon of a team card does nothing (task 6 has one action more) | |
 | У7 | On the cards of My teams a number counted with substitutes stands as if exact | it is marked there too |
+| У9 | "Who else could play" for "Anastasya, Base No. 1" says "could not play" for 151 of 152 variants. Possibly `playMany` in `builds.js` drops those that finish less than half of the fights, though they deal damage; not checked | the cause is known and is said instead of "could not play" |
 | У8 | **The timeline as a tool, not a picture** (the user, 2026-12-30: "a huge task", first of all about functions). Six steps, one pull request each: [briefs/timeline.md](briefs/timeline.md). The first one also repairs a wrong statement: "2–6" shows round 2 only | the brief says |
 
 ## Map of the site
@@ -49,7 +50,7 @@ The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.
 
 | № | Task | Done when |
 | --- | --- | --- |
-| М5 | Search as a place for questions and runs, and one rule for all long calculations. Steps 2–4 of [briefs/search.md](briefs/search.md) | the brief says |
+| М5 | Search as a place for questions and runs, and one rule for all long calculations. Steps 3–4 of [briefs/search.md](briefs/search.md) | the brief says |
 | М6 | A team of the Base and an own one have different tabs. Steps 1 and 2 of [briefs/team-tabs.md](briefs/team-tabs.md) | the same tabs in the same order, copying keeps the tab |
 | М7 | A copy of a Base team shows "Calculate" where the Base already has rankings. Steps 3 and 4 of the same brief | the numbers of the Base are there at once and marked as its own |
 | М8 | Weapons is a catalog now; the second half of the step is left: a walk through the whole site by the five rules of the [map](briefs/site-map.md), after М6 and М7 (the design thread) | the small flaws it finds are fixed or listed |

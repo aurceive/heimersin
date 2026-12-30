@@ -85,7 +85,7 @@ Made of `.card`, `.faces`, `.progress`, `.note`, `tool`, `blank`, `characterGrid
 | Better rotation | Ротация лучше |
 | Choose characters / Choose a team | Выбрать персонажей / Выбрать отряд |
 | Next in line | Следующий в очереди |
-| Cancel (a waiting one) | Не запускать |
+| Do not start (cancels a waiting one) | Не запускать |
 | Continue | Продолжить |
 | Stopping… | Останавливается… |
 | Stopped: {0} of {1} tried | Остановлено: проверено {0} из {1} |
@@ -113,13 +113,8 @@ New in `terms.md`: run, «запуск» (not job, task, «задача»); line
 
 **Step 1. Nothing calculated is lost:** built, see [Long calculations](../pages.md#long-calculations).
 
-**Step 2. One line and the sign in the header** (large). After М4, which rebuilds the header.
-
-1. Two calculations never run at the same time, except for the seconds in which a run pauses.
-2. "How often to burst" started during a run shows progress within 2 s; the run goes on afterwards with its time limit intact.
-3. A second run waits, starts by itself and can be cancelled.
-4. The sign is visible on every page at 1440 and 375 px in both languages, and one press leads to the calculation.
-5. Leaving B while A's calculation runs disables nothing in B.
+**Step 2. One line and the sign in the header:** built, see [Long calculations](../pages.md#long-calculations). A waiting rotation search has its address already,
+`#search/rotation/<search>`, so step 3 only has to keep it.
 
 **Step 3. Search as a place** (large).
 
