@@ -30,6 +30,8 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 
+On a phone, tasks 7, 8 and 11 take one more action when they start outside the inventory: "Inventory" opens one list, the others are its tabs.
+
 ## What gets in the way
 
 - Picking artifacts (task 5) takes a minute or two with all sets. The best team found so far is on screen all the while and can be taken at any moment.
