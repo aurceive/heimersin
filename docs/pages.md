@@ -27,7 +27,8 @@ Settings are a menu in the header: theme, language, import, export and a backup.
 energy, delay, constellations, talents, levels, upgrades and the gear of all four are those of one calculation of the Base. It is matched by
 content, so a team built by hand gets them too and no origin is stored. Only differences in percent are shown, and a press puts on the whole build
 of the row, teammates included. "Calculate" stays beside the list; its answer takes the place and the Base's list folds under it. Where the
-conditions or the gear differ there is no list but a line that says what differs, with "Open in the Base". The list stays when the engine is newer
+conditions differ there is no list but a line that says what differs, with "Open in the Base". Where only somebody's gear differs, the list of the
+nearest calculation is folded, a line names who differs, its rows cannot be pressed, and "Calculate" is the main button. The list stays when the engine is newer
 than the calculation (the builds replayed differ by less than half a percent) and names the version that counted it.
 
 **The header of an own team** keeps its seven tabs in sight. Where they do not fit, the characters who are not open show their portrait alone; on a phone

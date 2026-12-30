@@ -828,6 +828,8 @@ const RU = {
   'The rest of the gear stays the same. A press puts it on.': 'Остальное снаряжение то же. Нажатие надевает.',
   'Choose at least two teams.': 'Выберите хотя бы два отряда.',
   'best': 'лучший',
+  // after a "|" is what the word is about, for a language that needs to know
+  'best|weapon': 'лучшее',
   'another rotation': 'другая ротация',
   'No more than six at once.': 'Не больше шести сразу.',
   'Choose teams': 'Выбрать отряды',
@@ -909,7 +911,7 @@ const RU = {
   'The Base has a ranking for other talents': 'В Базе есть рейтинг для других талантов',
   'The Base has a ranking for other levels': 'В Базе есть рейтинг для других уровней',
   'The Base has a ranking for other upgrades': 'В Базе есть рейтинг для других усилений',
-  'The Base has a ranking for other gear': 'В Базе есть рейтинг для другого снаряжения',
+  'The Base’s ranking, for its own gear. Different here: {0}': 'Рейтинг Базы для её снаряжения. Здесь другое: {0}',
   'The Base did not answer': 'База не ответила',
   'Try again': 'Повторить',
   'Loading…': 'Загрузка…',
@@ -1036,7 +1038,7 @@ function setLang(l) {
   lang = l;
   localStorage.setItem('lang', l);
 }
-const T = (s, ...a) => (lang === 'ru' && Object.hasOwn(RU, s) ? RU[s] : s).replace(/\{(\d)\}/g, (_, i) => a[i]);
+const T = (s, ...a) => (lang === 'ru' && Object.hasOwn(RU, s) ? RU[s] : s.replace(/\|\w+$/, '')).replace(/\{(\d)\}/g, (_, i) => a[i]);
 /** A number with its noun: `many(2, 'team', 'teams')`. */
 function many(n, one, more) {
   if (lang !== 'ru') return `${int(n)}\u00a0${n === 1 ? one : more}`;
