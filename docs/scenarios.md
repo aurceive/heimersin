@@ -38,7 +38,7 @@ On a phone, tasks 7, 8 and 11 take one more action when they start outside the i
 
 ## What gets in the way
 
-- Picking artifacts (task 5) takes a minute or two with all sets. The best team found so far is on screen all the while and can be taken at any moment.
+- Picking artifacts (task 5) takes a minute or two with all sets. The best team found so far is on screen all the while and can be taken at any moment, and the window can be closed: the pick goes on.
 - The strongest team (task 19) takes 5 to 20 minutes, depending on the computer. The first teams with a DPS appear after one to three minutes, and stopping keeps what is found.
 - Not everything the user owns can be used: the simulator does not know every character, weapon and set yet.
 
