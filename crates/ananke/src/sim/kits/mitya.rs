@@ -168,6 +168,7 @@ fn prism_ticker(sim: &mut Sim, c: usize, src: i32) {
         st_of(sim, c).prism_src = -1;
         return;
     }
+    sim.lives_by(Some(c), PRISM_KEY);
     add_prism(sim, c);
     sim.add_task((c, At(src)), |sim, &(c, At(src))| prism_ticker(sim, c, src), 90);
 }

@@ -484,6 +484,7 @@ impl Sim {
         let (flat, snap) = self.calc_reaction_dmg(actor, &ai, em);
         ai.flat_dmg = 0.25 * flat;
         self.rx(t).burning_atk = Some((ai, snap));
+        self.note_renewed(None, "burning");
     }
 
     fn queue_burning_tick(&mut self, i: usize, src: i32, n: i32) {
@@ -495,6 +496,7 @@ impl Sim {
         if self.rx(t).burning_tick_src != src || self.aura_dur(t, AuraMod::BurningFuel) < ZERO_DUR || self.aura_dur(t, AuraMod::Burning) < ZERO_DUR {
             return;
         }
+        self.lives_by(None, "burning");
         // the ninth tick never comes, in the game as well
         if n != 9 {
             let (ai, snap) = self.rx(t).burning_atk.clone().expect("the attack is set together with the fire");
@@ -648,6 +650,7 @@ impl Sim {
         let (flat, snap) = self.calc_reaction_dmg(ai.actor, &ai, em);
         ai.flat_dmg = 2.0 * flat;
         self.rx(t).ec_atk = Some((ai, snap));
+        self.note_renewed(None, "ec");
         if self.rx(t).ec_tick_src != -1 {
             return true;
         }
@@ -694,6 +697,7 @@ impl Sim {
         if self.rx(t).ec_tick_src != src || !self.has_ec(t) {
             return;
         }
+        self.lives_by(None, "ec");
         self.ec_hit(t, 0);
         self.add_task((t, At(src)), |sim, &(t, src)| sim.ec_tick(t, src.0), 60);
     }
@@ -875,6 +879,7 @@ impl Sim {
         if self.vars.get("lunarcharged-cloud-last").copied() != Some(src as f64) || self.status_duration(LC_KEY) == 0 {
             return;
         }
+        self.lives_by(None, LC_KEY);
         let area = self.combat.circle_on_target(Pos::Target(TargetRef::Player), None, 8.0);
         for e in self.combat.enemies_within(&area) {
             let t = TargetRef::Enemy(e);

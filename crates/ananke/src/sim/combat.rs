@@ -226,6 +226,8 @@ pub struct Gadget {
     pub aura: Option<Box<super::react::Reactable>>,
     /// A hit landed on the gadget; without it hits pass through.
     pub on_hit: Option<GadgetHitFn>,
+    /// The action that put it on the field.
+    pub(super) cause: super::rotation::Cause,
 }
 
 crate::fn_kind!(
@@ -277,6 +279,7 @@ impl Gadget {
             area: None,
             aura: None,
             on_hit: None,
+            cause: sim.end.cause,
         }
     }
     pub fn limit(typ: GadgetTyp) -> usize {
@@ -622,8 +625,8 @@ impl Sim {
             let Some(g) = self.combat.gadgets.get(i).and_then(|g| g.as_ref()) else { continue };
             if self.f >= g.touch_from {
                 if let Some(f) = g.on_touch.clone() {
-                    let key = g.base.key;
-                    f.call(self, key);
+                    let (key, cause) = (g.base.key, g.cause);
+                    self.by_gadget(cause, key, &f);
                 }
             }
         }
@@ -647,8 +650,15 @@ impl Sim {
         }
     }
 
+    /// What a gadget does by itself is explained by the action that put it there. For the end of the fight it grows from no action.
+    fn by_gadget(&mut self, cause: super::rotation::Cause, key: i32, f: &GadgetFn) {
+        let cause = super::rotation::Cause { by: cause.by, ..self.end.cause };
+        self.caused(cause, |sim| f.call(sim, key));
+    }
+
     fn gadget_tick(&mut self, key: i32) {
         let Some(g) = self.combat.gadget_mut(key) else { return };
+        let cause = g.cause;
         let mut think = None;
         if g.on_think.is_some() && g.think_interval > 0 {
             if g.since_last_think < g.think_interval {
@@ -660,7 +670,7 @@ impl Sim {
             }
         }
         if let Some(f) = think {
-            f.call(self, key);
+            self.by_gadget(cause, key, &f);
         }
         let Some(g) = self.combat.gadget_mut(key) else { return };
         if g.duration != -1 && g.duration > 0 {
@@ -668,7 +678,7 @@ impl Sim {
             if g.duration == 0 {
                 let exp = g.on_expiry.clone();
                 if let Some(f) = exp {
-                    f.call(self, key);
+                    self.by_gadget(cause, key, &f);
                 }
                 self.remove_gadget(key);
             }
@@ -833,7 +843,7 @@ crate::canon_struct!(TargetBase {
     icd_dmg_counter,
 });
 crate::canon_enum!(GadgetTyp);
-crate::canon_struct!(Gadget { base, typ, on_kill, on_expiry, on_think, on_touch, think_interval, duration, since_last_think, area, aura, on_hit } time { src, touch_from });
+crate::canon_struct!(Gadget { base, typ, on_kill, on_expiry, on_think, on_touch, think_interval, duration, since_last_think, area, aura, on_hit, cause } time { src, touch_from });
 /// Пустые места в списке объектов и счётчик их уборки на ход боя не влияют (объект ищется по
 /// ключу, порядок живых тот же), поэтому в вид не входят.
 impl crate::sim::data::Canon for Combat {

@@ -19,7 +19,9 @@ pub struct Trace {
     /// What each modifier gave to the stats a character had when a snapshot was taken, by character and frame ([`Sim::attach_ledger`]).
     /// A hit keeps the stats of its snapshot, so what acts when it lands may be something else.
     snaps: Option<HashMap<(usize, i32), Map<String, Value>>>,
-    /// The same for what is added to the attack itself: character, name of the attack, target, gives. It is written down when the attack lands,
+    /// Which action renewed each status last: by its key, whose it is and the action.
+    renewed: HashMap<String, Vec<(Option<usize>, u32)>>,
+    /// The gives, as in `snaps`, for what is added to the attack itself: character, name of the attack, target, gives. It is written down when the attack lands,
     /// for the hit changes what these bonuses look at, and taken when its damage is told.
     lands: Vec<(usize, String, TargetRef, Map<String, Value>)>,
 }
@@ -187,19 +189,43 @@ impl Sim {
         self.trace.get_or_insert_with(Trace::default).causes = Some(Causes::default());
     }
     pub(super) fn note_set(&mut self, on: Option<usize>, key: &str, dur: i32) {
-        let (f, cause) = (self.f, self.end.cause);
+        self.note_renewed(on, key);
+        let (f, cause) = (self.f, self.end.cause.act);
         if let Some(c) = self.trace.as_mut().and_then(|t| t.causes.as_mut()) {
             c.sets.push(ModSet { f, on, key: key.to_string(), dur, cause });
         }
     }
+    /// The effect behind this status was called or renewed by what runs now.
+    pub(super) fn note_renewed(&mut self, on: Option<usize>, key: &str) {
+        let by = self.end.cause.by;
+        if let Some(r) = self.trace.as_mut().filter(|t| t.snaps.is_some()).map(|t| &mut t.renewed) {
+            match r.get_mut(key) {
+                Some(v) => match v.iter_mut().find(|x| x.0 == on) {
+                    Some(x) => x.1 = by,
+                    None => v.push((on, by)),
+                },
+                None => {
+                    r.insert(key.to_string(), vec![(on, by)]);
+                }
+            }
+        }
+    }
+    /// The task that runs now repeats itself while the status lasts, and a new cast only prolongs the status: what the task does from
+    /// here on is explained by the last action that did so. `on` is the character with the status, `None` for the enemies and the field.
+    pub fn lives_by(&mut self, on: Option<usize>, key: &str) {
+        let by = self.trace.as_ref().and_then(|t| t.renewed.get(key)).and_then(|v| v.iter().find(|x| x.0 == on));
+        if let Some(&(_, by)) = by {
+            self.end.cause.by = by;
+        }
+    }
     pub(super) fn note_energy(&mut self, c: usize, e: f64, particle: bool) {
-        let (f, cause) = (self.f, self.end.cause);
+        let (f, cause) = (self.f, self.end.cause.act);
         if let Some(x) = self.trace.as_mut().and_then(|t| t.causes.as_mut()) {
             x.energy.push((f, c, e, particle, cause));
         }
     }
     pub(super) fn note_act(&mut self, action: super::types::Action, p: &super::types::Params, char: usize, to: usize) {
-        let (f, cause) = (self.f, self.end.cause);
+        let (f, cause) = (self.f, self.end.cause.act);
         if let Some(c) = self.trace.as_mut().and_then(|t| t.causes.as_mut()) {
             let mut text = action.name().to_string();
             if !p.is_empty() {
@@ -220,7 +246,7 @@ impl Sim {
         }
         // the number of the action, to which `cause` of a hit refers
         self.subscribe(Ev::ActionExec, "ledger", (), |sim, _, _| {
-            let m = json!({"cause": sim.end.cause});
+            let m = json!({"cause": sim.end.cause.by});
             sim.trace_emit("press", m.as_object().unwrap().clone());
         });
         self.subscribe(Ev::EnemyDamage, "ledger", (), |sim, a, _| {
@@ -269,7 +295,7 @@ impl Sim {
                 "active": sim.player.active, "rb": rb, "parts": parts, "shred": shred,
                 "of": if i.use_hp { "hp" } else if i.use_def { "def" } else if i.use_em { "em" } else { "atk" },
                 "amp": i.amp_type, "cat": i.catalyzed_type,
-                "cause": sim.end.cause, "snap": atk.snapshot.source_frame, "amped": i.amped,
+                "cause": sim.end.cause.by, "snap": atk.snapshot.source_frame, "amped": i.amped,
                 "batk": s[st::BASE_ATK], "atkp": s[st::ATKP], "atkf": s[st::ATK],
                 "mods": sim.chars[i.actor].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key).collect::<Vec<_>>(),
                 "emods": sim.combat.enemies[e].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key).collect::<Vec<_>>(),

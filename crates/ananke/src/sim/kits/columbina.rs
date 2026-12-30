@@ -125,7 +125,11 @@ fn accumulate(sim: &mut Sim, c: usize) {
         st_of(sim, c).gravity = [0.0; 3];
         interference(sim, c, k);
     }
-    sim.queue_char_task(c, c, |sim, &c| accumulate(sim, c), 3);
+    let again = |sim: &mut Sim, &c: &usize| {
+        sim.lives_by(Some(c), SKILL_KEY);
+        accumulate(sim, c)
+    };
+    sim.queue_char_task(c, c, again, 3);
 }
 
 /// The reaction with the most gravity; without any, the one the party has more characters for.
@@ -281,6 +285,7 @@ fn skill_tick(sim: &mut Sim, c: usize, src: i32) {
     if state(sim, c).skill_src != src || !sim.status_active(c, SKILL_KEY) {
         return;
     }
+    sim.lives_by(Some(c), SKILL_KEY);
     let mut ai = hydro(c, "Skill (DoT)", tag::ELEMENTAL_ART, t::SKILL_DOT[sim.chars[c].talent_skill() as usize]);
     ai.use_hp = true;
     let r = if sim.moonsign_level() >= 2 { 6.0 } else { 4.0 };

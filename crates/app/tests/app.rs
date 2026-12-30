@@ -116,6 +116,28 @@ fn other_bonuses_have_a_source() {
     }
 }
 
+/// An effect that every new cast prolongs is explained by the last cast, not by the first one of the fight.
+#[test]
+fn renewed_effects_belong_to_the_last_cast() {
+    let task = |m: Model| eval::Task { items: vec![m], lag: (0, 10), rolls: 2, detail: true };
+    let mut seen = 0;
+    for (p, src) in records() {
+        let m = Model::parse(&src).unwrap();
+        let d = eval::score(&m, &task(m.clone())).unwrap().detail.unwrap();
+        let (r, line) = (&d["ribbon"], d["line"].as_array().unwrap());
+        for (h, w) in r["hits"].as_array().unwrap().iter().zip(r["why"].as_array().unwrap()) {
+            let name = r["abils"][h[2].as_u64().unwrap() as usize].as_str().unwrap();
+            if name != "Skill (DoT)" && name != "Prism Surge" && name != "lunarcharged" && !name.starts_with("Gravity Interference") {
+                continue;
+            }
+            let Some(press) = line.iter().find(|x| x["id"] == w[0]) else { continue };
+            seen += 1;
+            assert!(h[0].as_i64().unwrap() - press["f"].as_i64().unwrap() < 28 * 60, "{p}: {name} at {} by {press}", h[0]);
+        }
+    }
+    assert!(seen > 100);
+}
+
 /// A team of one to four is an ordinary variant: it plays and survives the round trip.
 #[test]
 fn smaller_teams_are_played_too() {

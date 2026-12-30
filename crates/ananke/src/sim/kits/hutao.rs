@@ -107,6 +107,7 @@ fn blossom_tick(c: usize, e: usize, src: At) -> TaskFn {
         if !same || !sim.combat.enemies[e].status_active(BLOSSOM_KEY, sim.f) {
             return;
         }
+        sim.lives_by(None, BLOSSOM_KEY);
         let mut ai = hit(c, "Blood Blossom", tag::ELEMENTAL_ART, Element::Pyro, t::BB[sim.chars[c].talent_skill() as usize]);
         if sim.chars[c].cons >= 2 {
             ai.flat_dmg += sim.char_max_hp(c) * 0.1;

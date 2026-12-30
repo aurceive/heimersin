@@ -74,7 +74,7 @@ function whyPanel(d, facts, {choose, step, reveal, round}) {
     act(x) {
       const own = aboutHits(facts, {kind: 'act', n: acts.indexOf(x)}), during = hits.filter(y => y.f >= x.from && y.f < x.to);
       return {
-        who: x.who, name: `${character(x.who).name} · ${actName(x)}`, when: `${point((x.from / 60).toFixed(1))}–${sec(x.to)}`, round: x.round, sum: total(own),
+        who: x.who, name: `${character(x.who).name} · ${actName(x)}`, when: `${point((x.from / 60).toFixed(1))}–${sec(x.to)}`, round: x.round, sum: total(own) || null,
         parts: [
           part(null, h('dl', {}, fact(T('Set off by this press'), h('b', {}, int(total(own)))), fact(T('Dealt by all while it lasts'), int(total(during)))), byWhom(own, x.who)),
           own.length ? part(T('Hits it set off: {0}', own.length), rows(own.map(hitRow))) : part(null, h('p', {class: 'dim'}, T('This press set off no damage of its own. What it called or strengthened is counted under the presses that used it.'))),

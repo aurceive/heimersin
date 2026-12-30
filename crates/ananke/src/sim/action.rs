@@ -145,7 +145,7 @@ impl Sim {
         let a = &mut self.player.ani;
         a.serial += 1;
         info.serial = a.serial;
-        info.cause = super::rotation::Cause(self.end.cause);
+        info.cause = self.end.cause;
         a.char = char;
         a.started = self.f;
         let prev = a.state;
@@ -176,7 +176,7 @@ impl Sim {
         let len = info.animation_length;
         let on_removed = info.on_removed.clone();
         let queued = std::mem::take(&mut info.queued);
-        let cause = info.cause.0;
+        let cause = info.cause;
         let mut rest = Vec::new();
         if !queued.is_empty() {
             for (f, delay) in queued {
