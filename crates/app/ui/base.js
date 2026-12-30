@@ -83,7 +83,9 @@ function peak(s) {
 // Addresses: #base, #base/<team>/<tab>?r=<rotation>&e=<energy>&l=<level>, #characters, #own, #edit/<variant>/<tab>
 
 // The query is decoded by URLSearchParams only: a search text may have `&` or `?` in it.
-const at = (hash = under ?? location.hash) => { const [p, ...q] = hash.slice(1).split('?'); return {path: decodeURIComponent(p).split('/'), q: new URLSearchParams(q.join('?'))}; };
+// a broken address such as one with a lone % is read as it stands, and is then nobody's page
+const decoded = s => { try { return decodeURIComponent(s); } catch { return s; } };
+const at = (hash = under ?? location.hash) => { const [p, ...q] = hash.slice(1).split('?'); return {path: decoded(p).split('/'), q: new URLSearchParams(q.join('?'))}; };
 function link(path, q = {}) {
   const u = new URLSearchParams(at().q);
   for (const [k, v] of Object.entries(q)) { if (v == null || v === '' || v === false) u.delete(k); else u.set(k, v === true ? '1' : v); }
@@ -151,7 +153,16 @@ function leaveWindow() {
   history.replaceState(null, '', listHref(page));
   if (behind) { behind = false; route(); } else { drawFrame(); nameTab(); }
 }
-const nameTab = (name = $('main').querySelector('h1')?.textContent) => { document.title = (name || 'heimersin') + ' — heimersin'; };
+const nameTab = (name = pageName()) => { document.title = (name || 'heimersin') + ' — heimersin'; };
+/** The page by its heading, without the counter; a team also by the open tab, a run by its team. */
+function pageName() {
+  const {path: [page, id, tab]} = at(), h1 = $('main').querySelector('h1'), name = h1 && [...h1.childNodes].filter(n => !n.classList?.contains('num')).map(n => n.textContent).join('').trim();
+  if ((page === 'base' && id || page === 'edit') && $('main').querySelector('.desk-top')) return `${tab === 'rotation' ? T('Rotation') : tab === 'analysis' ? T('Analysis') : tab ? character(tab).name : T('Team')} · ${name}`;
+  const job = page === 'search' && id === 'rotation' && jobShown();
+  return job ? `${name} · ${jobName(job)}` : name;
+}
+/** An address that leads nowhere is replaced with the page shown in its place. */
+const correct = to => history.replaceState(history.state, '', to);
 // --- Lists keep their filters and order in the address (docs/pages.md): `#weapons?q=sky&star=5`. Only what differs from the
 // start is written. The address is replaced, never added to, so that Back does not go through every change.
 
@@ -164,6 +175,9 @@ const LISTS = Object.fromEntries(Object.entries({
   weapons: [armView, {all: ['show', 'show'], order: ['by', 'one', ['age', 'star', 'atk']], q: ['q', 'text'], kind: ['kind', 'set'], star: ['star', 'nums'], worn: ['worn', 'bools'], lock: ['lock', 'bools'], sort: ['sort', 'one', ['level', 'star', 'refine', 'atk', 'age']], up: ['up', 'flag']}],
   artifacts: [sift, {set: ['set', 'text'], slot: ['slot', 'set'], main: ['main', 'set'], sub: ['sub', 'set'], count: ['count', 'set'], star: ['star', 'nums'], lock: ['lock', 'bools'], worn: ['worn', 'bools'], who: ['who', 'text'], from: ['from', 'num'], to: ['to', 'num'], twins: ['twins', 'flag'], sort: ['sort', 'one', ['crit', 'worth', 'level', 'star', 'set']], up: ['up', 'flag']}],
 }).map(([page, [v, fields]]) => [page, {v, fields, start: structuredClone(v)}]));
+
+// without an inventory nobody has a level to be ordered by
+Object.defineProperty(LISTS.characters.start, 'sort', {get: () => mine.characters.length ? 'level' : 'age'});
 
 /** The address of a list as it was left. */
 function listHref(page) {
@@ -193,6 +207,7 @@ function readList() {
       : kind === 'flag' ? s === '1' : kind === 'show' ? (s === 'all' ? true : s === 'mine' ? false : null)
       : kind === 'num' ? (s == null || Number.isNaN(+s) ? start[f] : +s) : kind === 'one' ? (allowed.includes(s) ? s : start[f]) : s ?? '';
   }
+  if (page === 'artifacts' && v.who && !everyone[v.who]) v.who = '';
   // one Traveler in a team, whichever twin and element a link names
   if (v.who instanceof Set) v.who = new Set([...v.who].map(teamKey));
 }
@@ -254,6 +269,7 @@ async function pageTeam(id, tab) {
   if (tab === 'calc') { tab = 'analysis'; history.replaceState(null, '', link(`base/${id}/${tab}`)); }
   const tabs = [['', T('Team'), 'team'], ...s.characters.map(k => [k, character(k).name, '', k]), ['rotation', T('Rotation'), 'sort'], ['analysis', T('Analysis'), 'tune']];
   const now = tabs.some(t => t[0] === tab) ? tab : '';
+  if (tab !== now) correct(link(`base/${id}`));
   const choose = (name, label, list, value) => h('label', {}, label, h('select', {onchange: e => go(here({[name]: e.target.value}))}, list.map(([k, n]) => h('option', {value: k, selected: k === value}, n))));
   const c = v.cur.c;
   return [
@@ -387,7 +403,7 @@ function tabAnalysis(s, d, v) {
   const of = d.calcs.filter(c => c.rotation === v.cur.r.id && c.energy === v.energy && levelKey(c.level) === v.level), c = v.cur.c;
   const n = (k, f) => new Set(of.map(x => f(x.characters.find(y => teamKey(y.key) === k)))).size;
   // the questions about a team are asked of an own one, so the button makes a copy
-  const ask = h('section', {class: 'card stack'}, h('h2', {}, T('Ask about this team')), h('ul', {class: 'plain'}, ['What raises the team’s damage', 'What to pull for', 'How good the artifacts are', 'Who else could play'].map(q => h('li', {}, T(q)))),
+  const ask = h('section', {class: 'card stack'}, h('h2', {}, T('Ask about this team')), h('ul', {class: 'asks dim'}, ['What raises the team’s damage', 'What to pull for', 'How good the artifacts are', 'Who else could play'].map(q => h('li', {}, T(q)))),
     h('div', {class: 'row'}, h('button', {type: 'button', disabled: !c, onclick: guard(() => take(v.cur, 'analysis'))}, icon('copy'), T('Copy and ask'))));
   return [h('div', {class: 'analysis'},
     h('section', {class: 'card'}, h('h2', {}, T('Rotation No. {0}: what is calculated', v.cur.n)), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, T('Character')), h('th', {}, T('Weapons')), h('th', {}, T('Sets')))), h('tbody', {}, s.characters.map(k => h('tr', {}, h('td', {}, h('a', {class: 'link', href: link(`base/${s.id}/${k}`)}, character(k).name)), h('td', {class: 'num'}, n(k, x => x.weapon)), h('td', {class: 'num'}, n(k, x => x.sets.map(p => p.key).join())))))),
@@ -438,8 +454,11 @@ function drawFrame() {
   const n = $('nav'), on = [...n.querySelectorAll('[aria-current]')].find(x => x.offsetWidth);
   if (on) n.scrollLeft = on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2;
 }
+const PAGES = ['base', 'characters', 'weapons', 'artifacts', 'own', 'edit', 'take', 'search'];
 async function route() {
   const {path} = at(), t = ++turn, page = path[0] || 'base';
+  if (!PAGES.includes(page)) { correct('#base'); readList(); return route(); }
+  if (page === 'search' && path[1] && !['team', 'rotation'].includes(path[1])) { correct('#search'); return route(); }
   drawFrame();
   let v;
   try {

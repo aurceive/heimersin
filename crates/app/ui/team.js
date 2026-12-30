@@ -231,6 +231,7 @@ let redrawOwn = () => {};
 const finished = x => x.model.rounds.length > 0 && x.model.characters.every(y => y.weapon);
 const ownMenu = (x, button) => openMenu(button, [{icon: 'pencil', text: T('Rename'), on: () => renameOwn(x)}, {icon: 'copy', text: T('Duplicate'), on: guard(() => copyOwn(x))}, ...kindOf(x.model) !== 'free' ? [{icon: 'pencil', text: T('Copy as theoretical'), on: guard(() => copyOwn(x, true))}] : [], null, ...shareItems(x), null, {icon: 'bin', text: T('Delete'), bad: true, on: guard(() => drop(x))}], {label: T('Actions')});
 function pageOwn(id, variant) {
+  if (id !== undefined && !stacks().some(x => x.id === id)) correct(listHref('own'));
   const all = stacks(), s = all.find(x => x.id === id), create = [own.length > 1 && act('rows', T('Compare'), () => compareDialog([])), act('download', T('Import a team'), importTeam), hasMine() && act('search', T('Strongest team'), () => go('#search/team')), act('plus', T('Build a team'), buildTeam, 'main')];
   if (id === undefined || !s) {
     const head = pageHead(T('My teams'), own.length, ...create);

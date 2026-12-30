@@ -45,16 +45,6 @@ Found by the `design-lead` agent on 2026-12-30, in order of importance. A brief 
 | У10 | Small: a strongest team does not say "Your inventory has changed since" when a character has lost all their artifacts, only when some: `wearMine` keeps the earlier ones | it says so |
 | У8 | **The timeline as a tool, not a picture** (the user, 2026-12-30: "a huge task", first of all about functions). Six steps, one pull request each: [briefs/timeline.md](briefs/timeline.md). The first one also repairs a wrong statement: "2–6" shows round 2 only | the brief says |
 
-## Map of the site
-
-The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.md), accepted by the user on 2026-12-30. Its steps are built.
-What is left was found by a walk through the whole site by the five rules on 2026-12-30, in order of importance.
-
-| № | Task | Done when |
-| --- | --- | --- |
-| М13 | **Titles, addresses, one name.** A tab is called "Team Base28", all tabs of a team and all rotation runs share one title. `#nope` shows the Base under a wrong address, `#base/<team>/nope` the Team tab, a broken `%` says "URI malformed" with no way out. In Russian «база» and «База» meet on one page | no counter in titles, a team's tab and a run's team are named; an unknown page becomes `#base`, an unknown tab Team, with the address corrected; «База» with a capital everywhere, with a line in `terms.md` |
-| М14 | Small: 45 px of empty space under the DPS row of an own team at 375 and 900 px; on a phone the DPS stands at the left in the Base and at the right in an own team; `#characters` without an inventory is ordered by level; `#artifacts?who=nope` keeps an unknown name; the questions in "Ask about this team" look like links | |
-
 ## Own teams
 
 | № | Task | Done when |

@@ -65,6 +65,26 @@ as after a reload, it stands over the list of characters, and closing still goes
 outside a team leads here: a character's card, the owner of a weapon or an artifact (giving the thing to another is a button beside). Inside a team a portrait
 leads to the character in that team, and one button there leads here. A card of a team in a list counts as the team: its portraits lead there too.
 
+## Rules of the map
+
+Accepted by the user on 2026-12-30. A flaw of the map is a place that breaks one of them, so a new page is checked against them.
+
+1. **A thing has one home, and every mention leads there.** A character, a team, a weapon and a run each have one place with an address. A
+   portrait or a name that cannot be pressed, or that opens something else, is a flaw. Exception: inside a team a portrait leads to the
+   character of that team, and from there one link leads to the character's own page.
+2. **What you look at decides where things stand; who owns it decides only what can be changed.** The same kind of page has the same tabs in the
+   same order in the Base and in My teams.
+3. **A question can be asked where it arises, and its answer lives in one place.** Several entrances, one form, one result.
+4. **All long calculations behave the same.** They go on when the page is left, are seen in the header, keep the best found after Stop and
+   after a reload, and remember what they were started from.
+5. **What you see is in the address:** the open thing, the tab and the filters. Reload keeps it, a link shows it to another person, Back closes a window.
+
+Not to be built: a home page (the Base does its work, for people without an account too) and a section for theorycrafters or a switch
+"theory / mine". The flaws of the map are not fixed one by one from a list, because they come back with every new page while the cause stays.
+
+**Addresses lead somewhere or are corrected.** An unknown page becomes the Base and an unknown tab the Team tab, with the address changed. The title of
+a browser tab names what is open: a team with its tab, a run with its team.
+
 ## Long calculations
 
 **What is calculated is not thrown away.** The questions about one team, such as "Who else could play", and the search for the strongest team share one behavior:
