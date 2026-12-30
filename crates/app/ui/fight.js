@@ -14,55 +14,57 @@ const bonusName = b => (lang === 'ru' ? b.name : b.en) || b.id;
 let deep = false; // the round's damage and bonuses are shown
 const opened = new Set(), whole = new Set(); // open sections, lists shown in full
 
-/** Rows for the timeline: `from` and `len` are the round's place in the fight, in frames. */
-function roundRows(m, d, i, from, len) {
-  const R = d.ribbon, keys = m.characters.map(x => x.key), pc = f => Math.max(0, Math.min(100, (f - from) / len * 100)), sec = f => point((f / 60).toFixed(1)), N = 60;
+/** Rows for the timeline, as long as the fight, `end`. Which bonuses are named and their shares are of the round `i` at `from`, `len` long; all in frames. */
+function roundRows(m, d, i, from, len, end) {
+  const R = d.ribbon, keys = m.characters.map(x => x.key), pc = f => Math.max(0, Math.min(100, f / end * 100)), sec = f => point((f / 60).toFixed(1)), N = 360;
   const bins = Array.from({length: N}, () => ({}));
-  for (const [f, c, , v] of R.hits) if (f >= from && f < from + len) { const b = bins[Math.min(N - 1, Math.floor((f - from) / len * N))], k = R.chars[c]; b[k] = (b[k] || 0) + v; }
+  for (const [f, c, , v] of R.hits) if (f < end) { const b = bins[Math.floor(f / end * N)], k = R.chars[c]; b[k] = (b[k] || 0) + v; }
   const top = Math.max(1, ...bins.map(b => Object.values(b).reduce((x, y) => x + y, 0)));
-  const bars = bins.map((b, n) => h('div', {title: [`${sec(n * len / N)}–${sec((n + 1) * len / N)} ${T('s')}`, ...keys.filter(k => b[k]).map(k => `${character(k).name}: ${int(b[k])}`)].join('\n')}, keys.filter(k => b[k]).map(k => h('i', {style: `${tint(k, keys)};height:${b[k] / top * 100}%`}))));
+  const bars = bins.map((b, n) => h('div', {title: [`${sec(n * end / N)}–${sec((n + 1) * end / N)} ${T('s')}`, ...keys.filter(k => b[k]).map(k => `${character(k).name}: ${int(b[k])}`)].join('\n')}, keys.filter(k => b[k]).map(k => h('i', {style: `${tint(k, keys)};height:${b[k] / top * 100}%`}))));
   const all = R.buffs.map(b => ({...b, share: b.by[i]})).filter(b => b.share > .02).sort((a, b) => b.share - a.share);
   // a bar as wide as the round says nothing, so only bonuses that come and go get one
   const steady = b => b.spans.some(([a, z]) => a <= from + 60 && z >= from + len - 120), timed = all.filter(b => !steady(b)), rest = all.filter(steady), list = whole.has('bonus') ? timed : timed.slice(0, 10);
   const name = b => [h('span', {title: b.id}, h('b', {}, bonusName(b)), ' ', h('span', {class: 'dim small'}, gives(b.range))), h('em', {class: 'num'}, pct(b.share))];
   const row = b => h('div', {class: 'lane bonus'}, h('span', {class: 'name'}, name(b)),
-    h('div', {class: 'track'}, b.spans.filter(([a, z]) => z >= from && a < from + len).map(([a, z]) => h('i', {style: `left:${pc(a)}%;width:${Math.max(.8, pc(z) - pc(a))}%`, title: `${sec(Math.max(a - from, 0))}–${sec(Math.min(z - from, len))} ${T('s')}`}))));
+    h('div', {class: 'track'}, b.spans.filter(([a]) => a < end).map(([a, z]) => h('i', {style: `left:${pc(a)}%;width:${Math.max(.15, pc(z) - pc(a))}%`, title: `${sec(a)}–${sec(Math.min(z, end))} ${T('s')}`}))));
   return {
-    rows: [h('div', {class: 'lane'}, h('span', {class: 'name plain'}, h('b', {}, T('Damage over time'))), h('div', {class: 'track damage', role: 'img', 'aria-label': T('Damage over time')}, bars, stretch(m, R, from, len))), energyRows(m, d, from, len), list.map(row)],
+    rows: [h('div', {class: 'lane'}, h('span', {class: 'name plain'}, h('b', {}, T('Damage over time'))), h('div', {class: 'track damage', role: 'img', 'aria-label': T('Damage over time')}, bars, stretch(m, R, end))), energyRows(m, d, end), list.map(row)],
     after: [timed.length > 10 && h('div', {}, h('button', {'data-keep': 'bonus', onclick: () => { toggle(whole, 'bonus'); }}, whole.has('bonus') ? T('Show fewer') : T('Show all bonuses: {0}', timed.length))),
       h('p', {class: 'dim small'}, T('A bar shows when the bonus acts on whoever is hitting; the number is the share of the round\'s damage it boosts.')),
       rest.length > 0 && h('div', {}, h('h3', {}, T('Active the whole round')), h('div', {class: 'steady'}, rest.map(b => h('div', {}, name(b)))))],
   };
 }
-/** The energy of those who burst in this fight, over the round: a filled line up to the cost of the burst, and what they had when they burst. */
-function energyRows(m, d, from, len) {
-  const keys = m.characters.map(x => x.key), pc = f => (f - from) / len * 100, sec = f => point(((f - from) / 60).toFixed(1));
+/** The energy of those who burst in this fight: a filled line up to the cost of the burst, and what they had when they burst. */
+function energyRows(m, d, end) {
+  const keys = m.characters.map(x => x.key), pc = f => f / end * 100, sec = f => point((f / 60).toFixed(1));
   return keys.filter(k => d.energy?.[k]?.bursts.length).map(k => {
-    const {max, steps, bursts} = d.energy[k], before = steps.findLast(s => s[0] <= from) || steps[0], inside = steps.filter(s => s[0] > from && s[0] < from + len), y = e => 100 - e / max * 100;
-    let now = before[1], path = `M0 100V${y(now)}`;
+    const {max, steps, bursts} = d.energy[k], inside = steps.filter(s => s[0] > 0 && s[0] < end), y = e => 100 - e / max * 100;
+    let now = steps[0][1], path = `M0 100V${y(now)}`;
     for (const [f, e] of inside) { path += `H${pc(f)}V${y(e)}`; now = e; }
-    const line = document.createElementNS(SVG, 'svg'), shape = document.createElementNS(SVG, 'path'), used = bursts.filter(([f]) => f >= from && f < from + len);
+    const line = document.createElementNS(SVG, 'svg'), shape = document.createElementNS(SVG, 'path'), used = bursts.filter(([f]) => f < end);
     for (const [a, v] of Object.entries({viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true'})) line.setAttribute(a, v);
     shape.setAttribute('d', path + 'H100V100Z');
     line.append(shape);
-    const tell = T('Energy of {0}: {1} at the start of the round, {2} at the end, {3} to burst', character(k).name, Math.round(before[1]), Math.round(now), int(max));
+    const tell = T('Energy of {0}: {1} at the start of the fight, {2} at the end, {3} to burst', character(k).name, Math.round(steps[0][1]), Math.round(now), int(max));
     return h('div', {class: 'lane energy', style: tint(k, keys)}, h('span', {class: 'name'}, face(k, 'round'), h('span', {class: 'told'}, T('energy'), ' ', h('b', {class: 'num'}, int(max)))),
       h('div', {class: 'track', role: 'img', 'aria-label': tell, title: tell}, line, used.map(([f, e]) => h('i', {class: 'cast', style: `left:${pc(f)}%`, title: `Q, ${sec(f)} ${T('s')}: ${Math.round(e)}/${int(max)}`}))));
   });
 }
 /** Drag over the damage to see what is dealt in that stretch and by whom. */
-function stretch(m, R, from, len) {
+function stretch(m, R, end) {
   const mark = h('i', {class: 'stretch', hidden: true}), note = h('span', {class: 'stretch-note num', role: 'status', hidden: true}), box = h('div', {class: 'stretch-area', title: T('Drag to see the damage of a stretch')}, mark, note);
   let a = null;
   const where = e => { const r = box.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
   const show = b => {
-    const [x, y] = [Math.min(a, b), Math.max(a, b)], f = from + x * len, t = from + y * len, by = {};
-    if (y - x < .005) return;
+    const [x, y] = [Math.min(a, b), Math.max(a, b)], f = x * end, t = y * end, by = {};
+    if (t - f < 6) return;
     for (const [n, c, , v] of R.hits) if (n >= f && n < t) by[R.chars[c]] = (by[R.chars[c]] || 0) + v;
     const sum = Object.values(by).reduce((p, q) => p + q, 0), s = (t - f) / 60;
     mark.hidden = note.hidden = false;
     mark.style = `left:${x * 100}%;width:${(y - x) * 100}%`;
-    note.style = x + y > 1 ? 'left:0' : 'right:0';
+    // beside the stretch, on the side with more room in view
+    const view = box.closest('.fight-scroll')?.getBoundingClientRect(), own = box.getBoundingClientRect(), right = !view || own.left + own.width * (x + y) / 2 < (view.left + view.right) / 2;
+    note.style = right ? `left:${y * 100}%` : `right:${(1 - x) * 100}%`;
     note.replaceChildren(h('b', {}, `${int(sum / s)} DPS`), ` · ${point(s.toFixed(1))} ${T('s')} · ${int(sum)}`, ...m.characters.filter(z => by[z.key]).map(z => h('span', {}, face(z.key, 'round'), pct(by[z.key] / sum))));
   };
   box.addEventListener('pointerdown', e => { a = where(e); mark.hidden = note.hidden = true; box.setPointerCapture(e.pointerId); e.preventDefault(); });

@@ -99,7 +99,7 @@ function pageEdit(id) {
   if (id !== 'new' && !own.some(x => x.id === id)) return [h('h1', {}, T('No such team')), h('a', {href: '#own'}, T('My teams'))];
   openEditor(id);
   if (!ed.result && !ed.busy) { clearTimeout(waiting); waiting = setTimeout(play, 0); }
-  return [h('div', {class: 'desk-top'}, h('div', {id: 'desk-head', class: 'desk-head'}), h('div', {id: 'status', class: 'desk-bar'})), h('div', {id: 'notes', class: 'stack'}), h('div', {id: 'editor', class: 'stack'}), h('div', {id: 'result'}), h('section', {id: 'ed-raise', class: 'card stack', hidden: true}), h('section', {id: 'ed-mates', class: 'card stack', hidden: true}), h('section', {id: 'ed-pulls', class: 'card stack', hidden: true}), h('section', {id: 'ed-levels', class: 'card stack', hidden: true})];
+  return [h('div', {class: 'desk-top'}, h('div', {id: 'desk-head', class: 'desk-head'}), h('div', {id: 'status', class: 'desk-bar'})), h('div', {id: 'notes', class: 'stack'}), h('div', {id: 'editor', class: 'stack'}), h('div', {id: 'result'}), h('div', {id: 'ed-after', class: 'stack'}), h('section', {id: 'ed-raise', class: 'card stack', hidden: true}), h('section', {id: 'ed-mates', class: 'card stack', hidden: true}), h('section', {id: 'ed-pulls', class: 'card stack', hidden: true}), h('section', {id: 'ed-levels', class: 'card stack', hidden: true})];
 }
 /** The open tab: a character, 'rotation' or '' for the team. A replaced character hands their tab over. */
 function tabNow() {
@@ -128,6 +128,8 @@ function drawEditor() {
   const was = document.activeElement?.id, m = ed.model, tab = tabNow(), x = m.characters.find(y => y.key === tab);
   drawHead();
   $('editor').replaceChildren(...(x ? characterDesk(x) : tab ? rotationDesk() : teamDesk()).flat().filter(Boolean));
+  // under the timeline, which stands right below the rounds it plays
+  $('ed-after').replaceChildren(...tab === 'rotation' && !x && !blankRounds() ? rotationHelp() : []);
   drawStatus();
   drawResult();
   if (was) $(was)?.focus();
@@ -186,7 +188,7 @@ function asShown(e) {
 function drawResult() {
   if (!$('result')) return;
   const r = !trouble(ed.model) && ed.result, tab = tabNow(), now = r && r.detail && asShown(ed);
-  $('result').replaceChildren(...now ? [h('section', {class: 'card'}, h('h2', {class: 'unseen'}, T('Round timeline')), timeline(now.model, now.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation'))] : []);
+  $('result').replaceChildren(...now ? [h('section', {class: 'card'}, h('h2', {class: 'unseen'}, T('Fight timeline')), timeline(now.model, now.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation'))] : []);
   drawRotations();
   drawShare();
   drawRaise();
@@ -285,19 +287,24 @@ function characterDesk(x) {
   return [h('div', {class: 'character-window character-desk'}, left, right)];
 }
 
+/** Nothing is written and nobody asked to write: ways to begin are shown instead of the rounds. */
+const blankRounds = () => !ed.writing && !ed.model.rounds.some(c => c.trim()) && !unfit(ed.model);
 function rotationDesk() {
-  const e = ed, m = e.model, [, ...rest] = m.rounds, twin = !apart && rest.every(c => c === rest[0]), begin = !e.writing && !m.rounds.some(c => c.trim()) && !unfit(m);
+  const e = ed, m = e.model, [, ...rest] = m.rounds, twin = !apart && rest.every(c => c === rest[0]), begin = blankRounds();
   const mode = (n, on, f) => h('button', {id: 'ed-mode' + n, 'aria-pressed': String(on), onclick: f}, n);
   const bar = h('div', {class: 'row spread'}, h('div', {class: 'row strip'},
     h('label', {title: T('Normal: the fight starts with full energy and enemies drop some. From zero: neither.')}, T('Energy'), h('select', {id: 'ed-dry', onchange: x => change(m => { m.dry = x.target.value === '1'; })}, [T('normal'), T('from zero')].map((t, i) => h('option', {value: i, selected: +m.dry === i}, t)))),
     h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none'))))), !m.rotations && rotationPicker()),
     !begin && h('div', {class: 'row'}, h('button', {id: 'ed-find', type: 'button', onclick: searchEdited}, icon('search'), T('Find a better rotation')), looksBar(), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rounds')},
       mode(T('First and the rest'), twin, () => { apart = false; change(m => { for (let i = 2; i < 6; i++) m.rounds[i] = m.rounds[1]; }); drawEditor(); }), mode(T('All six'), !twin, () => { apart = true; drawEditor(); }))));
-  return [m.rotations && rotationPicker(), bar, begin ? beginRotation() : [h('div', {class: 'rounds'}, twin ? [roundField(0, 0), roundField(1, 5)] : m.rounds.map((_, i) => roundField(i, i))),
-    h('section', {id: 'ed-bursts', class: 'card stack', hidden: true}), h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q waits for the burst to be ready. Backspace takes the last action back. Turns can be dragged.')),
+  return [m.rotations && rotationPicker(), bar, begin ? beginRotation() : [h('div', {class: 'rounds'}, twin ? [roundField(0, 0), roundField(1, 5)] : m.rounds.map((_, i) => roundField(i, i)))]].flat();
+}
+/** Trials of the bursts and how to write a round. */
+function rotationHelp() {
+  return [h('section', {id: 'ed-bursts', class: 'card stack', hidden: true}), h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q waits for the burst to be ready. Backspace takes the last action back. Turns can be dragged.')),
       h('p', {}, T('In gcsl, turns are separated by semicolons, actions of one turn by commas: '), h('code', {}, 'yaemiko skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst')),
       h('p', {}, h('code', {}, 'burst?'), T(' is a burst only if it is ready, '), h('code', {}, 'burst?1'), T(' one that waits for it up to 1 second, '), h('code', {}, 'attack:5'), T(' five normal attacks, '), h('code', {}, 'wait(20)'), T(' a pause of 20 frames.')),
       h('p', {}, T('A condition: '), h('code', {}, 'if .yaemiko.skill.cd == 0 { yaemiko skill; } else { danica burst; }'), T('. A loop: '), h('code', {}, 'while .yaemiko.skill.cd > 0 { wait(1); }')),
       h('p', {}, T('The same in Stellar: '), h('code', {}, 'Yae E E -> Danica Q? -> Anastasya hE N3 Q'), ', ', h('code', {}, 'Q?/N3'), ', ', h('code', {}, 'Q?1'), ', ', h('code', {}, '[Q E]?/[N3 N3]'), ', ', h('code', {}, '3[N3 CA]'), ', ', h('code', {}, 'W1.5'), ', ', h('code', {}, '{if .yaemiko.skill.cd == 0: Yae E | Danica Q}'), ', ', h('code', {}, '{while .yaemiko.skill.cd > 0: Yae W1f}')),
-      h('p', {}, T('In every round each character must use a skill or a burst at least once.')))]].flat();
+      h('p', {}, T('In every round each character must use a skill or a burst at least once.')))];
 }

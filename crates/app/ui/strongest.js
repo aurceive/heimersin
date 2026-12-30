@@ -198,8 +198,8 @@ function rowOf(j, r, i, first) {
 }
 /** The rotation and the gear of a found team, the way its own page shows them. */
 function insideOf(m, order) {
-  const wait = h('div', {class: 'wait'}, T('Calculating the round…')), x = played(m);
-  fight(x).then(d => wait.replaceWith(timeline(x, d, null, null, null, true))).catch(e => wait.replaceWith(empty(T('The round was not calculated: {0}', e.message))));
+  const wait = h('div', {class: 'wait'}, T('Calculating the fight…')), x = played(m);
+  fight(x).then(d => wait.replaceWith(timeline(x, d, null, null, null, true))).catch(e => wait.replaceWith(empty(T('The fight was not calculated: {0}', e.message))));
   return h('div', {class: 'stack'}, h('div', {class: 'strong-gear'}, four(order.map(k => m.characters.find(x => x.key === k)))), wait, h('dl', {class: 'code'}, sameRounds(x.rounds).map(g => [h('dt', {}, g.from === g.to ? g.from + 1 : `${g.from + 1}–${g.to + 1}`), h('dd', {}, roundCode(x.rounds[g.from]))])));
 }
 function drawEarlier(j) {
