@@ -227,7 +227,7 @@ async function pageTeam(id, tab) {
     h('div', {class: 'desk-bar'}, h('nav', {class: 'tabs', 'aria-label': T('Team tabs')}, tabs.map(([k, n, ic, who]) => h('a', {class: who && 'who', href: link(`base/${id}${k && '/' + k}`), 'aria-current': k === now && 'page', title: who && n, 'aria-label': n}, who ? face(who, 'round') : icon(ic), h('span', {}, n)))),
       h('div', {class: 'row desk-dps'}, h('b', {class: 'dps'}, dps(c)), c && plays(c) && h('span', {class: 'dim num small'}, `± ${int(c.se)} DPS`)))),
     h('div', {class: 'row strip'},
-      now === '' && choose('r', T('Rotation'), v.rows.map(x => [x.r.id, T('No. {0}, {1}', x.n, dps(x.c))]), v.cur.r.id),
+      v.rows.length > 1 && choose('r', T('Rotation'), v.rows.map(x => [x.r.id, T('No. {0}, {1}', x.n, dps(x.c))]), v.cur.r.id),
       choose('e', T('Energy'), [['', T('normal')], ['none', T('from zero')]], v.energy === 'none' ? 'none' : ''),
       v.levels.length > 1 && choose('l', T('Constellations'), v.levels.map(l => [l, levelName(l)]), v.level),
       resonanceLine(s.characters), h('div', {class: 'row strip-end'}, saved.length > 0 && h('a', {class: 'btn', href: deskLink(saved[0].id, tabIn(now, saved[0].characters)), title: saved.map(x => x.name).join(', ')}, icon('team'), T('Open mine')),
@@ -353,7 +353,7 @@ function tabAnalysis(s, d, v) {
   const of = d.calcs.filter(c => c.rotation === v.cur.r.id && c.energy === v.energy && levelKey(c.level) === v.level), c = v.cur.c;
   const n = (k, f) => new Set(of.map(x => f(x.characters.find(y => teamKey(y.key) === k)))).size;
   // the questions about a team are asked of an own one, so the button makes a copy
-  const ask = h('section', {class: 'card stack'}, h('h2', {}, T('Ask about this team')), h('ul', {}, ['What raises the team’s damage', 'What to pull for', 'How good the artifacts are', 'Who else could play'].map(q => h('li', {}, T(q)))),
+  const ask = h('section', {class: 'card stack'}, h('h2', {}, T('Ask about this team')), h('ul', {class: 'plain'}, ['What raises the team’s damage', 'What to pull for', 'How good the artifacts are', 'Who else could play'].map(q => h('li', {}, T(q)))),
     h('div', {class: 'row'}, h('button', {type: 'button', disabled: !c, onclick: guard(() => take(v.cur, 'analysis'))}, icon('copy'), T('Copy and ask'))));
   return [h('div', {class: 'analysis'},
     h('section', {class: 'card'}, h('h2', {}, T('Rotation No. {0}: what is calculated', v.cur.n)), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, T('Character')), h('th', {}, T('Weapons')), h('th', {}, T('Sets')))), h('tbody', {}, s.characters.map(k => h('tr', {}, h('td', {}, character(k).name), h('td', {class: 'num'}, n(k, x => x.weapon)), h('td', {class: 'num'}, n(k, x => x.sets.map(p => p.key).join())))))),

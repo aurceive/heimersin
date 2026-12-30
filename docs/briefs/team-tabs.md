@@ -53,7 +53,7 @@ Analysis  +-- What is calculated -------------+  +-- Calculate more ------+
 | Block | Now: Base | Now: own | Then: both |
 | --- | --- | --- | --- |
 | Members, shares of damage, full timeline | Team | Team | **Team**, unchanged: task 20 stays at 1 action |
-| Choice of a rotation | row above all tabs; list on Team | Rotation | **Team** in both. Own: a select in the row of actions, only with two or more rotations. The buttons on Rotation stay |
+| Choice of a rotation | row above all tabs; list on Team | Rotation | Base: a select in the row above all tabs, as before, and the list on Team. Own: a select in the row of actions on Team; the buttons on Rotation stay. Either select only with two or more rotations |
 | Energy, constellations | row above all tabs | energy and delay on Rotation; constellations per character | unchanged |
 | Pick my artifacts, Find a better rotation, source, note, "In the Base" | search as an icon | Team | unchanged |
 | Rounds of the rotation | behind a press in the list | Rotation, editable | **Rotation**. Base: the same blocks, read only, with "Copy config" |
