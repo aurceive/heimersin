@@ -21,6 +21,8 @@ One thing has one name. Code, data, addresses, documents and both languages of t
 | The best found team of owned characters around chosen ones | strongest team | сильнейший отряд | best team; party builder |
 | The character on the field who deals more damage than any teammate, when one is asked for | main character | главный персонаж | carry (in the code only), мейн-дд |
 | Trying other weapons and sets one change at a time | ranking | рейтинг замен | roster, ростер |
+| A calculation that makes a new team or rotation and is started to be left: a strongest team, a better rotation | run | запуск | job, task, задача |
+| The order in which long calculations go, one at a time | line | очередь | queue |
 
 The game calls the upgrades Hexerei, «Ведьмовство», and Witch's Revelation, «Пророчество ведьмы» (the item is Witch's Revelation Case, «Шкатулка
 пророчества ведьмы», checked on 2026-12-29).

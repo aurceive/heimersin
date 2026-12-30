@@ -4,8 +4,7 @@
 // opened, and the last answers are kept in this browser. Each question registers itself in QUESTIONS; the drawing is its own.
 // Loaded before the questions and base.js and uses their pieces when called.
 
-/** By name: {group, title(arg), box, tab(arg), key(e, arg), stock(e, arg), choice(e), stale, draw, work(run, arg)}. One question of
-    a `group` runs at a time. `key` is what the answer depends on in the team and `stock` in the inventory. A kind of question is
+/** By name: {title(arg), box, tab(arg), key(e, arg), stock(e, arg), choice(e), stale, draw, work(run, arg)}. `key` is what the answer depends on in the team and `stock` in the inventory. A kind of question is
     its name with arguments: `rank:furina:weapon`. */
 const QUESTIONS = {};
 const questionOf = kind => { const [name, ...arg] = kind.split(':'); return [QUESTIONS[name], arg]; };
@@ -76,8 +75,8 @@ function stockMark(part) {
 // ---------------------------------------------------------------------------------------------
 // Calculating
 
-const asking = new Map(); // by group: the calculation that runs
-const askedNow = (id, kind) => [...asking.values()].find(r => r.e.id === id && r.kind === kind);
+const asking = new Set(); // the questions that run or wait in the line (line.js)
+const askedNow = (id, kind) => [...asking].find(r => r.e.id === id && r.kind === kind);
 /** Why an answer is for something else now, or nothing. */
 function whyStale(e, a, [q, arg]) {
   return a.key !== hash(q.key(e, arg)) ? T(q.stale || 'The team has changed since: these numbers are for the earlier version.')
@@ -87,21 +86,38 @@ function whyStale(e, a, [q, arg]) {
 const canContinue = (e, a, about) => !!a?.got && a.state !== 'done' && !whyStale(e, a, about);
 /** Ask a question about the open team. One that was cut short goes on from what it has. */
 async function askTeam(kind) {
-  const e = ed, about = questionOf(kind), [q, arg] = about;
-  if (asking.has(q.group)) return;
-  const last = answersOf(e.id)[kind], on = canContinue(e, last, about), now = performance.now();
+  const about = questionOf(kind), [q, arg] = about;
+  if (askedNow(ed.id, kind)) return;
   /** `got`: by model, [the mean, the gain, its error], or nothing for one that cannot be played. `show()` is the answer so far. */
-  const run = {e, kind, q, arg, lag: e.lag, key: hash(q.key(e, arg)), stock: stockMark(q.stock?.(e, arg)), by: engineMark(), choice: q.choice?.(e), got: on ? {...last.got} : {}, done: 0, all: 0, fresh: 0, begun: now, drawn: 0, kept: now, stop: false, show: () => null};
+  const run = {e: ed, kind, q, arg, got: {}, done: 0, all: 0, fresh: 0, drawn: 0, stop: false, show: () => null}, href = () => deskLink(run.e.id, q.tab?.(arg));
+  run.turn = {quick: true, name: () => q.title(arg), about: () => nameOf(run.e), href, press: () => { landing = q.box; if (location.hash === href()) land(); }, part: () => run.all ? run.done / run.all : 0, left: () => secondsLeft(run), count: () => run.all ? T('{0} of {1}', run.done, run.all) : ''};
   const pressed = document.activeElement?.id === askId(kind, 'go');
-  asking.set(q.group, run);
+  asking.add(run);
+  const turn = enterLine(run.turn);
   drawQuestions();
   // the focus goes with the button that took the place of the pressed one
-  if (pressed) $(askId(kind, 'stop'))?.focus({preventScroll: true});
+  if (pressed) ($(askId(kind, 'stop')) || $(askId(kind, 'cancel')))?.focus({preventScroll: true});
+  if (!await turn) {
+    const back = document.activeElement?.id === askId(kind, 'cancel');
+    asking.delete(run);
+    drawQuestions();
+    if (back) $(askId(kind, 'go'))?.focus({preventScroll: true});
+    return;
+  }
+  // the team may have changed while the question waited: it is about the team as it is now
+  const e = run.e = ed && ed.id === run.e.id ? ed : run.e, last = answersOf(e.id)[kind], on = canContinue(e, last, about), now = performance.now(), waited = document.activeElement?.id === askId(kind, 'cancel');
+  Object.assign(run, {lag: e.lag, key: hash(q.key(e, arg)), stock: stockMark(q.stock?.(e, arg)), by: engineMark(), choice: q.choice?.(e), got: on ? {...last.got} : {}, begun: now, kept: now});
+  drawQuestions();
+  if (waited) $(askId(kind, 'stop'))?.focus({preventScroll: true});
   let failed;
-  try { await q.work(run, arg); } catch (err) { failed = err; }
-  // a new team gets its number when it is saved
-  await keepNow(e);
-  asking.delete(q.group);
+  try {
+    try { await q.work(run, arg); } catch (err) { failed = err; }
+    // a new team gets its number when it is saved
+    await keepNow(e);
+  } finally {
+    asking.delete(run);
+    leaveLine(run.turn);
+  }
   const some = Object.keys(run.got).length > 0;
   if (some || !failed && !run.stop) keepRun(run, failed ? 'failed' : run.stop ? 'stopped' : 'done', failed?.message);
   run.focus ||= document.activeElement?.id === askId(kind, 'stop');
@@ -110,6 +126,7 @@ async function askTeam(kind) {
   if (failed && !some) throw failed;
 }
 function stopAsking(run) {
+  if (run.turn.state === 'waiting') return cancelTurn(run.turn);
   run.stop = true;
   run.focus = document.activeElement?.id === askId(run.kind, 'stop');
   redraw(run.kind);
@@ -159,7 +176,7 @@ function progress(run) {
   if (count && now - run.drawn > 1500 && !heldRows(box)) { run.drawn = now; redraw(run.kind); }
 }
 /** Everything calculated so far, before the page goes away. */
-addEventListener('pagehide', () => { for (const run of asking.values()) if (run.fresh) keepRun(run, 'running'); });
+addEventListener('pagehide', () => { for (const run of asking) if (run.fresh) keepRun(run, 'running'); });
 
 // ---------------------------------------------------------------------------------------------
 // On the page
@@ -174,22 +191,18 @@ const drawQuestions = () => { if ($('editor')) for (const name of Object.keys(QU
 /** The heading of a question with its buttons, and the answer if there is one: {data, run, old, full, head, notes}. `data` is of the run if it
     has something already, `full` is an answer to the end; `extra` stands before the buttons. */
 function askHead(kind, title, extra = null, tag = 'h2') {
-  const e = ed, about = questionOf(kind), [q, arg] = about, run = askedNow(e.id, kind), a = !run && answersOf(e.id)[kind], can = !trouble(e.model) && !e.error, why = a ? whyStale(e, a, about) : run && run.key !== hash(q.key(e, arg)) ? whyStale(e, run, about) : '', on = a && canContinue(e, a, about), other = !run && asking.get(q.group);
+  const e = ed, about = questionOf(kind), [q, arg] = about, any = askedNow(e.id, kind), waits = any?.turn.state === 'waiting' && any, run = !waits && any, a = !run && answersOf(e.id)[kind], can = !trouble(e.model) && !e.error, why = a ? whyStale(e, a, about) : run?.key && run.key !== hash(q.key(e, arg)) ? whyStale(e, run, about) : '', on = a && canContinue(e, a, about);
   const tried = a?.all > 0 && T('{0} of {1} tried', a.done, a.all), id = what => askId(kind, what);
   const cut = a && !why && (a.state === 'stopped' ? a.all ? T('Stopped: {0} of {1} tried', a.done, a.all) : T('Stopped') : a.state === 'closed' ? [T('Interrupted: the page was closed'), tried].filter(Boolean).join(' · ') : a.state === 'failed' ? [T('The calculation failed: {0}', a.error), tried].filter(Boolean).join(' · ') : '');
   const needs = !a || why || a.state !== 'done';
   return {data: run ? run.show() : a?.data, run, old: !!why, full: a?.state === 'done', head: h('div', {class: 'row spread'}, h(tag, {}, title), h('div', {class: 'row'}, extra, run
     ? [h('span', {id: id('count'), class: 'dim num'}, progressText(run)), h('button', {id: id('stop'), type: 'button', disabled: run.stop, onclick: () => stopAsking(run)}, run.stop ? T('Stopping…') : T('Stop'))]
-    : needs && h('button', {id: id('go'), type: 'button', disabled: !can || !!other, onclick: guard(() => askTeam(kind))}, icon('sort'), on ? T('Continue') : a ? T('Calculate again') : T('Calculate')))),
-  notes: [why && h('p', {class: 'warn small'}, why), cut && h('p', {class: 'small', role: 'status'}, cut), needs && other && h('p', {class: 'dim small'}, T('Another calculation is running:'), ' ', askLink(other)), needs && !run && !can && h('p', {class: 'dim small'}, T('The team cannot be calculated now: the reason is at the top of the page.'))]};
+    : waits ? [inPlace(waits.turn), h('button', {id: id('cancel'), type: 'button', onclick: () => stopAsking(waits)}, T('Do not start'))]
+    : needs && h('button', {id: id('go'), type: 'button', disabled: !can, onclick: guard(() => askTeam(kind))}, icon('sort'), on ? T('Continue') : a ? T('Calculate again') : T('Calculate')))),
+  notes: [why && h('p', {class: 'warn small'}, why), cut && h('p', {class: 'small', role: 'status'}, cut), needs && !run && !waits && !can && h('p', {class: 'dim small'}, T('The team cannot be calculated now: the reason is at the top of the page.'))]};
 }
-/** Leads to a running calculation, also on the page of another team. */
-let landing = null;
-const askLink = run => {
-  const {e, q, arg} = run, href = deskLink(e.id, q.tab?.(arg));
-  return h('a', {class: 'link', href, onclick: () => { landing = q.box; if (location.hash === href) land(); }}, `${q.title(arg)} · ${nameOf(e)}`);
-};
-/** Show the section that a link was about: at once, and again when the timeline above it has its place. */
+let landing = null; // the section of the calculation whose sign was pressed
+/** Show the section that the sign in the header was about: at once, and again when the timeline above it has its place. */
 function land() {
   const box = landing && $(landing);
   if (!landing || !$('editor') || ed.result || ed.error || trouble(ed.model)) landing = null;

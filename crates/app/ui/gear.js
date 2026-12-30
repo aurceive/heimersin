@@ -170,8 +170,11 @@ function swapPiece(k, slot, opts = {}) {
     const b = e.currentTarget, some = found.filter(i => i !== now).slice(0, 40);
     let done = 0;
     b.disabled = true;
-    const got = await slotGains(member, slot, all5, some, () => box.isConnected && $('dialog').open, () => { b.lastChild.textContent = T('{0} of {1}', ++done, some.length); }).finally(() => { b.disabled = false; });
-    if (!box.isConnected || !$('dialog').open) return;
+    const turn = {name: () => T('Order by team damage'), href: location.hash, part: () => done / some.length, count: () => T('{0} of {1}', done, some.length)}, going = () => box.isConnected && $('dialog').open;
+    const work = inLine(turn, () => { const tell = () => { b.lastChild.textContent = turn.count(); }; tell(); return slotGains(member, slot, all5, some, going, () => { done++; tell(); }); }).finally(() => { b.disabled = false; });
+    if (turn.state === 'waiting') b.lastChild.textContent = placeInLine(turn);
+    const got = await work;
+    if (!got || !box.isConnected || !$('dialog').open) return;
     Object.assign(v, {sort: 'dmg', up: false});
     swapPiece(k, slot, {...opts, gains: got});
   }));

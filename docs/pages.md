@@ -15,7 +15,7 @@ sections, and direct buttons lead across. Shared things have their own color.
 | **My teams** | `#own` | own teams in three groups by their [kind](#kinds-of-teams); variants of one kind on the same characters are one stack |
 | An own team | `#edit/<variant>/<tab>` | tabs: Team, one per character, Rotation; several rotations can be kept there, one is chosen |
 | **Search**: Strongest team | `#search/team?who=<characters>&main=<one of them>&level=<level>` | the best teams of owned characters around the chosen ones, with rotations ([search/teams.md](search/teams.md)); the last five searches are kept in the browser |
-| **Search**: Rotation | `#search/rotation` | the running search for a rotation. `#search` opens the search that runs, or else the last one |
+| **Search**: Rotation | `#search/rotation/<search>` | one search for a rotation, waiting, running or ended; until the page is closed. Without `<search>` the one that runs or the last one. `#search` opens the search that runs, or else the last one |
 | **Characters** | `#characters` | the whole catalog, own characters marked |
 | **Weapons** | `#weapons` | the whole catalog, own copies marked; "Mine" lists the copies |
 | **Artifacts** | `#artifacts` | the inventory |
@@ -54,10 +54,20 @@ leads to the character in that team, and one button there leads here. A card of 
 - **An answer belongs to the team.** The last one to each question is kept in this browser for the 20 teams used last, long lists cut to the best 24. When the browser has no
   space, the oldest answers go first, never teams or the inventory.
 - **An answer for something else stays and says so:** the team, the inventory or the simulator has changed since. Such numbers are not continued, only counted again.
-- **A button that waits for another calculation** names it and leads to it.
 
-The code: `crates/app/ui/answers.js`; the strongest team keeps its own in `strongest.js`. One line for all calculations and a list of runs are planned in
-[briefs/search.md](briefs/search.md).
+**One line for all of them**, because each takes all the threads. Nothing is refused:
+
+- **One calculation goes at a time.** The next one says "Next in line", starts by itself and can be cancelled until then. Both pages of Search list the runs that wait. The line
+  lives as long as the page: after a reload nothing in it starts.
+- **What is asked in place goes before the runs**, for nobody waits 16 minutes for a 7-second answer: the questions about a team, "Pick my artifacts", "Order by team damage",
+  "Compare teams". The run (a strongest team, a better rotation, "Calculate more" of the Base) pauses together with its clock, so its time limit stays whole. It finishes the
+  pieces in work first, so both may go for up to 9 s.
+- **A team's own DPS and its timeline never wait.**
+- **The sign before Settings** shows what goes now: a ring, the name, the time left, "+1" for those waiting. A press leads there. A run that has ended is "done" there until it
+  is opened; one that was stopped is not mentioned.
+
+The code: `crates/app/ui/line.js` is the line and the sign, `answers.js` the questions about a team; the strongest team keeps its own results in `strongest.js`. A list of runs is
+planned in [briefs/search.md](briefs/search.md).
 
 ## Kinds of teams
 

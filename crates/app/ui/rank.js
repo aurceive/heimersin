@@ -19,7 +19,7 @@ function contenders(x, kind) {
 }
 const putContender = (kind, r) => y => { if (kind === 'sets') y.sets = [{key: r.key, count: 4}]; else { Object.assign(y, {weapon: r.key, refine: r.refine, params: clone(pick[r.key].params)}); setLevel(y, 'arm', r.level); } };
 const wearsIt = (x, kind, r) => kind === 'sets' ? x.sets.length === 1 && x.sets[0].key === r.key && x.sets[0].count > 3 : x.weapon === r.key && x.refine === r.refine && (x.arm || [90, 90]) + '' === r.level + '';
-QUESTIONS.rank = {group: 'rank', title: ([k, kind]) => `${T('What to replace it with')}: ${kind === 'sets' ? T('Artifact sets') : T('Weapons')}, ${character(k).name}`, box: 'ed-ranks', tab: ([k]) => k, key: (e, [k, kind]) => rankKey(e, k, kind), stock: (e, [, kind]) => kind === 'weapon' && 'weapons', draw: () => drawRanks(), work: async (run, [k, kind]) => {
+QUESTIONS.rank = {title: ([k, kind]) => `${T('What to replace it with')}: ${kind === 'sets' ? T('Artifact sets') : T('Weapons')}, ${character(k).name}`, box: 'ed-ranks', tab: ([k]) => k, key: (e, [k, kind]) => rankKey(e, k, kind), stock: (e, [, kind]) => kind === 'weapon' && 'weapons', draw: () => drawRanks(), work: async (run, [k, kind]) => {
   const m = played(run.e.model), i = m.characters.findIndex(x => x.key === k), list = contenders(m.characters[i], kind), got = [];
   run.all = list.length;
   run.show = () => got.length ? {out: got.filter(r => r === null).length, rows: list.map((c, n) => got[n] && {...c, dps: got[n].mean, ...wearsIt(m.characters[i], kind, c) && {worn: true}}).filter(Boolean).sort((a, b) => b.dps - a.dps)} : null;
@@ -50,6 +50,7 @@ const weaponOrSet = (kind, key) => kind === 'sets' ? setName(key) : weapon(key).
 
 /** The team's damage with each of these artifacts (numbers in the inventory) in the slot: a map of gains against now. */
 async function slotGains(k, slot, five, list, going, step) {
+  if (!going()) return new Map();
   const m = played(ed.model), i = m.characters.findIndex(x => x.key === k), rest = five.filter(y => y.slotKey !== slot), was = await playOne(m, ed.lag);
   if (was.error) throw new Error(explain(was.error));
   const got = await playMany(list.map(n => { const c = clone(m); wearArtifacts(c.characters[i], [...rest, mine.artifacts[n]]); return c; }), ed.lag, going, step);
@@ -76,7 +77,10 @@ function compareDialog(first) {
   const count = guard(async () => {
     const t = ++turn, need = playable.filter(x => chosen.has(x.id) && !fights.has(x.id)), lag = LAGS[0];
     draw();
-    const got = await playMany(need.map(x => x.model), lag, () => t === turn && $('dialog').open, () => {});
+    const going = () => t === turn && $('dialog').open && box.isConnected, seat = {name: () => T('Compare teams'), href: location.hash}, work = need.length ? inLine(seat, () => playMany(need.map(x => x.model), lag, going, () => {})) : [];
+    if (seat.state === 'waiting') box.prepend(inPlace(seat));
+    const got = await work;
+    if (!got) return;
     need.forEach((x, i) => { if (got[i] !== undefined) fights.set(x.id, got[i]); });
     if (t === turn) draw();
   });

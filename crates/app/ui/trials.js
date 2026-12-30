@@ -4,9 +4,9 @@
 // combinations of Stellar Optimizer (docs/interface.md). Every number is played in the same 300 fights.
 // Loaded before base.js and uses its pieces when called.
 
-// They share the engine of answers.js and run one at a time.
+// They share the engine of answers.js.
 
-const trial = (name, title, more) => { QUESTIONS[name] = {group: 'trials', title: () => T(title), box: 'ed-' + name, key: e => flat(played(e.model)) + e.lag, ...more}; };
+const trial = (name, title, more) => { QUESTIONS[name] = {title: () => T(title), box: 'ed-' + name, key: e => flat(played(e.model)) + e.lag, ...more}; };
 /** A gain against now: coloured only when it is larger than its error. */
 const gainText = g => g ? h('b', {class: 'num ' + (Math.abs(g[0]) < .0005 ? 'dim' : g[0] > g[1] ? 'good' : g[0] < -g[1] ? 'bad' : 'dim'), title: `± ${pct(g[1])}`}, (g[0] > 0 ? '+' : '') + pct(g[0])) : h('span', {class: 'dim', title: T('Cannot be played: not enough energy or something the simulator lacks.')}, '—');
 

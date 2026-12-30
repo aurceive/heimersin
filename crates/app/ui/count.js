@@ -1,7 +1,9 @@
 'use strict';
 // Calculations in this browser: workers with the ananke module (docs/browser.md). They run while the tab is open, on any page.
 
-const counting = {on: false, title: '', href: '', done: 0, all: 0, last: null, error: ''};
+const counted = new Map(); // by key: {turn, stop, done, all, error}, of this page session
+/** One that runs or waits now. */
+const countOn = c => !!c && ['running', 'paused', 'waiting'].includes(c.turn.state);
 let onCount = () => {};
 let pool = null;
 
@@ -40,33 +42,43 @@ async function engineAsk(a, limit) {
   }
 }
 
-/** Work in batches: `next()` gives the next jobs, `run(job)` does one. Ends when there are no jobs or Stop is pressed. */
-async function countAll(title, next, run) {
-  if (counting.on) throw new Error(T('A calculation is already running: {0}', counting.title));
-  Object.assign(counting, {on: true, title, href: location.hash, done: 0, all: 0, last: null, error: ''});
-  onCount();
+/** Work in batches in its turn: `next()` gives the next jobs, `run(job)` does one. Ends when there are no jobs or it is stopped.
+    `about`: {key, name(), about(), href}. */
+async function countAll({key, ...about}, next, run) {
+  if (countOn(counted.get(key))) return;
+  const c = {turn: {...about, part: () => c.all ? c.done / c.all : 0, count: () => T('{0} of {1}', c.done, c.all), here: () => location.hash === about.href}, stop: false, done: 0, all: 0, error: ''};
+  counted.set(key, c);
+  const turn = enterLine(c.turn);
+  onCount(false, true);
+  if (!await turn) { counted.delete(key); onCount(false, true); return; }
+  onCount(false, true);
   try {
-    for (;;) {
+    while (!c.stop) {
       const jobs = await next();
-      if (!jobs.length || !counting.on) break;
-      counting.all += jobs.length;
+      if (!jobs.length || c.stop) break;
+      c.all += jobs.length;
       onCount();
       pool ||= makePool();
       await Promise.all(Array.from({length: Math.min(pool.n, jobs.length)}, async () => {
-        while (counting.on && jobs.length) {
-          const j = jobs.shift();
-          try { counting.last = await run(j); } catch (e) { counting.error = e.message; }
-          counting.done++;
+        for (;;) {
+          await lineGate(c.turn);
+          if (c.stop || !jobs.length) break;
+          try { await run(jobs.shift()); } catch (e) { c.error = e.message; }
+          c.done++;
           onCount();
         }
       }));
-      if (!counting.on) break;
     }
   } catch (e) {
-    counting.error = e.message;
+    c.error = e.message;
   } finally {
-    counting.on = false;
+    leaveLine(c.turn, {quiet: c.stop});
     onCount(true);
   }
 }
-const stopCount = () => { counting.on = false; onCount(); };
+function stopCount(c) {
+  if (c.turn.state === 'waiting') return cancelTurn(c.turn);
+  c.stop = true;
+  openGate(c.turn);
+  onCount(false, true);
+}
