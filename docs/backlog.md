@@ -37,7 +37,7 @@ Found by the `design-lead` agent on 2026-12-30, in order of importance. A brief 
 
 | № | Task | Done when |
 | --- | --- | --- |
-| У3 | "Who else could play" and "What to pull for" show the best so far, the time left, and keep it after Stop. Now Stop throws everything away, and a full run takes over two minutes | nothing calculated is lost by stopping |
+| У3 | "Who else could play" and "What to pull for" show the best so far, the time left, and keep it after Stop. Now Stop throws everything away, and a full run takes over two minutes. The same loss after opening another team and after a reload | step 1 of [briefs/search.md](briefs/search.md) |
 | У4 | Weapons are chosen by what they do to the team's damage, as artifacts are ("Order by team damage"); the catalog shows ATK and the second stat | both windows of weapons have the order |
 | У5 | "Pick my artifacts" is the main button even for a visitor without artifacts, who can only import there | without artifacts the main button is one that works |
 | У6 | Small: a press on the weapon of a team card does nothing (task 6 has one action more) | |
@@ -51,7 +51,7 @@ The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.
 | № | Task | Done when |
 | --- | --- | --- |
 | М4 | Own teams stand fifth in the navigation, after three lists; on a phone they are out of sight | Base, My teams, Search, then the inventory; on a phone the inventory is one item |
-| М5 | Search has nothing to start and forgets its runs on reload. With У3; needs a brief | one rule for all long calculations, and a list of runs with their teams |
+| М5 | Search as a place for questions and runs, and one rule for all long calculations. Steps 2–4 of [briefs/search.md](briefs/search.md); step 1 is У3 | the brief says |
 | М6 | A team of the Base and an own one have different tabs | the same tabs in the same order, copying keeps the tab |
 | М7 | A copy of a Base team shows "Calculate" where the Base already has rankings | the numbers of the Base are there at once and marked as its own |
 | М8 | Weapons shows only owned ones, though [pages.md](pages.md) promises a catalog; no way from a weapon to those who play it | Mine / All, and the teams of the Base in the weapon's window |
