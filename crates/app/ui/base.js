@@ -116,7 +116,8 @@ let guarded = null;
 const openTiles = () => document.querySelector('dialog.pick-window[open]');
 /** Called when a window has opened or closed. */
 function syncGuard() {
-  const open = openTiles() || $('dialog')?.open && !windowAt();
+  // a window with an address has its entry already; what is opened over it, inside it, needs one like any other
+  const d = $('dialog'), open = openTiles() || d?.open && (!windowAt() || d.back);
   if (open && guarded === null) { guarded = location.hash; history.pushState({...history.state, layer: true}, ''); }
   else if (!open && guarded !== null) { guarded = null; history.back(); }
 }
@@ -139,7 +140,12 @@ const listSpots = {};
 
 /** The window was closed by itself: the address follows. Its entry remembers the page it was opened from. */
 function leaveWindow() {
-  if (history.state?.over !== undefined) return history.back();
+  if (history.state?.over !== undefined) {
+    // closed together with what was over it, which has an entry too
+    const n = guarded === null ? 1 : 2;
+    guarded = null;
+    return history.go(-n);
+  }
   const {page} = windowAt();
   under = null;
   history.replaceState(null, '', listHref(page));

@@ -331,14 +331,17 @@ function dialog(...kids) {
     d.addEventListener('pointerdown', e => { outside = beyond(e); });
     d.addEventListener('click', e => { if (outside && beyond(e)) shut(); });
     d.addEventListener('cancel', e => { if (e.target === d) { e.preventDefault(); shut(); } });
+    // after a Back the browser may refuse to let `cancel` be prevented and close the whole window, so a level is left by the key
+    // on the window: the focus is on the body once the pressed button is redrawn
+    addEventListener('keydown', e => { if (e.key === 'Escape' && d.open && d.back && !e.defaultPrevented && !document.querySelector('dialog.pick-window[open], .menu') && !(e.target.type === 'search' && e.target.value)) { e.preventDefault(); shut(); } });
     d.addEventListener('close', () => {
       // another window has taken its place
       if (d.open) return;
-      syncGuard();
       document.body.append($('tip'));
       d.about = null;
       if (windowAt()) leaveWindow();
       else if (behind) { behind = false; route(); }
+      syncGuard();
     });
   }
   Object.assign(d, {className: '', back: null, about: null, leave: null});
@@ -347,7 +350,8 @@ function dialog(...kids) {
   $('hint')?.remove();
   d.replaceChildren(...kids.flat(9).filter(Boolean), tip);
   if (!d.open) d.showModal();
-  syncGuard();
+  // after `back` is set, which the caller does next
+  queueMicrotask(syncGuard);
 }
 /** The page behind the dialog is out of date and is redrawn when it closes. */
 let behind = false;
