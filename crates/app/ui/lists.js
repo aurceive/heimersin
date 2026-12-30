@@ -170,13 +170,16 @@ function giveTo(m, part, i, who) {
   if (who) for (const y of m[part]) if (y !== x && y.location && wearer(y.location) === wearer(who) && same(y)) y.location = was;
   x.location = who;
 }
-/** Who wears it: a button with their face, and a list to choose another. */
+/** Who wears it: their face and name lead to them, and a button beside gives the thing to another. */
 function wearerButton(part, i, done) {
   const x = mine[part][i], cls = part === 'weapons' && arms[low(x.key)]?.class;
-  return h('button', {type: 'button', class: 'who-wears', 'aria-haspopup': 'true', onclick: () => {
+  const give = () => {
     const own = mine.characters.map(c => ({c, k: low(c.key)})).filter(({k}) => everyone[k] && (!cls || everyone[k].weapon === cls)).sort((a, b) => newer(a.k, b.k));
     tilePick({title: T('Who wears it'), search: own.length > 8 && T('Name'), list: [{key: '', face: iconTile(icon('bag')), text: T('Inventory'), now: !x.location}, ...own.map(({c, k}) => ({...characterOption(k), key: wearer(c.key) === 'traveler' ? 'Traveler' : c.key, now: !!x.location && whose(x) === k}))], on: to => putMine(m => giveTo(m, part, i, to), done)});
-  }}, x.location ? [face(whose(x), 'round'), h('span', {}, character(whose(x)).name)] : [h('span', {class: 'badge-icon'}, icon('bag')), h('span', {class: 'dim'}, T('Inventory'))], icon('down'));
+  };
+  if (!x.location) return h('button', {type: 'button', class: 'who-wears', 'aria-haspopup': 'dialog', onclick: give}, h('span', {class: 'badge-icon'}, icon('bag')), h('span', {class: 'dim'}, T('Inventory')), icon('down'));
+  const k = whose(x), who = [face(k, 'round'), h('span', {}, character(k).name)];
+  return h('span', {class: 'wearer'}, everyone[k] ? h('a', {class: 'btn who-wears', href: characterHref(k)}, who) : h('span', {class: 'who-wears'}, who), tool('swap', T('Give to another'), give, {class: 'give', 'aria-haspopup': 'dialog'}));
 }
 const lockButton = (part, i, done) => tool(mine[part][i].lock ? 'lock' : 'unlock', mine[part][i].lock ? T('Locked') : T('Unlocked'), () => putMine(m => { m[part][i].lock = !m[part][i].lock; }, done), {class: 'lock', 'aria-pressed': String(!!mine[part][i].lock)});
 const deleteButton = (part, i, name, done) => { const x = mine[part][i]; return tool('bin', x.lock ? T('Locked: unlock it to delete') : T('Delete'), () => putMine(m => m[part].splice(i, 1), done, T('Deleted: {0}', name)), {class: 'risky', disabled: !!x.lock}); };
@@ -213,7 +216,7 @@ function pageCharacters() {
   const card = x => {
     const c = mineCharacter(x.key), b = has[x.key];
     const teams = b ? h('a', {class: 'teams-of', href: '#base?c=' + x.key, title: T('Teams in the Base')}, icon('team'), many(b.n, 'team', 'teams'), h('b', {}, int(b.best))) : !c && h('span', {class: 'dim'}, T('no teams yet'));
-    return h('article', {class: 'character-card' + (c ? '' : ' far'), style: tint(x.key)}, h('button', {type: 'button', class: 'cover', 'aria-label': c ? T('{0}: yours, C{1}', x.name, c.constellation) : T('{0}: mark as yours', x.name), onclick: () => ownCharacter(x.key)}),
+    return h('article', {class: 'character-card' + (c ? '' : ' far'), style: tint(x.key)}, h('a', {class: 'cover', href: characterHref(x.key) + listHref('characters').slice('#characters'.length), 'aria-label': c ? T('{0}: yours, C{1}', x.name, c.constellation) : x.name}),
       h('div', {class: 'character-top'}, cardPicture(x.key), picture('characters', twinKey(x.key)) || h('b', {class: 'letter'}, x.name[0]), h('div', {}, h('h3', {}, icon(x.element), x.name, favs.has(x.key) && icon('heart', 'liked')), stars(x.rarity), c && h('div', {class: 'tags'}, levelTag(c.level), consBadge(c.constellation), talentTag(['auto', 'skill', 'burst'].map(t => c.talent[t]))))),
       c && gearTiles(x.key), h('div', {class: 'character-foot'}, c && h('span', {class: 'dim cut'}, setLine(x.key)), teams));
   };
@@ -253,7 +256,7 @@ function characterGrid(title, {on, off = () => '', list, now, note, mineFirst, t
   dialog(dialogHead(title), note && empty(note), h('div', {class: 'list-bar'}, searchField(T('Search characters'), '', q => { v.q = q; fill(); }), elementToggles(v.el, fill), classToggles(v.kind, fill), starToggles([5, 4], v.star, fill)), box, got && h('div', {class: 'foot'}, places));
   $('dialog')?.classList.add('wide-dialog');
 }
-const addCharacter = () => characterGrid(T('Add character'), {on: k => { if (!mineCharacter(k)) putMine(m => m.characters.push(newCharacter(k)), () => { behind = true; }); ownCharacter(k); }});
+const addCharacter = () => characterGrid(T('Add character'), {on: k => { if (!mineCharacter(k)) putMine(m => m.characters.push(newCharacter(k)), () => { behind = true; }); go(characterHref(k)); }});
 
 // ---------------------------------------------------------------------------------------------
 // Weapons
