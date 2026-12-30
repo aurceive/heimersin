@@ -74,7 +74,7 @@ const RU = {
   'Other constellations': 'На других созвездиях',
   'Incomplete teams': 'Неполные отряды',
   'Team Base': 'База отрядов',
-  'Same conditions for every team, baseline constellations': 'Условия у всех одинаковые, созвездия на базовой линии',
+  'Same conditions for every team, baseline constellations': 'Одни условия, созвездия базовой линии',
   'Show all': 'Показать все',
   'no teams yet': 'отрядов ещё нет',
   'Name': 'Имя',

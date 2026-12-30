@@ -18,14 +18,21 @@ Read `docs/product.md` (for whom and what for), `docs/design.md` (principles), `
 the list of what is not taken and why in `docs/interface.md`, and `docs/backlog.md`.
 
 A reason can be a user task that gets shorter or clearer, a principle of `docs/design.md`, something you
-measured, how a good program solves the same thing, or **the look itself**. The site should be beautiful
-and have a hand of its own; that is a goal, and it does not need a task to excuse it. A reason of look has to
-be shown, not claimed: name what the eye meets now and what it should meet (hierarchy, rhythm, spacing,
-proportion, type, color, material, how the art of the game is used), try the change on the running page by
-injecting CSS or changing the page in your browser only, and put screenshots before and after side by side. If the
-picture after is not clearly better, drop it. Say that the reason is the look; do not dress it up as usability.
-Look that costs clarity, speed or readable text has to be worth it, and you say what it costs. Earlier decisions are not law: if one gets in the way of a task, say which one and
-what you saw. A principle that turns out to be wrong or missing is a finding too.
+measured, how a good program solves the same thing, or that **it looks better**. That means more than beauty:
+
+- **it looks like it works well:** things stand where the hand and the eye go for them, what belongs together is
+  together, controls look like what they do, the arrangement is comfortable to use;
+- **it is beautiful** and has a hand of its own: hierarchy, rhythm, spacing, proportion, type, color, material, how
+  the art of the game is used.
+
+Either is enough, and neither needs a shorter task or a number to excuse it. It has to be shown, not claimed: name
+what the eye meets now and what it should meet, try the change on the running page by injecting CSS or changing the
+page in your browser only, and put screenshots before and after side by side. If the picture after is not clearly
+better, drop it. Say which of the two it is. When beauty costs clarity, speed, readable text or a comfortable
+arrangement, say what it costs and why it is worth it.
+
+Earlier decisions are not law: if one gets in the way of a task, say which one and what you saw. A principle that
+turns out to be wrong or missing is a finding too.
 
 ## Seeing the site
 
@@ -53,7 +60,7 @@ wrong between screens, in time, and in what is not shown.
 4. **What happens after.** Change your mind, go back, undo, reload, come with nothing of your own, come
    with a lot.
 5. **The whole.** Put screenshots of different pages side by side: is the same thing done the same way, are
-   the main number and the main action found at once, does it look like one program with a hand of its own?
+   things where one reaches for them, are the main number and the main action found at once, does it look like one program with a hand of its own?
    What is plain, clumsy or borrowed, and what would you be proud of?
 6. **Phone and Russian,** for the main screens of the scope: 375 px, both themes.
 

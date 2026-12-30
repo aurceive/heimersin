@@ -59,11 +59,16 @@ function buildStats(x) {
 }
 const armTile = x => h('span', {class: 'tile r' + (weapon(x.weapon).rarity || arms[x.weapon]?.rarity || 3), title: `${weapon(x.weapon).name}, R${x.refine}`}, picture('weapons', x.weapon), h('b', {}, 'R' + x.refine));
 const suitTile = p => h('span', {class: 'tile suit', title: `${p.count}× ${setName(p.key)}`}, picture('sets', p.key + '_flower') || picture('sets', p.key + '_circlet') || icon('flower'), h('b', {}, p.count));
-/** A character in a team's card; the gear is shown if it is known, and in a `mixed` team where it comes from. */
-const memTile = (x, to, mixed) => h('span', {class: 'mem', style: tint(x.key)}, h(to ? 'a' : 'span', {href: to?.(x.key), 'aria-label': to && character(x.key).name, class: 'mem-pic r' + (character(x.key).rarity || 5)}, picture('characters', twinKey(x.key)) || h('b', {class: 'letter'}, character(x.key).name[0]), h('span', {class: 'mem-el'}, icon(character(x.key).element)), x.cons != null && h('span', {class: 'cons'}, T('C{0}', x.cons))),
-  x.cons != null && h('span', {class: 'mem-level'}, T('Lv.'), ' ', (x.level || [90])[0]), h('strong', {title: character(x.key).name + (mixed ? '. ' + T(KINDS[x.linked ? 'mine' : 'free'][1]) : '')}, mixed && icon(KINDS[x.linked ? 'mine' : 'free'][0]), mixed && ' ', character(x.key).name),
-  x.weapon && h('span', {class: 'mem-gear'}, armTile(x), (x.sets || []).map(suitTile)), x.weapon && h('span', {class: 'mem-mains'}, [['Sands', x.sands], ['Goblet', x.goblet], ['Circlet', x.circlet]].map(([n, k]) => k && h('span', {title: `${T(n)}: ${stat(k)}`}, statIcon(k)))));
-/** Four portraits in a row. */
+/** A character in a team's card: a part of the common strip of portraits, and the gear below it if it is known. In a `mixed` team it is marked
+    where the build comes from. The level is written only when it is not 90. */
+const memTile = (x, to, mixed) => {
+  const c = character(x.key), from = mixed && KINDS[x.linked ? 'mine' : 'free'], level = (x.level || [90])[0];
+  return h('span', {class: 'mem', style: tint(x.key)},
+    h(to ? 'a' : 'span', {href: to?.(x.key), 'aria-label': to && c.name, class: 'mem-pic', title: c.name + (from ? '. ' + T(from[1]) : '')}, picture('characters', twinKey(x.key)) || h('b', {class: 'letter'}, c.name[0]), x.cons != null && level !== 90 && h('span', {class: 'mem-level'}, T('Lv.'), ' ', level),
+      icon(c.element), h('strong', {}, from && icon(from[0]), h('span', {class: 'cut'}, c.name), x.cons != null && h('small', {}, T('C{0}', x.cons)))),
+    x.weapon && h('span', {class: 'mem-gear'}, armTile(x), (x.sets || []).map(suitTile)), x.weapon && h('span', {class: 'mem-mains'}, [['Sands', x.sands], ['Goblet', x.goblet], ['Circlet', x.circlet]].map(([n, k]) => k && h('span', {title: `${T(n)}: ${stat(k)}`}, statIcon(k)))));
+};
+/** Four portraits as one strip. */
 const four = (characters, to, mixed) => h('span', {class: 'four'}, characters.map(x => memTile(x, to, mixed)));
 
 /** Which set is on which slot: the goblet is the piece that usually comes from elsewhere. */
@@ -104,6 +109,7 @@ function teamBar(v, teams, sorts, fill) {
   const have = mine.characters.length > 0 && h('button', {type: 'button', class: 'press', 'aria-pressed': String(v.have), title: T('Every character of the team is yours'), onclick: e => { v.have = !v.have; e.currentTarget.setAttribute('aria-pressed', String(v.have)); fill(); }}, icon('user'), T('I have everyone'));
   const looks = h('div', {class: 'joined', role: 'group', 'aria-label': T('View')}, [[false, 'cards', T('Cards')], [true, 'rows', T('Rows')]].map(([r, ic, name]) => tool(ic, name, e => { rowView = r; localStorage.setItem('teams', r ? 'rows' : 'cards'); for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); fill(); }, {class: 'press', 'aria-pressed': String(rowView === r)})));
   const bar = listBar([searchField(T('Search teams'), v.q, q => { v.q = q; fill(); }), button, chips, elementToggles(v.el, fill), have], sorter(sorts, v, fill), () => { Object.assign(v, {q: '', who: new Set(), el: new Set(), have: false}); route(); }, looks);
+  bar.row.classList.add('team-bar');
   return bar;
 }
 /** A team in a list. `characters` are builds or just keys, `foot` what stands below, `acts` its buttons,
@@ -140,8 +146,15 @@ function pageTeams() {
     bar.count(list.length, baseTeams.length);
   };
   const bar = teamBar(v, baseTeams.map(s => s.characters), [['dps', 'DPS'], ['rotations', T('Rotations')], ['name', T('Name')]], fill);
+  const head = pageHead(T('Team Base'), baseTeams.length, h('span', {class: 'dim'}, T('Same conditions for every team, baseline constellations')));
+  // on a phone there is room for the order and the view beside the title
+  const order = bar.row.querySelector('.order'), end = order.parentNode, phone = matchMedia('(max-width:640px)'), place = () => (phone.matches ? head : end).append(order);
+  head.classList.add('base-head');
+  place();
+  phone.addEventListener('change', place);
+  addEventListener('hashchange', () => phone.removeEventListener('change', place), {once: true});
   fill();
-  return [pageHead(T('Team Base'), baseTeams.length, h('span', {class: 'dim'}, T('Same conditions for every team, baseline constellations'))), bar.row, box];
+  return [head, bar.row, box];
 }
 
 // ---------------------------------------------------------------------------------------------
