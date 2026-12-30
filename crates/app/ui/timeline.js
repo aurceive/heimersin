@@ -93,7 +93,7 @@ function timeline(m, d, mean, href, each, brief = false) {
   const mark = h('b', {hidden: true}), dealt = h('div', {class: 'stretch-told num', role: 'status', hidden: true}), ruler = d.ribbon && stretch(m, d.ribbon, end, mark, dealt, {began: () => { scroll.classList.add('by-hand'); scroll.focus({preventScroll: true}); }, edge: e => { const r = scroll.getBoundingClientRect(); scroll.scrollLeft += e.clientX > r.right - 16 ? 14 : e.clientX < r.right - wide + 16 ? -14 : 0; }});
   const extra = h('div', {class: 'extra'}), after = h('div', {class: 'stack'}), told = h('span', {class: 'dim num', role: 'status'});
   const inner = h('div', {class: 'fight-line', style: `--s:${pc(300)}%`}, h('div', {class: 'lane axis'}, h('span', {class: 'name'}), h('div', {class: 'track'}, ticks, ruler?.box)), order.map(lane), !brief && d.ribbon && h('div', {class: 'fold'}, more), extra, h('div', {class: 'borders', 'aria-hidden': 'true'}, starts.slice(1).map(f => h('i', {style: `left:${pc(f)}%`})), mark));
-  const scroll = h('div', {class: 'fight-scroll', tabindex: '0', role: 'group', 'aria-label': T('Fight timeline'), onscroll: () => { cut(); moved(); }, onblur: () => scroll.classList.remove('by-hand'), onkeydown: e => { scroll.classList.remove('by-hand'); if (e.shiftKey && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); keep(ruler?.step(e.key === 'ArrowRight' ? 30 : -30, sight.scale !== 'all' && !sight.off ? starts[sight.round] : scroll.scrollLeft / speed, (scroll.scrollLeft + wide) / speed)); return; } if (facts && /^Arrow/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); step(/Right|Down/.test(e.key) ? 1 : -1, /Up|Down/.test(e.key)); return; } if (e.key === 'Enter' && e.target === scroll && panel?.now()) { e.preventDefault(); whyOpen = true; panel.draw(panel.now()); panel.box.focus({preventScroll: true}); return; } if (e.key === 'Escape' && panel?.now()) { e.stopPropagation(); choose(null); return; } if (e.key === 'Escape' && !mark.hidden) { e.stopPropagation(); ruler.clear(); return; } const to = {Home: 0, End: scroll.scrollWidth}[e.key]; if (to !== undefined && !e.ctrlKey && !e.metaKey) { e.preventDefault(); scroll.scrollLeft = to; } }}, inner);
+  const scroll = h('div', {class: 'fight-scroll', tabindex: '0', role: 'group', 'aria-label': T('Fight timeline'), onscroll: () => { cut(); moved(); }, onblur: () => scroll.classList.remove('by-hand'), onkeydown: e => { scroll.classList.remove('by-hand'); if (e.shiftKey && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); keep(ruler?.step(e.key === 'ArrowRight' ? 30 : -30, sight.scale !== 'all' && !sight.off ? starts[sight.round] : scroll.scrollLeft / speed, (scroll.scrollLeft + wide) / speed)); return; } if (facts && e.target === scroll && /^Arrow/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); step(/Right|Down/.test(e.key) ? 1 : -1, /Up|Down/.test(e.key)); return; } if (e.key === 'Enter' && e.target === scroll && panel?.now()) { e.preventDefault(); whyOpen = true; panel.draw(panel.now()); panel.box.focus({preventScroll: true}); return; } if (e.key === 'Escape' && !mark.hidden && !panel?.now()) { e.stopPropagation(); ruler.clear(); return; } const to = {Home: 0, End: scroll.scrollWidth}[e.key]; if (to !== undefined && !e.ctrlKey && !e.metaKey) { e.preventDefault(); scroll.scrollLeft = to; } }}, inner);
 
   // what is chosen and why it is so
   const facts = d.ribbon?.why && reasons(d, list, starts, end);
@@ -112,7 +112,7 @@ function timeline(m, d, mean, href, each, brief = false) {
     for (const [f, e] of blocks) { e.classList.toggle('on', act?.from === f && pick.kind === 'act'); e.classList.toggle('cause', act?.from === f && pick.kind === 'hit'); }
     marked();
     if (!pick) { if (inside) scroll.focus({preventScroll: true}); return; }
-    if (x) { if (x.to && (x.to - x.from) * speed < wide) keep(x.to); keep(x.from ?? x.f); }
+    if (x) { const f = x.from ?? x.f, left = scroll.scrollLeft / speed; if (f < left || f > left + wide / speed) { Object.assign(sight, {round: x.round, off: 0}); place(); } if (x.to && (x.to - x.from) * speed < wide) keep(x.to); keep(x.from ?? x.f); }
     reveal();
   };
   /** The panel stands at the bottom of the window: bring all the lanes above it, or if they do not fit, the one the choice is about. */
@@ -131,7 +131,7 @@ function timeline(m, d, mean, href, each, brief = false) {
     const n = facts.acts.findIndex(x => x.round === sight.round);
     if (n >= 0) choose({kind: 'act', n});
   };
-  const panel = facts && whyPanel(d, facts, {choose, step, reveal});
+  const panel = facts && whyPanel(d, facts, {choose, step, reveal, round: () => sight.round});
   /** A press on a lane: on a block or beside a hit. */
   const press = (k, e) => {
     if (!facts) return;
@@ -212,7 +212,7 @@ function timeline(m, d, mean, href, each, brief = false) {
   const scales = SCALES.map(([k, name]) => h('button', {type: 'button', 'aria-pressed': String(sight.scale === k), onclick: e => { sight.scale = k; sight.off = 0; for (const b of scales) b.setAttribute('aria-pressed', String(b === e.currentTarget)); lay(); }}, T(name)));
   const same = new Map(); // what differs, and in which rounds
   gaps.forEach((g, i) => { const text = g.join(', '); if (text) same.set(text, [...same.get(text) || [], i + 1]); });
-  const box = h('div', {class: 'stack fight'},
+  const box = h('div', {class: 'stack fight', onkeydown: e => { if (e.key === 'Escape' && panel?.now()) { e.stopPropagation(); choose(null); scroll.focus({preventScroll: true}); } }},
     h('div', {class: 'row spread'}, h('div', {class: 'seg', role: 'group', 'aria-label': T('Scale')}, scales), h('div', {class: 'fight-told'}, told, dealt)),
     h('div', {class: 'lanes'}, strip, scroll),
     panel?.box,
@@ -278,7 +278,7 @@ function hitLine(k, R, end, top) {
   const hits = hitsOf(k, R, end), box = h('div', {class: 'hit-line', role: 'img', 'aria-label': T('Hits of {0}: {1}', character(k).name, hits.reduce((s, x) => s + x.all.length, 0))}, hitPath(hits, end, top));
   box.addEventListener('pointermove', e => {
     const r = box.getBoundingClientRect(), one = r.width / end, f = (e.clientX - r.left) / one, x = hits.reduce((a, b) => !a || Math.abs(b.f - f) < Math.abs(a.f - f) ? b : a, null);
-    box.title = x && Math.abs(x.f - f) * one < 5 ? [`${point((x.f / 60).toFixed(1))} ${T('s')}`, ...x.all.map(([n, v]) => `${n}: ${int(v)}`)].join('\n') : '';
+    box.title = x && Math.abs(x.f - f) * one < 5 ? [`${point((x.f / 60).toFixed(1))} ${T('s')}`, ...x.all.map(([n, v]) => `${hitName(n)}: ${int(v)}`)].join('\n') : '';
   });
   return box;
 }

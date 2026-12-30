@@ -32,7 +32,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 22 | Search for a better rotation of a known team | any page | 4: Search, Choose a team, the team, Start the search |
 | 23 | See what an earlier search has found | any page | 2: Search, the run |
 | 24 | See what to replace a weapon with in a copy of a Base team | the character's tab of the copy | 0: the Base's ranking is there |
-| 25 | See why a hit is as big as it is: its stats, reaction and bonuses | a team with a rotation | 1: the hit in the lane; 2 through its press |
+| 25 | See why a hit is as big as it is: its stats, reaction and bonuses | a team with a rotation | 1: the hit in the lane; 2 through its press. On a phone one more the first time: Details |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

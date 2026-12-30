@@ -12,6 +12,9 @@ const gives = r => Object.entries(r).map(([k, [a, b]]) => {
 }).join(', ');
 const bonusName = b => (lang === 'ru' ? b.name : b.en) || b.id;
 
+/** The name of a hit: gcsim's, except for reactions and normal attacks, which it counts from 0. */
+const hitName = s => REACTIONS[s] ? T(REACTIONS[s]) : /^Normal \d$/.test(s) ? T('Normal attack {0}', +s.at(-1) + 1) : s;
+
 let deep = false; // the bonuses are shown
 const opened = new Set(), whole = new Set(); // open sections, lists shown in full
 
@@ -42,7 +45,7 @@ const toggle = (set, k) => { if (set.has(k)) set.delete(k); else set.add(k); };
 
 /** Everything about the whole fight; `each` gives the DPS of every fight and is asked for only when needed. */
 /** One source of damage as a bar; the longest is `top`. */
-const hitBar = (top, keys) => x => h('div', {class: 'hit', style: tint(x.char, keys)}, face(x.char, 'round'), h('span', {}, x.abil, h('span', {class: 'dim small'}, ` ×${point(x.count.toFixed(x.count % 1 ? 1 : 0))}`)), h('b', {class: 'num'}, pct(x.share)), h('u', {}, h('i', {style: `width:${x.share / top * 100}%`})));
+const hitBar = (top, keys) => x => h('div', {class: 'hit', style: tint(x.char, keys)}, face(x.char, 'round'), h('span', {}, hitName(x.abil), h('span', {class: 'dim small'}, ` ×${point(x.count.toFixed(x.count % 1 ? 1 : 0))}`)), h('b', {class: 'num'}, pct(x.share)), h('u', {}, h('i', {style: `width:${x.share / top * 100}%`})));
 function fightSections(m, d, each) {
   const keys = m.characters.map(x => x.key), hits = d.hits.filter(x => x.share >= .001);
   const section = (key, name, fill) => {
