@@ -118,7 +118,7 @@ function sorter(list, state, redraw) {
 /** The row above a list: `find` on the left, how many are shown and the order on the right. Returns it with `count`, called on every redraw. */
 function listBar(find, end, reset, ...more) {
   const n = h('span', {class: 'dim num', role: 'status'}), again = act('undo', T('Reset'), reset, 'quiet');
-  const row = h('div', {class: 'list-bar'}, find, h('div', {class: 'row end'}, n, again, end, more));
+  const row = h('div', {class: 'list-bar'}, find, h('div', {class: 'row end'}, n, again, h('div', {class: 'row order'}, end, more)));
   return {row, count: (shown, all) => { n.textContent = shown === all ? '' : T('{0} of {1}', int(shown), int(all)); again.hidden = shown === all; }};
 }
 /** Cards are added as the list is scrolled: an inventory holds thousands. */
