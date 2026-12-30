@@ -318,6 +318,8 @@ function searchEdited() {
 // ---------------------------------------------------------------------------------------------
 // The window for choosing
 
+// registered before the router's: the window of the new address opens after this one is gone
+addEventListener('hashchange', () => { const d = $('dialog'); if (d) { d.back = null; shut(); } });
 /** A dialog. A press that starts inside never closes it, and leaving the page does. */
 function dialog(...kids) {
   let d = $('dialog');
@@ -327,9 +329,15 @@ function dialog(...kids) {
     let outside = false;
     d.addEventListener('pointerdown', e => { outside = beyond(e); });
     d.addEventListener('click', e => { if (outside && beyond(e)) shut(); });
-    addEventListener('hashchange', () => { d.back = null; shut(); });
     d.addEventListener('cancel', e => { if (e.target === d) { e.preventDefault(); shut(); } });
-    d.addEventListener('close', () => { document.body.append($('tip')); d.about = null; if (behind) { behind = false; route(); } });
+    d.addEventListener('close', () => {
+      // another window has taken its place
+      if (d.open) return;
+      document.body.append($('tip'));
+      d.about = null;
+      if (windowAt()) leaveWindow();
+      else if (behind) { behind = false; route(); }
+    });
   }
   Object.assign(d, {className: '', back: null, about: null, leave: null});
   // the message stays within reach: everything outside an open dialog cannot be pressed

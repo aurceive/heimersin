@@ -170,13 +170,16 @@ function giveTo(m, part, i, who) {
   if (who) for (const y of m[part]) if (y !== x && y.location && wearer(y.location) === wearer(who) && same(y)) y.location = was;
   x.location = who;
 }
-/** Who wears it: a button with their face, and a list to choose another. */
+/** Who wears it: their face and name lead to them, and a button beside gives the thing to another. */
 function wearerButton(part, i, done) {
   const x = mine[part][i], cls = part === 'weapons' && arms[low(x.key)]?.class;
-  return h('button', {type: 'button', class: 'who-wears', 'aria-haspopup': 'true', onclick: () => {
+  const give = () => {
     const own = mine.characters.map(c => ({c, k: low(c.key)})).filter(({k}) => everyone[k] && (!cls || everyone[k].weapon === cls)).sort((a, b) => newer(a.k, b.k));
     tilePick({title: T('Who wears it'), search: own.length > 8 && T('Name'), list: [{key: '', face: iconTile(icon('bag')), text: T('Inventory'), now: !x.location}, ...own.map(({c, k}) => ({...characterOption(k), key: wearer(c.key) === 'traveler' ? 'Traveler' : c.key, now: !!x.location && whose(x) === k}))], on: to => putMine(m => giveTo(m, part, i, to), done)});
-  }}, x.location ? [face(whose(x), 'round'), h('span', {}, character(whose(x)).name)] : [h('span', {class: 'badge-icon'}, icon('bag')), h('span', {class: 'dim'}, T('Inventory'))], icon('down'));
+  };
+  if (!x.location) return h('button', {type: 'button', class: 'who-wears', 'aria-haspopup': 'dialog', onclick: give}, h('span', {class: 'badge-icon'}, icon('bag')), h('span', {class: 'dim'}, T('Inventory')), icon('down'));
+  const k = whose(x), who = [face(k, 'round'), h('span', {}, character(k).name)];
+  return h('span', {class: 'wearer'}, everyone[k] ? h('a', {class: 'btn who-wears', href: characterHref(k)}, who) : h('span', {class: 'who-wears'}, who), tool('swap', T('Give to another'), give, {class: 'give', 'aria-haspopup': 'dialog'}));
 }
 const lockButton = (part, i, done) => tool(mine[part][i].lock ? 'lock' : 'unlock', mine[part][i].lock ? T('Locked') : T('Unlocked'), () => putMine(m => { m[part][i].lock = !m[part][i].lock; }, done), {class: 'lock', 'aria-pressed': String(!!mine[part][i].lock)});
 const deleteButton = (part, i, name, done) => { const x = mine[part][i]; return tool('bin', x.lock ? T('Locked: unlock it to delete') : T('Delete'), () => putMine(m => m[part].splice(i, 1), done, T('Deleted: {0}', name)), {class: 'risky', disabled: !!x.lock}); };
@@ -213,7 +216,7 @@ function pageCharacters() {
   const card = x => {
     const c = mineCharacter(x.key), b = has[x.key];
     const teams = b ? h('a', {class: 'teams-of', href: '#base?c=' + x.key, title: T('Teams in the Base')}, icon('team'), many(b.n, 'team', 'teams'), h('b', {}, int(b.best))) : !c && h('span', {class: 'dim'}, T('no teams yet'));
-    return h('article', {class: 'character-card' + (c ? '' : ' far'), style: tint(x.key)}, h('button', {type: 'button', class: 'cover', 'aria-label': c ? T('{0}: yours, C{1}', x.name, c.constellation) : T('{0}: mark as yours', x.name), onclick: () => ownCharacter(x.key)}),
+    return h('article', {class: 'character-card' + (c ? '' : ' far'), style: tint(x.key)}, h('a', {class: 'cover', href: characterHref(x.key) + listHref('characters').slice('#characters'.length), 'aria-label': c ? T('{0}: yours, C{1}', x.name, c.constellation) : x.name}),
       h('div', {class: 'character-top'}, cardPicture(x.key), picture('characters', twinKey(x.key)) || h('b', {class: 'letter'}, x.name[0]), h('div', {}, h('h3', {}, icon(x.element), x.name, favs.has(x.key) && icon('heart', 'liked')), stars(x.rarity), c && h('div', {class: 'tags'}, levelTag(c.level), consBadge(c.constellation), talentTag(['auto', 'skill', 'burst'].map(t => c.talent[t]))))),
       c && gearTiles(x.key), h('div', {class: 'character-foot'}, c && h('span', {class: 'dim cut'}, setLine(x.key)), teams));
   };
@@ -232,7 +235,7 @@ function pageCharacters() {
   const which = h('div', {class: 'seg', role: 'group', 'aria-label': T('Show')}, [[T('Mine'), false], [T('All'), true]].map(([n, a]) => h('button', {type: 'button', 'aria-pressed': String(all === a), onclick: () => { v.all = a; route(); }}, n)));
   const bar = listBar([which, searchField(T('Search characters'), v.q, q => { v.q = q; fill(); }), elementToggles(v.el, fill), classToggles(v.kind, fill), starToggles([5, 4], v.star, fill)], sorter([['level', T('Level')], ['cons', T('Constellation')], ['star', T('Rarity')], ['base', T('DPS in the Base')], ['age', T('Release')]], v, fill), reset);
   fill();
-  return [pageHead(T('Characters'), list.length, fileButtons(), act('plus', T('Add character'), addCharacter, 'main')), bar.row, box];
+  return [inventoryTabs('characters'), pageHead(T('Characters'), list.length, fileButtons(), act('plus', T('Add character'), addCharacter, 'main')), bar.row, box];
 }
 /** Import and export: the same pair on every page of own things. */
 const fileButtons = () => [act('upload', T('Import'), importMine, 'file'), hasMine() && h('button', {type: 'button', class: 'file', onclick: exportMine, title: localStorage.getItem('mine:copy') ? T('Kept in this browser only. There are changes since the last file: export a copy.') : T('A copy of everything you own as a GOOD file')}, icon('download'), T('Export'), localStorage.getItem('mine:copy') && h('i', {class: 'dot'}))];
@@ -253,7 +256,7 @@ function characterGrid(title, {on, off = () => '', list, now, note, mineFirst, t
   dialog(dialogHead(title), note && empty(note), h('div', {class: 'list-bar'}, searchField(T('Search characters'), '', q => { v.q = q; fill(); }), elementToggles(v.el, fill), classToggles(v.kind, fill), starToggles([5, 4], v.star, fill)), box, got && h('div', {class: 'foot'}, places));
   $('dialog')?.classList.add('wide-dialog');
 }
-const addCharacter = () => characterGrid(T('Add character'), {on: k => { if (!mineCharacter(k)) putMine(m => m.characters.push(newCharacter(k)), () => { behind = true; }); ownCharacter(k); }});
+const addCharacter = () => characterGrid(T('Add character'), {on: k => { if (!mineCharacter(k)) putMine(m => m.characters.push(newCharacter(k)), () => { behind = true; }); go(characterHref(k)); }});
 
 // ---------------------------------------------------------------------------------------------
 // Weapons
@@ -276,7 +279,7 @@ const armView = {q: '', kind: new Set(), star: new Set(), worn: new Set(), lock:
 function pageArms() {
   const v = armView, n = mine.weapons.length, box = h('div', {class: 'cards'}), add = () => armGrid(T('Add weapon'), {on: k => { shut(); putMine(m => m.weapons.push(newArm(k)), () => mine.weapons.length > 1 ? fill() : route()); editArm(mine.weapons.length - 1, fill); }});
   let shown = [];
-  if (!n) return [pageHead(T('Weapons'), 0, fileButtons(), act('plus', T('Add weapon'), add, 'main')), blank('blade', T('No weapons yet'), T('Import your inventory from a GOOD file or add weapons by hand.'), act('upload', T('Import'), importMine, 'main'), act('plus', T('Add weapon'), add))];
+  if (!n) return [inventoryTabs('weapons'), pageHead(T('Weapons'), 0, fileButtons(), act('plus', T('Add weapon'), add, 'main')), blank('blade', T('No weapons yet'), T('Import your inventory from a GOOD file or add weapons by hand.'), act('upload', T('Import'), importMine, 'main'), act('plus', T('Add weapon'), add))];
   const of = x => arms[low(x.key)] || {name: x.key, rarity: 1, en: x.key};
   const card = i => { const x = mine.weapons[i]; return h('article', {class: 'gear-card'}, h('button', {type: 'button', class: 'cover', 'aria-label': T('{0}: level and refinement', of(x).name), onclick: () => editArm(i, fill)}), armFace(x), lockButton('weapons', i, fill), h('div', {class: 'gear-bar'}, wearerButton('weapons', i, fill), deleteButton('weapons', i, of(x).name, fill))); };
   const by = {level: (a, b) => a.level - b.level || of(a).rarity - of(b).rarity, star: (a, b) => of(a).rarity - of(b).rarity || a.level - b.level, refine: (a, b) => a.refinement - b.refinement || of(a).rarity - of(b).rarity, atk: (a, b) => (armStats(a)[0]?.[1] || 0) - (armStats(b)[0]?.[1] || 0), age: (a, b) => -newer(low(a.key), low(b.key))};
@@ -298,7 +301,7 @@ function pageArms() {
   const bar = listBar([searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), groups.kind = classToggles(v.kind, fill), filters.button], sorter([['level', T('Level')], ['star', T('Rarity')], ['refine', T('Refinement')], ['atk', T('Base ATK')], ['age', T('Release')]], v, fill), reset, bulkButton('weapons', () => shown, fill));
   const head = pageHead(T('Weapons'), n, fileButtons(), act('plus', T('Add weapon'), add, 'main'));
   fill();
-  return [head, bar.row, filters.panel, box];
+  return [inventoryTabs('weapons'), head, bar.row, filters.panel, box];
 }
 const goodKey = en => en.replace(/[^A-Za-z0-9 -]/g, '').split(/[ -]/).map(w => w && w[0].toUpperCase() + w.slice(1)).join('');
 /** Locked or not, worn or not, with how many there are of each. */
@@ -389,7 +392,7 @@ const sift = {set: '', slot: new Set(), main: new Set(), sub: new Set(), star: n
 function pageArtifacts() {
   const v = sift, n = mine.artifacts.length;
   const first = () => editPiece(null, {done: route});
-  if (!n) return [pageHead(T('Artifacts'), 0, fileButtons(), act('plus', T('Add artifact'), first, 'main')), blank('flower', T('No artifacts yet'), T('Import a GOOD file with your inventory. Teams use standard artifacts until then.'), act('upload', T('Import'), importMine, 'main'), act('plus', T('Add artifact'), first))];
+  if (!n) return [inventoryTabs('artifacts'), pageHead(T('Artifacts'), 0, fileButtons(), act('plus', T('Add artifact'), first, 'main')), blank('flower', T('No artifacts yet'), T('Import a GOOD file with your inventory. Teams use standard artifacts until then.'), act('upload', T('Import'), importMine, 'main'), act('plus', T('Add artifact'), first))];
   const box = h('div', {class: 'cards'}), label = k => suits[low(k)]?.name || k;
   let shown = [], twins = v.twins && duplicates(mine.artifacts);
   const edit = i => editPiece(i, {done: fill}), add = () => editPiece(null, {done: fill});
@@ -433,5 +436,5 @@ function pageArtifacts() {
   pairs.setAttribute('aria-pressed', String(!!v.twins));
   const head = pageHead(T('Artifacts'), n, fileButtons(), pairs, act('plus', T('Add artifact'), add, 'main'));
   fill();
-  return [head, bar.row, v.twins && empty(T('Pieces that may be one and the same: a second scan, or the piece before it was leveled. They stand side by side.')), filters.panel, box];
+  return [inventoryTabs('artifacts'), head, bar.row, v.twins && empty(T('Pieces that may be one and the same: a second scan, or the piece before it was leveled. They stand side by side.')), filters.panel, box];
 }

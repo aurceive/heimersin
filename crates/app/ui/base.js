@@ -83,7 +83,7 @@ function peak(s) {
 // Addresses: #base, #base/<team>/<tab>?r=<rotation>&e=<energy>&l=<level>, #characters, #own, #edit/<variant>/<tab>
 
 // The query is decoded by URLSearchParams only: a search text may have `&` or `?` in it.
-const at = (hash = location.hash) => { const [p, ...q] = hash.slice(1).split('?'); return {path: decodeURIComponent(p).split('/'), q: new URLSearchParams(q.join('?'))}; };
+const at = (hash = under ?? location.hash) => { const [p, ...q] = hash.slice(1).split('?'); return {path: decodeURIComponent(p).split('/'), q: new URLSearchParams(q.join('?'))}; };
 function link(path, q = {}) {
   const u = new URLSearchParams(at().q);
   for (const [k, v] of Object.entries(q)) { if (v == null || v === '' || v === false) u.delete(k); else u.set(k, v === true ? '1' : v); }
@@ -92,6 +92,22 @@ function link(path, q = {}) {
 }
 const go = u => { location.hash = u.slice(1); };
 const here = q => link(at().path.join('/'), q);
+
+// --- A character's window has an address, #characters/<key>. It stands over the page it was opened from, which stays as
+// it was: that page is still the one `at()` tells about. Opened by the address alone, it stands over the list of characters.
+
+/** The page behind the window, if the window was opened from one. */
+let under = null;
+const characterHref = k => '#characters/' + teamKey(k);
+/** The character whose window the address asks for. */
+const windowAt = (hash = location.hash) => { const {path} = at(hash); return path[0] === 'characters' && everyone[path[1]] ? path[1] : null; };
+/** The window was closed by itself: the address follows. Its entry remembers the page it was opened from. */
+function leaveWindow() {
+  if (history.state?.over !== undefined) return history.back();
+  history.replaceState(null, '', listHref('characters'));
+  if (behind) { behind = false; route(); } else { drawFrame(); nameTab(); }
+}
+const nameTab = (name = $('main').querySelector('h1')?.textContent) => { document.title = (name || 'heimersin') + ' — heimersin'; };
 
 // --- Lists keep their filters and order in the address (docs/pages.md): `#weapons?q=sky&star=5`. Only what differs from the
 // start is written. The address is replaced, never added to, so that Back does not go through every change.
@@ -119,14 +135,18 @@ function listHref(page) {
   const s = u.toString();
   return '#' + page + (s ? '?' + s : '');
 }
+const CHOICES = {el: () => ELEMENT, kind: () => CLASS, slot: () => SLOT, main: () => GOOD_STAT, sub: () => ROLL, count: () => ROLL};
 /** Set a list as the address says; what it does not name is as at the start. */
 function readList() {
-  const {path, q} = at(), list = !path[1] && LISTS[path[0] || 'base'];
+  const {path, q} = at(), page = path[0] || 'base', list = (!path[1] || page === 'characters') && LISTS[page];
   if (!list) return;
+  if (path[1] && !everyone[path[1]]) history.replaceState(null, '', '#characters' + (q.size ? '?' + q : ''));
   const {v, fields, start} = list;
   for (const [f, [name, kind, allowed]] of Object.entries(fields)) {
     const s = q.get(name), some = () => s ? s.split(',') : [];
-    v[f] = kind === 'set' ? new Set(some()) : kind === 'nums' ? new Set(some().map(Number)) : kind === 'bools' ? new Set(some().map(x => x === 'true'))
+    // what is not among the choices is dropped, or the list would be empty for no visible reason
+    const known = x => !CHOICES[f] || Object.hasOwn(CHOICES[f](), x);
+    v[f] = kind === 'set' ? new Set(some().filter(known)) : kind === 'nums' ? new Set(some().map(Number).filter(n => Number.isInteger(n) && n > 0 && n < 6)) : kind === 'bools' ? new Set(some().filter(x => x === 'true' || x === 'false').map(x => x === 'true'))
       : kind === 'flag' ? s === '1' : kind === 'show' ? (s === 'all' ? true : s === 'mine' ? false : null)
       : kind === 'num' ? (s == null || Number.isNaN(+s) ? start[f] : +s) : kind === 'one' ? (allowed.includes(s) ? s : start[f]) : s ?? '';
   }
@@ -136,10 +156,11 @@ function readList() {
 /** Write the list that is on the screen into its address. */
 function keepList() {
   const page = at().path[0] || 'base';
-  if (at().path[1] || !LISTS[page]) return;
+  // while a window is open, the address is the window's
+  if (under !== null || at().path[1] || !LISTS[page]) return;
   const to = listHref(page);
   if (to !== location.hash && !(page === 'base' && to === '#base' && !location.hash)) history.replaceState(history.state, '', to);
-  $('nav').querySelector(`[data-page="${page}"]`)?.setAttribute('href', to);
+  for (const a of document.querySelectorAll(`a[data-page="${page}"]`)) a.setAttribute('href', to);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -314,6 +335,10 @@ function speak(l) {
   route();
 }
 let turn = 0;
+/** The pages of the inventory. On a phone the menu has one item for them, and they are tabs of each other. */
+const INVENTORY = [['characters', 'people', 'Characters'], ['weapons', 'blade', 'Weapons'], ['artifacts', 'flower', 'Artifacts']];
+let inventoryPage = 'characters'; // the one looked at last
+const inventoryTabs = now => h('nav', {class: 'tabs inventory-tabs', 'aria-label': T('Inventory')}, INVENTORY.map(([k, ic, n]) => h('a', {href: listHref(k), 'data-page': k, 'aria-current': k === now && 'page'}, icon(ic), T(n))));
 /** Everything around the page: menu, language, theme. */
 function drawFrame() {
   const page = at().path[0] || 'base';
@@ -323,13 +348,17 @@ function drawFrame() {
   $('foot').textContent = T(FOOT);
   $('nav').setAttribute('aria-label', T('Sections'));
   const tab = (k, ic, n, count, on) => h('a', {class: k === 'base' && 'common', id: k === 'search' && 'searching', 'data-page': k, href: LISTS[k] ? listHref(k) : '#' + k, 'aria-current': on && 'page'}, icon(ic), h('span', {}, n), count != null && h('span', {class: 'count num'}, int(count)));
+  const inventory = INVENTORY.some(x => x[0] === page);
+  if (inventory) inventoryPage = page;
+  // own teams and the search come before the things they are made of; on a wide screen those are three items, on a phone one
+  const things = INVENTORY.map(([k, ic, n]) => { const a = tab(k, ic, T(n), mine[k].length, page === k); a.classList.add('wide-only'); return a; });
+  const one = tab(inventoryPage, 'bag', T('Inventory'), null, inventory);
+  one.classList.add('phone-only');
   $('nav').replaceChildren(
     tab('base', 'base', T('Base'), baseTeams?.length, page === 'base'),
-    tab('characters', 'people', T('Characters'), mine.characters.length, page === 'characters'),
-    tab('weapons', 'blade', T('Weapons'), mine.weapons.length, page === 'weapons'),
-    tab('artifacts', 'flower', T('Artifacts'), mine.artifacts.length, page === 'artifacts'),
     tab('own', 'team', T('My teams'), own.length, page === 'own' || page === 'edit'),
     tab('search', 'search', searchTitle(), null, page === 'search'),
+    h('i', {class: 'menu-line', 'aria-hidden': 'true'}), ...things, one,
     ...counting.on ? [h('span', {class: 'busy small'}, T('Calculating: {0} of {1}', counting.done, counting.all))] : []);
   const old = localStorage.getItem('mine:copy');
   $('settings').replaceChildren(h('button', {type: 'button', 'aria-haspopup': 'true', 'aria-label': T('Settings'), onclick: e => openMenu(e.currentTarget, [
@@ -337,7 +366,7 @@ function drawFrame() {
     T('Theme'), ...[['dark', T('Dark')], ['light', T('Light')]].map(([k, n]) => ({text: n, now: light === (k === 'light'), on: () => { localStorage.setItem('theme', k); route(); }})), null,
     T('Your characters, weapons and artifacts'), {icon: 'upload', text: T('Import'), on: importMine}, ...hasMine() ? [{icon: 'download', text: T('Export'), note: old && T('there are changes'), on: exportMine}] : [], ...hasMine() || own.length ? [{icon: 'copy', text: T('Back up everything'), note: many(own.length, 'team', 'teams'), on: backUp}] : []])}, icon('gear'), h('span', {}, T('Settings')), icon('down'), old && h('i', {class: 'dot'})));
   // on a phone the menu is wider than the screen
-  const n = $('nav'), on = n.querySelector('[aria-current]');
+  const n = $('nav'), on = [...n.querySelectorAll('[aria-current]')].find(x => x.offsetWidth);
   if (on) n.scrollLeft = on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2;
 }
 async function route() {
@@ -352,7 +381,7 @@ async function route() {
   if (t !== turn) return;
   $('main').replaceChildren(...v.flat().filter(Boolean));
   drawEditor();
-  document.title = ($('main').querySelector('h1')?.textContent || 'heimersin') + ' — heimersin';
+  nameTab(windowAt() && character(windowAt()).name);
 }
 // progress: in full on its own tab, as a line in the menu elsewhere
 let drawn = 0;
@@ -364,9 +393,28 @@ onCount = end => {
 };
 addEventListener('beforeunload', e => { if (counting.on || job?.running || hunt?.running) e.preventDefault(); });
 addEventListener('hashchange', e => {
+  // still loading: the start draws whatever the address says by then
+  if (!meta) return;
+  const old = new URL(e.oldURL).hash, k = windowAt();
+  if (k) {
+    // a new entry: remember the page it was opened from, so that closing goes back to it
+    if (!history.state && !windowAt(old)) history.replaceState({over: old}, '');
+    if (history.state?.over === old) under = old;
+    // reached through the history from elsewhere: the page on the screen is not the one behind it
+    else if (!windowAt(old)) { under = null; readList(); route(); }
+    ownCharacter(k);
+    drawFrame();
+    nameTab(character(k).name);
+    return;
+  }
+  const back = under !== null && location.hash === under;
+  under = null;
+  // the page is still there, as it was left
+  if (back && !behind) { drawFrame(); nameTab(); return; }
+  behind = false;
   const place = u => (u.split('#')[1] || '').split('?')[0];
   readList();
-  route().then(() => { if (place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); });
+  route().then(() => { if (!back && place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); });
 });
 (async () => {
   try {
@@ -381,6 +429,7 @@ addEventListener('hashchange', e => {
     oldDrafts();
     readList();
     await route();
+    if (windowAt()) ownCharacter(windowAt());
   } catch (e) {
     $('main').replaceChildren(h('h1', {}, T('Something went wrong')), h('p', {}, e.message));
   }
