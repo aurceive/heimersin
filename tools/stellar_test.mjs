@@ -9,7 +9,7 @@ const names = {yumemizukimizuki: ['Yumemizuki Mizuki', 'Мидзуки'], mitya:
 const bows = ['fischl', 'chasca', 'ganyu', 'tighnari', 'lyney', 'sethos', 'yoimiya', 'venti', 'diona', 'faruzan', 'kujousara', 'yelan', 'ororon', 'jahoda', 'illuga', 'linnea', 'sigewinne', 'collei', 'amber', 'gorou', 'aloy', 'tartaglia'];
 const box = vm.createContext({meta: {alias: {mizuki: 'yumemizukimizuki', tsaritsa: 'anastasya'}}, character: k => ({en: names[k]?.[0] || k, ru: names[k]?.[1], name: names[k]?.[1] || k, weapon: bows.includes(k) ? 'bow' : 'x'}), T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i])});
 const line = (text, start) => text.split('\n').find(l => l.startsWith(start));
-vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), read('crates/app/ui/stellar.js'), 'this.x = {treeOf, codeOf, fromStellar, toStellar, looksStellar};'].join('\n'), box);
+vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), read('crates/app/ui/stellar.js'), 'this.x = {treeOf, codeOf, fromStellar, toStellar, looksStellar};'].join('\n'), box);
 const {treeOf, codeOf, fromStellar, toStellar, looksStellar} = box.x;
 
 const team = ['mitya', 'anastasya', 'yumemizukimizuki', 'odette'];
@@ -37,6 +37,20 @@ reads('Bennett E -> Odette E banana', 'odette skill', 2);
 reads('Mizuki E -> {if .mizuki.skill.ready: Mizuki E}', 'yumemizukimizuki skill; if .mizuki.skill.ready { yumemizukimizuki skill; }', 1);
 reads('Odette E -> {while 1', 'odette skill', 1);
 assert(looksStellar('Mitya E -> Odette Q', team) && !looksStellar('mitya char lvl=90/90 cons=0;', team) && !looksStellar('{"format": 1}', team));
+
+// a wait after "?": seconds or frames; a number glued to a letter is still a repeat
+const both = (text, code, notes) => { reads(text, code, notes); assert.equal(toStellar(code, team), text); };
+both('Odette E Q?1 N2', 'odette skill, burst?1, attack:2');
+both('Odette Q?1.5 E?20f', 'odette burst?1.5, skill?20f');
+both('Odette Q?1/N3', 'if .odette.burst.ready?1 { odette burst; } else { odette attack:3; }');
+both('Odette [Q E]?0.5/[N3 N3]', 'if .odette.burst.ready?0.5 { odette burst, skill; } else { odette attack:3, attack:3; }');
+both('Odette Q?1/W1f', 'if .odette.burst.ready?1 { odette burst; } else { wait(1); }');
+both('{if .odette.burst.ready?1: Mitya E | Mitya N1}', 'if .odette.burst.ready?1 { mitya skill; } else { mitya attack:1; }');
+both('{if .odette.burst.ready?1:  | Mitya N1}', 'if .odette.burst.ready?1 { } else { mitya attack:1; }');
+reads('{Odette Q?1 -> Mitya E | Mitya N1}', 'if .odette.burst.ready?1 { odette burst; mitya skill; } else { mitya attack:1; }');
+reads('Odette Q?60f E?2N2', 'odette burst?1, skill?, attack:2, attack:2', 1);
+reads('Odette Q?0 N3?1', 'odette burst?, attack:3', 2);
+reads('Odette [Q?1 E : N2]', 'if .odette.burst.ready?1 { odette burst, skill; } else { odette attack:2; }');
 
 // gcsl beyond the notation is left to gcsl
 assert.equal(treeOf('let x = 1; mitya skill'), null);

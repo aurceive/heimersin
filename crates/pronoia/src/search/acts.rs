@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use ananke::sim::eval::{Code, compile};
 use ananke::sim::kits::falls;
-use super::ready::unfold;
+use super::ready::{soft, unfold};
 use ananke::gcsl;
 
 /// Действие: кто (место в отряде, [`WAIT`] — ожидание), чем и входит ли в признак.
@@ -206,6 +206,11 @@ pub fn actions(list: &[Act], names: &[String], text: &str) -> Option<Vec<u8>> {
             let x = rest.remove(0);
             let (what, k) = x.split_once(':').map_or((x, 1), |(w, k)| (w, k.parse().unwrap_or(1)));
             let what = if what == "attack" { "attack:1" } else { what };
+            // the search has no action that waits a while: it starts from the one that does not
+            let what = match soft(what) {
+                Some((w, f)) if f > 0 => &what[..=w.len()],
+                _ => what,
+            };
             out.extend(std::iter::repeat_n(find(who, what)?, k));
         }
     }
