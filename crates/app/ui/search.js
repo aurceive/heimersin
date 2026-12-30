@@ -13,7 +13,7 @@ const searchTitle = () => job?.running ? T('Search: {0}', job.best ? int(job.bes
 
 /** Start from a team: `model` and `lag` as they are played. `here`: the found rotation is written into the variant `into()`. */
 function searchDialog({model, name, lag = [0, 10], here, into}) {
-  const m = played(model), shared = !!model.rotations && here;
+  const m = chosenOnly(model), shared = !!model.rotations && here;
   const bad = unfit(m);
   if (bad) { say(bad.text); return; }
   const empty = !!trouble(unpack(m)), tag = T(', search'), all = m.characters.every(x => x.own), some = m.characters.some(x => x.own);
@@ -146,7 +146,7 @@ async function solve({src, carry, ready, lag, secs, seed}) {
 async function consider(m, what, order) {
   const note = {at: elapsed(), what, mean: null, better: false, error: null};
   job.log.push(note);
-  const [r] = await call('/api/eval', {items: [m], lag: order.lag, rolls: 300, detail: false});
+  const [r] = await call('/api/eval', {items: [played(m)], lag: order.lag, rolls: 300, detail: false});
   note.at = elapsed();
   if (r.error) { note.error = [r.error]; return; }
   note.mean = r.mean;
