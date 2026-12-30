@@ -99,7 +99,7 @@ function pageEdit(id) {
   if (id !== 'new' && !own.some(x => x.id === id)) return [h('h1', {}, T('No such team')), h('a', {href: '#own'}, T('My teams'))];
   openEditor(id);
   if (!ed.result && !ed.busy) { clearTimeout(waiting); waiting = setTimeout(play, 0); }
-  return [h('div', {class: 'desk-top'}, h('div', {id: 'desk-head', class: 'desk-head'}), h('div', {id: 'status', class: 'desk-bar'})), h('div', {id: 'notes', class: 'stack'}), h('div', {id: 'editor', class: 'stack'}), h('div', {id: 'result'}), h('section', {id: 'ed-raise', class: 'card stack', hidden: true}), h('section', {id: 'ed-mates', class: 'card stack', hidden: true}), h('section', {id: 'ed-pulls', class: 'card stack', hidden: true}), h('section', {id: 'ed-levels', class: 'card stack', hidden: true})];
+  return [h('div', {class: 'desk-top'}, h('div', {id: 'desk-head', class: 'desk-head'}), h('div', {id: 'status', class: 'desk-bar'})), h('div', {id: 'notes', class: 'stack'}), h('div', {id: 'editor', class: 'stack'}), h('div', {id: 'result'}), h('div', {id: 'ed-after', class: 'stack'}), h('section', {id: 'ed-raise', class: 'card stack', hidden: true}), h('section', {id: 'ed-mates', class: 'card stack', hidden: true}), h('section', {id: 'ed-pulls', class: 'card stack', hidden: true}), h('section', {id: 'ed-levels', class: 'card stack', hidden: true})];
 }
 /** The open tab: a character, 'rotation' or '' for the team. A replaced character hands their tab over. */
 function tabNow() {
@@ -128,6 +128,8 @@ function drawEditor() {
   const was = document.activeElement?.id, m = ed.model, tab = tabNow(), x = m.characters.find(y => y.key === tab);
   drawHead();
   $('editor').replaceChildren(...(x ? characterDesk(x) : tab ? rotationDesk() : teamDesk()).flat().filter(Boolean));
+  // under the timeline, which stands right below the rounds it plays
+  $('ed-after').replaceChildren(...tab === 'rotation' && !x && !blankRounds() ? rotationHelp() : []);
   drawStatus();
   drawResult();
   if (was) $(was)?.focus();
@@ -186,7 +188,11 @@ function asShown(e) {
 function drawResult() {
   if (!$('result')) return;
   const r = !trouble(ed.model) && ed.result, tab = tabNow(), now = r && r.detail && asShown(ed);
-  $('result').replaceChildren(...now ? [h('section', {class: 'card'}, h('h2', {class: 'unseen'}, T('Round timeline')), timeline(now.model, now.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation'))] : []);
+  // while the team is the same, a version that cannot be played leaves the last timeline on the screen
+  const e = ed, who = v => v.characters.map(x => x.key).sort().join(), title = h('h2', {class: 'unseen'}, T('Fight timeline'));
+  if (now) e.shown = now;
+  const past = !now && (e.error || trouble(e.model)) && e.shown && who(e.shown.model) === who(e.model) && e.shown;
+  $('result').replaceChildren(...now ? [h('section', {class: 'card'}, title, timeline(now.model, now.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation'))] : past ? [h('section', {class: 'card stack past'}, title, h('p', {class: 'note'}, T('This version cannot be played. Below is the last one that could.')), timeline(past.model, past.detail, null, null, null, true))] : []);
   drawRotations();
   drawShare();
   drawRaise();
@@ -234,7 +240,7 @@ function dragged(e, i, swap) {
   e.addEventListener('drop', y => { if (!y.dataTransfer.types.includes('text/member')) return; y.preventDefault(); const from = +y.dataTransfer.getData('text/member'); if (from !== i) swap(from, i); });
   return e;
 }
-const characterMenu = (x, i, swap) => tool('dots', T('Actions'), b => openMenu(b.currentTarget, [{icon: 'swap', text: T('Replace'), on: () => chooseCharacter(i)}, {icon: 'image', text: T('Build card'), on: () => teamCardOf(x)}, ...tabNow() === x.key ? [] : [{icon: 'tune', text: T('Levels and gear'), on: () => go(deskLink(ed.id, x.key))}], ...mineCharacter(x.key) && !(x.linked && !x.picked) ? [{icon: 'user', text: T('Use my build'), on: () => wearReal(x.key)}] : [], ...mineCharacter(x.key) ? [{icon: 'bag', text: T('Open in my inventory'), on: () => ownCharacter(teamKey(x.key))}] : [], ...i > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => swap(i, i - 1)}] : [], ...i < ed.model.characters.length - 1 ? [{icon: 'next', text: T('Move later'), on: () => swap(i, i + 1)}] : [], null, {icon: 'bin', text: T('Remove {0}', character(x.key).name), bad: true, on: () => change(m => { m.characters.splice(i, 1); })}], {label: T('Actions')}), {id: `ed-${x.key}-more`, 'aria-haspopup': 'true'});
+const characterMenu = (x, i, swap) => tool('dots', T('Actions'), b => openMenu(b.currentTarget, [{icon: 'swap', text: T('Replace'), on: () => chooseCharacter(i)}, {icon: 'image', text: T('Build card'), on: () => teamCardOf(x)}, ...tabNow() === x.key ? [] : [{icon: 'tune', text: T('Levels and gear'), on: () => go(deskLink(ed.id, x.key))}, {icon: 'user', text: T('Character page'), href: characterHref(x.key)}], ...mineCharacter(x.key) && !(x.linked && !x.picked) ? [{icon: 'user', text: T('Use my build'), on: () => wearReal(x.key)}] : [], ...i > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => swap(i, i - 1)}] : [], ...i < ed.model.characters.length - 1 ? [{icon: 'next', text: T('Move later'), on: () => swap(i, i + 1)}] : [], null, {icon: 'bin', text: T('Remove {0}', character(x.key).name), bad: true, on: () => change(m => { m.characters.splice(i, 1); })}], {label: T('Actions')}), {id: `ed-${x.key}-more`, 'aria-haspopup': 'true'});
 
 /** One character of the team, laid out like their window in the inventory. */
 function characterDesk(x) {
@@ -247,7 +253,7 @@ function characterDesk(x) {
   const level = {level: (x.level || [90, 90])[0], ascension: x.level ? CAPS.indexOf(x.level[1]) : 6};
   if (level.ascension < 0) level.ascension = 6;
   const left = h('div', {class: 'stack'}, h('div', {class: 'character-art', style: tint(x.key)}, cardPicture(k), picture('characters', twinKey(x.key)) || h('b', {class: 'letter'}, character(x.key).name[0]),
-      h('h2', {}, icon(character(x.key).element), character(x.key).name + twin(x.key)), h('div', {class: 'row member-more'}, tool('image', T('Build card'), () => teamCardOf(x), {id: id('card')}), tool('swap', T('Replace'), () => chooseCharacter(i), {id: id('swap')}), characterMenu(x, i, (a, b) => change(m => moved(m.characters, a, b))))),
+      h('h2', {}, icon(character(x.key).element), character(x.key).name + twin(x.key)), h('div', {class: 'row member-more'}, tool('image', T('Build card'), () => teamCardOf(x), {id: id('card')}), tool('swap', T('Replace'), () => chooseCharacter(i), {id: id('swap')}), characterLink(x.key), characterMenu(x, i, (a, b) => change(m => moved(m.characters, a, b))))),
     levelField(level, 100, () => tied ? who(c => { c.level = level.level; c.ascension = level.ascension; }) : set(y => setLevel(y, 'level', levelOf(level)), id('level'))), steps(T('Constellation'), range(0, 6, n => T('C{0}', n)), x.cons, n => tied ? who(c => { c.constellation = n; }) : set(y => { y.cons = n; }), 'c'), stand.cons && h('p', {class: 'dim small'}, T('C{0}', x.cons) + ', ' + stand.cons),
     Object.entries(TALENTS).map(([t, kind], n) => h('div', {class: 'talent', title: T('Talent levels without the constellation bonus.')}, h('span', {class: 'badge-icon'}, t === 'auto' ? icon(character(x.key).weapon) : picture('talents', `${k}_${t}`) || icon('star')), h('span', {}, h('b', {}, names[n]?.[lang === 'ru' ? 1 : 0] || T(kind)), h('span', {class: 'dim small'}, T(kind))), h('select', {id: id('t' + n), 'aria-label': T('{0}, level', T(kind)), onchange: e => { const l = +e.target.value; if (tied) who(c => { c.talent[t] = l; }); else set(y => { y.talents[n] = l; }); }}, range(1, 10, l => T('Lv.') + ' ' + l).map(([v, text]) => h('option', {value: v, selected: v === x.talents[n]}, text))))),
     h('div', {title: T('Without passives and four-piece bonuses.')}, v ? sheet(v) : empty(T('No numbers for this character yet.'))));
@@ -289,19 +295,24 @@ function characterDesk(x) {
   return [h('div', {class: 'character-window character-desk'}, left, right)];
 }
 
+/** Nothing is written and nobody asked to write: ways to begin are shown instead of the rounds. */
+const blankRounds = () => !ed.writing && !ed.model.rounds.some(c => c.trim()) && !unfit(ed.model);
 function rotationDesk() {
-  const e = ed, m = e.model, [, ...rest] = m.rounds, twin = !apart && rest.every(c => c === rest[0]), begin = !e.writing && !m.rounds.some(c => c.trim()) && !unfit(m);
+  const e = ed, m = e.model, [, ...rest] = m.rounds, twin = !apart && rest.every(c => c === rest[0]), begin = blankRounds();
   const mode = (n, on, f) => h('button', {id: 'ed-mode' + n, 'aria-pressed': String(on), onclick: f}, n);
   const bar = h('div', {class: 'row spread'}, h('div', {class: 'row strip'},
     h('label', {title: T('Normal: the fight starts with full energy and enemies drop some. From zero: neither.')}, T('Energy'), h('select', {id: 'ed-dry', onchange: x => change(m => { m.dry = x.target.value === '1'; })}, [T('normal'), T('from zero')].map((t, i) => h('option', {value: i, selected: +m.dry === i}, t)))),
     h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none'))))), !m.rotations && rotationPicker()),
     !begin && h('div', {class: 'row'}, h('button', {id: 'ed-find', type: 'button', onclick: searchEdited}, icon('search'), T('Find a better rotation')), looksBar(), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rounds')},
       mode(T('First and the rest'), twin, () => { apart = false; change(m => { for (let i = 2; i < 6; i++) m.rounds[i] = m.rounds[1]; }); drawEditor(); }), mode(T('All six'), !twin, () => { apart = true; drawEditor(); }))));
-  return [m.rotations && rotationPicker(), bar, begin ? beginRotation() : [h('div', {class: 'rounds'}, twin ? [roundField(0, 0), roundField(1, 5)] : m.rounds.map((_, i) => roundField(i, i))),
-    h('section', {id: 'ed-bursts', class: 'card stack', hidden: true}), h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q waits for the burst to be ready. Backspace takes the last action back. Turns can be dragged.')),
+  return [m.rotations && rotationPicker(), bar, begin ? beginRotation() : [h('div', {class: 'rounds'}, twin ? [roundField(0, 0), roundField(1, 5)] : m.rounds.map((_, i) => roundField(i, i)))]].flat();
+}
+/** Trials of the bursts and how to write a round. */
+function rotationHelp() {
+  return [h('section', {id: 'ed-bursts', class: 'card stack', hidden: true}), h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q waits for the burst to be ready. Backspace takes the last action back. Turns can be dragged.')),
       h('p', {}, T('In gcsl, turns are separated by semicolons, actions of one turn by commas: '), h('code', {}, 'yaemiko skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst')),
       h('p', {}, h('code', {}, 'burst?'), T(' is a burst only if it is ready, '), h('code', {}, 'burst?1'), T(' one that waits for it up to 1 second, '), h('code', {}, 'attack:5'), T(' five normal attacks, '), h('code', {}, 'wait(20)'), T(' a pause of 20 frames.')),
       h('p', {}, T('A condition: '), h('code', {}, 'if .yaemiko.skill.cd == 0 { yaemiko skill; } else { danica burst; }'), T('. A loop: '), h('code', {}, 'while .yaemiko.skill.cd > 0 { wait(1); }')),
       h('p', {}, T('The same in Stellar: '), h('code', {}, 'Yae E E -> Danica Q? -> Anastasya hE N3 Q'), ', ', h('code', {}, 'Q?/N3'), ', ', h('code', {}, 'Q?1'), ', ', h('code', {}, '[Q E]?/[N3 N3]'), ', ', h('code', {}, '3[N3 CA]'), ', ', h('code', {}, 'W1.5'), ', ', h('code', {}, '{if .yaemiko.skill.cd == 0: Yae E | Danica Q}'), ', ', h('code', {}, '{while .yaemiko.skill.cd > 0: Yae W1f}')),
-      h('p', {}, T('In every round each character must use a skill or a burst at least once.')))]].flat();
+      h('p', {}, T('In every round each character must use a skill or a burst at least once.')))];
 }

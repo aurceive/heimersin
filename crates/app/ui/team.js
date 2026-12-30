@@ -113,11 +113,11 @@ function teamBar(v, teams, sorts, fill) {
   return bar;
 }
 /** A team in a list. `characters` are builds or just keys, `foot` what stands below, `acts` its buttons,
-    `to` gives the address of a character's own page. */
+    `to` gives the address of a character in the team, for the portraits. */
 function teamCard({href, to, name, title, characters, dps: n, old, mixed, foot, acts, cls = ''}) {
   const keys = characters.map(x => x.key), got = keys.filter(mineCharacter).length, cover = h('a', {class: 'cover', href, 'aria-label': name}), score = n != null ? h('span', {class: 'score', title: old && T('The inventory has changed since. Open the team to calculate it again.')}, h('b', {class: 'dps' + (old ? ' old' : '')}, int(n)), h('span', {class: 'dim'}, ' DPS')) : h('span', {class: 'dim'}, T('not calculated yet'));
   const have = mine.characters.length > 0 && h('span', {class: 'have ' + (got === keys.length ? 'good' : 'dim'), title: T('Characters you have')}, icon('user'), `${got}/${keys.length}`);
-  if (rowView) return h('article', {class: 'team-row ' + cls}, cover, h('span', {class: 'faces'}, keys.map(k => face(k, 'round'))), h('span', {class: 'cut'}, h('b', {}, title || teamNames(keys)), title && h('span', {class: 'dim small'}, ' ' + teamNames(keys))), resonanceLine(keys), have, h('span', {class: 'dim small'}, foot), score, acts && h('span', {class: 'row acts'}, acts));
+  if (rowView) return h('article', {class: 'team-row ' + cls}, cover, h('span', {class: 'faces'}, keys.map(k => to ? h('a', {href: to(k), 'aria-label': character(k).name, title: character(k).name}, face(k, 'round')) : face(k, 'round'))), h('span', {class: 'cut'}, h('b', {}, title || teamNames(keys)), title && h('span', {class: 'dim small'}, ' ' + teamNames(keys))), resonanceLine(keys), have, h('span', {class: 'dim small'}, foot), score, acts && h('span', {class: 'row acts'}, acts));
   return h('article', {class: 'card team ' + cls}, cover, title && h('h2', {class: 'cut'}, title), four(characters, to, mixed), h('div', {class: 'row spread'}, score, h('span', {class: 'dim'}, foot)), h('div', {class: 'row spread team-foot'}, resonanceLine(keys), h('span', {class: 'row acts'}, have, acts)));
 }
 const teamList = list => h('div', {class: rowView ? 'team-rows' : 'teams'}, list);
@@ -127,7 +127,9 @@ const teamList = list => h('div', {class: rowView ? 'team-rows' : 'teams'}, list
 
 function baseTeamCard(s, b) {
   const gear = s.characters.map(k => b.gear?.find(x => teamKey(x.key) === k) || {key: k}), at = levelKey(b.level);
-  return teamCard({href: '#base/' + s.id + (at ? '?' + new URLSearchParams({l: at}) : ''), name: teamNames(s.characters), characters: gear, dps: b.mean, foot: [at && h('span', {title: levelName(at)}, levelName(at), ' · '), many(s.rotations, 'rotation', 'rotations')],
+  // the card is the team: its portraits lead to the character in it
+  const address = k => '#base/' + s.id + (k ? '/' + teamKey(k) : '') + (at ? '?' + new URLSearchParams({l: at}) : '');
+  return teamCard({href: address(), name: teamNames(s.characters), characters: gear, to: address, dps: b.mean, foot: [at && h('span', {title: levelName(at)}, levelName(at), ' · '), many(s.rotations, 'rotation', 'rotations')],
     acts: tool('copy', T('Copy to My teams'), guard(async () => { const d = await baseTeam(s.id), c = d.calcs.filter(c => c.energy === b.energy && levelKey(c.level) === at).sort((x, y) => y.mean - x.mean)[0], r = d.rotations.find(r => r.id === c.rotation), rows = d.rotations.map(r => ({r, m: Math.max(0, ...d.calcs.filter(x => x.rotation === r.id && x.energy === c.energy && levelKey(x.level) === at).map(x => x.mean))})).sort((x, y) => y.m - x.m); await take({r, c, n: rows.findIndex(x => x.r === r) + 1}); }))});
 }
 function pageTeams() {
@@ -247,5 +249,6 @@ function pageOwn(id, variant) {
   history.replaceState(null, '', deskLink(x.id));
   return pageEdit(x.id);
 }
-/** On a member's card: a way to their window, if the character is owned. */
-const wearsOwn = x => ({more: mineCharacter(x.key) && tool('user', T('In my inventory'), () => ownCharacter(teamKey(x.key)))});
+/** On a member's card inside a team: the way to the character's own page. */
+const characterLink = k => h('a', {class: 'btn tool', href: characterHref(k), 'aria-label': T('Character page'), title: T('Character page')}, icon('user'));
+const wearsOwn = x => ({more: characterLink(x.key)});

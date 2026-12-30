@@ -83,7 +83,7 @@ function peak(s) {
 // Addresses: #base, #base/<team>/<tab>?r=<rotation>&e=<energy>&l=<level>, #characters, #own, #edit/<variant>/<tab>
 
 // The query is decoded by URLSearchParams only: a search text may have `&` or `?` in it.
-const at = (hash = location.hash) => { const [p, ...q] = hash.slice(1).split('?'); return {path: decodeURIComponent(p).split('/'), q: new URLSearchParams(q.join('?'))}; };
+const at = (hash = under ?? location.hash) => { const [p, ...q] = hash.slice(1).split('?'); return {path: decodeURIComponent(p).split('/'), q: new URLSearchParams(q.join('?'))}; };
 function link(path, q = {}) {
   const u = new URLSearchParams(at().q);
   for (const [k, v] of Object.entries(q)) { if (v == null || v === '' || v === false) u.delete(k); else u.set(k, v === true ? '1' : v); }
@@ -92,6 +92,22 @@ function link(path, q = {}) {
 }
 const go = u => { location.hash = u.slice(1); };
 const here = q => link(at().path.join('/'), q);
+
+// --- A character's window has an address, #characters/<key>. It stands over the page it was opened from, which stays as
+// it was: that page is still the one `at()` tells about. Opened by the address alone, it stands over the list of characters.
+
+/** The page behind the window, if the window was opened from one. */
+let under = null;
+const characterHref = k => '#characters/' + teamKey(k);
+/** The character whose window the address asks for. */
+const windowAt = (hash = location.hash) => { const {path} = at(hash); return path[0] === 'characters' && everyone[path[1]] ? path[1] : null; };
+/** The window was closed by itself: the address follows. Its entry remembers the page it was opened from. */
+function leaveWindow() {
+  if (history.state?.over !== undefined) return history.back();
+  history.replaceState(null, '', listHref('characters'));
+  if (behind) { behind = false; route(); } else { drawFrame(); nameTab(); }
+}
+const nameTab = (name = $('main').querySelector('h1')?.textContent) => { document.title = (name || 'heimersin') + ' — heimersin'; };
 
 // --- Lists keep their filters and order in the address (docs/pages.md): `#weapons?q=sky&star=5`. Only what differs from the
 // start is written. The address is replaced, never added to, so that Back does not go through every change.
@@ -119,14 +135,18 @@ function listHref(page) {
   const s = u.toString();
   return '#' + page + (s ? '?' + s : '');
 }
+const CHOICES = {el: () => ELEMENT, kind: () => CLASS, slot: () => SLOT, main: () => GOOD_STAT, sub: () => ROLL, count: () => ROLL};
 /** Set a list as the address says; what it does not name is as at the start. */
 function readList() {
-  const {path, q} = at(), list = !path[1] && LISTS[path[0] || 'base'];
+  const {path, q} = at(), page = path[0] || 'base', list = (!path[1] || page === 'characters') && LISTS[page];
   if (!list) return;
+  if (path[1] && !everyone[path[1]]) history.replaceState(null, '', '#characters' + (q.size ? '?' + q : ''));
   const {v, fields, start} = list;
   for (const [f, [name, kind, allowed]] of Object.entries(fields)) {
     const s = q.get(name), some = () => s ? s.split(',') : [];
-    v[f] = kind === 'set' ? new Set(some()) : kind === 'nums' ? new Set(some().map(Number)) : kind === 'bools' ? new Set(some().map(x => x === 'true'))
+    // what is not among the choices is dropped, or the list would be empty for no visible reason
+    const known = x => !CHOICES[f] || Object.hasOwn(CHOICES[f](), x);
+    v[f] = kind === 'set' ? new Set(some().filter(known)) : kind === 'nums' ? new Set(some().map(Number).filter(n => Number.isInteger(n) && n > 0 && n < 6)) : kind === 'bools' ? new Set(some().filter(x => x === 'true' || x === 'false').map(x => x === 'true'))
       : kind === 'flag' ? s === '1' : kind === 'show' ? (s === 'all' ? true : s === 'mine' ? false : null)
       : kind === 'num' ? (s == null || Number.isNaN(+s) ? start[f] : +s) : kind === 'one' ? (allowed.includes(s) ? s : start[f]) : s ?? '';
   }
@@ -136,10 +156,11 @@ function readList() {
 /** Write the list that is on the screen into its address. */
 function keepList() {
   const page = at().path[0] || 'base';
-  if (at().path[1] || !LISTS[page]) return;
+  // while a window is open, the address is the window's
+  if (under !== null || at().path[1] || !LISTS[page]) return;
   const to = listHref(page);
   if (to !== location.hash && !(page === 'base' && to === '#base' && !location.hash)) history.replaceState(history.state, '', to);
-  $('nav').querySelector(`[data-page="${page}"]`)?.setAttribute('href', to);
+  for (const a of document.querySelectorAll(`a[data-page="${page}"]`)) a.setAttribute('href', to);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -204,73 +225,6 @@ async function pageTeam(id, tab) {
   ];
 }
 
-// --- the round timeline, shared by the Base and My teams
-
-const fights = new Map();
-/** A traced fight: who pressed what and dealt how much damage. The server runs it once per variant. */
-function fight(m, lag = [0, 10]) {
-  const key = JSON.stringify([m, lag]);
-  if (!fights.has(key)) {
-    const p = call('/api/eval', {items: [m], lag, rolls: 24, detail: true}).then(([x]) => { if (x.error) throw new Error(x.error); return x.detail; });
-    p.catch(() => fights.delete(key));
-    fights.set(key, p);
-  }
-  return fights.get(key);
-}
-const KEYS = {skill: ['E', 'Skill'], burst: ['Q', 'Burst'], attack: ['N', 'Normal attacks'], charge: ['C', 'Charged attack'], dash: ['D', 'Dash'], jump: ['J', 'Jump'], walk: ['W', 'Walk'], high_plunge: ['P', 'Plunge'], aim: ['A', 'Aimed shot']};
-function keyName(e) {
-  const p = e.params || {}, [t, n] = (KEYS[e.action] || [e.action, e.action]).map(x => T(x));
-  return e.action !== 'skill' ? [t, n] : p.unseal ? [t + p.unseal, T('Skill, seal {0}', p.unseal)] : p.hold ? ['E↓', T('Hold skill')] : [t, n];
-}
-/** Actions by round: [{len, acts: [{who, t, name, a, b, n}]}]; consecutive attacks form one block. */
-function roundSpans(d) {
-  const ends = d.closed.length >= 6 ? d.closed.slice(0, 6) : [...d.closed, d.end], ev = d.line.filter(e => e.swap || e.action && !e.auto);
-  return ends.map((to, i) => {
-    const from = i ? ends[i - 1] : 0, acts = [];
-    ev.forEach((e, j) => {
-      if (!e.action || e.action === 'wait' || e.f < from || e.f >= to) return;
-      const a = e.f - from, b = Math.min(ev[j + 1]?.f ?? to, to) - from, [t, name] = keyName(e), last = acts.at(-1);
-      if (e.action === 'attack' && last?.t === t && last.who === e.char && last.b === a) { last.b = b; last.n++; } else acts.push({who: e.char, t, name, a, b, n: 1, light: ['dash', 'jump', 'walk'].includes(e.action)});
-    });
-    return {len: to - from, acts};
-  });
-}
-/** Identical consecutive rounds share one button, such as 2–6. In a played fight those with conditions may differ. */
-function sameRounds(rounds, played) {
-  const out = [];
-  rounds.forEach((c, i) => { const l = out.at(-1); if (l && rounds[l.from] === c && !(played && !plain(c))) l.to = i; else out.push({from: i, to: i}); });
-  return out;
-}
-let round = 1;
-/** The variant's rotation: a round on the timeline and damage shares. */
-function score(m, mean, href, lag) {
-  const box = h('div', {class: 'stack', 'aria-busy': 'true'}, h('div', {class: 'wait'}, T('Calculating the round…')));
-  fight(m, lag).then(d => box.replaceWith(timeline(m, d, mean, href, () => call('/api/eval', {items: [m], lag: lag || [0, 10], rolls: 300, detail: false}).then(([x]) => { if (x.error) throw new Error(x.error); return x.each; })))).catch(e => { box.removeAttribute('aria-busy'); box.replaceChildren(empty(T('The round was not calculated: {0}', e.message))); });
-  return box;
-}
-/** The same for a fight already played. `href(key)` is where a share leads. */
-function timeline(m, d, mean, href, each, brief = false) {
-  const box = h('div', {class: 'stack'}), keys = m.characters.map(x => x.key), sec = f => point((f / 60).toFixed(1));
-  let more; // sections about the whole fight do not change with the round
-  const draw = () => {
-    const list = roundSpans(d), same = sameRounds(m.rounds, true).filter(g => g.from < list.length), g = same.find(g => round >= g.from && round <= g.to) || same.at(-1), c = list[g.from], pc = f => f / c.len * 100;
-    const order = keys.map(k => ({k, a: c.acts.find(x => x.who === k)?.a ?? 1e9})).sort((x, y) => x.a - y.a).map(x => x.k);
-    const start = list.slice(0, g.from).reduce((a, x) => a + x.len, 0), extra = !brief && deep && d.ribbon && roundRows(m, d, g.from, start, c.len);
-    const line = k => h('div', {class: 'lane', style: `${tint(k, keys)};--s:${pc(300)}%`}, h('span', {class: 'name'}, face(k, 'round'), h('b', {}, character(k).name)),
-      h('div', {class: 'track'}, c.acts.filter(x => x.who === k).map(x => h('span', {class: x.light && 'light', style: `left:${pc(x.a)}%;width:${pc(x.b - x.a)}%`, title: `${x.name}${x.n > 1 ? ' ×' + x.n : ''}, ${sec(x.a)}–${sec(x.b)} ${T('s')}`}, pc(x.b - x.a) > 1.7 && x.t + (x.n > 1 ? x.n : '')))));
-    box.replaceChildren(...[
-      h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('span', {class: 'dim'}, T('Round')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Round')}, same.map(x => h('button', {'aria-pressed': String(x === g), onclick: () => { round = x.from; draw(); box.querySelector('.seg [aria-pressed=true]').focus(); }}, x.from === x.to ? x.from + 1 : `${x.from + 1}–${x.to + 1}`)))), h('span', {class: 'dim num'}, `${sec(c.len)} ${T('s')}`)),
-      h('div', {class: 'lanes', tabindex: '0', role: 'group', 'aria-label': T('Round timeline')}, h('div', {class: 'lane axis'}, h('span', {class: 'name'}), h('div', {class: 'track'}, Array.from({length: Math.ceil(c.len / 300)}, (_, i) => pc(i * 300) < 94 && h('em', {style: `left:${pc(i * 300)}%`}, `${i * 5} ${T('s')}`)))), order.map(line), extra && h('div', {class: 'extra', style: `--s:${pc(300)}%`}, extra.rows)),
-      ...brief ? [] : [extra && extra.after,
-      h('p', {class: 'dim small'}, T('E is a skill, E↓ a held skill, Q a burst, N5 five normal attacks, C a charged attack, D a dash. Times assume an average input delay.')),
-      h('div', {}, h('button', {class: 'deep', 'aria-expanded': String(deep), onclick: () => { deep = !deep; draw(); box.querySelector('.deep').focus(); }}, deep ? T('Hide damage and bonuses') : T('Show damage and bonuses of the round'))),
-      h('div', {class: 'shares'}, m.characters.map(x => { const v = d.characters[x.key] || 0; return h(href ? 'a' : 'div', {class: 'share', href: href && href(x.key), style: tint(x.key, keys)}, face(x.key, 'round'), h('span', {}, h('b', {}, character(x.key).name), h('span', {class: 'dim small'}, T('C{0}, {1}', x.cons, weapon(x.weapon).name))), h('span', {class: 'num right'}, mean != null && h('b', {}, int(mean * v)), h('span', {class: 'dim small'}, pct(v))), h('u', {}, h('i', {style: `width:${v * 100}%`}))); })),
-      more ||= fightSections(m, d, each)]].flat().filter(Boolean));
-    for (const b of box.querySelectorAll('[data-keep]')) b.addEventListener('click', draw);
-  };
-  draw();
-  return box;
-}
 /** A character's gear without stats. */
 const gearKey = x => x.weapon + '|' + x.sets.map(p => p.key + p.count).sort().join();
 
@@ -381,6 +335,10 @@ function speak(l) {
   route();
 }
 let turn = 0;
+/** The pages of the inventory. On a phone the menu has one item for them, and they are tabs of each other. */
+const INVENTORY = [['characters', 'people', 'Characters'], ['weapons', 'blade', 'Weapons'], ['artifacts', 'flower', 'Artifacts']];
+let inventoryPage = 'characters'; // the one looked at last
+const inventoryTabs = now => h('nav', {class: 'tabs inventory-tabs', 'aria-label': T('Inventory')}, INVENTORY.map(([k, ic, n]) => h('a', {href: listHref(k), 'data-page': k, 'aria-current': k === now && 'page'}, icon(ic), T(n))));
 /** Everything around the page: menu, language, theme. */
 function drawFrame() {
   const page = at().path[0] || 'base';
@@ -390,13 +348,17 @@ function drawFrame() {
   $('foot').textContent = T(FOOT);
   $('nav').setAttribute('aria-label', T('Sections'));
   const tab = (k, ic, n, count, on) => h('a', {class: k === 'base' && 'common', id: k === 'search' && 'searching', 'data-page': k, href: LISTS[k] ? listHref(k) : '#' + k, 'aria-current': on && 'page'}, icon(ic), h('span', {}, n), count != null && h('span', {class: 'count num'}, int(count)));
+  const inventory = INVENTORY.some(x => x[0] === page);
+  if (inventory) inventoryPage = page;
+  // own teams and the search come before the things they are made of; on a wide screen those are three items, on a phone one
+  const things = INVENTORY.map(([k, ic, n]) => { const a = tab(k, ic, T(n), mine[k].length, page === k); a.classList.add('wide-only'); return a; });
+  const one = tab(inventoryPage, 'bag', T('Inventory'), null, inventory);
+  one.classList.add('phone-only');
   $('nav').replaceChildren(
     tab('base', 'base', T('Base'), baseTeams?.length, page === 'base'),
-    tab('characters', 'people', T('Characters'), mine.characters.length, page === 'characters'),
-    tab('weapons', 'blade', T('Weapons'), mine.weapons.length, page === 'weapons'),
-    tab('artifacts', 'flower', T('Artifacts'), mine.artifacts.length, page === 'artifacts'),
     tab('own', 'team', T('My teams'), own.length, page === 'own' || page === 'edit'),
     tab('search', 'search', searchTitle(), null, page === 'search'),
+    h('i', {class: 'menu-line', 'aria-hidden': 'true'}), ...things, one,
     ...counting.on ? [h('span', {class: 'busy small'}, T('Calculating: {0} of {1}', counting.done, counting.all))] : []);
   const old = localStorage.getItem('mine:copy');
   $('settings').replaceChildren(h('button', {type: 'button', 'aria-haspopup': 'true', 'aria-label': T('Settings'), onclick: e => openMenu(e.currentTarget, [
@@ -404,7 +366,7 @@ function drawFrame() {
     T('Theme'), ...[['dark', T('Dark')], ['light', T('Light')]].map(([k, n]) => ({text: n, now: light === (k === 'light'), on: () => { localStorage.setItem('theme', k); route(); }})), null,
     T('Your characters, weapons and artifacts'), {icon: 'upload', text: T('Import'), on: importMine}, ...hasMine() ? [{icon: 'download', text: T('Export'), note: old && T('there are changes'), on: exportMine}] : [], ...hasMine() || own.length ? [{icon: 'copy', text: T('Back up everything'), note: many(own.length, 'team', 'teams'), on: backUp}] : []])}, icon('gear'), h('span', {}, T('Settings')), icon('down'), old && h('i', {class: 'dot'})));
   // on a phone the menu is wider than the screen
-  const n = $('nav'), on = n.querySelector('[aria-current]');
+  const n = $('nav'), on = [...n.querySelectorAll('[aria-current]')].find(x => x.offsetWidth);
   if (on) n.scrollLeft = on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2;
 }
 async function route() {
@@ -419,7 +381,7 @@ async function route() {
   if (t !== turn) return;
   $('main').replaceChildren(...v.flat().filter(Boolean));
   drawEditor();
-  document.title = ($('main').querySelector('h1')?.textContent || 'heimersin') + ' — heimersin';
+  nameTab(windowAt() && character(windowAt()).name);
 }
 // progress: in full on its own tab, as a line in the menu elsewhere
 let drawn = 0;
@@ -431,9 +393,28 @@ onCount = end => {
 };
 addEventListener('beforeunload', e => { if (counting.on || job?.running || hunt?.running || asking.size || picksNow) e.preventDefault(); });
 addEventListener('hashchange', e => {
+  // still loading: the start draws whatever the address says by then
+  if (!meta) return;
+  const old = new URL(e.oldURL).hash, k = windowAt();
+  if (k) {
+    // a new entry: remember the page it was opened from, so that closing goes back to it
+    if (!history.state && !windowAt(old)) history.replaceState({over: old}, '');
+    if (history.state?.over === old) under = old;
+    // reached through the history from elsewhere: the page on the screen is not the one behind it
+    else if (!windowAt(old)) { under = null; readList(); route(); }
+    ownCharacter(k);
+    drawFrame();
+    nameTab(character(k).name);
+    return;
+  }
+  const back = under !== null && location.hash === under;
+  under = null;
+  // the page is still there, as it was left
+  if (back && !behind) { drawFrame(); nameTab(); return; }
+  behind = false;
   const place = u => (u.split('#')[1] || '').split('?')[0];
   readList();
-  route().then(() => { if (place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); land(); });
+  route().then(() => { if (!back && place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); land(); });
 });
 (async () => {
   try {
@@ -448,6 +429,7 @@ addEventListener('hashchange', e => {
     oldDrafts();
     readList();
     await route();
+    if (windowAt()) ownCharacter(windowAt());
   } catch (e) {
     $('main').replaceChildren(h('h1', {}, T('Something went wrong')), h('p', {}, e.message));
   }

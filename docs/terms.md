@@ -12,6 +12,7 @@ One thing has one name. Code, data, addresses, documents and both languages of t
 | R1–R5 of a weapon | refinement | пробуждение | ранг |
 | The attack that ends a fall | plunge | атака в падении | удар в падении |
 | One of the six repeats of a rotation | round | круг | circle |
+| The whole fight drawn on one line of time | fight timeline | бой по времени | round timeline |
 | A released version or a build of a beta | game version | версия игры | patch; version alone, if the engine could be meant |
 | Hexerei, Witch's Revelation: what an old character got after the release | upgrade | усиление | buff, бафф (a bonus in a fight) |
 | A character of an own team who follows the inventory | linked (in the interface: From my inventory) | из инвентаря | synced, привязанный |

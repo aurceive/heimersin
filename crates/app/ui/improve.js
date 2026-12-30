@@ -63,5 +63,5 @@ function drawImprove() {
     ...notes,
     r && h('div', {class: 'improve' + (old ? ' old' : ''), 'data-rows': true}, h('div', {class: 'stack tight-stack'}, r.ready && (first?.good && first.good[0] > first.good[1] ? h('p', {}, T('Farm first: '), h('b', {}, T(SLOT[first.piece.slotKey])), '. ', T('Look for'), ' ', names(first.best)) : h('p', {}, T('A good piece would add nothing noticeable: the artifacts are good already.'))), r.slots.map(slot),
         h('p', {class: 'dim small', title: T('Same set and main stat, +20, eight average rolls in the four most useful substats.')}, T('On the right is what a good piece of the same set and main stat would add.'))),
-      h('div', {class: 'stack tight-stack'}, h('p', {}, h('b', {}, T('Worth leveling')), ' ', h('span', {class: 'dim'}, T('among those nobody wears, with the same set bonuses'))), cards.length ? h('div', {class: 'cards'}, cards) : full && empty(T('Nothing in the inventory is likely to be better at +20.'))))].filter(Boolean));
+      (full || cards.length > 0) && h('div', {class: 'stack tight-stack'}, h('p', {}, h('b', {}, T('Worth leveling')), ' ', h('span', {class: 'dim'}, T('among those nobody wears, with the same set bonuses'))), cards.length ? h('div', {class: 'cards'}, cards) : full && empty(T('Nothing in the inventory is likely to be better at +20.'))))].filter(Boolean));
 }

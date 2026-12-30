@@ -183,7 +183,7 @@ function askHead(kind, title, extra = null, tag = 'h2') {
 let landing = null;
 const askLink = run => {
   const {e, q, arg} = run, href = deskLink(e.id, q.tab?.(arg));
-  return h('a', {class: 'link', href, onclick: () => { landing = q.box; if (location.hash === href) land(); }}, `${q.title(arg)}, ${nameOf(e)}`);
+  return h('a', {class: 'link', href, onclick: () => { landing = q.box; if (location.hash === href) land(); }}, `${q.title(arg)} · ${nameOf(e)}`);
 };
 /** Show the section that a link was about: at once, and again when the timeline above it has its place. */
 function land() {
