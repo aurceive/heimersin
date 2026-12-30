@@ -322,7 +322,7 @@ function countBox(s, d, v) {
   };
   const c = counted.get(key), on = countOn(c), waits = on && c.turn.state === 'waiting';
   return h('section', {class: 'card', id: 'count'}, h('h2', {}, T('Calculate on this computer')),
-    waits ? h('div', {class: 'row'}, inPlace(c.turn), h('button', {onclick: () => stopCount(c)}, T('Do not start')))
+    waits ? h('div', {class: 'row'}, inPlace(c.turn), h('button', {onclick: () => { stopCount(c); setTimeout(() => focusOn($('count')?.querySelector('button')), 50); }}, T('Do not start')))
       : on ? [h('div', {class: 'row spread'}, h('span', {}, c.turn.state === 'paused' ? T('Paused for a short calculation') : T('Running')), h('span', {class: 'num'}, T('{0} of {1}', c.done, c.all))), h('div', {class: 'progress', role: 'img', 'aria-label': T('Done {0} of {1}', c.done, c.all)}, h('i', {style: `width:${c.all ? c.done / c.all * 100 : 0}%`})), h('div', {class: 'row'}, h('button', {disabled: c.stop, onclick: () => stopCount(c)}, c.stop ? T('Stopping…') : T('Stop')), h('span', {class: 'dim small'}, site ? T('You can open other pages here, but keep this tab open. Finished results are saved in this browser.') : T('You can open other pages here, but keep this tab open. Finished results are already in the Base.')))]
       : [empty(T('Single swaps first, then combinations of the best ones. Stats are refitted for every build.')), h('div', {class: 'row'}, h('button', {class: 'main', disabled: !v.cur.c || !plays(v.cur.c), onclick: run}, T('Calculate more')), h('span', {class: 'dim small'}, c?.done > 0 ? T('{0} calculated last time', c.done) : willWait()))],
     c?.error && h('p', {class: 'dim small'}, T('Last error: {0}', c.error)));

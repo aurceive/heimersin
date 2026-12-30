@@ -57,13 +57,13 @@ leads to the character in that team, and one button there leads here. A card of 
 
 **One line for all of them**, because each takes all the threads. Nothing is refused:
 
-- **One calculation goes at a time.** The next one says "Next in line", starts by itself and can be cancelled until then. Both pages of Search list the runs that wait. The line
+- **One calculation goes at a time.** The next one says "Next in line", starts by itself and can be cancelled until then. Both pages of Search list what waits and the run that is paused. The line
   lives as long as the page: after a reload nothing in it starts.
 - **What is asked in place goes before the runs**, for nobody waits 16 minutes for a 7-second answer: the questions about a team, "Pick my artifacts", "Order by team damage",
   "Compare teams". The run (a strongest team, a better rotation, "Calculate more" of the Base) pauses together with its clock, so its time limit stays whole. It finishes the
   pieces in work first, so both may go for up to 9 s.
 - **A team's own DPS and its timeline never wait.**
-- **The sign before Settings** shows what goes now: a ring, the name, the time left, "+1" for those waiting. A press leads there. A run that has ended is "done" there until it
+- **The sign before Settings** shows what goes now: a ring, the name, the time left, "+1" for those waiting; on a phone without the name. A press leads there. A run that has ended is "done" there until it
   is opened; one that was stopped is not mentioned.
 
 The code: `crates/app/ui/line.js` is the line and the sign, `answers.js` the questions about a team; the strongest team keeps its own results in `strongest.js`. A list of runs is

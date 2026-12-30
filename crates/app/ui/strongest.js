@@ -160,7 +160,7 @@ function drawFound(anew) {
   const rows = shown.map(id => list.find(r => r.id === id)).filter(Boolean), top = list[0]?.mean, some = allFound ? rows : rows.slice(0, ROWS), split = some.findIndex(r => r.mean < top * (1 - EQUAL));
   const line = (r, i) => rowOf(j, r, i, list[0]), changed = changedSince(j), odd = notQuite(j, some), older = !sameEngine(j), oddOpen = $('st-odd')?.open;
   box.replaceChildren(...[
-    h('div', {class: 'row spread'}, h('h2', {}, nameHunt(j), rows.length > 0 && h('span', {class: 'dim num'}, ' ' + many(rows.length, 'team', 'teams'))), !j.running && rows.length > 0 && h('span', {class: 'dim small'}, endOf(j))),
+    h('div', {class: 'row spread'}, h('h2', {}, nameHunt(j), rows.length > 0 && h('span', {class: 'dim num'}, ' ' + many(rows.length, 'team', 'teams'))), !j.running && !huntWaits(x) && rows.length > 0 && h('span', {class: 'dim small'}, endOf(j))),
     older && h('div', {class: 'note'}, h('span', {}, T('Counted by an earlier version of the simulator'))),
     changed.length > 0 && h('div', {class: 'note'}, h('span', {}, T('Your inventory has changed since: {0}. These numbers are for the earlier gear.', teamNames(changed)))),
     wait && h('div', {class: 'note', role: 'status'}, h('span', {}, T('The order has changed')), h('button', {id: 'st-order', type: 'button', onclick: () => { openRow = null; drawFound(true); $('st-list')?.querySelector('button')?.focus(); }}, T('Update'))),

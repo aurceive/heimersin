@@ -124,16 +124,18 @@ function drawLine() {
   drawWaiting();
 }
 setInterval(() => { if (line.now) drawLine(); }, 1000);
+/** Where the focus goes when its button is gone. */
+function focusOn(to) { if (!to) return; if (!to.matches('a,button')) to.tabIndex = -1; to.focus({preventScroll: true}); }
 const lineCard = () => h('section', {class: 'card', id: 'line-list', hidden: true});
-/** The runs that wait, on both pages of Search: a place to look at the line and to cancel. The one the page is about says it itself. */
+/** What waits or is paused, on both pages of Search: a place to look at the line, to find a run and to cancel. The one the page is about says it itself. */
 function drawWaiting() {
-  const box = $('line-list'), list = line.waiting.filter(x => !x.quick && !x.here?.());
+  const box = $('line-list'), list = [line.held, ...line.waiting].filter(x => x && !x.here?.());
   if (!box) return;
   box.hidden = !list.length;
-  const key = [lang, ...list.map(x => lineHref(x))].join('|');
+  const key = [lang, ...list.map(x => x.state + lineHref(x))].join('|');
   if (box.dataset.key === key) return;
   box.dataset.key = key;
-  box.replaceChildren(h('h2', {}, T('Waiting in line')), ...list.map(x => h('div', {class: 'row spread'}, h('a', {class: 'link', href: lineHref(x)}, lineName(x)), h('span', {class: 'row'}, inPlace(x), h('button', {type: 'button', 'aria-label': T('Do not start') + ': ' + lineName(x), onclick: () => cancelTurn(x)}, T('Do not start'))))));
+  box.replaceChildren(h('h2', {}, T('Waiting in line')), ...list.map(x => h('div', {class: 'row spread'}, h('a', {class: 'link', href: lineHref(x), onclick: () => x.press?.()}, lineName(x)), x.state === 'paused' ? h('span', {class: 'dim'}, T('Paused for a short calculation')) : h('span', {class: 'row'}, inPlace(x), h('button', {type: 'button', 'aria-label': T('Do not start') + ': ' + lineName(x), onclick: () => { cancelTurn(x); focusOn(box.querySelector('button') || $('main').querySelector('h1')); }}, T('Do not start'))))));
 }
 /** Said under a button that starts a run while another one goes. */
 const willWait = () => { const x = [line.now, line.held].find(x => x && !x.quick); return x || line.waiting.some(y => !y.quick) ? T('It will wait in line and start by itself.') + (x ? ' ' + T('Now: {0}.', lineName(x)) : '') : ''; };

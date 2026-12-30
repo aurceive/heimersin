@@ -193,7 +193,7 @@ const drawQuestions = () => { if ($('editor')) for (const name of Object.keys(QU
 function askHead(kind, title, extra = null, tag = 'h2') {
   const e = ed, about = questionOf(kind), [q, arg] = about, any = askedNow(e.id, kind), waits = any?.turn.state === 'waiting' && any, run = !waits && any, a = !run && answersOf(e.id)[kind], can = !trouble(e.model) && !e.error, why = a ? whyStale(e, a, about) : run?.key && run.key !== hash(q.key(e, arg)) ? whyStale(e, run, about) : '', on = a && canContinue(e, a, about);
   const tried = a?.all > 0 && T('{0} of {1} tried', a.done, a.all), id = what => askId(kind, what);
-  const cut = a && !why && (a.state === 'stopped' ? a.all ? T('Stopped: {0} of {1} tried', a.done, a.all) : T('Stopped') : a.state === 'closed' ? [T('Interrupted: the page was closed'), tried].filter(Boolean).join(' · ') : a.state === 'failed' ? [T('The calculation failed: {0}', a.error), tried].filter(Boolean).join(' · ') : '');
+  const cut = a && !why && !waits && (a.state === 'stopped' ? a.all ? T('Stopped: {0} of {1} tried', a.done, a.all) : T('Stopped') : a.state === 'closed' ? [T('Interrupted: the page was closed'), tried].filter(Boolean).join(' · ') : a.state === 'failed' ? [T('The calculation failed: {0}', a.error), tried].filter(Boolean).join(' · ') : '');
   const needs = !a || why || a.state !== 'done';
   return {data: run ? run.show() : a?.data, run, old: !!why, full: a?.state === 'done', head: h('div', {class: 'row spread'}, h(tag, {}, title), h('div', {class: 'row'}, extra, run
     ? [h('span', {id: id('count'), class: 'dim num'}, progressText(run)), h('button', {id: id('stop'), type: 'button', disabled: run.stop, onclick: () => stopAsking(run)}, run.stop ? T('Stopping…') : T('Stop'))]

@@ -86,7 +86,7 @@ function drawSearch() {
         found && !j.running && h('button', {id: 'se-again', onclick: () => searchOwn(found)}, T('Search further')), j.running && h('button', {id: 'se-stop', disabled: j.stop, onclick: stopSearch}, j.stop ? T('Stopping…') : T('Stop'))),
       j.running && empty(T('Every improvement is saved to My teams at once. You can open other pages here, but keep this tab open.'))),
     h('section', {class: 'card'}, h('h2', {}, T('Attempts')), j.log.length ? h('table', {class: 'tries'}, h('tbody', {}, j.log.slice(-60).reverse().map(note))) : empty(T('No results yet.'))));
-  if (was?.startsWith('se-')) $(was)?.focus();
+  if (was?.startsWith('se-')) ($(was) || $('se-again') || $('se-open') || $('se-stop'))?.focus();
 }
 /** The best DPS over time, in steps. */
 function climb(p, end) {
@@ -243,7 +243,7 @@ function dropSearch(j) {
   jobs = jobs.filter(x => x !== j);
   if (!seen) return;
   history.replaceState(null, '', '#search/rotation');
-  route();
+  route().then(() => focusOn($('main').querySelector('h1')));
 }
 async function runSearch(j, order) {
   job = j;
