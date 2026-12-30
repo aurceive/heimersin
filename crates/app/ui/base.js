@@ -229,7 +229,7 @@ async function pageTeam(id, tab) {
       choose('e', T('Energy'), [['', T('normal')], ['none', T('from zero')]], v.energy === 'none' ? 'none' : ''),
       v.levels.length > 1 && choose('l', T('Constellations'), v.levels.map(l => [l, levelName(l)]), v.level),
       resonanceLine(s.characters), h('div', {class: 'row strip-end'}, saved.length > 0 && h('a', {class: 'btn', href: deskLink(saved[0].id), title: saved.map(x => x.name).join(', ')}, icon('team'), T('Open mine')),
-        c && [tool('search', T('Find a better rotation'), () => searchDialog({model: model(v.cur), name: T('{0}, Base No. {1}', character(v.cur.r.order[0]).name, v.cur.n)})), tool('link', T('Share'), b => openMenu(b.currentTarget, shareItems({name: T('{0}, Base No. {1}', character(v.cur.r.order[0]).name, v.cur.n), model: model(v.cur)}), {label: T('Share')}), {'aria-haspopup': 'true'}), act('copy', T('Copy to My teams'), guard(() => take(v.cur)), 'main')])),
+        c && [tool('search', T('Find a better rotation'), () => searchBase(s, d, v)), tool('link', T('Share'), b => openMenu(b.currentTarget, shareItems({name: T('{0}, Base No. {1}', character(v.cur.r.order[0]).name, v.cur.n), model: model(v.cur)}), {label: T('Share')}), {'aria-haspopup': 'true'}), act('copy', T('Copy to My teams'), guard(() => take(v.cur)), 'main')])),
     ...(now === '' ? tabTeam(s, v) : now === 'calc' ? tabCalc(s, d, v) : tabCharacter(s, v, now)),
   ];
 }

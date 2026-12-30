@@ -127,9 +127,10 @@ setInterval(() => { if (line.now) drawLine(); }, 1000);
 /** Where the focus goes when its button is gone. */
 function focusOn(to) { if (!to) return; if (!to.matches('a,button')) to.tabIndex = -1; to.focus({preventScroll: true}); }
 const lineCard = () => h('section', {class: 'card', id: 'line-list', hidden: true});
-/** What waits or is paused, on both pages of Search: a place to look at the line, to find a run and to cancel. The one the page is about says it itself. */
+/** What else waits or is paused, on the page of Search below the runs: a place to find it and to cancel. */
 function drawWaiting() {
-  const box = $('line-list'), list = [line.held, ...line.waiting].filter(x => x && !x.here?.());
+  drawRuns();
+  const box = $('line-list'), list = [line.held, ...line.waiting].filter(x => x && !x.run);
   if (!box) return;
   box.hidden = !list.length;
   const key = [lang, ...list.map(x => x.state + lineHref(x))].join('|');

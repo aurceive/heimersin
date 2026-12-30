@@ -29,6 +29,8 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 19 | Find the strongest team for an owned character as the main one | any page | 5: Characters, the character, Strongest team, the character under Main, Find the strongest |
 | 20 | See what was played in the fifth round of a rotation | a team with a rotation | 1: the round in the strip of the timeline |
 | 21 | See the DPS of a stretch of the fight and who deals it | a team with a rotation | 1: a drag along the time |
+| 22 | Search for a better rotation of a known team | any page | 4: Search, Choose a team, the team, Start the search |
+| 23 | See what an earlier search has found | any page | 2: Search, the run |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

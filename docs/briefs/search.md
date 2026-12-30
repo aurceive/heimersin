@@ -113,17 +113,9 @@ New in `terms.md`: run, «запуск» (not job, task, «задача»); line
 
 **Step 1. Nothing calculated is lost:** built, see [Long calculations](../pages.md#long-calculations).
 
-**Step 2. One line and the sign in the header:** built, see [Long calculations](../pages.md#long-calculations). A waiting rotation search has its address already,
-`#search/rotation/<search>`, so step 3 only has to keep it.
+**Step 2. One line and the sign in the header:** built, see [Long calculations](../pages.md#long-calculations).
 
-**Step 3. Search as a place** (large).
-
-1. After a reload the list shows finished, stopped and interrupted runs of both kinds; opening yesterday's result is 2 actions: Search, the run.
-2. From a rotation run one press leads to the team it was started from, also when nothing better was found.
-3. Without an inventory a rotation search can be started from `#search` in 3 actions: Choose a team, the team, Start the search.
-4. Task 19 still takes 5 actions, and `#search/team?who=…` links still work.
-5. "×" and Undo bring a run back whole; the 21st run drops the oldest and no saved team.
-6. In Russian at 375 px there is no sideways scroll, and the first run begins within an 800 px screen.
+**Step 3. Search as a place:** built, see [Runs](../pages.md#runs).
 
 **Step 4. Pick my artifacts goes on behind a closed window** (small to medium).
 
