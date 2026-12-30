@@ -108,6 +108,14 @@ fn every_bonus_has_a_source() {
     }
 }
 
+/// So have those that no record uses.
+#[test]
+fn other_bonuses_have_a_source() {
+    for (id, name) in [("vvhydro", "Viridescent Venerer (4)"), ("superconduct-phys-shred", "Superconduct"), ("anemo-res-cd", "Anemo Resonance"), ("flins-c2-res", "Flins, C2"), ("amos", "Amos' Bow"), ("nocturne-hp", "Nocturne's Curtain Call"), ("ning-screen", "Ningguang")] {
+        assert_eq!(heimersin_app::meta::source_en(id).as_deref(), Some(name));
+    }
+}
+
 /// A team of one to four is an ordinary variant: it plays and survives the round trip.
 #[test]
 fn smaller_teams_are_played_too() {
@@ -256,6 +264,20 @@ fn the_server_serves_only_its_page() {
         assert!(!t.is_empty() && t.is_sorted(), "{b}");
         assert!(b["by"].as_array().unwrap().iter().all(|x| (0.0..=1.0 + 1e-9).contains(&x.as_f64().unwrap())), "{b}");
     }
+
+    // why each hit is so big: its press is one of the line, and what is left of the CRIT DMG without the bonuses is what the gear gives, always the same
+    let list = |k: &str| ribbon[k].as_array().unwrap();
+    assert_eq!(list("why").len(), list("hits").len());
+    let presses: Vec<&Value> = d["line"].as_array().unwrap().iter().map(|e| &e["id"]).collect();
+    let mut bare = std::collections::BTreeMap::new();
+    for (h, w) in list("hits").iter().zip(list("why")) {
+        assert!(w[0] == 0 || presses.contains(&&w[0]), "{w}");
+        let Some(cd) = list("stats")[w[3].as_u64().unwrap() as usize]["cd"].as_f64() else { continue };
+        let given: f64 = w[4].as_array().unwrap().iter().filter_map(|g| list("gives")[g.as_u64().unwrap() as usize][1]["cd"].as_f64()).sum();
+        let own = *bare.entry(h[1].as_u64().unwrap()).or_insert(cd - given);
+        assert!((cd - given - own).abs() < 1e-3, "{h} {w}");
+    }
+    assert!(bare.len() > 1);
 
     // an infinite loop or a mistake does not bring the server down
     let mut wrong = model.clone();

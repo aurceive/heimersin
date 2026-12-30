@@ -26,7 +26,7 @@ function roundSpans(d) {
     ev.forEach((e, j) => {
       if (!e.action || e.action === 'wait' || e.f < from || e.f >= to) return;
       const a = e.f - from, b = Math.min(ev[j + 1]?.f ?? to, to) - from, [t, name] = keyName(e), last = acts.at(-1);
-      if (e.action === 'attack' && last?.t === t && last.who === e.char && last.b === a) { last.b = b; last.n++; } else acts.push({who: e.char, kind: e.action, t, name, a, b, n: 1, light: ['dash', 'jump', 'walk'].includes(e.action)});
+      if (e.action === 'attack' && last?.t === t && last.who === e.char && last.b === a) { last.b = b; last.n++; last.ids.push(e.id); } else acts.push({who: e.char, ids: [e.id], kind: e.action, t, name, a, b, n: 1, light: ['dash', 'jump', 'walk'].includes(e.action)});
     });
     return {len: to - from, acts};
   });
@@ -75,8 +75,10 @@ function timeline(m, d, mean, href, each, brief = false) {
   const frame = h('i', {class: 'in-view'}), rounds = list.map((r, i) => h('button', {type: 'button', style: `left:${pc(starts[i])}%;width:${pc(r.len)}%`, title: gaps[i].length ? T('Differs from round {0}: {1}', main + 1, gaps[i].join('; ')) : null, 'aria-label': T('Round {0}', i + 1) + (gaps[i].length ? '. ' + T('Differs from round {0}: {1}', main + 1, gaps[i].join('; ')) : ''), onclick: () => { Object.assign(sight, {round: i, off: 0}); place(); seen(); }}, i + 1, gaps[i].length > 0 && h('span', {class: 'differs'})));
   const strip = h('div', {class: 'fight-strip'}, h('span', {class: 'name'}, h('b', {}, T('Whole fight'))), h('div', {class: 'overview', role: 'group', 'aria-label': T('Rounds')}, d.ribbon && skyline(d.ribbon.hits, end), frame, rounds));
 
+  const blocks = new Map(); // by the press they begin with
   const block = (x, i) => {
     const a = starts[i] + x.a, b = starts[i] + x.b, e = h('span', {class: x.light && 'light', style: `left:${pc(a)}%;width:${pc(b - a)}%`, title: `${x.name}${x.n > 1 ? ' ×' + x.n : ''}, ${sec(a)}–${sec(b)} ${T('s')}`});
+    blocks.set(starts[i] + x.a, e);
     letters.push({e, len: b - a, text: x.t + (x.n > 1 ? x.n : '')});
     return e;
   };
@@ -85,13 +87,61 @@ function timeline(m, d, mean, href, each, brief = false) {
   /** A burst of this character stands in the rotation, even if it was never ready. */
   const wants = k => m.rounds.some(c => c.split(/[;{}]/).some(t => { const w = t.trim().split(/\s+/)[0]; return (meta.alias[w] || w) === k && /\bburst/.test(t); }));
   // three floors: what is pressed, the hits, wherever the character is, and the energy
-  const lane = k => h('div', {class: 'lane full', style: tint(k, keys)}, h(href ? 'a' : 'span', {class: 'name', href: href?.(k), 'aria-label': href && character(k).name}, face(k, 'round'), h('span', {}, h('b', {}, character(k).name), shares[k])),
-    h('div', {class: 'track'}, d.ribbon && hitLine(k, d.ribbon, end, top), energyLine(k, d.energy?.[k], end, wants(k)), list.map((r, i) => r.acts.filter(x => x.who === k).map(x => block(x, i)))));
+  const lane = k => h('div', {class: 'lane full', 'data-who': k, style: tint(k, keys)}, h(href ? 'a' : 'span', {class: 'name', href: href?.(k), 'aria-label': href && character(k).name}, face(k, 'round'), h('span', {}, h('b', {}, character(k).name), shares[k])),
+    h('div', {class: 'track', onclick: e => press(k, e)}, d.ribbon && hitLine(k, d.ribbon, end, top), energyLine(k, d.energy?.[k], end, wants(k)), list.map((r, i) => r.acts.filter(x => x.who === k).map(x => block(x, i)))));
   const top = d.ribbon && Math.max(1, ...d.ribbon.chars.flatMap(k => hitsOf(k, d.ribbon, end).map(x => x.sum)));
   const mark = h('b', {hidden: true}), dealt = h('div', {class: 'stretch-told num', role: 'status', hidden: true}), ruler = d.ribbon && stretch(m, d.ribbon, end, mark, dealt, {began: () => { scroll.classList.add('by-hand'); scroll.focus({preventScroll: true}); }, edge: e => { const r = scroll.getBoundingClientRect(); scroll.scrollLeft += e.clientX > r.right - 16 ? 14 : e.clientX < r.right - wide + 16 ? -14 : 0; }});
   const extra = h('div', {class: 'extra'}), after = h('div', {class: 'stack'}), told = h('span', {class: 'dim num', role: 'status'});
   const inner = h('div', {class: 'fight-line', style: `--s:${pc(300)}%`}, h('div', {class: 'lane axis'}, h('span', {class: 'name'}), h('div', {class: 'track'}, ticks, ruler?.box)), order.map(lane), !brief && d.ribbon && h('div', {class: 'fold'}, more), extra, h('div', {class: 'borders', 'aria-hidden': 'true'}, starts.slice(1).map(f => h('i', {style: `left:${pc(f)}%`})), mark));
-  const scroll = h('div', {class: 'fight-scroll', tabindex: '0', role: 'group', 'aria-label': T('Fight timeline'), onscroll: () => { cut(); moved(); }, onblur: () => scroll.classList.remove('by-hand'), onkeydown: e => { scroll.classList.remove('by-hand'); if (e.shiftKey && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); keep(ruler?.step(e.key === 'ArrowRight' ? 30 : -30, sight.scale !== 'all' && !sight.off ? starts[sight.round] : scroll.scrollLeft / speed, (scroll.scrollLeft + wide) / speed)); return; } if (e.key === 'Escape' && !mark.hidden) { e.stopPropagation(); ruler.clear(); return; } const to = {Home: 0, End: scroll.scrollWidth}[e.key]; if (to !== undefined && !e.ctrlKey && !e.metaKey) { e.preventDefault(); scroll.scrollLeft = to; } }}, inner);
+  const scroll = h('div', {class: 'fight-scroll', tabindex: '0', role: 'group', 'aria-label': T('Fight timeline'), onscroll: () => { cut(); moved(); }, onblur: () => scroll.classList.remove('by-hand'), onkeydown: e => { scroll.classList.remove('by-hand'); if (e.shiftKey && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); keep(ruler?.step(e.key === 'ArrowRight' ? 30 : -30, sight.scale !== 'all' && !sight.off ? starts[sight.round] : scroll.scrollLeft / speed, (scroll.scrollLeft + wide) / speed)); return; } if (facts && /^Arrow/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); step(/Right|Down/.test(e.key) ? 1 : -1, /Up|Down/.test(e.key)); return; } if (e.key === 'Enter' && e.target === scroll && panel?.now()) { e.preventDefault(); whyOpen = true; panel.draw(panel.now()); panel.box.focus({preventScroll: true}); return; } if (e.key === 'Escape' && panel?.now()) { e.stopPropagation(); choose(null); return; } if (e.key === 'Escape' && !mark.hidden) { e.stopPropagation(); ruler.clear(); return; } const to = {Home: 0, End: scroll.scrollWidth}[e.key]; if (to !== undefined && !e.ctrlKey && !e.metaKey) { e.preventDefault(); scroll.scrollLeft = to; } }}, inner);
+
+  // what is chosen and why it is so
+  const facts = d.ribbon?.why && reasons(d, list, starts, end);
+  /** Choose a press, a hit or a bonus, or nothing; its hits are lit and the others dimmed. */
+  const choose = pick => {
+    const had = panel.now(), inside = panel.box.contains(document.activeElement);
+    if (pick && had?.kind === pick.kind && had.n === pick.n && !inside) pick = null; // pressed again
+    panel.draw(pick);
+    const about = pick ? aboutHits(facts, pick) : [], x = pick && pick.kind !== 'bonus' && (pick.kind === 'act' ? facts.acts[pick.n] : about[0]), act = x && (pick.kind === 'act' ? x : facts.acts[x.act]);
+    inner.classList.toggle('chosen', !!pick);
+    for (const e of inner.querySelectorAll('.lane.full')) {
+      e.querySelector('.lit')?.remove();
+      const own = about.filter(y => y.who === e.dataset.who), line = e.querySelector('.hit-line');
+      if (own.length && line) line.append(hitPath(own, end, top, 'lit'));
+    }
+    for (const [f, e] of blocks) { e.classList.toggle('on', act?.from === f && pick.kind === 'act'); e.classList.toggle('cause', act?.from === f && pick.kind === 'hit'); }
+    marked();
+    if (!pick) { if (inside) scroll.focus({preventScroll: true}); return; }
+    if (x) { if (x.to && (x.to - x.from) * speed < wide) keep(x.to); keep(x.from ?? x.f); }
+    reveal();
+  };
+  /** The panel stands at the bottom of the window: bring all the lanes above it, or if they do not fit, the one the choice is about. */
+  const reveal = () => requestAnimationFrame(() => {
+    const pick = panel.now(), full = inner.querySelectorAll('.lane.full'), who = pick && (pick.kind === 'act' ? facts.acts[pick.n] : facts.hits.find(x => x.n === pick.n))?.who;
+    const own = pick && (pick.kind === 'bonus' ? inner.querySelector(`[data-bonus="${pick.n}"]`)?.closest('.lane') : inner.querySelector(`.lane.full[data-who="${who}"]`));
+    if (!own) return;
+    const free = panel.box.getBoundingClientRect().top - 8, top = Math.max(0, ...[...document.querySelectorAll('.top, .desk-top')].filter(e => getComputedStyle(e).position === 'sticky').map(e => e.getBoundingClientRect().bottom));
+    const last = full[full.length - 1].getBoundingClientRect().bottom, fits = pick.kind !== 'bonus' && last - full[0].getBoundingClientRect().top < free - top, under = (fits ? last : own.getBoundingClientRect().bottom) - free;
+    if (under > 0) scrollBy({top: under});
+  });
+  const marked = () => { const pick = panel?.now(); for (const b of box.querySelectorAll('[data-bonus]')) b.setAttribute('aria-pressed', String(pick?.kind === 'bonus' && pick.n === +b.dataset.bonus)); };
+  const step = (by, other = false) => {
+    const now = panel.now();
+    if (now && now.kind !== 'bonus') { const to = nextPick(facts, now, order, by, other); if (to) choose(to); return; }
+    const n = facts.acts.findIndex(x => x.round === sight.round);
+    if (n >= 0) choose({kind: 'act', n});
+  };
+  const panel = facts && whyPanel(d, facts, {choose, step, reveal});
+  /** A press on a lane: on a block or beside a hit. */
+  const press = (k, e) => {
+    if (!facts) return;
+    scroll.classList.add('by-hand');
+    scroll.focus({preventScroll: true});
+    const from = [...blocks].find(x => x[1].contains(e.target))?.[0];
+    if (from !== undefined) return choose({kind: 'act', n: facts.acts.findIndex(x => x.from === from)});
+    const r = e.currentTarget.querySelector('.hit-line').getBoundingClientRect(), f = (e.clientX - r.left) / speed, near = facts.hits.filter(x => x.who === k).reduce((a, x) => !a || Math.abs(x.f - f) < Math.abs(a.f - f) || x.f === a.f && x.dmg > a.dmg ? x : a, null);
+    if (e.clientY > r.top - 4 && e.clientY < r.bottom + 4 && near && Math.abs(near.f - f) * speed < 14) choose({kind: 'hit', n: near.n});
+  };
 
   /** Scroll as little as needed to see this moment. */
   const keep = f => { const x = f * speed; if (x > scroll.scrollLeft + wide - 20) scroll.scrollLeft = x - wide + 20; else if (x < scroll.scrollLeft) scroll.scrollLeft = x - 20; };
@@ -149,11 +199,12 @@ function timeline(m, d, mean, href, each, brief = false) {
     if (told.textContent !== text) told.textContent = text;
   };
   const details = () => {
-    const all = !brief && d.ribbon && bonusRows(d, shown, starts[shown], list[shown].len, end), x = deep && all, at = scroll.scrollLeft;
+    const all = !brief && d.ribbon && bonusRows(d, shown, starts[shown], list[shown].len, end, n => choose({kind: 'bonus', n})), x = deep && all, at = scroll.scrollLeft;
     if (all) more.replaceChildren(icon('down', deep ? 'turned' : ''), T('Bonuses in round {0}: {1}', shown + 1, all.count));
     extra.replaceChildren(...x ? x.rows.flat(9).filter(Boolean) : []);
     after.replaceChildren(...x ? x.after.flat(9).filter(Boolean) : []);
     after.hidden = !x;
+    marked();
     for (const b of after.querySelectorAll('[data-keep]')) b.addEventListener('click', () => { const k = b.dataset.keep; details(); after.querySelector(`[data-keep="${k}"]`)?.focus(); });
     scroll.scrollLeft = at;
   };
@@ -164,7 +215,8 @@ function timeline(m, d, mean, href, each, brief = false) {
   const box = h('div', {class: 'stack fight'},
     h('div', {class: 'row spread'}, h('div', {class: 'seg', role: 'group', 'aria-label': T('Scale')}, scales), h('div', {class: 'fight-told'}, told, dealt)),
     h('div', {class: 'lanes'}, strip, scroll),
-    d.ribbon && h('p', {class: 'dim small'}, T('Drag along the time to see the DPS of a stretch'), h('span', {class: 'by-keys'}, '. ' + T('From the keyboard: Shift and the arrows'))),
+    panel?.box,
+    d.ribbon && h('p', {class: 'dim small'}, T('Press a block or a hit to see what it did and why. Drag along the time to see the DPS of a stretch'), h('span', {class: 'by-keys'}, '. ' + T('From the keyboard: the arrows, and with Shift a stretch'))),
     list.length < 6 && h('p', {class: 'note'}, T('The fight stopped in round {0}.', list.length)),
     same.size > 0 && h('p', {class: 'gaps-told small'}, h('span', {class: 'differs'}), h('span', {class: 'dim'}, T('Different from round {0}', main + 1)), [...same].map(([text, v]) => h('span', {}, h('b', {}, v.length > 1 ? T('rounds {0}:', spanList(v)) : T('round {0}:', v[0])), ' ' + text))),
     !brief && [after, h('p', {class: 'dim small'}, T('E is a skill, E↓ a held skill, Q a burst, N5 five normal attacks, C a charged attack, D a dash, J a jump, W a walk. Times assume an average input delay.') + ' ' + T('The bars under the presses are hits, the taller the more damage; the line below is energy, brighter while it is full.')),
@@ -219,9 +271,11 @@ function hitsOf(k, R, end) {
   for (const [f, c, a, v] of R.hits) if (R.chars[c] === k && f < end) { const l = out.at(-1); if (l?.f === f) { l.sum += v; l.all.push([R.abils[a], v]); } else out.push({f, sum: v, all: [[R.abils[a], v]]}); }
   return out;
 }
+/** These hits as bars; `top` is the damage of the tallest. */
+const hitPath = (hits, end, top, name = '') => vector(name, `0 0 ${end} 100`, hits.map(x => `M${x.f} 100V${100 - Math.max(9, Math.sqrt((x.sum ?? x.dmg) / top) * 100)}`).join(''), {'aria-hidden': 'true'});
 /** Hits of one character over the fight, the taller the more damage; `top` is the biggest in the team. The height is a root, or one great hit would flatten all the others. The hit under the pointer is named. */
 function hitLine(k, R, end, top) {
-  const hits = hitsOf(k, R, end), box = h('div', {class: 'hit-line', role: 'img', 'aria-label': T('Hits of {0}: {1}', character(k).name, hits.reduce((s, x) => s + x.all.length, 0))}, vector('', `0 0 ${end} 100`, hits.map(x => `M${x.f} 100V${100 - Math.max(9, Math.sqrt(x.sum / top) * 100)}`).join(''), {'aria-hidden': 'true'}));
+  const hits = hitsOf(k, R, end), box = h('div', {class: 'hit-line', role: 'img', 'aria-label': T('Hits of {0}: {1}', character(k).name, hits.reduce((s, x) => s + x.all.length, 0))}, hitPath(hits, end, top));
   box.addEventListener('pointermove', e => {
     const r = box.getBoundingClientRect(), one = r.width / end, f = (e.clientX - r.left) / one, x = hits.reduce((a, b) => !a || Math.abs(b.f - f) < Math.abs(a.f - f) ? b : a, null);
     box.title = x && Math.abs(x.f - f) * one < 5 ? [`${point((x.f / 60).toFixed(1))} ${T('s')}`, ...x.all.map(([n, v]) => `${n}: ${int(v)}`)].join('\n') : '';

@@ -30,6 +30,10 @@ the rolls of standard artifacts, not weapons, sets or artifacts from the invento
 **The fight timeline** shows one fight without chance, with the average delay before every action, so its numbers differ a little from the DPS of the team, a mean of many. A round is marked
 when its skills or bursts are not those of round 2; normal attacks and dashes are not compared. The bars of hits grow with the square root of the damage: with equal steps one great hit flattens all the others.
 
+A press, a hit or a bonus can be chosen; the panel under the lanes (`why.js`) says what it did and why. The numbers come from the recorder of the engine (`attach_ledger`): the stats are those
+of the moment the hit took them, not of the moment it landed, and a bonus is listed only if the hit uses what it gives. "Set off by" is the press that began the chain, not the owner of the
+hit: Xingqiu's rain swords come from the attack of whoever is on the field. A lunar reaction is made of the damage of several characters, so it has no stats of its own.
+
 **The bonuses,** in the fold under the lanes, has three limits:
 
 - the time of a bonus is seen by hits, from the first strengthened to the last. If its owner does not hit for 4 s, the line breaks although the bonus may still work;

@@ -34,7 +34,7 @@ pub fn source_en(id: &str) -> Option<String> {
 }
 
 fn named(id: &str, en: bool) -> Option<String> {
-    const FROM: [(&str, &str); 238] = [
+    const FROM: [(&str, &str); 283] = [
         ("alyosha", "alyosha"), ("anastasya", "anastasya"), ("columbina", "columbina"), ("danica", "danica"), ("durin", "durin"), ("faruzan", "faruzan"), ("flins", "flins"),
         ("ineffa", "ineffa"), ("travelercryo", "luminecryo"), ("mitya", "mitya"), ("mizuki", "yumemizukimizuki"),
         ("nicole", "nicole"), ("grace-of-kenosis", "nicole"), ("guidance-of-theosis", "nicole"), ("odette", "odette"), ("prune", "prune"),
@@ -62,11 +62,27 @@ fn named(id: &str, en: bool) -> Option<String> {
         ("arlecchino", "arlecchino"), ("masque-of-the-red-death", "arlecchino"), ("missive", "missivewindspear"), ("crimsonmoonssemblance", "crimsonmoonssemblance"),
         ("glad-", "gladiatorsfinale"), ("fragmentofharmonicwhimsy", "fragmentofharmonicwhimsy"),
         ("citlali", "citlali"), ("starcallerswatch", "starcallerswatch"), ("scroll-", "scrolloftheheroofcindercity"), ("obsidiancodex", "obsidiancodex"), ("xilonen", "xilonen"), ("peakpatrolsong", "peakpatrolsong"), ("mavuika", "mavuika"), ("neuvillette", "neuvillette"), ("escoffier", "escoffier"), ("skirk", "skirk"), ("deep-galleries", "finaleofthedeepgalleries"), ("iansan", "iansan"), ("precise-movement", "iansan"), ("warming-up", "iansan"), ("chevreuse", "chevreuse"), ("chev-", "chevreuse"), ("nilou", "nilou"), ("lunarprayer", "nilou"), ("kokomi", "sangonomiyakokomi"), ("emilie", "emilie"), ("kinich", "kinich"), ("ajaw", "kinich"), ("hunters-experience", "kinich"), ("desolation", "kinich"), ("unfinishedreverie", "unfinishedreverie"), ("ororon", "ororon"), ("supersonic-oculus", "ororon"), ("hypersense", "ororon"), ("baizhu", "baizhu"), ("shenhe", "shenhe"), ("ayaka", "kamisatoayaka"), ("bs-", "blizzardstrayer"), ("varesa", "varesa"), ("apex-drive", "varesa"), ("rainbow-crash", "varesa"), ("follow-up", "varesa"), ("diligent-refinement", "varesa"), ("longnightsoath", "longnightsoath"), ("mualani", "mualani"), ("marked-as-prey", "mualani"), ("ganyu", "ganyu"), ("alhaitham", "alhaitham"), ("yoimiya", "yoimiya"), ("clorinde", "clorinde"), ("navia", "navia"), ("wriothesley", "wriothesley"), ("sara-", "kujousara"), ("aino", "aino"), ("tighnari", "tighnari"), ("chiori", "chiori"), ("chasca", "chasca"), ("vijnanasuffusion", "tighnari"), ("jahoda", "jahoda"), ("dahlia", "dahlia"), ("ifa", "ifa"), ("collei", "collei"), ("thoma", "thoma"), ("lanyan", "lanyan"), ("lyney", "lyney"), ("keqing", "keqing"), ("beidou", "beidou"), ("jean", "jean"), ("ayato", "kamisatoayato"), ("mona", "mona"), ("xiao", "xiao"), ("rosaria", "rosaria"), ("diona", "diona"), ("chongyun", "chongyun"), ("ningguang", "ningguang"), ("gorou", "gorou"), ("layla", "layla"), ("yanfei", "yanfei"), ("sethos", "sethos"), ("barbara", "barbara"), ("dori", "dori"), ("yunjin", "yunjin"), ("charlotte", "charlotte"), ("noelle", "noelle"), ("candace", "candace"), ("dehya", "dehya"), ("lisa", "lisa"), ("gaming", "gaming"), ("sayu", "sayu"), ("razor", "razor"), ("qiqi", "qiqi"), ("yaoyao", "yaoyao"), ("kirara", "kirara"), ("kaveh", "kaveh"), ("amber", "amber"), ("dmc-", "luminedendro"), ("travelerdendro", "luminedendro"), ("sourcewater-droplet", "luminehydro"), ("travelerhydro", "luminehydro"), ("travelerpyro", "luminepyro"), ("kachina", "kachina"), ("nefer", "nefer"), ("diluc", "diluc"), ("xinyan", "xinyan"), ("freminet", "freminet"), ("lynette", "lynette"), ("mika", "mika"), ("soulwind", "mika"), ("detector-buff", "mika"), ("heizou", "shikanoinheizou"), ("venti", "venti"), ("tartaglia", "tartaglia"), ("klee", "klee"), ("eula", "eula"), ("itto", "aratakiitto"), ("cyno", "cyno"), ("wanderer", "wanderer"), ("aloy", "aloy"), ("sigewinne", "sigewinne"), ("traveleranemo", "lumineanemo"), ("travelerelectro", "lumineelectro"), ("travelergeo", "luminegeo"), ("xianyun", "xianyun"), ("vodyanitsa", "vodyanitsa"), ("vesna", "vesna"), ("lohen", "lohen"), ("aurous-blaze", "yoimiya"),
+        ("abundance-amulet", "lumineelectro"), ("amc-c2", "lumineanemo"), ("geo-traveler-c1", "luminegeo"), ("bell", "thebell"),
+        ("blade-of-the-daylight-hours", "athameartis"), ("breezeborne", "breezebornerefrain"),
+        ("calamity-consummation", "calamityqueller"), ("canopy-favor", "fangofthemountainking"), ("cashflow", "cashflowsupervision"),
+        ("fractured-halo", "fracturedhalo"), ("gest-of-the-mighty-wolf", "gestofthemightywolf"), ("harbinger", "harbingerofdawn"),
+        ("heartstrings", "silvershowerheartstrings"), ("jade-cutter", "primordialjadecutter"), ("jadefall", "jadefallssplendor"),
+        ("kaguras-verity", "kagurasverity"), ("lost-prayer", "lostprayertothesacredwinds"), ("maelstrom", "hymnofthemaelstrom"),
+        ("mistsplitter", "mistsplitterreforged"), ("nightweavers", "nightweaverslookingglass"), ("ning-", "ningguang"),
+        ("nocturne-", "nocturnescurtaincall"), ("pathfinders-light", "angelosheptades"), ("pf-", "paleflame"), ("pines-", "songofbrokenpines"),
+        ("polar-star", "polarstar"), ("reliquary-", "reliquaryoftruth"), ("ring-of-yaxche", "ringofyaxche"), ("scion", "scionoftheblazingsun"),
+        ("sharpshooter", "sharpshootersoath"), ("starsealed", "starsealededict"), ("stirring-dawn-breeze", "thedaybreakchronicles"),
+        ("sunny-morning", "sunnymorningsleepin"), ("symphonist", "symphonistofscents"), ("thundering-pulse", "thunderingpulse"),
+        ("twilight-", "fadingtwilight"), ("whitelake-frostfeather", "whitelakefrostfeather"), ("eternalflow", "tomeoftheeternalflow"),
+        ("beacon-of-the-reed-sea", "beaconofthereedsea"), ("amos", "amosbow"), ("alleyflash", "thealleyflash"), ("vvpyro", "viridescentvenerer"),
+        ("vvhydro", "viridescentvenerer"), ("vvelectro", "viridescentvenerer"), ("vvcryo", "viridescentvenerer"),
     ];
     let c = &*CATALOG;
-    if let Some((e, "" | "-hpp" | "-50" | "-30" | "-20")) = id.split_once("-res") {
-        let ru = match e { "cryo" => "Крио", "pyro" => "Пиро", "electro" => "Электро", "hydro" => "Гидро", "anemo" => "Анемо", "dendro" => "Дендро", "geo" => "Гео", _ => return None };
-        return Some(if en { format!("{}{} Resonance", e[..1].to_uppercase(), &e[1..]) } else { format!("Резонанс {ru}") });
+    const RESONANCE: [(&str, &str); 7] = [("cryo", "Крио"), ("pyro", "Пиро"), ("electro", "Электро"), ("hydro", "Гидро"), ("anemo", "Анемо"), ("dendro", "Дендро"), ("geo", "Гео")];
+    if let Some((e, "" | "-cd" | "-hpp" | "-50" | "-30" | "-20")) = id.split_once("-res") {
+        if let Some((_, ru)) = RESONANCE.iter().find(|x| x.0 == e) {
+            return Some(if en { format!("{}{} Resonance", e[..1].to_uppercase(), &e[1..]) } else { format!("Резонанс {ru}") });
+        }
     }
     if id.starts_with("polestar-field") {
         return Some(if en { "Polestar Field" } else { "Поле Полярной звезды" }.into());
@@ -76,6 +92,11 @@ fn named(id: &str, en: bool) -> Option<String> {
     }
     if id.starts_with("traveler-story") {
         return Some(if en { "Traveler, story quests" } else { "Путешественник, задания историй" }.into());
+    }
+    for (k, en_name, ru) in [("superconduct", "Superconduct", "Сверхпроводник"), ("royal", "Royal weapon", "Королевское оружие"), ("golden-majesty", "Golden Majesty", "Золотое величие")] {
+        if id.starts_with(k) {
+            return Some(if en { en_name } else { ru }.into());
+        }
     }
     // a key that begins with the full name of its source needs no line above
     let own = || c.sets.keys().chain(c.weapons.keys()).chain(c.characters.keys()).filter(|k| id.starts_with(k.as_str())).max_by_key(|k| k.len());

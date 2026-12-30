@@ -1,6 +1,6 @@
 # Brief: the fight timeline as a tool
 
-For task У8 of the backlog, 2026-12-30. Written by `design-lead`, checked and corrected by the thread that ordered it, accepted by the design thread. **Approved by the user on 2026-12-30 for steps 1 and 2:** one round opens first; named stacks and Play are not built now. Steps 3–6 are asked about after step 2.
+For task У8 of the backlog, 2026-12-30. Written by `design-lead`, checked and corrected by the thread that ordered it, accepted by the design thread. **Approved by the user on 2026-12-30: all six steps.** One round opens first. Play, full screen and named stacks stay out.
 
 The pictures and the script named below are not in the repository: they are in the project's files, `interface/timeline`.
 
@@ -109,12 +109,13 @@ One pull request each, useful alone. First wrong statements, then what every rea
 - `bennett-fischl-xiangling-xingqiu` (1,186 hits) scrolls smoothly.
 - Bonuses stay in one fold below.
 
-**3. Press anything and see why. Medium. Data: in the trace, not passed on** (element, reactions, stats at a hit, what each bonus gave, the press behind a hit). For a block: the damage it set off, wherever it landed, and what was dealt while it was played. For a hit: ability, damage, element, reaction, stats, bonuses with amounts. For a bonus: the hits it boosted, the rest dimmed.
+**3. Press anything and see why. Built 2026-12-30. Medium. Data: in the trace, not passed on** (element, reactions, stats at a hit, what each bonus gave, the press behind a hit). For a block: the damage it set off, wherever it landed, and what was dealt while it was played. For a hit: ability, damage, element, reaction, stats, bonuses with amounts. For a bonus: the hits it boosted, the rest dimmed.
 - One action from a block to its hits and bonuses.
 - "Set off by" is not "belongs to": Xingqiu's rain swords come from the attack of Fischl that called them. The panel names both; a hit without a known press says so.
 - Left and Right go to the neighbouring action, Up and Down to another character, Escape closes and returns the focus; the lanes are one Tab stop.
 - Close hits can be chosen from a list in the panel, so nobody has to press a mark of 2 px.
 - The first timeline appears at most 0.3 s later than now (about 0.9 s).
+- Built differently: with a hit chosen, the arrows go through hits. The recorder knew only 9 of the stats a bonus can give and nothing of what lowers the enemy's resistance, so the list of bonuses got longer: every element, HP, DEF, Viridescent Venerer, Deepwood Memories and the like. A bonus counts for a hit only if that hit uses the stat.
 
 **4. The text and the timeline are one thing. Medium to large. Data: not recorded, a change of the engine.** Press a chip and its blocks light up in every round; press a block and its chip does. A conditional chip says where it did not fire.
 - For `burst?` the chip names the rounds where it was skipped.

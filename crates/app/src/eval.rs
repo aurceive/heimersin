@@ -1,7 +1,7 @@
 //! Оценка вариантов. Считает отдельный процесс (`heimersin eval`): ошибка в бою, бесконечный цикл в ротации или нехватка
 //! памяти не роняют сервер.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::io::{Read, Write};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -95,6 +95,38 @@ fn widen(r: &mut Ranges, id: &str, give: &Value) {
     }
 }
 
+/// Which bonuses made this hit bigger and what of each: a bonus to ATK does nothing for a hit counted from HP. With them what
+/// lowers the enemy's resistance and defense.
+fn boosts(h: &Value) -> serde_json::Map<String, Value> {
+    let (is, num) = (|k: &str| h[k].as_bool().unwrap_or(false), |k: &str| h[k].as_f64().unwrap_or(0.0));
+    let (of, own) = (h["of"].as_str().unwrap_or("atk"), format!("{}p", h["ele"].as_str().unwrap_or("").replace("physical", "phy")));
+    // a reaction by itself: its damage comes from the level of the character and their mastery
+    let reaction = is("reaction") && !is("direct");
+    let reacts = is("reaction") || is("amped") || h["cat"].as_str().is_some_and(|x| !x.is_empty());
+    // what the flat part was counted from is not known, but mostly it is ATK or mastery
+    let flat = num("flat") != 0.0 && !reaction;
+    let scales = |k: &str| !reaction && (of == k && num("mult") != 0.0 || k == "atk" && flat);
+    let counts = |stat: &str| match stat {
+        "atk" | "atkp" => scales("atk"),
+        "hp" | "hpp" => scales("hp"),
+        "def" | "defp" => scales("def"),
+        // a lunar reaction is made of the damage of several characters and carries no stats of its own
+        "em" => if reaction { num("em") > 0.0 } else { reacts || of == "em" || flat },
+        "cr" | "cd" => !reaction && num("cr") > 0.0,
+        "rb" => reacts,
+        "dmgp" => !is("reaction"),
+        "res" => true,
+        "edef" => num("def") != 1.0,
+        x => !is("reaction") && x == own,
+    };
+    let all = ["parts", "shred"].into_iter().filter_map(|k| h[k].as_object()).flatten();
+    all.filter_map(|(k, v)| {
+        let v: serde_json::Map<String, Value> = v.as_object()?.iter().filter(|x| counts(x.0)).map(|(s, v)| (if s == "res" { format!("res-{}", h["ele"].as_str().unwrap_or("")) } else { s.clone() }, v.clone())).collect();
+        (!v.is_empty()).then(|| (k.clone(), Value::Object(v)))
+    })
+    .collect()
+}
+
 fn most(r: &BTreeMap<String, (f64, f64)>) -> BTreeMap<&String, f64> {
     r.iter().map(|(k, v)| (k, v.1)).collect()
 }
@@ -115,7 +147,7 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
         let x = hits.entry((who.clone(), h["abil"].as_str().unwrap_or("?").to_string())).or_default();
         x.0 += dmg;
         x.1 += 1.0;
-        for (k, v) in h["parts"].as_object().into_iter().flatten() {
+        for (k, v) in &boosts(h) {
             let b = buffs.entry(k.clone()).or_insert_with(|| (0.0, BTreeMap::new()));
             b.0 += dmg;
             *b.1.entry(who.clone()).or_default() += dmg;
@@ -127,22 +159,29 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
     }
     // лента — бой без случайности, задержка перед действием средняя
     let (log, f) = traced(plain, plain.fight(src)?)?;
-    for (k, v) in log.iter().filter(|v| v["ev"] == "hit").filter_map(|h| h["parts"].as_object()).flatten() {
-        widen(&mut ranges, k, v);
+    for (k, v) in log.iter().filter(|v| v["ev"] == "hit").flat_map(boosts) {
+        widen(&mut ranges, &k, &v);
     }
     // пока смены не было, на поле тот, с кого бой начался: его первое нажатие и есть первое событие
     let mut on = String::new();
-    let mut line = vec![];
+    let mut line: Vec<Value> = vec![];
+    // the number of a press, to which its hits refer; that of a switch comes before the switch itself
+    let (mut last, mut switch): (Option<usize>, _) = (None, Value::Null);
     for v in &log {
         match v["ev"].as_str() {
+            Some("press") => match last.take() {
+                Some(i) => line[i]["id"] = v["cause"].clone(),
+                None => switch = v["cause"].clone(),
+            },
             Some("swap") => {
                 on = v["to"].as_str().unwrap_or("").into();
-                line.push(json!({"f": v["f"], "swap": on}));
+                line.push(json!({"f": v["f"], "swap": on, "id": switch.take()}));
             }
             // навык, который герой делает сам при выходе, — не нажатие
             Some("action") if v["action"] != "swap" => {
                 let auto = !on.is_empty() && v["char"] != on.as_str();
                 line.push(json!({"f": v["f"], "char": v["char"], "action": v["action"], "params": v["params"], "auto": auto}));
+                last = (!auto).then_some(line.len() - 1);
             }
             _ => {}
         }
@@ -202,6 +241,10 @@ fn energy<'a>(log: &[Value], max: impl Iterator<Item = (&'a str, f64)>) -> Value
 
 /// Лента боя: каждый удар со временем и сроки каждой прибавки. Срок виден по ударам: от первого удара под прибавкой до
 /// последнего, пока между ними никто из тех, кому она достаётся, не ударил без неё.
+///
+/// `why` explains each hit in the same order: `[press, element, reactions, stats, gives, seen]`. The press is an `id` of `line`, 0 if it is not
+/// known; `stats` and `gives` are places in the lists of those names, where equal ones are kept once; `seen` is the frame at which the stats
+/// were taken. A give is a bonus, by its place in `buffs`, and what it added to this hit.
 fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges) -> Value {
     /// Перерыв короче этого, кадров, — не перерыв: так бьют удары, которым прибавка не нужна.
     const GAP: i64 = 45;
@@ -212,6 +255,7 @@ fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges) -> Value {
     let dmg = |h: &Value| h["dmg"].as_f64().unwrap_or(0.0);
     let mut total = [0.0; ROUNDS];
     let (mut chars, mut abils): (Vec<&str>, Vec<&str>) = (vec![], vec![]);
+    let all: Vec<_> = hits.iter().map(|x| boosts(x.1)).collect();
     let mut keys: BTreeMap<&str, &Value> = BTreeMap::new();
     let mut list = vec![];
     fn place<'a>(v: &mut Vec<&'a str>, k: &'a str) -> usize {
@@ -220,12 +264,14 @@ fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges) -> Value {
             v.len() - 1
         })
     }
-    for (f, h) in &hits {
+    for ((f, h), b) in hits.iter().zip(&all) {
         total[round(*f)] += dmg(h);
         list.push(json!([f, place(&mut chars, h["char"].as_str().unwrap_or("?")), place(&mut abils, h["abil"].as_str().unwrap_or("?")), dmg(h).round()]));
-        keys.extend(h["parts"].as_object().into_iter().flatten().map(|(k, v)| (k.as_str(), v)));
+        keys.extend(b.iter().map(|(k, v)| (k.as_str(), v)));
     }
-    let own = |h: &Value, k: &str| h["parts"].get(k).is_some();
+    let why = why(log, &hits, &all, &keys);
+    // a bonus acts also on the hits that have no use of it
+    let own = |h: &Value, k: &str| h["parts"].get(k).is_some() || h["emods"].as_array().is_some_and(|m| m.iter().any(|x| x == k));
     let listed = |h: &Value, k: &str| h["mods"].as_array().is_some_and(|m| m.iter().any(|x| x == k));
     let mut buffs = vec![];
     for (k, give) in keys {
@@ -245,11 +291,72 @@ fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges) -> Value {
             }
         }
         let mut part = [0.0; ROUNDS];
-        hits.iter().filter(|x| own(x.1, k)).for_each(|(f, h)| part[round(*f)] += dmg(h));
+        hits.iter().zip(&all).filter(|x| x.1.contains_key(k)).for_each(|((f, h), _)| part[round(*f)] += dmg(h));
         let by: Vec<f64> = part.iter().zip(&total).map(|(a, b)| if *b > 0.0 { a / b } else { 0.0 }).collect();
         buffs.push(json!({"id": k, "name": source(k), "en": source_en(k), "give": most(&ranges[k]), "range": ranges[k], "spans": spans, "by": by}));
     }
-    json!({"chars": chars, "abils": abils, "hits": list, "buffs": buffs})
+    json!({"chars": chars, "abils": abils, "hits": list, "buffs": buffs, "why": why.0, "stats": why.1, "gives": why.2})
+}
+
+/// Why each hit is as big as it is: what [`ribbon`] says about `why`, `stats` and `gives`. `all` are the bonuses of each hit, `keys` those of the
+/// whole fight in their order.
+fn why(log: &[Value], hits: &[(i64, &Value)], all: &[serde_json::Map<String, Value>], keys: &BTreeMap<&str, &Value>) -> (Vec<Value>, Vec<Value>, Vec<Value>) {
+    fn once(v: &mut Vec<Value>, seen: &mut HashMap<String, usize>, x: Value) -> usize {
+        *seen.entry(x.to_string()).or_insert_with(|| {
+            v.push(x);
+            v.len() - 1
+        })
+    }
+    let round = |x: f64| (x * 1e4).round() / 1e4;
+    let order: HashMap<&str, usize> = keys.keys().enumerate().map(|(i, k)| (*k, i)).collect();
+    // reactions are recorded beside the hits that set them off
+    let mut reactions: HashMap<(i64, &str, &str), Vec<&Value>> = HashMap::new();
+    for v in log.iter().filter(|v| v["ev"] == "reaction") {
+        if let (Some(f), Some(c), Some(a)) = (v["f"].as_i64(), v["char"].as_str(), v["abil"].as_str()) {
+            let own = reactions.entry((f, c, a)).or_default();
+            if !own.contains(&&v["name"]) {
+                own.push(&v["name"]);
+            }
+        }
+    }
+    let (mut stats, mut gives, mut seen) = (vec![], vec![], [HashMap::new(), HashMap::new()]);
+    let one = |((f, h), boosts): (&(i64, &Value), &serde_json::Map<String, Value>)| {
+        let (is, num) = (|k: &str| h[k].as_bool().unwrap_or(false), |k: &str| h[k].as_f64().unwrap_or(0.0));
+        let mut s = serde_json::Map::new();
+        let mut put = |k: &str, x: f64| drop(s.insert(k.into(), json!(round(x))));
+        let reaction = is("reaction") && !is("direct");
+        let reacts = is("reaction") || is("amped") || h["cat"].as_str().is_some_and(|x| !x.is_empty());
+        if !reaction && num("mult") != 0.0 && h["of"] != "em" {
+            put(h["of"].as_str().unwrap_or("atk"), num("base"));
+        }
+        if if reaction { num("em") > 0.0 } else { reacts || h["of"] == "em" || num("flat") != 0.0 } {
+            put("em", num("em"));
+        }
+        if num("cr") > 0.0 && num("cd") > 0.0 {
+            put("cr", num("cr"));
+            put("cd", num("cd"));
+        }
+        if !is("reaction") {
+            put("dmgp", num("dmgp") + num("elep"));
+        }
+        if num("rb") != 0.0 && reacts {
+            put("rb", num("rb"));
+        }
+        put("res", num("res"));
+        let gives: Vec<usize> = boosts
+            .iter()
+            .map(|(k, v)| {
+                let v: serde_json::Map<String, Value> = v.as_object().into_iter().flatten().map(|(s, x)| (s.clone(), json!(round(x.as_f64().unwrap_or(0.0))))).collect();
+                once(&mut gives, &mut seen[1], json!([order[k.as_str()], v]))
+            })
+            .collect();
+        let names = reactions.get(&(*f, h["char"].as_str().unwrap_or(""), h["abil"].as_str().unwrap_or("")));
+        // a reaction by itself takes the mastery of its moment
+        let taken = if reaction { *f } else { h["snap"].as_i64().unwrap_or(*f) };
+        json!([h["cause"], h["ele"], names.unwrap_or(&vec![]), once(&mut stats, &mut seen[0], Value::Object(s)), gives, taken])
+    };
+    let why = hits.iter().zip(all).map(one).collect();
+    (why, stats, gives)
 }
 
 /// Дочерний процесс: задача — со стандартного ввода, ответ — в вывод.
