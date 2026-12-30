@@ -47,12 +47,17 @@ Found by the `design-lead` agent on 2026-12-30, in order of importance. A brief 
 
 ## Map of the site
 
-The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.md), accepted by the user on 2026-12-30.
+The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.md), accepted by the user on 2026-12-30. Its steps are built.
+What is left was found by a walk through the whole site by the five rules on 2026-12-30, in order of importance.
 
 | № | Task | Done when |
 | --- | --- | --- |
-| М7 | A copy of a Base team shows "Calculate" where the Base already has rankings. Steps 3 and 4 of the same brief | the numbers of the Base are there at once and marked as its own |
-| М8 | Weapons is a catalog now; the second half of the step is left: a walk through the whole site by the five rules of the [map](briefs/site-map.md) (the design thread) | the small flaws it finds are fixed or listed |
+| М9 | **Back.** From a team it returns to the top of the list: `#base` scrolled to 850 comes back at 0, on a phone past ten cards again. Over a window without an address (an artifact, "Choose a team", "Pick my artifacts") it leaves the page behind the window. After deleting a team it opens "No such team" | Back and the page's own arrow return to the same place of the Base and My teams; Back closes any window and stays on the page; Back never leads to a team just deleted |
+| М10 | **After a quick edit My teams shows the old DPS as current.** Change a refinement and go to `#own` at once: the card keeps 148,224 until the list is opened again, then 144,869 | the card says that it is being calculated and redraws itself |
+| М11 | **Names that lead nowhere** (rule 1): the weapon on the Team and character tabs of a Base team; the characters found by "Who else could play"; names at the left of the timeline, portraits in the rounds and the table "What is calculated" of a Base team; the four characters on the page of a rotation run | each leads to its home: a weapon to its window, a character outside the team to theirs, a member of the team to their tab |
+| М12 | **The page of a shared team** (`#take/…`) is outside the map: nothing on it can be pressed, the rotation is raw text, `pages.md` does not list it | characters and weapons lead to their windows, the rotation is drawn with the read-only blocks of the Base, the page is in `pages.md` |
+| М13 | **Titles, addresses, one name.** A tab is called "Team Base28", all tabs of a team and all rotation runs share one title. `#nope` shows the Base under a wrong address, `#base/<team>/nope` the Team tab, a broken `%` says "URI malformed" with no way out. In Russian «база» and «База» meet on one page | no counter in titles, a team's tab and a run's team are named; an unknown page becomes `#base`, an unknown tab Team, with the address corrected; «База» with a capital everywhere, with a line in `terms.md` |
+| М14 | Small: 45 px of empty space under the DPS row of an own team at 375 and 900 px; on a phone the DPS stands at the left in the Base and at the right in an own team; `#characters` without an inventory is ordered by level; `#artifacts?who=nope` keeps an unknown name; the questions in "Ask about this team" look like links | |
 
 ## Own teams
 
