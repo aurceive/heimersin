@@ -6,7 +6,8 @@
 
 /** `now` goes; `held` is the run paused for a quick one; `waiting` in their order; `ended` are the runs whose end nobody has seen yet.
     One in line: {quick, name(), about(), href, here(), press(), part(), left(), count(), cancelled(), state, pauses}. `href` may be a function.
-    `part` is 0..1, `left` is seconds or null, `count` is what to say while the time is not known. Only name and href are needed. */
+    `part` is 0..1, `left` is seconds or null, `count` is what to say while the time is not known. Only name and href are needed.
+    A quick one that is `long` may be left as a run is, so its end is shown too. */
 const line = {now: null, held: null, waiting: [], ended: []};
 const lineBusy = () => !!(line.now || line.held || line.waiting.length);
 
@@ -31,7 +32,7 @@ function leaveLine(x, {failed = false, quiet = false} = {}) {
   if (line.held === x) line.held = null;
   x.spent = lineTime(x);
   x.state = 'over';
-  if (!x.quick && !quiet && !x.here?.()) line.ended.unshift(Object.assign(x, {failed}));
+  if ((!x.quick || x.long) && !quiet && !x.here?.()) line.ended.unshift(Object.assign(x, {failed}));
   nextInLine();
 }
 /** A stopped run must not wait for the end of its pause. */

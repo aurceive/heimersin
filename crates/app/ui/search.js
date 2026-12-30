@@ -34,7 +34,11 @@ const whyOldJob = j => j.by !== engineMark() ? T('Counted by an earlier version 
 const foundLost = j => !!j.saved && !own.some(x => x.id === j.saved);
 /** What was cut short goes on with the rest of its time. */
 const jobGoesOn = j => !j.running && j.turn?.state !== 'waiting' && j.state !== 'done' && !whyOldJob(j) && j.elapsed < j.minutes * 60 - 1;
-const gainOf = j => j.start && j.best ? j.best.mean / j.start.mean - 1 : null;
+const gainOf = j => j.start && j.best ? j.best.gain?.[0] ?? j.best.mean / j.start.mean - 1 : null;
+/** Is it better than the start by more than the error of the difference? Without a start any number is. */
+const surelyBetter = j => !j.start || gainOf(j) > (j.best.gain?.[1] ?? Math.hypot(j.best.se, j.start.se) / j.start.mean);
+/** The team it was started from; a team made by the search has ", search" in its name. */
+const jobName = j => j.order.from?.name || j.order.name;
 const endOfJob = j => j.state === 'closed' ? j.elapsed > 0 ? T('Interrupted: the page was closed') : T('The page was closed before it started') : j.end.length ? tell(j.end) : '';
 const form = {minutes: '15', gear: true, scratch: false}; // the last choices
 /** A message as a template and its values, so that it follows the language. */
@@ -108,23 +112,24 @@ function drawSearch() {
   const box = $('search'), j = jobShown(), was = document.activeElement?.id;
   if (!box || !j) return;
   if (j.turn?.state === 'waiting') {
-    box.replaceChildren(h('section', {class: 'card'}, h('h2', {}, j.name), sourceOf(j), four(j.characters.map(key => ({key}))), h('div', {class: 'row'}, inPlace(j.turn), h('button', {id: 'se-cancel', type: 'button', onclick: () => cancelTurn(j.turn)}, T('Do not start'))), empty(T('It starts by itself. You can open other pages here, but keep this tab open.'))));
+    box.replaceChildren(h('section', {class: 'card'}, h('h2', {}, jobName(j)), sourceOf(j), four(j.characters.map(key => ({key}))), h('div', {class: 'row'}, inPlace(j.turn), h('button', {id: 'se-cancel', type: 'button', onclick: () => cancelTurn(j.turn)}, T('Do not start'))), empty(T('It starts by itself. You can open other pages here, but keep this tab open.'))));
     if (was?.startsWith('se-')) $(was)?.focus();
     return;
   }
   const paused = j.turn?.state === 'paused' && !j.stop;
-  const total = j.minutes * 60, gain = gainOf(j), found = own.find(x => x.id === j.saved), lost = !j.running && foundLost(j), older = !j.running && j.best && whyOldJob(j), on = jobGoesOn(j);
-  const note = x => h('tr', {class: x.better ? '' : 'dim'}, h('td', {class: 'num'}, clock(x.at)), h('td', {}, tell(x.what), x.error && h('span', {class: 'small', style: 'display:block'}, x.error.length > 1 || x.mean != null ? tell(x.error) : explain(x.error[0]))), h('td', {class: 'num'}, x.mean == null ? '—' : int(x.mean)), h('td', {}, x.better ? T('new best') : ''));
+  const total = j.minutes * 60, gain = gainOf(j), found = own.find(x => x.id === j.saved), lost = !j.running && foundLost(j), older = !j.running && j.best && whyOldJob(j), on = jobGoesOn(j), sure = j.best && gain > 0 && surelyBetter(j);
+  const note = x => h('tr', {class: x.better && !x.small ? '' : 'dim'}, h('td', {class: 'num'}, clock(x.at)), h('td', {}, tell(x.what), x.error && h('span', {class: 'small', style: 'display:block'}, x.error.length > 1 || x.mean != null ? tell(x.error) : explain(x.error[0]))), h('td', {class: 'num'}, x.mean == null ? '—' : int(x.mean)), h('td', {}, x.small ? T('within the error') : x.better ? T('new best') : ''));
   box.replaceChildren(
-    h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, j.name), h('span', {class: 'dim'}, [j.dry && T('no starting energy'), j.lag + '' !== '0,10' && (j.lag[1] ? T('delay {0}–{1} frames', ...j.lag) : T('no input delay'))].filter(Boolean).join(', '))),
+    h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, jobName(j)), h('span', {class: 'dim'}, [j.dry && T('no starting energy'), j.lag + '' !== '0,10' && (j.lag[1] ? T('delay {0}–{1} frames', ...j.lag) : T('no input delay'))].filter(Boolean).join(', '))),
       sourceOf(j),
       older && h('div', {class: 'note'}, h('span', {}, older)),
       four(found ? found.model.characters : j.characters.map(key => ({key}))),
       h('div', {class: 'progress', role: 'img', 'aria-label': T('{0} of {1}', clock(j.elapsed), clock(total))}, h('i', {style: `width:${j.state === 'done' && !j.running ? 100 : Math.min(100, j.elapsed / total * 100)}%`})),
       h('div', {class: 'row spread'}, h('span', {}, paused ? T('Paused for a short calculation') : j.running ? tell(j.step) : endOfJob(j), j.running && !paused && j.elapsed > total && h('span', {class: 'dim'}, ' ' + T('Time is up, finishing this step.'))), h('span', {class: 'num dim'}, T('{0} of {1}', clock(j.elapsed), clock(total)))),
       j.running && j.trying && h('span', {class: 'dim small num'}, T('Best of this pass so far: about {0}', int(j.trying))),
-      j.best && h('div', {class: 'row'}, h('b', {class: 'dps'}, int(j.best.mean)), h('span', {class: 'dim num'}, `± ${int(j.best.se)} DPS`), gain != null && h('span', {class: 'num ' + (gain > 0 ? 'good' : 'dim')}, gain > 0 ? T('+{0} over the start', pct(gain)) : j.running ? T('not better than the start yet') : T('nothing better than the start was found'))),
+      j.best && h('div', {class: 'row'}, h('b', {class: 'dps'}, int(j.best.mean)), h('span', {class: 'dim num'}, `± ${int(j.best.se)} DPS`), gain != null && h('span', {class: 'num ' + (sure ? 'good' : 'dim')}, gain > 0 ? T('+{0} over the start', pct(gain)) + (sure ? '' : ', ' + T('within the error')) : j.running ? T('not better than the start yet') : T('nothing better than the start was found'))),
       j.points.length > 1 && climb(j.points, Math.max(j.elapsed, 1)),
+      !j.running && gain > 0 && !sure && !j.saved && h('div', {class: 'note calm'}, h('span', {}, T('Too close to the start to tell which is better, so it was not saved to My teams.')), h('button', {id: 'se-keep', type: 'button', onclick: guard(() => keepFound(j))}, T('Save as a new team'))),
       lost && h('div', {class: 'note'}, h('span', {}, T('The team was deleted')), h('button', {id: 'se-keep', type: 'button', onclick: guard(() => keepFound(j))}, T('Save as a new team'))),
       h('div', {class: 'row'}, on && h('button', {id: 'se-on', type: 'button', class: found ? '' : 'main', onclick: () => queueSearch(j, true)}, T('Continue')), found && h('a', {id: 'se-open', class: 'btn' + (j.running ? '' : ' main'), href: deskLink(found.id, 'rotation')}, T('Open the result')),
         !j.running && h('button', {id: 'se-again', type: 'button', onclick: () => searchAgain(j)}, T('Search again')), j.running && h('button', {id: 'se-stop', disabled: j.stop, onclick: stopSearch}, j.stop ? T('Stopping…') : T('Stop'))),
@@ -213,20 +218,26 @@ async function consider(m, what, order) {
   if (job.best && r.skipped > 0) { note.error = ['some action cannot be played in some fights']; return; }
   if (job.best && r.mean <= job.best.mean * (1 + 1e-6)) return;
   note.better = true;
+  // on the same rolls: a step within the error is kept to go on from, but is not called better
+  const diff = x => x?.each && versus(r.each, x.each), step = diff(job.best);
   job.model = m;
-  job.best = {mean: r.mean, se: r.se, lag: order.lag};
+  job.best = {mean: r.mean, se: r.se, lag: order.lag, each: r.each.map(round7), gain: diff(job.start)};
+  note.small = !!step && (step[0] <= step[1] || !surelyBetter(job));
   job.points.push([note.at, r.mean]);
   // from now on there is a number to keep
   delete job.old;
   return true;
 }
+const ratingOf = ({mean, se, lag}) => ({mean, se, lag});
 async function saveFound(order) {
+  // nobody needs a team that is no better than the one they have
+  if (!job.saved && !surelyBetter(job)) return;
   await keepNow();
   // whoever has written a rotation there meanwhile keeps it: the found one becomes a team of its own
   const into = job.saved || order.into, now = own.find(x => x.id === into), theirs = into && (!now || now.model.rounds.length > 0 && !(job.wrote && sameModel(played(now.model), job.wrote)));
   // the other rotations of that team stay in it
   const model = !theirs && now?.model.rotations ? {...job.model, rotations: now.model.rotations} : job.model;
-  const {id} = await call('/api/save', {id: theirs ? null : into, name: order.name, model, rating: job.best});
+  const {id} = await call('/api/save', {id: theirs ? null : into, name: order.name, model, rating: ratingOf(job.best)});
   job.saved = id;
   job.wrote = played(model);
   await loadOwn();
@@ -295,7 +306,7 @@ async function queueSearch(j, on, order = j.order) {
   const fresh = !j.order, total = order.minutes * 60, before = on ? j.elapsed : 0, spent = () => before + lineTime(j.turn) / 1000;
   if (fresh) Object.assign(j, {order, name: order.name, characters: order.model.characters.map(x => x.key), dry: order.model.dry, lag: order.lag, minutes: order.minutes, by: engineMark()});
   j.time = Date.now();
-  j.turn = {run: true, name: () => T('Better rotation'), about: () => order.name, href: jobLink(j), here: () => !!$('search') && jobShown() === j, part: () => spent() / total, left: () => Math.max(0, total - spent())};
+  j.turn = {run: true, name: () => T('Better rotation'), about: () => jobName({order}), href: jobLink(j), here: () => !!$('search') && jobShown() === j, part: () => spent() / total, left: () => Math.max(0, total - spent())};
   const turn = enterLine(j.turn);
   keepJobs();
   drawSearch();
@@ -346,7 +357,7 @@ async function runSearch(j, order) {
 }
 /** The found team was deleted: put it into My teams once more. */
 async function keepFound(j) {
-  const {id} = await call('/api/save', {id: null, name: j.order.name, model: j.model, rating: j.best});
+  const {id} = await call('/api/save', {id: null, name: j.order.name, model: j.model, rating: ratingOf(j.best)});
   j.saved = id;
   j.wrote = played(j.model);
   await loadOwn();

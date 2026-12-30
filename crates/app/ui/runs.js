@@ -15,10 +15,10 @@ function huntRun(j) {
 }
 function jobRun(j) {
   const on = j.running, wait = j.turn?.state === 'waiting', goes = jobGoesOn(j), gain = gainOf(j);
-  return {id: 'r' + j.id, was: j, time: j.time, keys: j.characters, name: j.name, what: T('Better rotation'), href: jobLink(j), turn: on || wait ? j.turn : null,
+  return {id: 'r' + j.id, was: j, time: j.time, keys: j.characters, name: jobName(j), what: T('Better rotation'), href: jobLink(j), turn: on || wait ? j.turn : null,
     status: on ? j.stop ? 'stopping' : j.turn.state : wait ? 'waiting' : j.state || 'closed',
     text: on ? tell(j.step) : j.state === 'done' ? T('Done') : [endOfJob(j), j.elapsed > 0 && T('{0} of {1}', clock(j.elapsed), clock(j.minutes * 60))].filter(Boolean).join(' · '),
-    dps: j.best?.mean, gain, old: !on && j.best && whyOldJob(j), note: !on && foundLost(j) && T('The team was deleted'),
+    dps: j.best?.mean, gain, sure: j.best && surelyBetter(j), old: !on && j.best && whyOldJob(j), note: !on && foundLost(j) && T('The team was deleted'),
     stop: stopSearch, again: j.state !== 'done' && [goes ? T('Continue') : T('Search again'), guard(() => goes ? queueSearch(j, true) : searchAgain(j))]};
 }
 const LIVE = ['running', 'paused', 'stopping'];
@@ -131,7 +131,7 @@ function runRow(r) {
     h('span', {class: 'faces'}, r.keys.map(k => face(k, 'round'))),
     h('span', {class: 'run-name'}, h('b', {class: 'cut', title: r.name}, r.name), h('span', {class: 'dim small'}, r.what, ' · ', when)),
     h('span', {class: 'run-state small'}, h('span', {class: 'row spread'}, text, time), live && h('span', {class: 'progress', 'aria-hidden': 'true'}, bar), (r.old || r.note) && h('span', {class: 'dim'}, [r.old, r.note].filter(Boolean).join(' '))),
-    h('span', {class: 'run-dps'}, r.dps ? [h('b', {class: 'num'}, int(r.dps)), h('span', {class: 'dim small'}, ' DPS'), r.gain != null && h('span', {class: 'small num ' + (r.gain > 0 ? 'good' : 'dim')}, r.gain > 0 ? '+' + pct(r.gain) : T('nothing better'))] : h('span', {class: 'dim'}, '—')),
+    h('span', {class: 'run-dps'}, r.dps ? [h('b', {class: 'num'}, int(r.dps)), h('span', {class: 'dim small'}, ' DPS'), r.gain != null && h('span', {class: 'small num ' + (r.gain > 0 && r.sure ? 'good' : 'dim')}, r.gain <= 0 ? T('nothing better') : r.sure ? '+' + pct(r.gain) : T('within the error'))] : h('span', {class: 'dim'}, '—')),
     h('span', {class: 'row run-acts'}, button, !r.turn && tool('close', T('Delete: {0}', r.name), () => dropRun(r), {id: id + '-no'})));
   row.live = r => {
     text.textContent = r.status === 'waiting' ? placeInLine(r.turn) : r.status === 'paused' ? T('Paused for a short calculation') : r.text;
