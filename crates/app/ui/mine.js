@@ -40,7 +40,7 @@ function readGood(text) {
   return {data: v, odd: [...odd]};
 }
 function keepMine(next) {
-  try { localStorage.setItem('mine', JSON.stringify(next)); } catch { throw new Error(T('This browser has no space left for saved data')); }
+  if (!putLocal('mine', JSON.stringify(next))) throw new Error(T('This browser has no space left for saved data'));
   localStorage.setItem('mine:copy', 'old');
   mine = next;
   // ask the browser not to clear it when space runs low

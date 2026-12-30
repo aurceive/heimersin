@@ -42,6 +42,23 @@ as after a reload, it stands over the list of characters, and closing still goes
 outside a team leads here: a character's card, the owner of a weapon or an artifact (giving the thing to another is a button beside). Inside a team a portrait
 leads to the character in that team, and one button there leads here. A card of a team in a list counts as the team: its portraits lead there too.
 
+## Long calculations
+
+**What is calculated is not thrown away.** The questions about one team, such as "Who else could play", and the search for the strongest team share one behavior:
+
+- **While it runs** it shows how much is done, about how long is left, the best so far and Stop. Another page can be opened: it goes on, and its team shows it on return.
+- **Stop** keeps everything found and says how much was tried. **Continue** does only the rest. A strongest team can go on once its teams have been looked at, which is
+  the first of its long parts.
+- **A reload or closing the page** asks first, also during "Pick my artifacts". Results are written every few seconds; afterwards the answer says that it was interrupted and offers
+  Continue. Nothing starts by itself.
+- **An answer belongs to the team.** The last one to each question is kept in this browser for the 20 teams used last, long lists cut to the best 24. When the browser has no
+  space, the oldest answers go first, never teams or the inventory.
+- **An answer for something else stays and says so:** the team, the inventory or the simulator has changed since. Such numbers are not continued, only counted again.
+- **A button that waits for another calculation** names it and leads to it.
+
+The code: `crates/app/ui/answers.js`; the strongest team keeps its own in `strongest.js`. One line for all calculations and a list of runs are planned in
+[briefs/search.md](briefs/search.md).
+
 ## Kinds of teams
 
 A team of the Base is shared. In an own team **every character has a source**, and the kind of the team follows from its characters:
@@ -80,7 +97,7 @@ Decided on 2026-12-26 with the user:
 
 | Place | What is there |
 | --- | --- |
-| **Browser** | characters, weapons, artifacts, own teams, builds, drafts, results of "Calculate more" on the site |
+| **Browser** | characters, weapons, artifacts, own teams, builds, drafts, results of "Calculate more" on the site, the last answers about each team and the last searches for the strongest team |
 | **Files of the project** | the shared base |
 | **Server** | nothing yet; later published rotations, calculations and users |
 | **A file of the user** | a copy or a move to another computer: GOOD for the inventory, "Back up everything" for all |

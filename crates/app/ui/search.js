@@ -80,7 +80,7 @@ function drawSearch() {
       j.best && h('div', {class: 'row'}, h('b', {class: 'dps'}, int(j.best.mean)), h('span', {class: 'dim num'}, `± ${int(j.best.se)} DPS`), gain != null && h('span', {class: 'num ' + (gain > 0 ? 'good' : 'dim')}, gain > 0 ? T('+{0} over the start', pct(gain)) : T('not better than the start yet'))),
       j.points.length > 1 && climb(j.points, Math.max(j.elapsed, 1)),
       h('div', {class: 'row'}, found && h('a', {id: 'se-open', class: 'btn' + (j.running ? '' : ' main'), href: deskLink(found.id, 'rotation')}, T('Open the result')),
-        found && !j.running && h('button', {id: 'se-again', onclick: () => searchOwn(found)}, T('Search further')), j.running && h('button', {id: 'se-stop', onclick: stopSearch}, T('Stop'))),
+        found && !j.running && h('button', {id: 'se-again', onclick: () => searchOwn(found)}, T('Search further')), j.running && h('button', {id: 'se-stop', disabled: j.stop, onclick: stopSearch}, j.stop ? T('Stopping…') : T('Stop'))),
       j.running && empty(T('Every improvement is saved to My teams at once. You can open other pages here, but keep this tab open.'))),
     h('section', {class: 'card'}, h('h2', {}, T('Attempts')), j.log.length ? h('table', {class: 'tries'}, h('tbody', {}, j.log.slice(-60).reverse().map(note))) : empty(T('No results yet.'))));
   if (was?.startsWith('se-')) $(was)?.focus();
@@ -106,6 +106,7 @@ function stopSearch() {
   if (!job?.running) return;
   job.stop = true;
   crew?.forEach(w => w.end());
+  drawSearch();
 }
 /** One attempt by pronoia: `ready` are rotations to start from, none means from scratch. The answer is the best config. */
 async function solve({src, carry, ready, lag, secs, seed}) {

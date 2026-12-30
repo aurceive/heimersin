@@ -72,8 +72,7 @@ function putOnDialog(keys) {
 // ---------------------------------------------------------------------------------------------
 // What raises the team's damage
 
-const STEP_STATS = ['atk%', 'hp%', 'def%', 'em', 'er', 'cr', 'cd'], raised = new WeakMap(); // the answer for each open team
-let raising = null;
+const STEP_STATS = ['atk%', 'hp%', 'def%', 'em', 'er', 'cr', 'cd'];
 /** Standard artifacts as the sums they stand for, so that one roll can be added to them. */
 function asSums(x) {
   const v = {}, add = (k, n) => { v[k] = (v[k] || 0) + (GOOD_OF[k].endsWith('_') ? n / 100 : n); };
@@ -81,23 +80,23 @@ function asSums(x) {
   meta.subs.forEach((k, i) => add(k, (2 + x.free[i]) * HALF * ROLL[GOOD_OF[k]]));
   return v;
 }
-/** Every step worth trying: {who, icon, name, note, model}. */
+/** Every step worth trying: {who, icon, name or arm, note, model}. */
 function stepsUp(m) {
   const out = [], base = {...m, characters: m.characters.map(x => ({...x, own: x.own || asSums(x)}))};
-  const step = (i, ic, name, f, note) => { const characters = base.characters.map(clone); f(characters[i]); out.push({who: m.characters[i].key, icon: ic, name, note, model: {...base, characters}}); };
+  const step = (i, ic, words, f, note) => { const characters = base.characters.map(clone); f(characters[i]); out.push({who: m.characters[i].key, icon: ic, ...words, note, model: {...base, characters}}); };
   m.characters.forEach((x, i) => {
-    for (const s of STEP_STATS) { const good = GOOD_OF[s], n = HALF * ROLL[good]; step(i, s, stat(s).replace(/%$/, ''), y => { y.own[s] = (y.own[s] || 0) + (good.endsWith('_') ? n / 100 : n); }, '+' + figure(good, n)); }
-    Object.entries(TALENTS).forEach(([t, kind], n) => { if (x.talents[n] < 10) step(i, 'star', T(kind), y => { y.talents[n]++; }, `${x.talents[n]} → ${x.talents[n] + 1}`); });
-    if (x.refine < 5) step(i, 'blade', weapon(x.weapon).name, y => { y.refine++; }, `R${x.refine} → R${x.refine + 1}`);
-    if ((x.arm || [90])[0] < 90) step(i, 'blade', T('Weapon level'), y => { delete y.arm; }, `${x.arm[0]} → 90`);
-    if ((x.level || [90])[0] < 90) step(i, 'user', T('Level'), y => { delete y.level; }, `${x.level[0]} → 90`);
-    if (x.cons < 6) step(i, 'plus', T('Constellation'), y => { y.cons++; }, `C${x.cons} → C${x.cons + 1}`);
+    for (const s of STEP_STATS) { const good = GOOD_OF[s], n = HALF * ROLL[good]; step(i, s, {}, y => { y.own[s] = (y.own[s] || 0) + (good.endsWith('_') ? n / 100 : n); }); }
+    Object.entries(TALENTS).forEach(([t, kind], n) => { if (x.talents[n] < 10) step(i, 'star', {name: kind}, y => { y.talents[n]++; }, `${x.talents[n]} → ${x.talents[n] + 1}`); });
+    if (x.refine < 5) step(i, 'blade', {arm: x.weapon}, y => { y.refine++; }, `R${x.refine} → R${x.refine + 1}`);
+    if ((x.arm || [90])[0] < 90) step(i, 'blade', {name: 'Weapon level'}, y => { delete y.arm; }, `${x.arm[0]} → 90`);
+    if ((x.level || [90])[0] < 90) step(i, 'user', {name: 'Level'}, y => { delete y.level; }, `${x.level[0]} → 90`);
+    if (x.cons < 6) step(i, 'plus', {name: 'Constellation'}, y => { y.cons++; }, `C${x.cons} → C${x.cons + 1}`);
   });
   return {base, out};
 }
 /** 300 fights of one model; they are the same for every model. */
 const playOne = async (model, lag) => (await engineAsk({eval: {items: [model], lag, rolls: 300, detail: false}}, 120))[0];
-/** Play the models a few at a time while `going()`: the fights of each, or nothing for one the simulator cannot play. */
+/** Play the models a few at a time while `going()`: the fights of each, or nothing for one the simulator cannot play. `step(n, r)` hears of each. */
 async function playMany(models, lag, going, step) {
   const out = [], left = models.map((_, n) => n);
   pool ||= makePool();
@@ -107,39 +106,35 @@ async function playMany(models, lag, going, step) {
       let r;
       try { r = await playOne(models[n], lag); } catch { /* such as a constellation it lacks */ }
       out[n] = r && !r.error && 2 * r.whole >= r.each.length ? r : null;
-      step();
+      step(n, out[n]);
     }
   }));
   return out;
 }
-async function raise() {
-  const e = ed, m = played(e.model), key = flat(m) + e.lag, run = raising = {done: 0, all: 0, e}, going = () => raising === run;
-  try {
-    const {base, out} = stepsUp(m);
-    run.all = out.length;
-    drawRaise();
-    const was = await playOne(base, e.lag);
-    if (was.error) throw new Error(explain(was.error));
-    const got = await playMany(out.map(s => s.model), e.lag, going, () => { run.done++; drawRaise(); });
-    if (going()) raised.set(e, {key, rows: out.map((s, n) => got[n] && {...s, model: null, gain: versus(got[n].each, was.each)}).filter(Boolean).sort((a, b) => b.gain[0] - a.gain[0])});
-  } finally {
-    if (going()) raising = null;
-    drawRaise();
-  }
-}
+QUESTIONS.raise = {group: 'raise', title: () => T('What raises the team’s damage'), box: 'ed-raise', key: e => flat(played(e.model)) + e.lag, draw: () => drawRaise(), work: async run => {
+  const {base, out} = stepsUp(played(run.e.model)), got = [];
+  run.all = out.length;
+  run.show = () => got.length ? {rows: out.map(({model, ...s}, n) => got[n] && {...s, gain: got[n].gain}).filter(Boolean).sort((a, b) => b.gain[0] - a.gain[0])} : null;
+  await playBase(run, base);
+  await playFor(run, out.map(s => s.model), got);
+}};
+/** The words of a step follow the language, so they are not kept with the answer. */
+const stepName = s => s.arm ? weapon(s.arm).name : s.name ? T(s.name) : stat(s.icon).replace(/%$/, '');
+const stepNote = s => s.note || '+' + figure(GOOD_OF[s.icon], HALF * ROLL[GOOD_OF[s.icon]]);
 let allSteps = false, stepKind = 'all';
 function drawRaise() {
   const box = $('ed-raise');
   if (!box) return;
   box.hidden = tabNow() !== '' || !ed.model.characters.length;
-  const e = ed, r = raised.get(e), run = raising?.e === e && raising, can = !trouble(e.model) && !e.error, old = r && r.key !== flat(played(e.model)) + e.lag;
+  if (box.hidden) return;
+  const e = ed;
+  const seg = answered => answered && h('div', {class: 'seg', role: 'group', 'aria-label': T('Show')}, [['all', T('Everything')], ['rolls', T('Artifact rolls')], ['rest', T('Levels')]].map(([k, n]) => h('button', {type: 'button', 'aria-pressed': String(k === stepKind), onclick: () => { stepKind = k; drawRaise(); }}, n)));
+  const {data: r, run, old, full, head, notes} = askHead('raise', T('What raises the team’s damage'), seg(askedNow(e.id, 'raise')?.show() || answersOf(e.id).raise?.data));
   const kinds = {all: () => true, rolls: s => STEP_STATS.includes(s.icon), rest: s => !STEP_STATS.includes(s.icon)}, rows = r ? r.rows.filter(kinds[stepKind]) : [], good = rows.filter(s => s.gain[0] > s.gain[1] && s.gain[0] >= .0005), top = good[0]?.gain[0] || 1, some = allSteps ? rows : good.slice(0, 12);
-  const line = s => h('a', {class: 'step', href: deskLink(e.id, s.who), style: tint(s.who), title: `± ${pct(s.gain[1])}`}, face(s.who, 'round'), h('span', {class: 'cut'}, STEP_STATS.includes(s.icon) ? statIcon(s.icon) : icon(s.icon), ' ', s.name, ' ', h('span', {class: 'dim num'}, s.note)), h('b', {class: 'num ' + (good.includes(s) ? 'good' : 'dim')}, (s.gain[0] > 0 ? '+' : '') + pct(s.gain[0])), h('i', {class: 'bar', style: `width:${Math.max(0, Math.min(1, s.gain[0] / top)) * 100}%`}));
-  box.replaceChildren(...[h('div', {class: 'row spread'}, h('h2', {}, T('What raises the team’s damage')), h('div', {class: 'row'},
-      r && h('div', {class: 'seg', role: 'group', 'aria-label': T('Show')}, [['all', T('Everything')], ['rolls', T('Artifact rolls')], ['rest', T('Levels')]].map(([k, n]) => h('button', {type: 'button', 'aria-pressed': String(k === stepKind), onclick: () => { stepKind = k; drawRaise(); }}, n))),
-      run ? [h('span', {class: 'dim num', 'aria-live': 'polite'}, T('{0} of {1}', run.done, run.all)), h('button', {type: 'button', onclick: () => { raising = null; drawRaise(); }}, T('Stop'))] : (!r || old) && h('button', {id: 'ed-raise-go', type: 'button', disabled: !can, onclick: guard(raise)}, icon('sort'), r ? T('Calculate again') : T('Calculate')))),
-    !r && !run && empty(can ? T('One more roll of every stat, one more level of every talent, refinement and constellation: each is played in the same 300 fights.') : T('It appears once the team can be calculated.')),
-    old && !run && h('p', {class: 'warn small'}, T('The team has changed since: these numbers are for the earlier version.')),
-    r && (some.length ? h('div', {class: 'steps-up' + (old ? ' old' : '')}, some.map(line)) : empty(T('Nothing here gives a noticeable gain.'))),
-    r && rows.length > good.slice(0, 12).length && h('button', {type: 'button', class: 'quiet', onclick: () => { allSteps = !allSteps; drawRaise(); }}, allSteps ? T('Only the best') : T('Show all: {0}', rows.length))].filter(Boolean));
+  const line = s => h('a', {class: 'step', href: deskLink(e.id, s.who), style: tint(s.who), title: `± ${pct(s.gain[1])}`}, face(s.who, 'round'), h('span', {class: 'cut'}, STEP_STATS.includes(s.icon) ? statIcon(s.icon) : icon(s.icon), ' ', stepName(s), ' ', h('span', {class: 'dim num'}, stepNote(s))), h('b', {class: 'num ' + (good.includes(s) ? 'good' : 'dim')}, (s.gain[0] > 0 ? '+' : '') + pct(s.gain[0])), h('i', {class: 'bar', style: `width:${Math.max(0, Math.min(1, s.gain[0] / top)) * 100}%`}));
+  box.replaceChildren(...[head,
+    !r && !run && empty(T('One more roll of every stat, one more level of every talent, refinement and constellation: each is played in the same 300 fights.')),
+    ...notes,
+    r && (some.length ? h('div', {class: 'steps-up' + (old ? ' old' : ''), 'data-rows': true}, some.map(line)) : full && empty(T('Nothing here gives a noticeable gain.'))),
+    r && rows.length > good.slice(0, 12).length && h('button', {type: 'button', class: 'quiet', onclick: () => { allSteps = !allSteps; drawRaise(); }}, allSteps ? T('Only the best') : T(r.cut ? 'Show the best {0}' : 'Show all: {0}', rows.length))].filter(Boolean));
 }

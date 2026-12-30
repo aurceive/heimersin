@@ -64,7 +64,7 @@ Each step is useful alone. A wrong thing goes first, then what makes later steps
 | Step | Task | Size |
 | --- | --- | --- |
 | 1 | М1, the links of a new team led to an empty editor: fixed in #97 | small |
-| 4 | М5 Search as a place for questions and runs, together with У3; needs a brief of its own | large |
+| 4 | М5 Search as a place for questions and runs: [search.md](search.md) | large |
 | 5 | М6 one skeleton for both kinds of teams; М7 rankings of the Base in an own team | large |
 | 6 | A walk through the whole map by the five rules, for the small flaws that are left | medium |
 
