@@ -7,7 +7,8 @@ Ananke and pronoia are built for the browser (WebAssembly). The calculations of 
 
 `crates/web` is the module: questions and answers are lines of JSON. Every thread of the browser has its own copy. In the search one is the
 chief and the others are workers; all the logic is in `pronoia` ([search/solve.md](search/solve.md)), the page only passes messages
-(`crates/app/ui/search.js`) and replaces threads that failed.
+(`crates/app/ui/search.js`) and replaces threads that failed. The strongest team ([search/teams.md](search/teams.md)) is many small searches, so there
+every thread is both the chief and the worker of its own team (`crates/app/ui/strongest.js`).
 
 - **The numbers are the same to the last bit** as in the program.
 - **A failure in a fight** stops only its own thread. The rest go on.

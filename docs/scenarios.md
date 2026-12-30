@@ -26,12 +26,14 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 16 | Make a character of a team follow the inventory, or stop | the character's page | 1: From my inventory, or Theoretical |
 | 17 | The same for the whole team | the team page | 1: the same switch |
 | 18 | Try a weapon you do not have on a character from the inventory | the character's page | 3: the weapon, Try any weapon, the new one |
+| 19 | Find the strongest team for an owned character as the main one | any page | 5: Characters, the character, Strongest team, the character under Main, Find the strongest |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 
 ## What gets in the way
 
 - Picking artifacts (task 5) takes a minute or two with all sets. The best team found so far is on screen all the while and can be taken at any moment.
+- The strongest team (task 19) takes 5 to 20 minutes, depending on the computer. The first teams with a DPS appear after one to three minutes, and stopping keeps what is found.
 - Not everything the user owns can be used: the simulator does not know every character, weapon and set yet.
 
 How the counts were taken and how they compare: [interface.md](interface.md#user-tasks-compared).

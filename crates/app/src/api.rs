@@ -215,6 +215,7 @@ impl App {
             "/team.js" => page("team.js", "text/javascript; charset=utf-8", include_str!("../ui/team.js")),
             "/pick.js" => page("pick.js", "text/javascript; charset=utf-8", include_str!("../ui/pick.js")),
             "/search.js" => page("search.js", "text/javascript; charset=utf-8", include_str!("../ui/search.js")),
+            "/strongest.js" => page("strongest.js", "text/javascript; charset=utf-8", include_str!("../ui/strongest.js")),
             "/count.js" => page("count.js", "text/javascript; charset=utf-8", include_str!("../ui/count.js")),
             // the calculation module and its worker are shared with the prototype in crates/web
             "/engine.js" => page("../../web/page/engine.js", "text/javascript; charset=utf-8", include_str!("../../web/page/engine.js")),

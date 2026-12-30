@@ -104,6 +104,7 @@ The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.
 | И5 | Mitya and Mizuki: their runs differ the most, by 2–3 % |
 | И6 | The search without energy from nothing has not been measured since it was rebuilt |
 | И7 | **Cleaner rotations, as at Stellar Optimizer.** Play its rotations here and ours there for a few teams, find what exactly is cleaner, then decide what to change ([stellar-optimizer.md](stellar-optimizer.md)) |
+| И8 | **The strongest team in theory:** the same page for characters one does not own. It needs a build for every character first: about 50 have one in the Base ([search/teams.md](search/teams.md)) |
 
 ## Put off
 

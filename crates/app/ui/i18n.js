@@ -874,6 +874,59 @@ const RU = {
   'Every character the simulator knows takes the place and the turns of a teammate, with their best build from the Base; the best are also tried in pairs.': 'Каждый персонаж, которого знает симулятор, встаёт на место и в ходы участника со своей лучшей сборкой из Базы; лучшие пробуются и парами.',
   'The turns are borrowed, so these numbers are a lower bound: a rotation found for the new team can be much better.': 'Ходы чужие, поэтому это нижняя оценка: найденная для нового отряда ротация может быть намного лучше.',
   'The team or the choice has changed since: these numbers are for the earlier one.': 'Отряд или выбор с тех пор изменился: эти числа для прежнего.',
+  'the simulator does not know them yet': 'симулятор их пока не знает',
+  'no gear in the inventory': 'нет снаряжения в инвентаре',
+  'below level {0}': 'ниже уровня {0}',
+  'not in the inventory': 'нет в инвентаре',
+  'Too few characters for a team: lower the level.': 'Для отряда не хватает персонажей: понизьте уровень.',
+  'What to search for': 'Что искать',
+  'Strongest team': 'Сильнейший отряд',
+  'Your characters are needed first': 'Сначала нужны ваши персонажи',
+  'The strongest team is chosen out of the characters you own, with the gear they wear. Load them from a scanner’s file or from your showcase.': 'Сильнейший отряд выбирается из ваших персонажей в том, что на них надето. Загрузите их из файла сканера или с витрины.',
+  'In the team': 'В отряде',
+  'Add': 'Добавить',
+  'Main': 'Главный',
+  'main': 'главный',
+  'main: {0}': 'главный: {0}',
+  'Nobody in particular': 'Не важно',
+  'On the field and deals more damage than any teammate.': 'Стоит на поле и наносит больше урона, чем любой другой в отряде.',
+  'Anyone may be on the field and deal the most damage.': 'Стоять на поле и наносить больше всех урона может любой.',
+  'Level from': 'Уровень от',
+  'To choose from: {0}, {1}.': 'Выбор: {0}, {1}.',
+  'Left out: {0}': 'Не участвуют: {0}',
+  'Search again': 'Искать снова',
+  'Find the strongest': 'Найти сильнейший',
+  'About {0} min on this computer.': 'Примерно {0} мин на этом компьютере.',
+  'The best rotation of the two searches stays.': 'Из двух поисков останется лучшая ротация.',
+  'Who has to be in the team': 'Кто должен быть в отряде',
+  'about {0} min left': 'осталось примерно {0} мин',
+  'The first teams with DPS appear after the first two steps.': 'Первые отряды с DPS появятся после первых двух шагов.',
+  'You can open other pages here, but keep this tab open.': 'Здесь можно открывать другие страницы, но вкладку не закрывайте.',
+  'Your inventory has changed since: {0}. These numbers are for the earlier gear.': 'Инвентарь с тех пор изменился: {0}. Эти числа для прежнего снаряжения.',
+  'The order has changed': 'Порядок изменился',
+  'Update': 'Обновить',
+  'About equal to the best': 'Примерно равны лучшему',
+  'Weaker': 'Слабее',
+  'The best found, not proven to be the best. A repeated search can change the numbers by up to 5%.': 'Это лучшее из найденного, а не доказанный максимум. Повторный поиск может изменить числа до 5\u00a0%.',
+  'With the gear the characters wear now; it can be picked on the team’s page.': 'В том, что на персонажах надето; подобрать снаряжение можно на странице отряда.',
+  'Teams looked at: {0}': 'Просмотрено отрядов: {0}',
+  'Stopped: a rotation was searched for in {0} of {1} teams': 'Остановлен: ротацию искали у {0} из {1} отрядов',
+  'from level {0}': 'от {0} уровня',
+  'Counted not quite as in the inventory: {0}': 'Посчитаны не совсем как в инвентаре: {0}',
+  'No teams yet': 'Отрядов пока нет',
+  'Nothing found': 'Ничего не нашлось',
+  'No team could be played with {0} as the main one.': 'Ни один отряд с главным персонажем {0} не удалось сыграть.',
+  'None of these teams could be played.': 'Ни один из этих отрядов не удалось сыграть.',
+  'Search without a main one': 'Искать без главного',
+  '{0} from the first': '{0} от первого',
+  'Earlier': 'Ранее',
+  '{0}, strongest': '{0}, сильнейший',
+  'The team is now in My teams.': 'Отряд теперь в «Моих отрядах».',
+  'Not shown, because a teammate dealt more damage there: {0}.': 'Не показаны, потому что больше урона нанёс другой: {0}.',
+  'Going over the teams': 'Перебираем отряды',
+  'Looking closer at the best': 'Присматриваемся к лучшим',
+  'Searching for rotations': 'Ищем ротации',
+  'Improving the best': 'Улучшаем лучшие',
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {
@@ -890,7 +943,7 @@ function setLang(l) {
 const T = (s, ...a) => (lang === 'ru' && Object.hasOwn(RU, s) ? RU[s] : s).replace(/\{(\d)\}/g, (_, i) => a[i]);
 /** A number with its noun: `many(2, 'team', 'teams')`. */
 function many(n, one, more) {
-  if (lang !== 'ru') return `${n}\u00a0${n === 1 ? one : more}`;
+  if (lang !== 'ru') return `${int(n)}\u00a0${n === 1 ? one : more}`;
   const [a, b, c] = RU_MANY[one];
-  return `${n}\u00a0${n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c}`;
+  return `${int(n)}\u00a0${n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c}`;
 }

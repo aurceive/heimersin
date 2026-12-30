@@ -17,6 +17,8 @@ One thing has one name. Code, data, addresses, documents and both languages of t
 | A character of an own team who follows the inventory | linked (in the interface: From my inventory) | из инвентаря | synced, привязанный |
 | One who does not | theoretical | теоретический; «Теория» on a button | custom, свободный |
 | An own team with both | mixed team | смешанный отряд | |
+| The best found team of owned characters around chosen ones | strongest team | сильнейший отряд | best team; party builder |
+| The character on the field who deals more damage than any teammate, when one is asked for | main character | главный персонаж | carry (in the code only), мейн-дд |
 | Trying other weapons and sets one change at a time | ranking | рейтинг замен | roster, ростер |
 
 The game calls the upgrades Hexerei, «Ведьмовство», and Witch's Revelation, «Пророчество ведьмы» (the item is Witch's Revelation Case, «Шкатулка
