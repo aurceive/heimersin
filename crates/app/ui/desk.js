@@ -126,6 +126,13 @@ function fitTabs() {
   const bar = $('status'), head = $('desk-head'), tabs = bar?.querySelector('.tabs');
   if (!tabs) return;
   tabs.classList.remove('faces');
+  const error = $('ed-se');
+  if (error) bar.querySelector('.against').prepend(error);
+  fitNames(bar, head, tabs);
+  // the error stands under the number where the tabs are beside it; on a line of its own the number has room for it
+  if (error && bar.querySelector('.desk-dps').offsetTop >= tabs.offsetTop + tabs.offsetHeight) bar.querySelector('.desk-dps .dps').after(error);
+}
+function fitNames(bar, head, tabs) {
   if (innerWidth <= 640) return; // a phone has its own cells
   const cut = () => tabs.scrollWidth > tabs.clientWidth, below = () => bar.offsetTop >= head.offsetTop + head.offsetHeight, was = cut();
   if (!was && !below()) return;
@@ -160,7 +167,7 @@ function drawStatus() {
     h('div', {class: 'desk-dps'}, h('div', {class: 'row'}, h('span', {class: 'row', 'aria-live': 'polite'},  h('b', {class: 'dps' + (old || e.busy && r ? ' old' : '')}, r ? whole ? int(r.mean) : T('unplayable') : '—'), !r && h('span', {class: 'dim num small'}, 'DPS')),
     h('span', {class: 'row tight'}, tool('undo', T('Undo'), undo, {id: 'ed-undo', disabled: !e.past.length}), tool('redo', T('Redo'), redo, {id: 'ed-redo', disabled: !e.next.length}),
       tool('dots', T('More'), b => openMenu(b.currentTarget, [
-        {icon: 'people', text: T('Choose the whole team'), on: chooseTeam}, ...ed.model.characters.length ? [{icon: 'image', text: T('Team card'), on: wholeTeamCard}] : [], ...unworn().length ? [{icon: 'check', text: T('Put the picked artifacts on'), on: () => putOnDialog(unworn())}] : [], {icon: 'download', text: T('Import a team'), on: importHere}, ...moved ? [null, {icon: 'undo', text: T('Back to the start of this visit'), on: toStart}] : [], ...own.some(y => y.id === e.id) ? [null, {icon: 'copy', text: T('Duplicate'), on: saved(copyOwn)}, {icon: 'bin', text: T('Delete'), bad: true, on: saved(drop)}] : []], {label: T('More')}), {id: 'ed-dots', 'aria-haspopup': 'true'}))), h('div', {class: 'against row', 'aria-live': 'polite'}, whole && h('span', {class: 'dim num small'}, `± ${int(r.se)} DPS`), againstLine(e, r, whole, !!e.busy || old))));
+        {icon: 'people', text: T('Choose the whole team'), on: chooseTeam}, ...ed.model.characters.length ? [{icon: 'image', text: T('Team card'), on: wholeTeamCard}] : [], ...unworn().length ? [{icon: 'check', text: T('Put the picked artifacts on'), on: () => putOnDialog(unworn())}] : [], {icon: 'download', text: T('Import a team'), on: importHere}, ...moved ? [null, {icon: 'undo', text: T('Back to the start of this visit'), on: toStart}] : [], ...own.some(y => y.id === e.id) ? [null, {icon: 'copy', text: T('Duplicate'), on: saved(copyOwn)}, {icon: 'bin', text: T('Delete'), bad: true, on: saved(drop)}] : []], {label: T('More')}), {id: 'ed-dots', 'aria-haspopup': 'true'}))), h('div', {class: 'against row', 'aria-live': 'polite'}, whole && h('span', {id: 'ed-se', class: 'dim num small'}, `± ${int(r.se)} DPS`), againstLine(e, r, whole, !!e.busy || old))));
   fitTabs();
   if (scroll) $('status').querySelector('.tabs').scrollLeft = scroll;
   $('notes').replaceChildren(...[
