@@ -77,7 +77,8 @@ Found by the `design-lead` agent on 2026-12-30, in order of importance. A brief 
 | Т3 | A delay by the kind of press instead of 0–10 for all: repeating a button is almost free, alternating is expensive | needs a recording of real play or the table of Stellar Optimizer |
 | Т4 | A step after a normal attack of Mitya, Faruzan and Yelan | not measured, so the search does not use it |
 | Т11 | Beidou's Witch's Revelation and Albedo's Hexerei: ananke plays both without these upgrades ([game-versions.md](game-versions.md)) | not started |
-| Т10 | Talent tables of 13 older characters from the present gcsim: more digits, a difference of up to 0.007 % | with the next engine version, because the base is counted again |
+| Т10 | Talent tables of 13 older characters from the present gcsim: more digits, a difference of up to 0.007 % | before the base is counted again (Т12) |
+| Т12 | Count the base again: its numbers are by engine version 6, the engine is at 7 | `base recount`, together with Т10; put off on 2026-12-30. The records in `rotations` too |
 
 ## Pronoia
 

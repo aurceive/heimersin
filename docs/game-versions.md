@@ -6,7 +6,7 @@ How the project keeps apart three things that all sound like "a version". Asked 
 | --- | --- | --- | --- |
 | **Game version** | the game: what is true regardless of us | `7.3`, `7.4 v2` for the second build of a beta | one for the whole fight, `Game` in `crates/ananke/src/game.rs` |
 | **Upgrade** | the game too, but both states exist at once: a character got it after their release, and a player opens it by a quest | Hexerei, Witch's Revelation | every character on their own, `UPGRADES` in the same file |
-| **Engine version** | our program | `ananke::VERSION`, 6 | [base.md](base.md) |
+| **Engine version** | our program | `ananke::VERSION`, 7 | [base.md](base.md) |
 
 Which one to change:
 
