@@ -17,7 +17,7 @@ function makePool() {
     w.onerror = () => { for (const p of wait.values()) p[1](new Error(T('The worker stopped'))); wait.clear(); };
     const send = m => new Promise((ok, no) => { m.id = ++k; wait.set(m.id, [ok, no]); w.postMessage(m); });
     await send({bytes: (await bytes).slice(0), begun});
-    return {ask: a => send({ask: a}), end: () => { w.terminate(); for (const p of wait.values()) p[1](new Error(T('The worker stopped'))); wait.clear(); }};
+    return {ask: a => send({ask: a}), start: t => send({begun: t}), end: () => { w.terminate(); for (const p of wait.values()) p[1](new Error(T('The worker stopped'))); wait.clear(); }};
   };
   return {n, make, free: []};
 }

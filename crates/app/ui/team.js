@@ -208,9 +208,11 @@ function askName(title, now, most, on) {
 const finished = x => x.model.rounds.length > 0 && x.model.characters.every(y => y.weapon);
 const ownMenu = (x, button) => openMenu(button, [{icon: 'pencil', text: T('Rename'), on: () => renameOwn(x)}, {icon: 'copy', text: T('Duplicate'), on: guard(() => copyOwn(x))}, ...kindOf(x.model) !== 'free' ? [{icon: 'pencil', text: T('Copy as theoretical'), on: guard(() => copyOwn(x, true))}] : [], null, ...shareItems(x), null, {icon: 'bin', text: T('Delete'), bad: true, on: guard(() => drop(x))}], {label: T('Actions')});
 function pageOwn(id, variant) {
-  const all = stacks(), s = all.find(x => x.id === id), create = [own.length > 1 && act('rows', T('Compare'), () => compareDialog([])), act('download', T('Import a team'), importTeam), act('plus', T('Build a team'), buildTeam, 'main')];
+  const all = stacks(), s = all.find(x => x.id === id), create = [own.length > 1 && act('rows', T('Compare'), () => compareDialog([])), act('download', T('Import a team'), importTeam), hasMine() && act('search', T('Strongest team'), () => go('#search/team')), act('plus', T('Build a team'), buildTeam, 'main')];
   if (id === undefined || !s) {
-    if (!all.length) return [pageHead(T('My teams'), 0, ...create), blank('team', T('No teams of your own yet'), T('Copy a team from the Base and change it however you like, or build one from scratch. Characters and weapons you do not own in the game are fine too.') + (site ? ' ' + T('Teams are saved in this browser only.') : ''), h('a', {class: 'btn main', href: '#base'}, icon('base'), T('Open the Base')), act('plus', T('Build from scratch'), buildTeam))];
+    const head = pageHead(T('My teams'), own.length, ...create);
+    head.classList.add('own-head');
+    if (!all.length) return [head, blank('team', T('No teams of your own yet'), T('Copy a team from the Base and change it however you like, or build one from scratch. Characters and weapons you do not own in the game are fine too.') + (site ? ' ' + T('Teams are saved in this browser only.') : ''), h('a', {class: 'btn main', href: '#base'}, icon('base'), T('Open the Base')), act('plus', T('Build from scratch'), buildTeam))];
     const v = ownList, box = h('div', {class: 'groups'}), newest = s => Math.max(...s.v.map(x => x.time)), mean = s => s.v[0].rating?.mean || 0;
     const by = {time: (a, b) => newest(a) - newest(b), dps: (a, b) => mean(a) - mean(b), name: (a, b) => -a.v[0].name.localeCompare(b.v[0].name, lang)};
     // variants of different kinds on the same characters are a pile in each group
@@ -224,7 +226,7 @@ function pageOwn(id, variant) {
     };
     const bar = teamBar(v, all.map(s => s.v[0].characters), [['time', T('Last changed')], ['dps', 'DPS'], ['name', T('Name')]], fill);
     fill();
-    return [pageHead(T('My teams'), own.length, ...create), bar.row, box];
+    return [head, bar.row, box];
   }
   // an address of before: the team's page is a workbench now
   const x = s.v.find(y => y.id === variant) || s.v[0];

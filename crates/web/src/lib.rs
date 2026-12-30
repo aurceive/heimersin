@@ -8,12 +8,12 @@ use std::cell::RefCell;
 
 use base::data::{Base, Calc, Rotation};
 use base::rules::{Energy, Level};
-use heimersin_app::{eval, meta, model::Model};
+use heimersin_app::{eval, meta, model::{Character, Model}};
 use pronoia::build::TeamConfig;
 use pronoia::search::chief::{Chief, Order};
 use pronoia::search::fit::{Scorer, climb};
 use pronoia::search::measure::{Measure, SEARCH_SEED};
-use pronoia::search::pick;
+use pronoia::search::{pick, scout};
 use pronoia::search::worker::{Done, Task, Worker};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -46,6 +46,10 @@ pub enum Ask {
     /// The best artifacts for one character of the model out of `items`; the sets are those the model says. `most` is how
     /// many fives to play at every step when the formula cannot tell.
     Pick { model: Model, lag: (i32, i32), who: String, items: Vec<pick::Item>, #[serde(default)] start: Option<pick::Five>, most: usize },
+    /// A fast look at teams of characters out of `pool`, each a list of numbers: is a team worth a search? `main` is the place of
+    /// the one who has to be on the field and deal the most. The answers go in the order of the teams, `null` for one that
+    /// cannot be played so. With `tops` the rounds are fitted from that many orders, and the configs come too.
+    Scout { pool: Vec<Character>, teams: Vec<Vec<usize>>, #[serde(default)] main: Option<usize>, #[serde(default)] tops: usize },
     /// Everything the site without a server gives out ready-made: the reference, the team list and every team
     /// (`tools/site.mjs`).
     Site(Base),
@@ -74,6 +78,19 @@ fn refit(m: &Model, lag: (i32, i32)) -> Result<Model, String> {
         *x = h.clone();
     }
     Ok(x)
+}
+
+/// One team of [`Ask::Scout`]. A team that cannot be played is no reason to leave out the others.
+fn scout(pool: &[Character], team: &[usize], main: Option<usize>, tops: usize) -> Option<Value> {
+    let characters = team.iter().map(|&i| pool.get(i).cloned()).collect::<Option<Vec<_>>>()?;
+    if main.is_some_and(|c| c >= characters.len()) {
+        return None;
+    }
+    let head = Model { characters, rounds: vec![], dry: false, game: None, rotations: vec![] }.head().ok()?;
+    let looks = if tops > 0 { scout::close(&head, main, tops).ok()? } else { vec![scout::rough(&head, main).ok()??] };
+    let l = looks.first()?;
+    let files: Vec<&String> = looks.iter().map(|l| &l.file).filter(|f| !f.is_empty()).collect();
+    Some(json!({"dps": l.dps, "carry": l.carry, "shares": l.shares, "files": files}))
 }
 
 impl State {
@@ -121,6 +138,7 @@ impl State {
                 let need: Vec<(String, usize)> = h.sets.iter().map(|p| (p.key.clone(), p.count.clamp(0, 5) as usize)).collect();
                 json!(pick::pick(&fights(lag), &model.text()?, &who, &need, &items, start, most)?)
             }
+            Ask::Scout { pool, teams, main, tops } => json!(teams.iter().map(|t| scout(&pool, t, main, tops)).collect::<Vec<_>>()),
             Ask::Site(b) => {
                 let mut about = meta::meta();
                 (about["engine"], about["version"]) = (json!(base::count::ENGINE), json!(ananke::VERSION));
@@ -289,6 +307,20 @@ mod tests {
         assert_eq!((five.iter().filter(|i| **i >= 15).count(), five.iter().filter(|i| **i >= 10).count()), (1, 5), "{got}");
         model["characters"][0]["sets"] = json!([{"key": "instructor", "count": 4}]);
         assert!(ask(json!({"pick": {"model": model, "lag": [0, 10], "who": who, "items": items, "most": 12}})).is_null());
+    }
+
+    /// Choosing among teams: the numbers of the characters, a team that cannot be made, and a start for the search.
+    #[test]
+    fn a_look_at_many_teams() {
+        let ask = |v: Value| -> Value { serde_json::from_str(&reply(&v.to_string(), &|| 0.0)).unwrap() };
+        let flins = ask(json!({"parse": include_str!("../../../rotations/flins/best.txt")}));
+        let pool = &flins["characters"];
+        let far = ask(json!({"scout": {"pool": pool, "teams": [[0, 1, 2, 3], [0, 1], [0, 0], [0, 9]]}}));
+        assert!(far[0]["dps"].as_f64() > far[1]["dps"].as_f64() && far[0]["files"] == json!([]), "{far}");
+        assert!(far[2].is_null() && far[3].is_null(), "{far}");
+        let near = ask(json!({"scout": {"pool": pool, "teams": [[0, 1, 2, 3]], "main": 0, "tops": 2}}));
+        assert!(near[0]["dps"].as_f64() > Some(0.0) && near[0]["files"].as_array().is_some_and(|f| f.len() == 2), "{near}");
+        assert_eq!(near[0]["carry"], 0);
     }
 
     /// A search whose time ran out before the first rotation says so instead of keeping the page waiting.
