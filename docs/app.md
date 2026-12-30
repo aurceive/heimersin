@@ -28,9 +28,9 @@ heimersin
 the rolls of standard artifacts, not weapons, sets or artifacts from the inventory. Every improvement is written to "My teams" at once. One search runs at a time.
 
 **The fight timeline** shows one fight without chance, with the average delay before every action, so its numbers differ a little from the DPS of the team, a mean of many. A round is marked
-when its skills or bursts are not those of round 2; normal attacks and dashes are not compared.
+when its skills or bursts are not those of round 2; normal attacks and dashes are not compared. The bars of hits grow with the square root of the damage: with equal steps one great hit flattens all the others.
 
-**The breakdown of a fight,** under the timeline, has three limits:
+**The bonuses,** in the fold under the lanes, has three limits:
 
 - the time of a bonus is seen by hits, from the first strengthened to the last. If its owner does not hit for 4 s, the line breaks although the bonus may still work;
 - the share is the damage of the round that the bonus strengthened, not what it added;

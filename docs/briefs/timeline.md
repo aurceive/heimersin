@@ -103,7 +103,7 @@ One pull request each, useful alone. First wrong statements, then what every rea
 - Rotation tab at 1440×900 with two round cards: all four lanes visible without scrolling the page.
 - An edit keeps the scale and the place. At 375 px only the lanes scroll sideways.
 
-**2. Damage and energy in the lane of their character. Medium. Data: in the answer today.** Who deals damage while others act and whose energy is late, with 0 actions instead of 1.
+**2. Damage and energy in the lane of their character. Built 2026-12-30. Medium. Data: in the answer today.** Who deals damage while others act and whose energy is late, with 0 actions instead of 1.
 - Hits after a character leaves the field stand in their lane. Four lanes and the strip take at most 400 px; the histogram and the separate energy rows are gone.
 - Dragging the axis gives DPS, seconds and shares "in this fight"; the same works from the keyboard.
 - `bennett-fischl-xiangling-xingqiu` (1,186 hits) scrolls smoothly.
