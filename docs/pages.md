@@ -31,6 +31,11 @@ conditions differ there is no list but a line that says what differs, with "Open
 nearest calculation is folded, a line names who differs, its rows cannot be pressed, and "Calculate" is the main button. The list stays when the engine is newer
 than the calculation (the builds replayed differ by less than half a percent) and names the version that counted it.
 
+**A shared team has a page of its own** (`#take/<code>`, the link made by "Share"): the characters with their gear, the rotations drawn as in the
+Base, and "Copy to My teams". The team is in the address itself, so nothing is stored until it is copied. Characters and weapons lead to their windows.
+
+**Every name leads to its home.** A weapon of a team leads to its window; a character of the team, to their tab in it; anybody else, to their page.
+
 **The header of an own team** keeps its seven tabs in sight. Where they do not fit, the characters who are not open show their portrait alone; on a phone
 every character does, and Team, Rotation and Analysis are named under their icons. "Duplicate" and "Delete" are in "More". A copy made from the Base
 has no own artifacts, so "How good the artifacts are" appears once a character wears pieces of the inventory.

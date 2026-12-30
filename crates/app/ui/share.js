@@ -95,8 +95,8 @@ const importTeam = () => takeDialog(T('Import a team'), T('Paste a link to a tea
 /** A team from a link is shown first and kept only when asked, so that opening the link twice makes no copies. */
 async function pageTake(code) {
   const v = await readTeam(LINK + code), name = v.name || teamNames(v.model.characters.map(x => x.key)), keys = v.model.characters.map(x => x.key);
-  return [pageHead(name, null, act('plus', T('Copy to My teams'), guard(() => keepTeam(v, name)), 'main')), h('p', {class: 'dim'}, T('Somebody has shared this team with you. Its damage appears once it is in My teams.')), members(v.model.characters), h('div', {class: 'row'}, resonanceLine(keys, true)),
-    ...(v.model.rotations || [{name: T('Rotation')}]).map(r => ({name: r.name, rounds: r.rounds || v.model.rounds})).filter(r => r.rounds.some(Boolean)).map(r => h('section', {class: 'card'}, h('h2', {}, r.name), r.rounds.filter((c, i, a) => i < 2 || c !== a[i - 1]).map(c => h('p', {class: 'mono'}, c))))];
+  return [pageHead(name, null, act('plus', T('Copy to My teams'), guard(() => keepTeam(v, name)), 'main')), h('p', {class: 'dim'}, T('Somebody has shared this team with you. Its damage appears once it is in My teams.')), members(v.model.characters, x => ({href: characterHref(x.key), armLink: true})), h('div', {class: 'row'}, resonanceLine(keys, true)),
+    ...(v.model.rotations || [{name: T('Rotation')}]).map(r => ({name: r.name, rounds: r.rounds || v.model.rounds})).filter(r => r.rounds.some(Boolean)).flatMap((r, i) => { const m = unpack({characters: v.model.characters, rounds: r.rounds}); return [h('div', {class: 'row spread'}, h('h2', {}, r.name), !i && looksBar(route)), h('div', {class: 'rounds'}, sameRounds(m.rounds).map(g => readRound(m, g, characterHref)))]; })];
 }
 
 // ---------------------------------------------------------------------------------------------

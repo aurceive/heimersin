@@ -279,7 +279,7 @@ const setsName = x => (x.sets || []).map(p => setName(p.key) + (p.count < 4 ? ` 
 function tabTeam(s, v) {
   const c = v.cur.c;
   return [
-    c && members(c.characters, x => ({href: link(`base/${s.id}/${teamKey(x.key)}`), ...wearsOwn(x)})),
+    c && members(c.characters, x => ({href: link(`base/${s.id}/${teamKey(x.key)}`), armLink: true, ...wearsOwn(x)})),
     h('div', {class: 'split'}, h('section', {class: 'card'}, h('h2', {}, T('Rotation No. {0}', v.cur.n), h('span', {class: 'dim'}, T(' by {0}', author(v.cur.r.author)))),
       c ? score(model(v.cur), plays(c) ? c.mean : null, k => link(`base/${s.id}/${teamKey(k)}`)) : empty(T('This rotation has not been calculated under these conditions yet.'))),
     h('section', {class: 'card list'}, h('div', {class: 'row spread head'}, h('h2', {}, T('Team rotations')), h('span', {class: 'dim small'}, T('Best build calculated so far'))), v.rows.map(x => rotation(x, v)))),
@@ -321,7 +321,7 @@ function tabRotation(s, v) {
   const x = v.cur, c = x.c, m = unpack({characters: c?.characters || s.characters.map(key => ({key})), rounds: x.r.rounds});
   return [
     h('div', {class: 'row spread'}, h('h2', {}, T('Rotation No. {0}', x.n), h('span', {class: 'dim'}, T(' by {0}', author(x.r.author)))), h('div', {class: 'row'}, looksBar(route), c && h('button', {type: 'button', onclick: guard(() => copyConfig(x))}, T('Copy config')))),
-    h('div', {class: 'rounds'}, sameRounds(m.rounds).map(g => readRound(m, g))),
+    h('div', {class: 'rounds'}, sameRounds(m.rounds).map(g => readRound(m, g, k => link(`base/${s.id}/${teamKey(k)}`)))),
     c ? h('section', {class: 'card'}, h('h2', {class: 'unseen'}, T('Fight timeline')), score(model(x), plays(c) ? c.mean : null, k => link(`base/${s.id}/${teamKey(k)}`)))
       : empty(T('This rotation has not been calculated under these conditions yet.')),
   ];
@@ -351,7 +351,7 @@ function tabCharacter(s, v, k) {
   const now = list[0] && at(list[0]);
   const swaps = baseTeams.filter(x => x.id !== s.id && !x.characters.includes(k) && x.characters.length === s.characters.length && s.characters.filter(y => y !== k).every(y => x.characters.includes(y)));
   return [
-    now ? memberCard(now, wearsOwn(now)) : h('section', {class: 'card'}, h('h2', {}, character(k).name), empty(T('Nothing calculated with this rotation yet.'))),
+    now ? memberCard(now, {...wearsOwn(now), armLink: true}) : h('section', {class: 'card'}, h('h2', {}, character(k).name), empty(T('Nothing calculated with this rotation yet.'))),
     h('div', {class: 'row spread'}, h('h2', {}, T('What to replace it with')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rotation used for ranking')}, [[T('Best rotation'), true], [T('Selected rotation'), false]].map(([n, e]) => h('button', {'aria-pressed': String(every === e), onclick: () => { every = e; route(); }}, n)))),
     h('div', {class: 'two three', style: tint(k)}, h('div', {class: 'stack'}, table('weapon', T('Weapons'), x => x.weapon, x => [arm(x.weapon), arms[x.weapon] ? h('a', {class: 'link', href: weaponHref(x.weapon)}, weapon(x.weapon).name) : weapon(x.weapon).name, `, R${x.refine}`]),
       rest > 0 && empty(T('Not tried yet: {0} of this class.', many(rest, 'more weapon', 'more weapons')))),
@@ -390,7 +390,7 @@ function tabAnalysis(s, d, v) {
   const ask = h('section', {class: 'card stack'}, h('h2', {}, T('Ask about this team')), h('ul', {class: 'plain'}, ['What raises the team’s damage', 'What to pull for', 'How good the artifacts are', 'Who else could play'].map(q => h('li', {}, T(q)))),
     h('div', {class: 'row'}, h('button', {type: 'button', disabled: !c, onclick: guard(() => take(v.cur, 'analysis'))}, icon('copy'), T('Copy and ask'))));
   return [h('div', {class: 'analysis'},
-    h('section', {class: 'card'}, h('h2', {}, T('Rotation No. {0}: what is calculated', v.cur.n)), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, T('Character')), h('th', {}, T('Weapons')), h('th', {}, T('Sets')))), h('tbody', {}, s.characters.map(k => h('tr', {}, h('td', {}, character(k).name), h('td', {class: 'num'}, n(k, x => x.weapon)), h('td', {class: 'num'}, n(k, x => x.sets.map(p => p.key).join())))))),
+    h('section', {class: 'card'}, h('h2', {}, T('Rotation No. {0}: what is calculated', v.cur.n)), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, T('Character')), h('th', {}, T('Weapons')), h('th', {}, T('Sets')))), h('tbody', {}, s.characters.map(k => h('tr', {}, h('td', {}, h('a', {class: 'link', href: link(`base/${s.id}/${k}`)}, character(k).name)), h('td', {class: 'num'}, n(k, x => x.weapon)), h('td', {class: 'num'}, n(k, x => x.sets.map(p => p.key).join())))))),
       empty(T('Builds with this rotation: {0}, including {1} that combine several swaps.', of.length, of.filter(x => c && x.characters.filter((y, i) => gearKey(y) !== gearKey(c.characters[i])).length > 1).length))),
     countBox(s, d, v), ask,
     c && plays(c) && h('section', {class: 'card'}, h('h2', {}, T('How this number was calculated')), kv([['DPS', `${int(c.mean)} ± ${int(c.se)}`], [T('Worst fight'), int(c.min)], [T('All rounds completed'), T('{0} of {1}', c.whole, c.rolls)], [T('Simulator'), T('{0}, version {1}', c.engine, c.version)], [T('Game version'), c.game || '7.3'], [T('Calculated by'), author(c.by)]]), empty(T('Six rounds, random energy and a delay of 0–10 frames before every action. '), T('The last round lasts as long as one of rounds two to five, whichever gives the most DPS. The enemy is level 105.'), T(' Repeating it gives the same number.'))))];
