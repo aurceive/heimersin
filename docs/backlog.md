@@ -52,8 +52,6 @@ What is left was found by a walk through the whole site by the five rules on 202
 
 | № | Task | Done when |
 | --- | --- | --- |
-| М11 | **Names that lead nowhere** (rule 1): the weapon on the Team and character tabs of a Base team; the characters found by "Who else could play"; names at the left of the timeline, portraits in the rounds and the table "What is calculated" of a Base team; the four characters on the page of a rotation run | each leads to its home: a weapon to its window, a character outside the team to theirs, a member of the team to their tab |
-| М12 | **The page of a shared team** (`#take/…`) is outside the map: nothing on it can be pressed, the rotation is raw text, `pages.md` does not list it | characters and weapons lead to their windows, the rotation is drawn with the read-only blocks of the Base, the page is in `pages.md` |
 | М13 | **Titles, addresses, one name.** A tab is called "Team Base28", all tabs of a team and all rotation runs share one title. `#nope` shows the Base under a wrong address, `#base/<team>/nope` the Team tab, a broken `%` says "URI malformed" with no way out. In Russian «база» and «База» meet on one page | no counter in titles, a team's tab and a run's team are named; an unknown page becomes `#base`, an unknown tab Team, with the address corrected; «База» with a capital everywhere, with a line in `terms.md` |
 | М14 | Small: 45 px of empty space under the DPS row of an own team at 375 and 900 px; on a phone the DPS stands at the left in the Base and at the right in an own team; `#characters` without an inventory is ordered by level; `#artifacts?who=nope` keeps an unknown name; the questions in "Ask about this team" look like links | |
 

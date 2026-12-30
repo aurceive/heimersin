@@ -189,10 +189,10 @@ function roundField(from, to) {
 }
 
 /** A round, or several equal ones, as it is read: nothing on it can be pressed. In the looks chosen for the editor. */
-function readRound(model, {from, to}) {
+function readRound(model, {from, to}, href) {
   const code = model.rounds[from], keys = model.characters.map(x => x.key), tree = treeOf(code), title = from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1);
   const blocks = list => list.map(x => {
-    if (x.who) return h('span', {class: 'turn', style: tint(x.who, keys)}, h('span', {class: 'turn-who'}, face(x.who, 'round'), h('b', {}, character(x.who).name)), x.acts.map(a => { const [t, n] = sign(a); return h('span', {class: 'act', title: n}, t); }));
+    if (x.who) return h('span', {class: 'turn', style: tint(x.who, keys)}, h(href ? 'a' : 'span', {class: 'turn-who', href: href?.(x.who)}, face(x.who, 'round'), h('b', {}, character(x.who).name)), x.acts.map(a => { const [t, n] = sign(a); return h('span', {class: 'act', title: n}, t); }));
     if (!branchesOf(x).length) return h('span', {class: 'turn'}, h('span', {class: 'act'}, x.call || T('pause {0}', x.wait)));
     const branch = (b, name) => h('div', {class: 'branch'}, h('span', {class: 'branch-name'}, name), x[b].length ? blocks(x[b]) : h('span', {class: 'dim small'}, T('nothing')));
     return h('div', {class: 'when'}, h('span', {class: 'when-head'}, h('b', {}, T(x.loop ? 'While' : 'If')), condition(x.loop || x.when, model.characters)), x.loop ? branch('body', T('repeat')) : [branch('then', T('then')), branch('els', T('otherwise'))]);

@@ -85,7 +85,7 @@ function timeline(m, d, mean, href, each, brief = false) {
   /** A burst of this character stands in the rotation, even if it was never ready. */
   const wants = k => m.rounds.some(c => c.split(/[;{}]/).some(t => { const w = t.trim().split(/\s+/)[0]; return (meta.alias[w] || w) === k && /\bburst/.test(t); }));
   // three floors: what is pressed, the hits, wherever the character is, and the energy
-  const lane = k => h('div', {class: 'lane full', style: tint(k, keys)}, h('span', {class: 'name'}, face(k, 'round'), h('span', {}, h('b', {}, character(k).name), shares[k])),
+  const lane = k => h('div', {class: 'lane full', style: tint(k, keys)}, h(href ? 'a' : 'span', {class: 'name', href: href?.(k), 'aria-label': href && character(k).name}, face(k, 'round'), h('span', {}, h('b', {}, character(k).name), shares[k])),
     h('div', {class: 'track'}, d.ribbon && hitLine(k, d.ribbon, end, top), energyLine(k, d.energy?.[k], end, wants(k)), list.map((r, i) => r.acts.filter(x => x.who === k).map(x => block(x, i)))));
   const top = d.ribbon && Math.max(1, ...d.ribbon.chars.flatMap(k => hitsOf(k, d.ribbon, end).map(x => x.sum)));
   const mark = h('b', {hidden: true}), dealt = h('div', {class: 'stretch-told num', role: 'status', hidden: true}), ruler = d.ribbon && stretch(m, d.ribbon, end, mark, dealt, {began: () => { scroll.classList.add('by-hand'); scroll.focus({preventScroll: true}); }, edge: e => { const r = scroll.getBoundingClientRect(); scroll.scrollLeft += e.clientX > r.right - 16 ? 14 : e.clientX < r.right - wide + 16 ? -14 : 0; }});

@@ -108,11 +108,18 @@ function sourceOf(j) {
   const {href, name} = j.order.from || {}, gone = href?.startsWith('#edit/') && !sourceTeam(j);
   return href && h('span', {class: 'dim'}, ...gone ? [T('Started from: {0}', name), ', ', T('deleted since')] : [T('Started from: {0}', '').trim(), ' ', h('a', {id: 'se-from', class: 'link', href}, name)]);
 }
+/** Where a portrait of a run leads: to the character in the team the run is about, or to the character's own page. */
+const runMember = (j, found) => {
+  const href = found ? deskLink(found.id) : j.order.from?.href, team = /^#(edit|base)\/[^/?]+/.exec(href || '')?.[0];
+  // a team deleted since has no tabs to lead to
+  const there = team && !(team.startsWith('#edit/') && !own.some(x => deskLink(x.id) === team));
+  return k => there ? team + '/' + (team.startsWith('#base/') ? teamKey(k) : k) : characterHref(k);
+};
 function drawSearch() {
   const box = $('search'), j = jobShown(), was = document.activeElement?.id;
   if (!box || !j) return;
   if (j.turn?.state === 'waiting') {
-    box.replaceChildren(h('section', {class: 'card'}, h('h2', {}, jobName(j)), sourceOf(j), four(j.characters.map(key => ({key}))), h('div', {class: 'row'}, inPlace(j.turn), h('button', {id: 'se-cancel', type: 'button', onclick: () => cancelTurn(j.turn)}, T('Do not start'))), empty(T('It starts by itself. You can open other pages here, but keep this tab open.'))));
+    box.replaceChildren(h('section', {class: 'card'}, h('h2', {}, jobName(j)), sourceOf(j), four(j.characters.map(key => ({key})), runMember(j)), h('div', {class: 'row'}, inPlace(j.turn), h('button', {id: 'se-cancel', type: 'button', onclick: () => cancelTurn(j.turn)}, T('Do not start'))), empty(T('It starts by itself. You can open other pages here, but keep this tab open.'))));
     if (was?.startsWith('se-')) $(was)?.focus();
     return;
   }
@@ -123,7 +130,7 @@ function drawSearch() {
     h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, jobName(j)), h('span', {class: 'dim'}, [j.dry && T('no starting energy'), j.lag + '' !== '0,10' && (j.lag[1] ? T('delay {0}–{1} frames', ...j.lag) : T('no input delay'))].filter(Boolean).join(', '))),
       sourceOf(j),
       older && h('div', {class: 'note'}, h('span', {}, older)),
-      four(found ? found.model.characters : j.characters.map(key => ({key}))),
+      four(found ? found.model.characters : j.characters.map(key => ({key})), runMember(j, found)),
       h('div', {class: 'progress', role: 'img', 'aria-label': T('{0} of {1}', clock(j.elapsed), clock(total))}, h('i', {style: `width:${j.state === 'done' && !j.running ? 100 : Math.min(100, j.elapsed / total * 100)}%`})),
       h('div', {class: 'row spread'}, h('span', {}, paused ? T('Paused for a short calculation') : j.running ? tell(j.step) : endOfJob(j), j.running && !paused && j.elapsed > total && h('span', {class: 'dim'}, ' ' + T('Time is up, finishing this step.'))), h('span', {class: 'num dim'}, T('{0} of {1}', clock(j.elapsed), clock(total)))),
       j.running && j.trying && h('span', {class: 'dim small num'}, T('Best of this pass so far: about {0}', int(j.trying))),
