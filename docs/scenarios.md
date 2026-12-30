@@ -31,6 +31,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 21 | See the DPS of a stretch of the fight and who deals it | a team with a rotation | 1: a drag along the time |
 | 22 | Search for a better rotation of a known team | any page | 4: Search, Choose a team, the team, Start the search |
 | 23 | See what an earlier search has found | any page | 2: Search, the run |
+| 24 | See what to replace a weapon with in a copy of a Base team | the character's tab of the copy | 0: the Base's ranking is there |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

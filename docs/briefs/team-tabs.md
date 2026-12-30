@@ -130,13 +130,7 @@ New in `terms.md`: Analysis, «Анализ» (not Calculations, «Расчёт�
 
 **Step 2. The same skeleton in the Base, and the tab is kept:** built, see [pages](../pages.md#where-things-are).
 
-**Step 3. The Base's rankings in a copy** (medium to large).
-
-1. Copy the Nefer team from Nefer's tab: both lists are there with 0 further actions, marked "From the Base", with 14 weapons and 33 sets.
-2. The same holds for the best rotation of 27 teams. The Mizuki team shows "Calculate".
-3. Press Blackmarrow Lantern: the list said −3.5 %, and the header agrees within 0.5 points. "now" moves; one Undo brings everything back.
-4. Change one action of a round, the energy or a constellation: the list goes and the line names the reason. Undo brings it back.
-5. "Calculate all 56" gives the user's own answer; the Base's stays folded under it.
+**Step 3. The Base's rankings in a copy:** built, see [pages](../pages.md#where-things-are).
 
 **Step 4. The Base's list for other gear** (small).
 

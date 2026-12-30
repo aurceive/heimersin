@@ -191,8 +191,8 @@ function redraw(kind) {
 }
 const drawQuestions = () => { if ($('editor')) for (const name of Object.keys(QUESTIONS)) redraw(name); };
 /** The heading of a question with its buttons, and the answer if there is one: {data, run, old, full, head, notes}. `data` is of the run if it
-    has something already, `full` is an answer to the end; `extra` stands before the buttons. */
-function askHead(kind, title, extra = null, tag = 'h2') {
+    has something already, `full` is an answer to the end; `extra` stands before the buttons, `ask` names the first one. */
+function askHead(kind, title, extra = null, tag = 'h2', ask = null) {
   const e = ed, about = questionOf(kind), [q, arg] = about, any = askedNow(e.id, kind), waits = any?.turn.state === 'waiting' && any, run = !waits && any, a = !run && answersOf(e.id)[kind], can = !trouble(e.model) && !e.error, why = a ? whyStale(e, a, about) : run?.key && run.key !== hash(q.key(e, arg)) ? whyStale(e, run, about) : '', on = a && canContinue(e, a, about);
   const tried = a?.all > 0 && T('{0} of {1} tried', a.done, a.all), id = what => askId(kind, what);
   const cut = a && !why && !waits && (a.state === 'stopped' ? a.all ? T('Stopped: {0} of {1} tried', a.done, a.all) : T('Stopped') : a.state === 'closed' ? [T('Interrupted: the page was closed'), tried].filter(Boolean).join(' · ') : a.state === 'failed' ? [T('The calculation failed: {0}', a.error), tried].filter(Boolean).join(' · ') : '');
@@ -200,7 +200,7 @@ function askHead(kind, title, extra = null, tag = 'h2') {
   return {data: run ? run.show() : a?.data, run, old: !!why, full: a?.state === 'done', head: h('div', {class: 'row spread'}, h(tag, {}, title), h('div', {class: 'row'}, extra, run
     ? [h('span', {id: id('count'), class: 'dim num'}, progressText(run)), h('button', {id: id('stop'), type: 'button', disabled: run.stop, onclick: () => stopAsking(run)}, run.stop ? T('Stopping…') : T('Stop'))]
     : waits ? [inPlace(waits.turn), h('button', {id: id('cancel'), type: 'button', onclick: () => stopAsking(waits)}, T('Do not start'))]
-    : needs && h('button', {id: id('go'), type: 'button', disabled: !can, onclick: guard(() => askTeam(kind))}, icon('sort'), on ? T('Continue') : a ? T('Calculate again') : T('Calculate')))),
+    : needs && h('button', {id: id('go'), type: 'button', disabled: !can, onclick: guard(() => askTeam(kind))}, icon('sort'), on ? T('Continue') : a ? T('Calculate again') : ask || T('Calculate')))),
   notes: [why && h('p', {class: 'warn small'}, why), cut && h('p', {class: 'small', role: 'status'}, cut), needs && !run && !waits && !can && h('p', {class: 'dim small'}, T('The team cannot be calculated now: the reason is at the top of the page.'))]};
 }
 let landing = null; // the section of the calculation whose sign was pressed
