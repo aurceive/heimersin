@@ -1,7 +1,7 @@
 # Brief: the map of the site
 
 **Accepted by the user on 2026-12-30.** What stands on the site now is in [pages.md](../pages.md). When a step is built,
-its result moves there and leaves this file; the last step deletes it. The tasks are М2–М8 in the [backlog](../backlog.md#map-of-the-site).
+its result moves there and leaves this file; the last step deletes it. The tasks are М9–М14 in the [backlog](../backlog.md#map-of-the-site).
 
 ## Problem
 
@@ -66,7 +66,7 @@ Each step is useful alone. A wrong thing goes first, then what makes later steps
 | 1 | М1, the links of a new team led to an empty editor: fixed in #97 | small |
 | 4 | М5 Search as a place for questions and runs: built, see [Long calculations](../pages.md#long-calculations) | large |
 | 5 | М6 one skeleton for both kinds of teams; М7 rankings of the Base in an own team: built, see [pages](../pages.md#where-things-are) | large |
-| 6 | A walk through the whole map by the five rules, for the small flaws that are left | medium |
+| 6 | A walk through the whole map by the five rules: done, what it found is М9–М14 of the [backlog](../backlog.md#map-of-the-site) | medium |
 
 "Strongest team" is a tab of Search, which is its place here, and a character's window leads to it. My teams has a button to it too.
 
@@ -86,3 +86,7 @@ The site was built from `8aa4bf5` and walked with the made-up inventory at 1440�
 Seen by both: the links of a new team, the character's window without an address, the owner's name, filters lost on reload, the empty Weapons page, different tabs. Seen by
 `design-lead` only: Search after a reload, the numbers of the Base missing in a copy, the width of the navigation on a phone. Not walked: a
 shared link, Compare, many own teams.
+
+Walked again at PR 116, after the steps were built, by `design-lead` with an inventory at 1440 px and without one at 375 px. The design thread repeated the main findings: the place in
+the list lost on Back, Back leaving the page under a window, the old DPS in My teams, the weapon of a Base team. Not walked: a strongest team to its end, Compare, the light theme,
+mixed teams, import from a showcase, many own teams.
