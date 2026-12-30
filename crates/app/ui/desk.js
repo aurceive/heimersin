@@ -6,7 +6,7 @@
 // ---------------------------------------------------------------------------------------------
 // Keeping
 
-let writing = Promise.resolve(), writeAt;
+let writing = Promise.resolve(), writeAt, born; // born: the team last saved from #edit/new
 /** Keep the team a moment later, so that typing does not write at every key. */
 function keepSoon() {
   ed.unsaved = true;
@@ -27,7 +27,9 @@ function keepNow(e = ed) {
     own = [{...own.find(x => x.id === id), id, mine: true, ...body, characters: body.model.characters.map(x => x.key), dry: body.model.dry, time: Math.floor(Date.now() / 1000)}, ...own.filter(x => x.id !== id)];
     localStorage.removeItem(draftKey(was));
     keepStart(e);
-    if (was !== id && ed === e && at().path[0] === 'edit') { history.replaceState(null, '', deskLink(id, at().path[2])); drawHead(); }
+    // the page was drawn with the links of a new team, so all of it is drawn again, not the head alone
+    if (was === 'new') born = id;
+    if (was !== id && ed === e && at().path[0] === 'edit') { history.replaceState(null, '', deskLink(id, at().path[2])); drawEditor(); }
     if (was !== id) drawFrame();
   }).catch(err => { e.unsaved = true; say(T('The change is not saved: {0}', err.message)); });
 }
@@ -91,6 +93,9 @@ let apart = false; // six separate fields even if rounds 2–6 are equal
 
 function pageEdit(id) {
   id = id || 'new';
+  // a tab of a new team that is saved by now, such as through Back: without a tab the address starts another team
+  const tab = at().path[2], saved = id === 'new' && tab && own.find(x => x.id === born && (tab === 'rotation' || x.characters.includes(tab)));
+  if (saved) history.replaceState(null, '', deskLink(id = saved.id, tab));
   if (id !== 'new' && !own.some(x => x.id === id)) return [h('h1', {}, T('No such team')), h('a', {href: '#own'}, T('My teams'))];
   openEditor(id);
   if (!ed.result && !ed.busy) { clearTimeout(waiting); waiting = setTimeout(play, 0); }
