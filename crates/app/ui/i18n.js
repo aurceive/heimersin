@@ -909,7 +909,7 @@ const RU = {
   'The Base has a ranking for other talents': 'В Базе есть рейтинг для других талантов',
   'The Base has a ranking for other levels': 'В Базе есть рейтинг для других уровней',
   'The Base has a ranking for other upgrades': 'В Базе есть рейтинг для других усилений',
-  'The Base has a ranking for other gear': 'В Базе есть рейтинг для другого снаряжения',
+  'The Base’s ranking, for its own gear. Different here: {0}': 'Рейтинг Базы для её снаряжения. Здесь другое: {0}',
   'The Base did not answer': 'База не ответила',
   'Try again': 'Повторить',
   'Loading…': 'Загрузка…',

@@ -132,12 +132,7 @@ New in `terms.md`: Analysis, «Анализ» (not Calculations, «Расчёт�
 
 **Step 3. The Base's rankings in a copy:** built, see [pages](../pages.md#where-things-are).
 
-**Step 4. The Base's list for other gear** (small).
-
-1. After "From my inventory" with the same constellations and levels, or one changed roll, the list is folded and names who differs.
-2. Its rows cannot be pressed, and the main button is "Calculate".
-
-Until step 4, other gear gets the line and the link of "Does not apply".
+**Step 4. The Base's list for other gear:** built, see [pages](../pages.md#where-things-are).
 
 ## 4. States
 
