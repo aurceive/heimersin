@@ -82,7 +82,8 @@ function peak(s) {
 // ---------------------------------------------------------------------------------------------
 // Addresses: #base, #base/<team>/<tab>?r=<rotation>&e=<energy>&l=<level>, #characters, #own, #edit/<variant>/<tab>
 
-const at = () => { const [p, q] = decodeURIComponent(location.hash.slice(1)).split('?'); return {path: p.split('/'), q: new URLSearchParams(q || '')}; };
+// The query is decoded by URLSearchParams only: a search text may have `&` or `?` in it.
+const at = (hash = location.hash) => { const [p, ...q] = hash.slice(1).split('?'); return {path: decodeURIComponent(p).split('/'), q: new URLSearchParams(q.join('?'))}; };
 function link(path, q = {}) {
   const u = new URLSearchParams(at().q);
   for (const [k, v] of Object.entries(q)) { if (v == null || v === '' || v === false) u.delete(k); else u.set(k, v === true ? '1' : v); }
@@ -91,6 +92,55 @@ function link(path, q = {}) {
 }
 const go = u => { location.hash = u.slice(1); };
 const here = q => link(at().path.join('/'), q);
+
+// --- Lists keep their filters and order in the address (docs/pages.md): `#weapons?q=sky&star=5`. Only what differs from the
+// start is written. The address is replaced, never added to, so that Back does not go through every change.
+
+// field of the state: [name in the address, kind, what is allowed]
+const TEAM_FIELDS = sorts => ({q: ['q', 'text'], who: ['c', 'set'], el: ['el', 'set'], have: ['have', 'flag'], sort: ['sort', 'one', sorts], up: ['up', 'flag']});
+const LISTS = Object.fromEntries(Object.entries({
+  base: [baseList, TEAM_FIELDS(['dps', 'rotations', 'name'])],
+  own: [ownList, TEAM_FIELDS(['time', 'dps', 'name'])],
+  characters: [characterView, {all: ['show', 'show'], q: ['q', 'text'], el: ['el', 'set'], kind: ['kind', 'set'], star: ['star', 'nums'], sort: ['sort', 'one', ['level', 'cons', 'star', 'base', 'age']], up: ['up', 'flag']}],
+  weapons: [armView, {q: ['q', 'text'], kind: ['kind', 'set'], star: ['star', 'nums'], worn: ['worn', 'bools'], lock: ['lock', 'bools'], sort: ['sort', 'one', ['level', 'star', 'refine', 'atk', 'age']], up: ['up', 'flag']}],
+  artifacts: [sift, {set: ['set', 'text'], slot: ['slot', 'set'], main: ['main', 'set'], sub: ['sub', 'set'], count: ['count', 'set'], star: ['star', 'nums'], lock: ['lock', 'bools'], worn: ['worn', 'bools'], who: ['who', 'text'], from: ['from', 'num'], to: ['to', 'num'], twins: ['twins', 'flag'], sort: ['sort', 'one', ['crit', 'worth', 'level', 'star', 'set']], up: ['up', 'flag']}],
+}).map(([page, [v, fields]]) => [page, {v, fields, start: structuredClone(v)}]));
+
+/** The address of a list as it was left. */
+function listHref(page) {
+  const {v, fields, start} = LISTS[page], u = new URLSearchParams();
+  for (const [f, [name, kind]] of Object.entries(fields)) {
+    const x = v[f];
+    if (kind === 'set' || kind === 'nums' || kind === 'bools') { if (x.size) u.set(name, [...x].join(',')); }
+    else if (kind === 'flag') { if (x) u.set(name, '1'); }
+    else if (kind === 'show') { if (x != null && x !== !mine.characters.length) u.set(name, x ? 'all' : 'mine'); }
+    else if (x !== '' && x !== start[f]) u.set(name, x);
+  }
+  const s = u.toString();
+  return '#' + page + (s ? '?' + s : '');
+}
+/** Set a list as the address says; what it does not name is as at the start. */
+function readList() {
+  const {path, q} = at(), list = !path[1] && LISTS[path[0] || 'base'];
+  if (!list) return;
+  const {v, fields, start} = list;
+  for (const [f, [name, kind, allowed]] of Object.entries(fields)) {
+    const s = q.get(name), some = () => s ? s.split(',') : [];
+    v[f] = kind === 'set' ? new Set(some()) : kind === 'nums' ? new Set(some().map(Number)) : kind === 'bools' ? new Set(some().map(x => x === 'true'))
+      : kind === 'flag' ? s === '1' : kind === 'show' ? (s === 'all' ? true : s === 'mine' ? false : null)
+      : kind === 'num' ? (s == null || Number.isNaN(+s) ? start[f] : +s) : kind === 'one' ? (allowed.includes(s) ? s : start[f]) : s ?? '';
+  }
+  // one Traveler in a team, whichever twin and element a link names
+  if (v.who instanceof Set) v.who = new Set([...v.who].map(teamKey));
+}
+/** Write the list that is on the screen into its address. */
+function keepList() {
+  const page = at().path[0] || 'base';
+  if (at().path[1] || !LISTS[page]) return;
+  const to = listHref(page);
+  if (to !== location.hash && !(page === 'base' && to === '#base' && !location.hash)) history.replaceState(history.state, '', to);
+  $('nav').querySelector(`[data-page="${page}"]`)?.setAttribute('href', to);
+}
 
 // ---------------------------------------------------------------------------------------------
 // Shared pieces
@@ -141,7 +191,7 @@ async function pageTeam(id, tab) {
   const choose = (name, label, list, value) => h('label', {}, label, h('select', {onchange: e => go(here({[name]: e.target.value}))}, list.map(([k, n]) => h('option', {value: k, selected: k === value}, n))));
   const c = v.cur.c;
   return [
-    h('div', {class: 'desk-top'}, h('div', {class: 'desk-head'}, h('a', {class: 'btn tool', href: link('base', {r: null, l: null, e: null}), 'aria-label': T('Back to the Base'), title: T('Back to the Base')}, icon('back')), h('h1', {}, teamNames(s.characters)), h('span', {class: 'chip'}, T('Base'))),
+    h('div', {class: 'desk-top'}, h('div', {class: 'desk-head'}, h('a', {class: 'btn tool', href: listHref('base'), 'aria-label': T('Back to the Base'), title: T('Back to the Base')}, icon('back')), h('h1', {}, teamNames(s.characters)), h('span', {class: 'chip'}, T('Base'))),
     h('div', {class: 'desk-bar'}, h('nav', {class: 'tabs', 'aria-label': T('Team tabs')}, tabs.map(([k, n, who]) => h('a', {class: who && 'who', href: link(`base/${id}${k && '/' + k}`), 'aria-current': k === now && 'page', 'aria-label': n}, who ? face(who, 'round') : icon(k ? 'tune' : 'team'), h('span', {}, n)))),
       h('div', {class: 'row desk-dps'}, h('b', {class: 'dps'}, dps(c)), c && plays(c) && h('span', {class: 'dim num small'}, `± ${int(c.se)} DPS`)))),
     h('div', {class: 'row strip'},
@@ -339,7 +389,7 @@ function drawFrame() {
   document.documentElement.lang = lang;
   $('foot').textContent = T(FOOT);
   $('nav').setAttribute('aria-label', T('Sections'));
-  const tab = (k, ic, n, count, on) => h('a', {class: k === 'base' && 'common', id: k === 'search' && 'searching', href: '#' + k, 'aria-current': on && 'page'}, icon(ic), h('span', {}, n), count != null && h('span', {class: 'count num'}, int(count)));
+  const tab = (k, ic, n, count, on) => h('a', {class: k === 'base' && 'common', id: k === 'search' && 'searching', 'data-page': k, href: LISTS[k] ? listHref(k) : '#' + k, 'aria-current': on && 'page'}, icon(ic), h('span', {}, n), count != null && h('span', {class: 'count num'}, int(count)));
   $('nav').replaceChildren(
     tab('base', 'base', T('Base'), baseTeams?.length, page === 'base'),
     tab('characters', 'people', T('Characters'), mine.characters.length, page === 'characters'),
@@ -382,6 +432,7 @@ onCount = end => {
 addEventListener('beforeunload', e => { if (counting.on || job?.running || hunt?.running) e.preventDefault(); });
 addEventListener('hashchange', e => {
   const place = u => (u.split('#')[1] || '').split('?')[0];
+  readList();
   route().then(() => { if (place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); });
 });
 (async () => {
@@ -395,6 +446,7 @@ addEventListener('hashchange', e => {
     nameAll();
     own = settleOwn(v.items.filter(x => x.mine));
     oldDrafts();
+    readList();
     await route();
   } catch (e) {
     $('main').replaceChildren(h('h1', {}, T('Something went wrong')), h('p', {}, e.message));

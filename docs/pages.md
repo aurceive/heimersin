@@ -21,6 +21,11 @@ sections, and direct buttons lead across. Shared things have their own color.
 
 Settings are a menu in the header: theme, language, import, export and a backup.
 
+**The lists keep their search, filters and order in the address** (`#weapons?q=sky&star=5`): a reload keeps them and a link shows the same list.
+Only what differs from the start is written. Changing them replaces the address, so Back leaves the list at once. The menu and the back buttons of
+a team lead to a list as it was left; any other link without them shows the whole list. The view (cards or rows) and the open filter panel are
+preferences and stay out of the address.
+
 ## Kinds of teams
 
 A team of the Base is shared. In an own team **every character has a source**, and the kind of the team follows from its characters:
