@@ -69,6 +69,8 @@ function timeline(m, d, mean, href, each, brief = false) {
   if (sight.round >= list.length) Object.assign(sight, {round: list.length - 1, off: 0});
   const first = k => list[main].acts.find(x => x.who === k)?.a ?? 1e9, order = [...keys].sort((a, b) => first(a) - first(b));
 
+  const more = h('button', {type: 'button', class: 'deep', 'aria-expanded': String(deep), onclick: () => { deep = !deep; more.setAttribute('aria-expanded', String(deep)); details(); }});
+
   // the strip: every round, the damage over the fight and what part of it is in view
   const frame = h('i', {class: 'in-view'}), rounds = list.map((r, i) => h('button', {type: 'button', style: `left:${pc(starts[i])}%;width:${pc(r.len)}%`, title: gaps[i].length ? T('Differs from round {0}: {1}', main + 1, gaps[i].join('; ')) : null, 'aria-label': T('Round {0}', i + 1) + (gaps[i].length ? '. ' + T('Differs from round {0}: {1}', main + 1, gaps[i].join('; ')) : ''), onclick: () => { Object.assign(sight, {round: i, off: 0}); place(); seen(); }}, i + 1, gaps[i].length > 0 && h('span', {class: 'differs'})));
   const strip = h('div', {class: 'fight-strip'}, h('span', {class: 'name'}, h('b', {}, T('Whole fight'))), h('div', {class: 'overview', role: 'group', 'aria-label': T('Rounds')}, d.ribbon && skyline(d.ribbon.hits, end), frame, rounds));
@@ -79,12 +81,20 @@ function timeline(m, d, mean, href, each, brief = false) {
     return e;
   };
   const letters = [], ticks = Array.from({length: Math.ceil(end / 300)}, (_, i) => h('em', {style: `left:${pc(i * 300)}%`}, `${i * 5} ${T('s')}`));
-  const lane = k => h('div', {class: 'lane', style: tint(k, keys)}, h('span', {class: 'name'}, face(k, 'round'), h('b', {}, character(k).name)), h('div', {class: 'track'}, list.map((r, i) => r.acts.filter(x => x.who === k).map(x => block(x, i)))));
-  const mark = h('b', {hidden: true}), dealt = h('div', {class: 'stretch-told num', role: 'status'}), ruler = d.ribbon && stretch(m, d.ribbon, end, mark, dealt);
+  const shares = Object.fromEntries(keys.map(k => [k, h('span', {class: 'dim small num', title: T('Share of the damage of what is shown')})]));
+  /** A burst of this character stands in the rotation, even if it was never ready. */
+  const wants = k => m.rounds.some(c => c.split(/[;{}]/).some(t => { const w = t.trim().split(/\s+/)[0]; return (meta.alias[w] || w) === k && /\bburst/.test(t); }));
+  // three floors: what is pressed, the hits, wherever the character is, and the energy
+  const lane = k => h('div', {class: 'lane full', style: tint(k, keys)}, h('span', {class: 'name'}, face(k, 'round'), h('span', {}, h('b', {}, character(k).name), shares[k])),
+    h('div', {class: 'track'}, d.ribbon && hitLine(k, d.ribbon, end, top), energyLine(k, d.energy?.[k], end, wants(k)), list.map((r, i) => r.acts.filter(x => x.who === k).map(x => block(x, i)))));
+  const top = d.ribbon && Math.max(1, ...d.ribbon.chars.flatMap(k => hitsOf(k, d.ribbon, end).map(x => x.sum)));
+  const mark = h('b', {hidden: true}), dealt = h('div', {class: 'stretch-told num', role: 'status', hidden: true}), ruler = d.ribbon && stretch(m, d.ribbon, end, mark, dealt, {began: () => { scroll.classList.add('by-hand'); scroll.focus({preventScroll: true}); }, edge: e => { const r = scroll.getBoundingClientRect(); scroll.scrollLeft += e.clientX > r.right - 16 ? 14 : e.clientX < r.right - wide + 16 ? -14 : 0; }});
   const extra = h('div', {class: 'extra'}), after = h('div', {class: 'stack'}), told = h('span', {class: 'dim num', role: 'status'});
-  const inner = h('div', {class: 'fight-line', style: `--s:${pc(300)}%`}, h('div', {class: 'lane axis'}, h('span', {class: 'name'}), h('div', {class: 'track'}, ticks, ruler)), order.map(lane), extra, h('div', {class: 'borders', 'aria-hidden': 'true'}, starts.slice(1).map(f => h('i', {style: `left:${pc(f)}%`})), mark));
-  const scroll = h('div', {class: 'fight-scroll', tabindex: '0', role: 'group', 'aria-label': T('Fight timeline'), onscroll: () => { cut(); moved(); }, onkeydown: e => { const to = {Home: 0, End: scroll.scrollWidth}[e.key]; if (to !== undefined && !e.ctrlKey && !e.metaKey) { e.preventDefault(); scroll.scrollLeft = to; } }}, inner);
+  const inner = h('div', {class: 'fight-line', style: `--s:${pc(300)}%`}, h('div', {class: 'lane axis'}, h('span', {class: 'name'}), h('div', {class: 'track'}, ticks, ruler?.box)), order.map(lane), !brief && d.ribbon && h('div', {class: 'fold'}, more), extra, h('div', {class: 'borders', 'aria-hidden': 'true'}, starts.slice(1).map(f => h('i', {style: `left:${pc(f)}%`})), mark));
+  const scroll = h('div', {class: 'fight-scroll', tabindex: '0', role: 'group', 'aria-label': T('Fight timeline'), onscroll: () => { cut(); moved(); }, onblur: () => scroll.classList.remove('by-hand'), onkeydown: e => { scroll.classList.remove('by-hand'); if (e.shiftKey && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); keep(ruler?.step(e.key === 'ArrowRight' ? 30 : -30, sight.scale !== 'all' && !sight.off ? starts[sight.round] : scroll.scrollLeft / speed, (scroll.scrollLeft + wide) / speed)); return; } if (e.key === 'Escape' && !mark.hidden) { e.stopPropagation(); ruler.clear(); return; } const to = {Home: 0, End: scroll.scrollWidth}[e.key]; if (to !== undefined && !e.ctrlKey && !e.metaKey) { e.preventDefault(); scroll.scrollLeft = to; } }}, inner);
 
+  /** Scroll as little as needed to see this moment. */
+  const keep = f => { const x = f * speed; if (x > scroll.scrollLeft + wide - 20) scroll.scrollLeft = x - wide + 20; else if (x < scroll.scrollLeft) scroll.scrollLeft = x - 20; };
   let speed = 0, wide = 0, shown = -1; // points in a frame, points for the lanes, the round the texts are about
   const names = () => inner.querySelector('.name').offsetWidth;
   /** Give the fight its width for the scale. */
@@ -93,6 +103,7 @@ function timeline(m, d, mean, href, each, brief = false) {
     if (wide <= 0) return;
     const usual = Math.max(...list.slice(main).map(r => r.len)), one = Math.max(.5, (wide - LEAD) / usual);
     speed = {one, two: one / 2, all: wide / end}[sight.scale];
+    inner.style.setProperty('--view', scroll.clientWidth + 'px');
     inner.style.setProperty('--w', speed * end + 'px');
     // room after the last round, so that it can stand at the left edge like the others
     inner.style.setProperty('--tail', sight.scale === 'all' ? '0px' : Math.max(0, wide - LEAD - (end - starts.at(-1)) * speed) + 'px');
@@ -130,13 +141,16 @@ function timeline(m, d, mean, href, each, brief = false) {
   /** What the screen shows, in words: a round, two or all of them, how long that is and its DPS. */
   const tell = () => {
     const [a, b] = {one: [sight.round, sight.round], two: [sight.round, Math.min(list.length - 1, sight.round + 1)], all: [0, list.length - 1]}[sight.scale], from = starts[a], to = starts[b] + list[b].len;
-    const name = sight.scale === 'all' ? T('Whole fight') : a === b ? T('Round {0}', a + 1) : T('Rounds {0}', spanList([a + 1, b + 1])), sum = d.ribbon?.hits.reduce((s, [f, , , v]) => f >= from && f < to ? s + v : s, 0);
+    const name = sight.scale === 'all' ? T('Whole fight') : a === b ? T('Round {0}', a + 1) : T('Rounds {0}', spanList([a + 1, b + 1])), by = {};
+    for (const [f, c, , v] of d.ribbon?.hits || []) if (f >= from && f < to) by[d.ribbon.chars[c]] = (by[d.ribbon.chars[c]] || 0) + v;
+    const sum = Object.values(by).reduce((x, y) => x + y, 0);
+    if (d.ribbon) for (const k of keys) shares[k].textContent = pct(sum && (by[k] || 0) / sum);
     const text = [name, `${sec(to - from)} ${T('s')}`, d.ribbon && T('{0} DPS in this fight', int(sum / (to - from) * 60))].filter(Boolean).join(' · ');
     if (told.textContent !== text) told.textContent = text;
   };
   const details = () => {
-    more.textContent = deep ? T('Hide damage and bonuses of round {0}', shown + 1) : T('Show damage and bonuses of round {0}', shown + 1);
-    const x = !brief && deep && d.ribbon && roundRows(m, d, shown, starts[shown], list[shown].len, end), at = scroll.scrollLeft;
+    const all = !brief && d.ribbon && bonusRows(d, shown, starts[shown], list[shown].len, end), x = deep && all, at = scroll.scrollLeft;
+    if (all) more.replaceChildren(icon('down', deep ? 'turned' : ''), T('Bonuses in round {0}: {1}', shown + 1, all.count));
     extra.replaceChildren(...x ? x.rows.flat(9).filter(Boolean) : []);
     after.replaceChildren(...x ? x.after.flat(9).filter(Boolean) : []);
     after.hidden = !x;
@@ -147,40 +161,80 @@ function timeline(m, d, mean, href, each, brief = false) {
   const scales = SCALES.map(([k, name]) => h('button', {type: 'button', 'aria-pressed': String(sight.scale === k), onclick: e => { sight.scale = k; sight.off = 0; for (const b of scales) b.setAttribute('aria-pressed', String(b === e.currentTarget)); lay(); }}, T(name)));
   const same = new Map(); // what differs, and in which rounds
   gaps.forEach((g, i) => { const text = g.join(', '); if (text) same.set(text, [...same.get(text) || [], i + 1]); });
-  const more = h('button', {type: 'button', class: 'deep', 'aria-expanded': String(deep), onclick: () => { deep = !deep; more.setAttribute('aria-expanded', String(deep)); details(); }});
   const box = h('div', {class: 'stack fight'},
-    h('div', {class: 'row spread'}, h('div', {class: 'seg', role: 'group', 'aria-label': T('Scale')}, scales), told),
+    h('div', {class: 'row spread'}, h('div', {class: 'seg', role: 'group', 'aria-label': T('Scale')}, scales), h('div', {class: 'fight-told'}, told, dealt)),
     h('div', {class: 'lanes'}, strip, scroll),
-    d.ribbon && dealt,
+    d.ribbon && h('p', {class: 'dim small'}, T('Drag along the time to see the DPS of a stretch'), h('span', {class: 'by-keys'}, '. ' + T('From the keyboard: Shift and the arrows'))),
     list.length < 6 && h('p', {class: 'note'}, T('The fight stopped in round {0}.', list.length)),
     same.size > 0 && h('p', {class: 'gaps-told small'}, h('span', {class: 'differs'}), h('span', {class: 'dim'}, T('Different from round {0}', main + 1)), [...same].map(([text, v]) => h('span', {}, h('b', {}, v.length > 1 ? T('rounds {0}:', spanList(v)) : T('round {0}:', v[0])), ' ' + text))),
-    !brief && [after, h('p', {class: 'dim small'}, T('E is a skill, E↓ a held skill, Q a burst, N5 five normal attacks, C a charged attack, D a dash, J a jump, W a walk. Times assume an average input delay.')),
-      h('div', {}, more),
+    !brief && [after, h('p', {class: 'dim small'}, T('E is a skill, E↓ a held skill, Q a burst, N5 five normal attacks, C a charged attack, D a dash, J a jump, W a walk. Times assume an average input delay.') + ' ' + T('The bars under the presses are hits, the taller the more damage; the line below is energy, brighter while it is full.')),
       h('div', {class: 'shares'}, m.characters.map(x => { const v = d.characters[x.key] || 0; return h(href ? 'a' : 'div', {class: 'share', href: href && href(x.key), style: tint(x.key, keys)}, face(x.key, 'round'), h('span', {}, h('b', {}, character(x.key).name), h('span', {class: 'dim small'}, T('C{0}, {1}', x.cons, weapon(x.weapon).name))), h('span', {class: 'num right'}, mean != null && h('b', {}, int(mean * v)), h('span', {class: 'dim small'}, pct(v))), h('u', {}, h('i', {style: `width:${v * 100}%`}))); })),
       fightSections(m, d, each)]);
   new ResizeObserver(lay).observe(scroll);
   return box;
 }
-/** Drag along the time to see what is dealt in that stretch and by whom. `mark` is drawn over the lanes, the numbers go to `told`. */
-function stretch(m, R, end, mark, told) {
-  const box = h('div', {class: 'ruler', title: T('Drag along the time to see the DPS of a stretch')}), hint = () => told.replaceChildren(h('span', {class: 'dim small'}, T('Drag along the time to see the DPS of a stretch')));
-  let a = null;
+/** Drag along the time to see what is dealt in that stretch and by whom. `mark` is drawn over the lanes, the numbers go to `told`, which is hidden without a stretch.
+ * `began` is called when a drag begins, `edge` while it goes on, to scroll at the edges. */
+function stretch(m, R, end, mark, told, {began, edge}) {
+  const box = h('div', {class: 'ruler', title: T('Drag along the time to see the DPS of a stretch')});
+  let a = null, at = null; // where a drag began; both ends of the stretch
   const where = e => { const r = box.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * end; };
-  const clear = () => { mark.hidden = true; hint(); };
+  const clear = () => { mark.hidden = told.hidden = true; at = null; };
   const show = b => {
     const [f, t] = [Math.min(a, b), Math.max(a, b)], by = {}, s = (t - f) / 60;
     if (s < .1) return clear();
+    at = [a, b];
     for (const [n, c, , v] of R.hits) if (n >= f && n < t) by[R.chars[c]] = (by[R.chars[c]] || 0) + v;
     const sum = Object.values(by).reduce((p, q) => p + q, 0), sec = x => point((x / 60).toFixed(1));
-    mark.hidden = false;
+    mark.hidden = told.hidden = false;
     mark.style.cssText = `left:${f / end * 100}%;width:${(t - f) / end * 100}%`;
-    told.replaceChildren(h('b', {}, T('{0} DPS in this fight', int(sum / s))), h('span', {class: 'dim'}, `${sec(f)}–${sec(t)} ${T('s')} · ${int(sum)}`), ...m.characters.filter(z => by[z.key]).map(z => h('span', {class: 'row tight'}, face(z.key, 'round'), pct(by[z.key] / sum))), tool('close', T('Clear the stretch'), clear));
+    told.replaceChildren(h('b', {}, T('{0} DPS in this fight', int(sum / s))), h('span', {class: 'dim'}, `${sec(f)}–${sec(t)} ${T('s')} · ${int(sum)}`), ...m.characters.filter(z => by[z.key]).map(z => h('span', {class: 'row tight'}, face(z.key, 'round'), h('span', {class: 'unseen'}, character(z.key).name), pct(by[z.key] / sum))), tool('close', T('Clear the stretch'), () => { clear(); began(); }));
   };
-  box.addEventListener('pointerdown', e => { a = where(e); clear(); box.setPointerCapture(e.pointerId); e.preventDefault(); });
-  box.addEventListener('pointermove', e => { if (a !== null && box.hasPointerCapture(e.pointerId)) show(where(e)); });
+  box.addEventListener('pointerdown', e => { clear(); a = where(e); box.setPointerCapture(e.pointerId); e.preventDefault(); began(); });
+  box.addEventListener('pointermove', e => { if (a !== null && box.hasPointerCapture(e.pointerId)) { edge(e); show(where(e)); } });
   for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => { a = null; });
-  hint();
+  /** Move the end of the stretch by `by` frames, or begin one at `from` if there is none in view, `from` to `to`; tells where the end is. */
+  const step = (by, from, to) => {
+    if (!at || at[1] < from - 60 || at[1] > to + 60) at = [from, from];
+    at[1] = Math.max(0, Math.min(end, at[1] + by));
+    const [x, y] = at;
+    a = x;
+    show(y);
+    a = null;
+    at = [x, y];
+    return y;
+  };
+  return {box, step, clear};
+}
+const vector = (name, box, path, more = {}) => {
+  const svg = document.createElementNS(SVG, 'svg'), line = document.createElementNS(SVG, 'path');
+  for (const [a, v] of Object.entries({class: name, viewBox: box, preserveAspectRatio: 'none', ...more})) svg.setAttribute(a, v);
+  line.setAttribute('d', path);
+  svg.append(line);
+  return svg;
+};
+/** The hits of a character by frame: [{f, sum, all: [[name, damage]]}]. */
+function hitsOf(k, R, end) {
+  const out = [];
+  for (const [f, c, a, v] of R.hits) if (R.chars[c] === k && f < end) { const l = out.at(-1); if (l?.f === f) { l.sum += v; l.all.push([R.abils[a], v]); } else out.push({f, sum: v, all: [[R.abils[a], v]]}); }
+  return out;
+}
+/** Hits of one character over the fight, the taller the more damage; `top` is the biggest in the team. The height is a root, or one great hit would flatten all the others. The hit under the pointer is named. */
+function hitLine(k, R, end, top) {
+  const hits = hitsOf(k, R, end), box = h('div', {class: 'hit-line', role: 'img', 'aria-label': T('Hits of {0}: {1}', character(k).name, hits.reduce((s, x) => s + x.all.length, 0))}, vector('', `0 0 ${end} 100`, hits.map(x => `M${x.f} 100V${100 - Math.max(9, Math.sqrt(x.sum / top) * 100)}`).join(''), {'aria-hidden': 'true'}));
+  box.addEventListener('pointermove', e => {
+    const r = box.getBoundingClientRect(), one = r.width / end, f = (e.clientX - r.left) / one, x = hits.reduce((a, b) => !a || Math.abs(b.f - f) < Math.abs(a.f - f) ? b : a, null);
+    box.title = x && Math.abs(x.f - f) * one < 5 ? [`${point((x.f / 60).toFixed(1))} ${T('s')}`, ...x.all.map(([n, v]) => `${n}: ${int(v)}`)].join('\n') : '';
+  });
   return box;
+}
+/** The energy of a character over the fight, up to the cost of the burst; brighter while it is full. Only for those who burst or `want` to: one whose burst never came is the latest of all. */
+function energyLine(k, x, end, want) {
+  if (!x || !x.bursts.length && !want) return null;
+  const y = e => 100 - e / x.max * 100, inside = x.steps.filter(s => s[0] > 0 && s[0] < end), start = x.steps[0][1], last = inside.at(-1)?.[1] ?? start;
+  const steps = [[0, start], ...inside], full = steps.map(([f, e], i) => e >= x.max - .05 ? `M${f} 0H${steps[i + 1]?.[0] ?? end}V100H${f}Z` : '').join('');
+  const tell = [T('Energy of {0}: {1} at the start of the fight, {2} at the end, {3} to burst', character(k).name, Math.round(start), Math.round(last), int(x.max)), ...x.bursts.filter(([f]) => f < end).map(([f, e]) => `Q, ${point((f / 60).toFixed(1))} ${T('s')}: ${Math.round(e)}/${int(x.max)}`)].join('\n');
+  return h('div', {class: 'energy-line', role: 'img', 'aria-label': tell, title: tell}, vector('', `0 0 ${end} 100`, `M0 100V${y(start)}` + inside.map(([f, e]) => `H${f}V${y(e)}`).join('') + `H${end}V100Z`, {'aria-hidden': 'true'}), vector('full', `0 0 ${end} 100`, full, {'aria-hidden': 'true'}));
 }
 /** Numbers as people write them: 3–6 and 2, 4. */
 function spanList(v) {
@@ -192,9 +246,6 @@ function spanList(v) {
 function skyline(hits, end) {
   const N = 280, bins = Array(N).fill(0);
   for (const [f, , , v] of hits) if (f < end) bins[Math.floor(f / end * N)] += v;
-  const top = Math.max(1, ...bins), svg = document.createElementNS(SVG, 'svg'), path = document.createElementNS(SVG, 'path');
-  for (const [a, v] of Object.entries({viewBox: `0 0 ${N} 100`, preserveAspectRatio: 'none', 'aria-hidden': 'true'})) svg.setAttribute(a, v);
-  path.setAttribute('d', bins.map((v, i) => v ? `M${i} 100V${100 - v / top * 100}h.55V100Z` : '').join(''));
-  svg.append(path);
-  return svg;
+  const top = Math.max(1, ...bins);
+  return vector('', `0 0 ${N} 100`, bins.map((v, i) => v ? `M${i} 100V${100 - v / top * 100}h.55V100Z` : '').join(''), {'aria-hidden': 'true'});
 }

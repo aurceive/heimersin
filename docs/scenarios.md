@@ -28,6 +28,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 18 | Try a weapon you do not have on a character from the inventory | the character's page | 3: the weapon, Try any weapon, the new one |
 | 19 | Find the strongest team for an owned character as the main one | any page | 5: Characters, the character, Strongest team, the character under Main, Find the strongest |
 | 20 | See what was played in the fifth round of a rotation | a team with a rotation | 1: the round in the strip of the timeline |
+| 21 | See the DPS of a stretch of the fight and who deals it | a team with a rotation | 1: a drag along the time |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 
