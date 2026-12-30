@@ -967,6 +967,7 @@ const RU = {
   'The team was deleted': 'Отряд удалён',
   'Save as a new team': 'Сохранить как новый отряд',
   'Your inventory has changed since': 'С тех пор инвентарь изменился',
+  'nothing better than the start was found': 'лучше начала ничего не найдено',
   'nothing better': 'лучше нет',
   'The earlier search': 'Прошлый поиск',
   '{0} min': '{0} мин',

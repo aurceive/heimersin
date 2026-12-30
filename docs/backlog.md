@@ -42,6 +42,7 @@ Found by the `design-lead` agent on 2026-12-30, in order of importance. A brief 
 | У6 | Small: a press on the weapon of a team card does nothing (task 6 has one action more) | |
 | У7 | On the cards of My teams a number counted with substitutes stands as if exact | it is marked there too |
 | У9 | "Who else could play" for "Anastasya, Base No. 1" says "could not play" for 151 of 152 variants. Possibly `playMany` in `builds.js` drops those that finish less than half of the fights, though they deal damage; not checked | the cause is known and is said instead of "could not play" |
+| У10 | Small: a strongest team does not say "Your inventory has changed since" when a character has lost all their artifacts, only when some: `wearMine` keeps the earlier ones | it says so |
 | У8 | **The timeline as a tool, not a picture** (the user, 2026-12-30: "a huge task", first of all about functions). Six steps, one pull request each: [briefs/timeline.md](briefs/timeline.md). The first one also repairs a wrong statement: "2–6" shows round 2 only | the brief says |
 
 ## Map of the site

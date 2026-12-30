@@ -9,7 +9,7 @@ function huntRun(j) {
   const on = hunt?.running && hunt.id === j.id, wait = !on && huntWaits(j), x = {who: j.who, main: j.main, level: j.level}, best = bestFirst(j)[0], s = j.steps?.at(-1), goes = !on && !wait && huntGoesOn(j);
   return {id: 'h' + j.id, was: j, time: j.time, keys: j.who, name: nameHunt(x) + (x.level > 1 ? ', ' + T('from level {0}', x.level) : ''), what: T('Strongest team'), href: huntLink(x), turn: on ? hunt.turn : wait || null,
     status: on ? hunt.stop ? 'stopping' : hunt.turn.state : wait ? 'waiting' : j.end === 'done' ? 'done' : j.end === 'stopped' || j.end === 'closed' ? j.end : 'failed',
-    text: on ? [T(STEPS[j.steps.length - 1] || STEPS[0]), s && T('{0} of {1}', int(s.done), int(s.all))].filter(Boolean).join(', ') : j.end === 'done' ? '' : endOf(j),
+    text: on ? [T(STEPS[j.steps.length - 1] || STEPS[0]), s && T('{0} of {1}', int(s.done), int(s.all))].filter(Boolean).join(', ') : j.end === 'done' ? T('Done') : endOf(j),
     dps: best?.mean, old: best && !sameEngine(j) ? T('Counted by an earlier version of the simulator') : best && changedRun(j) ? T('Your inventory has changed since') : '',
     stop: stopHunt, again: j.end !== 'done' && [goes ? T('Continue') : T('Search again'), guard(() => startHunt(x, goes))]};
 }
@@ -17,8 +17,8 @@ function jobRun(j) {
   const on = j.running, wait = j.turn?.state === 'waiting', goes = jobGoesOn(j), gain = gainOf(j);
   return {id: 'r' + j.id, was: j, time: j.time, keys: j.characters, name: j.name, what: T('Better rotation'), href: jobLink(j), turn: on || wait ? j.turn : null,
     status: on ? j.stop ? 'stopping' : j.turn.state : wait ? 'waiting' : j.state || 'closed',
-    text: on ? tell(j.step) : j.state === 'done' ? '' : [endOfJob(j), j.elapsed > 0 && T('{0} of {1}', clock(j.elapsed), clock(j.minutes * 60))].filter(Boolean).join(' · '),
-    dps: j.best?.mean, gain, old: j.best && j.by !== engineMark() ? T('Counted by an earlier version of the simulator') : '',
+    text: on ? tell(j.step) : j.state === 'done' ? T('Done') : [endOfJob(j), j.elapsed > 0 && T('{0} of {1}', clock(j.elapsed), clock(j.minutes * 60))].filter(Boolean).join(' · '),
+    dps: j.best?.mean, gain, old: !on && j.best && whyOldJob(j), note: !on && foundLost(j) && T('The team was deleted'),
     stop: stopSearch, again: j.state !== 'done' && [goes ? T('Continue') : T('Search again'), guard(() => goes ? queueSearch(j, true) : searchAgain(j))]};
 }
 const LIVE = ['running', 'paused', 'stopping'];
@@ -36,12 +36,12 @@ function trimRuns() {
   keepHunts();
   keepJobs(false);
 }
-const changedMarks = new WeakMap(); // by run: [the inventory, the answer]; the list asks every second
-function changedRun(j) {
+const changedMarks = new WeakMap(); // by run: [the inventory, the own teams, the answer]; the list asks every second
+function changedRun(j, ask = changedSince) {
   const v = changedMarks.get(j);
-  if (v?.[0] === mine) return v[1];
-  const on = changedSince(j).length > 0;
-  changedMarks.set(j, [mine, on]);
+  if (v?.[0] === mine && v[1] === own) return v[2];
+  const x = ask(j), on = Array.isArray(x) ? x.length > 0 : x;
+  changedMarks.set(j, [mine, own, on]);
   return on;
 }
 function dropRun(r) {
@@ -51,8 +51,9 @@ function dropRun(r) {
   const next = allRuns()[n] || allRuns()[n - 1];
   focusOn(next ? $('run-' + next.id) : $('runs')?.querySelector('h2'));
   say(T('Deleted: {0}', r.name), T('Undo'), () => {
-    if (mineHunt) { hunts = [...stored().filter(j => questionKey(j) !== questionKey(was)), was].sort((a, b) => b.time - a.time); keepHunts(); }
-    else if (!jobs.includes(was)) { jobs = [...jobs.filter(j => j.key !== was.key), was].sort((a, b) => b.time - a.time); keepJobs(); }
+    // the same question may have been asked again meanwhile: both stay
+    if (mineHunt) { hunts = [...stored().filter(j => j.id !== was.id), was].sort((a, b) => b.time - a.time); keepHunts(); }
+    else if (!jobs.includes(was)) { jobs = [...jobs, was].sort((a, b) => b.time - a.time); keepJobs(); }
     drawRuns();
     $('run-' + r.id)?.focus();
   });
@@ -110,7 +111,7 @@ function drawRuns() {
   if (!rows) box.replaceChildren(h('h2', {}, T('Runs')), rows = h('div', {class: 'run-rows'}));
   const old = new Map([...rows.children].map(x => [x.run, x]));
   const next = list.map(r => {
-    const sig = JSON.stringify([lang, r.name, r.status, r.dps, r.old, r.again?.[0], r.time, r.turn ? '' : r.text]), el = old.get(r.id);
+    const sig = JSON.stringify([lang, r.name, r.status, r.dps, r.old, r.note, r.again?.[0], r.time, r.turn ? '' : r.text]), el = old.get(r.id);
     const row = el?.sig === sig ? el : Object.assign(runRow(r), {run: r.id, sig});
     row.live(r);
     return row;
@@ -129,7 +130,7 @@ function runRow(r) {
     h('a', {id, class: 'cover', href: r.href, 'aria-label': [r.what, r.name].join(': ')}),
     h('span', {class: 'faces'}, r.keys.map(k => face(k, 'round'))),
     h('span', {class: 'run-name'}, h('b', {class: 'cut', title: r.name}, r.name), h('span', {class: 'dim small'}, r.what, ' · ', when)),
-    h('span', {class: 'run-state small'}, h('span', {class: 'row spread'}, text, time), live && h('span', {class: 'progress', 'aria-hidden': 'true'}, bar), r.old && h('span', {class: 'dim'}, r.old)),
+    h('span', {class: 'run-state small'}, h('span', {class: 'row spread'}, text, time), live && h('span', {class: 'progress', 'aria-hidden': 'true'}, bar), (r.old || r.note) && h('span', {class: 'dim'}, [r.old, r.note].filter(Boolean).join(' '))),
     h('span', {class: 'run-dps'}, r.dps ? [h('b', {class: 'num'}, int(r.dps)), h('span', {class: 'dim small'}, ' DPS'), r.gain != null && h('span', {class: 'small num ' + (r.gain > 0 ? 'good' : 'dim')}, r.gain > 0 ? '+' + pct(r.gain) : T('nothing better'))] : h('span', {class: 'dim'}, '—')),
     h('span', {class: 'row run-acts'}, button, !r.turn && tool('close', T('Delete: {0}', r.name), () => dropRun(r), {id: id + '-no'})));
   row.live = r => {
