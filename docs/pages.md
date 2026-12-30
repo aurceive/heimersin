@@ -15,7 +15,7 @@ sections, and direct buttons lead across. Shared things have their own color.
 | **My teams** | `#own` | own teams in three groups by their [kind](#kinds-of-teams); variants of one kind on the same characters are one stack |
 | An own team | `#edit/<variant>/<tab>` | tabs: Team, one per character, Rotation; several rotations can be kept there, one is chosen |
 | **Search**: Strongest team | `#search/team?who=<characters>&main=<one of them>&level=<level>` | the best teams of owned characters around the chosen ones, with rotations ([search/teams.md](search/teams.md)); the last five searches are kept in the browser |
-| **Search**: Rotation | `#search/rotation` | the running search for a rotation. `#search` opens the search that runs, or else the last one |
+| **Search**: Rotation | `#search/rotation/<search>` | one search for a rotation, waiting, running or ended; until the page is closed. Without `<search>` the one that runs or the last one. `#search` opens the search that runs, or else the last one |
 | **Characters** | `#characters` | the whole catalog, own characters marked |
 | **Weapons** | `#weapons` | the whole catalog, own copies marked; "Mine" lists the copies |
 | **Artifacts** | `#artifacts` | the inventory |
@@ -23,7 +23,7 @@ sections, and direct buttons lead across. Shared things have their own color.
 Settings are a menu in the header: theme, language, import, export and a backup.
 
 **The menu goes Base, My teams, Search, then the inventory:** Characters, Weapons, Artifacts. Own teams and the search come before the things teams are
-made of, as most tasks are done in a team. On a phone the inventory is one item, "Inventory", which opens the list looked at last; the three lists are
+made of, as most tasks are done in a team. Up to 1100 px wide the inventory is one item, "Inventory", which opens the list looked at last; the three lists are
 tabs above each of them.
 
 **A weapon's window has an address** (`#weapons/<key>`) and behaves as a character's does. It holds the own copies, each with its level,
@@ -41,6 +41,33 @@ over the page it was opened from, which stays as it was: Back or closing returns
 as after a reload, it stands over the list of characters, and closing still goes back to where it was opened from. Every mention of a character
 outside a team leads here: a character's card, the owner of a weapon or an artifact (giving the thing to another is a button beside). Inside a team a portrait
 leads to the character in that team, and one button there leads here. A card of a team in a list counts as the team: its portraits lead there too.
+
+## Long calculations
+
+**What is calculated is not thrown away.** The questions about one team, such as "Who else could play", and the search for the strongest team share one behavior:
+
+- **While it runs** it shows how much is done, about how long is left, the best so far and Stop. Another page can be opened: it goes on, and its team shows it on return.
+- **Stop** keeps everything found and says how much was tried. **Continue** does only the rest. A strongest team can go on once its teams have been looked at, which is
+  the first of its long parts.
+- **A reload or closing the page** asks first, also during "Pick my artifacts". Results are written every few seconds; afterwards the answer says that it was interrupted and offers
+  Continue. Nothing starts by itself.
+- **An answer belongs to the team.** The last one to each question is kept in this browser for the 20 teams used last, long lists cut to the best 24. When the browser has no
+  space, the oldest answers go first, never teams or the inventory.
+- **An answer for something else stays and says so:** the team, the inventory or the simulator has changed since. Such numbers are not continued, only counted again.
+
+**One line for all of them**, because each takes all the threads. Nothing is refused:
+
+- **One calculation goes at a time.** The next one says "Next in line", starts by itself and can be cancelled until then. Both pages of Search list what waits and the run that is paused. The line
+  lives as long as the page: after a reload nothing in it starts.
+- **What is asked in place goes before the runs**, for nobody waits 16 minutes for a 7-second answer: the questions about a team, "Pick my artifacts", "Order by team damage",
+  "Compare teams". The run (a strongest team, a better rotation, "Calculate more" of the Base) pauses together with its clock, so its time limit stays whole. It finishes the
+  pieces in work first, so both may go for up to 9 s.
+- **A team's own DPS and its timeline never wait.**
+- **The sign before Settings** shows what goes now: a ring, the name, the time left, "+1" for those waiting; up to 1100 px wide without the name. A press leads there. A run that has ended is "done" there until it
+  is opened; one that was stopped is not mentioned.
+
+The code: `crates/app/ui/line.js` is the line and the sign, `answers.js` the questions about a team; the strongest team keeps its own results in `strongest.js`. A list of runs is
+planned in [briefs/search.md](briefs/search.md).
 
 ## Kinds of teams
 
@@ -80,7 +107,7 @@ Decided on 2026-12-26 with the user:
 
 | Place | What is there |
 | --- | --- |
-| **Browser** | characters, weapons, artifacts, own teams, builds, drafts, results of "Calculate more" on the site |
+| **Browser** | characters, weapons, artifacts, own teams, builds, drafts, results of "Calculate more" on the site, the last answers about each team and the last searches for the strongest team |
 | **Files of the project** | the shared base |
 | **Server** | nothing yet; later published rotations, calculations and users |
 | **A file of the user** | a copy or a move to another computer: GOOD for the inventory, "Back up everything" for all |

@@ -311,21 +311,21 @@ const stat = k => STAT[k] && T(STAT[k]);
 
 /** The calculation button and its progress. It keeps running when another page is opened. */
 function countBox(s, d, v) {
+  const {r} = v.cur, energy = v.energy, level = v.cur.c?.level || {}, key = [s.id, r.id, energy, v.level].join('|'), n = v.cur.n;
   const run = () => {
-    const {r} = v.cur, energy = v.energy, level = v.cur.c?.level || {};
     const known = () => d.calcs.filter(c => c.rotation === r.id && c.energy === energy && levelKey(c.level) === v.level);
-    countAll(T('{0}, No. {1}', teamNames(s.characters), v.cur.n), () => engineAsk({plan: {known: known(), energy, level, most: 60}}), async job => {
+    return countAll({key, name: () => T('More builds'), about: () => T('{0}, No. {1}', teamNames(s.characters), n), href: location.hash}, () => engineAsk({plan: {known: known(), energy, level, most: 60}}), async job => {
       const c = await engineAsk({fit: {rotation: r, job, by: 'you'}});
       await call('/api/calc', c);
       if (!d.calcs.some(x => x.id === c.id)) d.calcs.push(c);
-      return c;
     });
   };
-  const c = counting;
+  const c = counted.get(key), on = countOn(c), waits = on && c.turn.state === 'waiting';
   return h('section', {class: 'card', id: 'count'}, h('h2', {}, T('Calculate on this computer')),
-    c.on ? [h('div', {class: 'row spread'}, h('span', {}, T('Running: {0}', c.title)), h('span', {class: 'num'}, T('{0} of {1}', c.done, c.all))), h('div', {class: 'progress', role: 'img', 'aria-label': T('Done {0} of {1}', c.done, c.all)}, h('i', {style: `width:${c.all ? c.done / c.all * 100 : 0}%`})), h('div', {class: 'row'}, h('button', {onclick: stopCount}, T('Stop')), h('span', {class: 'dim small'}, site ? T('You can open other pages here, but keep this tab open. Finished results are saved in this browser.') : T('You can open other pages here, but keep this tab open. Finished results are already in the Base.')))]
-      : [empty(T('Single swaps first, then combinations of the best ones. Stats are refitted for every build.')), h('div', {class: 'row'}, h('button', {class: 'main', disabled: !v.cur.c || !plays(v.cur.c), onclick: run}, T('Calculate more')), c.done > 0 && h('span', {class: 'dim small'}, T('{0} calculated last time', c.done)))],
-    c.error && h('p', {class: 'dim small'}, T('Last error: {0}', c.error)));
+    waits ? h('div', {class: 'row'}, inPlace(c.turn), h('button', {onclick: () => { stopCount(c); setTimeout(() => focusOn($('count')?.querySelector('button')), 50); }}, T('Do not start')))
+      : on ? [h('div', {class: 'row spread'}, h('span', {}, c.turn.state === 'paused' ? T('Paused for a short calculation') : T('Running')), h('span', {class: 'num'}, T('{0} of {1}', c.done, c.all))), h('div', {class: 'progress', role: 'img', 'aria-label': T('Done {0} of {1}', c.done, c.all)}, h('i', {style: `width:${c.all ? c.done / c.all * 100 : 0}%`})), h('div', {class: 'row'}, h('button', {disabled: c.stop, onclick: () => stopCount(c)}, c.stop ? T('Stopping…') : T('Stop')), h('span', {class: 'dim small'}, site ? T('You can open other pages here, but keep this tab open. Finished results are saved in this browser.') : T('You can open other pages here, but keep this tab open. Finished results are already in the Base.')))]
+      : [empty(T('Single swaps first, then combinations of the best ones. Stats are refitted for every build.')), h('div', {class: 'row'}, h('button', {class: 'main', disabled: !v.cur.c || !plays(v.cur.c), onclick: run}, T('Calculate more')), h('span', {class: 'dim small'}, c?.done > 0 ? T('{0} calculated last time', c.done) : willWait()))],
+    c?.error && h('p', {class: 'dim small'}, T('Last error: {0}', c.error)));
 }
 function tabCalc(s, d, v) {
   const of = d.calcs.filter(c => c.rotation === v.cur.r.id && c.energy === v.energy && levelKey(c.level) === v.level), c = v.cur.c;
@@ -344,7 +344,7 @@ function speak(l) {
   route();
 }
 let turn = 0;
-/** The pages of the inventory. On a phone the menu has one item for them, and they are tabs of each other. */
+/** The pages of the inventory. Up to 1100 px wide the menu has one item for them, and they are tabs of each other. */
 const INVENTORY = [['characters', 'people', 'Characters'], ['weapons', 'blade', 'Weapons'], ['artifacts', 'flower', 'Artifacts']];
 let inventoryPage = 'characters'; // the one looked at last
 const inventoryTabs = now => h('nav', {class: 'tabs inventory-tabs', 'aria-label': T('Inventory')}, INVENTORY.map(([k, ic, n]) => h('a', {href: listHref(k), 'data-page': k, 'aria-current': k === now && 'page'}, icon(ic), T(n))));
@@ -356,24 +356,24 @@ function drawFrame() {
   document.documentElement.lang = lang;
   $('foot').textContent = T(FOOT);
   $('nav').setAttribute('aria-label', T('Sections'));
-  const tab = (k, ic, n, count, on) => h('a', {class: k === 'base' && 'common', id: k === 'search' && 'searching', 'data-page': k, href: LISTS[k] ? listHref(k) : '#' + k, 'aria-current': on && 'page'}, icon(ic), h('span', {}, n), count != null && h('span', {class: 'count num'}, int(count)));
+  const tab = (k, ic, n, count, on) => h('a', {class: k === 'base' && 'common', 'data-page': k, href: LISTS[k] ? listHref(k) : '#' + k, 'aria-current': on && 'page'}, icon(ic), h('span', {}, n), count != null && h('span', {class: 'count num'}, int(count)));
   const inventory = INVENTORY.some(x => x[0] === page);
   if (inventory) inventoryPage = page;
-  // own teams and the search come before the things they are made of; on a wide screen those are three items, on a phone one
+  // own teams and the search come before the things they are made of; on a wide screen those are three items, up to 1100 px one
   const things = INVENTORY.map(([k, ic, n]) => { const a = tab(k, ic, T(n), mine[k].length, page === k); a.classList.add('wide-only'); return a; });
   const one = tab(inventoryPage, 'bag', T('Inventory'), null, inventory);
   one.classList.add('phone-only');
   $('nav').replaceChildren(
     tab('base', 'base', T('Base'), baseTeams?.length, page === 'base'),
     tab('own', 'team', T('My teams'), own.length, page === 'own' || page === 'edit'),
-    tab('search', 'search', searchTitle(), null, page === 'search'),
-    h('i', {class: 'menu-line', 'aria-hidden': 'true'}), ...things, one,
-    ...counting.on ? [h('span', {class: 'busy small'}, T('Calculating: {0} of {1}', counting.done, counting.all))] : []);
+    tab('search', 'search', T('Search'), null, page === 'search'),
+    h('i', {class: 'menu-line', 'aria-hidden': 'true'}), ...things, one);
   const old = localStorage.getItem('mine:copy');
   $('settings').replaceChildren(h('button', {type: 'button', 'aria-haspopup': 'true', 'aria-label': T('Settings'), onclick: e => openMenu(e.currentTarget, [
     T('Language'), {text: 'English', lang: 'en', now: lang === 'en', on: () => speak('en')}, {text: 'Русский', lang: 'ru', now: lang === 'ru', on: () => speak('ru')}, null,
     T('Theme'), ...[['dark', T('Dark')], ['light', T('Light')]].map(([k, n]) => ({text: n, now: light === (k === 'light'), on: () => { localStorage.setItem('theme', k); route(); }})), null,
     T('Your characters, weapons and artifacts'), {icon: 'upload', text: T('Import'), on: importMine}, ...hasMine() ? [{icon: 'download', text: T('Export'), note: old && T('there are changes'), on: exportMine}] : [], ...hasMine() || own.length ? [{icon: 'copy', text: T('Back up everything'), note: many(own.length, 'team', 'teams'), on: backUp}] : []])}, icon('gear'), h('span', {}, T('Settings')), icon('down'), old && h('i', {class: 'dot'})));
+  drawLine();
   // on a phone the menu is wider than the screen
   const n = $('nav'), on = [...n.querySelectorAll('[aria-current]')].find(x => x.offsetWidth);
   if (on) n.scrollLeft = on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2;
@@ -392,15 +392,13 @@ async function route() {
   drawEditor();
   nameTab(windowAt()?.name());
 }
-// progress: in full on its own tab, as a line in the menu elsewhere
+// in full on its own tab, by the sign in the header elsewhere: a redraw would interrupt typing there
 let drawn = 0;
-onCount = end => {
-  // only the calculations tab shows the progress; elsewhere a redraw would interrupt typing
-  const show = () => at().path[2] === 'calc' ? route() : drawFrame();
-  if (end) baseTeams && call('/api/teams').then(v => { baseTeams = v; show(); }).catch(() => {});
-  else if (performance.now() - drawn > 400 || !counting.on) { drawn = performance.now(); show(); }
+const onCalc = () => at().path[0] === 'base' && at().path[2] === 'calc';
+onCount = (end, now) => {
+  if (end) baseTeams && call('/api/teams').then(v => { baseTeams = v; if (onCalc()) route(); else drawFrame(); }).catch(() => {});
+  if (onCalc() && (end || now || performance.now() - drawn > 400)) { drawn = performance.now(); route(); }
 };
-addEventListener('beforeunload', e => { if (counting.on || job?.running || hunt?.running) e.preventDefault(); });
 addEventListener('hashchange', e => {
   // still loading: the start draws whatever the address says by then
   if (!meta) return;
@@ -425,7 +423,9 @@ addEventListener('hashchange', e => {
   behind = false;
   const place = u => (u.split('#')[1] || '').split('?')[0];
   readList();
-  route().then(() => { if (!back && place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); });
+  // drawing the page may have shown the section already: the scroll to the top must not undo it
+  const to = landing;
+  route().then(() => { if (!back && place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); landing ||= to; land(); });
 });
 (async () => {
   try {

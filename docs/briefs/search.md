@@ -1,16 +1,16 @@
 # Brief: Search, runs, and one rule for long calculations
 
-For М5 and У3 of the [backlog](../backlog.md), step 4 of the [map](site-map.md) (rules 3 and 4). 2026-12-30, by `design-lead`. When a step is built, its result moves to `pages.md` and leaves this file.
+For М5 of the [backlog](../backlog.md), step 4 of the [map](site-map.md) (rules 3 and 4). 2026-12-30, by `design-lead`. When a step is built, its result moves to `pages.md` and leaves this file.
 
 Accepted by the design thread on 2026-12-30, within the map the user accepted. Repeated by it at `ef981ba` with "Who else could play": a run left for another team shows nothing on return, though its buttons stay disabled in both teams; a reload asks nothing and the answer is gone.
 
-**In one line:** first stop throwing away what is calculated, then put everything into one line with one sign in the header, then make Search the place where questions are asked and runs are found again.
+**In one line:** first stop throwing away what is calculated (built), then put everything into one line with one sign in the header, then make Search the place where questions are asked and runs are found again.
 
 ## 1. Problem
 
 Whose task: anyone who starts something longer than a few seconds, then looks at another team, stops, or comes back tomorrow.
 
-Site at `aa81e0e`, made-up inventory, 4 cores (so 2 threads). "~" is an estimate from the speed of the first part.
+Site at `aa81e0e`, before step 1, made-up inventory, 4 cores (so 2 threads). "~" is an estimate from the speed of the first part.
 
 | Calculation | Takes | Leave the page | Stop | Reload |
 | --- | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ Made of `.card`, `.faces`, `.progress`, `.note`, `tool`, `blank`, `characterGrid
 | Better rotation | Ротация лучше |
 | Choose characters / Choose a team | Выбрать персонажей / Выбрать отряд |
 | Next in line | Следующий в очереди |
-| Cancel (a waiting one) | Не запускать |
+| Do not start (cancels a waiting one) | Не запускать |
 | Continue | Продолжить |
 | Stopping… | Останавливается… |
 | Stopped: {0} of {1} tried | Остановлено: проверено {0} из {1} |
@@ -111,22 +111,10 @@ New in `terms.md`: run, «запуск» (not job, task, «задача»); line
 
 ## 4. Steps and when they are accepted
 
-**Step 1. Nothing calculated is lost** (closes У3; medium). Answers in place and the stored strongest team.
+**Step 1. Nothing calculated is lost:** built, see [Long calculations](../pages.md#long-calculations).
 
-1. "Who else could play" stopped after 10 s shows the best found and "Stopped: n of 393 tried"; Continue goes on from n.
-2. Started in team A, then team B, then back: A shows it running or finished. The same for a finished ranking of weapons.
-3. After a reload the last answers of A are there; a change of the team marks them as old.
-4. A reload during any calculation, Pick my artifacts included, makes the browser ask.
-5. A button that is disabled because of another calculation says which one and leads to it.
-6. A strongest team stopped before its first result keeps its question after a reload; one from another engine version says so.
-
-**Step 2. One line and the sign in the header** (large). After М4, which rebuilds the header.
-
-1. Two calculations never run at the same time, except for the seconds in which a run pauses.
-2. "How often to burst" started during a run shows progress within 2 s; the run goes on afterwards with its time limit intact.
-3. A second run waits, starts by itself and can be cancelled.
-4. The sign is visible on every page at 1440 and 375 px in both languages, and one press leads to the calculation.
-5. Leaving B while A's calculation runs disables nothing in B.
+**Step 2. One line and the sign in the header:** built, see [Long calculations](../pages.md#long-calculations). A waiting rotation search has its address already,
+`#search/rotation/<search>`, so step 3 only has to keep it.
 
 **Step 3. Search as a place** (large).
 

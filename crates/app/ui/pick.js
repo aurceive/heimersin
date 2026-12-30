@@ -201,10 +201,19 @@ function pickDialog({m, lag, detail, use}) {
   const start = async () => {
     if (!chosen.size) throw new Error(T('Choose at least one character.'));
     picking.who = [...chosen];
-    const d = $('dialog'), id = key(), begun = performance.now(), limit = picking.limit * 60;
+    const d = $('dialog'), id = key(), limit = picking.limit * 60, spent = () => lineTime(turn) / 1000;
     let end, waiting = [], best = null, was = null, checking = null;
     const ended = new Promise(ok => { end = ok; }), run = {stop: false, found: got => { waiting.push(got); checking ||= check300().finally(() => { checking = null; }); }};
     const halt = () => { run.stop = true; end(); };
+    const turn = {quick: true, name: () => T('Pick my artifacts'), href: location.hash, part: () => spent() / limit, left: () => Math.max(0, limit - spent())}, comes = enterLine(turn), forget = () => cancelTurn(turn);
+    if (turn.state === 'waiting') {
+      d.addEventListener('close', forget, {once: true});
+      box.replaceChildren(h('p', {}, inPlace(turn)), h('p', {class: 'dim'}, T('Now: {0}.', lineName(line.now))), h('div', {class: 'row'}, h('button', {id: 'pi-cancel', type: 'button', onclick: forget}, T('Do not start'))));
+      $('pi-cancel').focus();
+    }
+    const goes = await comes;
+    d.removeEventListener('close', forget);
+    if (!goes) { if (d.open && box.isConnected) ask(); return; }
     // the search counts on few fights; what is shown and kept is checked on the same 300 as every number of the page
     const check300 = async () => {
       was ||= (await engineAsk({eval: {items: [m], lag, rolls: 300, detail: false}}, 120))[0];
@@ -215,7 +224,7 @@ function pickDialog({m, lag, detail, use}) {
         if (!now.error && (!best || now.mean > best.now.mean)) { best = lastPick = {key: id, got, was, now}; if (!run.stop) draw(); }
       }
     };
-    const bar = h('i', {style: 'width:0%'}), line = h('span', {}), time = h('span', {class: 'dim num'}), top = h('div', {'aria-live': 'polite'}), list = h('div', {class: 'stack'}), stop = h('button', {id: 'pi-stop', type: 'button', onclick: halt}, T('Stop'));
+    const bar = h('i', {style: 'width:0%'}), says = h('span', {}), time = h('span', {class: 'dim num'}), top = h('div', {'aria-live': 'polite'}), list = h('div', {class: 'stack'}), stop = h('button', {id: 'pi-stop', type: 'button', onclick: halt}, T('Stop'));
     const tiny = i => { const x = mine.artifacts[i]; return h('span', {class: 'row tight piece-tiny', role: 'img', 'aria-label': `${suitName(x.setKey)}, ${T(SLOT[x.slotKey])}, ${stat(GOOD_STAT[x.mainStatKey])}, +${x.level}`, title: `${suitName(x.setKey)}, ${T(SLOT[x.slotKey])}`}, h('span', {class: 'tile small-tile'}, picture('sets', `${low(x.setKey)}_${x.slotKey}`) || icon(x.slotKey)), statIcon(GOOD_STAT[x.mainStatKey]), h('b', {class: 'num'}, '+' + x.level)); };
     const draw = () => {
       const {got, now} = best, diff = playable(was) && playable(now) && versus(now.each, was.each);
@@ -226,16 +235,19 @@ function pickDialog({m, lag, detail, use}) {
       list.replaceChildren(...keys.filter(k => got.took[k]).map(k => h('div', {class: 'so-far', style: tint(k, keys)}, face(k, 'round'), h('span', {class: 'way-text'}, h('b', {class: 'cut'}, character(k).name), h('span', {class: 'dim small'}, setsName(got.model.characters.find(x => x.key === k)))), h('span', {class: 'row'}, got.guns[k] != null && h('span', {class: 'dim small'}, weapon(low(mine.weapons[got.guns[k]].key)).name), got.took[k].filter(i => i !== null).map(tiny)))));
     };
     top.append(empty(T('Putting the first full set together. It appears here in a moment and is then improved.')));
-    const tick = () => { const t = (performance.now() - begun) / 1000; if (t >= limit) halt(); bar.style.width = `${Math.min(100, t / limit * 100)}%`; time.textContent = T('{0}, at most {1}', clock(t), clock(limit)); }, timer = setInterval(tick, 500);
+    const tick = () => { const t = spent(); if (t >= limit) halt(); bar.style.width = `${Math.min(100, t / limit * 100)}%`; time.textContent = T('{0}, at most {1}', clock(t), clock(limit)); }, timer = setInterval(tick, 500);
     tick();
     d.addEventListener('close', halt, {once: true});
     // the button stands above the list: on a phone the list is longer than the screen
-    box.replaceChildren(top, h('div', {class: 'progress'}, bar), h('div', {class: 'row spread'}, line, time), h('div', {class: 'row'}, stop, h('span', {class: 'dim small'}, T('It ends by itself once nothing better is left to try. Stop at any moment: the best found stays.'))), list);
+    box.replaceChildren(top, h('div', {class: 'progress'}, bar), h('div', {class: 'row spread'}, says, time), h('div', {class: 'row'}, stop, h('span', {class: 'dim small'}, T('It ends by itself once nothing better is left to try. Stop at any moment: the best found stays.'))), list);
     stop.focus();
     let failed;
+    // the pieces in work end a little after Stop: until then the next in line waits
     try {
-      await Promise.race([pickAll({m, lag, who: picking.who, any: picking.sets === 'any', others: picking.others, out: turnedDown(), level: picking.level, arms: picking.arms, shares: detail?.characters}, run, k => { line.replaceChildren(T('Trying artifacts for {0}', character(k).name)); }), ended]);
-      line.textContent = T('Checking in 300 fights…');
+      const work = pickAll({m, lag, who: picking.who, any: picking.sets === 'any', others: picking.others, out: turnedDown(), level: picking.level, arms: picking.arms, shares: detail?.characters}, run, k => { says.replaceChildren(T('Trying artifacts for {0}', character(k).name)); });
+      work.catch(() => {}).then(() => checking).catch(() => {}).then(() => leaveLine(turn));
+      await Promise.race([work, ended]);
+      says.textContent = T('Checking in 300 fights…');
       stop.disabled = true;
     } catch (e) { failed = e; }
     run.stop = true;

@@ -184,6 +184,8 @@ async function drop(x) {
   await writing;
   const note = notes()[x.id];
   await call('/api/remove', {id: x.id});
+  for (const run of asking) if (run.e.id === x.id) stopAsking(run);
+  const found = moveAnswers(x.id);
   putNote(x.id, '');
   localStorage.removeItem(draftKey(x.id));
   await loadOwn();
@@ -191,6 +193,8 @@ async function drop(x) {
   say(T('Deleted: {0}', x.name), T('Undo'), guard(async () => {
     const {id} = await call('/api/save', {id: null, name: x.name, model: x.model, rating: x.rating});
     putNote(id, note);
+    answers.set(id, found);
+    keepAnswers(id);
     await loadOwn();
     await route();
   }));
