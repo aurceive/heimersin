@@ -16,7 +16,8 @@ sections, and direct buttons lead across. Shared things have their own color.
 | **Weapons**, **Artifacts** | `#weapons`, `#artifacts` | the inventory |
 | **My teams** | `#own` | own teams in three groups by their [kind](#kinds-of-teams); variants of one kind on the same characters are one stack |
 | An own team | `#edit/<variant>/<tab>` | tabs: Team, one per character, Rotation; several rotations can be kept there, one is chosen |
-| **Search** | `#search` | the running search for a rotation |
+| **Search**: Strongest team | `#search/team?who=<characters>&main=<one of them>&level=<level>` | the best teams of owned characters around the chosen ones, with rotations ([search/teams.md](search/teams.md)); the last five searches are kept in the browser |
+| **Search**: Rotation | `#search/rotation` | the running search for a rotation. `#search` opens the search that runs, or else the last one |
 
 Settings are a menu in the header: theme, language, import, export and a backup.
 

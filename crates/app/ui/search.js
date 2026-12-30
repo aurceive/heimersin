@@ -9,7 +9,10 @@ let job = null;
 const form = {minutes: '15', gear: true, scratch: false}; // the last choices
 /** A message as a template and its values, so that it follows the language. */
 const tell = v => T(...v);
-const searchTitle = () => job?.running ? T('Search: {0}', job.best ? int(job.best.mean) : '…') : T('Search');
+const searchTitle = () => { const n = job?.running ? job.best?.mean : hunt?.running ? Math.max(0, ...hunt.rows.map(r => r.mean)) : null; return n === null ? T('Search') : T('Search: {0}', n ? int(n) : '…'); };
+
+/** One search at a time: each takes all the threads. */
+const otherSearch = () => job?.running ? T('A search is already running: {0}.', job.name) : hunt?.running ? T('A search is already running: {0}.', `${T('Strongest team')}, ${nameHunt(hunt)}`) : '';
 
 /** Start from a team: `model` and `lag` as they are played. `here`: the found rotation is written into the variant `into()`. */
 function searchDialog({model, name, lag = [0, 10], here, into}) {
@@ -30,11 +33,12 @@ function searchDialog({model, name, lag = [0, 10], here, into}) {
   }).catch(() => {});
   let refit = form.gear && !all && !shared;
   const start = guard(async () => {
-    if (job?.running) throw new Error(T('A search is already running: {0}.', job.name));
+    const busy = otherSearch();
+    if (busy) throw new Error(busy);
     const id = here ? await into() : null;
     shut();
     startSearch({model: {...m, rounds: empty ? [] : m.rounds}, name: here || name.endsWith(tag) ? name : name + tag, into: id, minutes: +form.minutes, gear: refit, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag});
-    go('#search');
+    go('#search/rotation');
   });
   dialog(dialogHead(empty ? T('Search for a rotation') : T('Find a better rotation')),
     h('p', {class: 'dim'}, T('The search takes this team with its gear and conditions. Weapons and sets stay the same.'), ' ', here ? T('The found rotation is written right into this team.') : T('The result becomes a new variant in My teams, this one does not change.')),
@@ -42,7 +46,7 @@ function searchDialog({model, name, lag = [0, 10], here, into}) {
     check('se-gear', T('Fit artifact stats too') + (some ? ' ' + T('(real artifacts stay as they are)') : '') + (shared ? ' ' + T('(all rotations of the team share them)') : ''), refit, all, v => { refit = v; if (!shared) form.gear = v; }),
     check('se-scratch', T('Search from scratch as well, not only from the current rotation'), form.scratch || empty, empty, v => { form.scratch = v; }),
     h('p', {class: 'dim small'}, T('From scratch, a good answer usually takes 5–15 minutes.')),
-    job?.running ? h('div', {class: 'note'}, h('span', {}, T('A search is already running: {0}.', job.name)), h('a', {class: 'btn', href: '#search'}, T('Open'))) : h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: start}, T('Start the search'))));
+    otherSearch() ? h('div', {class: 'note'}, h('span', {}, otherSearch()), h('a', {class: 'btn', href: '#search'}, T('Open'))) : h('div', {class: 'row'}, h('button', {type: 'button', class: 'main', onclick: start}, T('Start the search'))));
 }
 /** From a saved variant. One without a playable rotation gets the found one. */
 function searchOwn(x) {
@@ -54,10 +58,13 @@ function searchOwn(x) {
 
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function pageSearch() {
-  if (!job?.name) return [h('h1', {}, T('Rotation search')), h('section', {class: 'card none'}, h('h2', {}, T('Nothing is being searched')),
+  if (searchTab() !== 'rotation') return pageStrongest();
+  const head = h('div', {class: 'page-head'}, h('h1', {}, T('Rotation search')), searchTabs('rotation'));
+  if (!job?.running && hunt?.running) { setTimeout(drawSearch, 0); return [head, h('div', {class: 'note'}, h('span', {}, otherSearch()), h('a', {class: 'btn', href: '#search/team'}, T('Open'))), ...job?.name ? [h('div', {class: 'split', id: 'search'})] : []]; }
+  if (!job?.name) return [head, h('section', {class: 'card none'}, h('h2', {}, T('Nothing is being searched')),
     empty(T('The search looks for a better rotation for a team and can refit its artifacts. Open a team and press “Find a better rotation”.')), h('div', {class: 'row'}, h('a', {class: 'btn main', href: '#own'}, T('My teams')), h('a', {class: 'btn', href: '#base'}, T('Open the Base'))))];
   setTimeout(drawSearch, 0);
-  return [h('h1', {}, T('Rotation search')), h('div', {class: 'split', id: 'search'})];
+  return [head, h('div', {class: 'split', id: 'search'})];
 }
 function drawSearch() {
   const box = $('search'), j = job, was = document.activeElement?.id;
@@ -209,7 +216,7 @@ async function passes(order) {
   }
 }
 async function startSearch(order) {
-  const j = job = {running: true, stop: false, begun: performance.now(), elapsed: 0, name: order.name, characters: order.model.characters.map(x => x.key), dry: order.model.dry, lag: order.lag, minutes: order.minutes, step: ['Starting'], start: null, best: null, model: null, points: [], log: [], saved: null, end: [], trying: null};
+  const j = job = {running: true, last: true, stop: false, begun: performance.now(), elapsed: 0, name: order.name, characters: order.model.characters.map(x => x.key), dry: order.model.dry, lag: order.lag, minutes: order.minutes, step: ['Starting'], start: null, best: null, model: null, points: [], log: [], saved: null, end: [], trying: null};
   const tick = setInterval(() => {
     j.elapsed = elapsed();
     if ($('searching')) $('searching').querySelector('span').textContent = searchTitle();

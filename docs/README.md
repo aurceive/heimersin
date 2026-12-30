@@ -56,6 +56,7 @@ Dated records. They are true for the conditions of their day; what is used now i
 | Document | About |
 | --- | --- |
 | [search/solve-tests.md](search/solve-tests.md) | Measurements of the present search |
+| [search/teams.md](search/teams.md) | The strongest team out of the owned characters: the steps and what each one loses |
 | [search/lag.md](search/lag.md) | The random delay: what it cost and changed |
 | [search/no-energy.md](search/no-energy.md) | The search without energy |
 | [search/joint-search.md](search/joint-search.md), [search/wide.md](search/wide.md), [search/human-method.md](search/human-method.md) | Earlier searches: rotation and build together, a beam, pieces |

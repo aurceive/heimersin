@@ -379,7 +379,7 @@ onCount = end => {
   if (end) baseTeams && call('/api/teams').then(v => { baseTeams = v; show(); }).catch(() => {});
   else if (performance.now() - drawn > 400 || !counting.on) { drawn = performance.now(); show(); }
 };
-addEventListener('beforeunload', e => { if (counting.on || job?.running) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (counting.on || job?.running || hunt?.running) e.preventDefault(); });
 addEventListener('hashchange', e => {
   const place = u => (u.split('#')[1] || '').split('?')[0];
   route().then(() => { if (place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); });
