@@ -46,11 +46,10 @@ Found by the `design-lead` agent on 2026-12-30, in order of importance. A brief 
 
 ## Map of the site
 
-The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.md). Proposed on 2026-12-30; М1 is a bug and does not wait for the answer.
+The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.md). Proposed on 2026-12-30.
 
 | № | Task | Done when |
 | --- | --- | --- |
-| М1 | The cards of a team just built lead to `#edit/new/<character>`, an empty editor, though the team is saved. The tabs above are right | every link follows the saved team, and `#edit/new` of a saved team forwards to it |
 | М2 | Filters and the text of a search in the lists are not in the address | reload keeps them, a link shows the same list, Back does not step through every letter |
 | М3 | A character has no address; owners in Weapons and Artifacts lead to "Who wears it" | `#characters/<key>` opens the window, Back closes it, every mention outside a team leads there |
 | М4 | Own teams stand fifth in the navigation, after three lists; on a phone they are out of sight | Base, My teams, Search, then the inventory; on a phone the inventory is one item |

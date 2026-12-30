@@ -1,7 +1,7 @@
 # Brief: the map of the site
 
 **Proposed on 2026-12-30, waits for the user's word.** What stands on the site now is in [pages.md](../pages.md). When a step is built,
-its result moves there and leaves this file; the last step deletes it. The tasks are М1–М8 in the [backlog](../backlog.md#map-of-the-site).
+its result moves there and leaves this file; the last step deletes it. The tasks are М2–М8 in the [backlog](../backlog.md#map-of-the-site).
 
 ## Problem
 
@@ -52,7 +52,6 @@ Settings           language, theme, import, export, backup
 
 | Mention | Now | Should lead to |
 | --- | --- | --- |
-| Name on a card of a new team | an empty editor, "Who is on the team?" | the character in this team |
 | Owner of a weapon or an artifact in the lists | "Who wears it", which gives the item to another | the owner's character; giving it away is a separate button |
 | Character on a card of a Base team | a small badge, only for owned ones | a link to the character, owned or not |
 | Weapon on a card of a Base team | nothing | the weapon |
@@ -64,7 +63,7 @@ Each step is useful alone. A wrong thing goes first, then what makes later steps
 
 | Step | Task | Size |
 | --- | --- | --- |
-| 1 | М1 links of a new team | small |
+| 1 | М1, the links of a new team led to an empty editor: fixed in #97 | small |
 | 2 | М2 filters in the address; М3 a character has an address and mentions lead there | medium |
 | 3 | М4 order of the navigation, Inventory on a phone | medium |
 | 4 | М5 Search as a place for questions and runs, together with У3; needs a brief of its own | large |
@@ -87,6 +86,6 @@ Each step is useful alone. A wrong thing goes first, then what makes later steps
 ## What this stands on
 
 The site was built from `8aa4bf5` and walked with the made-up inventory at 1440×900, by `design-lead` and separately by the design thread.
-Seen by both: М1, the character's window without an address, the owner's name, filters lost on reload, the empty Weapons page, different tabs. Seen by
+Seen by both: the links of a new team, the character's window without an address, the owner's name, filters lost on reload, the empty Weapons page, different tabs. Seen by
 `design-lead` only: Search after a reload, the numbers of the Base missing in a copy, the width of the navigation on a phone. Not walked: a
 shared link, Compare, many own teams.
