@@ -79,6 +79,7 @@ fn orbital_tick(sim: &mut Sim, c: usize) {
         sim.kit_state::<State>(c).orbital = false;
         return;
     }
+    sim.lives_by(Some(c), ORBITAL_KEY);
     sim.queue_char_task(c, c, |sim, &c| orbital_tick(sim, c), 135);
     let ap = sim.combat.circle_on_target(PLAYER, None, 1.2);
     sim.queue_attack(hit(c, "Xingqiu Orbital", tag::NONE, Element::Hydro, 0.0), ap, -1, 1, vec![]);

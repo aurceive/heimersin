@@ -526,6 +526,7 @@ impl Sim {
     pub fn default_snapshot(&mut self, c: usize, ai: &mut AttackInfo) -> Snapshot {
         let mut s = Snapshot { stats: super::types::zero_stats(), char_lvl: self.chars[c].level, source_frame: self.f };
         s.stats = self.char_stats(c);
+        self.note_snapshot(c);
         if !ai.ignore_infusion {
             let inf = self.infused(c, ai.attack_tag);
             if inf != Element::None {
@@ -540,6 +541,7 @@ impl Sim {
         if tag::is_reaction(a.info.attack_tag) && !tag::is_direct(a.info.attack_tag) {
             return;
         }
+        self.note_attack(a, t);
         let f = self.f;
         let ended = |m: &Mod| matches!(m.kind, Kind::Attack(_)) && m.expiry() <= f && m.expiry() != -1;
         let mut any = false;

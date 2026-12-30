@@ -6,23 +6,28 @@ const GIVE = {hp: 'HP', hpp: 'HP', atk: 'ATK', atkp: 'ATK', def: 'DEF', defp: 'D
 const FLAT = ['hp', 'atk', 'def', 'em'];
 /** What a bonus gives. Many grow during the fight, so it is a range: `+12–48% CRIT DMG`. */
 const gives = r => Object.entries(r).map(([k, [a, b]]) => {
-  const f = FLAT.includes(k) ? int : x => String(Math.round(x * 100)), lo = f(a), hi = f(b);
-  return `+${lo === hi ? hi : `${lo}–${hi}`}${FLAT.includes(k) ? '' : lang === 'ru' ? '\u00a0%' : '%'} ${T(GIVE[k] || k)}`;
+  const f = FLAT.includes(k) ? int : x => String(Math.round(x * 100)), lower = k === 'edef' || k.startsWith('res-'), lo = f(Math.abs(a)), hi = f(Math.abs(b));
+  const what = k === 'edef' ? T('DEF of the enemy') : lower ? T('{0} RES of the enemy', T(ELEMENT[k.slice(4)] || 'Physical')) : T(GIVE[k] || k);
+  return `${lower === b < 0 ? '+' : '−'}${lo === hi ? hi : `${lo}–${hi}`}${FLAT.includes(k) ? '' : lang === 'ru' ? '\u00a0%' : '%'} ${what}`;
 }).join(', ');
 const bonusName = b => (lang === 'ru' ? b.name : b.en) || b.id;
+
+/** The name of a hit: gcsim's, except for reactions and normal attacks, which it counts from 0. */
+const hitName = s => REACTIONS[s] ? T(REACTIONS[s]) : /^Normal \d$/.test(s) ? T('Normal attack {0}', +s.at(-1) + 1) : s;
 
 let deep = false; // the bonuses are shown
 const opened = new Set(), whole = new Set(); // open sections, lists shown in full
 
-/** Rows of bonuses for the timeline, as long as the fight, `end`. Which bonuses are named and their shares are of the round `i` at `from`, `len` long; all in frames. */
-function bonusRows(d, i, from, len, end) {
+/** Rows of bonuses for the timeline, as long as the fight, `end`. Which bonuses are named and their shares are of the round `i` at `from`, `len` long; all in frames.
+ * `choose(n)` is called when the bonus of this place in the list is pressed. */
+function bonusRows(d, i, from, len, end, choose) {
   const R = d.ribbon, pc = f => Math.max(0, Math.min(100, f / end * 100)), sec = f => point((f / 60).toFixed(1));
-  const all = R.buffs.map(b => ({...b, share: b.by[i]})).filter(b => b.share > .02).sort((a, b) => b.share - a.share);
+  const all = R.buffs.map((b, n) => ({...b, n, share: b.by[i]})).filter(b => b.share > .02).sort((a, b) => b.share - a.share);
   // a bar as wide as the round says nothing, so only bonuses that come and go get one
   const steady = b => b.spans.some(([a, z]) => a <= from + 60 && z >= from + len - 120), timed = all.filter(b => !steady(b)), rest = all.filter(steady), list = whole.has('bonus') ? timed : timed.slice(0, 10);
-  const name = b => [h('span', {title: b.id}, h('b', {}, bonusName(b)), ' ', h('span', {class: 'dim small'}, gives(b.range))), h('em', {class: 'num'}, pct(b.share))];
+  const name = b => [h('button', {type: 'button', class: 'bonus-name', 'data-bonus': b.n, title: b.id, onclick: () => choose(b.n)}, h('span', {}, h('b', {}, bonusName(b)), ' ', h('span', {class: 'dim small'}, gives(b.range)))), h('em', {class: 'num'}, pct(b.share))];
   const row = b => h('div', {class: 'lane bonus'}, h('span', {class: 'name'}, name(b)),
-    h('div', {class: 'track'}, b.spans.filter(([a]) => a < end).map(([a, z]) => h('i', {style: `left:${pc(a)}%;width:${Math.max(.15, pc(z) - pc(a))}%`, title: `${sec(a)}–${sec(Math.min(z, end))} ${T('s')}`}))));
+    h('div', {class: 'track'}, b.spans.filter(([a]) => a < end).map(([a, z]) => h('i', {onclick: () => choose(b.n), style: `left:${pc(a)}%;width:${Math.max(.15, pc(z) - pc(a))}%`, title: `${sec(a)}–${sec(Math.min(z, end))} ${T('s')}`}))));
   return {
     count: all.length,
     rows: list.map(row),
@@ -40,7 +45,7 @@ const toggle = (set, k) => { if (set.has(k)) set.delete(k); else set.add(k); };
 
 /** Everything about the whole fight; `each` gives the DPS of every fight and is asked for only when needed. */
 /** One source of damage as a bar; the longest is `top`. */
-const hitBar = (top, keys) => x => h('div', {class: 'hit', style: tint(x.char, keys)}, face(x.char, 'round'), h('span', {}, x.abil, h('span', {class: 'dim small'}, ` ×${point(x.count.toFixed(x.count % 1 ? 1 : 0))}`)), h('b', {class: 'num'}, pct(x.share)), h('u', {}, h('i', {style: `width:${x.share / top * 100}%`})));
+const hitBar = (top, keys) => x => h('div', {class: 'hit', style: tint(x.char, keys)}, face(x.char, 'round'), h('span', {}, hitName(x.abil), h('span', {class: 'dim small'}, ` ×${point(x.count.toFixed(x.count % 1 ? 1 : 0))}`)), h('b', {class: 'num'}, pct(x.share)), h('u', {}, h('i', {style: `width:${x.share / top * 100}%`})));
 function fightSections(m, d, each) {
   const keys = m.characters.map(x => x.key), hits = d.hits.filter(x => x.share >= .001);
   const section = (key, name, fill) => {

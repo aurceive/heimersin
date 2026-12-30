@@ -3,9 +3,11 @@
 
 use crate::num::{Real, num};
 use serde_json::{Map, Value, json};
+use std::collections::HashMap;
 
 use super::event::{Args, Ev, REACTION_EVENTS};
-use super::types::{Element, TargetRef, st};
+use super::mods::Kind;
+use super::types::{Element, Stats, TargetRef, st};
 use super::Sim;
 use crate::gcsl::names::hex;
 
@@ -14,6 +16,26 @@ pub struct Trace {
     pub lines: Vec<String>,
     /// Что от какого действия пошло ([`Sim::attach_causes`]).
     pub causes: Option<Causes>,
+    /// What each modifier gave to the stats a character had when a snapshot was taken, by character and frame ([`Sim::attach_ledger`]).
+    /// A hit keeps the stats of its snapshot, so what acts when it lands may be something else.
+    snaps: Option<HashMap<(usize, i32), Map<String, Value>>>,
+    /// Which action renewed each status last: by its key, whose it is and the action.
+    renewed: HashMap<String, Vec<(Option<usize>, u32)>>,
+    /// The gives, as in `snaps`, for what is added to the attack itself: character, name of the attack, target, gives. It is written down when the attack lands,
+    /// for the hit changes what these bonuses look at, and taken when its damage is told.
+    lands: Vec<(usize, String, TargetRef, Map<String, Value>)>,
+}
+
+/// The stats a modifier can give, by the names of the ledger.
+const NAMES: [(usize, &str); 17] = [
+    (st::ATK, "atk"), (st::ATKP, "atkp"), (st::HP, "hp"), (st::HPP, "hpp"), (st::DEF, "def"), (st::DEFP, "defp"),
+    (st::EM, "em"), (st::CR, "cr"), (st::CD, "cd"), (st::PYROP, "pyrop"), (st::HYDROP, "hydrop"), (st::CRYOP, "cryop"),
+    (st::ELECTROP, "electrop"), (st::ANEMOP, "anemop"), (st::GEOP, "geop"), (st::DENDROP, "dendrop"), (st::PHYP, "phyp"),
+];
+
+fn gives(v: &Stats) -> Option<Value> {
+    let o: Map<String, Value> = NAMES.iter().chain(&[(st::DMGP, "dmgp")]).filter(|(k, _)| v[*k] != 0.0).map(|(k, n)| (n.to_string(), json!(v[*k]))).collect();
+    (!o.is_empty()).then_some(Value::Object(o))
 }
 
 /// Действия боя и модификаторы, которые от них пошли: линии для программы `align`.
@@ -167,19 +189,43 @@ impl Sim {
         self.trace.get_or_insert_with(Trace::default).causes = Some(Causes::default());
     }
     pub(super) fn note_set(&mut self, on: Option<usize>, key: &str, dur: i32) {
-        let (f, cause) = (self.f, self.end.cause);
+        self.note_renewed(on, key);
+        let (f, cause) = (self.f, self.end.cause.act);
         if let Some(c) = self.trace.as_mut().and_then(|t| t.causes.as_mut()) {
             c.sets.push(ModSet { f, on, key: key.to_string(), dur, cause });
         }
     }
+    /// The effect behind this status was called or renewed by what runs now.
+    pub(super) fn note_renewed(&mut self, on: Option<usize>, key: &str) {
+        let by = self.end.cause.by;
+        if let Some(r) = self.trace.as_mut().filter(|t| t.snaps.is_some()).map(|t| &mut t.renewed) {
+            match r.get_mut(key) {
+                Some(v) => match v.iter_mut().find(|x| x.0 == on) {
+                    Some(x) => x.1 = by,
+                    None => v.push((on, by)),
+                },
+                None => {
+                    r.insert(key.to_string(), vec![(on, by)]);
+                }
+            }
+        }
+    }
+    /// The task that runs now repeats itself while the status lasts, and a new cast only prolongs the status: what the task does from
+    /// here on is explained by the last action that did so. `on` is the character with the status, `None` for the enemies and the field.
+    pub fn lives_by(&mut self, on: Option<usize>, key: &str) {
+        let by = self.trace.as_ref().and_then(|t| t.renewed.get(key)).and_then(|v| v.iter().find(|x| x.0 == on));
+        if let Some(&(_, by)) = by {
+            self.end.cause.by = by;
+        }
+    }
     pub(super) fn note_energy(&mut self, c: usize, e: f64, particle: bool) {
-        let (f, cause) = (self.f, self.end.cause);
+        let (f, cause) = (self.f, self.end.cause.act);
         if let Some(x) = self.trace.as_mut().and_then(|t| t.causes.as_mut()) {
             x.energy.push((f, c, e, particle, cause));
         }
     }
     pub(super) fn note_act(&mut self, action: super::types::Action, p: &super::types::Params, char: usize, to: usize) {
-        let (f, cause) = (self.f, self.end.cause);
+        let (f, cause) = (self.f, self.end.cause.act);
         if let Some(c) = self.trace.as_mut().and_then(|t| t.causes.as_mut()) {
             let mut text = action.name().to_string();
             if !p.is_empty() {
@@ -195,6 +241,14 @@ impl Sim {
         if self.trace.is_none() {
             self.trace = Some(Trace::default());
         }
+        if let Some(t) = self.trace.as_mut() {
+            t.snaps = Some(HashMap::new());
+        }
+        // the number of the action, to which `cause` of a hit refers
+        self.subscribe(Ev::ActionExec, "ledger", (), |sim, _, _| {
+            let m = json!({"cause": sim.end.cause.by});
+            sim.trace_emit("press", m.as_object().unwrap().clone());
+        });
         self.subscribe(Ev::EnemyDamage, "ledger", (), |sim, a, _| {
             let Args::Damage { target, atk, amount } = a else { return };
             let TargetRef::Enemy(e) = *target else { return };
@@ -203,32 +257,30 @@ impl Sim {
             let elep = i.element.dmg_stat().map(|k| s[k]).unwrap_or(num(0.0));
             let (defmod, resmod) = sim.def_res_mods(e, atk);
             let stacks = sim.chars[i.actor].tag(super::react::POLESTAR_FIELD_STACKS_KEY);
-            // вклад каждого действующего модификатора: прибавки к статам и бонус реакций
-            const NAMES: [(usize, &str); 9] = [
-                (st::ATK, "atk"), (st::ATKP, "atkp"), (st::EM, "em"), (st::CR, "cr"), (st::CD, "cd"),
-                (st::CRYOP, "cryop"), (st::ELECTROP, "electrop"), (st::PHYP, "phyp"), (st::DMGP, "dmgp"),
-            ];
-            let mut parts = serde_json::Map::new();
+            // what each modifier gave: to the stats, as they were at the snapshot, to this attack, and to its reaction
+            let taken = sim.trace.as_ref().and_then(|t| t.snaps.as_ref()?.get(&(i.actor, atk.snapshot.source_frame)).cloned());
+            let mut parts = taken.unwrap_or_else(|| sim.stat_parts(i.actor));
+            if let Some(t) = sim.trace.as_mut() {
+                if let Some(n) = t.lands.iter().position(|x| x.0 == i.actor && x.1 == i.abil && x.2 == *target) {
+                    parts.extend(t.lands.remove(n).3);
+                }
+            }
             for md in sim.chars[i.actor].mods.iter().filter(|m| m.active(sim.f)) {
-                let v = match &md.kind {
-                    super::mods::Kind::Stat { amount, .. } => amount.call(sim),
-                    super::mods::Kind::Attack(amount) => amount.call(sim, atk, *target),
-                    super::mods::Kind::ReactBonus(amount) => {
-                        let r = amount.call(sim, i);
-                        if r != 0.0 {
-                            parts.insert(md.key.to_string(), json!({"rb": r}));
-                        }
-                        None
-                    }
-                    _ => None,
-                };
-                if let Some(v) = v {
-                    let o: serde_json::Map<String, serde_json::Value> =
-                        NAMES.iter().filter(|(k, _)| v[*k] != 0.0).map(|(k, n)| (n.to_string(), json!(v[*k]))).collect();
-                    if !o.is_empty() {
-                        parts.insert(md.key.to_string(), serde_json::Value::Object(o));
+                if let Kind::ReactBonus(amount) = &md.kind {
+                    let r = amount.call(sim, i);
+                    if r != 0.0 {
+                        parts.insert(md.key.to_string(), json!({"rb": r}));
                     }
                 }
+            }
+            // what lowers the enemy's resistance to this element, and its defense
+            let mut shred = Map::new();
+            for md in sim.combat.enemies[e].mods.iter().filter(|m| m.expiry() > sim.f) {
+                match md.kind {
+                    Kind::Resist { ele, value } if ele == i.element => shred.insert(md.key.to_string(), json!({"res": -value})),
+                    Kind::Def { value } => shred.insert(md.key.to_string(), json!({"edef": -value})),
+                    _ => None,
+                };
             }
             // бонус реакций — сумма вкладов (без вызова react_bonus, который чистит модификаторы)
             let rb: f64 = parts.values().filter_map(|v| v.get("rb").and_then(|x| x.as_f64())).sum();
@@ -240,14 +292,50 @@ impl Sim {
                 "mult": i.mult, "base": Sim::base_value(atk), "bdb": i.base_dmg_bonus, "flat": i.flat_dmg,
                 "elep": elep, "dmgp": s[st::DMGP], "cr": s[st::CR], "cd": s[st::CD], "em": s[st::EM],
                 "def": defmod, "res": resmod, "stacks": stacks, "elev": i.elevation, "dmg": *amount,
-                "active": sim.player.active, "rb": rb, "parts": parts,
-                "cause": sim.end.cause, "snap": atk.snapshot.source_frame, "amped": i.amped,
+                "active": sim.player.active, "rb": rb, "parts": parts, "shred": shred,
+                "of": if i.use_hp { "hp" } else if i.use_def { "def" } else if i.use_em { "em" } else { "atk" },
+                "amp": i.amp_type, "cat": i.catalyzed_type,
+                "cause": sim.end.cause.by, "snap": atk.snapshot.source_frame, "amped": i.amped,
                 "batk": s[st::BASE_ATK], "atkp": s[st::ATKP], "atkf": s[st::ATK],
                 "mods": sim.chars[i.actor].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key).collect::<Vec<_>>(),
                 "emods": sim.combat.enemies[e].mods.iter().filter(|m| m.active(sim.f)).map(|m| m.key).collect::<Vec<_>>(),
             });
             sim.trace_emit("hit", m.as_object().unwrap().clone());
         });
+    }
+
+    /// What each acting modifier gives to the stats of a character now.
+    fn stat_parts(&self, c: usize) -> Map<String, Value> {
+        let give = |m: &super::mods::Mod| match &m.kind {
+            Kind::Stat { amount, .. } if m.active(self.f) => Some((m.key.to_string(), gives(&amount.call(self)?)?)),
+            _ => None,
+        };
+        self.chars[c].mods.iter().filter_map(give).collect()
+    }
+    /// A snapshot of a character's stats was taken.
+    pub(super) fn note_snapshot(&mut self, c: usize) {
+        if self.trace.as_ref().is_some_and(|t| t.snaps.is_some()) {
+            let (parts, f) = (self.stat_parts(c), self.f);
+            if let Some(x) = self.trace.as_mut().and_then(|t| t.snaps.as_mut()) {
+                x.insert((c, f), parts);
+            }
+        }
+    }
+
+    /// An attack lands: before its bonuses are added.
+    pub(super) fn note_attack(&mut self, atk: &super::combat::AttackEvent, target: TargetRef) {
+        if self.trace.as_ref().is_none_or(|t| t.snaps.is_none()) {
+            return;
+        }
+        let i = &atk.info;
+        let give = |m: &super::mods::Mod| match &m.kind {
+            Kind::Attack(amount) if m.active(self.f) => Some((m.key.to_string(), gives(&amount.call(self, atk, target)?)?)),
+            _ => None,
+        };
+        let parts = self.chars[i.actor].mods.iter().filter_map(give).collect();
+        if let Some(t) = self.trace.as_mut() {
+            t.lands.push((i.actor, i.abil.clone(), target, parts));
+        }
     }
 
     /// Нанесения стихий в след: у каждого удара со стихией по врагу — герой, способность, стихия,

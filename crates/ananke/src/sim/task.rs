@@ -5,6 +5,7 @@ use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 use super::Sim;
 use super::data::{Canon, Words};
+use super::rotation::Cause;
 
 crate::fn_kind!(
     /// Отложенная задача.
@@ -17,7 +18,7 @@ struct Task {
     id: u64,
     f: TaskFn,
     /// Действие, от которого пошла задача ([`super::rotation`]); вне вида.
-    cause: u32,
+    cause: Cause,
 }
 
 impl PartialEq for Task {
@@ -45,12 +46,12 @@ pub struct Queue {
 }
 
 impl Queue {
-    pub fn add(&mut self, now: i32, f: TaskFn, delay: i32, cause: u32) {
+    pub fn add(&mut self, now: i32, f: TaskFn, delay: i32, cause: Cause) {
         self.heap.push(Task { at: now + delay, id: self.counter, f, cause });
         self.counter += 1;
     }
     /// Следующая задача, срок которой наступил к кадру `now`, и её причина.
-    pub fn pop_due(&mut self, now: i32) -> Option<(TaskFn, u32)> {
+    pub fn pop_due(&mut self, now: i32) -> Option<(TaskFn, Cause)> {
         if self.heap.peek().is_some_and(|t| t.at <= now) {
             return self.heap.pop().map(|t| (t.f, t.cause));
         }

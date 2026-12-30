@@ -229,6 +229,7 @@ impl Sim {
         }
     }
     pub fn add_global_status(&mut self, k: &str, dur: i32) {
+        self.note_renewed(None, k);
         self.status.insert(k.to_string(), self.f + dur);
     }
     /// Бросок крита вне режима ожидания: ветвь, как `Rand.Float64() < cr` в gcsim.

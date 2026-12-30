@@ -101,8 +101,8 @@ pub enum Tail {
 #[derive(Clone, Default)]
 pub struct End {
     pub tail: Tail,
-    /// Номер действия, от которого идёт то, что сейчас выполняется; 0 — ни от какого.
-    pub(super) cause: u32,
+    /// Действие, от которого идёт то, что сейчас выполняется.
+    pub(super) cause: Cause,
     pub(super) actions: u32,
     /// Хеши видов урона, которые уже были.
     seen: HashSet<u64>,
@@ -117,9 +117,15 @@ pub struct End {
     ends: Vec<(i32, Num)>,
 }
 
-/// Номер действия-причины. В вид не входит: на ход боя он не влияет.
+/// Номер действия-причины; 0 — ни от какого. В вид не входит: на ход боя он не влияет.
 #[derive(Clone, Copy, Default)]
-pub(super) struct Cause(pub u32);
+pub struct Cause {
+    /// The action that everything grew from; the end of the fight looks at this one ([`Tail::Hits`]).
+    pub act: u32,
+    /// The action it is explained by. It differs from `act` in an effect that lives on because it was renewed: that belongs to the last
+    /// action that renewed it ([`Sim::lives_by`]).
+    pub by: u32,
+}
 
 impl Canon for Cause {
     fn canon(&self, _: &mut Words) {}
@@ -127,7 +133,7 @@ impl Canon for Cause {
 
 impl Sim {
     /// Выполняет `f` как следствие действия `cause`.
-    pub(super) fn caused<R>(&mut self, cause: u32, f: impl FnOnce(&mut Sim) -> R) -> R {
+    pub(super) fn caused<R>(&mut self, cause: Cause, f: impl FnOnce(&mut Sim) -> R) -> R {
         let old = std::mem::replace(&mut self.end.cause, cause);
         let r = f(self);
         self.end.cause = old;
@@ -135,11 +141,11 @@ impl Sim {
     }
     /// Герой `c` нанёс урон атакой `abil`.
     pub(super) fn count_hit(&mut self, c: usize, abil: &str) {
-        if self.end.tail != Tail::Hits || self.end.cause == 0 {
+        if self.end.tail != Tail::Hits || self.end.cause.act == 0 {
             return;
         }
         let mut h = std::collections::hash_map::DefaultHasher::new();
-        (self.end.cause, c, abil).hash(&mut h);
+        (self.end.cause.act, c, abil).hash(&mut h);
         self.end.fresh |= self.end.seen.insert(h.finish());
     }
     pub(super) fn start_tail(&mut self) {
