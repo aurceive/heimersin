@@ -120,16 +120,18 @@ function drawProgress() {
   if (was === 'st-stop') $(was)?.focus();
 }
 const nameHunt = j => teamNames(j.who) + (j.main && j.who.length > 1 ? ` (${T('main: {0}', character(j.main).name)})` : '');
-/** Seconds to go, once this step has a speed. The rotation steps take as long as they are told to. */
+/** Seconds to go, once this step has a speed. The rotation steps take as long as they are told to: they are counted by what is left. */
 function timeLeft(j) {
   const s = j.steps.at(-1), n = j.steps.length, spent = (performance.now() - s?.begun) / 1000;
-  if (!s || s.done < s.all * .03 || spent < 2) return j.steps.length > 2 ? Math.max(0, rest(j)) : null;
-  if (n > 2) return Math.max(0, rest(j));
+  if (n > 2) {
+    const all = j.steps[2].all, last = Math.min(all, HUNT.last), more = Math.min(all, HUNT.more), left = n > 3 ? s.all - s.done : last + more, ending = Math.min(left, last);
+    return ((n > 3 ? 0 : (s.all - s.done) * (HUNT.firstSecs + 2)) + (left - ending) * (HUNT.moreSecs + 1) + ending * (HUNT.lastSecs + LOOK.tail)) / threads();
+  }
+  if (!s || s.done < s.all * .03 || spent < 2) return null;
   const now = spent / s.done * (s.all - s.done);
   // a close look is this much longer than a rough one
   return now + (n < 2 ? spent / s.done * LOOK.close / LOOK.rough / (j.main ? 1 : SLOTS) * Math.min(s.all, HUNT.close) : 0) + later(j.steps[0].all) / threads();
 }
-const rest = j => j.plan / threads() - (performance.now() - j.steps[2].begun) / 1000;
 
 // --- The answer
 
@@ -358,7 +360,6 @@ async function huntSteps(j) {
   const near = await lookStep(j, far.slice(0, HUNT.close).map(x => x.team), 1, 8);
   if (j.stop) return;
   const known = new Map(j.rows.map(r => [r.id, r])), carryOf = new Map(), chosen = near.slice(0, HUNT.first);
-  j.plan = later(chosen.length);
   const s = step1(j, chosen.length), order = t => castOrder(t.map(i => ({key: keys[i]}))).map(x => x.key);
   // three beginnings for each: the rounds that did best in the close look
   const start = async x => {
