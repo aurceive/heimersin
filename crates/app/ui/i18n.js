@@ -952,6 +952,7 @@ const RU = {
   'Counted by an earlier version of the simulator': 'Посчитано прежней версией симулятора',
   'Your inventory has changed since: these numbers are for the earlier one.': 'Инвентарь с тех пор изменился: числа для прежнего.',
   'No space in this browser: this answer lives until the page is closed.': 'В этом браузере нет места: ответ сохранится, пока открыта страница.',
+  'The team cannot be calculated now: the reason is at the top of the page.': 'Сейчас отряд нельзя посчитать: причина написана вверху страницы.',
   'Another calculation is running:': 'Идёт другой расчёт:',
   'Show the best {0}': 'Показать лучшие {0}',
   'Going over the teams': 'Перебираем отряды',

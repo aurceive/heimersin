@@ -92,8 +92,11 @@ async function askTeam(kind) {
   const last = answersOf(e.id)[kind], on = canContinue(e, last, about), now = performance.now();
   /** `got`: by model, [the mean, the gain, its error], or nothing for one that cannot be played. `show()` is the answer so far. */
   const run = {e, kind, q, arg, lag: e.lag, key: hash(q.key(e, arg)), stock: stockMark(q.stock?.(e, arg)), by: engineMark(), choice: q.choice?.(e), got: on ? {...last.got} : {}, done: 0, all: 0, fresh: 0, begun: now, drawn: 0, kept: now, stop: false, show: () => null};
+  const pressed = document.activeElement?.id === askId(kind, 'go');
   asking.set(q.group, run);
   drawQuestions();
+  // the focus goes with the button that took the place of the pressed one
+  if (pressed) $(askId(kind, 'stop'))?.focus({preventScroll: true});
   let failed;
   try { await q.work(run, arg); } catch (err) { failed = err; }
   // a new team gets its number when it is saved
@@ -101,8 +104,9 @@ async function askTeam(kind) {
   asking.delete(q.group);
   const some = Object.keys(run.got).length > 0;
   if (some || !failed && !run.stop) keepRun(run, failed ? 'failed' : run.stop ? 'stopped' : 'done', failed?.message);
+  run.focus ||= document.activeElement?.id === askId(kind, 'stop');
   drawQuestions();
-  if (run.focus) $(askId(kind, 'go'))?.focus({preventScroll: true});
+  if (run.focus && ed === e) { const to = $(askId(kind, 'go')) || $(q.box); if (to?.tagName === 'SECTION') to.tabIndex = -1; to?.focus({preventScroll: true}); }
   if (failed && !some) throw failed;
 }
 function stopAsking(run) {
@@ -177,7 +181,7 @@ function askHead(kind, title, extra = null, tag = 'h2') {
   return {data: run ? run.show() : a?.data, run, old: !!why, full: a?.state === 'done', head: h('div', {class: 'row spread'}, h(tag, {}, title), h('div', {class: 'row'}, extra, run
     ? [h('span', {id: id('count'), class: 'dim num'}, progressText(run)), h('button', {id: id('stop'), type: 'button', disabled: run.stop, onclick: () => stopAsking(run)}, run.stop ? T('Stopping…') : T('Stop'))]
     : needs && h('button', {id: id('go'), type: 'button', disabled: !can || !!other, onclick: guard(() => askTeam(kind))}, icon('sort'), on ? T('Continue') : a ? T('Calculate again') : T('Calculate')))),
-  notes: [why && h('p', {class: 'warn small'}, why), cut && h('p', {class: 'small', role: 'status'}, cut), needs && other && h('p', {class: 'dim small'}, T('Another calculation is running:'), ' ', askLink(other))]};
+  notes: [why && h('p', {class: 'warn small'}, why), cut && h('p', {class: 'small', role: 'status'}, cut), needs && other && h('p', {class: 'dim small'}, T('Another calculation is running:'), ' ', askLink(other)), needs && !run && !can && h('p', {class: 'dim small'}, T('The team cannot be calculated now: the reason is at the top of the page.'))]};
 }
 /** Leads to a running calculation, also on the page of another team. */
 let landing = null;

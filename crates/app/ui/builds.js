@@ -127,13 +127,13 @@ function drawRaise() {
   if (!box) return;
   box.hidden = tabNow() !== '' || !ed.model.characters.length;
   if (box.hidden) return;
-  const e = ed, can = !trouble(e.model) && !e.error;
+  const e = ed;
   const seg = answered => answered && h('div', {class: 'seg', role: 'group', 'aria-label': T('Show')}, [['all', T('Everything')], ['rolls', T('Artifact rolls')], ['rest', T('Levels')]].map(([k, n]) => h('button', {type: 'button', 'aria-pressed': String(k === stepKind), onclick: () => { stepKind = k; drawRaise(); }}, n)));
   const {data: r, run, old, full, head, notes} = askHead('raise', T('What raises the team’s damage'), seg(askedNow(e.id, 'raise')?.show() || answersOf(e.id).raise?.data));
   const kinds = {all: () => true, rolls: s => STEP_STATS.includes(s.icon), rest: s => !STEP_STATS.includes(s.icon)}, rows = r ? r.rows.filter(kinds[stepKind]) : [], good = rows.filter(s => s.gain[0] > s.gain[1] && s.gain[0] >= .0005), top = good[0]?.gain[0] || 1, some = allSteps ? rows : good.slice(0, 12);
   const line = s => h('a', {class: 'step', href: deskLink(e.id, s.who), style: tint(s.who), title: `± ${pct(s.gain[1])}`}, face(s.who, 'round'), h('span', {class: 'cut'}, STEP_STATS.includes(s.icon) ? statIcon(s.icon) : icon(s.icon), ' ', stepName(s), ' ', h('span', {class: 'dim num'}, stepNote(s))), h('b', {class: 'num ' + (good.includes(s) ? 'good' : 'dim')}, (s.gain[0] > 0 ? '+' : '') + pct(s.gain[0])), h('i', {class: 'bar', style: `width:${Math.max(0, Math.min(1, s.gain[0] / top)) * 100}%`}));
   box.replaceChildren(...[head,
-    !r && !run && empty(can ? T('One more roll of every stat, one more level of every talent, refinement and constellation: each is played in the same 300 fights.') : T('It appears once the team can be calculated.')),
+    !r && !run && empty(T('One more roll of every stat, one more level of every talent, refinement and constellation: each is played in the same 300 fights.')),
     ...notes,
     r && (some.length ? h('div', {class: 'steps-up' + (old ? ' old' : ''), 'data-rows': true}, some.map(line)) : full && empty(T('Nothing here gives a noticeable gain.'))),
     r && rows.length > good.slice(0, 12).length && h('button', {type: 'button', class: 'quiet', onclick: () => { allSteps = !allSteps; drawRaise(); }}, allSteps ? T('Only the best') : T(r.cut ? 'Show the best {0}' : 'Show all: {0}', rows.length))].filter(Boolean));
