@@ -90,7 +90,8 @@ function link(path, q = {}) {
   const s = u.toString();
   return '#' + path + (s ? '?' + s : '');
 }
-const go = u => { location.hash = u.slice(1); };
+// from over a window without an address the new page takes the place of its entry, so that Back does not stop there twice
+const go = u => { if (guarded === null) location.hash = u.slice(1); else { guarded = null; location.replace(u); } };
 const here = q => link(at().path.join('/'), q);
 
 // --- The windows of a character and of a weapon have addresses, #characters/<key> and #weapons/<key>. A window stands over
@@ -109,9 +110,42 @@ function windowAt(hash = location.hash) {
   const [page, key] = at(hash).path, w = WINDOWS[page];
   return w && w.known(key) ? {page, key, name: () => w.name(key), open: () => w.open(key)} : null;
 }
+// A window without an address, such as that of an artifact, is given an entry in the history of its own, so that Back closes
+// it and the page stays. `guarded` is that entry's address, or null.
+let guarded = null;
+const openTiles = () => document.querySelector('dialog.pick-window[open]');
+/** Called when a window has opened or closed. */
+function syncGuard() {
+  // a window with an address has its entry already; what is opened over it, inside it, needs one like any other
+  const d = $('dialog'), open = openTiles() || d?.open && (!windowAt() || d.back);
+  if (open && guarded === null) { guarded = location.hash; history.pushState({...history.state, layer: true}, ''); }
+  else if (!open && guarded !== null) { guarded = null; history.back(); }
+}
+addEventListener('popstate', () => {
+  if (guarded === null) return;
+  guarded = null;
+  const tiles = openTiles();
+  if (tiles) tiles.close();
+  else { if ($('dialog')?.open) shut(); syncGuard(); }
+});
+addEventListener('click', e => {
+  const a = guarded !== null && e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.target.closest('a[href^="#"]');
+  if (a) { e.preventDefault(); go(a.getAttribute('href')); }
+}, true);
+
+// Back to the Base and to My teams from one of their teams returns to the same place of the list
+history.scrollRestoration = 'manual';
+let drawnPage = null;
+const listSpots = {};
+
 /** The window was closed by itself: the address follows. Its entry remembers the page it was opened from. */
 function leaveWindow() {
-  if (history.state?.over !== undefined) return history.back();
+  if (history.state?.over !== undefined) {
+    // closed together with what was over it, which has an entry too
+    const n = guarded === null ? 1 : 2;
+    guarded = null;
+    return history.go(-n);
+  }
   const {page} = windowAt();
   under = null;
   history.replaceState(null, '', listHref(page));
@@ -418,6 +452,7 @@ async function route() {
   drawEditor();
   fitTabs();
   nameTab(windowAt()?.name());
+  drawnPage = path.join('/') || 'base';
 }
 // in full on its own tab, by the sign in the header elsewhere: a redraw would interrupt typing there
 let drawn = 0;
@@ -430,6 +465,7 @@ addEventListener('hashchange', e => {
   // still loading: the start draws whatever the address says by then
   if (!meta) return;
   const old = new URL(e.oldURL).hash, w = windowAt();
+  if (drawnPage === 'base' || drawnPage === 'own') listSpots[drawnPage] = scrollY;
   if (w) {
     // a new entry: remember where it was opened from, so that closing goes back there
     if (!history.state) history.replaceState({over: old}, '');
@@ -451,8 +487,9 @@ addEventListener('hashchange', e => {
   const place = u => (u.split('#')[1] || '').split('?')[0];
   readList();
   // drawing the page may have shown the section already: the scroll to the top must not undo it
-  const to = landing;
-  route().then(() => { if (!back && place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); landing ||= to; land(); landPick(); });
+  const to = landing, from = drawnPage || '', list = place(e.newURL) || 'base';
+  const home = (from.startsWith(list + '/') || list === 'own' && from.startsWith('edit/')) && listSpots[list];
+  route().then(() => { if (!back && place(e.oldURL) !== place(e.newURL)) scrollTo(0, home || 0); landing ||= to; land(); landPick(); });
 });
 (async () => {
   try {

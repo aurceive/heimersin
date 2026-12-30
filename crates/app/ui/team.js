@@ -114,8 +114,8 @@ function teamBar(v, teams, sorts, fill) {
 }
 /** A team in a list. `characters` are builds or just keys, `foot` what stands below, `acts` its buttons,
     `to` gives the address of a character in the team, for the portraits. */
-function teamCard({href, to, gear: lead, name, title, characters, dps: n, old, mixed, foot, acts, cls = ''}) {
-  const keys = characters.map(x => x.key), got = keys.filter(mineCharacter).length, cover = h('a', {class: 'cover', href, 'aria-label': name}), score = n != null ? h('span', {class: 'score', title: old && T('The inventory has changed since. Open the team to calculate it again.')}, h('b', {class: 'dps' + (old ? ' old' : '')}, int(n)), h('span', {class: 'dim'}, ' DPS')) : h('span', {class: 'dim'}, T('not calculated yet'));
+function teamCard({href, to, gear: lead, name, title, characters, dps: n, pending, old, mixed, foot, acts, cls = ''}) {
+  const keys = characters.map(x => x.key), got = keys.filter(mineCharacter).length, cover = h('a', {class: 'cover', href, 'aria-label': name}), score = pending ? h('span', {class: 'dim', role: 'status'}, T('Calculating…')) : n != null ? h('span', {class: 'score', title: old && T('The inventory has changed since. Open the team to calculate it again.')}, h('b', {class: 'dps' + (old ? ' old' : '')}, int(n)), h('span', {class: 'dim'}, ' DPS')) : h('span', {class: 'dim'}, T('not calculated yet'));
   const have = mine.characters.length > 0 && h('span', {class: 'have ' + (got === keys.length ? 'good' : 'dim'), title: T('Characters you have')}, icon('user'), `${got}/${keys.length}`);
   if (rowView) return h('article', {class: 'team-row ' + cls}, cover, h('span', {class: 'faces'}, keys.map(k => to ? h('a', {href: to(k), 'aria-label': character(k).name, title: character(k).name}, face(k, 'round')) : face(k, 'round'))), h('span', {class: 'cut'}, h('b', {}, title || teamNames(keys)), title && h('span', {class: 'dim small'}, ' ' + teamNames(keys))), resonanceLine(keys), have, h('span', {class: 'dim small'}, foot), score, acts && h('span', {class: 'row acts'}, acts));
   return h('article', {class: 'card team ' + cls}, cover, title && h('h2', {class: 'cut'}, title), four(characters, to, mixed, lead), h('div', {class: 'row spread'}, score, h('span', {class: 'dim'}, foot)), h('div', {class: 'row spread team-foot'}, resonanceLine(keys), h('span', {class: 'row acts'}, have, acts)));
@@ -178,19 +178,23 @@ async function copyOwn(x, free) {
   go(deskLink(id));
   say(T('The copy is saved.'));
 }
+/** Teams deleted in this visit: the history still has their addresses. */
+const deleted = new Set();
 /** Deletes at once: the message offers to put it back. */
 async function drop(x) {
   if (ed?.id === x.id) ed = null;
   await writing;
   const note = notes()[x.id];
   await call('/api/remove', {id: x.id});
+  deleted.add(x.id);
   for (const run of asking) if (run.e.id === x.id) stopAsking(run);
   dropPick(x.id);
   const found = moveAnswers(x.id);
   putNote(x.id, '');
   localStorage.removeItem(draftKey(x.id));
   await loadOwn();
-  if (at().path.length > 1) go(listHref('own')); else await route();
+  // the list takes the place of the deleted team in the history
+  if (at().path.length > 1) location.replace(listHref('own')); else await route();
   say(T('Deleted: {0}', x.name), T('Undo'), guard(async () => {
     const {id} = await call('/api/save', {id: null, name: x.name, model: x.model, rating: x.rating});
     putNote(id, note);
@@ -221,6 +225,9 @@ function askName(title, now, most, on) {
   $('dialog').classList.add('slim');
   input.select();
 }
+/** The open team was changed and its new number is not here yet. */
+const beingCounted = x => ed?.id === x.id && !ed.error && !trouble(ed.model) && !fresh(ed) && (ed.unsaved || !x.rating);
+let redrawOwn = () => {};
 const finished = x => x.model.rounds.length > 0 && x.model.characters.every(y => y.weapon);
 const ownMenu = (x, button) => openMenu(button, [{icon: 'pencil', text: T('Rename'), on: () => renameOwn(x)}, {icon: 'copy', text: T('Duplicate'), on: guard(() => copyOwn(x))}, ...kindOf(x.model) !== 'free' ? [{icon: 'pencil', text: T('Copy as theoretical'), on: guard(() => copyOwn(x, true))}] : [], null, ...shareItems(x), null, {icon: 'bin', text: T('Delete'), bad: true, on: guard(() => drop(x))}], {label: T('Actions')});
 function pageOwn(id, variant) {
@@ -232,10 +239,11 @@ function pageOwn(id, variant) {
     const v = ownList, box = h('div', {class: 'groups'}), newest = s => Math.max(...s.v.map(x => x.time)), mean = s => s.v[0].rating?.mean || 0;
     const by = {time: (a, b) => newest(a) - newest(b), dps: (a, b) => mean(a) - mean(b), name: (a, b) => -a.v[0].name.localeCompare(b.v[0].name, lang)};
     // variants of different kinds on the same characters are a pile in each group
-    const kinds = Object.keys(KINDS).flatMap(kind => stacks(own.filter(x => kindOf(x.model) === kind)).map(s => ({...s, kind})));
+    let kinds;
     const fill = () => {
+      kinds = Object.keys(KINDS).flatMap(kind => stacks(own.filter(x => kindOf(x.model) === kind)).map(s => ({...s, kind})));
       const list = kinds.filter(s => teamFits(v, s.v[0].characters, s.v.map(x => x.name).join(' '))).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](a, b) || newest(b) - newest(a));
-      const card = ({v: [y, ...rest]}) => { const x = current(y); return teamCard({cls: rest.length ? 'pile' : '', href: deskLink(x.id), to: k => deskLink(x.id, k), name: x.name, title: x.name, characters: x.model.characters, dps: x.rating?.mean ?? null, old: x.old, mixed: kindOf(x.model) === 'mixed', foot: [notes()[x.id] && h('span', {class: 'cut note-line', title: notes()[x.id]}, notes()[x.id]), notes()[x.id] && rest.length > 0 && ' · ', rest.length > 0 && many(rest.length + 1, 'variant', 'variants'), x.model.rotations && (rest.length > 0 || notes()[x.id]) && ' · ', x.model.rotations && many(x.model.rotations.length, 'rotation', 'rotations')],
+      const card = ({v: [y, ...rest]}) => { const x = current(y); return teamCard({cls: rest.length ? 'pile' : '', href: deskLink(x.id), to: k => deskLink(x.id, k), name: x.name, title: x.name, characters: x.model.characters, dps: x.rating?.mean ?? null, pending: beingCounted(x), old: x.old, mixed: kindOf(x.model) === 'mixed', foot: [notes()[x.id] && h('span', {class: 'cut note-line', title: notes()[x.id]}, notes()[x.id]), notes()[x.id] && rest.length > 0 && ' · ', rest.length > 0 && many(rest.length + 1, 'variant', 'variants'), x.model.rotations && (rest.length > 0 || notes()[x.id]) && ' · ', x.model.rotations && many(x.model.rotations.length, 'rotation', 'rotations')],
         acts: [tool('dots', T('Actions'), e => ownMenu(x, e.currentTarget), {'aria-haspopup': 'true'})]}); };
       box.replaceChildren(...list.length ? Object.entries(KINDS).flatMap(([kind, [ic, name, about]]) => { const some = list.filter(s => s.kind === kind); return some.length ? [hasMine() || kinds.some(s => s.kind !== 'free') ? h('h2', {class: 'row', title: T(about)}, icon(ic), T(name), h('span', {class: 'dim num'}, String(some.length))) : null, teamList(some.map(card))] : []; }).filter(Boolean) : [nothing(() => { Object.assign(v, listState(v.sort, v.up)); route(); })]);
       bar.count(list.length, kinds.length);
@@ -243,6 +251,7 @@ function pageOwn(id, variant) {
     };
     const bar = teamBar(v, all.map(s => s.v[0].characters), [['time', T('Last changed')], ['dps', 'DPS'], ['name', T('Name')]], fill);
     fill();
+    redrawOwn = () => { if (box.isConnected) fill(); };
     return [head, bar.row, box];
   }
   // an address of before: the team's page is a workbench now
