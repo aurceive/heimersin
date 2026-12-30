@@ -8,11 +8,9 @@ const SLOTS5 = Object.keys(SLOT);
 const picking = {sets: 'any', others: false, who: null, level: 0, out: new Set(), arms: false, limit: 3, mains: {}};
 /** Main stats allowed for a character: {sands, goblet, circlet}, sets of GOOD names; an empty one allows all. */
 const mainsOf = k => picking.mains[k] ||= {sands: new Set(), goblet: new Set(), circlet: new Set()};
-const mainFits = (k, x) => !mainsOf(k)[x.slotKey]?.size || mainsOf(k)[x.slotKey].has(x.mainStatKey);
 /** Put an owned weapon into a character of a model. */
 const armWith = (x, w) => { const key = low(w.key); Object.assign(x, {weapon: key, refine: w.refinement, params: clone(pick[key].params)}); setLevel(x, 'arm', levelOf(w)); return x; };
-const turnedDown = () => new Set(mine.artifacts.map((x, i) => i).filter(i => picking.out.has(pieceKey(mine.artifacts[i]))));
-let lastPick = null; // what the last pick found, checked in 300 fights: {key, got, was, now}, for the team and inventory `key`
+const turnedDown = (out = picking.out) => new Set(mine.artifacts.map((x, i) => i).filter(i => out.has(pieceKey(mine.artifacts[i]))));
 
 /** What sets a character could wear: [[{key, count}], …]. Two pieces are needed in different slots. */
 function setChoices(items) {
@@ -28,10 +26,12 @@ const sameSums = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].
 /** Pick for the characters `who` of the packed model `m`. `say(who)` tells whose artifacts are looked at. Every better team goes to
     `run.found(got)` at once, so the pick can be stopped at any moment by `run.stop`. What is found: the damage in the fights of
     the pick, the new model and the chosen artifacts, numbers in `mine.artifacts` by character. `out` holds the numbers that must not be used,
-    `level` is the lowest level that will do; with `arms` weapons are chosen too, their numbers in `mine.weapons` come as `guns`. */
-async function pickAll({m, lag, who, any: allSets, others, out, level = 0, arms: withArms, shares}, run, say) {
+    `level` is the lowest level that will do, `mains` are the main stats allowed; with `arms` weapons are chosen too, their numbers in `mine.weapons` come as `guns`. */
+async function pickAll({m, lag, who, any: allSets, others, out, level = 0, mains = {}, arms: withArms, shares}, run, say) {
   pool ||= makePool();
-  const all = mine.artifacts, stats = all.map(x => sumOf([x])), team = new Set(m.characters.map(x => wearer(teamKey(x.key))));
+  // the inventory may be changed while the pick goes: the numbers are those of the one it began with
+  const {artifacts: all, weapons} = mine, mainFits = (k, x) => !mains[k]?.[x.slotKey]?.size || mains[k][x.slotKey].has(x.mainStatKey);
+  const stats = all.map(x => sumOf([x])), team = new Set(m.characters.map(x => wearer(teamKey(x.key))));
   const home = i => wearer(all[i].location), usable = all.map((x, i) => i).filter(i => SLOTS5.includes(all[i].slotKey) && !out?.has(i) && all[i].level >= level && (others || !all[i].location || team.has(home(i))));
   // the pieces of the team as it is, whether they are worn in the inventory or only picked for this team
   const worn = k => {
@@ -68,18 +68,18 @@ async function pickAll({m, lag, who, any: allSets, others, out, level = 0, arms:
   /** Owned weapons this character could take, one of every kind; a copy that a teammate holds is not free. */
   const armsFor = (k, guns) => {
     const x = now.characters.find(y => y.key === k), seen = new Set(), mates = now.characters.filter(y => y.key !== k);
-    return mine.weapons.map((w, i) => i).filter(i => {
-      const w = mine.weapons[i], key = low(w.key), id = [key, w.refinement, ...levelOf(w)].join();
+    return weapons.map((w, i) => i).filter(i => {
+      const w = weapons[i], key = low(w.key), id = [key, w.refinement, ...levelOf(w)].join();
       if (pick[key]?.class !== pick[x.key].class || !others && w.location && !team.has(wearer(w.location)) || Object.entries(guns).some(([c, j]) => c !== k && j === i)) return false;
       // teammates who keep their weapon may hold this very copy
-      const holds = mates.filter(y => guns[y.key] == null && y.weapon === key).length, spare = mine.weapons.filter((z, j) => low(z.key) === key && !Object.values(guns).includes(j)).length;
+      const holds = mates.filter(y => guns[y.key] == null && y.weapon === key).length, spare = weapons.filter((z, j) => low(z.key) === key && !Object.values(guns).includes(j)).length;
       if (holds >= spare || x.weapon === key && x.refine === w.refinement && (x.arm || [90, 90]) + '' === levelOf(w) + '' || seen.has(id)) return false;
       return seen.add(id);
     });
   };
   /** Try other weapons on what the character wears now, then fit artifacts to the two best: {gun, r}, or nothing better. */
   const rearm = async (k, took, guns, best) => {
-    const at = now.characters.findIndex(x => x.key === k), was = now.characters[at], items = free(k, took), sets = was.sets, start = local(took[k], items), dressed = i => armWith(clone(was), mine.weapons[i]);
+    const at = now.characters.findIndex(x => x.key === k), was = now.characters[at], items = free(k, took), sets = was.sets, start = local(took[k], items), dressed = i => armWith(clone(was), weapons[i]);
     const rough = await each(armsFor(k, guns), async i => { const [r] = await engineAsk({eval: {items: [{...now, characters: now.characters.map((x, n) => n === at ? dressed(i) : x)}], lag, rolls: 24, detail: false}}, 120); return r && !r.error && 2 * r.whole >= 24 && {gun: i, dps: r.mean}; });
     let top;
     for (const {gun} of rough.slice(0, 2)) {
@@ -179,16 +179,106 @@ async function pickAll({m, lag, who, any: allSets, others, out, level = 0, arms:
   while (who.length > 1 && !run.stop && found) found = await together(found);
 }
 
-/** The window: what to fit, the progress and the answer. `use(characters)` puts the found builds into the team. */
+// ---------------------------------------------------------------------------------------------
+// A pick goes on without its window, which only shows it
+
+const picks = new Set(); // those that go, wait in the line (line.js) or have an end nobody has seen
+const pickOf = id => [...picks].find(r => r.e.id === id);
+/** Is the window open on this pick? */
+const pickSeen = r => !!($('dialog')?.open && r.box?.isConnected);
+const pickKey = (m, lag) => hash(flat(m) + lag), pickStock = () => stockMark('artifacts') + stockMark('weapons');
+const eachOf = (v, f) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, f(x)]));
+/** What was found, with the pieces themselves beside their numbers: the numbers change with the inventory. */
+const packFound = ({model, took, guns}, inv) => ({model, took: eachOf(took, f => f.map(i => i === null ? null : [i, pieceKey(inv.artifacts[i])])), guns: eachOf(guns, i => [i, armKey(inv.weapons[i])])});
+/** The same by the numbers of the inventory as it is now, or nothing if a piece is gone from it. */
+function unpackFound({model, took, guns}) {
+  let gone = false;
+  const finder = (list, name) => {
+    const used = new Set();
+    return x => {
+      if (!x) return null;
+      const [n, key] = x, fits = i => list[i] && !used.has(i) && name(list[i]) === key, i = fits(n) ? n : list.findIndex((y, j) => fits(j));
+      if (i < 0) gone = true;
+      used.add(i);
+      return i;
+    };
+  };
+  const piece = finder(mine.artifacts, pieceKey), arm = finder(mine.weapons, armKey), got = {model, took: eachOf(took, f => f.map(piece)), guns: eachOf(guns, arm)};
+  return gone ? null : got;
+}
+
+/** Start a pick for the team of `e` with the choices of `picking`. The window gives it `box` and `show`, `tick` and `better`, which draw it there. */
+function startPick({e, m, lag, detail}) {
+  const limit = picking.limit * 60, spent = () => lineTime(r.turn) / 1000, waiting = [], how = {who: [...picking.who], any: picking.sets === 'any', others: picking.others, level: picking.level, arms: picking.arms, mains: eachOf(picking.mains, v => eachOf(v, x => new Set(x)))}, out = new Set(picking.out);
+  let end, checking = null;
+  const halted = new Promise(ok => { end = ok; });
+  const r = {e, m, lag, key: pickKey(m, lag), limit, spent, stop: false, ending: false, over: false, seen: false, quiet: false, best: null, was: null, failed: null, trying: null,
+    halt: () => { r.stop = r.ending = true; end(); r.tick?.(); },
+    found: got => { waiting.push(got); checking ||= check300().finally(() => { checking = null; }); }};
+  r.turn = {quick: true, long: true, name: () => T('Pick my artifacts'), about: () => nameOf(e), href: () => deskLink(e.id), here: () => r.seen || pickSeen(r), press: () => { pickWanted = r; if (location.hash === deskLink(e.id)) landPick(); }, part: () => spent() / limit, left: () => Math.max(0, limit - spent())};
+  // the search counts on few fights; what is shown and kept is checked on the same 300 as every number of the page
+  const check300 = async () => {
+    const play = async model => { const [x] = await engineAsk({eval: {items: [model], lag, rolls: 300, detail: false}}, 120); return {error: x.error, mean: x.mean, se: x.se, whole: x.whole, each: x.each?.map(round7)}; };
+    r.was ||= await play(m);
+    while (waiting.length) {
+      // in turn, for the best on few fights is not always the best on many; once it is over, only the last one
+      const got = r.stop ? waiting.splice(0).at(-1) : waiting.shift(), now = await play(got.model);
+      if (now.error || r.best && now.mean <= r.best.now.mean) continue;
+      r.best = {got: packFound(got, r.inv), now};
+      if (!r.gone) { answersOf(e.id).pick = {key: r.key, stock: r.stock, by: engineMark(), state: 'done', time: Date.now(), data: {got: r.best.got, was: r.was, now}}; keepAnswers(e.id); }
+      if (!r.stop) r.better?.();
+    }
+  };
+  const go = async () => {
+    if (!await comes) { picks.delete(r); return r.show?.(); }
+    Object.assign(r, {inv: mine, stock: pickStock()});
+    const timer = setInterval(() => { if (spent() >= limit) r.halt(); r.tick?.(); }, 500);
+    r.show?.();
+    const work = pickAll({m, lag, ...how, out: turnedDown(out), shares: detail?.characters}, r, k => { r.trying = k; r.tick?.(); });
+    // the pieces in work end a little after Stop: until then the next in line waits
+    work.catch(() => {}).then(() => checking).catch(() => {}).then(() => leaveLine(r.turn, {failed: !r.best, quiet: r.quiet}));
+    try { await Promise.race([work, halted]); } catch (x) { r.failed = x; }
+    clearInterval(timer);
+    r.halt();
+    await checking?.catch(x => { r.failed ||= x; });
+    r.over = true;
+    // a closed window: the end waits for the next time it is opened
+    if (pickSeen(r)) r.show(); else if (r.quiet && !r.best) picks.delete(r);
+  };
+  picks.add(r);
+  const comes = enterLine(r.turn);
+  go();
+  return r;
+}
+/** The team is deleted: nobody needs its pick. */
+function dropPick(id) {
+  const r = pickOf(id);
+  if (!r) return;
+  picks.delete(r);
+  r.gone = r.quiet = r.seen = true;
+  if (r.turn.state === 'waiting') cancelTurn(r.turn); else r.halt();
+  drawLine();
+}
+let pickWanted = null; // the pick whose sign in the header was pressed
+/** Open its window once its team is on the screen. */
+function landPick() {
+  const r = pickWanted;
+  pickWanted = null;
+  if (r && $('editor') && ed?.id === r.e.id) pickEdited();
+}
+
+/** The window: what to fit, the progress and the answer. `use(characters, guns)` puts the found builds into the team. */
 let openMains = false;
-function pickDialog({m, lag, detail, use}) {
+function pickDialog({e, m, lag, detail, use}) {
   const keys = m.characters.map(x => x.key), chosen = new Set(picking.who?.filter(k => keys.includes(k)).length ? picking.who.filter(k => keys.includes(k)) : keys.filter(k => mineCharacter(k)).length ? keys.filter(k => mineCharacter(k)) : keys);
   const box = h('div', {class: 'stack'}), check = (id, label, on, put) => h('label', {class: 'check'}, h('input', {id, type: 'checkbox', checked: on, onchange: e => put(e.target.checked)}), label);
   const knownArms = mine.weapons.filter(w => pick[low(w.key)]).length, top = dialogHead(T('Pick my artifacts')), stock = l => mine.artifacts.filter(x => x.level >= l && !picking.out.has(pieceKey(x))).length;
   const again = () => { dialog(top, box); $('dialog').classList.add('wide-dialog'); ask(); };
-  const key = () => flat(m) + lag + mine.artifacts.map(pieceKey).join(';') + mine.weapons.map(w => [w.key, w.refinement, w.level]).join(';'), playable = x => !x.error && 2 * x.whole >= x.each.length, plus = d => (d > 0 ? '+' : '') + pct(d);
+  const playable = x => !x.error && 2 * x.whole >= x.each.length, plus = d => (d > 0 ? '+' : '') + pct(d);
+  /** The last pick of this team, if nothing it depends on has changed. */
+  const last = () => { const a = answersOf(e.id).pick; return a && a.key === pickKey(m, lag) && a.stock === pickStock() && a.by === engineMark() && a.data; };
   const ask = () => box.replaceChildren(...!mine.artifacts.length ? [empty(T('The inventory is empty. Import a GOOD file with your artifacts, and the best of them will be found for this rotation.')), h('div', {class: 'row'}, act('upload', T('Import'), importMine, 'main'))] : [
-    lastPick?.key === key() && h('div', {class: 'note calm'}, h('span', {}, T('The last pick for this team found {0} DPS.', int(lastPick.now.mean))), h('button', {id: 'pi-last', type: 'button', onclick: () => show(lastPick.got, lastPick.was, lastPick.now)}, T('Show'))),
+    last() && h('div', {class: 'note calm'}, h('span', {}, T('The last pick for this team found {0} DPS.', int(last().now.mean))), h('button', {id: 'pi-last', type: 'button', onclick: () => show({m, ...last()})}, T('Show'))),
     h('p', {class: 'dim'}, T('Finds the best artifacts from your inventory for this rotation. Levels and the rotation itself stay the same.')),
     h('div', {class: 'stack'}, h('b', {}, T('For whom')), h('div', {class: 'who'}, keys.map(k => h('button', {id: 'pi-' + k, type: 'button', class: 'pick-who', 'aria-pressed': String(chosen.has(k)), onclick: e => { if (!chosen.delete(k)) chosen.add(k); e.currentTarget.setAttribute('aria-pressed', String(chosen.has(k))); }}, face(k, 'round'), h('span', {class: 'cut'}, character(k).name), icon('check'))))),
     h('div', {class: 'fields two'}, picker(T('Artifact sets'), [['any', T('try all sets')], ['same', T('keep the sets of the team')]], picking.sets, v => { picking.sets = v; }), picker(T('Artifact level'), [[0, T('any')], [16, T('+16 and up')], [20, '+20']].map(([l, t]) => [l, `${t} · ${int(stock(l))}`]), picking.level, v => { picking.level = +v; }), picker(T('Time at most'), [1, 3, 10, 30].map(n => [n, many(n, 'minute', 'minutes')]), picking.limit, v => { picking.limit = +v; })),
@@ -198,69 +288,60 @@ function pickDialog({m, lag, detail, use}) {
     knownArms < mine.weapons.length && h('p', {class: 'dim small'}, T('The simulator knows {0} of your {1} weapons; the rest are skipped.', knownArms, mine.weapons.length)),
     check('pi-others', T('Also take what characters outside the team wear'), picking.others, on => { picking.others = on; }),
     h('div', {class: 'row'}, h('button', {id: 'pi-start', type: 'button', class: 'main', onclick: guard(start)}, icon('flower'), T('Pick')))].filter(Boolean));
-  const start = async () => {
+  const start = () => {
     if (!chosen.size) throw new Error(T('Choose at least one character.'));
     picking.who = [...chosen];
-    const d = $('dialog'), id = key(), limit = picking.limit * 60, spent = () => lineTime(turn) / 1000;
-    let end, waiting = [], best = null, was = null, checking = null;
-    const ended = new Promise(ok => { end = ok; }), run = {stop: false, found: got => { waiting.push(got); checking ||= check300().finally(() => { checking = null; }); }};
-    const halt = () => { run.stop = true; end(); };
-    const turn = {quick: true, name: () => T('Pick my artifacts'), href: location.hash, part: () => spent() / limit, left: () => Math.max(0, limit - spent())}, comes = enterLine(turn), forget = () => cancelTurn(turn);
-    if (turn.state === 'waiting') {
-      d.addEventListener('close', forget, {once: true});
-      box.replaceChildren(h('p', {}, inPlace(turn)), h('p', {class: 'dim'}, T('Now: {0}.', lineName(line.now))), h('div', {class: 'row'}, h('button', {id: 'pi-cancel', type: 'button', onclick: forget}, T('Do not start'))));
-      $('pi-cancel').focus();
-    }
-    const goes = await comes;
-    d.removeEventListener('close', forget);
-    if (!goes) { if (d.open && box.isConnected) ask(); return; }
-    // the search counts on few fights; what is shown and kept is checked on the same 300 as every number of the page
-    const check300 = async () => {
-      was ||= (await engineAsk({eval: {items: [m], lag, rolls: 300, detail: false}}, 120))[0];
-      while (waiting.length) {
-        // in turn, for the best on few fights is not always the best on many; once it is over, only the last one
-        const got = run.stop ? waiting.splice(0).at(-1) : waiting.shift();
-        const [now] = await engineAsk({eval: {items: [got.model], lag, rolls: 300, detail: false}}, 120);
-        if (!now.error && (!best || now.mean > best.now.mean)) { best = lastPick = {key: id, got, was, now}; if (!run.stop) draw(); }
-      }
-    };
-    const bar = h('i', {style: 'width:0%'}), says = h('span', {}), time = h('span', {class: 'dim num'}), top = h('div', {'aria-live': 'polite'}), list = h('div', {class: 'stack'}), stop = h('button', {id: 'pi-stop', type: 'button', onclick: halt}, T('Stop'));
-    const tiny = i => { const x = mine.artifacts[i]; return h('span', {class: 'row tight piece-tiny', role: 'img', 'aria-label': `${suitName(x.setKey)}, ${T(SLOT[x.slotKey])}, ${stat(GOOD_STAT[x.mainStatKey])}, +${x.level}`, title: `${suitName(x.setKey)}, ${T(SLOT[x.slotKey])}`}, h('span', {class: 'tile small-tile'}, picture('sets', `${low(x.setKey)}_${x.slotKey}`) || icon(x.slotKey)), statIcon(GOOD_STAT[x.mainStatKey]), h('b', {class: 'num'}, '+' + x.level)); };
-    const draw = () => {
-      const {got, now} = best, diff = playable(was) && playable(now) && versus(now.each, was.each);
+    follow(startPick({e, m, lag, detail}));
+  };
+  /** Show a pick here, whatever it does now. */
+  const follow = r => {
+    Object.assign(r, {box, tick: null, better: null, show: () => { if (pickSeen(r)) draw(); }});
+    const draw = () => (r.over ? ended : r.turn.state === 'waiting' ? waits : r.turn.state === 'cancelled' ? ask : goes)(r);
+    draw();
+  };
+  const waits = r => {
+    box.replaceChildren(h('p', {}, inPlace(r.turn)), h('p', {class: 'dim'}, T('Now: {0}.', lineName(line.now))), h('div', {class: 'row'}, h('button', {id: 'pi-cancel', type: 'button', onclick: () => cancelTurn(r.turn)}, T('Do not start'))));
+    $('pi-cancel').focus();
+  };
+  const goes = r => {
+    const {limit} = r, team = r.m.characters.map(x => x.key);
+    const bar = h('i', {style: 'width:0%'}), says = h('span', {}), time = h('span', {class: 'dim num'}), top = h('div', {'aria-live': 'polite'}), list = h('div', {class: 'stack'}), stop = h('button', {id: 'pi-stop', type: 'button', onclick: () => { r.quiet = true; r.halt(); }}, T('Stop'));
+    const tiny = ([i]) => { const x = r.inv.artifacts[i]; return h('span', {class: 'row tight piece-tiny', role: 'img', 'aria-label': `${suitName(x.setKey)}, ${T(SLOT[x.slotKey])}, ${stat(GOOD_STAT[x.mainStatKey])}, +${x.level}`, title: `${suitName(x.setKey)}, ${T(SLOT[x.slotKey])}`}, h('span', {class: 'tile small-tile'}, picture('sets', `${low(x.setKey)}_${x.slotKey}`) || icon(x.slotKey)), statIcon(GOOD_STAT[x.mainStatKey]), h('b', {class: 'num'}, '+' + x.level)); };
+    r.better = () => {
+      const {got, now} = r.best, {was} = r, diff = playable(was) && playable(now) && versus(now.each, was.each);
       stop.textContent = T('Stop and show this');
       stop.className = 'main';
       top.replaceChildren(h('div', {class: 'versus'}, h('div', {}, h('span', {class: 'dim small'}, T('Now')), h('b', {class: 'num'}, playable(was) ? int(was.mean) : T('unplayable'))), icon('next'),
         h('div', {}, h('span', {class: 'dim small'}, T('Best so far')), h('b', {class: 'num'}, playable(now) ? int(now.mean) : T('unplayable'), h('small', {class: 'dim'}, ` ± ${int(now.se)} DPS`))), diff && h('span', {class: 'gain num ' + (diff[0] > diff[1] ? 'good' : diff[0] < -diff[1] ? 'bad' : 'dim')}, plus(diff[0]))));
-      list.replaceChildren(...keys.filter(k => got.took[k]).map(k => h('div', {class: 'so-far', style: tint(k, keys)}, face(k, 'round'), h('span', {class: 'way-text'}, h('b', {class: 'cut'}, character(k).name), h('span', {class: 'dim small'}, setsName(got.model.characters.find(x => x.key === k)))), h('span', {class: 'row'}, got.guns[k] != null && h('span', {class: 'dim small'}, weapon(low(mine.weapons[got.guns[k]].key)).name), got.took[k].filter(i => i !== null).map(tiny)))));
+      list.replaceChildren(...team.filter(k => got.took[k]).map(k => h('div', {class: 'so-far', style: tint(k, team)}, face(k, 'round'), h('span', {class: 'way-text'}, h('b', {class: 'cut'}, character(k).name), h('span', {class: 'dim small'}, setsName(got.model.characters.find(x => x.key === k)))), h('span', {class: 'row'}, got.guns[k] && h('span', {class: 'dim small'}, weapon(low(r.inv.weapons[got.guns[k][0]].key)).name), got.took[k].filter(Boolean).map(tiny)))));
+    };
+    r.tick = () => {
+      const t = r.spent();
+      bar.style.width = `${Math.min(100, t / limit * 100)}%`;
+      time.textContent = T('{0}, at most {1}', clock(t), clock(limit));
+      says.textContent = r.ending ? T('Checking in 300 fights…') : r.trying ? T('Trying artifacts for {0}', character(r.trying).name) : '';
+      stop.disabled = r.ending;
     };
     top.append(empty(T('Putting the first full set together. It appears here in a moment and is then improved.')));
-    const tick = () => { const t = spent(); if (t >= limit) halt(); bar.style.width = `${Math.min(100, t / limit * 100)}%`; time.textContent = T('{0}, at most {1}', clock(t), clock(limit)); }, timer = setInterval(tick, 500);
-    tick();
-    d.addEventListener('close', halt, {once: true});
+    if (r.best) r.better();
+    r.tick();
     // the button stands above the list: on a phone the list is longer than the screen
-    box.replaceChildren(top, h('div', {class: 'progress'}, bar), h('div', {class: 'row spread'}, says, time), h('div', {class: 'row'}, stop, h('span', {class: 'dim small'}, T('It ends by itself once nothing better is left to try. Stop at any moment: the best found stays.'))), list);
+    box.replaceChildren(top, h('div', {class: 'progress'}, bar), h('div', {class: 'row spread'}, says, time), h('div', {class: 'row'}, stop, h('span', {class: 'dim small'}, T('It ends by itself once nothing better is left to try. Stop at any moment: the best found stays.') + ' ' + T('This window can be closed: the pick goes on.'))), list);
     stop.focus();
-    let failed;
-    // the pieces in work end a little after Stop: until then the next in line waits
-    try {
-      const work = pickAll({m, lag, who: picking.who, any: picking.sets === 'any', others: picking.others, out: turnedDown(), level: picking.level, arms: picking.arms, shares: detail?.characters}, run, k => { says.replaceChildren(T('Trying artifacts for {0}', character(k).name)); });
-      work.catch(() => {}).then(() => checking).catch(() => {}).then(() => leaveLine(turn));
-      await Promise.race([work, ended]);
-      says.textContent = T('Checking in 300 fights…');
-      stop.disabled = true;
-    } catch (e) { failed = e; }
-    run.stop = true;
-    clearInterval(timer);
-    d.removeEventListener('close', halt);
-    await checking?.catch(e => { failed ||= e; });
-    // the window may be closed or show something else by now: the answer waits for the next time it is opened
-    if (!d.open || !box.isConnected || !bar.isConnected) return;
-    if (best) { show(best.got, best.was, best.now); if (failed) say(failed.message); }
-    else if (failed) box.replaceChildren(h('div', {class: 'note'}, failed.message), h('div', {class: 'row'}, h('button', {type: 'button', onclick: ask}, T('Back'))));
+  };
+  const ended = r => {
+    r.seen = true;
+    picks.delete(r);
+    drawLine();
+    if (r.best) { show({m: r.m, was: r.was, ...r.best, notes: [r.key !== pickKey(m, lag) && T('The team has changed since: these numbers are for the earlier version.'), r.stock !== pickStock() && T('Your inventory has changed since: these numbers are for the earlier one.')]}); if (r.failed) say(r.failed.message); }
+    else if (r.failed) box.replaceChildren(h('div', {class: 'note'}, r.failed.message), h('div', {class: 'row'}, h('button', {type: 'button', onclick: ask}, T('Back'))));
     else { ask(); say(T('Stopped before the first full set was put together.')); }
   };
-  const show = ({model, took, guns}, was, now) => {
+  /** The answer; `m` is the team it was found for. */
+  const show = ({m, got, was, now, notes = []}) => {
+    const found = unpackFound(got), keys = m.characters.map(x => x.key);
+    if (!found) return box.replaceChildren(h('div', {class: 'note'}, T('Some of the artifacts or weapons it found are no longer in your inventory. Pick again.')), h('div', {class: 'row'}, h('button', {type: 'button', onclick: ask}, T('Back'))));
+    const {model, took, guns} = found;
     let wear = false;
     const plays = playable, diff = plays(was) && plays(now) && versus(now.each, was.each);
     // compared with what the character has in this team, which need not be what they wear in the inventory
@@ -281,6 +362,7 @@ function pickDialog({m, lag, detail, use}) {
       return h('section', {class: 'stack picked'}, h('div', {class: 'row'}, face(k, 'round'), h('h3', {}, character(k).name), h('span', {class: 'dim'}, setsName(x)), h('span', {class: 'tag'}, T('changed: {0} of 5', fresh.length))), a && fresh.length > 0 && changes(a, b, 9), guns[k] != null && gun(k), h('div', {class: 'cards'}, five.map(i => line(k, i))));
     };
     box.replaceChildren(...[
+      ...notes.filter(Boolean).map(t => h('p', {class: 'warn small'}, t)),
       h('div', {class: 'versus'}, h('div', {}, h('span', {class: 'dim small'}, T('Now')), h('b', {class: 'num'}, plays(was) ? int(was.mean) : T('unplayable'))), icon('next'),
         h('div', {}, h('span', {class: 'dim small'}, T('With the found artifacts')), h('b', {class: 'num'}, plays(now) ? int(now.mean) : T('unplayable'), h('small', {class: 'dim'}, ` ± ${int(now.se)} DPS`))),
         diff && h('span', {class: 'gain num ' + (diff[0] > diff[1] ? 'good' : diff[0] < -diff[1] ? 'bad' : 'dim'), title: T('{0} against the team as it is now', (diff[0] > 0 ? '+' : '') + pct(diff[0]))}, (diff[0] > 0 ? '+' : '') + pct(diff[0]))),
@@ -289,13 +371,15 @@ function pickDialog({m, lag, detail, use}) {
       ...Object.keys(took).sort((a, b) => keys.indexOf(a) - keys.indexOf(b)).map(person),
       empty(T('This is the best found, not a proven limit.')),
       h('div', {class: 'foot'}, check('pi-wear', T('Also mark them as worn in my inventory here (nothing changes in the game)'), false, on => { wear = on; }),
-      h('div', {class: 'row'}, h('button', {id: 'pi-use', type: 'button', class: diff && diff[0] < -diff[1] ? '' : 'main', onclick: guard(async () => { shut(); for (const f of Object.values(took)) rememberFive(f.filter(i => i !== null).map(i => mine.artifacts[i])); if (wear) await equip(took, guns); use(model.characters.filter(x => took[x.key])); })}, T('Put into the team')), h('button', {type: 'button', onclick: ask}, T('Back'))))].filter(Boolean));
+      h('div', {class: 'row'}, h('button', {id: 'pi-use', type: 'button', class: diff && diff[0] < -diff[1] ? '' : 'main', onclick: guard(async () => { shut(); for (const f of Object.values(took)) rememberFive(f.filter(i => i !== null).map(i => mine.artifacts[i])); if (wear) await equip(took, guns); use(model.characters.filter(x => took[x.key]), guns); })}, T('Put into the team')), h('button', {type: 'button', onclick: ask}, T('Back'))))].filter(Boolean));
     $('dialog').scrollTop = 0;
     $('pi-use').focus({preventScroll: true});
   };
-  ask();
+  const now = pickOf(e.id);
+  if (!now) ask();
   dialog(top, box);
   $('dialog').classList.add('wide-dialog');
+  if (now) follow(now);
 }
 
 /** The window with every artifact: a press turns it down for the pick or allows it again. */

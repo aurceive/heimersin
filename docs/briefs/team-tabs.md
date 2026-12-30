@@ -105,7 +105,7 @@ The match is by content and not by where the team came from. So a team built by 
 - **Only differences in percent,** against the build worn now. The Base's 140,598 beside the page's 140,362 for the same build would look like an error.
 - **A press puts on the whole build of that row,** teammates included. In 94 % of rows only the ranked weapon or set differs, but in half of them the teammates' stats were fitted again as well [D]. The message says who changed and offers Undo. The team still "fits", and "now" moves to that row.
 - **"Calculate" stays beside it.** Its answer takes the place, and the Base's list folds under it. The two are never put in one order.
-- **An older engine does not hide the Base's list,** unlike the user's own answers in [search.md](search.md): the rules of the fight are the same, and the measured difference is under half a percent. The line under the list names the version until the Base is counted again (Т12). If an engine changes the rules, this has to be decided anew.
+- **An older engine does not hide the Base's list,** unlike the user's own [answers](../pages.md#long-calculations): the rules of the fight are the same, and the measured difference is under half a percent. The line under the list names the version until the Base is counted again (Т12). If an engine changes the rules, this has to be decided anew.
 - "Mine" also filters the Base's weapons.
 
 | English | Russian |
@@ -125,8 +125,6 @@ The match is by content and not by where the team came from. So a team built by 
 New in `terms.md`: Analysis, «Анализ» (not Calculations, «Расчёты»).
 
 ## 3. Steps, one pull request each
-
-Step 1 goes after step 2 of [search.md](search.md): both change the questions and their links.
 
 **Step 1. Analysis in an own team** (medium).
 
@@ -166,7 +164,7 @@ Until step 4, other gear gets the line and the link of "Does not apply".
 - **Loading:** the Base's file of a team is about 19 KB packed (at most 47). The block keeps the height of eight rows meanwhile. "Calculate" works at once.
 - **The file did not load:** "The Base did not answer" with "Try again"; "Calculate" works.
 - **Empty:** Analysis of a team without a rotation says "These questions need a rotation" and leads to Rotation. A new team without characters has only Team.
-- **Running, stopped, interrupted, stale:** as in [search.md](search.md). A stopped own ranking stands above the folded list of the Base.
+- **Running, stopped, interrupted, stale:** as for all [long calculations](../pages.md#long-calculations). A stopped own ranking stands above the folded list of the Base.
 - **Base, a rotation that cannot be played:** Rotation shows the rounds and the reason; Analysis shows what is calculated.
 - **Phone:** the two lists stand one under the other, weapons first.
 

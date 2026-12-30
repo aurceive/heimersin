@@ -73,4 +73,9 @@ assert.deepEqual([c.state, begun.at(-1), line.ended.length], ['running', 'ctrue'
 await assert.rejects(inLine(one('s'), async () => { throw new Error('no'); }));
 leaveLine(c);
 assert.deepEqual([line.ended[0] === c, lineBusy()], [true, false]);
+
+// so is the end of a quick one that may be left, unless its window is open
+const left = {...one('left', true), long: true}, seen = {...one('seen', true), long: true, here: () => true};
+for (const x of [left, seen]) { await enterLine(x); leaveLine(x); }
+assert.deepEqual([line.ended.includes(left), line.ended.includes(seen)], [true, false]);
 console.log('ok');

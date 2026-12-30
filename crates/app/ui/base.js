@@ -425,7 +425,7 @@ addEventListener('hashchange', e => {
   readList();
   // drawing the page may have shown the section already: the scroll to the top must not undo it
   const to = landing;
-  route().then(() => { if (!back && place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); landing ||= to; land(); });
+  route().then(() => { if (!back && place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); landing ||= to; land(); landPick(); });
 });
 (async () => {
   try {

@@ -50,10 +50,13 @@ leads to the character in that team, and one button there leads here. A card of 
 - **While it runs** it shows how much is done, about how long is left, the best so far and Stop. Another page can be opened: it goes on, and its team shows it on return.
 - **Stop** keeps everything found and says how much was tried. **Continue** does only the rest. A strongest team can go on once its teams have been looked at, which is
   the first of its long parts.
-- **A reload or closing the page** asks first, also during "Pick my artifacts". Results are written every few seconds; afterwards the answer says that it was interrupted and offers
+- **A reload or closing the page** asks first. Results are written every few seconds; afterwards the answer says that it was interrupted and offers
   Continue. Nothing starts by itself.
 - **An answer belongs to the team.** The last one to each question is kept in this browser for the 20 teams used last, long lists cut to the best 24. When the browser has no
   space, the oldest answers go first, never teams or the inventory.
+- **"Pick my artifacts" goes on behind its closed window.** The sign in the header leads back to the team and opens the window, also at the end. The window offers the last pick of
+  the team while the team, the inventory and the simulator are the same, also after a reload. If something has changed while it went, the answer says so, and only what it
+  chose is put on.
 - **An answer for something else stays and says so:** the team, the inventory or the simulator has changed since. Such numbers are not continued, only counted again.
 
 **One line for all of them**, because each takes all the threads. Nothing is refused:
@@ -65,9 +68,9 @@ leads to the character in that team, and one button there leads here. A card of 
   pieces in work first, so both may go for up to 9 s.
 - **A team's own DPS and its timeline never wait.**
 - **The sign before Settings** shows what goes now: a ring, the name, the time left, "+1" for those waiting; up to 1100 px wide without the name. A press leads there. A run that has ended is "done" there until it
-  is opened; one that was stopped is not mentioned.
+  is opened, and so is a pick; one that was stopped is not mentioned.
 
-The code: `crates/app/ui/line.js` is the line and the sign, `answers.js` the questions about a team, `runs.js` the list of runs; `strongest.js` and `search.js` keep their own runs.
+The code: `crates/app/ui/line.js` is the line and the sign, `answers.js` the questions about a team, `pick.js` the pick, `runs.js` the list of runs; `strongest.js` and `search.js` keep their own runs.
 
 ### Runs
 
@@ -76,6 +79,8 @@ A *run* makes a new team or rotation and is started to be left. Everything else 
 - **The order:** what runs, what waits, then the newest. A row leads to the run and has Stop, "Do not start" or Continue.
 - **The same question again renews its row.** For a rotation the question is the team with its gear, conditions and rotation; what the earlier search has found is where the new one begins.
 - **20 runs are kept in this browser.** The oldest ended one makes room; the teams it has saved stay in My teams. The five newest strongest teams keep 40 teams each, the earlier ones 12.
+- **A gain no larger than its error is "within the error"**, both over the start and over the last best. Such a rotation is not saved to My teams by itself; the page of the run
+  offers to save it.
 - **"×" removes a run, with Undo.** Saved teams stay.
 - **A run says what has changed since:** the simulator, the inventory, a deleted team. A run of an earlier simulator is not continued, only searched for again.
 

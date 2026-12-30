@@ -185,6 +185,7 @@ async function drop(x) {
   const note = notes()[x.id];
   await call('/api/remove', {id: x.id});
   for (const run of asking) if (run.e.id === x.id) stopAsking(run);
+  dropPick(x.id);
   const found = moveAnswers(x.id);
   putNote(x.id, '');
   localStorage.removeItem(draftKey(x.id));
