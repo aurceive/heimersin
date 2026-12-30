@@ -23,7 +23,7 @@ sections, and direct buttons lead across. Shared things have their own color.
 Settings are a menu in the header: theme, language, import, export and a backup.
 
 **The menu goes Base, My teams, Search, then the inventory:** Characters, Weapons, Artifacts. Own teams and the search come before the things teams are
-made of, as most tasks are done in a team. On a phone the inventory is one item, "Inventory", which opens the list looked at last; the three lists are
+made of, as most tasks are done in a team. Up to 1100 px wide the inventory is one item, "Inventory", which opens the list looked at last; the three lists are
 tabs above each of them.
 
 **A weapon's window has an address** (`#weapons/<key>`) and behaves as a character's does. It holds the own copies, each with its level,
@@ -63,7 +63,7 @@ leads to the character in that team, and one button there leads here. A card of 
   "Compare teams". The run (a strongest team, a better rotation, "Calculate more" of the Base) pauses together with its clock, so its time limit stays whole. It finishes the
   pieces in work first, so both may go for up to 9 s.
 - **A team's own DPS and its timeline never wait.**
-- **The sign before Settings** shows what goes now: a ring, the name, the time left, "+1" for those waiting; on a phone without the name. A press leads there. A run that has ended is "done" there until it
+- **The sign before Settings** shows what goes now: a ring, the name, the time left, "+1" for those waiting; up to 1100 px wide without the name. A press leads there. A run that has ended is "done" there until it
   is opened; one that was stopped is not mentioned.
 
 The code: `crates/app/ui/line.js` is the line and the sign, `answers.js` the questions about a team; the strongest team keeps its own results in `strongest.js`. A list of runs is

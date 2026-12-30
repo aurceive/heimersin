@@ -344,7 +344,7 @@ function speak(l) {
   route();
 }
 let turn = 0;
-/** The pages of the inventory. On a phone the menu has one item for them, and they are tabs of each other. */
+/** The pages of the inventory. Up to 1100 px wide the menu has one item for them, and they are tabs of each other. */
 const INVENTORY = [['characters', 'people', 'Characters'], ['weapons', 'blade', 'Weapons'], ['artifacts', 'flower', 'Artifacts']];
 let inventoryPage = 'characters'; // the one looked at last
 const inventoryTabs = now => h('nav', {class: 'tabs inventory-tabs', 'aria-label': T('Inventory')}, INVENTORY.map(([k, ic, n]) => h('a', {href: listHref(k), 'data-page': k, 'aria-current': k === now && 'page'}, icon(ic), T(n))));
@@ -359,7 +359,7 @@ function drawFrame() {
   const tab = (k, ic, n, count, on) => h('a', {class: k === 'base' && 'common', 'data-page': k, href: LISTS[k] ? listHref(k) : '#' + k, 'aria-current': on && 'page'}, icon(ic), h('span', {}, n), count != null && h('span', {class: 'count num'}, int(count)));
   const inventory = INVENTORY.some(x => x[0] === page);
   if (inventory) inventoryPage = page;
-  // own teams and the search come before the things they are made of; on a wide screen those are three items, on a phone one
+  // own teams and the search come before the things they are made of; on a wide screen those are three items, up to 1100 px one
   const things = INVENTORY.map(([k, ic, n]) => { const a = tab(k, ic, T(n), mine[k].length, page === k); a.classList.add('wide-only'); return a; });
   const one = tab(inventoryPage, 'bag', T('Inventory'), null, inventory);
   one.classList.add('phone-only');
