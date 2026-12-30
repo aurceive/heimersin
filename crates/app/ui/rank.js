@@ -141,7 +141,7 @@ function baseRanking(said, x, kind) {
     return h(worn ? 'button' : 'div', {...worn && {type: 'button', onclick: () => { if (!on) putBuild(c); }}, class: 'step rank-line' + (on ? ' on' : ''), style: tint(x.key), title: on ? T('Now') : also.length ? also.join(', ') : worn && T('Use: {0}', kind === 'sets' ? setsName(y) : weapon(y.weapon).name)},
       h('span', {class: 'tile small-tile r' + (kind === 'sets' ? 5 : arms[key]?.rarity || 4)}, kind === 'sets' ? picture('sets', key + '_flower') || picture('sets', key + '_circlet') || icon('flower') : picture('weapons', key) || icon('blade')),
       h('span', {class: 'cut'}, kind === 'sets' ? setsName(y) : weapon(y.weapon).name, kind === 'weapon' && h('span', {class: 'dim num'}, ` R${y.refine}`), owned(y) && [' ', icon('user', 'mine-mark')], also.length > 0 && h('span', {class: 'dim small also'}, also.join(', '))),
-      h('span', {class: 'num'}, h('b', {class: on || !d && !worn ? 'dim' : d > 0 ? 'good' : 'bad'}, on ? T('now') : !worn && !d ? T('best') : (d > 0 ? '+' : '') + pct(d))), h('i', {class: 'bar', style: `width:${c.mean / top * 100}%`}));
+      h('span', {class: 'num'}, h('b', {class: on || !d && !worn ? 'dim' : d > 0 ? 'good' : 'bad'}, on ? T('now') : !worn && !d ? T(kind === 'sets' ? 'best' : 'best|weapon') : (d > 0 ? '+' : '') + pct(d))), h('i', {class: 'bar', style: `width:${c.mean / top * 100}%`}));
   };
   const some = rankAll.has(open) ? shown : shown.slice(0, 8), of = contenders(x, kind).length, old = said.ref.engine !== meta.engine || said.ref.version !== meta.version;
   return [h('div', {class: 'rank-lines'}, some.map(line)),
