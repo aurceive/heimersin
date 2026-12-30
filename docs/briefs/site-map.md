@@ -1,7 +1,7 @@
 # Brief: the map of the site
 
 **Accepted by the user on 2026-12-30.** What stands on the site now is in [pages.md](../pages.md). When a step is built,
-its result moves there and leaves this file; the last step deletes it. The tasks are М2–М8 in the [backlog](../backlog.md#map-of-the-site).
+its result moves there and leaves this file; the last step deletes it. The tasks are М9–М14 in the [backlog](../backlog.md#map-of-the-site).
 
 ## Problem
 
