@@ -7,7 +7,7 @@ The Base for viewing, with calculations in the visitor's browser. It is static f
 | Feature | On the site |
 | --- | --- |
 | Base, characters, team pages | Same pages as in the app, data prepared at build time from `base/base.json` |
-| Round timeline, copying a config | Calculated by the WebAssembly module in the browser; numbers match the app to the last bit |
+| Fight timeline, copying a config | Calculated by the WebAssembly module in the browser; numbers match the app to the last bit |
 | "Calculate more" | Runs in the browser; results stay in that browser |
 | My teams | Copy from the Base, build, edit, delete; stored in that browser |
 | Characters, weapons and artifacts you own | Imported from a GOOD file or marked by hand; stored in that browser, in the app too |

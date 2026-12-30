@@ -1,6 +1,6 @@
 # Brief: the fight timeline as a tool
 
-For task У8 of the backlog, 2026-12-30. Written by `design-lead`, checked and corrected by the thread that ordered it, accepted by the design thread. **Waits for the user's word before it is built.**
+For task У8 of the backlog, 2026-12-30. Written by `design-lead`, checked and corrected by the thread that ordered it, accepted by the design thread. **Approved by the user on 2026-12-30 for steps 1 and 2:** one round opens first; named stacks and Play are not built now. Steps 3–6 are asked about after step 2.
 
 The pictures and the script named below are not in the repository: they are in the project's files, `interface/timeline`.
 
@@ -97,13 +97,13 @@ Add "fight timeline" and "wait" to `docs/terms.md`.
 
 One pull request each, useful alone. First wrong statements, then what every reader sees, then what an editor asks. New engine data comes only when there is a place to show it. If only two are ever built, build 1 and 2. If the user mostly edits, 5 may go before 4.
 
-**1. The whole fight, truthfully. Medium. Data: in the answer today.** The strip, one scrolling line, three scales, marks on rounds that differ, the timeline moved up on the Rotation tab. Existing details follow the round in view.
+**1. The whole fight, truthfully. Built 2026-12-30. Medium. Data: in the answer today.** The strip, one scrolling line, three scales, marks on rounds that differ, the timeline moved up on the Rotation tab. Existing details follow the round in view.
 - `columbina-illuga-linnea-zibai`: Columbina's burst in rounds 3 and 5 is 1 action away, both rounds are marked with the reason in words. `columbina-lauma-nahida-nefer`: rounds 3–6 have no mark.
 - Opens on round 2, with a letter on every block of the Nefer team.
 - Rotation tab at 1440×900 with two round cards: all four lanes visible without scrolling the page.
 - An edit keeps the scale and the place. At 375 px only the lanes scroll sideways.
 
-**2. Damage and energy in the lane of their character. Medium. Data: in the answer today.** Who deals damage while others act and whose energy is late, with 0 actions instead of 1.
+**2. Damage and energy in the lane of their character. Built 2026-12-30. Medium. Data: in the answer today.** Who deals damage while others act and whose energy is late, with 0 actions instead of 1.
 - Hits after a character leaves the field stand in their lane. Four lanes and the strip take at most 400 px; the histogram and the separate energy rows are gone.
 - Dragging the axis gives DPS, seconds and shares "in this fight"; the same works from the keyboard.
 - `bennett-fischl-xiangling-xingqiu` (1,186 hits) scrolls smoothly.
@@ -138,7 +138,7 @@ One pull request each, useful alone. First wrong statements, then what every rea
 
 ## 6. States
 
-Loading: a placeholder of the final height; while editing, the old timeline stays. Error: what failed, and the old timeline marked as old. Fewer than six rounds: "The fight stopped in round 4". No burst used: no energy line, same height of the lane. An empty stretch: "0 DPS". No reactions: "none".
+Loading: a placeholder of the final height; while editing, the old timeline stays. Error: what failed, and the old timeline marked as old. Fewer than six rounds: "The fight stopped in round 4". No burst in the rotation: no energy line, same height of the lane. A burst that is written but never came: the line stays, because it shows why. An empty stretch: "0 DPS". No reactions: "none".
 
 ## 7. Accepted as a whole when
 
