@@ -271,8 +271,10 @@ function armStats(x) {
 /** A value the way the game writes it: 46.6% or 4,780. */
 const figure = (k, v) => k.endsWith('_') ? point(v.toFixed(1)) + (lang === 'ru' ? '\u00a0%' : '%') : int(v);
 const statLine = (k, v, cls, ...more) => h('span', {class: 'stat ' + (cls || ''), title: stat(GOOD_STAT[k])?.replace(/%$/, '')}, statIcon(GOOD_STAT[k]), figure(k, v), more);
-const armFace = (x, plain) => h('div', {class: 'gear-face arm-face'}, h('div', {class: `pic r${arms[low(x.key)]?.rarity || 1}`}, picture('weapons', low(x.key)), !plain && [h('span', {class: 'chip-level'}, levelOf(x).join('/')), (arms[low(x.key)]?.rarity || 3) > 2 && h('span', {class: 'chip-refine'}, 'R' + x.refinement)]),
-  h('div', {class: 'arm-text'}, h('b', {}, weapon(low(x.key)).name), arms[low(x.key)] && h('span', {class: 'dim small'}, icon(arms[low(x.key)].class), T(KIND[arms[low(x.key)].class])), h('div', {class: 'row'}, armStats(x).map(([k, v]) => statLine(k, v)))));
+/** `plain` is a weapon that is nobody's copy: no level or refinement on the picture, `mark` may stand in their place;
+    `nameless` leaves the name out where the heading has it. */
+const armFace = (x, plain, mark, nameless) => h('div', {class: 'gear-face arm-face'}, h('div', {class: `pic r${arms[low(x.key)]?.rarity || 1}`}, picture('weapons', low(x.key)), !plain && [h('span', {class: 'chip-level'}, levelOf(x).join('/')), (arms[low(x.key)]?.rarity || 3) > 2 && h('span', {class: 'chip-refine'}, 'R' + x.refinement)], mark),
+  h('div', {class: 'arm-text'}, !nameless && h('b', {}, weapon(low(x.key)).name), arms[low(x.key)] && h('span', {class: 'dim small'}, icon(arms[low(x.key)].class), T(KIND[arms[low(x.key)].class])), h('div', {class: 'row'}, armStats(x).map(([k, v]) => statLine(k, v)))));
 const KIND = {sword: 'Sword', claymore: 'Claymore', polearm: 'Polearm', bow: 'Bow', catalyst: 'Catalyst'};
 const armView = {all: null, order: 'age', q: '', kind: new Set(), star: new Set(), worn: new Set(), lock: new Set(), sort: 'level', up: false, open: false};
 
@@ -298,7 +300,7 @@ function weaponWindow(k) {
   const copies = armCopies(k), teams = armTeams(k);
   dialog(h('div', {class: 'dialog-head'}, h('div', {class: 'row'}, h('h2', {class: 'row'}, icon(a.class), a.name), stars(a.rarity)), tool('close', T('Close'), shut)),
     h('div', {class: 'stack'},
-      h('div', {class: 'gear-card arm-about'}, armFace(gameArm(k), true), h('p', {class: 'dim small'}, T('At level {0}.', gameArm(k).level)), passive({key: k})),
+      h('div', {class: 'gear-card arm-about'}, armFace(gameArm(k), true, null, true), h('p', {class: 'dim small'}, T('At level {0}.', gameArm(k).level)), passive({key: k})),
       h('div', {class: 'row spread'}, h('h3', {}, T('Your copies'), h('span', {class: 'dim num'}, ' ' + copies.length)), act('plus', T('Add to inventory'), add)),
       copies.length ? h('div', {class: 'gear-six'}, copies.map(copy)) : empty(T('You do not have this weapon. The Base and your teams can use it all the same.')),
       h('h3', {title: T('Only the best build of every team is looked at.')}, T('In the best builds of the Base'), h('span', {class: 'dim num'}, ' ' + teams.length)),
@@ -312,7 +314,7 @@ function catalogArms(head) {
   const v = armView, box = h('div', {class: 'cards'}), all = Object.values(arms), atk = x => armStats(gameArm(x.key))[0]?.[1] || 0;
   const by = {age: (a, b) => -newer(a.key, b.key), star: (a, b) => a.rarity - b.rarity, atk: (a, b) => atk(a) - atk(b)};
   const order = {get sort() { return v.order; }, set sort(x) { v.order = x; }, get up() { return v.up; }, set up(x) { v.up = x; }};
-  const card = x => { const n = armCopies(x.key).length; return h('article', {class: 'gear-card' + (n ? '' : ' far')}, h('a', {class: 'cover', href: weaponHref(x.key) + listHref('weapons').slice('#weapons'.length), 'aria-label': x.name}), armFace(gameArm(x.key), true), n > 0 && h('div', {class: 'gear-bar still'}, h('span', {class: 'tag now'}, T('Yours: {0}', n)))); };
+  const card = x => { const n = armCopies(x.key).length; return h('article', {class: 'gear-card' + (n ? '' : ' far')}, h('a', {class: 'cover', href: weaponHref(x.key) + listHref('weapons').slice('#weapons'.length), 'aria-label': x.name}), armFace(gameArm(x.key), true, n > 0 && h('span', {class: 'chip-refine'}, T('Yours: {0}', n)))); };
   const reset = () => { Object.assign(v, {q: '', kind: new Set(), star: new Set()}); route(); };
   const fill = () => {
     const list = all.filter(x => called(x, v.q) && (!v.kind.size || v.kind.has(x.class)) && (!v.star.size || v.star.has(x.rarity))).sort((a, b) => (v.up ? 1 : -1) * by[v.order](a, b) || newer(a.key, b.key));
