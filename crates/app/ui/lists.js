@@ -85,10 +85,11 @@ function tilePick({title, list, search, on}) {
   });
   const leave = () => d.close();
   addEventListener('hashchange', leave);
-  d.addEventListener('close', () => { removeEventListener('hashchange', leave); d.remove(); });
+  d.addEventListener('close', () => { removeEventListener('hashchange', leave); d.remove(); syncGuard(); });
   fill();
   document.body.append(d);
   d.showModal();
+  syncGuard();
   const now = box.querySelector('[aria-pressed=true]');
   now?.scrollIntoView({block: 'center'});
   // on a phone the field would bring up the keyboard over the tiles

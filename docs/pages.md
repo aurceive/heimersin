@@ -49,6 +49,11 @@ Only what differs from the start is written. Changing them replaces the address,
 a team lead to a list as it was left; any other link without them shows the whole list. The view (cards or rows) and the open filter panel are
 preferences and stay out of the address.
 
+**Back returns and closes.** From a team, Back and the arrow of the page return to the same place of the Base and of My teams. A window without an
+address, such as that of an artifact, is closed by Back and the page stays. Back does not lead to a team deleted in the same visit: the list stands there.
+
+**A team that is being counted says so in My teams.** After a change the card shows "Calculating…" until the new number is there, then the number.
+
 **A character's window has an address** (`#characters/<key>`), for any character, owned or not; opening it adds nothing to the inventory. It stands
 over the page it was opened from, which stays as it was: Back or closing returns there, with its filters and scroll. Opened by the address alone,
 as after a reload, it stands over the list of characters, and closing still goes back to where it was opened from. Every mention of a character

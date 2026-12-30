@@ -295,7 +295,7 @@ function play() {
     e.busy = null;
     // the number goes to the lists too
     if (fresh(e) && 2 * e.result.whole >= e.result.each.length && own.some(x => x.id === e.id && !x.rating)) e.unsaved = true;
-    if (e.unsaved) keepNow(e);
+    if (e.unsaved) keepNow(e); else redrawOwn();
     if ($('status')) { drawStatus(); drawResult(); }
   };
   e.busy = run();
@@ -334,6 +334,7 @@ function dialog(...kids) {
     d.addEventListener('close', () => {
       // another window has taken its place
       if (d.open) return;
+      syncGuard();
       document.body.append($('tip'));
       d.about = null;
       if (windowAt()) leaveWindow();
@@ -346,6 +347,7 @@ function dialog(...kids) {
   $('hint')?.remove();
   d.replaceChildren(...kids.flat(9).filter(Boolean), tip);
   if (!d.open) d.showModal();
+  syncGuard();
 }
 /** The page behind the dialog is out of date and is redrawn when it closes. */
 let behind = false;
