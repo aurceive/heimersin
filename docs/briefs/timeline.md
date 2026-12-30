@@ -138,7 +138,7 @@ One pull request each, useful alone. First wrong statements, then what every rea
 
 ## 6. States
 
-Loading: a placeholder of the final height; while editing, the old timeline stays. Error: what failed, and the old timeline marked as old. Fewer than six rounds: "The fight stopped in round 4". No burst used: no energy line, same height of the lane. An empty stretch: "0 DPS". No reactions: "none".
+Loading: a placeholder of the final height; while editing, the old timeline stays. Error: what failed, and the old timeline marked as old. Fewer than six rounds: "The fight stopped in round 4". No burst in the rotation: no energy line, same height of the lane. A burst that is written but never came: the line stays, because it shows why. An empty stretch: "0 DPS". No reactions: "none".
 
 ## 7. Accepted as a whole when
 
