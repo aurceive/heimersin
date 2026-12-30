@@ -17,13 +17,19 @@ sections, and direct buttons lead across. Shared things have their own color.
 | **Search**: Strongest team | `#search/team?who=<characters>&main=<one of them>&level=<level>` | the best teams of owned characters around the chosen ones, with rotations ([search/teams.md](search/teams.md)); the last five searches are kept in the browser |
 | **Search**: Rotation | `#search/rotation` | the running search for a rotation. `#search` opens the search that runs, or else the last one |
 | **Characters** | `#characters` | the whole catalog, own characters marked |
-| **Weapons**, **Artifacts** | `#weapons`, `#artifacts` | the inventory |
+| **Weapons** | `#weapons` | the whole catalog, own copies marked; "Mine" lists the copies |
+| **Artifacts** | `#artifacts` | the inventory |
 
 Settings are a menu in the header: theme, language, import, export and a backup.
 
 **The menu goes Base, My teams, Search, then the inventory:** Characters, Weapons, Artifacts. Own teams and the search come before the things teams are
 made of, as most tasks are done in a team. On a phone the inventory is one item, "Inventory", which opens the list looked at last; the three lists are
 tabs above each of them.
+
+**A weapon's window has an address** (`#weapons/<key>`) and behaves as a character's does. It holds the own copies, each with its level,
+refinement, wearer and lock changed right there, a button to add one, and the teams of the Base that have the weapon in their best build (other
+calculated builds are not looked at). Leading here: a card in either view of "Weapons", the weapon on a card of a team of the Base, the weapon in the
+ranking of a character of a Base team, "Weapon page" in a character's window. Inside an own team a press on a weapon still changes it.
 
 **The lists keep their search, filters and order in the address** (`#weapons?q=sky&star=5`): a reload keeps them and a link shows the same list.
 Only what differs from the start is written. Changing them replaces the address, so Back leaves the list at once. The menu and the back buttons of

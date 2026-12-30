@@ -57,19 +57,19 @@ function buildStats(x) {
   for (const k of ['hp', 'atk', 'def']) { v[k] = from[k] * (1 + (v[k + '_'] || 0) / 100) + (v[k] || 0); delete v[k + '_']; }
   return v;
 }
-const armTile = x => h('span', {class: 'tile r' + (weapon(x.weapon).rarity || arms[x.weapon]?.rarity || 3), title: `${weapon(x.weapon).name}, R${x.refine}`}, picture('weapons', x.weapon), h('b', {}, 'R' + x.refine));
+const armTile = (x, lead) => h(lead && arms[x.weapon] ? 'a' : 'span', {class: 'tile r' + (weapon(x.weapon).rarity || arms[x.weapon]?.rarity || 3), href: lead && arms[x.weapon] && weaponHref(x.weapon), 'aria-label': lead && `${weapon(x.weapon).name}, R${x.refine}`, title: `${weapon(x.weapon).name}, R${x.refine}`}, picture('weapons', x.weapon), h('b', {}, 'R' + x.refine));
 const suitTile = p => h('span', {class: 'tile suit', title: `${p.count}× ${setName(p.key)}`}, picture('sets', p.key + '_flower') || picture('sets', p.key + '_circlet') || icon('flower'), h('b', {}, p.count));
 /** A character in a team's card: a part of the common strip of portraits, and the gear below it if it is known. In a `mixed` team it is marked
     where the build comes from. The level is written only when it is not 90. */
-const memTile = (x, to, mixed) => {
+const memTile = (x, to, mixed, gear) => {
   const c = character(x.key), from = mixed && KINDS[x.linked ? 'mine' : 'free'], level = (x.level || [90])[0];
   return h('span', {class: 'mem', style: tint(x.key)},
     h(to ? 'a' : 'span', {href: to?.(x.key), 'aria-label': to && c.name, class: 'mem-pic', title: c.name + (from ? '. ' + T(from[1]) : '')}, picture('characters', twinKey(x.key)) || h('b', {class: 'letter'}, c.name[0]), x.cons != null && level !== 90 && h('span', {class: 'mem-level'}, T('Lv.'), ' ', level),
       icon(c.element), h('strong', {}, from && icon(from[0]), h('span', {class: 'cut'}, c.name), x.cons != null && h('small', {}, T('C{0}', x.cons)))),
-    x.weapon && h('span', {class: 'mem-gear'}, armTile(x), (x.sets || []).map(suitTile)), x.weapon && h('span', {class: 'mem-mains'}, [['Sands', x.sands], ['Goblet', x.goblet], ['Circlet', x.circlet]].map(([n, k]) => k && h('span', {title: `${T(n)}: ${stat(k)}`}, statIcon(k)))));
+    x.weapon && h('span', {class: 'mem-gear'}, armTile(x, gear), (x.sets || []).map(suitTile)), x.weapon && h('span', {class: 'mem-mains'}, [['Sands', x.sands], ['Goblet', x.goblet], ['Circlet', x.circlet]].map(([n, k]) => k && h('span', {title: `${T(n)}: ${stat(k)}`}, statIcon(k)))));
 };
 /** Four portraits as one strip. */
-const four = (characters, to, mixed) => h('span', {class: 'four'}, characters.map(x => memTile(x, to, mixed)));
+const four = (characters, to, mixed, gear) => h('span', {class: 'four'}, characters.map(x => memTile(x, to, mixed, gear)));
 
 /** Which set is on which slot: the goblet is the piece that usually comes from elsewhere. */
 function suitOf(x, slot) {
@@ -114,11 +114,11 @@ function teamBar(v, teams, sorts, fill) {
 }
 /** A team in a list. `characters` are builds or just keys, `foot` what stands below, `acts` its buttons,
     `to` gives the address of a character in the team, for the portraits. */
-function teamCard({href, to, name, title, characters, dps: n, old, mixed, foot, acts, cls = ''}) {
+function teamCard({href, to, gear: lead, name, title, characters, dps: n, old, mixed, foot, acts, cls = ''}) {
   const keys = characters.map(x => x.key), got = keys.filter(mineCharacter).length, cover = h('a', {class: 'cover', href, 'aria-label': name}), score = n != null ? h('span', {class: 'score', title: old && T('The inventory has changed since. Open the team to calculate it again.')}, h('b', {class: 'dps' + (old ? ' old' : '')}, int(n)), h('span', {class: 'dim'}, ' DPS')) : h('span', {class: 'dim'}, T('not calculated yet'));
   const have = mine.characters.length > 0 && h('span', {class: 'have ' + (got === keys.length ? 'good' : 'dim'), title: T('Characters you have')}, icon('user'), `${got}/${keys.length}`);
   if (rowView) return h('article', {class: 'team-row ' + cls}, cover, h('span', {class: 'faces'}, keys.map(k => to ? h('a', {href: to(k), 'aria-label': character(k).name, title: character(k).name}, face(k, 'round')) : face(k, 'round'))), h('span', {class: 'cut'}, h('b', {}, title || teamNames(keys)), title && h('span', {class: 'dim small'}, ' ' + teamNames(keys))), resonanceLine(keys), have, h('span', {class: 'dim small'}, foot), score, acts && h('span', {class: 'row acts'}, acts));
-  return h('article', {class: 'card team ' + cls}, cover, title && h('h2', {class: 'cut'}, title), four(characters, to, mixed), h('div', {class: 'row spread'}, score, h('span', {class: 'dim'}, foot)), h('div', {class: 'row spread team-foot'}, resonanceLine(keys), h('span', {class: 'row acts'}, have, acts)));
+  return h('article', {class: 'card team ' + cls}, cover, title && h('h2', {class: 'cut'}, title), four(characters, to, mixed, lead), h('div', {class: 'row spread'}, score, h('span', {class: 'dim'}, foot)), h('div', {class: 'row spread team-foot'}, resonanceLine(keys), h('span', {class: 'row acts'}, have, acts)));
 }
 const teamList = list => h('div', {class: rowView ? 'team-rows' : 'teams'}, list);
 
@@ -129,7 +129,7 @@ function baseTeamCard(s, b) {
   const gear = s.characters.map(k => b.gear?.find(x => teamKey(x.key) === k) || {key: k}), at = levelKey(b.level);
   // the card is the team: its portraits lead to the character in it
   const address = k => '#base/' + s.id + (k ? '/' + teamKey(k) : '') + (at ? '?' + new URLSearchParams({l: at}) : '');
-  return teamCard({href: address(), name: teamNames(s.characters), characters: gear, to: address, dps: b.mean, foot: [at && h('span', {title: levelName(at)}, levelName(at), ' · '), many(s.rotations, 'rotation', 'rotations')],
+  return teamCard({href: address(), name: teamNames(s.characters), characters: gear, to: address, gear: true, dps: b.mean, foot: [at && h('span', {title: levelName(at)}, levelName(at), ' · '), many(s.rotations, 'rotation', 'rotations')],
     acts: tool('copy', T('Copy to My teams'), guard(async () => { const d = await baseTeam(s.id), c = d.calcs.filter(c => c.energy === b.energy && levelKey(c.level) === at).sort((x, y) => y.mean - x.mean)[0], r = d.rotations.find(r => r.id === c.rotation), rows = d.rotations.map(r => ({r, m: Math.max(0, ...d.calcs.filter(x => x.rotation === r.id && x.energy === c.energy && levelKey(x.level) === at).map(x => x.mean))})).sort((x, y) => y.m - x.m); await take({r, c, n: rows.findIndex(x => x.r === r) + 1}); }))});
 }
 function pageTeams() {
