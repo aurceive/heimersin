@@ -160,7 +160,7 @@ function keepList() {
   if (under !== null || at().path[1] || !LISTS[page]) return;
   const to = listHref(page);
   if (to !== location.hash && !(page === 'base' && to === '#base' && !location.hash)) history.replaceState(history.state, '', to);
-  $('nav').querySelector(`[data-page="${page}"]`)?.setAttribute('href', to);
+  for (const a of document.querySelectorAll(`a[data-page="${page}"]`)) a.setAttribute('href', to);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -402,6 +402,10 @@ function speak(l) {
   route();
 }
 let turn = 0;
+/** The pages of the inventory. On a phone the menu has one item for them, and they are tabs of each other. */
+const INVENTORY = [['characters', 'people', 'Characters'], ['weapons', 'blade', 'Weapons'], ['artifacts', 'flower', 'Artifacts']];
+let inventoryPage = 'characters'; // the one looked at last
+const inventoryTabs = now => h('nav', {class: 'tabs inventory-tabs', 'aria-label': T('Inventory')}, INVENTORY.map(([k, ic, n]) => h('a', {href: listHref(k), 'data-page': k, 'aria-current': k === now && 'page'}, icon(ic), T(n))));
 /** Everything around the page: menu, language, theme. */
 function drawFrame() {
   const page = at().path[0] || 'base';
@@ -411,13 +415,17 @@ function drawFrame() {
   $('foot').textContent = T(FOOT);
   $('nav').setAttribute('aria-label', T('Sections'));
   const tab = (k, ic, n, count, on) => h('a', {class: k === 'base' && 'common', id: k === 'search' && 'searching', 'data-page': k, href: LISTS[k] ? listHref(k) : '#' + k, 'aria-current': on && 'page'}, icon(ic), h('span', {}, n), count != null && h('span', {class: 'count num'}, int(count)));
+  const inventory = INVENTORY.some(x => x[0] === page);
+  if (inventory) inventoryPage = page;
+  // own teams and the search come before the things they are made of; on a wide screen those are three items, on a phone one
+  const things = INVENTORY.map(([k, ic, n]) => { const a = tab(k, ic, T(n), mine[k].length, page === k); a.classList.add('wide-only'); return a; });
+  const one = tab(inventoryPage, 'bag', T('Inventory'), null, inventory);
+  one.classList.add('phone-only');
   $('nav').replaceChildren(
     tab('base', 'base', T('Base'), baseTeams?.length, page === 'base'),
-    tab('characters', 'people', T('Characters'), mine.characters.length, page === 'characters'),
-    tab('weapons', 'blade', T('Weapons'), mine.weapons.length, page === 'weapons'),
-    tab('artifacts', 'flower', T('Artifacts'), mine.artifacts.length, page === 'artifacts'),
     tab('own', 'team', T('My teams'), own.length, page === 'own' || page === 'edit'),
     tab('search', 'search', searchTitle(), null, page === 'search'),
+    h('i', {class: 'menu-line', 'aria-hidden': 'true'}), ...things, one,
     ...counting.on ? [h('span', {class: 'busy small'}, T('Calculating: {0} of {1}', counting.done, counting.all))] : []);
   const old = localStorage.getItem('mine:copy');
   $('settings').replaceChildren(h('button', {type: 'button', 'aria-haspopup': 'true', 'aria-label': T('Settings'), onclick: e => openMenu(e.currentTarget, [
@@ -425,7 +433,7 @@ function drawFrame() {
     T('Theme'), ...[['dark', T('Dark')], ['light', T('Light')]].map(([k, n]) => ({text: n, now: light === (k === 'light'), on: () => { localStorage.setItem('theme', k); route(); }})), null,
     T('Your characters, weapons and artifacts'), {icon: 'upload', text: T('Import'), on: importMine}, ...hasMine() ? [{icon: 'download', text: T('Export'), note: old && T('there are changes'), on: exportMine}] : [], ...hasMine() || own.length ? [{icon: 'copy', text: T('Back up everything'), note: many(own.length, 'team', 'teams'), on: backUp}] : []])}, icon('gear'), h('span', {}, T('Settings')), icon('down'), old && h('i', {class: 'dot'})));
   // on a phone the menu is wider than the screen
-  const n = $('nav'), on = n.querySelector('[aria-current]');
+  const n = $('nav'), on = [...n.querySelectorAll('[aria-current]')].find(x => x.offsetWidth);
   if (on) n.scrollLeft = on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2;
 }
 async function route() {
@@ -452,6 +460,8 @@ onCount = end => {
 };
 addEventListener('beforeunload', e => { if (counting.on || job?.running || hunt?.running) e.preventDefault(); });
 addEventListener('hashchange', e => {
+  // still loading: the start draws whatever the address says by then
+  if (!meta) return;
   const old = new URL(e.oldURL).hash, k = windowAt();
   if (k) {
     // a new entry: remember the page it was opened from, so that closing goes back to it

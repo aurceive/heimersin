@@ -65,7 +65,6 @@ Each step is useful alone. A wrong thing goes first, then what makes later steps
 | Step | Task | Size |
 | --- | --- | --- |
 | 1 | М1, the links of a new team led to an empty editor: fixed in #97 | small |
-| 3 | М4 order of the navigation, Inventory on a phone | medium |
 | 4 | М5 Search as a place for questions and runs, together with У3; needs a brief of its own | large |
 | 5 | М6 one skeleton for both kinds of teams; М7 rankings of the Base in an own team | large |
 | 6 | М8 weapons as a catalog; then a walk through the whole map by the five rules, for the small flaws that are left | medium |
@@ -74,7 +73,6 @@ Each step is useful alone. A wrong thing goes first, then what makes later steps
 
 ## What gets longer
 
-- On a phone, tasks 7, 8 and 11 take one more action when they start outside the inventory.
 - What raises the damage, Who else could play and What to pull for move from the foot of the Team tab to a tab: one press instead of scrolling.
 
 ## Rejected

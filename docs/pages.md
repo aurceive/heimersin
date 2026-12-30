@@ -12,14 +12,18 @@ sections, and direct buttons lead across. Shared things have their own color.
 | --- | --- | --- |
 | **Base** | `#base` | teams of the base with their best DPS, filtered by character |
 | A team of the base | `#base/<team>/<tab>` | tabs: Team, one per character, Calculations |
-| **Characters** | `#characters` | the whole catalog, own characters marked |
-| **Weapons**, **Artifacts** | `#weapons`, `#artifacts` | the inventory |
 | **My teams** | `#own` | own teams in three groups by their [kind](#kinds-of-teams); variants of one kind on the same characters are one stack |
 | An own team | `#edit/<variant>/<tab>` | tabs: Team, one per character, Rotation; several rotations can be kept there, one is chosen |
 | **Search**: Strongest team | `#search/team?who=<characters>&main=<one of them>&level=<level>` | the best teams of owned characters around the chosen ones, with rotations ([search/teams.md](search/teams.md)); the last five searches are kept in the browser |
 | **Search**: Rotation | `#search/rotation` | the running search for a rotation. `#search` opens the search that runs, or else the last one |
+| **Characters** | `#characters` | the whole catalog, own characters marked |
+| **Weapons**, **Artifacts** | `#weapons`, `#artifacts` | the inventory |
 
 Settings are a menu in the header: theme, language, import, export and a backup.
+
+**The menu goes Base, My teams, Search, then the inventory:** Characters, Weapons, Artifacts. Own teams and the search come before the things teams are
+made of, as most tasks are done in a team. On a phone the inventory is one item, "Inventory", which opens the list looked at last; the three lists are
+tabs above each of them.
 
 **The lists keep their search, filters and order in the address** (`#weapons?q=sky&star=5`): a reload keeps them and a link shows the same list.
 Only what differs from the start is written. Changing them replaces the address, so Back leaves the list at once. The menu and the back buttons of
