@@ -13,7 +13,7 @@ sections, and direct buttons lead across. Shared things have their own color.
 | **Base** | `#base` | teams of the base with their best DPS, filtered by character |
 | A team of the base | `#base/<team>/<tab>` | tabs: Team, one per character, Calculations |
 | **My teams** | `#own` | own teams in three groups by their [kind](#kinds-of-teams); variants of one kind on the same characters are one stack |
-| An own team | `#edit/<variant>/<tab>` | tabs: Team, one per character, Rotation; several rotations can be kept there, one is chosen |
+| An own team | `#edit/<variant>/<tab>` | tabs: Team, one per character, Rotation, Analysis. Rotations are kept on Rotation and, when there are several, one is chosen there or on Team. Analysis has the questions about the whole team: what raises its damage, what to pull for, how good the artifacts are, who else could play |
 | **Search** | `#search` | the two searches and the [list of their runs](#runs) |
 | A strongest team | `#search/team?who=<characters>&main=<one of them>&level=<level>` | the best teams of owned characters around the chosen ones, with rotations ([search/teams.md](search/teams.md)) |
 | A better rotation | `#search/rotation/<run>` | one run: its team, the result, the attempts. It exists only in the browser that made it |
@@ -22,6 +22,10 @@ sections, and direct buttons lead across. Shared things have their own color.
 | **Artifacts** | `#artifacts` | the inventory |
 
 Settings are a menu in the header: theme, language, import, export and a backup.
+
+**The header of an own team** keeps its seven tabs in sight. Where they do not fit, the characters who are not open show their portrait alone; on a phone
+every character does, and Team, Rotation and Analysis are named under their icons. "Duplicate" and "Delete" are in "More". A copy made from the Base
+has no own artifacts, so "How good the artifacts are" appears once a character wears pieces of the inventory.
 
 **The menu goes Base, My teams, Search, then the inventory:** Characters, Weapons, Artifacts. Own teams and the search come before the things teams are
 made of, as most tasks are done in a team. Up to 1100 px wide the inventory is one item, "Inventory", which opens the list looked at last; the three lists are
