@@ -2,7 +2,7 @@
 
 Start with the [overview](overview.md): what exists, what is proven, what is missing.
 
-The documents are grouped by the kind of knowledge they hold; [workflow.md](workflow.md#nine-kinds-of-knowledge) explains the nine kinds. The reasons for a
+The documents are grouped by the kind of knowledge they hold; [knowledge.md](knowledge.md) explains the nine kinds. The reasons for a
 choice stay beside the choice. The documents about the present state were checked against the code and the data on 2026-12-29. Old measurements were not run again.
 Older documents are in Russian.
 
@@ -29,6 +29,7 @@ Older documents are in Russian.
 | Document | About |
 | --- | --- |
 | [CLAUDE.md](../CLAUDE.md), [workflow.md](workflow.md) | Rules of work, roles, skills |
+| [knowledge.md](knowledge.md) | The nine kinds of knowledge and how to tell them apart |
 | [design.md](design.md) | Principles of the interface and the screen checklist |
 | [porting.md](porting.md) | Adding a character, a weapon or a set |
 | [terms.md](terms.md) | One name for each thing, in English and Russian |
