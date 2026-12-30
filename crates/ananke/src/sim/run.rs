@@ -328,7 +328,8 @@ impl Sim {
         // смена на того, кто уже на поле, — не нажатие
         if self.lag.span.1 > 0 && !(next.action == Action::Swap && next.char == self.player.active) {
             let round = self.rotations.closed.len() as u32;
-            self.run.pre_action_delay += self.lag.next(round, next.char, next.action as u32);
+            let name = super::Lag::name(&self.chars[next.char].key);
+            self.run.pre_action_delay += self.lag.next(round, next.char, name, next.action as u32);
         }
         self.run.queue.push(next);
         self.run.queued_at = self.f;

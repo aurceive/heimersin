@@ -218,10 +218,11 @@ fn the_server_serves_only_its_page() {
     assert_eq!(e["id"], "record:user/best");
     let model = e["model"].clone();
 
-    // the rating matches the number in the record file: the same check rolls
+    // the rating matches the number in the record file; a record by an earlier version of the engine agrees within its error
     let r = s.post("/api/eval", &json!({"items": [model], "lag": [0, 10], "rolls": 300, "detail": true})).unwrap();
     let mean = r[0]["mean"].as_f64().unwrap();
-    assert!((mean - e["rating"]["mean"].as_f64().unwrap()).abs() < 1.0, "{mean}");
+    let error = r[0]["se"].as_f64().unwrap().hypot(e["rating"]["se"].as_f64().unwrap());
+    assert!((mean - e["rating"]["mean"].as_f64().unwrap()).abs() < 5.0 * error, "{mean}");
     let d = &r[0]["detail"];
     let sum: f64 = d["characters"].as_object().unwrap().values().map(|x| x.as_f64().unwrap()).sum();
     assert!((sum - 1.0).abs() < 1e-9);
@@ -311,7 +312,9 @@ fn the_base_is_served_and_can_be_taken() {
     let mine = s.post("/api/save", &json!({"id": null, "name": "from the base", "model": model, "rating": {"mean": c["mean"], "se": c["se"], "lag": [0, 10]}})).unwrap();
     assert_eq!(get(&format!("/api/variant?id={}", mine["id"].as_str().unwrap()))["model"], model);
     let v = s.post("/api/eval", &json!({"items": [model], "lag": [0, 10], "rolls": 300, "detail": false})).unwrap();
-    assert_eq!(v[0]["mean"], c["mean"]);
+    // the same number as the base would write today; the stored one may be by an earlier version of the engine
+    let (rotation, calc): (base::data::Rotation, base::data::Calc) = (serde_json::from_value(r.clone()).unwrap(), serde_json::from_value(c.clone()).unwrap());
+    assert_eq!(v[0]["mean"], json!(base::count::play(&rotation, &calc.model(&rotation), "").unwrap().mean));
     assert_eq!(s.get("/api/team?id=nobody").0, 400);
     // the reference knows every character in the game, not only those ananke supports
     let meta = get("/api/meta");

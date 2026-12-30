@@ -186,7 +186,8 @@ fn table_equals_formulas() {
 #[test]
 fn table_is_made_in_time() {
     for team in ["user", "flins", "sandrone"] {
-        let m = Measure::new(14400, 6).energy(480, 720, 8, CHECK_SEED);
+        // as many rolls as the page fits artifacts on: with fewer, chance decides whether the table is short enough to be worth it
+        let m = Measure::new(14400, 6).energy(480, 720, 24, CHECK_SEED);
         let j = Journal::new(&m, &config(team)).expect("journal");
         let still: Vec<bool> = (0..j.base.len()).map(|i| i >= ananke::stats::FULL_STATS).collect();
         let mut buf = vec![];
