@@ -50,7 +50,6 @@ The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.
 
 | № | Task | Done when |
 | --- | --- | --- |
-| М3 | A character has no address; owners in Weapons and Artifacts lead to "Who wears it" | `#characters/<key>` opens the window, Back closes it, every mention outside a team leads there |
 | М4 | Own teams stand fifth in the navigation, after three lists; on a phone they are out of sight | Base, My teams, Search, then the inventory; on a phone the inventory is one item |
 | М5 | Search has nothing to start and forgets its runs on reload. With У3; needs a brief | one rule for all long calculations, and a list of runs with their teams |
 | М6 | A team of the Base and an own one have different tabs | the same tabs in the same order, copying keeps the tab |

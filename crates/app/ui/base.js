@@ -83,7 +83,7 @@ function peak(s) {
 // Addresses: #base, #base/<team>/<tab>?r=<rotation>&e=<energy>&l=<level>, #characters, #own, #edit/<variant>/<tab>
 
 // The query is decoded by URLSearchParams only: a search text may have `&` or `?` in it.
-const at = (hash = location.hash) => { const [p, ...q] = hash.slice(1).split('?'); return {path: decodeURIComponent(p).split('/'), q: new URLSearchParams(q.join('?'))}; };
+const at = (hash = under ?? location.hash) => { const [p, ...q] = hash.slice(1).split('?'); return {path: decodeURIComponent(p).split('/'), q: new URLSearchParams(q.join('?'))}; };
 function link(path, q = {}) {
   const u = new URLSearchParams(at().q);
   for (const [k, v] of Object.entries(q)) { if (v == null || v === '' || v === false) u.delete(k); else u.set(k, v === true ? '1' : v); }
@@ -92,6 +92,22 @@ function link(path, q = {}) {
 }
 const go = u => { location.hash = u.slice(1); };
 const here = q => link(at().path.join('/'), q);
+
+// --- A character's window has an address, #characters/<key>. It stands over the page it was opened from, which stays as
+// it was: that page is still the one `at()` tells about. Opened by the address alone, it stands over the list of characters.
+
+/** The page behind the window, if the window was opened from one. */
+let under = null;
+const characterHref = k => '#characters/' + teamKey(k);
+/** The character whose window the address asks for. */
+const windowAt = (hash = location.hash) => { const {path} = at(hash); return path[0] === 'characters' && everyone[path[1]] ? path[1] : null; };
+/** The window was closed by itself: the address follows. Its entry remembers the page it was opened from. */
+function leaveWindow() {
+  if (history.state?.over !== undefined) return history.back();
+  history.replaceState(null, '', listHref('characters'));
+  if (behind) { behind = false; route(); } else { drawFrame(); nameTab(); }
+}
+const nameTab = (name = $('main').querySelector('h1')?.textContent) => { document.title = (name || 'heimersin') + ' — heimersin'; };
 
 // --- Lists keep their filters and order in the address (docs/pages.md): `#weapons?q=sky&star=5`. Only what differs from the
 // start is written. The address is replaced, never added to, so that Back does not go through every change.
@@ -119,14 +135,18 @@ function listHref(page) {
   const s = u.toString();
   return '#' + page + (s ? '?' + s : '');
 }
+const CHOICES = {el: () => ELEMENT, kind: () => CLASS, slot: () => SLOT, main: () => GOOD_STAT, sub: () => ROLL, count: () => ROLL};
 /** Set a list as the address says; what it does not name is as at the start. */
 function readList() {
-  const {path, q} = at(), list = !path[1] && LISTS[path[0] || 'base'];
+  const {path, q} = at(), page = path[0] || 'base', list = (!path[1] || page === 'characters') && LISTS[page];
   if (!list) return;
+  if (path[1] && !everyone[path[1]]) history.replaceState(null, '', '#characters' + (q.size ? '?' + q : ''));
   const {v, fields, start} = list;
   for (const [f, [name, kind, allowed]] of Object.entries(fields)) {
     const s = q.get(name), some = () => s ? s.split(',') : [];
-    v[f] = kind === 'set' ? new Set(some()) : kind === 'nums' ? new Set(some().map(Number)) : kind === 'bools' ? new Set(some().map(x => x === 'true'))
+    // what is not among the choices is dropped, or the list would be empty for no visible reason
+    const known = x => !CHOICES[f] || Object.hasOwn(CHOICES[f](), x);
+    v[f] = kind === 'set' ? new Set(some().filter(known)) : kind === 'nums' ? new Set(some().map(Number).filter(n => Number.isInteger(n) && n > 0 && n < 6)) : kind === 'bools' ? new Set(some().filter(x => x === 'true' || x === 'false').map(x => x === 'true'))
       : kind === 'flag' ? s === '1' : kind === 'show' ? (s === 'all' ? true : s === 'mine' ? false : null)
       : kind === 'num' ? (s == null || Number.isNaN(+s) ? start[f] : +s) : kind === 'one' ? (allowed.includes(s) ? s : start[f]) : s ?? '';
   }
@@ -136,7 +156,8 @@ function readList() {
 /** Write the list that is on the screen into its address. */
 function keepList() {
   const page = at().path[0] || 'base';
-  if (at().path[1] || !LISTS[page]) return;
+  // while a window is open, the address is the window's
+  if (under !== null || at().path[1] || !LISTS[page]) return;
   const to = listHref(page);
   if (to !== location.hash && !(page === 'base' && to === '#base' && !location.hash)) history.replaceState(history.state, '', to);
   $('nav').querySelector(`[data-page="${page}"]`)?.setAttribute('href', to);
@@ -419,7 +440,7 @@ async function route() {
   if (t !== turn) return;
   $('main').replaceChildren(...v.flat().filter(Boolean));
   drawEditor();
-  document.title = ($('main').querySelector('h1')?.textContent || 'heimersin') + ' — heimersin';
+  nameTab(windowAt() && character(windowAt()).name);
 }
 // progress: in full on its own tab, as a line in the menu elsewhere
 let drawn = 0;
@@ -431,9 +452,26 @@ onCount = end => {
 };
 addEventListener('beforeunload', e => { if (counting.on || job?.running || hunt?.running) e.preventDefault(); });
 addEventListener('hashchange', e => {
+  const old = new URL(e.oldURL).hash, k = windowAt();
+  if (k) {
+    // a new entry: remember the page it was opened from, so that closing goes back to it
+    if (!history.state && !windowAt(old)) history.replaceState({over: old}, '');
+    if (history.state?.over === old) under = old;
+    // reached through the history from elsewhere: the page on the screen is not the one behind it
+    else if (!windowAt(old)) { under = null; readList(); route(); }
+    ownCharacter(k);
+    drawFrame();
+    nameTab(character(k).name);
+    return;
+  }
+  const back = under !== null && location.hash === under;
+  under = null;
+  // the page is still there, as it was left
+  if (back && !behind) { drawFrame(); nameTab(); return; }
+  behind = false;
   const place = u => (u.split('#')[1] || '').split('?')[0];
   readList();
-  route().then(() => { if (place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); });
+  route().then(() => { if (!back && place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); });
 });
 (async () => {
   try {
@@ -448,6 +486,7 @@ addEventListener('hashchange', e => {
     oldDrafts();
     readList();
     await route();
+    if (windowAt()) ownCharacter(windowAt());
   } catch (e) {
     $('main').replaceChildren(h('h1', {}, T('Something went wrong')), h('p', {}, e.message));
   }
