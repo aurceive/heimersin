@@ -70,21 +70,38 @@ Rules:
 | What users do and how many actions it takes | [scenarios.md](scenarios.md) |
 | How one part is built | the document of that part, or a comment in its code |
 | Comparison with other programs | [interface.md](interface.md) and the documents it links to |
-| Who reviews and by what criteria | [.claude/agents](../.claude/agents) |
+| Who decides on the interface, who reviews it, by what criteria | [.claude/agents](../.claude/agents) |
+| How one planned change should work, until it is built | [briefs](briefs) |
 | Skills taken from others | [.claude/skills](../.claude/skills/README.md) |
 
 One fact lives in one place; other places link to it. A general document holds principles. A function
 name, a pixel value or a dated measurement belongs next to what it describes, where it will be noticed
 when it changes.
 
+## Who does what in the interface
+
+| Role | Decides or checks | When |
+| --- | --- | --- |
+| `design-lead`, an agent on Opus | what to change, in what order and how it should work | **inspection:** when the next work on the interface is chosen, or after several changes to one part; **brief:** before a new screen or a reworked user task |
+| the author, any thread | how to build it | |
+| `interface-reviewer`, an agent on Sonnet | whether the finished change works and matches the brief | before the pull request |
+
+- Neither agent edits files or sees the reasoning of the author. The thread that called `design-lead` repeats its main findings before writing them to [backlog.md](backlog.md): agents of this kind report some things that are not so.
+- A brief is kept in [briefs](briefs) until it is built. The pull request that finishes it deletes it and says where it departed from it and why.
+- An inspection costs 15–20 minutes and about 180 thousand tokens, so it is not run for every change.
+- What the user says goes above what the lead says. A choice that changes what the product is goes to the user.
+
+Why two roles: on 2026-12-30 both were given the site as it was before #89. Of the two problems the user had met there, the reviewer saw one (progress without an end) and called it minor. The lead on Opus saw both and
+that stopping loses the result, the lead on Sonnet did not see that the pick was hidden in a menu. One run each, and the instructions of the lead were written knowing these problems, so this is a hint and not a proof.
+
 ## A visible change to the interface
 
-1. Ask in what situation a user needs it, and which user task it serves.
+1. Ask in what situation a user needs it, and which user task it serves. For a new screen or a reworked task, take a brief from `design-lead`, unless there is one.
 2. Build it. The skills help where they fit: `ui-research` before building something new,
    `frontend-design` for its look, `break-ui` and `web-interface-guidelines` to check it.
 3. Go through the screen checklist in [design.md](design.md).
 4. For a new screen or a changed user task, run the `interface-reviewer` agent on the running app:
-   the address, the screens and the task, without the story of how it was made. Fix what it calls
+   the address, the screens, the task and the brief if there is one, without the story of how it was made. Fix what it calls
    blockers and important, and check again. Two rounds at most; what is left goes into the pull request.
 
 A small fix needs only the checklist items it touches.

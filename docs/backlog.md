@@ -31,6 +31,19 @@ and pull requests refer to them.
 | Д9 | Write the source and refinement of the available weapons that ananke has learned but `gear.rs` does not list ([v1.md](v1.md)) | the Base accepts them |
 | Д10 | Four-star sets in the search and the ranking | |
 
+## Interface
+
+Found by the `design-lead` agent on 2026-12-30, in order of importance. A brief says how it should work and when it is done; without one, ask for it first if the work is more than small.
+
+| № | Task | Done when |
+| --- | --- | --- |
+| У1 | Substituted gear stays marked after an edit or an artifact pick | [brief](briefs/main-number.md), part A |
+| У2 | A ready rotation gives the number it promised, and the percentage says what it is compared with | [brief](briefs/main-number.md), part B |
+| У3 | "Who else could play" and "What to pull for" show the best so far, the time left, and keep it after Stop. Now Stop throws everything away, and a full run takes over two minutes | nothing calculated is lost by stopping |
+| У4 | Weapons are chosen by what they do to the team's damage, as artifacts are ("Order by team damage"); the catalog shows ATK and the second stat | both windows of weapons have the order |
+| У5 | "Pick my artifacts" is the main button even for a visitor without artifacts, who can only import there | without artifacts the main button is one that works |
+| У6 | Small: constellation badges of team cards are nearly unreadable in the light theme; on a phone "My teams" and "Search" are beyond the edge of the navigation; a press on the weapon of a team card does nothing (task 6 has one action more) | |
+
 ## Own teams
 
 | № | Task | Done when |
