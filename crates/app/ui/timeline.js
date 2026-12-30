@@ -121,14 +121,21 @@ function timeline(m, d, mean, href, each, brief = false) {
   const seen = () => {
     const i = sight.round, all = sight.scale === 'all', a = all ? starts[i] : Math.max(0, scroll.scrollLeft / speed), b = all ? a + list[i].len : Math.min(end, a + wide / speed);
     frame.style.cssText = `left:${pc(a)}%;width:${pc(b - a)}%`;
+    tell();
     if (shown === i) return;
     shown = i;
     rounds.forEach((e, n) => e.setAttribute('aria-current', String(n === i)));
-    const sum = d.ribbon?.hits.reduce((s, [f, , , v]) => f >= starts[i] && f < starts[i] + list[i].len ? s + v : s, 0);
-    told.textContent = [T('Round {0}', i + 1), `${sec(list[i].len)} ${T('s')}`, d.ribbon && T('{0} DPS in this fight', int(sum / list[i].len * 60))].filter(Boolean).join(' · ');
     details();
   };
+  /** What the screen shows, in words: a round, two or all of them, how long that is and its DPS. */
+  const tell = () => {
+    const [a, b] = {one: [sight.round, sight.round], two: [sight.round, Math.min(list.length - 1, sight.round + 1)], all: [0, list.length - 1]}[sight.scale], from = starts[a], to = starts[b] + list[b].len;
+    const name = sight.scale === 'all' ? T('Whole fight') : a === b ? T('Round {0}', a + 1) : T('Rounds {0}', spanList([a + 1, b + 1])), sum = d.ribbon?.hits.reduce((s, [f, , , v]) => f >= from && f < to ? s + v : s, 0);
+    const text = [name, `${sec(to - from)} ${T('s')}`, d.ribbon && T('{0} DPS in this fight', int(sum / (to - from) * 60))].filter(Boolean).join(' · ');
+    if (told.textContent !== text) told.textContent = text;
+  };
   const details = () => {
+    more.textContent = deep ? T('Hide damage and bonuses of round {0}', shown + 1) : T('Show damage and bonuses of round {0}', shown + 1);
     const x = !brief && deep && d.ribbon && roundRows(m, d, shown, starts[shown], list[shown].len, end), at = scroll.scrollLeft;
     extra.replaceChildren(...x ? x.rows.flat(9).filter(Boolean) : []);
     after.replaceChildren(...x ? x.after.flat(9).filter(Boolean) : []);
@@ -140,7 +147,7 @@ function timeline(m, d, mean, href, each, brief = false) {
   const scales = SCALES.map(([k, name]) => h('button', {type: 'button', 'aria-pressed': String(sight.scale === k), onclick: e => { sight.scale = k; sight.off = 0; for (const b of scales) b.setAttribute('aria-pressed', String(b === e.currentTarget)); lay(); }}, T(name)));
   const same = new Map(); // what differs, and in which rounds
   gaps.forEach((g, i) => { const text = g.join(', '); if (text) same.set(text, [...same.get(text) || [], i + 1]); });
-  const more = h('button', {type: 'button', class: 'deep', 'aria-expanded': String(deep), onclick: () => { deep = !deep; more.setAttribute('aria-expanded', String(deep)); more.textContent = deep ? T('Hide damage and bonuses') : T('Show damage and bonuses of the round'); details(); }}, deep ? T('Hide damage and bonuses') : T('Show damage and bonuses of the round'));
+  const more = h('button', {type: 'button', class: 'deep', 'aria-expanded': String(deep), onclick: () => { deep = !deep; more.setAttribute('aria-expanded', String(deep)); details(); }});
   const box = h('div', {class: 'stack fight'},
     h('div', {class: 'row spread'}, h('div', {class: 'seg', role: 'group', 'aria-label': T('Scale')}, scales), told),
     h('div', {class: 'lanes'}, strip, scroll),
