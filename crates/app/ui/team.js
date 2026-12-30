@@ -127,16 +127,11 @@ const teamList = list => h('div', {class: rowView ? 'team-rows' : 'teams'}, list
 
 function baseTeamCard(s, b) {
   const gear = s.characters.map(k => b.gear?.find(x => teamKey(x.key) === k) || {key: k}), at = levelKey(b.level);
-  return teamCard({href: link('base/' + s.id, {c: null, q: null, r: null, l: at}), name: teamNames(s.characters), characters: gear, dps: b.mean, foot: [at && h('span', {title: levelName(at)}, levelName(at), ' · '), many(s.rotations, 'rotation', 'rotations')],
+  return teamCard({href: '#base/' + s.id + (at ? '?' + new URLSearchParams({l: at}) : ''), name: teamNames(s.characters), characters: gear, dps: b.mean, foot: [at && h('span', {title: levelName(at)}, levelName(at), ' · '), many(s.rotations, 'rotation', 'rotations')],
     acts: tool('copy', T('Copy to My teams'), guard(async () => { const d = await baseTeam(s.id), c = d.calcs.filter(c => c.energy === b.energy && levelKey(c.level) === at).sort((x, y) => y.mean - x.mean)[0], r = d.rotations.find(r => r.id === c.rotation), rows = d.rotations.map(r => ({r, m: Math.max(0, ...d.calcs.filter(x => x.rotation === r.id && x.energy === c.energy && levelKey(x.level) === at).map(x => x.mean))})).sort((x, y) => y.m - x.m); await take({r, c, n: rows.findIndex(x => x.r === r) + 1}); }))});
 }
 function pageTeams() {
-  const v = baseList, box = h('div', {class: 'groups'}), who = at().q.get('c');
-  if (who) {
-    // a link to a character's teams sets the filter and leaves the address
-    Object.assign(v, listState(v.sort, v.up), {who: new Set(who.split(',').map(teamKey))});
-    history.replaceState(null, '', link('base', {c: null}));
-  }
+  const v = baseList, box = h('div', {class: 'groups'});
   const by = {dps: (a, b) => peak(a).mean - peak(b).mean, name: (a, b) => -teamNames(a.characters).localeCompare(teamNames(b.characters), lang), rotations: (a, b) => a.rotations - b.rotations};
   const fill = () => {
     const list = baseTeams.filter(s => teamFits(v, s.characters)).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](a, b) || peak(b).mean - peak(a).mean), full = s => s.characters.length === 4, usual = s => !levelKey(peak(s).level);
@@ -144,6 +139,7 @@ function pageTeams() {
     box.replaceChildren(...[group('', list.filter(s => full(s) && usual(s))), group(T('Other constellations'), list.filter(s => full(s) && !usual(s))), group(T('Incomplete teams'), list.filter(s => !full(s)))].flat().filter(Boolean));
     if (!list.length) box.append(nothing(() => { Object.assign(v, listState(v.sort, v.up)); route(); }));
     bar.count(list.length, baseTeams.length);
+    keepList();
   };
   const bar = teamBar(v, baseTeams.map(s => s.characters), [['dps', 'DPS'], ['rotations', T('Rotations')], ['name', T('Name')]], fill);
   const head = pageHead(T('Team Base'), baseTeams.length, h('span', {class: 'dim'}, T('Same conditions for every team, baseline constellations')));
@@ -189,7 +185,7 @@ async function drop(x) {
   putNote(x.id, '');
   localStorage.removeItem(draftKey(x.id));
   await loadOwn();
-  if (at().path.length > 1) go('#own'); else await route();
+  if (at().path.length > 1) go(listHref('own')); else await route();
   say(T('Deleted: {0}', x.name), T('Undo'), guard(async () => {
     const {id} = await call('/api/save', {id: null, name: x.name, model: x.model, rating: x.rating});
     putNote(id, note);
@@ -234,6 +230,7 @@ function pageOwn(id, variant) {
         acts: [tool('dots', T('Actions'), e => ownMenu(x, e.currentTarget), {'aria-haspopup': 'true'})]}); };
       box.replaceChildren(...list.length ? Object.entries(KINDS).flatMap(([kind, [ic, name, about]]) => { const some = list.filter(s => s.kind === kind); return some.length ? [hasMine() || kinds.some(s => s.kind !== 'free') ? h('h2', {class: 'row', title: T(about)}, icon(ic), T(name), h('span', {class: 'dim num'}, String(some.length))) : null, teamList(some.map(card))] : []; }).filter(Boolean) : [nothing(() => { Object.assign(v, listState(v.sort, v.up)); route(); })]);
       bar.count(list.length, kinds.length);
+      keepList();
     };
     const bar = teamBar(v, all.map(s => s.v[0].characters), [['time', T('Last changed')], ['dps', 'DPS'], ['name', T('Name')]], fill);
     fill();

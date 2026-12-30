@@ -64,7 +64,7 @@ Each step is useful alone. A wrong thing goes first, then what makes later steps
 | Step | Task | Size |
 | --- | --- | --- |
 | 1 | М1, the links of a new team led to an empty editor: fixed in #97 | small |
-| 2 | М2 filters in the address; М3 a character has an address and mentions lead there | medium |
+| 2 | М3 a character has an address and mentions lead there | medium |
 | 3 | М4 order of the navigation, Inventory on a phone | medium |
 | 4 | М5 Search as a place for questions and runs, together with У3; needs a brief of its own | large |
 | 5 | М6 one skeleton for both kinds of teams; М7 rankings of the Base in an own team | large |

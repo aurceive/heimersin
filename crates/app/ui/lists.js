@@ -212,7 +212,7 @@ function pageCharacters() {
   for (const s of baseTeams) for (const k of s.characters) { const b = has[k] ||= {n: 0, best: 0}; b.n++; b.best = Math.max(b.best, peak(s).mean); }
   const card = x => {
     const c = mineCharacter(x.key), b = has[x.key];
-    const teams = b ? h('a', {class: 'teams-of', href: link('base', {c: x.key}), title: T('Teams in the Base')}, icon('team'), many(b.n, 'team', 'teams'), h('b', {}, int(b.best))) : !c && h('span', {class: 'dim'}, T('no teams yet'));
+    const teams = b ? h('a', {class: 'teams-of', href: '#base?c=' + x.key, title: T('Teams in the Base')}, icon('team'), many(b.n, 'team', 'teams'), h('b', {}, int(b.best))) : !c && h('span', {class: 'dim'}, T('no teams yet'));
     return h('article', {class: 'character-card' + (c ? '' : ' far'), style: tint(x.key)}, h('button', {type: 'button', class: 'cover', 'aria-label': c ? T('{0}: yours, C{1}', x.name, c.constellation) : T('{0}: mark as yours', x.name), onclick: () => ownCharacter(x.key)}),
       h('div', {class: 'character-top'}, cardPicture(x.key), picture('characters', twinKey(x.key)) || h('b', {class: 'letter'}, x.name[0]), h('div', {}, h('h3', {}, icon(x.element), x.name, favs.has(x.key) && icon('heart', 'liked')), stars(x.rarity), c && h('div', {class: 'tags'}, levelTag(c.level), consBadge(c.constellation), talentTag(['auto', 'skill', 'burst'].map(t => c.talent[t]))))),
       c && gearTiles(x.key), h('div', {class: 'character-foot'}, c && h('span', {class: 'dim cut'}, setLine(x.key)), teams));
@@ -225,6 +225,7 @@ function pageCharacters() {
     const some = list.filter(x => called(x, v.q) && (!v.el.size || v.el.has(x.element)) && (!v.kind.size || v.kind.has(x.weapon)) && (!v.star.size || v.star.has(x.rarity)));
     some.sort((a, b) => favs.has(b.key) - favs.has(a.key) || (v.up ? 1 : -1) * by[v.sort](a, b) || newer(a.key, b.key));
     bar.count(some.length, list.length);
+    keepList();
     const own = some.filter(x => mineCharacter(x.key)), rest = some.filter(x => !mineCharacter(x.key));
     box.replaceChildren(...[own.length > 0 && rest.length > 0 && h('h2', {}, T('Mine'), h('span', {class: 'dim num'}, ' ' + own.length)), own.length > 0 && h('div', {class: 'cards'}, own.map(card)), own.length > 0 && rest.length > 0 && h('h2', {}, T('Others'), h('span', {class: 'dim num'}, ' ' + rest.length)), rest.length > 0 && h('div', {class: 'cards'}, rest.map(card)), !some.length && (list.length ? nothing(reset) : blank('people', T('No characters yet'), T('Import your inventory from a GOOD file or add characters by hand. The Base works without it.'), act('upload', T('Import'), importMine, 'main'), act('plus', T('Add character'), addCharacter)))].filter(Boolean));
   };
@@ -287,6 +288,7 @@ function pageArms() {
     shown = list;
     head.querySelector('h1 .num').textContent = int(mine.weapons.length);
     bar.count(list.length, mine.weapons.length);
+    keepList();
     if (list.length) grow(box, list, card); else box.replaceChildren(nothing(reset));
     filters.count([v.star, v.worn, v.lock].filter(s => s.size).length);
     tallies();
@@ -412,6 +414,7 @@ function pageArtifacts() {
     if (v.twins) list.sort((a, b) => twins.get(a) - twins.get(b) || all[b].level - all[a].level);
     shown = list;
     bar.count(list.length, all.length);
+    keepList();
     if (list.length) grow(box, list, card); else box.replaceChildren(nothing(reset));
     filters.count([v.main, v.sub, v.star, v.lock, v.worn, v.count].filter(s => s.size).length + !!v.who + (v.from > 0 || v.to < 20));
     tallies();
