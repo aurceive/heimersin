@@ -9,6 +9,7 @@ How to run each is written at the beginning of its file.
 | --- | --- |
 | Tests | `python tools/test.py`, or with a crate name for a part of them |
 | The site without a server | `site.sh`, `site.mjs`: built into `target/site` ([docs/site.md](../docs/site.md)) |
+| Looking at the site in a browser from a script | `ui/open.js`: opens it with a made-up inventory, `ui/inventory.json` |
 | The search in the browser apart from the site | `web.sh`: built into `target/web` ([docs/browser.md](../docs/browser.md)) |
 | A rotation from nothing with artifacts | `search/pair.py` ([docs/search/solve.md](../docs/search/solve.md)) |
 

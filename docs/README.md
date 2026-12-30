@@ -13,6 +13,7 @@ Older documents are in Russian.
 | [product.md](product.md) | The goals of the app |
 | [scenarios.md](scenarios.md) | The tasks of a user, and how many actions each takes |
 | [backlog.md](backlog.md) | Tasks, open questions, what is put off |
+| [briefs](briefs/main-number.md) | How one planned change of the interface should work, until it is built |
 
 ## Prohairesis: what we chose
 
