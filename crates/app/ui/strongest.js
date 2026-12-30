@@ -3,8 +3,9 @@
 // looked at, the best ones get a rotation, and the best of those a longer search (docs/search/teams.md). What it finds is kept
 // in this browser. Loaded before base.js and uses its pieces when called.
 
-/** How many teams get to the next step, and how long one rotation is searched for there, seconds of one thread. */
-const HUNT = {close: 3000, first: 100, firstSecs: 4, more: 30, moreSecs: 12, last: 12, lastSecs: 60, kept: 40, stored: 5};
+/** How many teams get to the next step, and how long one rotation is searched for there, seconds of one thread. The `full` newest
+    searches keep `kept` teams each, the earlier ones `less`. */
+const HUNT = {close: 3000, first: 100, firstSecs: 4, more: 30, moreSecs: 12, last: 12, lastSecs: 60, kept: 40, full: 5, less: 12};
 /** A look at one team, seconds of one thread: they are only for the guess before the first measurement. */
 const LOOK = {rough: .008, close: .07, tail: 9};
 const EQUAL = .05; // two searches for one team may differ by this much
@@ -12,21 +13,29 @@ const FROM_LEVEL = [80, 70, 60, 1];
 
 let hunt = null; // the one on the page: running, or the last one
 let hunts = null; // the stored ones, the last first
-const stored = () => hunts ||= (() => { try { return (JSON.parse(localStorage.getItem('strongest')) || []).map(({running, ...j}) => running ? {...j, end: 'closed'} : j); } catch { return []; } })();
+const stored = () => hunts ||= (() => { try { return (JSON.parse(localStorage.getItem('strongest')) || []).map(({running, ...j}) => running || j.end === 'waiting' ? {...j, end: 'closed'} : j); } catch { return []; } })();
 const huntNow = () => hunt ||= stored()[0] || null;
 /** Without space the results live until the page is closed. A search that has found nothing yet does not replace what an earlier one has. */
 function keepHunt(j) {
   j.kept = performance.now();
   const was = stored().find(y => y.id === j.id), {stop, crew, kept, pool, ready, turn, ...x} = j;
-  if (!j.rows.length && was?.rows.length) { Object.assign(was, {running: false, end: was.end || j.end || 'stopped'}); putLocal('strongest', huntsText()); return; }
-  hunts = [{...x, rows: bestFirst(j).slice(0, HUNT.kept).map(({view, ...r}) => r)}, ...stored().filter(y => y.id !== j.id)].slice(0, HUNT.stored);
-  // the builds of those who are in no kept team are not needed
-  const used = new Set(hunts[0].rows.flatMap(r => r.keys));
-  hunts[0].builds = Object.fromEntries(Object.entries(j.builds).filter(([k]) => used.has(k)));
-  putLocal('strongest', huntsText());
+  if (!j.rows.length && was?.rows.length) { Object.assign(was, {running: false, end: was.end || j.end || 'stopped'}); return keepHunts(); }
+  const at = stored().findIndex(y => y.id === j.id), now = {...x, rows: j.rows.map(({view, ...r}) => r)};
+  // the newest first; saving a team of an earlier one does not make it new
+  hunts = at < 0 || j.running ? [now, ...stored().filter(y => y.id !== j.id)] : stored().map(y => y.id === j.id ? now : y);
+  trimRuns();
+  keepHunts();
 }
-/** Without the drawings of the unfolded rows. */
-const huntsText = () => JSON.stringify(hunts, (k, v) => k === 'view' ? undefined : v);
+function keepHunts() {
+  hunts = stored().map((j, i) => {
+    const most = i < HUNT.full ? HUNT.kept : HUNT.less, rows = j.rows.length > most ? bestFirst(j).slice(0, most) : j.rows;
+    // the builds of those who are in no kept team are not needed
+    const used = new Set(rows.flatMap(r => r.keys));
+    return {...j, rows, builds: Object.fromEntries(Object.entries(j.builds).filter(([k]) => used.has(k)))};
+  });
+  // without the drawings of the unfolded rows
+  keepLocal('strongest', JSON.stringify(hunts, (k, v) => k === 'view' ? undefined : v));
+}
 addEventListener('pagehide', () => { if (hunt?.running) keepHunt(hunt); });
 /** Counted by the simulator of this page? */
 const sameEngine = j => j.by === engineMark();
@@ -80,14 +89,10 @@ const inMinutes = s => Math.max(1, Math.ceil(s / 60));
 // ---------------------------------------------------------------------------------------------
 // The page
 
-/** The two searches of #search. The address without a tab opens the one that runs, or else the last one. */
-const searchTabs = now => h('nav', {class: 'tabs', 'aria-label': T('What to search for')}, [['team', 'team', T('Strongest team')], ['rotation', 'sort', T('Rotation')]].map(([k, ic, n]) => h('a', {href: '#search/' + k, 'aria-current': k === now && 'page'}, icon(ic), n)));
-const searchTab = () => at().path[1] || (job && (job.running || !hunt?.running && job.last) ? 'rotation' : 'team');
-let goTo = null; // where the focus goes after an entry of Earlier
 function pageStrongest() {
   if (!meta) return [];
-  setTimeout(() => { drawAsk(); drawProgress(); drawFound(true); if (goTo) ($(goTo) || $('st-list')?.querySelector('button'))?.focus(); goTo = null; drawLine(); }, 0);
-  return [h('div', {class: 'page-head'}, h('h1', {}, T('Strongest team')), searchTabs('team')), ...hasMine() ? [h('div', {class: 'strong-top'}, h('section', {class: 'card', id: 'st-ask'}), h('section', {class: 'card', id: 'st-progress', hidden: true})), lineCard(), h('section', {class: 'stack', id: 'st-found'}), h('section', {class: 'stack', id: 'st-earlier'})]
+  setTimeout(() => { drawAsk(); drawProgress(); drawFound(true); drawLine(); }, 0);
+  return [runHead(T('Strongest team')), ...hasMine() ? [h('div', {class: 'strong-top'}, h('section', {class: 'card', id: 'st-ask'}), h('section', {class: 'card', id: 'st-progress', hidden: true})), h('section', {class: 'stack', id: 'st-found'})]
     : [blank('team', T('Your characters are needed first'), T('The strongest team is chosen out of the characters you own, with the gear they wear. Load them from a scanner’s file or from your showcase.'), act('upload', T('Import'), importMine, 'main'))]];
 }
 function drawAsk() {
@@ -111,7 +116,7 @@ function drawAsk() {
   if (was?.startsWith('st-')) $(was)?.focus();
 }
 const addToHunt = x => characterGrid(T('Who has to be in the team'), {list: mine.characters.map(c => teamKey(low(c.key))).filter((k, i, v) => everyone[k] && v.indexOf(k) === i).map(character), mineFirst: true,
-  off: k => x.who.includes(k) ? T('already on the team') : x.who.some(y => wearer(y) === 'traveler') && wearer(k) === 'traveler' ? T('already on the team') : leftOut(k) || '', on: k => { shut(); ask1({...x, who: [...x.who, k]}, 'st-main-' + k); }});
+  off: k => x.who.includes(k) ? T('already on the team') : x.who.some(y => wearer(y) === 'traveler') && wearer(k) === 'traveler' ? T('already on the team') : leftOut(k) || '', on: k => { const y = {...x, who: [...x.who, k]}; shut(); if ($('st-ask')) ask1(y, 'st-main-' + k); else go(huntLink(y)); }});
 
 const STEPS = ['Going over the teams', 'Looking closer at the best', 'Searching for rotations', 'Improving the best'];
 function drawProgress() {
@@ -151,8 +156,7 @@ const held = box => !!openRow || box.matches(':focus-within') || matchMedia('(ho
 function drawFound(anew) {
   const box = $('st-found'), x = question(), j = huntFor(x);
   if (!box) return;
-  drawEarlier(j);
-  if (!j || j.running && !j.rows.length) { shown = []; openRow = null; return box.replaceChildren(); }
+  if (!j || (j.running || huntWaits(x)) && !j.rows.length) { shown = []; openRow = null; return box.replaceChildren(); }
   const list = bestFirst(j), order = list.map(r => r.id);
   if (anew && !order.includes(openRow)) openRow = null;
   const list0 = $('st-list'), moved = order.join() !== shown.join(), wait = !anew && list0 && moved && held(list0), was = document.activeElement?.id;
@@ -171,7 +175,7 @@ function drawFound(anew) {
     rows.length > 0 && h('p', {class: 'dim small'}, T('The best found, not proven to be the best. A repeated search can change the numbers by up to 5%.'), ' ', T('With the gear the characters wear now; it can be picked on the team’s page.'), j.aside > 0 && ' ' + T('Not shown, because a teammate dealt more damage there: {0}.', j.aside), j.failed > 0 && ' ' + T('Could not play: {0}.', j.failed))].filter(Boolean));
   if (was?.startsWith('st-')) $(was)?.focus({preventScroll: true});
 }
-const endOf = j => j.end === 'done' ? T('Teams looked at: {0}', int(j.steps[0]?.all || 0)) : j.end === 'closed' ? [T('Interrupted: the page was closed'), j.steps.length > 2 && T('{0} of {1} tried', j.steps[2].done, j.steps[2].all)].filter(Boolean).join(' · ') : j.end === 'stopped' ? j.steps.length > 2 ? T('Stopped: a rotation was searched for in {0} of {1} teams', j.steps[2].done, j.steps[2].all) : T('Stopped before the first rotation was found') : T('The search stopped: {0}', j.end);
+const endOf = j => j.end === 'done' ? T('Teams looked at: {0}', int(j.steps[0]?.all || 0)) : j.end === 'waiting' ? '' : j.end === 'closed' && !j.steps.length ? T('The page was closed before it started') : j.end === 'closed' ? [T('Interrupted: the page was closed'), j.steps.length > 2 && T('{0} of {1} tried', j.steps[2].done, j.steps[2].all)].filter(Boolean).join(' · ') : j.end === 'stopped' ? j.steps.length > 2 ? T('Stopped: a rotation was searched for in {0} of {1} teams', j.steps[2].done, j.steps[2].all) : T('Stopped before the first rotation was found') : T('The search stopped: {0}', j.end);
 function nobody(j, x) {
   return j.end !== 'done' ? h('div', {class: 'none'}, h('h2', {}, T('No teams yet')), empty(endOf(j) + '.')) : h('div', {class: 'none'}, h('h2', {}, T('Nothing found')), empty(j.main ? T('No team could be played with {0} as the main one.', character(j.main).name) : T('None of these teams could be played.')),
     j.main && h('button', {id: 'st-nomain', type: 'button', onclick: guard(() => { const y = {...x, main: null}; history.replaceState(null, '', huntLink(y)); return startHunt(y); })}, T('Search without a main one')));
@@ -210,14 +214,6 @@ function insideOf(m, order) {
   fight(x).then(d => wait.replaceWith(timeline(x, d, null, null, null, true))).catch(e => wait.replaceWith(empty(T('The fight was not calculated: {0}', e.message))));
   return h('div', {class: 'stack'}, h('div', {class: 'strong-gear'}, four(order.map(k => m.characters.find(x => x.key === k)))), wait, h('dl', {class: 'code'}, sameRounds(x.rounds).map(g => [h('dt', {}, g.from === g.to ? g.from + 1 : `${g.from + 1}–${g.to + 1}`), h('dd', {}, roundCode(x.rounds[g.from]))])));
 }
-function drawEarlier(j) {
-  const box = $('st-earlier'), list = stored().filter(y => y.id !== j?.id && !(hunt?.running && y.id === hunt.id));
-  if (!box) return;
-  box.hidden = !list.length || !!j?.running;
-  const when = t => new Date(t).toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-US', {day: 'numeric', month: 'short'});
-  box.replaceChildren(h('h2', {}, T('Earlier')), h('div', {class: 'team-lines'}, list.map(y => h('a', {class: 'team-line', href: huntLink(y), onclick: () => { goTo = y.rows.length ? 'st-row-' + bestFirst(y)[0].id : 'st-go'; }}, h('span', {class: 'faces'}, y.who.map(k => face(k, 'round'))), h('span', {class: 'cut'}, nameHunt(y)), h('span', {class: 'dim small strong-when'}, y.level > 1 && T('from level {0}', y.level) + ' · ', when(y.time)), h('b', {class: 'num'}, y.rows.length ? int(bestFirst(y)[0].mean) : '—')))));
-}
-
 /** The team goes to My teams following the inventory, as if it had been made there. */
 const teamToKeep = (j, r) => { const m = rowModel(j, r); for (const x of m.characters) if (!fits(x)) x.linked = false; return pack(m); };
 async function saveRow(j, r, id = null) {
@@ -412,12 +408,15 @@ async function huntSteps(j) {
 async function startHunt(x, on = false) {
   if (huntWaits(x) || hunt?.running && questionKey(hunt) === questionKey(x)) return;
   x = {who: x.who, main: x.main, level: x.level};
-  history.replaceState(null, '', huntLink(x));
-  const turn = {hunt: x, name: () => T('Strongest team'), about: () => nameHunt(x) + (x.level > 1 ? ', ' + T('from level {0}', x.level) : ''), href: huntLink(x), here: () => !!$('st-ask') && questionKey(question()) === questionKey(x)};
+  if ($('st-ask')) history.replaceState(null, '', huntLink(x));
+  const turn = {run: true, hunt: x, name: () => T('Strongest team'), about: () => nameHunt(x) + (x.level > 1 ? ', ' + T('from level {0}', x.level) : ''), href: huntLink(x), here: () => !!$('st-ask') && questionKey(question()) === questionKey(x)};
   const comes = enterLine(turn);
-  if (turn.state === 'waiting') { drawAsk(); $('st-cancel')?.focus({preventScroll: true}); }
+  // a waiting one stands in the list too, and after a reload it says that it has not started
+  if (turn.state === 'waiting' && !stored().some(y => questionKey(y) === questionKey(x))) { hunts = [{...x, id: Date.now().toString(36), time: Date.now(), by: engineMark(), rows: [], builds: {}, steps: [], limits: {}, end: 'waiting', failed: 0, aside: 0}, ...stored()]; trimRuns(); keepHunts(); }
+  drawRuns();
+  if (turn.state === 'waiting') { drawAsk(); drawFound(true); $('st-cancel')?.focus({preventScroll: true}); }
   const goes = await comes, waited = document.activeElement?.id === 'st-cancel';
-  if (!goes) { drawAsk(); if (waited) $('st-go')?.focus({preventScroll: true}); return; }
+  if (!goes) { hunts = stored().filter(y => !(y.end === 'waiting' && questionKey(y) === questionKey(x))); keepHunts(); drawAsk(); drawRuns(); if (waited) $('st-go')?.focus({preventScroll: true}); return; }
   // the inventory may have changed while it waited
   const why = whyNot(x, matesOf(x));
   if (why) { leaveLine(turn, {quiet: true}); drawAsk(); throw new Error(why); }
@@ -425,7 +424,6 @@ async function startHunt(x, on = false) {
   on &&= !!was && huntGoesOn(was);
   const j = hunt = {...x, turn, id: was?.id || Date.now().toString(36), time: Date.now(), running: true, stop: false, crew: new Set(), kept: performance.now(), by: engineMark(), plan: on ? structuredClone(was.plan) : null, steps: on ? was.steps.map(s => ({...s})) : [], rows: same ? found : [], ready: same ? [] : found, builds: {...was?.builds}, before: Object.fromEntries(Object.entries(was?.builds || {}).map(([k, y]) => [k, buildSum(y)])), limits: {}, seed: (was?.seed || 0) + 3, failed: on ? was.failed : 0, aside: on ? was.aside : 0, broken: 0, end: ''};
   Object.assign(turn, {left: () => timeLeft(j), part: () => { const left = timeLeft(j), spent = lineTime(turn) / 1000; return left === null ? 0 : spent / (spent + left); }});
-  if (job) job.last = false;
   if (turn.here()) { allFound = false; openRow = null; }
   // the question stays even if the page is closed before the first team
   keepHunt(j);
@@ -461,5 +459,6 @@ async function startHunt(x, on = false) {
   drawAsk();
   drawProgress();
   drawFound();
+  drawRuns();
   if (onStop) $('st-go')?.focus({preventScroll: true});
 }

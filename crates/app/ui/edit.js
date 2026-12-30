@@ -312,7 +312,7 @@ function pickEdited(who) {
 /** Search from the team as it is now. Without a playable rotation the found one goes right into it. */
 function searchEdited() {
   const e = ed;
-  searchDialog({model: pack(e.model), name: nameOf(e), lag: e.lag, here: !!trouble(e.model), into: async () => { e.unsaved ||= e.id === 'new'; await keepNow(e); return e.id; }});
+  searchDialog({model: pack(e.model), name: nameOf(e), lag: e.lag, here: !!trouble(e.model), into: async () => { e.unsaved ||= e.id === 'new'; await keepNow(e); return e.id; }, from: async () => { e.unsaved ||= e.id === 'new'; await keepNow(e); return {href: deskLink(e.id), name: nameOf(e)}; }});
 }
 
 // ---------------------------------------------------------------------------------------------
