@@ -889,6 +889,8 @@ const RU = {
   'The simulator knows {0} of your {1} weapons; the rest are skipped.': 'Симулятор знает {0} из вашего оружия ({1}), остальное пропускается.',
   'Energy of {0}: {1} at the start of the fight, {2} at the end, {3} to burst': 'Энергия, {0}: {1} в начале боя, {2} в конце, для взрыва нужно {3}',
   'Who else could play': 'Кто ещё мог бы играть',
+  'Analysis': 'Анализ',
+  'These questions need a rotation': 'Этим вопросам нужна ротация',
   'Stay:': 'Остаются:',
   'Only mine': 'Только мои',
   'As a new team': 'Новым отрядом',

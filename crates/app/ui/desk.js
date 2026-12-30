@@ -94,18 +94,18 @@ let apart = false; // six separate fields even if rounds 2–6 are equal
 function pageEdit(id) {
   id = id || 'new';
   // a tab of a new team that is saved by now, such as through Back: without a tab the address starts another team
-  const tab = at().path[2], saved = id === 'new' && tab && own.find(x => x.id === born && (tab === 'rotation' || x.characters.includes(tab)));
+  const tab = at().path[2], saved = id === 'new' && tab && own.find(x => x.id === born && (tab === 'rotation' || tab === 'analysis' || x.characters.includes(tab)));
   if (saved) history.replaceState(null, '', deskLink(id = saved.id, tab));
   if (id !== 'new' && !own.some(x => x.id === id)) return [h('h1', {}, T('No such team')), h('a', {href: '#own'}, T('My teams'))];
   openEditor(id);
   if (!ed.result && !ed.busy) { clearTimeout(waiting); waiting = setTimeout(play, 0); }
-  return [h('div', {class: 'desk-top'}, h('div', {id: 'desk-head', class: 'desk-head'}), h('div', {id: 'status', class: 'desk-bar'})), h('div', {id: 'notes', class: 'stack'}), h('div', {id: 'editor', class: 'stack'}), h('div', {id: 'result'}), h('div', {id: 'ed-after', class: 'stack'}), h('section', {id: 'ed-raise', class: 'card stack', hidden: true}), h('section', {id: 'ed-mates', class: 'card stack', hidden: true}), h('section', {id: 'ed-pulls', class: 'card stack', hidden: true}), h('section', {id: 'ed-levels', class: 'card stack', hidden: true})];
+  return [h('div', {class: 'desk-top'}, h('div', {id: 'desk-head', class: 'desk-head'}), h('div', {id: 'status', class: 'desk-bar'})), h('div', {id: 'notes', class: 'stack'}), h('div', {id: 'editor', class: 'stack'}), h('div', {id: 'result'}), h('div', {id: 'ed-after', class: 'stack'}), h('div', {id: 'ed-analysis', class: 'analysis'}, ['raise', 'pulls', 'levels', 'mates'].map(k => h('section', {id: 'ed-' + k, class: 'card stack', hidden: true})))];
 }
-/** The open tab: a character, 'rotation' or '' for the team. A replaced character hands their tab over. */
+/** The open tab: a character, 'rotation', 'analysis' or '' for the team. A replaced character hands their tab over. */
 function tabNow() {
   const t = at().path[2] || '', keys = ed.model.characters.map(x => x.key), n = keys.indexOf(t);
   if (n >= 0) ed.place = n;
-  if (!t || n >= 0 || t === 'rotation' && keys.length) return t;
+  if (!t || n >= 0 || (t === 'rotation' || t === 'analysis') && keys.length) return t;
   const next = keys[ed.place] || '';
   history.replaceState(null, '', deskLink(ed.id, next));
   return next;
@@ -114,20 +114,33 @@ function drawHead() {
   if (!$('desk-head')) return;
   const e = ed, x = own.find(y => y.id === e.id), v = x ? stacks().find(s => s.id === teamId(x.characters))?.v || [] : [], busy = document.activeElement?.id === 'ed-name';
   if (busy && $('ed-name')) return;
-  const saved = f => guard(async () => { await keepNow(e); const y = own.find(y => y.id === e.id); if (y) await f(y); });
   $('desk-head').replaceChildren(...[
     h('div', {class: 'row named wide-name'}, h('a', {class: 'btn tool', href: listHref('own'), 'aria-label': T('Back to My teams'), title: T('Back to My teams')}, icon('back')), h('h1', {class: 'unseen'}, nameOf(e)),
       h('label', {class: 'title'}, h('input', {id: 'ed-name', 'aria-label': T('Team name'), placeholder: e.model.characters.length ? nameOf(e) : T('New team'), maxlength: 120, value: e.name, oninput: y => { e.name = y.target.value; keepSoon(); }, onblur: () => setTimeout(drawHead, 0), onkeydown: y => { if (y.key === 'Enter') y.target.blur(); }}), icon('pencil')),
       v.length > 1 && h('button', {type: 'button', class: 'choose variants', 'aria-haspopup': 'true', onclick: b => openMenu(b.currentTarget, v.map(y => ({text: y.name, note: y.rating ? int(y.rating.mean) : '—', now: y.id === e.id, on: () => go(deskLink(y.id, at().path[2]))})).concat(null, {icon: 'rows', text: T('Compare them'), on: guard(async () => { await keepNow(e); compareDialog(stacks().find(s => s.v.some(z => z.id === e.id)).v); })}), {label: T('Team variants')})}, h('span', {}, many(v.length, 'variant', 'variants')), icon('down'))),
-    x && h('div', {class: 'row tight'}, tool('link', T('Share'), async b => { const at = b.currentTarget; await keepNow(e); const y = own.find(y => y.id === e.id); if (y) openMenu(at, shareItems(y), {label: T('Share')}); }, {id: 'ed-share-team', 'aria-haspopup': 'true'}), tool('copy', T('Duplicate'), saved(copyOwn)), tool('bin', T('Delete'), saved(drop), {class: 'risky'}))].filter(Boolean));
+    x && h('div', {class: 'row tight'}, tool('link', T('Share'), async b => { const at = b.currentTarget; await keepNow(e); const y = own.find(y => y.id === e.id); if (y) openMenu(at, shareItems(y), {label: T('Share')}); }, {id: 'ed-share-team', 'aria-haspopup': 'true'}))].filter(Boolean));
+  fitTabs();
 }
+/** Where the tabs do not fit, or the head could be one line without the names, the characters who are not open show their portrait alone. */
+function fitTabs() {
+  const bar = $('status'), head = $('desk-head'), tabs = bar?.querySelector('.tabs');
+  if (!tabs) return;
+  tabs.classList.remove('faces');
+  if (innerWidth <= 640) return; // a phone has its own cells
+  const cut = () => tabs.scrollWidth > tabs.clientWidth, below = () => bar.offsetTop >= head.offsetTop + head.offsetHeight, was = cut();
+  if (!was && !below()) return;
+  tabs.classList.add('faces');
+  // a second line that stays anyway has room for the names
+  if (!was && below()) tabs.classList.remove('faces');
+}
+addEventListener('resize', fitTabs);
 /** After the page is in place, and after every change that is not typing. Focus stays where it was. */
 function drawEditor() {
   if (!$('editor')) return;
   follow();
   const was = document.activeElement?.id, m = ed.model, tab = tabNow(), x = m.characters.find(y => y.key === tab);
   drawHead();
-  $('editor').replaceChildren(...(x ? characterDesk(x) : tab ? rotationDesk() : teamDesk()).flat().filter(Boolean));
+  $('editor').replaceChildren(...(x ? characterDesk(x) : tab === 'rotation' ? rotationDesk() : tab === 'analysis' ? analysisDesk() : teamDesk()).flat().filter(Boolean));
   // under the timeline, which stands right below the rounds it plays
   $('ed-after').replaceChildren(...tab === 'rotation' && !x && !blankRounds() ? rotationHelp() : []);
   drawStatus();
@@ -139,17 +152,19 @@ function drawStatus() {
   const e = ed, no = trouble(e.model), r = !no && e.result, whole = r && 2 * r.whole >= r.each.length, old = r && !fresh(e), was = document.activeElement?.id, tab = tabNow(), keys = e.model.characters.map(x => x.key), moved = changed(e);
   const notes = r && !old ? [r.whole < r.each.length && T('Not all six rounds were completed in {0} of {1} fights, most likely for lack of energy.', r.each.length - r.whole, r.each.length), r.skipped > 0 && T('In {0} of {1} fights some action could not be played and was skipped.', r.skipped, r.each.length)].filter(Boolean) : [];
   const fix = guard(async f => { const g = await f(clone(e.model)); if (ed === e) change(typeof g === 'function' ? g : f); });
-  const to = (t, ...kids) => h('a', {id: 'ed-tab-' + (t || 'team'), href: deskLink(e.id, t), 'aria-current': t === tab && 'page', class: keys.includes(t) ? 'who' : ''}, kids), scroll = $('status').querySelector('.tabs')?.scrollLeft;
+  const saved = f => guard(async () => { await keepNow(e); const y = own.find(y => y.id === e.id); if (y) await f(y); });
+  const to = (t, ...kids) => h('a', {id: 'ed-tab-' + (t || 'team'), title: keys.includes(t) && character(t).name, 'aria-label': keys.includes(t) && character(t).name, href: deskLink(e.id, t), 'aria-current': t === tab && 'page', class: keys.includes(t) ? 'who' : ''}, kids), scroll = $('status').querySelector('.tabs')?.scrollLeft;
   $('status').replaceChildren(
-    h('nav', {class: 'tabs', 'aria-label': T('Team')}, to('', icon('team'), T('Team')), e.model.characters.map(x => to(x.key, face(x.key, 'round'), h('span', {}, character(x.key).name))),
-      keys.length > 0 && keys.length < SLOTS && tool('plus', T('Add a character'), () => chooseCharacter(keys.length), {id: 'ed-more'}), keys.length > 0 && to('rotation', icon('sort'), T('Rotation'), e.model.rotations && h('span', {class: 'cut dim'}, rotationShort(e.model)))),
-    h('div', {class: 'desk-dps'}, h('div', {class: 'row'}, h('span', {class: 'row', 'aria-live': 'polite'},  h('b', {class: 'dps' + (old || e.busy && r ? ' old' : '')}, r ? whole ? int(r.mean) : T('unplayable') : '—'), h('span', {class: 'dim num small'}, whole ? `± ${int(r.se)} DPS` : !r && 'DPS')),
+    h('nav', {class: 'tabs', 'aria-label': T('Team')}, to('', icon('team'), h('span', {}, T('Team'))), e.model.characters.map(x => to(x.key, face(x.key, 'round'), h('span', {}, character(x.key).name))),
+      keys.length > 0 && keys.length < SLOTS && tool('plus', T('Add a character'), () => chooseCharacter(keys.length), {id: 'ed-more'}), keys.length > 0 && [to('rotation', icon('sort'), h('span', {}, T('Rotation'))), to('analysis', icon('tune'), h('span', {}, T('Analysis')))]),
+    h('div', {class: 'desk-dps'}, h('div', {class: 'row'}, h('span', {class: 'row', 'aria-live': 'polite'},  h('b', {class: 'dps' + (old || e.busy && r ? ' old' : '')}, r ? whole ? int(r.mean) : T('unplayable') : '—'), !r && h('span', {class: 'dim num small'}, 'DPS')),
     h('span', {class: 'row tight'}, tool('undo', T('Undo'), undo, {id: 'ed-undo', disabled: !e.past.length}), tool('redo', T('Redo'), redo, {id: 'ed-redo', disabled: !e.next.length}),
       tool('dots', T('More'), b => openMenu(b.currentTarget, [
-        {icon: 'people', text: T('Choose the whole team'), on: chooseTeam}, ...ed.model.characters.length ? [{icon: 'image', text: T('Team card'), on: wholeTeamCard}] : [], ...unworn().length ? [{icon: 'check', text: T('Put the picked artifacts on'), on: () => putOnDialog(unworn())}] : [], {icon: 'download', text: T('Import a team'), on: importHere}, ...moved ? [null, {icon: 'undo', text: T('Back to the start of this visit'), on: toStart}] : []], {label: T('More')}), {id: 'ed-dots', 'aria-haspopup': 'true'}))), h('div', {class: 'against', 'aria-live': 'polite'}, againstLine(e, r, whole, !!e.busy || old))));
+        {icon: 'people', text: T('Choose the whole team'), on: chooseTeam}, ...ed.model.characters.length ? [{icon: 'image', text: T('Team card'), on: wholeTeamCard}] : [], ...unworn().length ? [{icon: 'check', text: T('Put the picked artifacts on'), on: () => putOnDialog(unworn())}] : [], {icon: 'download', text: T('Import a team'), on: importHere}, ...moved ? [null, {icon: 'undo', text: T('Back to the start of this visit'), on: toStart}] : [], ...own.some(y => y.id === e.id) ? [null, {icon: 'copy', text: T('Duplicate'), on: saved(copyOwn)}, {icon: 'bin', text: T('Delete'), bad: true, on: saved(drop)}] : []], {label: T('More')}), {id: 'ed-dots', 'aria-haspopup': 'true'}))), h('div', {class: 'against row', 'aria-live': 'polite'}, whole && h('span', {class: 'dim num small'}, `± ${int(r.se)} DPS`), againstLine(e, r, whole, !!e.busy || old))));
+  fitTabs();
   if (scroll) $('status').querySelector('.tabs').scrollLeft = scroll;
   $('notes').replaceChildren(...[
-    no && !no.quiet && !(tab === 'rotation' && no.begin) && keys.length > 0 && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), no.begin ? h('a', {class: 'btn main', href: deskLink(e.id, 'rotation')}, T('Write a rotation')) : !unfit(e.model) && h('button', {id: 'ed-search', onclick: searchEdited}, T('Search for a rotation')))),
+    no && !no.quiet && !((tab === 'rotation' || tab === 'analysis') && no.begin) && keys.length > 0 && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), no.begin ? h('a', {class: 'btn main', href: deskLink(e.id, 'rotation')}, T('Write a rotation')) : !unfit(e.model) && h('button', {id: 'ed-search', onclick: searchEdited}, T('Search for a rotation')))),
     !no && e.error && h('div', {class: 'note'}, h('span', {}, e.error), e.limit && e.model.characters.some(x => x.key === e.limit[0] && x.cons > e.limit[1]) && h('button', {id: 'ed-fix0', onclick: () => edit1(e.limit[0], x => { x.cons = e.limit[1]; })}, T('Calculate with C{0}', e.limit[1]))), ...notes.map(t => h('div', {class: 'note'}, t)), ...gapsNote()].filter(Boolean));
   if (was?.startsWith('ed-') && document.activeElement?.id !== was) $(was)?.focus();
 }
@@ -192,7 +207,7 @@ function drawResult() {
   const e = ed, who = v => v.characters.map(x => x.key).sort().join(), title = h('h2', {class: 'unseen'}, T('Fight timeline'));
   if (now) e.shown = now;
   const past = !now && (e.error || trouble(e.model)) && e.shown && who(e.shown.model) === who(e.model) && e.shown;
-  $('result').replaceChildren(...now ? [h('section', {class: 'card'}, title, timeline(now.model, now.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation'))] : past ? [h('section', {class: 'card stack past'}, title, h('p', {class: 'note'}, T('This version cannot be played. Below is the last one that could.')), timeline(past.model, past.detail, null, null, null, true))] : []);
+  $('result').replaceChildren(...tab === 'analysis' ? [] : now ? [h('section', {class: 'card'}, title, timeline(now.model, now.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation'))] : past ? [h('section', {class: 'card stack past'}, title, h('p', {class: 'note'}, T('This version cannot be played. Below is the last one that could.')), timeline(past.model, past.detail, null, null, null, true))] : []);
   drawRotations();
   drawShare();
   drawRaise();
@@ -221,13 +236,16 @@ function teamDesk() {
   const m = ed.model, keys = m.characters.map(x => x.key), shared = baseTeams.find(s => s.id === teamId(keys));
   const swap = (i, n) => change(m => moved(m.characters, i, n)), card = (x, i) => memberCard(x, {mark: sourceTag(x), href: deskLink(ed.id, x.key), pieces: piecesOf(x)?.list, more: characterMenu(x, i, swap)});
   if (!keys.length) return [blank('team', T('Who is on the team?'), T('Any characters of the game, owned or not.') + ' ' + gearWords(), act('people', T('Choose the team'), chooseTeam, 'main'), act('download', T('Import a team'), importHere))];
+  const able = !trouble(m) && !ed.error, chosen = chosenOf(m);
   return [
-    !trouble(m) && !ed.error && h('div', {class: 'row optimizers'}, h('button', {id: 'ed-pick', type: 'button', class: 'main', title: T('Finds the best artifacts from your inventory for this rotation. Levels and the rotation itself stay the same.'), onclick: () => pickEdited()}, icon('flower'), T('Pick my artifacts')),
-      h('button', {id: 'ed-find', type: 'button', title: T('The search plays thousands of rotations in this browser and keeps the best.'), onclick: searchEdited}, icon('search'), T('Find a better rotation'))),
+    (able || m.rotations) && h('div', {class: 'row optimizers'}, m.rotations && h('label', {}, T('Rotation'), h('select', {id: 'ed-rot-pick', onchange: v => turnTo(m => chooseRotation(m, +v.target.value))}, m.rotations.map((r, i) => h('option', {value: i, selected: i === chosen}, r.name)))), able && [h('button', {id: 'ed-pick', type: 'button', class: 'main', title: T('Finds the best artifacts from your inventory for this rotation. Levels and the rotation itself stay the same.'), onclick: () => pickEdited()}, icon('flower'), T('Pick my artifacts')),
+      h('button', {id: 'ed-find', type: 'button', title: T('The search plays thousands of rotations in this browser and keeps the best.'), onclick: searchEdited}, icon('search'), T('Find a better rotation'))]),
     h('div', {class: 'members desk-members'}, m.characters.map((x, i) => dragged(card(x, i), i, swap)), keys.length < SLOTS && h('button', {id: 'ed-add', class: 'card add', onclick: () => chooseCharacter(keys.length)}, h('b', {}, '+'), T('Add a character'))),
     h('div', {class: 'row spread'}, h('div', {class: 'row'}, sourceSwitch(m), m.characters.some(x => x.picked) && h('button', {id: 'ed-all-mine', type: 'button', onclick: allMine}, icon('user'), T('Take what is worn')),
       m.characters.some(x => geared(x.key) && (x.linked || besideMine(x).gaps)) && h('button', {id: 'ed-all-base', type: 'button', onclick: guard(allBase)}, icon('base'), T('Use builds from the Base')), upgradeSwitches(m), resonanceLine(keys, true)), noteField(ed.id), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#base/' + shared.id}, T('Open in the Base'))))];
 }
+/** The questions stand below the editor, in their own sections; without a rotation there is nothing to ask. */
+const analysisDesk = () => ed.model.rounds.some(c => c.trim()) ? [] : [blank('sort', T('These questions need a rotation'), '', h('a', {class: 'btn main', href: deskLink(ed.id, 'rotation')}, T('Write a rotation')))];
 /** The user's own words about the team. They stay in this browser, beside the team and not in it. */
 const notes = () => { try { return JSON.parse(localStorage.getItem('notes')) || {}; } catch { return {}; } };
 const putNote = (id, text) => { const v = notes(); if (text) v[id] = text; else delete v[id]; try { localStorage.setItem('notes', JSON.stringify(v)); } catch { say(T('This browser has no space left for saved data')); } };
