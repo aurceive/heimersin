@@ -3,6 +3,9 @@
 //!
 //! Короткой записью пользуются программы, которые меняют круги по действиям; в файлах ротаций стоит
 //! обычный gcsl, поэтому их понимает и gcsim.
+//!
+//! `burst?1` waits up to a second for the burst first, `burst?20f` up to 20 frames: the character comes out and waits.
+//! A condition can wait too: `if .flins.burst.ready?1 { … } else { … }`.
 
 /// A statement of a line: a command up to `;`, or a block with what stands before its `{`.
 enum Part<'a> {
@@ -40,6 +43,37 @@ fn parts(line: &str) -> Option<Vec<Part<'_>>> {
     (depth == 0).then_some(out)
 }
 
+/// `burst?1` → `burst` and how many frames it waits, 0 for `burst?`; `None` if it is not an action by readiness.
+pub fn soft(a: &str) -> Option<(&str, u32)> {
+    let (what, time) = a.split_once('?')?;
+    let f = match time.strip_suffix('f') {
+        _ if time.is_empty() => return Some((what, 0)),
+        Some(f) => f.parse().ok()?,
+        None if time.contains(|c: char| c != '.' && !c.is_ascii_digit()) => return None,
+        None => (time.parse::<f64>().ok()? * 60.0).round() as u32,
+    };
+    (1..=3600).contains(&f).then_some((what, f))
+}
+
+/// What stands before `if .who.kind.ready` to wait for it, at most `f` frames.
+fn wait(who: &str, kind: &str, f: u32) -> String {
+    let ready = format!(".{who}.{kind}.ready");
+    format!("if !{ready} {{ {who} swap; let limit = f() + {f}; while !{ready} && f() < limit {{ wait(1); }} }}")
+}
+
+/// The statement that [`wait`] has written: whose, for what, how many frames.
+fn waited<'a>(head: &'a str, body: &str) -> Option<(&'a str, &'a str, u32)> {
+    let (who, kind) = head.strip_prefix("if !.")?.strip_suffix(".ready")?.split_once('.')?;
+    let f = body.split_once("f() + ")?.1.split(';').next()?.trim().parse().ok()?;
+    let bare = |s: &str| s.split_whitespace().collect::<String>();
+    (bare(&format!("{head}{{{body}}}")) == bare(&wait(who, kind, f))).then_some((who, kind, f))
+}
+
+/// The wait after `?`: seconds, or frames if it is not a whole number of tenths of a second.
+fn length(f: u32) -> String {
+    if f % 6 == 0 { format!("{}", f as f64 / 60.0) } else { format!("{f}f") }
+}
+
 /// Короткая запись → gcsl. Works inside conditions and loops too.
 pub fn unfold(line: &str) -> String {
     if !line.contains('?') {
@@ -53,6 +87,15 @@ pub fn unfold(line: &str) -> String {
             Part::Block(head, body) => {
                 let body = unfold(body);
                 let end = if body.is_empty() || body.ends_with([';', '}']) { "" } else { ";" };
+                let mut head = head;
+                if let Some((gate, f)) = soft(head)
+                    && let Some((who, kind)) = gate.strip_prefix("if .").and_then(|g| g.strip_suffix(".ready")).and_then(|g| g.split_once('.'))
+                {
+                    if f > 0 {
+                        out.push(wait(who, kind, f));
+                    }
+                    head = gate;
+                }
                 out.push(format!("{head} {{ {body}{end} }}"));
                 continue;
             }
@@ -63,7 +106,7 @@ pub fn unfold(line: &str) -> String {
         };
         let mut plain: Vec<&str> = vec![];
         for a in acts.split(',').map(str::trim) {
-            let Some(what) = a.strip_suffix('?') else {
+            let Some((what, f)) = soft(a) else {
                 plain.push(a);
                 continue;
             };
@@ -72,6 +115,9 @@ pub fn unfold(line: &str) -> String {
                 plain.clear();
             }
             let kind = what.split('[').next().unwrap();
+            if f > 0 {
+                out.push(wait(who, kind, f));
+            }
             out.push(format!("if .{who}.{kind}.ready {{ {who} {what}; }}"));
         }
         if !plain.is_empty() {
@@ -87,14 +133,22 @@ pub fn fold(line: &str) -> String {
     // each statement, and whether it is a block, which needs no `;` after it
     let mut out: Vec<(String, bool)> = vec![];
     let mut last: Option<String> = None; // whose turn the last statement is
+    let mut time = String::new(); // how long the next condition waits
     for (i, part) in list.iter().enumerate() {
         let cmd = match part {
             Part::Cmd(c) => c.to_string(),
             Part::Block(head, body) => {
+                if let Some((who, kind, f)) = waited(head, body)
+                    && matches!(list.get(i + 1), Some(Part::Block(h, _)) if *h == format!("if .{who}.{kind}.ready"))
+                {
+                    time = length(f);
+                    continue;
+                }
+                let time = std::mem::take(&mut time);
                 let one = || {
                     let (who, kind) = head.strip_prefix("if .")?.strip_suffix(".ready")?.split_once('.')?;
                     let what = body.trim_end_matches(';').strip_prefix(who)?.strip_prefix(' ')?.trim();
-                    (what.split('[').next() == Some(kind) && !what.contains([',', ';', '?', '{'])).then(|| format!("{who} {what}?"))
+                    (what.split('[').next() == Some(kind) && !what.contains([',', ';', '?', '{'])).then(|| format!("{who} {what}?{time}"))
                 };
                 let forked = matches!(list.get(i + 1), Some(Part::Block(h, _)) if h.starts_with("else"));
                 match one().filter(|_| !forked) {
@@ -102,7 +156,8 @@ pub fn fold(line: &str) -> String {
                     None => {
                         let body = fold(body);
                         let end = if body.is_empty() || body.ends_with('}') { "" } else { ";" };
-                        out.push((format!("{head} {{ {body}{end} }}"), true));
+                        let q = if time.is_empty() { "" } else { "?" };
+                        out.push((format!("{head}{q}{time} {{ {body}{end} }}"), true));
                         last = None;
                         continue;
                     }
@@ -138,6 +193,22 @@ mod tests {
         assert_eq!(fold("wait(5); a skill"), "wait(5); a skill");
         let other = "if .a.burst.ready && x { a burst; } b skill;";
         assert_eq!(fold(other), "if .a.burst.ready && x { a burst; } b skill");
+    }
+
+    #[test]
+    fn waits() {
+        let gcsl = |w: &str, k: &str, f: u32| format!("if !.{w}.{k}.ready {{ {w} swap; let limit = f() + {f}; while !.{w}.{k}.ready && f() < limit {{ wait(1); }} }}");
+        let short = "a skill, burst?1, dash; b skill[hold=1]?20f; if .a.burst.ready?1.5 { a burst; } else { a attack:3; }";
+        let long = format!(
+            "a skill; {} if .a.burst.ready {{ a burst; }} a dash; {} if .b.skill.ready {{ b skill[hold=1]; }} {} if .a.burst.ready {{ a burst; }} else {{ a attack:3; }}",
+            gcsl("a", "burst", 60),
+            gcsl("b", "skill", 20),
+            gcsl("a", "burst", 90)
+        );
+        assert_eq!(unfold(short), long);
+        assert_eq!(fold(&long), short);
+        assert_eq!(fold("if !.a.burst.ready { a swap; }"), "if !.a.burst.ready { a swap; }");
+        assert_eq!([soft("burst"), soft("burst?1x"), soft("burst?0"), soft("burst?.5")], [None, None, None, Some(("burst", 30))]);
     }
 
     #[test]

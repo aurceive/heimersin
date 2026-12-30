@@ -21,9 +21,9 @@ const looksBar = () => h('div', {class: 'toggles', role: 'group', 'aria-label': 
 const spots = {}; // the turn that new actions go to, by field: a path in the tree; the last turn if there is none
 const written = {}; // {code, text, notes}: Stellar text as it was typed, by field; good while the round is still what was read from it
 
-/** An action in parts: `burst?`, `attack:3`, `skill[hold=1]`. */
-const partsOf = a => { const [, w, p, soft, n] = a.match(/^(\w+)(?:\[(.*?)\])?(\?)?(?::(\d+))?$/) || []; return w && {w, p, soft: !!soft, n: +n || 1}; };
-const joinParts = x => x.w + (x.p ? `[${x.p}]` : '') + (x.soft ? '?' : '') + (x.n > 1 || x.w === 'attack' ? ':' + x.n : '');
+/** An action in parts: `burst?`, `attack:3`, `skill[hold=1]`, `burst?1` with the wait in `time`. */
+const partsOf = a => { const [, w, p, soft, time = '', n] = a.match(/^(\w+)(?:\[(.*?)\])?(?:(\?)([\d.]+f?)?)?(?::(\d+))?$/) || []; return w && {w, p, soft: !!soft, time, n: +n || 1}; };
+const joinParts = x => x.w + (x.p ? `[${x.p}]` : '') + (x.soft ? '?' + (x.time || '') : '') + (x.n > 1 || x.w === 'attack' ? ':' + x.n : '');
 const moved = (v, i, to) => { v.splice(to, 0, ...v.splice(i, 1)); };
 
 /** The list and the place that a path such as `2` or `3.then.0` leads to; a path to a branch leads to its end. */
@@ -59,6 +59,8 @@ function offers(k) {
 }
 /** A condition in words if it is one of the common ones, or as it is written. */
 function condition(c) {
+  const wait = readyOf(c)?.time;
+  if (wait) return h('span', {}, condition(c.split('?')[0]), ', ', T('waiting up to {0} s', secondsOf(wait)));
   const [, who, rest] = /^\.(\w+)(\..+)$/.exec(c) || [], k = who && real(who), x = ed.model.characters.find(y => y.key === k), name = k && character(k).name;
   const text = !x ? '' : rest === '.skill.cd == 0' ? T('the skill of {0} is off cooldown', name) : rest === '.skill.cd > 0' ? T('the skill of {0} is on cooldown', name) : /^\.(skill|burst)\.ready$/.test(rest) ? T(rest === '.burst.ready' ? 'the burst of {0} is ready' : 'the skill of {0} is ready', name)
     : rest === '.status.sacrificial-cd > 0' ? T('Sacrificial has reset the skill of {0} in the last {1} s', name, resetPause(x.refine)) : /^\.status\.dreamdrifter-state > 0 && \.\w+\.skill\.cd > 0$/.test(rest) ? T('{0} is in the stance and the skill is on cooldown', name) : '';
@@ -73,6 +75,8 @@ function askLine(title, value, note, done) {
 const askCondition = (title, value, use) => askLine(title, value, h('p', {class: 'dim'}, T('A gcsl condition, for example: '), h('code', {}, '.mizuki.skill.cd == 0'), ', ', h('code', {}, '.bennett.burst.ready && .xiangling.energy > 40')),
   c => { const v = treeOf(`if ${c} { }`); if (!c || v?.length !== 1 || v[0].when !== c) return T('This is not a condition.'); use(c); });
 const askPause = (f, use) => askLine(T('Pause, frames'), f, h('p', {class: 'dim'}, T('60 frames are one second.')), s => { if (!/^\d+$/.test(s) || +s < 1 || +s > 3600) return T('Write a whole number from 1 to 3600.'); use(+s); });
+
+const askWait = (time, use) => askLine(T('Wait at most, seconds'), String(secondsOf(time)), h('p', {class: 'dim'}, T('It is played as soon as it is ready. If it is not ready by then, it is skipped.')), s => { const f = Math.round(+s.replace(',', '.') * 60); if (!(f >= 1 && f <= 3600)) return T('Write a number up to 60.'); use(timeOf(f)); });
 
 /** One round, or several equal ones from `from` to `to`. */
 function roundField(from, to) {
@@ -109,7 +113,7 @@ function roundField(from, to) {
   const actMenu = (b, path, j, a, n) => {
     const x = partsOf(a), acts = f => put(v => { f(placeOf(v, path).node.acts); }), set = y => acts(v => { v[j] = joinParts({...x, ...y}); });
     openMenu(b, [...x?.w === 'attack' ? Array.from({length: Math.max(6, x.n)}, (_, k) => ({text: T('N') + (k + 1), now: x.n === k + 1, on: () => set({n: k + 1})})) : [],
-      ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft, on: () => set({soft: !x.soft})}] : [], null,
+      ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft && !x.time, on: () => set({soft: !x.soft || !!x.time, time: ''})}, {text: T('Wait until it is ready, at most…'), now: !!x.time, on: () => askWait(x.time || '1', time => set({soft: true, time}))}] : [], null,
       ...j > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => acts(v => moved(v, j, j - 1))}] : [], ...j < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => acts(v => moved(v, j, j + 1))}] : [],
       {icon: 'bin', text: T('Remove'), bad: true, on: () => acts(v => v.splice(j, 1))}], {label: sign(a)[1]});
   };
@@ -152,8 +156,8 @@ function roundField(from, to) {
     const saved = spots[id] != null && placeOf(v, spots[id]) ? spots[id] : String(v.length - 1);
     box.replaceChildren(...v.length ? blocks(v, '', saved) : [empty(T('No turns yet.'))]);
   };
-  const simple = tree(), on = k => looks.includes(k) || k === 'gcsl' && !simple, area = {}, notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true});
-  const tell = list => { notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
+  const simple = tree(), on = k => looks.includes(k) || k === 'gcsl' && !simple, area = {}, notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true}), ours = h('p', {class: 'dim small', hidden: true}); // `ours`: a wait after "?", which Stellar itself drops with its whole word
+  const tell = list => { const w = /\?[\d.]+f?/.exec(code())?.[0]; ours.hidden = !w; ours.textContent = w ? T('A wait such as “{0}” works only here. Stellar Optimizer leaves out the whole action, so write “?” there.', w) : ''; notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
   const own = ed.id + id;
   // what could not be read stays in the text, or a typo in a name would take the whole turn away
   const stellar = () => { const w = written[own]; if (w?.code === code()) { area.stellar.value = w.text; return tell(w.notes); } const s = toStellar(code(), keys); area.stellar.value = s ?? ''; area.stellar.readOnly = s === null; tell(s === null ? [T('This round has something that Stellar has no words for, so it is written only in gcsl.')] : []); };
@@ -161,11 +165,12 @@ function roundField(from, to) {
   const typed = (k, name, read) => h('label', {class: 'look'}, h('span', {class: 'dim small'}, name), area[k] = h('textarea', {id: k === 'gcsl' ? id : `${id}-stellar`, rows: 3, spellcheck: 'false', autocapitalize: 'off', 'aria-label': `${T('Rotation text')}, ${name}`, oninput: () => {
     const s = read(area[k].value);
     change(m => store(m, s), `${id}-${k}`, false);
+    if (k === 'stellar') tell(written[own].notes);
     if (k !== 'gcsl' && area.gcsl) area.gcsl.value = s;
     if (k !== 'stellar' && area.stellar) stellar();
     show();
   }}));
-  const texts = [on('stellar') && typed('stellar', 'Stellar', s => { const r = fromStellar(s, keys); written[own] = {...r, text: s}; tell(r.notes); return r.code; }), on('gcsl') && typed('gcsl', 'gcsl', s => s.replace(/\n/g, ' '))].filter(Boolean);
+  const texts = [on('stellar') && typed('stellar', 'Stellar', s => { const r = fromStellar(s, keys); written[own] = {...r, text: s}; return r.code; }), on('gcsl') && typed('gcsl', 'gcsl', s => s.replace(/\n/g, ' '))].filter(Boolean);
   if (area.gcsl) area.gcsl.value = code();
   if (area.stellar) stellar();
   show();
@@ -177,7 +182,7 @@ function roundField(from, to) {
   };
   return h('section', {class: 'card round', id: id + '-box', tabindex: '0', 'aria-label': from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1), onkeydown: press}, h('div', {class: 'row spread'}, h('h3', {}, from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1), ' ', mark),
     h('div', {class: 'row'}, code().trim() && simple && tool('bin', T('Clear the round'), () => { spots[id] = null; put(v => { v.splice(0); }); }, {id: id + '-clear', class: 'risky'}), from === to && from < 5 && act('copy', T('Copy to the rounds below'), () => change(m => { for (let i = from + 1; i < 6; i++) m.rounds[i] = m.rounds[from]; }), 'quiet'))),
-  on('blocks') && box, texts.length > 0 && h('div', {class: 'looks'}, texts), area.stellar && notes,
+  on('blocks') && box, texts.length > 0 && h('div', {class: 'looks'}, texts), area.stellar && [notes, ours],
   on('blocks') && simple && h('div', {class: 'keys', role: 'group', 'aria-label': T('Add to the round')}, h('div', {class: 'key-characters'}, keys.map((k, i) => h('button', {type: 'button', id: `${id}-k${i}`, title: T('A turn of {0}, key {1}', character(k).name, i + 1), 'aria-label': T('A turn of {0}, key {1}', character(k).name, i + 1), style: tint(k, keys), onclick: () => addTurn(k)}, face(k, 'round'), icon('plus')))),
     keyboard(keys).map(([a, t], i) => h('button', {type: 'button', id: `${id}-p${i}`, class: 'key', title: sign(a)[1], 'aria-label': sign(a)[1], onclick: () => addAct(a)}, t.length === 1 ? T(t) : t)),
     h('button', {type: 'button', id: id + '-if', class: 'key', 'aria-haspopup': 'true', onclick: e => newMenu(e.currentTarget)}, T('Condition or pause')), tool('undo', T('Remove the last action'), back, {id: id + '-back'})));

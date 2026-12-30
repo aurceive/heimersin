@@ -43,13 +43,30 @@ fn conditions_survive_the_round_trip() {
     let (_, src) = records().into_iter().find(|r| Path::new(&r.0).ends_with("user/best.txt")).unwrap();
     let mut m = Model::parse(&src).unwrap();
     for r in &mut m.rounds {
-        *r = format!("{r}; while .yaemiko.skill.cd > 600 {{ wait(1); }} if .yaemiko.burst.ready {{ yaemiko burst; }} else {{ yaemiko skill?, attack:1; }}");
+        *r = format!("{r}; while .yaemiko.skill.cd > 600 {{ wait(1); }} if .yaemiko.burst.ready {{ yaemiko burst; }} else {{ yaemiko skill?, attack:1; }} odette burst?0.5; if .danica.burst.ready?1 {{ danica burst; }} else {{ danica attack:1; }}");
     }
     let text = m.text().unwrap();
-    assert!(!text.contains('?'), "{text}");
+    assert!(!text.contains('?') && text.contains("f() + 30") && text.contains("f() + 60"), "{text}");
     assert_eq!(Model::parse(&text).unwrap(), m);
     let c = Measure::new(14400, 6).check(2);
     c.stats(&c.fight(&text).unwrap());
+}
+
+/// `skill?20` is played as soon as the skill is ready, and after the time it is skipped; a character off the field comes out to wait.
+#[test]
+fn an_action_waits_to_be_ready() {
+    let (_, src) = records().into_iter().find(|r| Path::new(&r.0).ends_with("user/best.txt")).unwrap();
+    let mut m = Model::parse(&src).unwrap();
+    let mut played = |wait: &str| {
+        m.rounds = vec![format!("danica skill; odette attack:1; danica skill?{wait}; yaemiko skill; anastasya attack:1"); 6];
+        let c = Measure::new(14400, 6);
+        c.rounds(&m.text().unwrap()).unwrap()
+    };
+    let [skip, second, long, longer] = ["", "1", "20", "40"].map(|w| played(w).join("; "));
+    let casts = |s: &str| s.matches("danica skill").count();
+    assert!(casts(&skip) < casts(&second) && casts(&second) < casts(&long), "{skip}\n{second}\n{long}");
+    // the limit is only a limit
+    assert_eq!(long, longer);
 }
 
 /// A program with a loop becomes six rounds, and mistakes are explained.
