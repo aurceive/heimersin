@@ -40,9 +40,24 @@ Found by the `design-lead` agent on 2026-12-30, in order of importance. A brief 
 | У3 | "Who else could play" and "What to pull for" show the best so far, the time left, and keep it after Stop. Now Stop throws everything away, and a full run takes over two minutes | nothing calculated is lost by stopping |
 | У4 | Weapons are chosen by what they do to the team's damage, as artifacts are ("Order by team damage"); the catalog shows ATK and the second stat | both windows of weapons have the order |
 | У5 | "Pick my artifacts" is the main button even for a visitor without artifacts, who can only import there | without artifacts the main button is one that works |
-| У6 | Small: on a phone "My teams" and "Search" are beyond the edge of the navigation; a press on the weapon of a team card does nothing (task 6 has one action more) | |
+| У6 | Small: a press on the weapon of a team card does nothing (task 6 has one action more) | |
 | У7 | On the cards of My teams a number counted with substitutes stands as if exact | it is marked there too |
-| У8 | **The timeline as a tool, not a picture** (the user, 2026-12-30: "a huge task", first of all about functions). Large: starts with a brief by `design-lead`, then goes in steps. Stellar Optimizer shows the whole fight on one line that scrolls, with borders of rotations and bursts marked above; under every character their energy, hits (also off the field), waits and swaps; below, the aura on the enemy, reactions, buffs and stacks by who gives them, with the number of stacks; it plays, opens in full screen and gives the DPS of any stretch. Ours shows one round at a time, hides damage, energy and buffs behind a button, and has no aura, reactions, stacks or waits. Hits, energy and buffs with their time are already in the answer of the engine (`detail` in `eval.rs`); the trace of a fight also has the aura, reactions and particles, which `detail` does not pass on; stacks are to be checked | the brief says; at least: the whole fight on one line, energy and hits by character, aura and reactions, buffs by source |
+| У8 | **The timeline as a tool, not a picture** (the user, 2026-12-30: "a huge task", first of all about functions). Six steps, one pull request each: [briefs/timeline.md](briefs/timeline.md). The first one also repairs a wrong statement: "2–6" shows round 2 only | the brief says |
+
+## Map of the site
+
+The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.md). Proposed on 2026-12-30; М1 is a bug and does not wait for the answer.
+
+| № | Task | Done when |
+| --- | --- | --- |
+| М1 | The cards of a team just built lead to `#edit/new/<character>`, an empty editor, though the team is saved. The tabs above are right | every link follows the saved team, and `#edit/new` of a saved team forwards to it |
+| М2 | Filters and the text of a search in the lists are not in the address | reload keeps them, a link shows the same list, Back does not step through every letter |
+| М3 | A character has no address; owners in Weapons and Artifacts lead to "Who wears it" | `#characters/<key>` opens the window, Back closes it, every mention outside a team leads there |
+| М4 | Own teams stand fifth in the navigation, after three lists; on a phone they are out of sight | Base, My teams, Search, then the inventory; on a phone the inventory is one item |
+| М5 | Search has nothing to start and forgets its runs on reload. With У3; needs a brief | one rule for all long calculations, and a list of runs with their teams |
+| М6 | A team of the Base and an own one have different tabs | the same tabs in the same order, copying keeps the tab |
+| М7 | A copy of a Base team shows "Calculate" where the Base already has rankings | the numbers of the Base are there at once and marked as its own |
+| М8 | Weapons shows only owned ones, though [pages.md](pages.md) promises a catalog; no way from a weapon to those who play it | Mine / All, and the teams of the Base in the weapon's window |
 
 ## Own teams
 
