@@ -3,47 +3,42 @@
 // inventory for one slot; and own teams side by side. After the equipment rankings of Stellar Optimizer (docs/interface.md).
 // Loaded before base.js and uses its pieces when called.
 
-const ranked = new WeakMap(); // by team: {character + kind: answer}
-let ranking = null, rankMine = false, rankAll = new Set();
+let rankMine = false, rankAll = new Set();
 
 /** The rest of the team: a ranking stays true while only the ranked thing itself changes. */
-const rankKey = (k, kind) => { const m = played(ed.model), x = m.characters.find(x => x.key === k); for (const f of kind === 'weapon' ? ['weapon', 'refine', 'arm', 'params'] : ['sets']) x[f] = 0; return JSON.stringify(m) + ed.lag; };
+const rankKey = (e, k, kind) => { const m = played(e.model), x = m.characters.find(x => x.key === k); for (const f of kind === 'weapon' ? ['weapon', 'refine', 'arm', 'params'] : ['sets']) x[f] = 0; return flat(m) + e.lag; };
 /** The best copy of a weapon among the owned ones. */
 const bestArm = w => mine.weapons.filter(x => low(x.key) === w).sort((a, b) => b.refinement - a.refinement || b.level - a.level)[0];
-/** What to try: {key, name, put(x)}. Owned weapons have their own refinement and level, the rest are at 90. */
+/** What to try: {key, and of a weapon refine, own, level}. Owned weapons have their own refinement and level, the rest are at 90. */
 function contenders(x, kind) {
-  if (kind === 'sets') return meta.sets.map(s => ({key: s.key, name: s.name, put: y => { y.sets = [{key: s.key, count: 4}]; }}));
+  if (kind === 'sets') return meta.sets.map(s => ({key: s.key}));
   return meta.weapons.filter(w => w.class === pick[x.key].class).map(w => {
     const got = bestArm(w.key), refine = got?.refinement ?? w.refine;
-    return {key: w.key, name: w.name, refine, own: !!got, level: got ? levelOf(got) : [90, 90], put: y => { Object.assign(y, {weapon: w.key, refine, params: clone(w.params)}); setLevel(y, 'arm', got ? levelOf(got) : [90, 90]); }};
+    return {key: w.key, refine, own: !!got, level: got ? levelOf(got) : [90, 90]};
   });
 }
+const putContender = (kind, r) => y => { if (kind === 'sets') y.sets = [{key: r.key, count: 4}]; else { Object.assign(y, {weapon: r.key, refine: r.refine, params: clone(pick[r.key].params)}); setLevel(y, 'arm', r.level); } };
 const wearsIt = (x, kind, r) => kind === 'sets' ? x.sets.length === 1 && x.sets[0].key === r.key && x.sets[0].count > 3 : x.weapon === r.key && x.refine === r.refine && (x.arm || [90, 90]) + '' === r.level + '';
-async function rank(k, kind) {
-  const e = ed, m = played(e.model), i = m.characters.findIndex(x => x.key === k), key = rankKey(k, kind), list = contenders(m.characters[i], kind), run = ranking = {done: 0, all: list.length, e, k, kind};
-  try {
-    drawRanks();
-    const got = await playMany(list.map(c => { const n = clone(m); c.put(n.characters[i]); return n; }), e.lag, () => ranking === run, () => { run.done++; drawRanks(); });
-    if (ranking === run) ranked.set(e, {...ranked.get(e), [k + kind]: {key, out: got.filter(r => !r).length, rows: list.map((c, n) => got[n] && {...c, dps: got[n].mean}).filter(Boolean).sort((a, b) => b.dps - a.dps)}});
-  } finally {
-    if (ranking === run) ranking = null;
-    drawRanks();
-  }
-}
+QUESTIONS.rank = {group: 'rank', title: ([k, kind]) => `${T('What to replace it with')}: ${kind === 'sets' ? T('Artifact sets') : T('Weapons')}, ${character(k).name}`, box: 'ed-ranks', tab: ([k]) => k, key: (e, [k, kind]) => rankKey(e, k, kind), stock: (e, [, kind]) => kind === 'weapon' && 'weapons', draw: () => drawRanks(), work: async (run, [k, kind]) => {
+  const m = played(run.e.model), i = m.characters.findIndex(x => x.key === k), list = contenders(m.characters[i], kind), got = [];
+  run.all = list.length;
+  run.show = () => got.length ? {out: got.filter(r => r === null).length, rows: list.map((c, n) => got[n] && {...c, dps: got[n].mean, ...wearsIt(m.characters[i], kind, c) && {worn: true}}).filter(Boolean).sort((a, b) => b.dps - a.dps)} : null;
+  await playFor(run, list.map(c => { const n = clone(m); putContender(kind, c)(n.characters[i]); return n; }), got);
+}};
 function drawRanks() {
-  const box = $('ed-ranks'), k = tabNow(), e = ed, x = e?.model.characters.find(y => y.key === k);
-  if (!box || !x) return;
-  const can = !trouble(e.model) && !e.error, kinds = [['weapon', T('Weapons')], ...x.own ? [] : [['sets', T('Artifact sets')]]];
+  const box = $('ed-ranks');
+  if (!box) return;
+  const k = tabNow(), e = ed, x = e.model.characters.find(y => y.key === k);
+  if (!x) return;
+  const kinds = [['weapon', T('Weapons')], ...x.own ? [] : [['sets', T('Artifact sets')]]];
   const part = ([kind, name]) => {
-    const r = ranked.get(e)?.[k + kind], run = ranking?.e === e && ranking.k === k && ranking.kind === kind && ranking, old = r && r.key !== rankKey(k, kind);
+    const ask = `rank:${k}:${kind}`, any = askedNow(e.id, ask)?.show() || answersOf(e.id)[ask]?.data, {data: r, run, old, head, notes} = askHead(ask, name, kind === 'weapon' && any && mine.weapons.length > 0 && h('button', {type: 'button', class: 'press', 'aria-pressed': String(rankMine), onclick: () => { rankMine = !rankMine; drawRanks(); }}, icon('user'), T('Mine')), 'b');
     const rows = r ? r.rows.filter(y => kind === 'sets' || !rankMine || y.own || wearsIt(x, kind, y)) : [], now = r?.rows.find(y => wearsIt(x, kind, y)), base = now?.dps ?? e.result?.mean, top = rows[0]?.dps, some = rankAll.has(kind) ? rows : rows.slice(0, 8);
-    const line = y => { const d = base ? y.dps / base - 1 : 0, on = y === now; return h('button', {type: 'button', class: 'step rank-line' + (on ? ' on' : ''), style: tint(k), disabled: !!old, title: on ? T('Now') : T('Use: {0}', y.name), onclick: () => { if (!on) edit1(k, y.put); }},
+    const line = y => { const d = base ? y.dps / base - 1 : 0, on = y === now; return h('button', {type: 'button', class: 'step rank-line' + (on ? ' on' : ''), style: tint(k), disabled: !!old, title: on ? T('Now') : T('Use: {0}', weaponOrSet(kind, y.key)), onclick: () => { if (!on) edit1(k, putContender(kind, y)); }},
       h('span', {class: 'tile small-tile r' + (kind === 'sets' ? 5 : arms[y.key]?.rarity || 4)}, kind === 'sets' ? picture('sets', y.key + '_flower') || picture('sets', y.key + '_circlet') || icon('flower') : picture('weapons', y.key) || icon('blade')), h('span', {class: 'cut'}, weaponOrSet(kind, y.key), kind === 'weapon' && h('span', {class: 'dim num'}, ` R${y.refine}` + (y.level[0] < 90 ? `, ${T('Lv.')} ${y.level[0]}` : '')), y.own && [' ', icon('user', 'mine-mark')]),
-      h('span', {class: 'num'}, int(y.dps), ' ', h('b', {class: on ? 'dim' : d > 0 ? 'good' : 'bad'}, on ? T('now') : (d > 0 ? '+' : '') + pct(d))), h('i', {class: 'bar', style: `width:${top ? y.dps / top * 100 : 0}%`})); };
-    return h('div', {class: 'stack tight-stack'}, h('div', {class: 'row spread'}, h('b', {}, name), h('div', {class: 'row'}, kind === 'weapon' && r && mine.weapons.length > 0 && h('button', {type: 'button', class: 'press', 'aria-pressed': String(rankMine), onclick: () => { rankMine = !rankMine; drawRanks(); }}, icon('user'), T('Mine')),
-        run ? [h('span', {class: 'dim num', 'aria-live': 'polite'}, T('{0} of {1}', run.done, run.all)), h('button', {type: 'button', onclick: () => { ranking = null; drawRanks(); }}, T('Stop'))] : (!r || old) && h('button', {id: 'ed-rank-' + kind, type: 'button', disabled: !can || !!ranking, onclick: guard(() => rank(k, kind))}, icon('sort'), r ? T('Calculate again') : T('Calculate')))),
-      old && !run && h('p', {class: 'warn small'}, T('The team has changed since: these numbers are for the earlier version.')),
-      r ? [h('div', {class: 'rank-lines' + (old ? ' old' : '')}, some.map(line)), rows.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { toggle(rankAll, kind); drawRanks(); }}, rankAll.has(kind) ? T('Only the best') : T('Show all: {0}', rows.length)), r.out > 0 && h('p', {class: 'dim small'}, T('Cannot play this rotation: {0}', r.out))]
+      h('span', {class: 'num'}, int(y.dps), ' ', h('b', {class: on ? 'dim' : d > 0 ? 'good' : 'bad'}, on ? T('now') : base ? (d > 0 ? '+' : '') + pct(d) : '')), h('i', {class: 'bar', style: `width:${top ? y.dps / top * 100 : 0}%`})); };
+    return h('div', {class: 'stack tight-stack'}, head, notes,
+      r ? [h('div', {class: 'rank-lines' + (old ? ' old' : ''), 'data-rows': true}, some.map(line)), rows.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { toggle(rankAll, kind); drawRanks(); }}, rankAll.has(kind) ? T('Only the best') : T(r.cut ? 'Show the best {0}' : 'Show all: {0}', rows.length)), r.out > 0 && h('p', {class: 'dim small'}, T('Cannot play this rotation: {0}', r.out))]
         : !run && empty(kind === 'sets' ? T('Every four-piece set with the same main stats and rolls.') : T('Every weapon the simulator knows, yours with their own refinement and level.')));
   };
   box.replaceChildren(h('div', {class: 'row spread'}, h('h3', {}, T('What to replace it with')), h('span', {class: 'dim small'}, T('The rest of the gear stays the same. A press puts it on.'))), h('div', {class: 'ranks-two'}, kinds.map(part)));

@@ -192,7 +192,11 @@ function drawResult() {
   drawRaise();
   drawImprove();
   drawRanks();
-  drawTrials();
+  drawBursts();
+  drawLevels();
+  drawPulls();
+  drawMates();
+  land();
 }
 
 /** What this character adds to the damage and with what; it follows the calculation, so it is drawn apart from the gear. */

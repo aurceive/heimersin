@@ -1,7 +1,7 @@
 'use strict';
 // Calculations in this browser: workers with the ananke module (docs/browser.md). They run while the tab is open, on any page.
 
-const counting = {on: false, title: '', done: 0, all: 0, last: null, error: ''};
+const counting = {on: false, title: '', href: '', done: 0, all: 0, last: null, error: ''};
 let onCount = () => {};
 let pool = null;
 
@@ -12,12 +12,13 @@ function makePool() {
   /** `begun`: from when the module's clock counts, ms since 1970. */
   const make = async (begun = performance.timeOrigin) => {
     const w = new Worker('/worker.js'), wait = new Map();
-    let k = 0;
+    let k = 0, ended = false;
     w.onmessage = ({data}) => { const p = wait.get(data.id); wait.delete(data.id); data.error ? p[1](new Error(data.error)) : p[0](data.r); };
     w.onerror = () => { for (const p of wait.values()) p[1](new Error(T('The worker stopped'))); wait.clear(); };
-    const send = m => new Promise((ok, no) => { m.id = ++k; wait.set(m.id, [ok, no]); w.postMessage(m); });
+    // a worker that was stopped would never answer
+    const send = m => new Promise((ok, no) => { if (ended) return no(new Error(T('The worker stopped'))); m.id = ++k; wait.set(m.id, [ok, no]); w.postMessage(m); });
     await send({bytes: (await bytes).slice(0), begun});
-    return {ask: a => send({ask: a}), start: t => send({begun: t}), end: () => { w.terminate(); for (const p of wait.values()) p[1](new Error(T('The worker stopped'))); wait.clear(); }};
+    return {ask: a => send({ask: a}), start: t => send({begun: t}), end: () => { ended = true; w.terminate(); for (const p of wait.values()) p[1](new Error(T('The worker stopped'))); wait.clear(); }};
   };
   return {n, make, free: []};
 }
@@ -42,7 +43,7 @@ async function engineAsk(a, limit) {
 /** Work in batches: `next()` gives the next jobs, `run(job)` does one. Ends when there are no jobs or Stop is pressed. */
 async function countAll(title, next, run) {
   if (counting.on) throw new Error(T('A calculation is already running: {0}', counting.title));
-  Object.assign(counting, {on: true, title, done: 0, all: 0, last: null, error: ''});
+  Object.assign(counting, {on: true, title, href: location.hash, done: 0, all: 0, last: null, error: ''});
   onCount();
   try {
     for (;;) {

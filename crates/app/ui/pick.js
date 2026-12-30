@@ -12,6 +12,7 @@ const mainFits = (k, x) => !mainsOf(k)[x.slotKey]?.size || mainsOf(k)[x.slotKey]
 /** Put an owned weapon into a character of a model. */
 const armWith = (x, w) => { const key = low(w.key); Object.assign(x, {weapon: key, refine: w.refinement, params: clone(pick[key].params)}); setLevel(x, 'arm', levelOf(w)); return x; };
 const turnedDown = () => new Set(mine.artifacts.map((x, i) => i).filter(i => picking.out.has(pieceKey(mine.artifacts[i]))));
+let picksNow = 0; // how many picks run
 let lastPick = null; // what the last pick found, checked in 300 fights: {key, got, was, now}, for the team and inventory `key`
 
 /** What sets a character could wear: [[{key, count}], …]. Two pieces are needed in different slots. */
@@ -233,6 +234,7 @@ function pickDialog({m, lag, detail, use}) {
     box.replaceChildren(top, h('div', {class: 'progress'}, bar), h('div', {class: 'row spread'}, line, time), h('div', {class: 'row'}, stop, h('span', {class: 'dim small'}, T('It ends by itself once nothing better is left to try. Stop at any moment: the best found stays.'))), list);
     stop.focus();
     let failed;
+    picksNow++;
     try {
       await Promise.race([pickAll({m, lag, who: picking.who, any: picking.sets === 'any', others: picking.others, out: turnedDown(), level: picking.level, arms: picking.arms, shares: detail?.characters}, run, k => { line.replaceChildren(T('Trying artifacts for {0}', character(k).name)); }), ended]);
       line.textContent = T('Checking in 300 fights…');
@@ -242,6 +244,7 @@ function pickDialog({m, lag, detail, use}) {
     clearInterval(timer);
     d.removeEventListener('close', halt);
     await checking?.catch(e => { failed ||= e; });
+    picksNow--;
     // the window may be closed or show something else by now: the answer waits for the next time it is opened
     if (!d.open || !box.isConnected || !bar.isConnected) return;
     if (best) { show(best.got, best.was, best.now); if (failed) say(failed.message); }

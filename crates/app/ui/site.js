@@ -13,7 +13,7 @@ async function ready(file) {
 }
 const kept = key => { try { return modern(JSON.parse(localStorage.getItem(key))) || []; } catch { return []; } };
 function keep(key, v) {
-  try { localStorage.setItem(key, JSON.stringify(v)); } catch { throw new Error('This browser has no space left for saved data'); }
+  if (!putLocal(key, JSON.stringify(v))) throw new Error('This browser has no space left for saved data');
 }
 /** This browser's calculations of one rotation. Those by another version of the engine or of
     the game are not comparable and are left out; the ones that do not name the game are from 7.3. */

@@ -360,7 +360,7 @@ function countBox(s, d, v) {
   };
   const c = counting;
   return h('section', {class: 'card', id: 'count'}, h('h2', {}, T('Calculate on this computer')),
-    c.on ? [h('div', {class: 'row spread'}, h('span', {}, T('Running: {0}', c.title)), h('span', {class: 'num'}, T('{0} of {1}', c.done, c.all))), h('div', {class: 'progress', role: 'img', 'aria-label': T('Done {0} of {1}', c.done, c.all)}, h('i', {style: `width:${c.all ? c.done / c.all * 100 : 0}%`})), h('div', {class: 'row'}, h('button', {onclick: stopCount}, T('Stop')), h('span', {class: 'dim small'}, site ? T('You can open other pages here, but keep this tab open. Finished results are saved in this browser.') : T('You can open other pages here, but keep this tab open. Finished results are already in the Base.')))]
+    c.on ? [h('div', {class: 'row spread'}, h('span', {}, T('Running: {0}', c.title)), h('span', {class: 'num'}, T('{0} of {1}', c.done, c.all))), h('div', {class: 'progress', role: 'img', 'aria-label': T('Done {0} of {1}', c.done, c.all)}, h('i', {style: `width:${c.all ? c.done / c.all * 100 : 0}%`})), h('div', {class: 'row'}, h('button', {onclick: stopCount}, T('Stop')), c.href !== location.hash && h('a', {class: 'btn', href: c.href}, T('Open')), h('span', {class: 'dim small'}, site ? T('You can open other pages here, but keep this tab open. Finished results are saved in this browser.') : T('You can open other pages here, but keep this tab open. Finished results are already in the Base.')))]
       : [empty(T('Single swaps first, then combinations of the best ones. Stats are refitted for every build.')), h('div', {class: 'row'}, h('button', {class: 'main', disabled: !v.cur.c || !plays(v.cur.c), onclick: run}, T('Calculate more')), c.done > 0 && h('span', {class: 'dim small'}, T('{0} calculated last time', c.done)))],
     c.error && h('p', {class: 'dim small'}, T('Last error: {0}', c.error)));
 }
@@ -429,11 +429,11 @@ onCount = end => {
   if (end) baseTeams && call('/api/teams').then(v => { baseTeams = v; show(); }).catch(() => {});
   else if (performance.now() - drawn > 400 || !counting.on) { drawn = performance.now(); show(); }
 };
-addEventListener('beforeunload', e => { if (counting.on || job?.running || hunt?.running) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (counting.on || job?.running || hunt?.running || asking.size || picksNow) e.preventDefault(); });
 addEventListener('hashchange', e => {
   const place = u => (u.split('#')[1] || '').split('?')[0];
   readList();
-  route().then(() => { if (place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); });
+  route().then(() => { if (place(e.oldURL) !== place(e.newURL)) scrollTo(0, 0); land(); });
 });
 (async () => {
   try {
