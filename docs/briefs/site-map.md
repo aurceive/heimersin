@@ -52,7 +52,6 @@ Settings           language, theme, import, export, backup
 
 | Mention | Now | Should lead to |
 | --- | --- | --- |
-| Weapon on a card of a Base team | nothing | the weapon |
 | Team in a run of the search | nothing | the team it was started from |
 
 A card of a team in a list counts as inside the team (2026-12-30): its portrait leads to that character of that team, and from there one button
@@ -67,7 +66,7 @@ Each step is useful alone. A wrong thing goes first, then what makes later steps
 | 1 | М1, the links of a new team led to an empty editor: fixed in #97 | small |
 | 4 | М5 Search as a place for questions and runs, together with У3; needs a brief of its own | large |
 | 5 | М6 one skeleton for both kinds of teams; М7 rankings of the Base in an own team | large |
-| 6 | М8 weapons as a catalog; then a walk through the whole map by the five rules, for the small flaws that are left | medium |
+| 6 | A walk through the whole map by the five rules, for the small flaws that are left | medium |
 
 "Strongest team" is a tab of Search, which is its place here, and a character's window leads to it. Its entrance from My teams comes with М5.
 

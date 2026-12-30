@@ -93,22 +93,31 @@ function link(path, q = {}) {
 const go = u => { location.hash = u.slice(1); };
 const here = q => link(at().path.join('/'), q);
 
-// --- A character's window has an address, #characters/<key>. It stands over the page it was opened from, which stays as
-// it was: that page is still the one `at()` tells about. Opened by the address alone, it stands over the list of characters.
+// --- The windows of a character and of a weapon have addresses, #characters/<key> and #weapons/<key>. A window stands over
+// the page it was opened from, which stays as it was: that page is still the one `at()` tells about. Opened by the address
+// alone, it stands over its own list.
 
 /** The page behind the window, if the window was opened from one. */
 let under = null;
-const characterHref = k => '#characters/' + teamKey(k);
-/** The character whose window the address asks for. */
-const windowAt = (hash = location.hash) => { const {path} = at(hash); return path[0] === 'characters' && everyone[path[1]] ? path[1] : null; };
+const characterHref = k => '#characters/' + teamKey(k), weaponHref = k => '#weapons/' + k;
+const WINDOWS = {
+  characters: {known: k => everyone[k], name: k => character(k).name, open: k => ownCharacter(k)},
+  weapons: {known: k => arms[k], name: k => weapon(k).name, open: k => weaponWindow(k)},
+};
+/** The window the address asks for: {page, key, name, open}. */
+function windowAt(hash = location.hash) {
+  const [page, key] = at(hash).path, w = WINDOWS[page];
+  return w && w.known(key) ? {page, key, name: () => w.name(key), open: () => w.open(key)} : null;
+}
 /** The window was closed by itself: the address follows. Its entry remembers the page it was opened from. */
 function leaveWindow() {
   if (history.state?.over !== undefined) return history.back();
-  history.replaceState(null, '', listHref('characters'));
+  const {page} = windowAt();
+  under = null;
+  history.replaceState(null, '', listHref(page));
   if (behind) { behind = false; route(); } else { drawFrame(); nameTab(); }
 }
 const nameTab = (name = $('main').querySelector('h1')?.textContent) => { document.title = (name || 'heimersin') + ' — heimersin'; };
-
 // --- Lists keep their filters and order in the address (docs/pages.md): `#weapons?q=sky&star=5`. Only what differs from the
 // start is written. The address is replaced, never added to, so that Back does not go through every change.
 
@@ -118,7 +127,7 @@ const LISTS = Object.fromEntries(Object.entries({
   base: [baseList, TEAM_FIELDS(['dps', 'rotations', 'name'])],
   own: [ownList, TEAM_FIELDS(['time', 'dps', 'name'])],
   characters: [characterView, {all: ['show', 'show'], q: ['q', 'text'], el: ['el', 'set'], kind: ['kind', 'set'], star: ['star', 'nums'], sort: ['sort', 'one', ['level', 'cons', 'star', 'base', 'age']], up: ['up', 'flag']}],
-  weapons: [armView, {q: ['q', 'text'], kind: ['kind', 'set'], star: ['star', 'nums'], worn: ['worn', 'bools'], lock: ['lock', 'bools'], sort: ['sort', 'one', ['level', 'star', 'refine', 'atk', 'age']], up: ['up', 'flag']}],
+  weapons: [armView, {all: ['show', 'show'], order: ['by', 'one', ['age', 'star', 'atk']], q: ['q', 'text'], kind: ['kind', 'set'], star: ['star', 'nums'], worn: ['worn', 'bools'], lock: ['lock', 'bools'], sort: ['sort', 'one', ['level', 'star', 'refine', 'atk', 'age']], up: ['up', 'flag']}],
   artifacts: [sift, {set: ['set', 'text'], slot: ['slot', 'set'], main: ['main', 'set'], sub: ['sub', 'set'], count: ['count', 'set'], star: ['star', 'nums'], lock: ['lock', 'bools'], worn: ['worn', 'bools'], who: ['who', 'text'], from: ['from', 'num'], to: ['to', 'num'], twins: ['twins', 'flag'], sort: ['sort', 'one', ['crit', 'worth', 'level', 'star', 'set']], up: ['up', 'flag']}],
 }).map(([page, [v, fields]]) => [page, {v, fields, start: structuredClone(v)}]));
 
@@ -129,7 +138,7 @@ function listHref(page) {
     const x = v[f];
     if (kind === 'set' || kind === 'nums' || kind === 'bools') { if (x.size) u.set(name, [...x].join(',')); }
     else if (kind === 'flag') { if (x) u.set(name, '1'); }
-    else if (kind === 'show') { if (x != null && x !== !mine.characters.length) u.set(name, x ? 'all' : 'mine'); }
+    else if (kind === 'show') { if (x != null && x !== !mine[page].length) u.set(name, x ? 'all' : 'mine'); }
     else if (x !== '' && x !== start[f]) u.set(name, x);
   }
   const s = u.toString();
@@ -138,9 +147,9 @@ function listHref(page) {
 const CHOICES = {el: () => ELEMENT, kind: () => CLASS, slot: () => SLOT, main: () => GOOD_STAT, sub: () => ROLL, count: () => ROLL};
 /** Set a list as the address says; what it does not name is as at the start. */
 function readList() {
-  const {path, q} = at(), page = path[0] || 'base', list = (!path[1] || page === 'characters') && LISTS[page];
+  const {path, q} = at(), page = path[0] || 'base', list = (!path[1] || page in WINDOWS) && LISTS[page];
   if (!list) return;
-  if (path[1] && !everyone[path[1]]) history.replaceState(null, '', '#characters' + (q.size ? '?' + q : ''));
+  if (path[1] && !WINDOWS[page].known(path[1])) history.replaceState(null, '', '#' + page + (q.size ? '?' + q : ''));
   const {v, fields, start} = list;
   for (const [f, [name, kind, allowed]] of Object.entries(fields)) {
     const s = q.get(name), some = () => s ? s.split(',') : [];
@@ -289,7 +298,7 @@ function tabCharacter(s, v, k) {
   return [
     now ? memberCard(now, wearsOwn(now)) : h('section', {class: 'card'}, h('h2', {}, character(k).name), empty(T('Nothing calculated with this rotation yet.'))),
     h('div', {class: 'row spread'}, h('h2', {}, T('What else was tried')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rotation used for ranking')}, [[T('Best rotation'), true], [T('Selected rotation'), false]].map(([n, e]) => h('button', {'aria-pressed': String(every === e), onclick: () => { every = e; route(); }}, n)))),
-    h('div', {class: 'two three', style: tint(k)}, h('div', {class: 'stack'}, table(T('Weapon'), x => x.weapon, x => [arm(x.weapon), `${weapon(x.weapon).name}, R${x.refine}`]),
+    h('div', {class: 'two three', style: tint(k)}, h('div', {class: 'stack'}, table(T('Weapon'), x => x.weapon, x => [arm(x.weapon), arms[x.weapon] ? h('a', {class: 'link', href: weaponHref(x.weapon)}, weapon(x.weapon).name) : weapon(x.weapon).name, `, R${x.refine}`]),
       rest > 0 && empty(T('Not tried yet: {0} of this class.', many(rest, 'more weapon', 'more weapons')))),
     h('div', {class: 'stack'}, table(T('Artifacts'), x => x.sets.map(p => p.key + p.count).join(), setsName)), h('div', {class: 'stack'},
       h('section', {class: 'card'}, h('h2', {}, T('Who can replace them')), swaps.length ? swaps.map(x => { const n = x.characters.find(y => !s.characters.includes(y)); return h('a', {class: 'swap', href: link(`base/${x.id}/${n}`, {r: null, l: null})}, face(n, 'round'), h('span', {}, h('b', {}, character(n).name), h('span', {class: 'dim small'}, T('same other three, {0}', int(peak(x).mean))))); }) : empty(T('No teams with the same other three characters yet.'))))),
@@ -381,7 +390,7 @@ async function route() {
   if (t !== turn) return;
   $('main').replaceChildren(...v.flat().filter(Boolean));
   drawEditor();
-  nameTab(windowAt() && character(windowAt()).name);
+  nameTab(windowAt()?.name());
 }
 // progress: in full on its own tab, as a line in the menu elsewhere
 let drawn = 0;
@@ -395,16 +404,18 @@ addEventListener('beforeunload', e => { if (counting.on || job?.running || hunt?
 addEventListener('hashchange', e => {
   // still loading: the start draws whatever the address says by then
   if (!meta) return;
-  const old = new URL(e.oldURL).hash, k = windowAt();
-  if (k) {
-    // a new entry: remember the page it was opened from, so that closing goes back to it
-    if (!history.state && !windowAt(old)) history.replaceState({over: old}, '');
-    if (history.state?.over === old) under = old;
+  const old = new URL(e.oldURL).hash, w = windowAt();
+  if (w) {
+    // a new entry: remember where it was opened from, so that closing goes back there
+    if (!history.state) history.replaceState({over: old}, '');
+    // from one window to another the page behind stays
+    if (windowAt(old)) under ??= old;
+    else if (history.state?.over === old) under = old;
     // reached through the history from elsewhere: the page on the screen is not the one behind it
-    else if (!windowAt(old)) { under = null; readList(); route(); }
-    ownCharacter(k);
+    else { under = null; readList(); route(); }
+    w.open();
     drawFrame();
-    nameTab(character(k).name);
+    nameTab(w.name());
     return;
   }
   const back = under !== null && location.hash === under;
@@ -429,7 +440,7 @@ addEventListener('hashchange', e => {
     oldDrafts();
     readList();
     await route();
-    if (windowAt()) ownCharacter(windowAt());
+    windowAt()?.open();
   } catch (e) {
     $('main').replaceChildren(h('h1', {}, T('Something went wrong')), h('p', {}, e.message));
   }
