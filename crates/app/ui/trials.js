@@ -146,17 +146,17 @@ function drawLevels() {
 // What to pull for
 
 const PULLS = 6; // five-star copies to spend
-/** What one copy after another does for one character, the best of each number of copies: {i, n, cons, weapon, refine}. */
-function pullsOf(x, i) {
-  const out = [], rare5 = k => arms[k]?.rarity === 5;
-  if (character(x.key).rarity === 5) for (let n = 1; x.cons + n <= 6; n++) out.push({i, n, cons: x.cons + n});
-  if (rare5(x.weapon)) for (let n = 1; x.refine + n <= 5; n++) out.push({i, n, weapon: x.weapon, refine: x.refine + n});
-  for (const w of meta.weapons.filter(w => w.class === pick[x.key].class && rare5(w.key) && w.key !== x.weapon && !bestArm(w.key))) out.push({i, n: 1, weapon: w.key, refine: 1});
+/** What one copy after another does for one character, the best of each number of copies: {k, n, cons, weapon, refine}. */
+function pullsOf(x) {
+  const out = [], k = x.key, rare5 = k => arms[k]?.rarity === 5;
+  if (character(x.key).rarity === 5) for (let n = 1; x.cons + n <= 6; n++) out.push({k, n, cons: x.cons + n});
+  if (rare5(x.weapon)) for (let n = 1; x.refine + n <= 5; n++) out.push({k, n, weapon: x.weapon, refine: x.refine + n});
+  for (const w of meta.weapons.filter(w => w.class === pick[x.key].class && rare5(w.key) && w.key !== x.weapon && !bestArm(w.key))) out.push({k, n: 1, weapon: w.key, refine: 1});
   return out;
 }
 /** Put purchases into a model. */
-const bought = (m, list) => ({...m, characters: m.characters.map((x, i) => {
-  const mine1 = list.filter(p => p.i === i);
+const bought = (m, list) => ({...m, characters: m.characters.map(x => {
+  const mine1 = list.filter(p => p.k === x.key);
   if (!mine1.length) return x;
   const y = clone(x);
   for (const p of mine1) if (p.weapon) { Object.assign(y, {weapon: p.weapon, refine: p.refine}); if (p.weapon !== x.weapon) { y.params = clone(pick[p.weapon].params); delete y.arm; } } else y.cons = p.cons;
@@ -171,7 +171,7 @@ const tryPulls = () => tryOut('pulls', async (run, going, step) => {
   if (!going()) return;
   all.forEach((p, j) => { p.gain = alone[j] && versus(alone[j].each, was.each)[0]; });
   // every character takes at most one step up of each kind; the sum of separate gains tells which sets are worth playing together
-  const kinds = m.characters.flatMap((_, i) => [p => p.i === i && !p.weapon, p => p.i === i && p.weapon]).map(f => all.filter(p => f(p) && p.gain > 0));
+  const kinds = m.characters.flatMap(({key}) => [p => p.k === key && !p.weapon, p => p.k === key && p.weapon]).map(f => all.filter(p => f(p) && p.gain > 0));
   let sets = [{n: 0, list: [], hope: 0}];
   for (const kind of kinds) {
     const next = sets.flatMap(s => [s, ...kind.filter(p => s.n + p.n <= PULLS).map(p => ({n: s.n + p.n, list: [...s.list, p], hope: s.hope + Math.log1p(p.gain)}))]);
@@ -189,7 +189,7 @@ function drawPulls() {
   box.hidden = tabNow() !== '' || !ed.model.characters.length;
   if (box.hidden) return;
   const x = trialHead('pulls', T('What to pull for'), tryPulls), e = ed, top = Math.max(.001, ...(x.r?.rows || []).map(v => v[0].gain[0]));
-  const what = p => { const y = e.model.characters[p.i]; return y && h('span', {class: 'pull'}, face(y.key, 'round'), p.weapon ? [h('span', {class: 'cut'}, weapon(p.weapon).name), h('span', {class: 'dim num'}, `R${p.refine}`)] : h('b', {}, T('C{0}', p.cons))); };
+  const what = p => { const y = e.model.characters.find(x => x.key === p.k); return y && h('span', {class: 'pull'}, face(y.key, 'round'), p.weapon ? [h('span', {class: 'cut'}, weapon(p.weapon).name), h('span', {class: 'dim num'}, `R${p.refine}`)] : h('b', {}, T('C{0}', p.cons))); };
   const take = s => { if (ed === e) change(m => { const next = bought(m, s.list); m.characters.forEach((y, i) => { if (next.characters[i] !== y) m.characters[i] = next.characters[i]; }); }); };
   const line = (s, n, more) => h('div', {class: 'pull-row' + (more ? ' runner' : '')}, h('span', {class: 'num dim'}, more ? '' : n), h('span', {class: 'row'}, s.list.map(what)), gainText(s.gain), tool('check', T('Try it in this team'), () => take(s), {disabled: x.old}), !more && h('i', {class: 'bar', style: `width:${Math.max(0, s.gain[0] / top) * 100}%`}));
   box.replaceChildren(...[x.head, !x.r && !x.run && empty(T('The best use of one to six five-star copies: constellations, weapons you do not have and their refinements. The best sets are played together.')), staleNote(x),
@@ -221,9 +221,9 @@ const tryMates = () => tryOut('mates', async (run, going, step) => {
   const gear = new Map(await Promise.all(come.map(async k => [k, await gearFor(k)]))), PAIRS = 12;
   const make = list => ({list, model: withMates(m, list)}), singles = out.flatMap(o => come.map(k => make([[o, gear.get(k)]]))).filter(s => !trouble(s.model));
   run.all = singles.length + (out.length > 1 ? PAIRS : 0);
-  const was = await playOne(played(m), lag);
+  const now = played(m), was = await playOne(now, lag);
   if (was.error) throw new Error(explain(was.error));
-  const play = async some => { const got = await playMany(some.map(s => played(s.model)), lag, going, step); some.forEach((s, i) => { s.gain = got[i] && versus(got[i].each, was.each); }); return some.filter(s => s.gain); };
+  const play = async some => { const got = await playMany(some.map(s => played(s.model, now)), lag, going, step); some.forEach((s, i) => { s.gain = got[i] && versus(got[i].each, was.each); }); return some.filter(s => s.gain); };
   const one = await play(singles);
   if (!going()) return;
   // pairs of the replacements that did best alone

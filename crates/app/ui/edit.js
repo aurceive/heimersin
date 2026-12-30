@@ -21,8 +21,25 @@ function pack(m) {
   const rounds = m.rounds.map(c => c.replace(/\s+/g, ' ').trim().replace(/[;\s]+$/, '').replace(/unseal=([a-z_]\w*)/gi, (s, k) => { const n = m.characters.findIndex(x => x.key === real(k)); return n < 0 ? s : 'unseal=' + (n + 1); }));
   return {...clone(m), rounds: rounds.some(Boolean) ? rounds : [], ...m.rotations && {rotations: m.rotations.map(r => r.rounds ? {name: r.name, rounds: pack({characters: m.characters, rounds: r.rounds}).rounds} : {name: r.name})}};
 }
-/** What a fight depends on: the stored model without the rotations that are not chosen and the kind of the team. */
-const played = m => { const {rotations, ...x} = bareModel(pack(m)); return x; };
+/** The model with its characters in another order; the seals follow them. */
+const inOrder = (m, characters) => pack({...unpack(m), characters});
+/** Kits that ask who stands next in the team: only here the order changes the fight itself (the second skill of Chiori). */
+const ORDERED = ['chiori'];
+/** The order of the characters in a fight. A team is a set, but the random delays of the check fights go by the slot, so another
+    order would give another number by chance. The order is that of the same team in the Base, so that the numbers agree, or else by key.
+    Next to `like`, a played model, those who are in both keep their slots, so that both are played on the same delays. */
+function castOrder(list, like) {
+  if (list.some(x => ORDERED.includes(x.key))) return list;
+  const base = baseTeams?.find(s => s.id === teamId(list.map(x => x.key)))?.characters || [], place = x => base.indexOf(teamKey(x.key));
+  const sorted = [...list].sort((a, b) => place(a) - place(b) || (a.key < b.key ? -1 : 1));
+  if (!like) return sorted;
+  const out = list.map((_, i) => sorted.find(x => x.key === like.characters[i]?.key)), rest = sorted.filter(x => !out.includes(x));
+  return out.map(x => x || rest.shift());
+}
+/** The stored model without the rotations that are not chosen and the kind of the team. */
+const chosenOnly = m => { const {rotations, ...x} = bareModel(pack(m)); return x; };
+/** What a fight depends on. The order of the characters is not a part of it, see castOrder. */
+const played = (m, like) => { const x = chosenOnly(m); return inOrder(x, castOrder(x.characters, like)); };
 /** The order of fields differs between the server, the module and this page, so it must not matter. */
 const flat = m => JSON.stringify(pack(m), (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
 const sameModel = (a, b) => flat(a) === flat(b);
@@ -41,7 +58,7 @@ function openEditor(id) {
   const x = own.find(y => y.id === id), saved = x ? unpack(x.model) : unpack({characters: [], rounds: [], dry: false});
   if (ed?.id === id) {
     // written from elsewhere, such as by the search: it comes in as a change that can be undone
-    if (!ed.unsaved && ed.kept && !sameModel(bareModel(ed.kept), bareModel(saved))) { ed.past.push(JSON.stringify(ed.model)); Object.assign(ed, {model: saved, kept: pack(saved), next: [], tag: null, result: null, busy: null, error: '', turn: ed.turn + 1}); }
+    if (!ed.unsaved && ed.kept && !sameModel(bareModel(ed.kept), bareModel(saved))) { ed.past.push(JSON.stringify(ed.model)); Object.assign(ed, {model: saved, kept: pack(saved), next: [], tag: null, result: null, busy: null, run: null, error: '', turn: ed.turn + 1}); }
     return;
   }
   keepNow();
@@ -77,7 +94,8 @@ function touched(redraw) {
   keepSoon();
   clearTimeout(waiting);
   ed.turn++;
-  ed.busy = null;
+  // what does not change the fight, such as the order of the team, leaves its calculation alone
+  if (ed.run?.key !== runKey(ed)) ed.run = ed.busy = null;
   ed.error = trouble(ed.model) ? '' : ed.error;
   if (redraw) drawEditor(); else drawStatus();
   waiting = setTimeout(play, 500);
@@ -210,31 +228,37 @@ function lowerMine(e, [k, top]) {
   drawEditor();
   return true;
 }
+/** What a calculation answers: the fight and what it is compared with. */
+const runKey = e => [flat(played(e.model)), flat(played(e.base)), e.lag].join('|');
 function play() {
-  const e = ed, turn = e.turn, ok = () => ed === e && e.turn === turn;
-  if (trouble(e.model)) { e.result = null; drawRotations(); return drawStatus(); }
+  const e = ed;
+  if (trouble(e.model)) { e.result = e.run = null; drawRotations(); return drawStatus(); }
+  if (e.run?.key === runKey(e)) { drawRotations(); return e.busy; }
+  const mine = e.run = {key: runKey(e)}, ok = () => ed === e && e.run === mine;
   const run = async () => {
+    let failed = false;
     try {
-      const one = async (m, lag, detail) => { const [x] = await call('/api/eval', {items: [played(m)], lag, rolls: 300, detail}); if (x.error) throw Object.assign(new Error(explain(x.error)), {limit: limitOf(x.error)}); return x; };
-      const x = await one(e.model, e.lag, true);
+      const one = async (m, lag, detail) => { const [x] = await call('/api/eval', {items: [m], lag, rolls: 300, detail}); if (x.error) throw Object.assign(new Error(explain(x.error)), {limit: limitOf(x.error)}); return x; };
+      const m = played(e.model), x = await one(m, e.lag, true);
       if (!ok()) return;
-      const m = played(e.model);
       e.error = '';
       e.limit = null;
       e.result = {...x, model: m, lag: e.lag, vs: null};
       if (!trouble(e.base) && !sameModel(played(e.model), played(e.base))) {
-        const key = e.lag + '';
-        if (e.each?.key !== key || e.each.base !== e.base) e.each = {key, base: e.base, v: (await one(e.base, e.lag, false).catch(() => null))?.each};
+        const base = played(e.base, m), key = flat(base) + e.lag;
+        if (e.each?.key !== key) e.each = {key, v: (await one(base, e.lag, false).catch(() => null))?.each};
         if (ok() && e.each.v) e.result.vs = versus(x.each, e.each.v);
       }
     } catch (err) {
       if (!ok()) return;
+      e.run = null;
+      failed = true;
       if (err.limit && lowerMine(e, err.limit)) return play();
       e.error = err.message;
       e.limit = err.limit;
       e.result = null;
     }
-    if (!ok()) return;
+    if (!failed && !ok()) return;
     e.busy = null;
     // the number goes to the lists too
     if (fresh(e) && 2 * e.result.whole >= e.result.each.length && own.some(x => x.id === e.id && !x.rating)) e.unsaved = true;

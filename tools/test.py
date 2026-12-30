@@ -39,11 +39,12 @@ def run(x):
 with cf.ThreadPoolExecutor(JOBS) as ex:
     done = list(ex.map(run, bins))
 ok = no = skip = 0
-# the notation of rotations on the page; the only test that needs Node
+# the parts of the page that can be checked without a browser; the only tests that need Node
 if "heimersin" in packs and (node := shutil.which("node")):
-    t = time.time()
-    r = subprocess.run([node, "tools/stellar_test.mjs"], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
-    done.append(("page/stellar", r.returncode, r.stdout + f"\ntest result: {'FAILED' if r.returncode else 'ok'}. {int(not r.returncode)} passed; {int(bool(r.returncode))} failed; 0 ignored", round(time.time() - t, 1)))
+    for name in ("stellar", "order"):
+        t = time.time()
+        r = subprocess.run([node, f"tools/{name}_test.mjs"], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
+        done.append((f"page/{name}", r.returncode, r.stdout + f"\ntest result: {'FAILED' if r.returncode else 'ok'}. {int(not r.returncode)} passed; {int(bool(r.returncode))} failed; 0 ignored", round(time.time() - t, 1)))
 for name, code, out, sec in done:
     old[name] = sec
     m = re.search(r"test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored", out)

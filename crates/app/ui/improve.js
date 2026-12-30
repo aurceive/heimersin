@@ -22,7 +22,7 @@ const suitsKept = (list, next) => {
 };
 
 async function improve(k) {
-  const e = ed, m = played(e.model), i = m.characters.findIndex(x => x.key === k), x = m.characters[i], list = piecesOf(e.model.characters[i])?.list;
+  const e = ed, m = played(e.model), i = m.characters.findIndex(x => x.key === k), x = m.characters[i], list = piecesOf(e.model.characters.find(x => x.key === k))?.list;
   if (!list) return;
   const run = improving = {done: 0, all: 0, e, k}, base = {...m, characters: m.characters.map(y => ({...y, own: y.own || asSums(y)}))}, key = flat(m) + e.lag;
   const dressed = next => { const y = clone(x); wearArtifacts(y, next); return {...base, characters: base.characters.map((z, n) => n === i ? y : z)}; };
