@@ -221,9 +221,9 @@ const tryMates = () => tryOut('mates', async (run, going, step) => {
   const gear = new Map(await Promise.all(come.map(async k => [k, await gearFor(k)]))), PAIRS = 12;
   const make = list => ({list, model: withMates(m, list)}), singles = out.flatMap(o => come.map(k => make([[o, gear.get(k)]]))).filter(s => !trouble(s.model));
   run.all = singles.length + (out.length > 1 ? PAIRS : 0);
-  const now = played(m), was = await playOne(now, lag);
+  const was = await playOne(played(m), lag);
   if (was.error) throw new Error(explain(was.error));
-  const play = async some => { const got = await playMany(some.map(s => played(s.model, now)), lag, going, step); some.forEach((s, i) => { s.gain = got[i] && versus(got[i].each, was.each); }); return some.filter(s => s.gain); };
+  const play = async some => { const got = await playMany(some.map(s => played(s.model)), lag, going, step); some.forEach((s, i) => { s.gain = got[i] && versus(got[i].each, was.each); }); return some.filter(s => s.gain); };
   const one = await play(singles);
   if (!going()) return;
   // pairs of the replacements that did best alone

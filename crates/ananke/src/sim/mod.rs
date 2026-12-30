@@ -75,8 +75,8 @@ pub struct Lag {
     pub span: (i32, i32),
     /// Зерно расклада; без него задержка всегда средняя.
     pub seed: Option<u64>,
-    /// Сколько таких действий герой уже сделал в этом круге. Бросок зависит от круга, героя, действия и этого номера,
-    /// поэтому правка одного места ротации не меняет задержки у других действий.
+    /// How many such actions the character has already done in this round. A roll depends on the round, the character, the action
+    /// and this number, so an edit in one place of a rotation does not change the delays of other actions.
     done: Vec<(u32, u8)>,
 }
 
@@ -85,7 +85,14 @@ impl Lag {
         Lag { span, seed, done: vec![] }
     }
 
-    fn next(&mut self, round: u32, char: usize, action: u32) -> i32 {
+    /// The number of a character by their key. It must never change: the results of the base repeat to the last bit.
+    fn name(key: &str) -> u64 {
+        key.bytes().fold(0, |x, b| data::mix(x ^ b as u64))
+    }
+
+    /// `name` stands for the character in the roll (see [`Lag::name`]). It is not the slot, or a team in another order, or with
+    /// someone replaced, would be played on other delays.
+    fn next(&mut self, round: u32, char: usize, name: u64, action: u32) -> i32 {
         let (a, b) = self.span;
         let Some(seed) = self.seed.filter(|_| b > a) else { return (a + b) / 2 };
         let key = round << 16 | (char as u32) << 8 | action;
@@ -101,7 +108,7 @@ impl Lag {
                 0
             }
         };
-        a + (data::mix(data::mix(seed ^ key as u64).wrapping_add(k as u64)) % (b - a + 1) as u64) as i32
+        a + (data::mix(data::mix(seed ^ name ^ (round << 16 | action) as u64).wrapping_add(k as u64)) % (b - a + 1) as u64) as i32
     }
 }
 
@@ -746,5 +753,29 @@ impl data::Canon for Sim {
                 v.canon(w);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod lag_tests {
+    use super::Lag;
+
+    /// Neither the slot nor what teammates do changes the delays of a character.
+    #[test]
+    fn delays_go_by_the_name() {
+        let play = |slot: usize, mates: bool| {
+            let mut lag = Lag::new((0, 10), Some(7));
+            (0..60)
+                .map(|n| {
+                    if mates {
+                        lag.next(n / 10, slot + 1, Lag::name("odette"), 1);
+                    }
+                    lag.next(n / 10, slot, Lag::name("danica"), n % 2)
+                })
+                .collect::<Vec<_>>()
+        };
+        let one = play(0, false);
+        assert_eq!(one, play(2, true));
+        assert!(one.iter().all(|x| (0..=10).contains(x)) && one.iter().any(|x| *x != one[0]));
     }
 }

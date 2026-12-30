@@ -25,21 +25,18 @@ function pack(m) {
 const inOrder = (m, characters) => pack({...unpack(m), characters});
 /** Kits that ask who stands next in the team: only here the order changes the fight itself (the second skill of Chiori). */
 const ORDERED = ['chiori'];
-/** The order of the characters in a fight. A team is a set, but the random delays of the check fights go by the slot, so another
-    order would give another number by chance. The order is that of the same team in the Base, so that the numbers agree, or else by key.
-    Next to `like`, a played model, those who are in both keep their slots, so that both are played on the same delays. */
-function castOrder(list, like) {
+/** The order of the characters in a fight. A team is a set, and the engine gives nearly the same number for any order, but what it does
+    within one frame goes by the slots, which moves the last digits. So a team is always asked for in one order: that of the same team
+    in the Base, so that the numbers agree to the last bit, or else by key. */
+function castOrder(list) {
   if (list.some(x => ORDERED.includes(x.key))) return list;
   const base = baseTeams?.find(s => s.id === teamId(list.map(x => x.key)))?.characters || [], place = x => base.indexOf(teamKey(x.key));
-  const sorted = [...list].sort((a, b) => place(a) - place(b) || (a.key < b.key ? -1 : 1));
-  if (!like) return sorted;
-  const out = list.map((_, i) => sorted.find(x => x.key === like.characters[i]?.key)), rest = sorted.filter(x => !out.includes(x));
-  return out.map(x => x || rest.shift());
+  return [...list].sort((a, b) => place(a) - place(b) || (a.key < b.key ? -1 : 1));
 }
 /** The stored model without the rotations that are not chosen and the kind of the team. */
 const chosenOnly = m => { const {rotations, ...x} = bareModel(pack(m)); return x; };
 /** What a fight depends on. The order of the characters is not a part of it, see castOrder. */
-const played = (m, like) => { const x = chosenOnly(m); return inOrder(x, castOrder(x.characters, like)); };
+const played = m => { const x = chosenOnly(m); return inOrder(x, castOrder(x.characters)); };
 /** The order of fields differs between the server, the module and this page, so it must not matter. */
 const flat = m => JSON.stringify(pack(m), (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
 const sameModel = (a, b) => flat(a) === flat(b);
@@ -254,9 +251,9 @@ const AGAINST = {
 const againstOf = e => AGAINST[e.against](e);
 /** What a calculation answers: the fight and what it is compared with. */
 const runKey = e => { const v = againstOf(e); return [flat(played(e.model)), v && flat(played(v)), e.lag].join('|'); };
-/** The fight of a version to compare with, on the same delays as the model `m`; nothing if it cannot be played to the end. */
-async function fightOf(e, version, m) {
-  const x = played(version, m), key = flat(x) + e.lag;
+/** The fight of a version to compare with; nothing if it cannot be played to the end. */
+async function fightOf(e, version) {
+  const x = played(version), key = flat(x) + e.lag;
   if (!e.fights.has(key)) {
     const [r] = await call('/api/eval', {items: [x], lag: e.lag, rolls: 300, detail: false});
     keepFight(e, key, r);
@@ -283,7 +280,7 @@ function play() {
       e.limit = null;
       e.result = {...x, model: m, lag: e.lag, vs: null};
       keepFight(e, flat(m) + e.lag, x);
-      const version = againstOf(e), was = version && await fightOf(e, version, m).catch(() => null);
+      const version = againstOf(e), was = version && await fightOf(e, version).catch(() => null);
       if (ok() && was) e.result.vs = {gain: versus(x.each, was.each), mean: was.mean};
     } catch (err) {
       if (!ok()) return;

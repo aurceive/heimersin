@@ -157,8 +157,8 @@ function againstLine(e, r, whole, busy) {
     wait || [vs && !same && [h('b', {class: 'num ' + kind}, (vs.gain[0] > 0 ? '+' : '') + pct(vs.gain[0])), h('span', {class: 'dim'}, '·')], h('span', {class: 'dim'}, known ? T(VERSUS[e.against][0]) : T('compare'), vs && h('span', {class: 'num'}, ' ' + int(vs.mean)))], icon('down'));
 }
 async function againstMenu(button) {
-  const e = ed, m = played(e.model), use = (k, mark) => () => { if (ed !== e) return; Object.assign(e, {against: k}, mark && {mark}); keepStart(e); play(); };
-  const list = await Promise.all(Object.keys(VERSUS).map(k => [k, AGAINST[k](e)]).filter(([, v]) => v).map(async ([k, v]) => [k, await fightOf(e, v, m).catch(() => null)]));
+  const e = ed, use = (k, mark) => () => { if (ed !== e) return; Object.assign(e, {against: k}, mark && {mark}); keepStart(e); play(); };
+  const list = await Promise.all(Object.keys(VERSUS).map(k => [k, AGAINST[k](e)]).filter(([, v]) => v).map(async ([k, v]) => [k, await fightOf(e, v).catch(() => null)]));
   // the bar may have been drawn anew meanwhile
   button = $('ed-against');
   if (ed !== e || !button) return;

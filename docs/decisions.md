@@ -25,7 +25,7 @@ The conditions are first choices, not the only possible ones: other artifact sta
 | Thing | What it is |
 | --- | --- |
 | **Character** | a way into the base: from a character to their teams, those with other constellations too |
-| **Team** | a set of characters; the order does not matter: own teams are played in one order whatever the page shows (`castOrder` in `edit.js`), except with Chiori, whose skill picks the next in line. Teams of fewer than four are allowed |
+| **Team** | a set of characters; the order does not matter: except with Chiori, whose skill gives the field to the next in line. Teams of fewer than four are allowed |
 | **Level of a team** | its constellations: the baseline is the main level, others are additional |
 | **Rotation** | a text of actions in the style of gcsim and its author; a team can have several |
 | **Calculation** | a rotation + weapons, sets, stats and constellations → DPS, with the engine and its version |

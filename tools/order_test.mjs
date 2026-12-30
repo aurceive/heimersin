@@ -22,9 +22,6 @@ assert.deepEqual(plain(played(usual)), usual);
 assert.deepEqual(plain(played(moved)), usual);
 // any other team has one order too
 assert.deepEqual(plain(played(team('odette', 'mitya', 'anastasya'))).characters, plain(played(team('mitya', 'anastasya', 'odette'))).characters);
-// beside another version of the team, those who are in both keep their slots, and the newcomer takes the free one
-assert.equal(keysOf(played(team('mitya', 'odette', 'danica', 'anastasya'), played(usual))), 'anastasya,mitya,danica,odette');
-assert.equal(keysOf(played(team('odette', 'danica'), played(usual))), 'danica,odette');
 // Chiori gives the field to the next character, so her team is played as it stands
 assert.equal(keysOf(played(team('odette', 'chiori', 'albedo'))), 'odette,chiori,albedo');
 console.log('ok');

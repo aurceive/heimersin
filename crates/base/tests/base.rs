@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use base::count::{count, repeat};
+use base::count::{count, play, repeat};
 use base::data::{Base, Rotation, team_id};
 use base::model::Model;
 use base::rules::{baseline, check, level, problems};
@@ -41,8 +41,9 @@ fn the_base_keeps_its_own_rules() {
     assert_eq!(ids.len(), b.calcs.len());
 }
 
-/// Расчёт повторяется до бита. Если тест упал, правила боя изменились: поднимите `ananke::VERSION` и пересчитайте базу
-/// (`base fill`), иначе старые числа будут выдавать за нынешние.
+/// A calculation of the present engine version repeats to the last bit. If this fails, the rules of the fight have changed: raise
+/// `ananke::VERSION`, or old numbers pass for present ones. Those of an earlier version wait for `base recount`; until then they must
+/// at least agree within chance, so that nothing but the intended change slips in meanwhile.
 #[test]
 fn numbers_repeat() {
     let b = read();
@@ -52,7 +53,13 @@ fn numbers_repeat() {
         let best = of.iter().max_by(|a, b| a.mean.total_cmp(&b.mean)).unwrap();
         for c in [best, of.last().unwrap()] {
             let r = b.rotations.iter().find(|r| r.id == c.rotation).unwrap();
-            assert_eq!(repeat(r, c), Ok(true), "{s}: {}", c.id);
+            if c.version == ananke::VERSION {
+                assert_eq!(repeat(r, c), Ok(true), "{s}: {}", c.id);
+                continue;
+            }
+            let now = play(r, &c.model(r), "").unwrap();
+            let far = (now.mean - c.mean).abs() / now.se.hypot(c.se).max(1.0);
+            assert!(far < 5.0, "{s}: {}: {} was {}, {far:.1} errors away", c.id, now.mean, c.mean);
         }
     }
 }

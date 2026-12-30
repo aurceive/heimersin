@@ -7,7 +7,8 @@ What is stored, how a number is checked and how the base is filled. What it is f
 - **Two things are stored:** rotations and calculations. A team is the set of characters of its rotations and has no record of its own.
 - **The program checks the conditions.** What does not fit them does not get in.
 - **Every number can be repeated to the last bit.**
-- **Now it holds** 28 teams, 54 rotations and 9 301 calculations, all by engine version 6 (2026-12-29).
+- **Now it holds** 28 teams, 54 rotations and 9 301 calculations, all by engine version 6 (2026-12-29). The engine is at version 7 since 2026-12-30, and
+  the numbers wait for `base recount`: the new ones differ by chance only, see below.
 - **It is a file of the project,** `base/base.json`; the site is built from it.
 
 ## Records
@@ -61,7 +62,12 @@ The program is `target/release/base` (`cargo build --release -p base`).
 A new folder in `rotations` must be added to `TEAMS` in `crates/base/src/bin/base.rs`.
 
 **The engine version.** `ananke::VERSION` goes up when the same rotation with the same build gives another number. The test
-`numbers_repeat` repeats two calculations of every team and fails when that happens unnoticed.
+`numbers_repeat` repeats two calculations of every team and fails when that happens unnoticed. Calculations of an earlier version are
+only checked to agree within their error.
+
+**Version 7 (2026-12-30).** The random delays go by the character's name and not by the slot in the team. Before, a team in another
+order was played on other delays, and its DPS moved by up to 0.6 %. The rules of the fight are the same, so the numbers of version 6 are
+as true as before, but they do not repeat to the last bit.
 
 ## "Calculate more" on the page
 
