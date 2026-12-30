@@ -46,7 +46,7 @@ Found by the `design-lead` agent on 2026-12-30, in order of importance. A brief 
 
 ## Map of the site
 
-The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.md). Proposed on 2026-12-30.
+The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.md), accepted by the user on 2026-12-30.
 
 | № | Task | Done when |
 | --- | --- | --- |

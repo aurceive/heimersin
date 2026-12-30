@@ -1,6 +1,6 @@
 # Brief: the fight timeline as a tool
 
-For task У8 of the backlog, 2026-12-30. Written by `design-lead`, checked and corrected by the thread that ordered it, accepted by the design thread. The two questions of section 5 go by their proposals until the user says otherwise.
+For task У8 of the backlog, 2026-12-30. Written by `design-lead`, checked and corrected by the thread that ordered it, accepted by the design thread. **Waits for the user's word before it is built.**
 
 The pictures and the script named below are not in the repository: they are in the project's files, `interface/timeline`.
 
