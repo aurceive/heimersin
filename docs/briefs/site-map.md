@@ -55,6 +55,9 @@ Settings           language, theme, import, export, backup
 | Weapon on a card of a Base team | nothing | the weapon |
 | Team in a run of the search | nothing | the team it was started from |
 
+A card of a team in a list counts as inside the team (2026-12-30): its portrait leads to that character of that team, and from there one button
+leads to the character's page. Portraits take about half of a card, and a press on a card is meant to open the team.
+
 ## Order
 
 Each step is useful alone. A wrong thing goes first, then what makes later steps cheaper.

@@ -113,7 +113,7 @@ function teamBar(v, teams, sorts, fill) {
   return bar;
 }
 /** A team in a list. `characters` are builds or just keys, `foot` what stands below, `acts` its buttons,
-    `to` gives the address of a character's own page. */
+    `to` gives the address of a character in the team, for the portraits. */
 function teamCard({href, to, name, title, characters, dps: n, old, mixed, foot, acts, cls = ''}) {
   const keys = characters.map(x => x.key), got = keys.filter(mineCharacter).length, cover = h('a', {class: 'cover', href, 'aria-label': name}), score = n != null ? h('span', {class: 'score', title: old && T('The inventory has changed since. Open the team to calculate it again.')}, h('b', {class: 'dps' + (old ? ' old' : '')}, int(n)), h('span', {class: 'dim'}, ' DPS')) : h('span', {class: 'dim'}, T('not calculated yet'));
   const have = mine.characters.length > 0 && h('span', {class: 'have ' + (got === keys.length ? 'good' : 'dim'), title: T('Characters you have')}, icon('user'), `${got}/${keys.length}`);
@@ -127,7 +127,9 @@ const teamList = list => h('div', {class: rowView ? 'team-rows' : 'teams'}, list
 
 function baseTeamCard(s, b) {
   const gear = s.characters.map(k => b.gear?.find(x => teamKey(x.key) === k) || {key: k}), at = levelKey(b.level);
-  return teamCard({href: '#base/' + s.id + (at ? '?' + new URLSearchParams({l: at}) : ''), name: teamNames(s.characters), characters: gear, to: characterHref, dps: b.mean, foot: [at && h('span', {title: levelName(at)}, levelName(at), ' · '), many(s.rotations, 'rotation', 'rotations')],
+  // the card is the team: its portraits lead to the character in it
+  const address = k => '#base/' + s.id + (k ? '/' + teamKey(k) : '') + (at ? '?' + new URLSearchParams({l: at}) : '');
+  return teamCard({href: address(), name: teamNames(s.characters), characters: gear, to: address, dps: b.mean, foot: [at && h('span', {title: levelName(at)}, levelName(at), ' · '), many(s.rotations, 'rotation', 'rotations')],
     acts: tool('copy', T('Copy to My teams'), guard(async () => { const d = await baseTeam(s.id), c = d.calcs.filter(c => c.energy === b.energy && levelKey(c.level) === at).sort((x, y) => y.mean - x.mean)[0], r = d.rotations.find(r => r.id === c.rotation), rows = d.rotations.map(r => ({r, m: Math.max(0, ...d.calcs.filter(x => x.rotation === r.id && x.energy === c.energy && levelKey(x.level) === at).map(x => x.mean))})).sort((x, y) => y.m - x.m); await take({r, c, n: rows.findIndex(x => x.r === r) + 1}); }))});
 }
 function pageTeams() {
