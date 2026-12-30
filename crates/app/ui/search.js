@@ -4,18 +4,36 @@
 // better on the check rolls is kept, and every improvement is saved to My teams at once: stopping loses nothing.
 // Loaded before base.js and uses its pieces when called.
 
-/** The searches of this page session, the last asked first: {id, turn, …}. A waiting one has its place already. */
-let jobs = [];
+/** The searches kept in this browser, the last asked first: {id, key, order, state, …}. `order` is what was asked, {model, name, here,
+    into, from: {href, name}, minutes, gear, scratch, carry, lag}; `state` is how it ended: done, stopped, closed or failed.
+    `old` holds what an earlier search for the same team has found until the new one has a number of its own. */
+let jobs = (() => {
+  try {
+    return (JSON.parse(localStorage.getItem('rotations')) || []).map(({old, ...j}) => ({...j, ...!j.best && old, state: j.state || 'closed', step: ['Starting'], running: false, stop: false, trying: null, turn: null}));
+  } catch { return []; }
+})();
 /** The one that runs, or the last that did. */
 let job = null;
-/** The one on the page: of the address, or else the one that runs, or the last one. */
-const jobShown = () => jobs.find(j => j.id === at().path[2]) || job || jobs[0];
+let jobsKept = 0;
+function keepJobs(trim = true) {
+  jobsKept = performance.now();
+  if (trim) trimRuns();
+  // one that runs has no end yet, and one that never ran has none: after a reload they are interrupted
+  keepLocal('rotations', JSON.stringify(jobs.map(({turn, trying, stop, running, step, ...j}) => ({...j, state: running ? null : j.state, log: j.log.slice(-60)}))));
+}
+addEventListener('pagehide', () => { if (jobs.some(j => j.running)) { job.elapsed = elapsed(); keepJobs(false); } });
 const jobLink = j => '#search/rotation/' + j.id;
+const jobShown = () => jobs.find(j => j.id === at().path[2]);
+/** What was cut short goes on with the rest of its time. */
+const jobGoesOn = j => !j.running && j.turn?.state !== 'waiting' && j.state !== 'done' && j.by === engineMark() && j.elapsed < j.minutes * 60 - 1;
+const gainOf = j => j.start && j.best ? j.best.mean / j.start.mean - 1 : null;
+const endOfJob = j => j.state === 'closed' ? j.elapsed > 0 ? T('Interrupted: the page was closed') : T('The page was closed before it started') : j.end.length ? tell(j.end) : '';
 const form = {minutes: '15', gear: true, scratch: false}; // the last choices
 /** A message as a template and its values, so that it follows the language. */
 const tell = v => T(...v);
-/** Start from a team: `model` and `lag` as they are played. `here`: the found rotation is written into the variant `into()`. */
-function searchDialog({model, name, lag = [0, 10], here, into}) {
+/** Start from a team: `model` and `lag` as they are played. `here`: the found rotation is written into the variant `into()`.
+    `from()` tells where the team is: {href, name}. */
+function searchDialog({model, name, lag = [0, 10], here, into, from}) {
   const m = chosenOnly(model), shared = !!model.rotations && here;
   const bad = unfit(m);
   if (bad) { say(bad.text); return; }
@@ -33,9 +51,9 @@ function searchDialog({model, name, lag = [0, 10], here, into}) {
   }).catch(() => {});
   let refit = form.gear && !all && !shared;
   const start = guard(async () => {
-    const id = here ? await into() : null;
+    const id = here ? await into() : null, source = await from?.();
     shut();
-    const j = startSearch({model: {...m, rounds: empty ? [] : m.rounds}, name: here || name.endsWith(tag) ? name : name + tag, into: id, minutes: +form.minutes, gear: refit, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag});
+    const j = startSearch({model: {...m, rounds: empty ? [] : m.rounds}, name: here || name.endsWith(tag) ? name : name + tag, here: !!here, into: id, from: source, minutes: +form.minutes, gear: refit, scratch: form.scratch || empty, carry: carry === 'any' ? null : carry, lag});
     go(jobLink(j));
   });
   dialog(dialogHead(empty ? T('Search for a rotation') : T('Find a better rotation')),
@@ -48,42 +66,58 @@ function searchDialog({model, name, lag = [0, 10], here, into}) {
 }
 /** From a saved variant. One without a playable rotation gets the found one. */
 function searchOwn(x) {
-  searchDialog({model: x.model, name: x.name, lag: x.rating?.lag, here: !!trouble(unpack(x.model)), into: async () => x.id});
+  searchDialog({model: x.model, name: x.name, lag: x.rating?.lag, here: !!trouble(unpack(x.model)), into: async () => x.id, from: async () => ({href: deskLink(x.id), name: x.name})});
+}
+/** From the rotation of a Base team that `v` shows, or from its best one. */
+function searchBase(s, d, v = view(d)) {
+  const name = T('{0}, Base No. {1}', character(v.cur.r.order[0]).name, v.cur.n);
+  searchDialog({model: model(v.cur), name, from: async () => ({href: '#base/' + s.id, name})});
+}
+/** The same team again: what was found before is where the search begins. */
+function searchAgain(j) {
+  const {model, name, lag, here, into, from} = j.order;
+  Object.assign(form, {minutes: String(j.minutes), scratch: j.order.scratch && model.rounds.length > 0});
+  searchDialog({model, name, lag, here, into: async () => into, from: async () => from});
 }
 
 // ---------------------------------------------------------------------------------------------
 // The page
 
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-function pageSearch() {
-  if (searchTab() !== 'rotation') return pageStrongest();
-  const head = h('div', {class: 'page-head'}, h('h1', {}, T('Rotation search')), searchTabs('rotation'));
-  if (!jobShown()) return [head, lineCard(), h('section', {class: 'card none'}, h('h2', {}, T('Nothing is being searched')),
-    empty(T('The search looks for a better rotation for a team and can refit its artifacts. Open a team and press “Find a better rotation”.')), h('div', {class: 'row'}, h('a', {class: 'btn main', href: '#own'}, T('My teams')), h('a', {class: 'btn', href: '#base'}, T('Open the Base'))))];
+function pageRotation() {
+  if (!jobShown()) return [runHead(T('Better rotation')), h('section', {class: 'card none'}, h('h2', {}, T('This run is not in this browser')), empty(T('A run is kept only where it was made. Its result can be shared as a team.'))), askCards()];
   setTimeout(() => { drawSearch(); drawLine(); }, 0);
-  return [head, h('div', {class: 'split', id: 'search'}), lineCard()];
+  return [runHead(T('Better rotation')), h('div', {class: 'split', id: 'search'})];
+}
+/** The team it was started from. */
+function sourceOf(j) {
+  const {href, name} = j.order.from || {}, id = href?.startsWith('#edit/') && at(href).path[1];
+  return href && h('span', {class: 'dim'}, ...id && !own.some(x => x.id === id) ? [T('Started from: {0}', name), ', ', T('deleted since')] : [T('Started from: {0}', '').trim(), ' ', h('a', {id: 'se-from', class: 'link', href}, name)]);
 }
 function drawSearch() {
   const box = $('search'), j = jobShown(), was = document.activeElement?.id;
   if (!box || !j) return;
-  if (j.turn.state === 'waiting') {
-    box.replaceChildren(h('section', {class: 'card'}, h('h2', {}, j.name), four(j.characters.map(key => ({key}))), h('div', {class: 'row'}, inPlace(j.turn), h('button', {id: 'se-cancel', type: 'button', onclick: () => cancelTurn(j.turn)}, T('Do not start'))), empty(T('It starts by itself. You can open other pages here, but keep this tab open.'))));
+  if (j.turn?.state === 'waiting') {
+    box.replaceChildren(h('section', {class: 'card'}, h('h2', {}, j.name), sourceOf(j), four(j.characters.map(key => ({key}))), h('div', {class: 'row'}, inPlace(j.turn), h('button', {id: 'se-cancel', type: 'button', onclick: () => cancelTurn(j.turn)}, T('Do not start'))), empty(T('It starts by itself. You can open other pages here, but keep this tab open.'))));
     if (was?.startsWith('se-')) $(was)?.focus();
     return;
   }
-  const paused = j.turn.state === 'paused' && !j.stop;
-  const total = j.minutes * 60, gain = j.start && j.best ? j.best.mean / j.start.mean - 1 : null, found = own.find(x => x.id === j.saved);
+  const paused = j.turn?.state === 'paused' && !j.stop;
+  const total = j.minutes * 60, gain = gainOf(j), found = own.find(x => x.id === j.saved), lost = j.saved && !found && !j.running, older = !j.running && j.best && j.by !== engineMark(), on = jobGoesOn(j);
   const note = x => h('tr', {class: x.better ? '' : 'dim'}, h('td', {class: 'num'}, clock(x.at)), h('td', {}, tell(x.what), x.error && h('span', {class: 'small', style: 'display:block'}, x.error.length > 1 || x.mean != null ? tell(x.error) : explain(x.error[0]))), h('td', {class: 'num'}, x.mean == null ? '—' : int(x.mean)), h('td', {}, x.better ? T('new best') : ''));
   box.replaceChildren(
     h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, j.name), h('span', {class: 'dim'}, [j.dry && T('no starting energy'), j.lag + '' !== '0,10' && (j.lag[1] ? T('delay {0}–{1} frames', ...j.lag) : T('no input delay'))].filter(Boolean).join(', '))),
+      sourceOf(j),
+      older && h('div', {class: 'note'}, h('span', {}, T('Counted by an earlier version of the simulator'))),
       four(found ? found.model.characters : j.characters.map(key => ({key}))),
-      h('div', {class: 'progress', role: 'img', 'aria-label': T('{0} of {1}', clock(j.elapsed), clock(total))}, h('i', {style: `width:${j.running ? Math.min(100, j.elapsed / total * 100) : 100}%`})),
-      h('div', {class: 'row spread'}, h('span', {}, paused ? T('Paused for a short calculation') : j.running ? tell(j.step) : tell(j.end), j.running && !paused && j.elapsed > total && h('span', {class: 'dim'}, ' ' + T('Time is up, finishing this step.'))), h('span', {class: 'num dim'}, T('{0} of {1}', clock(j.elapsed), clock(total)))),
+      h('div', {class: 'progress', role: 'img', 'aria-label': T('{0} of {1}', clock(j.elapsed), clock(total))}, h('i', {style: `width:${j.state === 'done' && !j.running ? 100 : Math.min(100, j.elapsed / total * 100)}%`})),
+      h('div', {class: 'row spread'}, h('span', {}, paused ? T('Paused for a short calculation') : j.running ? tell(j.step) : endOfJob(j), j.running && !paused && j.elapsed > total && h('span', {class: 'dim'}, ' ' + T('Time is up, finishing this step.'))), h('span', {class: 'num dim'}, T('{0} of {1}', clock(j.elapsed), clock(total)))),
       j.running && j.trying && h('span', {class: 'dim small num'}, T('Best of this pass so far: about {0}', int(j.trying))),
       j.best && h('div', {class: 'row'}, h('b', {class: 'dps'}, int(j.best.mean)), h('span', {class: 'dim num'}, `± ${int(j.best.se)} DPS`), gain != null && h('span', {class: 'num ' + (gain > 0 ? 'good' : 'dim')}, gain > 0 ? T('+{0} over the start', pct(gain)) : T('not better than the start yet'))),
       j.points.length > 1 && climb(j.points, Math.max(j.elapsed, 1)),
-      h('div', {class: 'row'}, found && h('a', {id: 'se-open', class: 'btn' + (j.running ? '' : ' main'), href: deskLink(found.id, 'rotation')}, T('Open the result')),
-        found && !j.running && h('button', {id: 'se-again', onclick: () => searchOwn(found)}, T('Search further')), j.running && h('button', {id: 'se-stop', disabled: j.stop, onclick: stopSearch}, j.stop ? T('Stopping…') : T('Stop'))),
+      lost && h('div', {class: 'note'}, h('span', {}, T('The team was deleted')), h('button', {id: 'se-keep', type: 'button', onclick: guard(() => keepFound(j))}, T('Save as a new team'))),
+      h('div', {class: 'row'}, on && h('button', {id: 'se-on', type: 'button', class: found ? '' : 'main', onclick: () => queueSearch(j, true)}, T('Continue')), found && h('a', {id: 'se-open', class: 'btn' + (j.running ? '' : ' main'), href: deskLink(found.id, 'rotation')}, T('Open the result')),
+        !j.running && h('button', {id: 'se-again', type: 'button', onclick: () => searchAgain(j)}, T('Search again')), j.running && h('button', {id: 'se-stop', disabled: j.stop, onclick: stopSearch}, j.stop ? T('Stopping…') : T('Stop'))),
       j.running && empty(T('Every improvement is saved to My teams at once. You can open other pages here, but keep this tab open.'))),
     h('section', {class: 'card'}, h('h2', {}, T('Attempts')), j.log.length ? h('table', {class: 'tries'}, h('tbody', {}, j.log.slice(-60).reverse().map(note))) : empty(T('No results yet.'))));
   if (was?.startsWith('se-')) ($(was) || $('se-again') || $('se-open') || $('se-stop'))?.focus();
@@ -105,7 +139,7 @@ const SLICE = [15, 60]; // seconds for one attempt; shorter when time is short, 
 let crew = null; // workers of the attempt in progress
 
 /** Seconds the search has worked: its pauses do not count. */
-const elapsed = () => job.running ? lineTime(job.turn) / 1000 : job.elapsed;
+const elapsed = () => job.running ? job.before + lineTime(job.turn) / 1000 : job.elapsed;
 function stopSearch() {
   if (!job?.running) return;
   job.stop = true;
@@ -172,6 +206,8 @@ async function consider(m, what, order) {
   job.model = m;
   job.best = {mean: r.mean, se: r.se, lag: order.lag};
   job.points.push([note.at, r.mean]);
+  // from now on there is a number to keep
+  delete job.old;
   return true;
 }
 async function saveFound(order) {
@@ -184,6 +220,7 @@ async function saveFound(order) {
   job.saved = id;
   job.wrote = played(model);
   await loadOwn();
+  keepJobs();
   // the open page of the team takes the found rotation
   if (at().path[0] === 'edit' && ed?.id === id || at().path[0] === 'own' && !$('dialog')?.open) route();
 }
@@ -202,11 +239,15 @@ async function passes(order) {
     if (await consider(m, what, order)) await saveFound(order);
     return true;
   };
-  let {scratch} = order, start = await text({...order.model, rounds: []});
-  if (order.model.rounds.length) {
-    if (await consider(order.model, step('Current rotation'), order)) job.start = job.best;
+  let {scratch} = order, start = await text({...job.model || order.model, rounds: []});
+  // one that goes on has all this already
+  if (!job.best) {
+    const before = job.old?.model;
+    if (order.model.rounds.length && await consider(order.model, step('Current rotation'), order)) job.start = job.best;
+    if (before?.rounds.length && await consider(before, step('The earlier search'), order)) { await saveFound(order); start = await text({...before, rounds: []}); }
   }
-  for (let k = 1; !over(); k++) {
+  for (let k = job.pass; !over(); k++) {
+    job.pass = k;
     await ready();
     if (scratch) await attempt(step('Pass {0}: from scratch', k), start, [], 7 * k);
     if (over()) return;
@@ -216,7 +257,7 @@ async function passes(order) {
       if (!await attempt(step('Pass {0}: improving the best one', k), now, [now], 7 * k)) scratch = true;
     } else {
       scratch = true;
-      if (k >= 3) return 'No rotation could be played in three attempts: check the team and the gear';
+      if (k >= job.firstPass + 2) return 'No rotation could be played in three attempts: check the team and the gear';
     }
     await ready();
     if (over()) return;
@@ -228,41 +269,81 @@ async function passes(order) {
     }
   }
 }
-/** Take a place in the line and search when it comes. */
+/** A team is searched for once in the list: the same one again takes the place of its earlier search. */
 function startSearch(order) {
-  const j = {id: Date.now().toString(36), running: false, last: true, stop: false, elapsed: 0, name: order.name, characters: order.model.characters.map(x => x.key), dry: order.model.dry, lag: order.lag, minutes: order.minutes, step: ['Starting'], start: null, best: null, model: null, points: [], log: [], saved: null, end: [], trying: null};
-  const spent = () => lineTime(j.turn) / 1000, total = order.minutes * 60;
-  j.turn = {name: () => T('Better rotation'), about: () => order.name, href: jobLink(j), here: () => at().path[0] === 'search' && searchTab() === 'rotation' && jobShown() === j, part: () => spent() / total, left: () => Math.max(0, total - spent())};
-  jobs.unshift(j);
-  enterLine(j.turn).then(goes => goes ? runSearch(j, order) : dropSearch(j));
+  const key = hash(flat(played(order.model)) + order.lag), was = jobs.find(j => j.key === key);
+  if (was && (was.running || was.turn?.state === 'waiting')) return was;
+  const j = was || {id: Date.now().toString(36), key, state: null, elapsed: 0, start: null, best: null, model: null, points: [], log: [], saved: null, end: [], pass: 1, running: false, stop: false, trying: null, step: ['Starting']};
+  if (!was) jobs.unshift(j);
+  // what is asked now takes effect when the turn comes: until then the earlier answer stands
+  queueSearch(j, false, order);
   return j;
 }
-/** A waiting one was cancelled. */
+/** Take a place in the line: `on` to go on with what is left, or else to do `order`. */
+async function queueSearch(j, on, order = j.order) {
+  if (j.running || j.turn?.state === 'waiting') return;
+  const fresh = !j.order, total = order.minutes * 60, before = on ? j.elapsed : 0, spent = () => before + lineTime(j.turn) / 1000;
+  if (fresh) Object.assign(j, {order, name: order.name, characters: order.model.characters.map(x => x.key), dry: order.model.dry, lag: order.lag, minutes: order.minutes, by: engineMark()});
+  j.time = Date.now();
+  j.turn = {run: true, name: () => T('Better rotation'), about: () => order.name, href: jobLink(j), here: () => !!$('search') && jobShown() === j, part: () => spent() / total, left: () => Math.max(0, total - spent())};
+  const turn = enterLine(j.turn);
+  keepJobs();
+  drawSearch();
+  drawRuns();
+  if (!await turn) { j.turn = null; return fresh ? dropSearch(j) : (keepJobs(), drawSearch(), drawRuns()); }
+  if (!on) {
+    const {start, best, model, points, log, elapsed, state, end} = j;
+    Object.assign(j, {order, name: order.name, minutes: order.minutes, by: engineMark(), old: best ? {start, best, model, points, log, elapsed, state, end} : undefined, start: null, best: null, model: null, points: [], log: [], pass: 1});
+  }
+  j.before = before;
+  j.firstPass = j.pass;
+  await runSearch(j, order);
+}
+/** A waiting one was cancelled before it ever ran. */
 function dropSearch(j) {
   const seen = $('search') && jobShown() === j;
   jobs = jobs.filter(x => x !== j);
-  if (!seen) return;
-  history.replaceState(null, '', '#search/rotation');
-  route().then(() => focusOn($('main').querySelector('h1')));
+  keepJobs();
+  drawRuns();
+  if (seen) { history.replaceState(null, '', '#search'); route().then(() => focusOn($('main').querySelector('h1'))); }
 }
 async function runSearch(j, order) {
   job = j;
-  j.running = true;
-  const tick = setInterval(() => { j.elapsed = elapsed(); drawSearch(); }, 1000);
+  Object.assign(j, {running: true, stop: false, elapsed: j.before});
+  const tick = setInterval(() => { j.elapsed = elapsed(); if (performance.now() - jobsKept > 5000) keepJobs(); drawSearch(); }, 1000);
   let failed = false;
   drawSearch();
+  drawRuns();
   try {
     j.end = [await passes(order) || (!j.stop ? 'Time is up' : j.best ? 'Stopped' : 'Stopped before the first rotation was found')];
   } catch (e) {
-    failed = true;
-    j.end = ['The search stopped: {0}', e.message];
+    failed = !j.stop;
+    j.end = failed ? ['The search stopped: {0}', e.message] : ['Stopped'];
   }
   clearInterval(tick);
   j.elapsed = elapsed();
   j.running = false;
+  j.state = failed ? 'failed' : j.stop ? 'stopped' : 'done';
+  // nothing new to show: the earlier answer is still there
+  if (!j.best && j.old) Object.assign(j, j.old);
+  delete j.old;
   leaveLine(j.turn, {failed, quiet: j.stop});
+  j.turn = null;
+  keepJobs();
   drawFrame();
   drawSearch();
+  drawRuns();
+}
+/** The found team was deleted: put it into My teams once more. */
+async function keepFound(j) {
+  const {id} = await call('/api/save', {id: null, name: j.order.name, model: j.model, rating: j.best});
+  j.saved = id;
+  j.wrote = played(j.model);
+  await loadOwn();
+  keepJobs();
+  drawFrame();
+  drawSearch();
+  $('se-open')?.focus();
 }
 
 /** Unsaved changes left by the previous page (/old) become drafts of the new editor. */

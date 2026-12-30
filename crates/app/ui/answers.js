@@ -44,8 +44,10 @@ let noSpace = false; // said once
 function keepAnswers(id) {
   const kinds = Object.fromEntries(Object.entries(answersOf(id)).map(([k, a]) => [k, shortAnswer(a)]));
   if (putLocal(answersKey(id), JSON.stringify({time: Date.now(), kinds}))) keptAnswers().slice(0, -KEPT.teams).forEach(k => localStorage.removeItem(k));
-  else if (!noSpace) { noSpace = true; say(T('No space in this browser: this answer lives until the page is closed.')); }
+  else tellNoSpace();
 }
+function tellNoSpace() { if (!noSpace) { noSpace = true; say(T('No space in this browser: this answer lives until the page is closed.')); } }
+const keepLocal = (key, text) => { if (!putLocal(key, text)) tellNoSpace(); };
 /** The team is deleted, or comes back under another number. */
 function moveAnswers(id, to) {
   const v = answersOf(id);
