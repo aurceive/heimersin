@@ -71,7 +71,7 @@ Rules:
 | How one part is built | the document of that part, or a comment in its code |
 | Comparison with other programs | [interface.md](interface.md) and the documents it links to |
 | Who decides on the interface, who reviews it, by what criteria | [.claude/agents](../.claude/agents) |
-| How one planned change should work, until it is built | [briefs](briefs) |
+| How one planned change should work, until it is built | `docs/briefs` |
 | Skills taken from others | [.claude/skills](../.claude/skills/README.md) |
 
 One fact lives in one place; other places link to it. A general document holds principles. A function
@@ -87,7 +87,7 @@ when it changes.
 | `interface-reviewer`, an agent on Sonnet | whether the finished change works and matches the brief | before the pull request |
 
 - Neither agent edits files or sees the reasoning of the author. The thread that called `design-lead` repeats its main findings before writing them to [backlog.md](backlog.md): agents of this kind report some things that are not so.
-- A brief is kept in [briefs](briefs) until it is built. The pull request that finishes it deletes it and says where it departed from it and why.
+- A brief is kept in `docs/briefs` until it is built. The pull request that finishes it deletes it and says where it departed from it and why.
 - An inspection costs 15–20 minutes and about 180 thousand tokens, so it is not run for every change.
 - What the user says goes above what the lead says. A choice that changes what the product is goes to the user.
 

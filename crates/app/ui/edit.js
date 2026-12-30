@@ -61,7 +61,7 @@ function openEditor(id) {
   keepNow();
   const name = x ? x.name : '', lag = x?.rating?.lag || LAGS[0], start = x && startOf(id), d = draftOf(id);
   clearTimeout(waiting);
-  ed = {id, base: start?.model ?? saved, was: start?.name ?? name, wasLag: start?.lag ?? lag, name: d?.name ?? name, lag: d?.lag ?? lag, model: d?.model ?? clone(saved), kept: pack(saved), past: d ? [JSON.stringify(saved)] : [], next: [], tag: null, each: null, result: null, error: '', busy: null, turn: 0, place: 0, unsaved: false};
+  ed = {id, base: start?.model ?? saved, was: start?.name ?? name, wasLag: start?.lag ?? lag, name: d?.name ?? name, lag: d?.lag ?? lag, model: d?.model ?? clone(saved), kept: pack(saved), past: d ? [JSON.stringify(saved)] : [], next: [], tag: null, jumps: [], against: start?.against ?? 'last', mark: start?.mark ?? null, fights: new Map(), result: null, error: '', busy: null, turn: 0, place: 0, unsaved: false};
   if (x) keepStart(ed);
   if (d) keepSoon();
 }
@@ -72,6 +72,7 @@ function change(f, tag = null, redraw = true) {
   f(e.model);
   if (JSON.stringify(e.model) === before) return;
   const loose = settleSources(e.model, was);
+  ed.jumps = ed.jumps.filter(j => j.at <= ed.past.length);
   if (!tag || ed.tag !== tag) ed.past.push(before);
   ed.tag = tag;
   ed.next = [];
@@ -225,8 +226,45 @@ function lowerMine(e, [k, top]) {
   drawEditor();
   return true;
 }
+/** The inventory has changed the open team into `next`. That is a change to compare with, though not a step of Undo. */
+function jumped(next) {
+  const e = ed, last = e.jumps.at(-1), at = e.past.length;
+  // the change of the inventory was taken back
+  if (last?.at === at && sameModel(played(last.model), played(next))) e.jumps.pop(); else e.jumps.push({at, model: clone(e.model)});
+}
+/** What the damage can be compared with: the version before the last change that matters in a fight, the start of this visit and
+    a version chosen by the user. One that cannot be played is no answer, so it is passed over or absent. */
+const AGAINST = {
+  last: e => {
+    const now = played(e.model), ok = m => !trouble(m) && !sameModel(played(m), now), jumps = e.jumps.filter(j => j.at <= e.past.length);
+    for (let i = e.past.length; i >= 0; i--) {
+      const j = jumps.findLast(j => j.at === i && ok(j.model));
+      if (j) return j.model;
+      const m = i && JSON.parse(e.past[i - 1]);
+      if (m && ok(m)) return m;
+    }
+    return null;
+  },
+  start: e => trouble(e.base) ? null : e.base,
+  mark: e => e.mark && !trouble(e.mark) ? e.mark : null,
+};
+const againstOf = e => AGAINST[e.against](e);
 /** What a calculation answers: the fight and what it is compared with. */
-const runKey = e => [flat(played(e.model)), flat(played(e.base)), e.lag].join('|');
+const runKey = e => { const v = againstOf(e); return [flat(played(e.model)), v && flat(played(v)), e.lag].join('|'); };
+/** The fight of a version to compare with; nothing if it cannot be played to the end. */
+async function fightOf(e, version) {
+  const x = played(version), key = flat(x) + e.lag;
+  if (!e.fights.has(key)) {
+    const [r] = await call('/api/eval', {items: [x], lag: e.lag, rolls: 300, detail: false});
+    keepFight(e, key, r);
+  }
+  return e.fights.get(key);
+}
+function keepFight(e, key, r) {
+  e.fights.delete(key);
+  e.fights.set(key, r.error || 2 * r.whole < r.each.length ? null : {mean: r.mean, each: r.each});
+  if (e.fights.size > 30) e.fights.delete(e.fights.keys().next().value);
+}
 function play() {
   const e = ed;
   if (trouble(e.model)) { e.result = e.run = null; drawRotations(); return drawStatus(); }
@@ -241,11 +279,9 @@ function play() {
       e.error = '';
       e.limit = null;
       e.result = {...x, model: m, lag: e.lag, vs: null};
-      if (!trouble(e.base) && !sameModel(played(e.model), played(e.base))) {
-        const base = played(e.base), key = flat(base) + e.lag;
-        if (e.each?.key !== key) e.each = {key, v: (await one(base, e.lag, false).catch(() => null))?.each};
-        if (ok() && e.each.v) e.result.vs = versus(x.each, e.each.v);
-      }
+      keepFight(e, flat(m) + e.lag, x);
+      const version = againstOf(e), was = version && await fightOf(e, version).catch(() => null);
+      if (ok() && was) e.result.vs = {gain: versus(x.each, was.each), mean: was.mean};
     } catch (err) {
       if (!ok()) return;
       e.run = null;

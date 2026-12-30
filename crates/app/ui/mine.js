@@ -139,9 +139,15 @@ function besideMine(x) {
   const y = structuredClone(x), left = wearMine(y), c = mineCharacter(x.key).constellation, same = sameBuild(x, {...y, cons: x.cons}) && (x.cons === c || x.cons === y.cons);
   // the constellation alone may differ: a limit of the simulator is not known until a fight runs into it
   if (!same && !(x.cons < c && sameBuild(x, {...y, cons: x.cons}))) return {same};
-  return {same, gaps: [x.cons < c && (x.cons === readLimits()[x.key] ? T('the simulator does not support C{0} yet, counted with C{1}', c, x.cons) : T('C{0} here, C{1} in the inventory', x.cons, c)),
+  return {same, gaps: gapsOf(x, left, wornBy('weapons', x.key).length, wornBy('artifacts', x.key).length)};
+}
+/** Why the number of an owned character is not quite theirs: `left` is what the simulator does not support, `arm` and `pieces` tell if
+    there is a weapon and artifacts at all. */
+function gapsOf(x, left, arm, pieces) {
+  const c = mineCharacter(x.key).constellation;
+  return [x.cons < c && (x.cons === readLimits()[x.key] ? T('the simulator does not support C{0} yet, counted with C{1}', c, x.cons) : T('C{0} here, C{1} in the inventory', x.cons, c)),
     left.weapon.length > 0 && T('the simulator does not know {0} yet, counted with {1}', left.weapon[0], weapon(x.weapon).name), left.sets.length > 0 && T('no set bonus yet: {0}', left.sets.join(', ')),
-    !wornBy('weapons', x.key).length && T('no weapon in the inventory, counted with {0}', weapon(x.weapon).name), !wornBy('artifacts', x.key).length && T('no artifacts in the inventory, counted with standard ones')].filter(Boolean)};
+    !arm && T('no weapon in the inventory, counted with {0}', weapon(x.weapon).name), !pieces && T('no artifacts in the inventory, counted with standard ones')].filter(Boolean);
 }
 function wearArtifacts(x, worn) {
   // the standard build beside them gets the same main stats

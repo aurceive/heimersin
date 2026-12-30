@@ -32,8 +32,8 @@ function keepNow(e = ed) {
   }).catch(err => { e.unsaved = true; say(T('The change is not saved: {0}', err.message)); });
 }
 addEventListener('pagehide', () => { keepNow(); });
-/** Where this visit began. It outlives a reload of the page, and damage is compared with it. */
-const keepStart = e => { try { sessionStorage.setItem('start:' + e.id, JSON.stringify({model: e.base, name: e.was, lag: e.wasLag})); } catch { /* without space it lives until the page is closed */ } };
+/** Where this visit began and what the damage is compared with. It outlives a reload of the page. */
+const keepStart = e => { try { sessionStorage.setItem('start:' + e.id, JSON.stringify({model: e.base, name: e.was, lag: e.wasLag, against: e.against, mark: e.mark})); } catch { /* without space it lives until the page is closed */ } };
 const startOf = id => { try { return modern(JSON.parse(sessionStorage.getItem('start:' + id))); } catch { return null; } };
 const deskLink = (id, tab) => '#edit/' + encodeURIComponent(id) + (tab ? '/' + tab : '');
 
@@ -130,24 +130,39 @@ function drawEditor() {
 function drawStatus() {
   if (!$('status')) return;
   const e = ed, no = trouble(e.model), r = !no && e.result, whole = r && 2 * r.whole >= r.each.length, old = r && !fresh(e), was = document.activeElement?.id, tab = tabNow(), keys = e.model.characters.map(x => x.key), moved = changed(e);
-  const vs = whole && !old && r.vs, kind = vs && (vs[0] > vs[1] ? 'good' : vs[0] < -vs[1] ? 'bad' : 'dim');
   const notes = r && !old ? [r.whole < r.each.length && T('Not all six rounds were completed in {0} of {1} fights, most likely for lack of energy.', r.each.length - r.whole, r.each.length), r.skipped > 0 && T('In {0} of {1} fights some action could not be played and was skipped.', r.skipped, r.each.length)].filter(Boolean) : [];
   const fix = guard(async f => { const g = await f(clone(e.model)); if (ed === e) change(typeof g === 'function' ? g : f); });
   const to = (t, ...kids) => h('a', {id: 'ed-tab-' + (t || 'team'), href: deskLink(e.id, t), 'aria-current': t === tab && 'page', class: keys.includes(t) ? 'who' : ''}, kids), scroll = $('status').querySelector('.tabs')?.scrollLeft;
   $('status').replaceChildren(
     h('nav', {class: 'tabs', 'aria-label': T('Team')}, to('', icon('team'), T('Team')), e.model.characters.map(x => to(x.key, face(x.key, 'round'), h('span', {}, character(x.key).name))),
       keys.length > 0 && keys.length < SLOTS && tool('plus', T('Add a character'), () => chooseCharacter(keys.length), {id: 'ed-more'}), keys.length > 0 && to('rotation', icon('sort'), T('Rotation'), e.model.rotations && h('span', {class: 'cut dim'}, rotationShort(e.model)))),
-    h('div', {class: 'row desk-dps'}, h('span', {class: 'row', 'aria-live': 'polite'}, (e.busy || old) && h('span', {class: 'dim small'}, T('Calculating…')),
-      vs && moved && h('span', {class: 'num ' + kind, title: T('Compared with the start of this visit, in the same fights')}, (vs[0] > 0 ? '+' : '') + pct(vs[0])),
-      h('b', {class: 'dps' + (old || e.busy && r ? ' old' : '')}, r ? whole ? int(r.mean) : T('unplayable') : '—'), h('span', {class: 'dim num small'}, whole ? `± ${int(r.se)} DPS` : !r && 'DPS')),
+    h('div', {class: 'desk-dps'}, h('div', {class: 'row'}, h('span', {class: 'row', 'aria-live': 'polite'},  h('b', {class: 'dps' + (old || e.busy && r ? ' old' : '')}, r ? whole ? int(r.mean) : T('unplayable') : '—'), h('span', {class: 'dim num small'}, whole ? `± ${int(r.se)} DPS` : !r && 'DPS')),
     h('span', {class: 'row tight'}, tool('undo', T('Undo'), undo, {id: 'ed-undo', disabled: !e.past.length}), tool('redo', T('Redo'), redo, {id: 'ed-redo', disabled: !e.next.length}),
       tool('dots', T('More'), b => openMenu(b.currentTarget, [
-        {icon: 'people', text: T('Choose the whole team'), on: chooseTeam}, ...ed.model.characters.length ? [{icon: 'image', text: T('Team card'), on: wholeTeamCard}] : [], ...unworn().length ? [{icon: 'check', text: T('Put the picked artifacts on'), on: () => putOnDialog(unworn())}] : [], {icon: 'download', text: T('Import a team'), on: importHere}, ...moved ? [null, {icon: 'check', text: T('Compare with this version from now on'), on: () => { Object.assign(e, {base: clone(e.model), was: e.name, wasLag: e.lag}); keepStart(e); if (e.result) e.result.vs = null; if (e.run) e.run.key = runKey(e); drawStatus(); }}, {icon: 'undo', text: T('Back to the start of this visit'), on: toStart}] : []], {label: T('More')}), {id: 'ed-dots', 'aria-haspopup': 'true'}))));
+        {icon: 'people', text: T('Choose the whole team'), on: chooseTeam}, ...ed.model.characters.length ? [{icon: 'image', text: T('Team card'), on: wholeTeamCard}] : [], ...unworn().length ? [{icon: 'check', text: T('Put the picked artifacts on'), on: () => putOnDialog(unworn())}] : [], {icon: 'download', text: T('Import a team'), on: importHere}, ...moved ? [null, {icon: 'undo', text: T('Back to the start of this visit'), on: toStart}] : []], {label: T('More')}), {id: 'ed-dots', 'aria-haspopup': 'true'}))), h('div', {class: 'against', 'aria-live': 'polite'}, againstLine(e, r, whole, !!e.busy || old))));
   if (scroll) $('status').querySelector('.tabs').scrollLeft = scroll;
   $('notes').replaceChildren(...[
     no && !no.quiet && !(tab === 'rotation' && no.begin) && keys.length > 0 && h('div', {class: 'note'}, h('span', {}, no.text), h('span', {class: 'row'}, no.fixes.map(([t, f], i) => h('button', {id: 'ed-fix' + i, onclick: () => fix(f)}, t)), no.begin ? h('a', {class: 'btn main', href: deskLink(e.id, 'rotation')}, T('Write a rotation')) : !unfit(e.model) && h('button', {id: 'ed-search', onclick: searchEdited}, T('Search for a rotation')))),
     !no && e.error && h('div', {class: 'note'}, h('span', {}, e.error), e.limit && e.model.characters.some(x => x.key === e.limit[0] && x.cons > e.limit[1]) && h('button', {id: 'ed-fix0', onclick: () => edit1(e.limit[0], x => { x.cons = e.limit[1]; })}, T('Calculate with C{0}', e.limit[1]))), ...notes.map(t => h('div', {class: 'note'}, t)), ...gapsNote()].filter(Boolean));
   if (was?.startsWith('ed-') && document.activeElement?.id !== was) $(was)?.focus();
+}
+/** The line under the damage: the difference and what it is with. A press chooses another version to compare with. */
+const VERSUS = {last: ['before the change', 'Before the last change'], start: ['start of the visit', 'Start of this visit'], mark: ['chosen version', 'Chosen version']};
+function againstLine(e, r, whole, busy) {
+  const now = againstOf(e), start = AGAINST.start(e), same = now && sameModel(played(now), played(e.model)), known = !!now, wait = busy && h('span', {class: 'dim'}, T('Calculating…'));
+  // the first version that can be played has nothing to stand beside
+  if (!r || !whole && !busy || !now && (!start || sameModel(played(start), played(e.model)))) return wait && h('span', {class: 'small'}, wait);
+  const vs = !busy && r.vs, kind = vs && (vs.gain[0] > vs.gain[1] ? 'good' : vs.gain[0] < -vs.gain[1] ? 'bad' : 'dim');
+  return h('button', {id: 'ed-against', type: 'button', class: 'quiet small', 'aria-haspopup': 'true', title: T('What the damage is compared with. Both are played in the same fights.'), onclick: guard(x => againstMenu(x.currentTarget))},
+    wait || [vs && !same && [h('b', {class: 'num ' + kind}, (vs.gain[0] > 0 ? '+' : '') + pct(vs.gain[0])), h('span', {class: 'dim'}, '·')], h('span', {class: 'dim'}, known ? T(VERSUS[e.against][0]) : T('compare'), vs && h('span', {class: 'num'}, ' ' + int(vs.mean)))], icon('down'));
+}
+async function againstMenu(button) {
+  const e = ed, use = (k, mark) => () => { if (ed !== e) return; Object.assign(e, {against: k}, mark && {mark}); keepStart(e); play(); };
+  const list = await Promise.all(Object.keys(VERSUS).map(k => [k, AGAINST[k](e)]).filter(([, v]) => v).map(async ([k, v]) => [k, await fightOf(e, v).catch(() => null)]));
+  // the bar may have been drawn anew meanwhile
+  button = $('ed-against');
+  if (ed !== e || !button) return;
+  openMenu(button, [...list.map(([k, r]) => ({text: T(VERSUS[k][1]), note: r ? int(r.mean) : T('unplayable'), now: e.against === k, on: use(k)})), {text: T('This version from now on'), on: use('mark', clone(e.model))}], {label: T('Compare the damage with')});
 }
 /** Everything as it was when the team was opened. Undo brings the changes back. */
 function toStart() {
@@ -191,13 +206,12 @@ function teamDesk() {
   const m = ed.model, keys = m.characters.map(x => x.key), shared = baseTeams.find(s => s.id === teamId(keys));
   const swap = (i, n) => change(m => moved(m.characters, i, n)), card = (x, i) => memberCard(x, {mark: sourceTag(x), href: deskLink(ed.id, x.key), pieces: piecesOf(x)?.list, more: characterMenu(x, i, swap)});
   if (!keys.length) return [blank('team', T('Who is on the team?'), T('Any characters of the game, owned or not.') + ' ' + gearWords(), act('people', T('Choose the team'), chooseTeam, 'main'), act('download', T('Import a team'), importHere))];
-  const beside = m.characters.filter(x => geared(x.key)).map(besideMine);
   return [
     !trouble(m) && !ed.error && h('div', {class: 'row optimizers'}, h('button', {id: 'ed-pick', type: 'button', class: 'main', title: T('Finds the best artifacts from your inventory for this rotation. Levels and the rotation itself stay the same.'), onclick: () => pickEdited()}, icon('flower'), T('Pick my artifacts')),
       h('button', {id: 'ed-find', type: 'button', title: T('The search plays thousands of rotations in this browser and keeps the best.'), onclick: searchEdited}, icon('search'), T('Find a better rotation'))),
     h('div', {class: 'members desk-members'}, m.characters.map((x, i) => dragged(card(x, i), i, swap)), keys.length < SLOTS && h('button', {id: 'ed-add', class: 'card add', onclick: () => chooseCharacter(keys.length)}, h('b', {}, '+'), T('Add a character'))),
     h('div', {class: 'row spread'}, h('div', {class: 'row'}, sourceSwitch(m), m.characters.some(x => x.picked) && h('button', {id: 'ed-all-mine', type: 'button', onclick: allMine}, icon('user'), T('Take what is worn')),
-      beside.some(b => b.gaps) && h('button', {id: 'ed-all-base', type: 'button', onclick: guard(allBase)}, icon('base'), T('Use builds from the Base')), upgradeSwitches(m), resonanceLine(keys, true)), noteField(ed.id), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#base/' + shared.id}, T('Open in the Base'))))];
+      m.characters.some(x => geared(x.key) && (x.linked || besideMine(x).gaps)) && h('button', {id: 'ed-all-base', type: 'button', onclick: guard(allBase)}, icon('base'), T('Use builds from the Base')), upgradeSwitches(m), resonanceLine(keys, true)), noteField(ed.id), shared && h('span', {class: 'row'}, h('span', {}, h('b', {}, T('In the Base: ')), T('{0} for this team, up to {1} DPS', many(shared.rotations, 'rotation', 'rotations'), int(peak(shared).mean))), h('a', {class: 'btn', href: '#base/' + shared.id}, T('Open in the Base'))))];
 }
 /** The user's own words about the team. They stay in this browser, beside the team and not in it. */
 const notes = () => { try { return JSON.parse(localStorage.getItem('notes')) || {}; } catch { return {}; } };
@@ -215,7 +229,7 @@ const characterMenu = (x, i, swap) => tool('dots', T('Actions'), b => openMenu(b
 
 /** One character of the team, laid out like their window in the inventory. */
 function characterDesk(x) {
-  const k = teamKey(x.key), i = ed.model.characters.indexOf(x), id = s => `ed-${x.key}-${s}`, set = (f, tag) => edit1(x.key, f, tag), worn = wornBy('artifacts', x.key), tied = !!x.linked && geared(x.key), five = piecesOf(x) || (tied ? {list: [], worn: true} : null), names = CHARACTER_TALENTS[k] || [], v = buildStats(x), arm = {key: x.weapon, level: x.arm?.[0] ?? 90, ascension: x.arm ? CAPS.indexOf(x.arm[1]) : 6, refinement: x.refine};
+  const k = teamKey(x.key), stand = standIns(x), i = ed.model.characters.indexOf(x), id = s => `ed-${x.key}-${s}`, set = (f, tag) => edit1(x.key, f, tag), worn = wornBy('artifacts', x.key), tied = !!x.linked && geared(x.key), five = piecesOf(x) || (tied ? {list: [], worn: true} : null), names = CHARACTER_TALENTS[k] || [], v = buildStats(x), arm = {key: x.weapon, level: x.arm?.[0] ?? 90, ascension: x.arm ? CAPS.indexOf(x.arm[1]) : 6, refinement: x.refine};
   const sel = (s, label, list, now, put) => h('select', {id: id(s), 'aria-label': label, onchange: e => set(y => put(y, e.target.value))}, list.map(([v, t]) => h('option', {value: v, selected: String(v) === String(now)}, t)));
   // the levels of a linked character are those of the inventory, and so is the change
   const gun = tied ? heldArm(x) : -1, inMine = f => putMine(f, drawEditor, T('Changed in the inventory.')), who = f => inMine(m => f(m.characters.find(y => low(y.key) === low(mineCharacter(x.key).key)))), held = gun >= 0 && armKey(mine.weapons[gun]) === armOf(x);
@@ -225,10 +239,10 @@ function characterDesk(x) {
   if (level.ascension < 0) level.ascension = 6;
   const left = h('div', {class: 'stack'}, h('div', {class: 'character-art', style: tint(x.key)}, cardPicture(k), picture('characters', twinKey(x.key)) || h('b', {class: 'letter'}, character(x.key).name[0]),
       h('h2', {}, icon(character(x.key).element), character(x.key).name + twin(x.key)), h('div', {class: 'row member-more'}, tool('image', T('Build card'), () => teamCardOf(x), {id: id('card')}), tool('swap', T('Replace'), () => chooseCharacter(i), {id: id('swap')}), characterMenu(x, i, (a, b) => change(m => moved(m.characters, a, b))))),
-    levelField(level, 100, () => tied ? who(c => { c.level = level.level; c.ascension = level.ascension; }) : set(y => setLevel(y, 'level', levelOf(level)), id('level'))), steps(T('Constellation'), range(0, 6, n => T('C{0}', n)), x.cons, n => tied ? who(c => { c.constellation = n; }) : set(y => { y.cons = n; }), 'c'),
+    levelField(level, 100, () => tied ? who(c => { c.level = level.level; c.ascension = level.ascension; }) : set(y => setLevel(y, 'level', levelOf(level)), id('level'))), steps(T('Constellation'), range(0, 6, n => T('C{0}', n)), x.cons, n => tied ? who(c => { c.constellation = n; }) : set(y => { y.cons = n; }), 'c'), stand.cons && h('p', {class: 'dim small'}, T('C{0}', x.cons) + ', ' + stand.cons),
     Object.entries(TALENTS).map(([t, kind], n) => h('div', {class: 'talent', title: T('Talent levels without the constellation bonus.')}, h('span', {class: 'badge-icon'}, t === 'auto' ? icon(character(x.key).weapon) : picture('talents', `${k}_${t}`) || icon('star')), h('span', {}, h('b', {}, names[n]?.[lang === 'ru' ? 1 : 0] || T(kind)), h('span', {class: 'dim small'}, T(kind))), h('select', {id: id('t' + n), 'aria-label': T('{0}, level', T(kind)), onchange: e => { const l = +e.target.value; if (tied) who(c => { c.talent[t] = l; }); else set(y => { y.talents[n] = l; }); }}, range(1, 10, l => T('Lv.') + ' ' + l).map(([v, text]) => h('option', {value: v, selected: v === x.talents[n]}, text))))),
     h('div', {title: T('Without passives and four-piece bonuses.')}, v ? sheet(v) : empty(T('No numbers for this character yet.'))));
-  const weaponCard = h('article', {class: 'gear-card'}, h('button', {id: id('weapon'), type: 'button', class: 'cover', 'aria-label': T('Change the weapon'), onclick: () => tied ? swapOwnArm() : chooseWeapon(x)}), armFace(arm),
+  const weaponCard = h('article', {class: 'gear-card'}, h('button', {id: id('weapon'), type: 'button', class: 'cover', 'aria-label': T('Change the weapon'), onclick: () => tied ? swapOwnArm() : chooseWeapon(x)}), armFace(arm), insteadOf(stand.weapon),
     (!tied || held) && h('div', {class: 'gear-edit'}, arms1(T('Weapon level'), 'arm', levels((x.arm || [90, 90]).join('/')), (x.arm || [90, 90]).join('/'), (y, v) => setLevel(y, 'arm', v.split('/').map(Number)), (w, v) => { const [l, cap] = v.split('/').map(Number); w.level = l; w.ascension = CAPS.indexOf(cap); }), arms1(T('Refinement'), 'refine', range(1, 5, n => 'R' + n), x.refine, (y, v) => { y.refine = +v; }, (w, v) => { w.refinement = +v; })));
   const real = !!x.own, kind = (n, on, f) => h('button', {id: id(on ? 'real' : 'standard'), 'aria-pressed': String(on === real), onclick: () => { if (on !== real) set(f); }}, n);
   // another piece: what a linked character wears changes in the inventory, anything else only in this team
