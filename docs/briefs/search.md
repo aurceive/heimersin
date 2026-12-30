@@ -2,7 +2,7 @@
 
 For М5 and У3 of the [backlog](../backlog.md), step 4 of the [map](site-map.md) (rules 3 and 4). 2026-12-30, by `design-lead`. When a step is built, its result moves to `pages.md` and leaves this file.
 
-**Draft: not yet checked by the design thread, not to be built from.**
+Accepted by the design thread on 2026-12-30, within the map the user accepted. Repeated by it at `ef981ba` with "Who else could play": a run left for another team shows nothing on return, though its buttons stay disabled in both teams; a reload asks nothing and the answer is gone.
 
 **In one line:** first stop throwing away what is calculated, then put everything into one line with one sign in the header, then make Search the place where questions are asked and runs are found again.
 
@@ -64,7 +64,7 @@ Runs
 ```
 
 - **Choose characters** opens today's window and leads to `#search/team?who=…`, unchanged. **Choose a team** opens a window of teams, own first, then the Base, and then today's "Find a better rotation". The two tabs go; a run's page has a way back to Search.
-- **A row** has portraits, the name, the question, the state, the result (for a rotation also the gain over the start), the date and one button. A press on the row opens the run: the strongest team at its present address, a rotation at `#search/rotation/<run>`. There the name leads to the **team it was started from**, also when nothing better was found.
+- **A row** has portraits, the name, the question, the state, the result with the word DPS (for a rotation also the gain over the start), the date and one button. A press on the row opens the run: the strongest team at its present address, a rotation at `#search/rotation/<run>`. There the name leads to the **team it was started from**, also when nothing better was found.
 - **Order and length:** running, waiting, then the newest; 20 rows. The five newest strongest-team runs keep 40 teams each, older ones 12. The same question again renews its row. "×" removes with Undo; saved teams stay. "Earlier" becomes this list.
 - **Phone:** the cards stack; in a row the result stands beside the portraits and the button below.
 
@@ -120,7 +120,7 @@ New in `terms.md`: run, «запуск» (not job, task, «задача»); line
 5. A button that is disabled because of another calculation says which one and leads to it.
 6. A strongest team stopped before its first result keeps its question after a reload; one from another engine version says so.
 
-**Step 2. One line and the sign in the header** (large).
+**Step 2. One line and the sign in the header** (large). After М4, which rebuilds the header.
 
 1. Two calculations never run at the same time, except for the seconds in which a run pauses.
 2. "How often to burst" started during a run shows progress within 2 s; the run goes on afterwards with its time limit intact.
