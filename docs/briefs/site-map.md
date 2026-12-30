@@ -65,7 +65,7 @@ Each step is useful alone. A wrong thing goes first, then what makes later steps
 | --- | --- | --- |
 | 1 | М1, the links of a new team led to an empty editor: fixed in #97 | small |
 | 4 | М5 Search as a place for questions and runs: [search.md](search.md) | large |
-| 5 | М6 one skeleton for both kinds of teams; М7 rankings of the Base in an own team | large |
+| 5 | М6 one skeleton for both kinds of teams; М7 rankings of the Base in an own team; the brief is [team-tabs.md](team-tabs.md) | large |
 | 6 | A walk through the whole map by the five rules, for the small flaws that are left | medium |
 
 "Strongest team" is a tab of Search, which is its place here, and a character's window leads to it. Its entrance from My teams comes with М5.

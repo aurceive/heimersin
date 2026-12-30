@@ -50,8 +50,8 @@ The rules, the map to reach and the order: [briefs/site-map.md](briefs/site-map.
 | № | Task | Done when |
 | --- | --- | --- |
 | М5 | Search as a place for questions and runs, and one rule for all long calculations. Steps 2–4 of [briefs/search.md](briefs/search.md) | the brief says |
-| М6 | A team of the Base and an own one have different tabs | the same tabs in the same order, copying keeps the tab |
-| М7 | A copy of a Base team shows "Calculate" where the Base already has rankings | the numbers of the Base are there at once and marked as its own |
+| М6 | A team of the Base and an own one have different tabs. Steps 1 and 2 of [briefs/team-tabs.md](briefs/team-tabs.md) | the same tabs in the same order, copying keeps the tab |
+| М7 | A copy of a Base team shows "Calculate" where the Base already has rankings. Steps 3 and 4 of the same brief | the numbers of the Base are there at once and marked as its own |
 | М8 | Weapons is a catalog now; the second half of the step is left: a walk through the whole site by the five rules of the [map](briefs/site-map.md), after М6 and М7 (the design thread) | the small flaws it finds are fixed or listed |
 
 ## Own teams
