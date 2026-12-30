@@ -250,10 +250,23 @@ async function ready4(keys) {
     const list = d.rotations.map(r => ({r, c: best(r)})).filter(x => x.c).sort((a, b) => b.c.mean - a.c.mean).slice(0, s.id === id ? 4 : 1);
     for (const {r, c} of list) {
       const other = c.characters.map(x => x.key).find(k => !mineKeys.includes(teamKey(k))), here = keys.find(k => !s.characters.includes(teamKey(k)));
-      out.push({characters: c.characters.map(x => x.key), mean: c.mean, other, here, use: m => { m.rounds = unpack({characters: c.characters, rounds: r.rounds, dry: false}).rounds; if (other && here) handOver(m, other, here); }});
+      out.push({characters: c.characters.map(x => x.key), builds: s.id === id ? c.characters : null, mean: c.mean, other, here, use: m => { m.rounds = unpack({characters: c.characters, rounds: r.rounds, dry: false}).rounds; if (other && here) handOver(m, other, here); }});
     }
   }
   return out;
+}
+/** Whose builds come with a ready rotation of the same team: `take` are those who still have what they joined with, `stay` those
+    whose own build differs. Several rotations share the builds, so there nobody's changes. */
+function comingBuilds(m, builds, start) {
+  const bare = ({linked, picked, off, ...x}) => x, same = (x, y) => y && sameBuild(bare(x), bare(y)), of = x => builds.find(y => y.key === x.key), other = m.characters.filter(x => !same(x, of(x)));
+  const take = other.filter(x => !m.rotations && !x.linked && of(x) && same(x, start.get(x.key))).map(x => x.key);
+  return {take, stay: other.map(x => x.key).filter(k => !take.includes(k))};
+}
+/** Take a ready rotation, with the builds that come with it. */
+function useReady(x, {take}) {
+  const e = ed, before = JSON.stringify(e.model);
+  change(m => { x.use(m); m.characters = m.characters.map(y => take.includes(y.key) ? {...clone(x.builds.find(z => z.key === y.key)), ...y.off && {off: y.off}, ...'linked' in y && {linked: y.linked}} : y); });
+  if (take.length) say(T('Builds came with the rotation: {0}', teamNames(take)), T('Undo'), () => { if (ed === e && e.past.at(-1) === before) undo(); });
 }
 /** Take only the rotation from a config of the same team: its other rotations and the gear stay. */
 function importRotation() {
@@ -269,9 +282,11 @@ function importRotation() {
 function beginRotation() {
   const e = ed, keys = e.model.characters.map(x => x.key), box = h('div', {class: 'ready'}), way = (cls, art, title, text, on) => h('button', {type: 'button', class: 'way ' + cls, onclick: on}, h('span', {class: 'way-art', 'aria-hidden': 'true'}, art), h('span', {class: 'way-text'}, h('b', {}, title), h('span', {class: 'dim small'}, text)), icon('next'));
   const line = (k, w) => h('span', {class: 'ghost'}, keys.map((_, i) => face(keys[(i + k) % keys.length], 'round')), h('i', {style: `width:${w}px`})), few = keys.slice(0, 2);
-  ready4(keys).then(list => {
+  Promise.all([ready4(keys), Promise.all(keys.map(async k => [k, await gearFor(k)]))]).then(([list, start]) => {
     if (ed !== e || !list.length) return;
-    box.replaceChildren(h('h3', {}, T('Ready rotations from the Base')), h('div', {class: 'ready-list'}, list.map(x => h('button', {type: 'button', class: 'team-line', onclick: () => change(x.use)}, h('span', {class: 'faces'}, x.characters.map(k => face(k, 'round' + (k === x.other ? ' away' : '')))), h('span', {class: 'way-text'}, h('b', {class: 'num'}, int(x.mean), h('span', {class: 'dim small'}, ' DPS')), h('span', {class: 'dim small'}, x.other ? T('{0} takes the turns of {1}', character(x.here).name, character(x.other).name) : T('The same team'))), icon('next')))));
+    start = new Map(start);
+    const about = (x, {stay}) => x.other ? T('The number is with {1}; {0} takes those turns', character(x.here).name, character(x.other).name) : !x.builds ? T('Only the rotation is taken') : stay.length === keys.length ? T('The number is with the builds of the Base; all of yours stay') : stay.length ? T('The number is with the builds of the Base; yours stay: {0}', teamNames(stay)) : T('With these builds');
+    box.replaceChildren(h('h3', {}, T('Ready rotations from the Base')), h('div', {class: 'ready-list'}, list.map(x => { const come = x.builds ? comingBuilds(e.model, x.builds, start) : {take: [], stay: []}; return h('button', {type: 'button', class: 'team-line', onclick: () => useReady(x, come)}, h('span', {class: 'faces'}, x.characters.map(k => face(k, 'round' + (k === x.other ? ' away' : '')))), h('span', {class: 'way-text'}, h('b', {class: 'num'}, int(x.mean), h('span', {class: 'dim small'}, ' DPS')), h('span', {class: 'dim small'}, about(x, come))), icon('next')); })));
   }).catch(err => say(err.message));
   return h('section', {class: 'card begin'}, h('div', {class: 'begin-in'},
     way('first', [line(0, 84), line(1, 64), line(2, 48)], T('Find a rotation'), T('The search plays thousands of rotations in this browser and keeps the best.'), searchEdited),

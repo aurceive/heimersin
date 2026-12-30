@@ -38,6 +38,7 @@ These are directions, not hard rules:
 - What the user owns comes first; the best known alternative is one press away.
 - A number is never passed off as exact when something was replaced or left out: show it and say
   beside it what is different.
+- A difference names what it is compared with, in words on the screen and not in a tooltip.
 - A state worth sharing or returning to is in the address.
 - One of many things that have a picture (a set, a stat, a character) is chosen in a window of tiles, not in
   a long list: a picture is found faster than a line of text. Short menus of actions stay menus.

@@ -91,7 +91,11 @@ function setSource(on, k) {
 /** Linked characters of the open team follow the inventory. It is not a step of Undo: there is nothing to go back to. */
 function follow() {
   const next = clone(ed.model.characters), left = next.filter(x => x.linked).map(syncMine);
+  // Undo and a pick bring an older or a slightly different build, and only a new inventory is a change of its own
+  const news = ed.mine && ed.mine !== mine;
+  ed.mine = mine;
   if (sameBuild(next, ed.model.characters)) return;
+  if (news) jumped({...ed.model, characters: next});
   ed.model.characters = next;
   // the pick knows the pieces of a build by their sum, and a leveled one has another
   for (const x of next) if (x.picked?.artifacts) rememberFive(heldPieces(x));
@@ -134,8 +138,20 @@ function sourceSwitch(m, x) {
 }
 /** The source on a member's card. */
 const sourceTag = x => (hasMine() || x.linked) && (([ic, name, about]) => h('span', {class: 'tag', title: T(about)}, icon(ic), ' ', T(name)))(KINDS[x.linked ? 'mine' : 'free']);
-/** Why the number of a linked character is not quite theirs. */
-const linkedGaps = x => geared(x.key) ? besideMine(x).gaps || [] : [T('not in the inventory with their gear, counted with the last known build')];
+/** Why the number of a linked character is not quite theirs, whether they have what they wear or what was picked for this team. */
+function linkedGaps(x) {
+  if (!geared(x.key)) return [T('not in the inventory with their gear, counted with the last known build')];
+  const list = heldPieces(x), arm = mine.weapons[heldArm(x)];
+  return gapsOf(x, wearMine(clone(x), list, arm), arm, list.length);
+}
+/** What of a linked character stands in for their own: the name of the weapon the simulator lacks and the constellation of the
+    inventory, each only if something else is counted. It is shown right on the thing. */
+function standIns(x) {
+  if (!x.linked || !geared(x.key)) return {};
+  const c = mineCharacter(x.key).constellation, arm = mine.weapons[heldArm(x)];
+  return {weapon: arm && !playsArm(x, arm) ? weapon(low(arm.key)).name : '', cons: c > x.cons ? T('yours is C{0}', c) : ''};
+}
+const insteadOf = name => name && h('p', {class: 'dim small stand-in'}, T('instead of your {0}', name));
 /** One thing in two hands: possible when builds were picked at different times. */
 function sharedThings(m) {
   const seen = new Set(), twice = new Set();
