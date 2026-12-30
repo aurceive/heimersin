@@ -47,7 +47,7 @@ function bonusesOf(hits) {
 
 let whyOpen = false; // on a phone the panel is one line until it is opened
 /** The panel. `choose(pick)` chooses another thing, null closes; `step(by)` goes to the neighbour, `reveal` is called when the panel has grown, `round()` is the one in view. */
-function whyPanel(d, facts, {choose, step, reveal, round}) {
+function whyPanel(d, facts, {choose, step, reveal, round, inText}) {
   const R = d.ribbon, {acts, hits} = facts, sec = f => `${point((f / 60).toFixed(1))} ${T('s')}`, box = h('section', {class: 'why', tabindex: '-1', hidden: true, 'aria-label': T('What is chosen')});
   const total = v => v.reduce((a, x) => a + x.dmg, 0), actName = x => x.name + (x.n > 1 ? ` ×${x.n}` : '');
   const part = (name, ...more) => h('div', {class: 'why-part'}, name && h('h3', {}, name), more);
@@ -76,7 +76,7 @@ function whyPanel(d, facts, {choose, step, reveal, round}) {
       return {
         who: x.who, name: `${character(x.who).name} · ${actName(x)}`, when: `${point((x.from / 60).toFixed(1))}–${sec(x.to)}`, round: x.round, sum: total(own) || null,
         parts: [
-          part(null, h('dl', {}, fact(T('Set off by this press'), h('b', {}, int(total(own)))), fact(T('Dealt by all while it lasts'), int(total(during)))), byWhom(own, x.who)),
+          part(null, h('dl', {}, fact(T('Set off by this press'), h('b', {}, int(total(own)))), fact(T('Dealt by all while it lasts'), int(total(during)))), byWhom(own, x.who), inText && document.querySelector('.card.round') && h('button', {type: 'button', class: 'to-text', onclick: inText}, T('Show in the rotation'))),
           own.length ? part(T('Hits it set off: {0}', own.length), rows(own.map(hitRow))) : part(null, h('p', {class: 'dim'}, T('This press set off no damage of its own. What it called or strengthened is counted under the presses that used it.'))),
           own.length > 0 && part(T('Bonuses of these hits, by the share of damage'), rows(bonusesOf(own).map(b => bonusRow(b))))],
       };

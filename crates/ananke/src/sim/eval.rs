@@ -17,7 +17,7 @@ use super::data::{Canon, Words};
 use super::event::{Args, Ev};
 use super::geom::pt;
 use super::mods::{self, Kind};
-use super::run::{ActionEval, Step};
+use super::run::{ActionEval, Place, Step};
 use super::types::{Action, AuraMod, Element, Params, TargetRef, ZERO_DUR};
 use super::{Sim, SimResult};
 use crate::gcsl::ast::{BinOp, Block, Expr, Func, Stmt, Type, UnOp};
@@ -1153,10 +1153,10 @@ impl Vm {
                     return Err(format!("can't execute action: {key} is not on this team"));
                 };
                 self.push(Val::Null);
-                let act = ActionEval { char: c, action: a.action, param: params };
+                let act = ActionEval { char: c, action: a.action, param: params, place: Place(Some(i)) };
                 if c != sim.player.active {
                     self.pending = Some(act);
-                    return Ok(Some(Yield::Action(ActionEval { char: c, action: Action::Swap, param: Params::new() })));
+                    return Ok(Some(Yield::Action(ActionEval { char: c, action: Action::Swap, param: Params::new(), place: Place(None) })));
                 }
                 return Ok(Some(Yield::Action(act)));
             }
@@ -1252,7 +1252,7 @@ impl Vm {
                 let action = if b == Bif::Wait { Action::Wait } else { Action::Delay };
                 let mut param = Params::new();
                 param.insert("f".into(), f as i32 as i64);
-                return Ok(Some(Yield::Action(ActionEval { char: sim.player.active, action, param })));
+                return Ok(Some(Yield::Action(ActionEval { char: sim.player.active, action, param, place: Place(None) })));
             }
             Bif::Type => Val::Str(a[0].typ()?.into()),
             Bif::SetPlayerPos => {

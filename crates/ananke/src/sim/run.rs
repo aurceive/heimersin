@@ -13,9 +13,25 @@ pub struct ActionEval {
     pub char: usize,
     pub action: Action,
     pub param: Params,
+    pub place: Place,
 }
 
-crate::canon_struct!(ActionEval { char, action, param });
+crate::canon_struct!(ActionEval { char, action, param, place });
+
+/// Which action of the program's text this is, counted from 0; `attack:3` counts as three. It changes nothing in a fight, so states and
+/// actions that differ only in it are the same.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Place(pub Option<u32>);
+
+impl PartialEq for Place {
+    fn eq(&self, _: &Place) -> bool {
+        true
+    }
+}
+
+impl super::data::Canon for Place {
+    fn canon(&self, _: &mut super::data::Words) {}
+}
 
 /// Состояние хода боя между кадрами: очередь, фаза и нужен ли кадр перед ней.
 #[derive(Clone, Default)]
@@ -396,6 +412,7 @@ impl Sim {
         if self.run.pre_action_delay > 0 {
             return Ok(Flow::Next(Phase::ExecuteDelay));
         }
+        self.end.place = q.place;
         match self.exec(q.action, q.char, &q.param) {
             Ok(()) => {}
             Err(NotReady::Noop) => {

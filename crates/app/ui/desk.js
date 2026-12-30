@@ -171,6 +171,7 @@ function drawStatus() {
     h('span', {class: 'row tight'}, tool('undo', T('Undo'), undo, {id: 'ed-undo', disabled: !e.past.length}), tool('redo', T('Redo'), redo, {id: 'ed-redo', disabled: !e.next.length}),
       tool('dots', T('More'), b => openMenu(b.currentTarget, [
         {icon: 'people', text: T('Choose the whole team'), on: chooseTeam}, ...ed.model.characters.length ? [{icon: 'image', text: T('Team card'), on: wholeTeamCard}] : [], ...unworn().length ? [{icon: 'check', text: T('Put the picked artifacts on'), on: () => putOnDialog(unworn())}] : [], {icon: 'download', text: T('Import a team'), on: importHere}, ...moved ? [null, {icon: 'undo', text: T('Back to the start of this visit'), on: toStart}] : [], ...own.some(y => y.id === e.id) ? [null, {icon: 'copy', text: T('Duplicate'), on: saved(copyOwn)}, {icon: 'bin', text: T('Delete'), bad: true, on: saved(drop)}] : []], {label: T('More')}), {id: 'ed-dots', 'aria-haspopup': 'true'}))), h('div', {class: 'against row', 'aria-live': 'polite'}, whole && h('span', {id: 'ed-se', class: 'dim num small'}, `± ${int(r.se)} DPS`), againstLine(e, r, whole, !!e.busy || old))));
+  markStale();
   fitTabs();
   if (scroll) $('status').querySelector('.tabs').scrollLeft = scroll;
   $('notes').replaceChildren(...[
@@ -225,6 +226,14 @@ function asShown(e) {
   const m = inOrder(model, [...model.characters].sort((a, b) => place(a) - place(b))), slot = n => m.characters.findIndex(x => x.key === model.characters[n - 1]?.key) + 1 || n;
   return {model: m, detail: {...detail, line: detail.line.map(x => x.params?.unseal ? {...x, params: {...x.params, unseal: slot(x.params.unseal)}} : x)}};
 }
+/** The timeline of the version before the edit stays until the new one is there, and says so. */
+function markStale() {
+  const box = $('result')?.querySelector('.fight'), old = !!box && !!ed.result && !trouble(ed.model) && !fresh(ed);
+  if (!box) return;
+  box.classList.toggle('stale', old);
+  const told = box.querySelector('.stale-told');
+  if (old && !told) box.querySelector('.fight-told').prepend(h('span', {class: 'stale-told', role: 'status'}, T('Calculating…'))); else if (!old) told?.remove();
+}
 /** The timeline of the last calculated version. */
 function drawResult() {
   if (!$('result')) return;
@@ -233,7 +242,8 @@ function drawResult() {
   const e = ed, who = v => v.characters.map(x => x.key).sort().join(), title = h('h2', {class: 'unseen'}, T('Fight timeline'));
   if (now) e.shown = now;
   const past = !now && (e.error || trouble(e.model)) && e.shown && who(e.shown.model) === who(e.model) && e.shown;
-  $('result').replaceChildren(...tab === 'analysis' ? [] : now ? [h('section', {class: 'card'}, title, timeline(now.model, now.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation'))] : past ? [h('section', {class: 'card stack past'}, title, h('p', {class: 'note'}, T('This version cannot be played. Below is the last one that could.')), timeline(past.model, past.detail, null, null, null, true))] : []);
+  $('result').replaceChildren(...tab === 'analysis' ? [] : now ? [h('section', {class: 'card'}, title, timeline(now.model, now.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation', r.before))] : past ? [h('section', {class: 'card stack past'}, title, h('p', {class: 'note'}, T('This version cannot be played. Below is the last one that could.')), timeline(past.model, past.detail, null, null, null, true))] : []);
+  markStale();
   drawRotations();
   drawShare();
   drawRaise();

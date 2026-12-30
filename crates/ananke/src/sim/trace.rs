@@ -246,7 +246,7 @@ impl Sim {
         }
         // the number of the action, to which `cause` of a hit refers
         self.subscribe(Ev::ActionExec, "ledger", (), |sim, _, _| {
-            let m = json!({"cause": sim.end.cause.by});
+            let m = json!({"cause": sim.end.cause.by, "place": sim.end.place.0});
             sim.trace_emit("press", m.as_object().unwrap().clone());
         });
         self.subscribe(Ev::EnemyDamage, "ledger", (), |sim, a, _| {
