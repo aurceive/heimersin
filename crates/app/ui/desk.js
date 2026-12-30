@@ -255,11 +255,8 @@ function teamDesk() {
 const analysisDesk = () => ed.model.rounds.some(c => c.trim()) ? [] : [blank('sort', T('These questions need a rotation'), '', h('a', {class: 'btn main', href: deskLink(ed.id, 'rotation')}, T('Write a rotation')))];
 /** "Open in the Base": with the rotation on the screen if the Base has it. */
 function baseLink(id) {
-  const a = h('a', {class: 'btn', href: '#base/' + id}, T('Open in the Base')), mine = unpack(pack(ed.model)).rounds.join('|'), dry = !!ed.model.dry;
-  baseTeam(id).then(d => {
-    const r = d.rotations.find(r => unpack({characters: d.calcs.find(c => c.rotation === r.id)?.characters || [], rounds: r.rounds}).rounds.join('|') === mine);
-    if (r) a.href = `#base/${id}?r=${r.id}${dry ? '&e=none' : ''}`;
-  }).catch(() => {});
+  const a = h('a', {class: 'btn', href: '#base/' + id}, T('Open in the Base')), m = clone(ed.model);
+  baseTeam(id).then(d => { const r = baseRotation(d, m); if (r) a.href = `#base/${id}?r=${r.id}${m.dry ? '&e=none' : ''}`; }).catch(() => {});
   return a;
 }
 /** The user's own words about the team. They stay in this browser, beside the team and not in it. */

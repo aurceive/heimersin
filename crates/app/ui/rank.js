@@ -4,6 +4,7 @@
 // Loaded before base.js and uses its pieces when called.
 
 let rankMine = false, rankAll = new Set();
+const baseOpen = new Set(), toggleTo = (set, k, on) => { if (on) set.add(k); else set.delete(k); };
 
 /** The rest of the team: a ranking stays true while only the ranked thing itself changes. */
 const rankKey = (e, k, kind) => { const m = played(e.model), x = m.characters.find(x => x.key === k); for (const f of kind === 'weapon' ? ['weapon', 'refine', 'arm', 'params'] : ['sets']) x[f] = 0; return flat(m) + e.lag; };
@@ -31,19 +32,114 @@ function drawRanks() {
   const k = tabNow(), e = ed, x = e.model.characters.find(y => y.key === k);
   if (!x) return;
   const kinds = [['weapon', T('Weapons')], ...x.own ? [] : [['sets', T('Artifact sets')]]];
+  const said = !trouble(e.model) && baseSays(e), known = kind => said?.now && baseRows(said, x, kind).length > 1;
+  const why = said?.other || said?.calcs && !said.now && 'gear';
+  const mineOnly = () => mine.weapons.length > 0 && h('button', {type: 'button', class: 'press', 'aria-pressed': String(rankMine), onclick: () => { rankMine = !rankMine; drawRanks(); }}, icon('user'), T('Mine'));
+  const from = () => h('span', {class: 'chip base-chip'}, T('From the Base'));
   const part = ([kind, name]) => {
-    const ask = `rank:${k}:${kind}`, any = askedNow(e.id, ask)?.show() || answersOf(e.id)[ask]?.data, {data: r, run, old, head, notes} = askHead(ask, name, kind === 'weapon' && any && mine.weapons.length > 0 && h('button', {type: 'button', class: 'press', 'aria-pressed': String(rankMine), onclick: () => { rankMine = !rankMine; drawRanks(); }}, icon('user'), T('Mine')), 'b');
-    const rows = r ? r.rows.filter(y => kind === 'sets' || !rankMine || y.own || wearsIt(x, kind, y)) : [], now = r?.rows.find(y => wearsIt(x, kind, y)), base = now?.dps ?? e.result?.mean, top = rows[0]?.dps, some = rankAll.has(kind) ? rows : rows.slice(0, 8);
-    const line = y => { const d = base ? y.dps / base - 1 : 0, on = y === now; return h('button', {type: 'button', class: 'step rank-line' + (on ? ' on' : ''), style: tint(k), disabled: !!old, title: on ? T('Now') : T('Use: {0}', weaponOrSet(kind, y.key)), onclick: () => { if (!on) edit1(k, putContender(kind, y)); }},
+    const ask = `rank:${k}:${kind}`, any = askedNow(e.id, ask)?.show() || answersOf(e.id)[ask]?.data, base = known(kind), alone = base && !any && !askedNow(e.id, ask) && !answersOf(e.id)[ask];
+    const {data: r, run, old, head, notes} = askHead(ask, alone ? [name, ' ', from()] : name, kind === 'weapon' && (any || base) && mineOnly(), 'b',
+      base ? kind === 'weapon' ? T('Calculate all {0}', contenders(x, kind).length) : T('Calculate with these stats') : null);
+    // the Base's list: in place of the user's own answer until there is one, then folded under it
+    if (alone) return h('div', {class: 'stack tight-stack'}, head, baseRanking(said, x, kind));
+    const under = base && h('details', {class: 'from-base', open: baseOpen.has(kind), ontoggle: v => toggleTo(baseOpen, kind, v.target.open)}, h('summary', {id: `ed-base-${kind}`}, T('From the Base')), h('div', {class: 'stack tight-stack'}, baseRanking(said, x, kind)));
+    const rows = r ? r.rows.filter(y => kind === 'sets' || !rankMine || y.own || wearsIt(x, kind, y)) : [], now = r?.rows.find(y => wearsIt(x, kind, y)), versus = now?.dps ?? e.result?.mean, top = rows[0]?.dps, some = rankAll.has(kind) ? rows : rows.slice(0, 8);
+    const line = y => { const d = versus ? y.dps / versus - 1 : 0, on = y === now; return h('button', {type: 'button', class: 'step rank-line' + (on ? ' on' : ''), style: tint(k), disabled: !!old, title: on ? T('Now') : T('Use: {0}', weaponOrSet(kind, y.key)), onclick: () => { if (!on) edit1(k, putContender(kind, y)); }},
       h('span', {class: 'tile small-tile r' + (kind === 'sets' ? 5 : arms[y.key]?.rarity || 4)}, kind === 'sets' ? picture('sets', y.key + '_flower') || picture('sets', y.key + '_circlet') || icon('flower') : picture('weapons', y.key) || icon('blade')), h('span', {class: 'cut'}, weaponOrSet(kind, y.key), kind === 'weapon' && h('span', {class: 'dim num'}, ` R${y.refine}` + (y.level[0] < 90 ? `, ${T('Lv.')} ${y.level[0]}` : '')), y.own && [' ', icon('user', 'mine-mark')]),
-      h('span', {class: 'num'}, int(y.dps), ' ', h('b', {class: on ? 'dim' : d > 0 ? 'good' : 'bad'}, on ? T('now') : base ? (d > 0 ? '+' : '') + pct(d) : '')), h('i', {class: 'bar', style: `width:${top ? y.dps / top * 100 : 0}%`})); };
+      h('span', {class: 'num'}, int(y.dps), ' ', h('b', {class: on ? 'dim' : d > 0 ? 'good' : 'bad'}, on ? T('now') : versus ? (d > 0 ? '+' : '') + pct(d) : '')), h('i', {class: 'bar', style: `width:${top ? y.dps / top * 100 : 0}%`})); };
     return h('div', {class: 'stack tight-stack'}, head, notes,
       r ? [h('div', {class: 'rank-lines' + (old ? ' old' : ''), 'data-rows': true}, some.map(line)), rows.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { toggle(rankAll, kind); drawRanks(); }}, rankAll.has(kind) ? T('Only the best') : T(r.cut ? 'Show the best {0}' : 'Show all: {0}', rows.length)), r.out > 0 && h('p', {class: 'dim small'}, T('Cannot play this rotation: {0}', r.out))]
-        : !run && empty(kind === 'sets' ? T('Every four-piece set with the same main stats and rolls.') : T('Every weapon the simulator knows, yours with their own refinement and level.')));
+        : !run && !base && !said?.loading && empty(kind === 'sets' ? T('Every four-piece set with the same main stats and rolls.') : T('Every weapon the simulator knows, yours with their own refinement and level.')),
+      under, said?.loading && h('div', {class: 'base-wait dim small', 'aria-busy': 'true'}, T('Loading…')));
   };
-  box.replaceChildren(h('div', {class: 'row spread'}, h('h3', {}, T('What to replace it with')), h('span', {class: 'dim small'}, T('The rest of the gear stays the same. A press puts it on.'))), h('div', {class: 'ranks-two'}, kinds.map(part)));
+  box.replaceChildren(...[h('div', {class: 'row spread'}, h('h3', {}, T('What to replace it with')), (!said?.now || kinds.some(([kind]) => answersOf(e.id)[`rank:${k}:${kind}`] || askedNow(e.id, `rank:${k}:${kind}`))) && h('span', {class: 'dim small'}, T('The rest of the gear stays the same. A press puts it on.'))), why && h('p', {class: 'small base-other'}, T(NOT_OF[why]), ' ', baseLink(said.id)),
+    said?.failed && h('p', {class: 'small base-other'}, T('The Base did not answer'), ' ', h('button', {type: 'button', onclick: said.failed}, T('Try again'))), h('div', {class: 'ranks-two'}, kinds.map(part))].filter(Boolean));
 }
 const weaponOrSet = (kind, key) => kind === 'sets' ? setName(key) : weapon(key).name;
+
+// ---------------------------------------------------------------------------------------------
+// The Base's rankings in an own team (docs/pages.md). They are matched by content, so nothing about where a team came from is kept.
+
+/** The rotation of a team of the Base with the same rounds as `m`, if it has one. */
+const baseRotation = (d, m) => {
+  const mine = unpack(pack(m)).rounds.join('|');
+  return d.rotations.find(r => unpack({characters: d.calcs.find(c => c.rotation === r.id)?.characters || [], rounds: r.rounds}).rounds.join('|') === mine);
+};
+const ordered = v => JSON.stringify(v, (_, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x);
+/** A character's build without what it is called: `who` must be the same for a ranking to say anything, and `gear` for its rows to be pressed. */
+const BUILD = {
+  cons: y => y.cons, talents: y => y.talents, levels: y => y.level || [90, 90], upgrades: y => [...y.off || []].sort(),
+  gear: y => [y.weapon, y.refine, y.arm || [90, 90], y.params || {}, y.sets.map(p => [p.key, p.count]).sort(), y.sands, y.goblet, y.circlet, y.free, !!y.own],
+};
+const atCalc = (c, x) => c.characters.find(y => sameCharacter(y.key, x.key));
+const sameAs = (c, m, what) => m.characters.every(x => { const y = atCalc(c, x); return y && ordered(BUILD[what](y)) === ordered(BUILD[what](x)); });
+const unreachable = new Set(); // teams of the Base whose file did not come
+/** What the Base has about the open team: nothing, {loading}, {failed}, {other: why it does not apply, id, r} or {calcs, now}: the
+    calculations in the same conditions and the one with the same gear. */
+function baseSays(e) {
+  const m = e.model, id = teamId(m.characters.map(x => x.key));
+  if (!baseTeams?.some(s => s.id === id)) return null;
+  const d = loaded[id];
+  if (!d) {
+    if (unreachable.has(id)) return {failed: () => { unreachable.delete(id); drawRanks(); }};
+    baseTeam(id).then(() => drawRanks(), () => { unreachable.add(id); drawRanks(); });
+    return {loading: true};
+  }
+  const r = baseRotation(d, m);
+  if (!r) return {other: 'rotation', id};
+  const no = other => ({other, id, r});
+  let calcs = d.calcs.filter(c => c.rotation === r.id && plays(c) && c.characters.length === m.characters.length);
+  // a rotation that was never calculated has no ranking to speak of
+  if (!calcs.length) return null;
+  calcs = calcs.filter(c => c.energy === (m.dry ? 'none' : 'usual'));
+  if (!calcs.length) return no('energy');
+  if (e.lag + '' !== LAGS[0] + '') return no('delay');
+  for (const what of ['cons', 'talents', 'levels', 'upgrades']) {
+    calcs = calcs.filter(c => sameAs(c, m, what));
+    if (!calcs.length) return no(what);
+  }
+  calcs.sort((a, b) => b.mean - a.mean);
+  return {calcs, now: calcs.find(c => sameAs(c, m, 'gear')), id, r};
+}
+const NOT_OF = {rotation: 'The Base has a ranking for another rotation', energy: 'The Base has a ranking for other energy', delay: 'The Base has a ranking for another input delay',
+  cons: 'The Base has a ranking for other constellations', talents: 'The Base has a ranking for other talents', levels: 'The Base has a ranking for other levels',
+  upgrades: 'The Base has a ranking for other upgrades', gear: 'The Base has a ranking for other gear'};
+const rankedBy = (kind, y) => kind === 'sets' ? y.sets.map(p => p.key + p.count).sort().join() : [y.weapon, y.refine, y.arm || [90, 90]].join();
+/** The best calculation for every weapon or sets of the character, the one that is on in place of the best of its own. */
+function baseRows(said, x, kind) {
+  const best = new Map([[rankedBy(kind, atCalc(said.now, x)), said.now]]);
+  for (const c of said.calcs) { const k = rankedBy(kind, atCalc(c, x)); if (!best.has(k)) best.set(k, c); }
+  return [...best.values()].sort((a, b) => b.mean - a.mean);
+}
+/** Put on the whole build of a row: the gear of everyone, as it was calculated. */
+function putBuild(c) {
+  const e = ed, before = JSON.stringify(e.model), changed = e.model.characters.filter(x => ordered(BUILD.gear(atCalc(c, x))) !== ordered(BUILD.gear(x))).map(x => x.key);
+  change(m => {
+    for (const x of m.characters) {
+      const y = atCalc(c, x);
+      for (const f of ['weapon', 'refine', 'params', 'sets', 'sands', 'goblet', 'circlet', 'free', 'arm']) if (y[f] === undefined) delete x[f]; else x[f] = clone(y[f]);
+      delete x.picked;
+    }
+  });
+  say(T('The whole build is on. Changed: {0}', teamNames(changed)), T('Undo'), () => { if (ed === e && e.past.at(-1) === before) undo(); });
+}
+/** The list of one kind: its rows, what they stand for and the version that counted them. */
+function baseRanking(said, x, kind) {
+  const rows = baseRows(said, x, kind), owned = y => kind === 'weapon' && mine.weapons.some(w => low(w.key) === y.weapon);
+  const shown = kind === 'sets' || !rankMine ? rows : rows.filter(c => c === said.now || owned(atCalc(c, x))), open = 'base:' + kind, top = rows[0].mean;
+  const line = c => {
+    const y = atCalc(c, x), on = c === said.now, d = c.mean / said.now.mean - 1, key = kind === 'sets' ? y.sets[0]?.key : y.weapon;
+    const also = said.now.characters.flatMap(a => { const b = atCalc(c, a); return sameCharacter(a.key, x.key) ? [] : [b.weapon !== a.weapon && `${character(a.key).name}: ${weapon(b.weapon).name}`, rankedBy('sets', b) !== rankedBy('sets', a) && `${character(a.key).name}: ${setsName(b)}`]; }).filter(Boolean);
+    return h('button', {type: 'button', class: 'step rank-line' + (on ? ' on' : ''), style: tint(x.key), title: on ? T('Now') : also.length ? also.join(', ') : T('Use: {0}', kind === 'sets' ? setsName(y) : weapon(y.weapon).name), onclick: () => { if (!on) putBuild(c); }},
+      h('span', {class: 'tile small-tile r' + (kind === 'sets' ? 5 : arms[key]?.rarity || 4)}, kind === 'sets' ? picture('sets', key + '_flower') || picture('sets', key + '_circlet') || icon('flower') : picture('weapons', key) || icon('blade')),
+      h('span', {class: 'cut'}, kind === 'sets' ? setsName(y) : weapon(y.weapon).name, kind === 'weapon' && h('span', {class: 'dim num'}, ` R${y.refine}`), owned(y) && [' ', icon('user', 'mine-mark')], also.length > 0 && h('span', {class: 'dim small also'}, also.join(', '))),
+      h('span', {class: 'num'}, h('b', {class: on ? 'dim' : d > 0 ? 'good' : 'bad'}, on ? T('now') : (d > 0 ? '+' : '') + pct(d))), h('i', {class: 'bar', style: `width:${c.mean / top * 100}%`}));
+  };
+  const some = rankAll.has(open) ? shown : shown.slice(0, 8), of = contenders(x, kind).length, old = said.now.engine !== meta.engine || said.now.version !== meta.version;
+  return [h('div', {class: 'rank-lines'}, some.map(line)),
+    shown.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { toggle(rankAll, open); drawRanks(); }}, rankAll.has(open) ? T('Only the best') : T('Show all: {0}', shown.length)),
+    h('p', {class: 'dim small'}, T('A press puts on the whole build'), '. ', kind === 'weapon' ? T('Baseline weapons only: {0} of {1}. Stats are fitted again for each.', rows.length, Math.max(of, rows.length)) : T('Stats are fitted again for each.'), old && ' ' + T('Counted by {0}, version {1}.', said.now.engine, said.now.version))];
+}
 
 // ---------------------------------------------------------------------------------------------
 // Artifacts of one slot
