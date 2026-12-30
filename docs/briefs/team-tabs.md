@@ -130,14 +130,7 @@ Step 1 goes after step 2 of [search.md](search.md): both change the questions an
 
 **Step 1. Analysis in an own team:** built, see [pages](../pages.md#where-things-are).
 
-**Step 2. The same skeleton in the Base, and the tab is kept** (medium).
-
-1. The Base has the same tabs in the same order. `/calc` leads to Analysis with its query kept.
-2. The full text of the chosen rotation is 1 action from Team, and nothing on it can be edited.
-3. Copy from Team, a character, Rotation and Analysis opens the same tab. Checked also with the Traveler.
-4. "Open mine" and "Open in the Base" keep the tab.
-5. "Calculate more" still shows its progress on Analysis and in the header.
-6. A character's tab shows 8 weapons and 8 sets, with "Show all".
+**Step 2. The same skeleton in the Base, and the tab is kept:** built, see [pages](../pages.md#where-things-are).
 
 **Step 3. The Base's rankings in a copy** (medium to large).
 

@@ -11,11 +11,11 @@ const LOOKS = [['blocks', 'Blocks'], ['stellar', 'Stellar'], ['gcsl', 'gcsl']];
 let looks = LOOKS.map(x => x[0]).filter(k => (localStorage.getItem('rotation:looks') ?? (localStorage.getItem('rotation') === 'text' ? 'blocks,gcsl' : 'blocks')).split(',').includes(k));
 if (!looks.length) looks = ['blocks'];
 /** The switches of the three looks, for the bar above the rounds. */
-const looksBar = () => h('div', {class: 'toggles', role: 'group', 'aria-label': T('Show the rotation as')}, LOOKS.map(([k, name]) => h('button', {type: 'button', id: 'ed-look-' + k, 'aria-pressed': String(looks.includes(k)), onclick: () => {
+const looksBar = (redraw = drawEditor) => h('div', {class: 'toggles', role: 'group', 'aria-label': T('Show the rotation as')}, LOOKS.map(([k, name]) => h('button', {type: 'button', id: 'ed-look-' + k, 'aria-pressed': String(looks.includes(k)), onclick: () => {
   if (looks.length === 1 && looks[0] === k) return say(T('At least one stays on.'));
   looks = LOOKS.map(x => x[0]).filter(x => looks.includes(x) !== (x === k));
   localStorage.setItem('rotation:looks', looks.join());
-  drawEditor();
+  redraw();
 }}, T(name))));
 
 const spots = {}; // the turn that new actions go to, by field: a path in the tree; the last turn if there is none
@@ -58,10 +58,10 @@ function offers(k) {
     [T('Wait until the skill of {0} is off cooldown', name), {loop: `.${k}.skill.cd > 0`, body: [{wait: 1}]}]];
 }
 /** A condition in words if it is one of the common ones, or as it is written. */
-function condition(c) {
+function condition(c, characters = ed.model.characters) {
   const wait = readyOf(c)?.time;
-  if (wait) return h('span', {}, condition(c.split('?')[0]), ', ', T('waiting up to {0} s', secondsOf(wait)));
-  const [, who, rest] = /^\.(\w+)(\..+)$/.exec(c) || [], k = who && real(who), x = ed.model.characters.find(y => y.key === k), name = k && character(k).name;
+  if (wait) return h('span', {}, condition(c.split('?')[0], characters), ', ', T('waiting up to {0} s', secondsOf(wait)));
+  const [, who, rest] = /^\.(\w+)(\..+)$/.exec(c) || [], k = who && real(who), x = characters.find(y => y.key === k), name = k && character(k).name;
   const text = !x ? '' : rest === '.skill.cd == 0' ? T('the skill of {0} is off cooldown', name) : rest === '.skill.cd > 0' ? T('the skill of {0} is on cooldown', name) : /^\.(skill|burst)\.ready$/.test(rest) ? T(rest === '.burst.ready' ? 'the burst of {0} is ready' : 'the skill of {0} is ready', name)
     : rest === '.status.sacrificial-cd > 0' ? T('Sacrificial has reset the skill of {0} in the last {1} s', name, resetPause(x.refine)) : /^\.status\.dreamdrifter-state > 0 && \.\w+\.skill\.cd > 0$/.test(rest) ? T('{0} is in the stance and the skill is on cooldown', name) : '';
   return text ? h('span', {}, text) : h('code', {}, c);
@@ -186,6 +186,21 @@ function roundField(from, to) {
   on('blocks') && simple && h('div', {class: 'keys', role: 'group', 'aria-label': T('Add to the round')}, h('div', {class: 'key-characters'}, keys.map((k, i) => h('button', {type: 'button', id: `${id}-k${i}`, title: T('A turn of {0}, key {1}', character(k).name, i + 1), 'aria-label': T('A turn of {0}, key {1}', character(k).name, i + 1), style: tint(k, keys), onclick: () => addTurn(k)}, face(k, 'round'), icon('plus')))),
     keyboard(keys).map(([a, t], i) => h('button', {type: 'button', id: `${id}-p${i}`, class: 'key', title: sign(a)[1], 'aria-label': sign(a)[1], onclick: () => addAct(a)}, t.length === 1 ? T(t) : t)),
     h('button', {type: 'button', id: id + '-if', class: 'key', 'aria-haspopup': 'true', onclick: e => newMenu(e.currentTarget)}, T('Condition or pause')), tool('undo', T('Remove the last action'), back, {id: id + '-back'})));
+}
+
+/** A round, or several equal ones, as it is read: nothing on it can be pressed. In the looks chosen for the editor. */
+function readRound(model, {from, to}) {
+  const code = model.rounds[from], keys = model.characters.map(x => x.key), tree = treeOf(code), title = from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1);
+  const blocks = list => list.map(x => {
+    if (x.who) return h('span', {class: 'turn', style: tint(x.who, keys)}, h('span', {class: 'turn-who'}, face(x.who, 'round'), h('b', {}, character(x.who).name)), x.acts.map(a => { const [t, n] = sign(a); return h('span', {class: 'act', title: n}, t); }));
+    if (!branchesOf(x).length) return h('span', {class: 'turn'}, h('span', {class: 'act'}, x.call || T('pause {0}', x.wait)));
+    const branch = (b, name) => h('div', {class: 'branch'}, h('span', {class: 'branch-name'}, name), x[b].length ? blocks(x[b]) : h('span', {class: 'dim small'}, T('nothing')));
+    return h('div', {class: 'when'}, h('span', {class: 'when-head'}, h('b', {}, T(x.loop ? 'While' : 'If')), condition(x.loop || x.when, model.characters)), x.loop ? branch('body', T('repeat')) : [branch('then', T('then')), branch('els', T('otherwise'))]);
+  });
+  const stellar = looks.includes('stellar') && toStellar(code, keys), text = (name, s) => h('div', {class: 'look'}, h('span', {class: 'dim small'}, name), h('code', {}, s));
+  const gcsl = looks.includes('gcsl') || !tree && (looks.includes('blocks') || stellar === null);
+  return h('section', {class: 'card round'}, h('h3', {}, title), tree && looks.includes('blocks') && h('div', {class: 'turns'}, blocks(tree)),
+    (stellar || gcsl) && h('div', {class: 'looks'}, stellar && text('Stellar', stellar), gcsl && text('gcsl', code)));
 }
 
 // ---------------------------------------------------------------------------------------------

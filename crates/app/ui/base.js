@@ -216,21 +216,23 @@ async function pageTeam(id, tab) {
   const s = baseTeams.find(x => x.id === id);
   if (!s) return [h('h1', {}, T('No such team')), h('a', {href: '#base'}, T('All teams'))];
   const d = await baseTeam(id), v = view(d), saved = own.filter(x => teamId(x.characters) === id);
-  const tabs = [['', T('Team')], ...s.characters.map(k => [k, character(k).name, k]), ['calc', T('Calculations')]];
+  // the address of a tab that is renamed stays good
+  if (tab === 'calc') { tab = 'analysis'; history.replaceState(null, '', link(`base/${id}/${tab}`)); }
+  const tabs = [['', T('Team'), 'team'], ...s.characters.map(k => [k, character(k).name, '', k]), ['rotation', T('Rotation'), 'sort'], ['analysis', T('Analysis'), 'tune']];
   const now = tabs.some(t => t[0] === tab) ? tab : '';
   const choose = (name, label, list, value) => h('label', {}, label, h('select', {onchange: e => go(here({[name]: e.target.value}))}, list.map(([k, n]) => h('option', {value: k, selected: k === value}, n))));
   const c = v.cur.c;
   return [
     h('div', {class: 'desk-top'}, h('div', {class: 'desk-head'}, h('a', {class: 'btn tool', href: listHref('base'), 'aria-label': T('Back to the Base'), title: T('Back to the Base')}, icon('back')), h('h1', {}, teamNames(s.characters)), h('span', {class: 'chip'}, T('Base'))),
-    h('div', {class: 'desk-bar'}, h('nav', {class: 'tabs', 'aria-label': T('Team tabs')}, tabs.map(([k, n, who]) => h('a', {class: who && 'who', href: link(`base/${id}${k && '/' + k}`), 'aria-current': k === now && 'page', 'aria-label': n}, who ? face(who, 'round') : icon(k ? 'tune' : 'team'), h('span', {}, n)))),
+    h('div', {class: 'desk-bar'}, h('nav', {class: 'tabs', 'aria-label': T('Team tabs')}, tabs.map(([k, n, ic, who]) => h('a', {class: who && 'who', href: link(`base/${id}${k && '/' + k}`), 'aria-current': k === now && 'page', title: who && n, 'aria-label': n}, who ? face(who, 'round') : icon(ic), h('span', {}, n)))),
       h('div', {class: 'row desk-dps'}, h('b', {class: 'dps'}, dps(c)), c && plays(c) && h('span', {class: 'dim num small'}, `± ${int(c.se)} DPS`)))),
     h('div', {class: 'row strip'},
-      choose('r', T('Rotation'), v.rows.map(x => [x.r.id, T('No. {0}, {1}', x.n, dps(x.c))]), v.cur.r.id),
+      now === '' && choose('r', T('Rotation'), v.rows.map(x => [x.r.id, T('No. {0}, {1}', x.n, dps(x.c))]), v.cur.r.id),
       choose('e', T('Energy'), [['', T('normal')], ['none', T('from zero')]], v.energy === 'none' ? 'none' : ''),
       v.levels.length > 1 && choose('l', T('Constellations'), v.levels.map(l => [l, levelName(l)]), v.level),
-      resonanceLine(s.characters), h('div', {class: 'row strip-end'}, saved.length > 0 && h('a', {class: 'btn', href: deskLink(saved[0].id), title: saved.map(x => x.name).join(', ')}, icon('team'), T('Open mine')),
-        c && [tool('search', T('Find a better rotation'), () => searchBase(s, d, v)), tool('link', T('Share'), b => openMenu(b.currentTarget, shareItems({name: T('{0}, Base No. {1}', character(v.cur.r.order[0]).name, v.cur.n), model: model(v.cur)}), {label: T('Share')}), {'aria-haspopup': 'true'}), act('copy', T('Copy to My teams'), guard(() => take(v.cur)), 'main')])),
-    ...(now === '' ? tabTeam(s, v) : now === 'calc' ? tabCalc(s, d, v) : tabCharacter(s, v, now)),
+      resonanceLine(s.characters), h('div', {class: 'row strip-end'}, saved.length > 0 && h('a', {class: 'btn', href: deskLink(saved[0].id, tabIn(now, saved[0].characters)), title: saved.map(x => x.name).join(', ')}, icon('team'), T('Open mine')),
+        c && [tool('search', T('Find a better rotation'), () => searchBase(s, d, v)), tool('link', T('Share'), b => openMenu(b.currentTarget, shareItems({name: T('{0}, Base No. {1}', character(v.cur.r.order[0]).name, v.cur.n), model: model(v.cur)}), {label: T('Share')}), {'aria-haspopup': 'true'}), act('copy', T('Copy to My teams'), guard(() => take(v.cur, now)), 'main')])),
+    ...(now === '' ? tabTeam(s, v) : now === 'rotation' ? tabRotation(s, v) : now === 'analysis' ? tabAnalysis(s, d, v) : tabCharacter(s, v, now)),
   ];
 }
 
@@ -261,10 +263,15 @@ function rotation(x, v) {
   return h('div', {class: 'rot' + (on ? ' on' : '')}, head, more);
 }
 const model = x => ({characters: x.c.characters, rounds: x.r.rounds, dry: x.c.energy === 'none'});
-async function take(x) {
+/** The Traveler is named by element in the Base, such as `travelercryo`, and may be a twin in a build, such as `lumine`. */
+const sameCharacter = (a, b) => teamKey(a) === teamKey(b) || [a, b].every(k => /^(traveler|lumine|aether)/.test(k));
+/** The same tab in the other kind of team, whose characters are `keys`. */
+const tabIn = (tab, keys) => !tab || tab === 'rotation' || tab === 'analysis' ? tab : keys.find(k => sameCharacter(k, tab));
+/** Take a ranked rotation with its best build as an own team, and open it on the same tab. */
+async function take(x, tab) {
   const {id} = await call('/api/save', {id: null, name: T('{0}, Base No. {1}', character(x.r.order[0]).name, x.n), model: model(x), rating: {mean: x.c.mean, se: x.c.se, lag: [0, 10]}});
   await loadOwn();
-  go(deskLink(id));
+  go(deskLink(id, tabIn(tab, x.c.characters.map(y => y.key))));
   say(site ? T('The team is now in My teams. It is saved in this browser only.') : T('The team is now in My teams. That copy is yours: change its rotation and builds however you like.'));
 }
 const copyConfig = x => copyText(model(x));
@@ -274,9 +281,22 @@ async function copyText(m) {
   say(T('Config copied.'));
 }
 
+// --- Rotation tab
+
+function tabRotation(s, v) {
+  const x = v.cur, c = x.c, m = unpack({characters: c?.characters || s.characters.map(key => ({key})), rounds: x.r.rounds});
+  return [
+    h('div', {class: 'row spread'}, h('h2', {}, T('Rotation No. {0}', x.n), h('span', {class: 'dim'}, T(' by {0}', author(x.r.author)))), h('div', {class: 'row'}, looksBar(route), c && h('button', {type: 'button', onclick: guard(() => copyConfig(x))}, T('Copy config')))),
+    h('div', {class: 'rounds'}, sameRounds(m.rounds).map(g => readRound(m, g))),
+    c ? h('section', {class: 'card'}, h('h2', {class: 'unseen'}, T('Fight timeline')), score(model(x), plays(c) ? c.mean : null, k => link(`base/${s.id}/${teamKey(k)}`)))
+      : empty(T('This rotation has not been calculated under these conditions yet.')),
+  ];
+}
+
 // --- Character tab
 
 let every = true; // ranks: with the best rotation or with the selected one
+const openRanks = new Set(); // the rankings shown in full
 function tabCharacter(s, v, k) {
   const at = x => x.characters.find(y => teamKey(y.key) === k), good = v.calcs.filter(plays), list = every ? good : good.filter(c => c.rotation === v.cur.r.id);
   const num = r => v.rows.find(x => x.r.id === r).n;
@@ -285,29 +305,31 @@ function tabCharacter(s, v, k) {
     const v = c.characters.flatMap((x, i) => { const y = first.characters[i]; return teamKey(x.key) === k ? [] : [x.weapon !== y.weapon && `${character(x.key).name}: ${weapon(x.weapon).name}`, gearKey(x).split('|')[1] !== gearKey(y).split('|')[1] && `${character(x.key).name}: ${x.sets.map(p => setName(p.key)).join(' + ')}`]; }).filter(Boolean);
     return v.length > 0 && h('span', {class: 'dim small', style: 'display:block'}, v.join(', '));
   };
-  const table = (name, key, label) => {
+  const table = (kind, name, key, label) => {
     const best = new Map();
     for (const c of list) { const w = key(at(c)); if (!best.has(w)) best.set(w, c); }
-    const all = [...best.values()], first = all[0];
-    return h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, name), h('span', {class: 'dim small'}, all.length > 1 ? T('{0} calculated', all.length) : T('No swaps calculated yet'))), all.length ? h('div', {class: 'ranks'}, all.map(c => h('div', {class: 'rank'},
-      h('span', {}, label(at(c)), h('span', {class: 'dim small'}, T(' No. {0}', num(c.rotation))), others(c, first)), h('span', {class: 'num right'}, h('b', {}, int(c.mean)), c !== first && h('span', {class: 'dim small'}, pct(c.mean / first.mean - 1))), h('u', {}, h('i', {style: `width:${c.mean / first.mean * 100}%`}))))) : empty(T('Nothing calculated here yet.')));
+    const all = [...best.values()], first = all[0], open = `${k}:${kind}`, some = openRanks.has(open) ? all : all.slice(0, 8);
+    return h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, name), h('span', {class: 'dim small'}, all.length > 1 ? T('{0} calculated', all.length) : T('No swaps calculated yet'))), all.length ? [h('div', {class: 'ranks'}, some.map(c => h('div', {class: 'rank'},
+      h('span', {}, label(at(c)), h('span', {class: 'dim small'}, T(' No. {0}', num(c.rotation))), others(c, first)), h('span', {class: 'num right'}, h('b', {}, int(c.mean)), c !== first && h('span', {class: 'dim small'}, pct(c.mean / first.mean - 1))), h('u', {}, h('i', {style: `width:${c.mean / first.mean * 100}%`}))))),
+      all.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { toggle(openRanks, open); route(); }}, openRanks.has(open) ? T('Only the best') : T('Show all: {0}', all.length))] : empty(T('Nothing calculated here yet.')));
   };
   const cls = meta.characters.find(x => teamKey(x.key) === k)?.class, rest = meta.unknown[cls] || 0;
   const now = list[0] && at(list[0]);
   const swaps = baseTeams.filter(x => x.id !== s.id && !x.characters.includes(k) && x.characters.length === s.characters.length && s.characters.filter(y => y !== k).every(y => x.characters.includes(y)));
   return [
     now ? memberCard(now, wearsOwn(now)) : h('section', {class: 'card'}, h('h2', {}, character(k).name), empty(T('Nothing calculated with this rotation yet.'))),
-    h('div', {class: 'row spread'}, h('h2', {}, T('What else was tried')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rotation used for ranking')}, [[T('Best rotation'), true], [T('Selected rotation'), false]].map(([n, e]) => h('button', {'aria-pressed': String(every === e), onclick: () => { every = e; route(); }}, n)))),
-    h('div', {class: 'two three', style: tint(k)}, h('div', {class: 'stack'}, table(T('Weapon'), x => x.weapon, x => [arm(x.weapon), arms[x.weapon] ? h('a', {class: 'link', href: weaponHref(x.weapon)}, weapon(x.weapon).name) : weapon(x.weapon).name, `, R${x.refine}`]),
+    h('div', {class: 'row spread'}, h('h2', {}, T('What to replace it with')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rotation used for ranking')}, [[T('Best rotation'), true], [T('Selected rotation'), false]].map(([n, e]) => h('button', {'aria-pressed': String(every === e), onclick: () => { every = e; route(); }}, n)))),
+    h('div', {class: 'two three', style: tint(k)}, h('div', {class: 'stack'}, table('weapon', T('Weapons'), x => x.weapon, x => [arm(x.weapon), arms[x.weapon] ? h('a', {class: 'link', href: weaponHref(x.weapon)}, weapon(x.weapon).name) : weapon(x.weapon).name, `, R${x.refine}`]),
       rest > 0 && empty(T('Not tried yet: {0} of this class.', many(rest, 'more weapon', 'more weapons')))),
-    h('div', {class: 'stack'}, table(T('Artifacts'), x => x.sets.map(p => p.key + p.count).join(), setsName)), h('div', {class: 'stack'},
+    h('div', {class: 'stack'}, table('sets', T('Artifact sets'), x => x.sets.map(p => p.key + p.count).join(), setsName)), h('div', {class: 'stack'},
       h('section', {class: 'card'}, h('h2', {}, T('Who can replace them')), swaps.length ? swaps.map(x => { const n = x.characters.find(y => !s.characters.includes(y)); return h('a', {class: 'swap', href: link(`base/${x.id}/${n}`, {r: null, l: null})}, face(n, 'round'), h('span', {}, h('b', {}, character(n).name), h('span', {class: 'dim small'}, T('same other three, {0}', int(peak(x).mean))))); }) : empty(T('No teams with the same other three characters yet.'))))),
+    list[0] && h('section', {class: 'card'}, h('h2', {class: 'unseen'}, T('Fight timeline')), score({characters: list[0].characters, rounds: v.rows.find(x => x.r.id === list[0].rotation).r.rounds, dry: list[0].energy === 'none'}, list[0].mean, x => link(`base/${s.id}/${teamKey(x)}`), undefined, true)),
     empty(T('Team stats are refitted after every swap. These are the best results so far, not a ceiling.'))];
 }
 const STAT = {hp: 'HP', 'hp%': 'HP%', atk: 'ATK', 'atk%': 'ATK%', def: 'DEF', 'def%': 'DEF%', em: 'EM', er: 'ER', cr: 'CRIT Rate', cd: 'CRIT DMG', heal: 'Healing', 'pyro%': 'Pyro', 'hydro%': 'Hydro', 'cryo%': 'Cryo', 'electro%': 'Electro', 'anemo%': 'Anemo', 'geo%': 'Geo', 'dendro%': 'Dendro', 'phys%': 'Physical'};
 const stat = k => STAT[k] && T(STAT[k]);
 
-// --- Calculations tab
+// --- Analysis tab
 
 /** The calculation button and its progress. It keeps running when another page is opened. */
 function countBox(s, d, v) {
@@ -327,13 +349,17 @@ function countBox(s, d, v) {
       : [empty(T('Single swaps first, then combinations of the best ones. Stats are refitted for every build.')), h('div', {class: 'row'}, h('button', {class: 'main', disabled: !v.cur.c || !plays(v.cur.c), onclick: run}, T('Calculate more')), h('span', {class: 'dim small'}, c?.done > 0 ? T('{0} calculated last time', c.done) : willWait()))],
     c?.error && h('p', {class: 'dim small'}, T('Last error: {0}', c.error)));
 }
-function tabCalc(s, d, v) {
+function tabAnalysis(s, d, v) {
   const of = d.calcs.filter(c => c.rotation === v.cur.r.id && c.energy === v.energy && levelKey(c.level) === v.level), c = v.cur.c;
   const n = (k, f) => new Set(of.map(x => f(x.characters.find(y => teamKey(y.key) === k)))).size;
-  return [h('div', {class: 'two'},
+  // the questions about a team are asked of an own one, so the button makes a copy
+  const ask = h('section', {class: 'card stack'}, h('h2', {}, T('Ask about this team')), h('ul', {}, ['What raises the team’s damage', 'What to pull for', 'How good the artifacts are', 'Who else could play'].map(q => h('li', {}, T(q)))),
+    h('div', {class: 'row'}, h('button', {type: 'button', disabled: !c, onclick: guard(() => take(v.cur, 'analysis'))}, icon('copy'), T('Copy and ask'))));
+  return [h('div', {class: 'analysis'},
     h('section', {class: 'card'}, h('h2', {}, T('Rotation No. {0}: what is calculated', v.cur.n)), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, T('Character')), h('th', {}, T('Weapons')), h('th', {}, T('Sets')))), h('tbody', {}, s.characters.map(k => h('tr', {}, h('td', {}, character(k).name), h('td', {class: 'num'}, n(k, x => x.weapon)), h('td', {class: 'num'}, n(k, x => x.sets.map(p => p.key).join())))))),
       empty(T('Builds with this rotation: {0}, including {1} that combine several swaps.', of.length, of.filter(x => c && x.characters.filter((y, i) => gearKey(y) !== gearKey(c.characters[i])).length > 1).length))),
-    h('div', {class: 'stack'}, countBox(s, d, v), c && plays(c) && h('section', {class: 'card'}, h('h2', {}, T('How this number was calculated')), kv([['DPS', `${int(c.mean)} ± ${int(c.se)}`], [T('Worst fight'), int(c.min)], [T('All rounds completed'), T('{0} of {1}', c.whole, c.rolls)], [T('Simulator'), T('{0}, version {1}', c.engine, c.version)], [T('Game version'), c.game || '7.3'], [T('Calculated by'), author(c.by)]]), empty(T('Six rounds, random energy and a delay of 0–10 frames before every action. '), T('The last round lasts as long as one of rounds two to five, whichever gives the most DPS. The enemy is level 105.'), T(' Repeating it gives the same number.')))))];
+    countBox(s, d, v), ask,
+    c && plays(c) && h('section', {class: 'card'}, h('h2', {}, T('How this number was calculated')), kv([['DPS', `${int(c.mean)} ± ${int(c.se)}`], [T('Worst fight'), int(c.min)], [T('All rounds completed'), T('{0} of {1}', c.whole, c.rolls)], [T('Simulator'), T('{0}, version {1}', c.engine, c.version)], [T('Game version'), c.game || '7.3'], [T('Calculated by'), author(c.by)]]), empty(T('Six rounds, random energy and a delay of 0–10 frames before every action. '), T('The last round lasts as long as one of rounds two to five, whichever gives the most DPS. The enemy is level 105.'), T(' Repeating it gives the same number.'))))];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -390,11 +416,12 @@ async function route() {
   if (t !== turn) return;
   $('main').replaceChildren(...v.flat().filter(Boolean));
   drawEditor();
+  fitTabs();
   nameTab(windowAt()?.name());
 }
 // in full on its own tab, by the sign in the header elsewhere: a redraw would interrupt typing there
 let drawn = 0;
-const onCalc = () => at().path[0] === 'base' && at().path[2] === 'calc';
+const onCalc = () => at().path[0] === 'base' && at().path[2] === 'analysis';
 onCount = (end, now) => {
   if (end) baseTeams && call('/api/teams').then(v => { baseTeams = v; if (onCalc()) route(); else drawFrame(); }).catch(() => {});
   if (onCalc() && (end || now || performance.now() - drawn > 400)) { drawn = performance.now(); route(); }

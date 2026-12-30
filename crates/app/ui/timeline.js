@@ -55,9 +55,9 @@ const sight = {team: '', round: 1, off: 0, scale: 'one'};
 const LEAD = 6; // points of the round before that stay in view
 
 /** The variant's rotation: the timeline and damage shares. */
-function score(m, mean, href, lag) {
+function score(m, mean, href, lag, brief) {
   const box = h('div', {class: 'stack', 'aria-busy': 'true'}, h('div', {class: 'wait tall'}, T('Calculating the fight…')));
-  fight(m, lag).then(d => box.replaceWith(timeline(m, d, mean, href, () => call('/api/eval', {items: [m], lag: lag || [0, 10], rolls: 300, detail: false}).then(([x]) => { if (x.error) throw new Error(x.error); return x.each; })))).catch(e => { box.removeAttribute('aria-busy'); box.replaceChildren(empty(T('The fight was not calculated: {0}', e.message))); });
+  fight(m, lag).then(d => box.replaceWith(timeline(m, d, mean, href, () => call('/api/eval', {items: [m], lag: lag || [0, 10], rolls: 300, detail: false}).then(([x]) => { if (x.error) throw new Error(x.error); return x.each; }), brief))).catch(e => { box.removeAttribute('aria-busy'); box.replaceChildren(empty(T('The fight was not calculated: {0}', e.message))); });
   return box;
 }
 /** The same for a fight already played. `href(key)` is where a share leads. */
