@@ -153,6 +153,7 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
     if (quiet) return;
     if (!pick) { if (inside) scroll.focus({preventScroll: true}); return; }
     if (x) { const f = x.from ?? x.f, left = scroll.scrollLeft / speed; if (f < left || f > left + wide / speed) { Object.assign(sight, {round: x.round, off: 0}); place(); } if (x.to && (x.to - x.from) * speed < wide) keep(x.to); keep(x.from ?? x.f); }
+    if (now && (now.f * speed < scroll.scrollLeft + 60 || now.f * speed > scroll.scrollLeft + wide - 60)) scroll.scrollLeft = now.f * speed - wide / 2;
     reveal();
   };
   /** The panel stands at the bottom of the window: bring all the lanes above it, or if they do not fit, the one the choice is about. */
@@ -220,7 +221,7 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
     close: () => choose(null, true),
     bring: () => { inner.scrollIntoView({block: 'center'}); scroll.focus({preventScroll: true}); }};
   const panel = facts && whyPanel(d, facts, {inText: !brief && (() => { const e = litKey(); e?.scrollIntoView({block: 'center'}); e?.focus({preventScroll: true}); }), choose, step, reveal, round: () => sight.round});
-  const finder = facts && findList(facts.hits, key => choose({kind: 'find', n: key}));
+  const finder = facts && findList(facts.hits, key => { choose({kind: 'find', n: key}); return panel.now() && panel.box.querySelector('.to-right'); });
   /** A press on a lane: on a block or beside a hit. */
   const press = (k, e) => {
     if (!facts) return;
@@ -333,10 +334,10 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
   const changes = [...longer].map(([x, v]) => (v.length > 1 ? T('Rounds {0}', spanList(v)) : T('Round {0}', v[0])) + ': ' + T(x < 0 ? '{0} s shorter than before the edit' : '{0} s longer than before the edit', sec(Math.abs(x))));
   const same = new Map(); // what differs, and in which rounds
   gaps.forEach((g, i) => { const text = g.join(', '); if (text) same.set(text, [...same.get(text) || [], i + 1]); });
-  const box = h('div', {class: 'stack fight', onkeydown: e => { if (e.key === 'Escape' && panel?.now()) { e.stopPropagation(); const x = panel.now(), back = x.kind === 'bonus' && inner.querySelector(`[data-bonus="${x.n}"]`); choose(null); (back || scroll).focus({preventScroll: true}); } },
+  const box = h('div', {class: 'stack fight', onkeydown: e => { if (e.key === 'Escape' && panel?.now()) { e.stopPropagation(); const x = panel.now(), back = x.kind === 'find' ? finder.open : x.kind === 'bonus' && inner.querySelector(`[data-bonus="${x.n}"]`); choose(null); (back || scroll).focus({preventScroll: true}); } },
     // the panel at the bottom of the window must not hide what has the focus
     onfocusin: e => { if (!panel?.now() || !e.target.closest('.extra')) return; const under = e.target.getBoundingClientRect().bottom - panel.box.getBoundingClientRect().top + 12; if (under > 0) scrollBy({top: under}); }},
-    h('div', {class: 'row spread'}, h('div', {class: 'seg', role: 'group', 'aria-label': T('Scale')}, scales), finder?.open, h('div', {class: 'fight-told'}, told, dealt)),
+    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('div', {class: 'seg', role: 'group', 'aria-label': T('Scale')}, scales), finder?.open), h('div', {class: 'fight-told'}, told, dealt)),
     finder?.list,
     h('div', {class: 'lanes'}, strip, scroll),
     panel?.box,
@@ -372,13 +373,15 @@ function byDrag(box, can, begin) {
 let findOpen = false; // the list of damage outlives a new calculation
 /** What damage can be looked for in the fight: a button and the list it opens. */
 function findList(hits, choose) {
-  const all = findable(hits), sum = hits.reduce((a, x) => a + x.dmg, 0), list = h('div', {class: 'find-list', hidden: !findOpen});
+  const all = findable(hits), sum = hits.reduce((a, x) => a + x.dmg, 0), list = h('div', {class: 'find-list', hidden: !findOpen, onkeydown: e => { if (e.key === 'Escape') { e.stopPropagation(); show(false); open.focus(); } }});
   const fill = () => {
     if (list.childNodes.length) return;
     list.append(...[['kind', 'Kind'], ['element', 'Element'], ['stronger', 'Made stronger by'], ['ability', 'Ability']].filter(([k]) => all[k].length).map(([k, name]) => h('div', {class: 'find-row', role: 'group', 'aria-label': T(name)}, h('span', {class: 'dim small'}, T(name)),
-      h('div', {class: 'toggles'}, all[k].map(x => h('button', {type: 'button', 'data-find': x.key, 'aria-pressed': 'false', title: `${findName(x.key)}: ${many(x.count, 'hit', 'hits')}, ${int(x.sum)}`, onclick: () => choose(x.key)}, k === 'ability' ? [face(x.who, 'round'), h('span', {class: 'unseen'}, character(x.who).name), hitName(x.name)] : [k === 'element' && ELEMENT[x.key.split(':')[1]] && icon(x.key.split(':')[1]), findName(x.key)], h('span', {class: 'dim num small'}, pct(sum && x.sum / sum))))))));
+      h('div', {class: 'toggles'}, all[k].map(x => h('button', {type: 'button', 'data-find': x.key, 'aria-pressed': 'false', title: `${findName(x.key)}: ${many(x.count, 'hit', 'hits')}, ${int(x.sum)}`, onclick: () => { show(false); (choose(x.key) || open).focus({preventScroll: true}); }}, k === 'ability' ? [face(x.who, 'round'), h('span', {class: 'unseen'}, character(x.who).name), hitName(x.name)] : [k === 'element' && ELEMENT[x.key.split(':')[1]] && icon(x.key.split(':')[1]), findName(x.key)], h('span', {class: 'dim num small'}, pct(sum && x.sum / sum))))))));
   };
-  const open = h('button', {type: 'button', class: 'find-open', 'aria-expanded': String(findOpen), onclick: () => { findOpen = !findOpen; fill(); list.hidden = !findOpen; open.setAttribute('aria-expanded', String(findOpen)); }}, icon('search'), T('Find damage'));
+  const open = h('button', {type: 'button', class: 'find-open', 'aria-expanded': String(findOpen), onclick: () => show(!findOpen)}, icon('search'), T('Find damage'));
+  // the list closes with a choice, so that the lanes and the panel fit on the screen
+  const show = on => { findOpen = on; if (on) fill(); list.hidden = !on; open.setAttribute('aria-expanded', String(on)); };
   if (findOpen) fill();
   return {open, list};
 }

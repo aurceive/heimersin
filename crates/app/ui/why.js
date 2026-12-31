@@ -147,7 +147,7 @@ function whyPanel(d, facts, {choose, step, reveal, round, inText}) {
 
   let at = null;
   const draw = pick => {
-    const inside = box.contains(document.activeElement);
+    const had = document.activeElement, inside = box.contains(had), again = ['to-left', 'to-right'].find(c => inside && had.classList.contains(c));
     at = pick;
     box.hidden = !pick;
     if (!pick) return box.replaceChildren();
@@ -155,12 +155,14 @@ function whyPanel(d, facts, {choose, step, reveal, round, inText}) {
     const body = h('div', {class: 'why-body'}, v.parts.filter(Boolean));
     const more = tool('down', T('Details'), () => { whyOpen = !whyOpen; more.setAttribute('aria-expanded', String(whyOpen)); box.classList.toggle('shut', !whyOpen); reveal(); }, {class: 'why-more', 'aria-expanded': String(whyOpen)});
     box.classList.toggle('shut', !whyOpen);
+    box.classList.toggle('finds', pick.kind === 'find');
     box.style.cssText = v.who ? tint(v.who, [v.who]) : '';
     box.replaceChildren(h('div', {class: 'why-head'}, v.who ? face(v.who, 'round') : icon(pick.kind === 'find' ? 'search' : 'up'), h('p', {role: 'status'}, h('b', {}, v.name), h('span', {class: 'why-line num'}, h('span', {class: 'dim'}, v.round !== undefined && h('span', {class: 'why-round'}, T('Round {0}', v.round + 1) + ', '), v.when), v.sum !== null && h('b', {class: 'why-sum'}, int(v.sum)))),
       pick.kind !== 'bonus' && [tool('down', T('Previous'), () => step(-1), {class: 'to-left'}), tool('down', T('Next'), () => step(1), {class: 'to-right'})], more, tool('close', T('Close'), () => choose(null))), body);
     const row = body.querySelector('[aria-current]');
     if (row) { const list = row.closest('.why-part'); list.scrollTop = row.offsetTop - list.offsetTop - list.clientHeight / 2; }
-    if (inside) box.focus({preventScroll: true});
+    // going on with the same button must not need to find it again
+    if (inside) ((again && box.querySelector('.' + again)) || (had.closest('.why-rows') && row) || box).focus({preventScroll: true});
   };
   return {box, draw, now: () => at};
 }
