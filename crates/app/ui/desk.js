@@ -369,7 +369,7 @@ function rotationDesk() {
 }
 /** Trials of the bursts and how to write a round. */
 function rotationHelp() {
-  return [h('section', {id: 'ed-bursts', class: 'card stack', hidden: true}), h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q waits for the burst to be ready. Backspace takes the last action back. Turns can be dragged.')),
+  return [h('section', {id: 'ed-bursts', class: 'card stack', hidden: true}), h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q waits for the burst to be ready. Backspace takes the last action back. Turns and single actions can be dragged.')),
       h('p', {}, T('In gcsl, turns are separated by semicolons, actions of one turn by commas: '), h('code', {}, 'yaemiko skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst')),
       h('p', {}, h('code', {}, 'burst?'), T(' is a burst only if it is ready, '), h('code', {}, 'burst?1'), T(' one that waits for it up to 1 second, '), h('code', {}, 'attack:5'), T(' five normal attacks, '), h('code', {}, 'wait(20)'), T(' a pause of 20 frames.')),
       h('p', {}, T('A condition: '), h('code', {}, 'if .yaemiko.skill.cd == 0 { yaemiko skill; } else { danica burst; }'), T('. A loop: '), h('code', {}, 'while .yaemiko.skill.cd > 0 { wait(1); }')),

@@ -94,6 +94,9 @@ the rotation and in the calculation. ananke now plays Lumine only.
 - **A rotation has three looks: blocks, the notation of Stellar Optimizer, gcsl** (the user, 2026-12-29). Each is switched on and off by itself.
   Serves recognition and choice: people come with a notation they know. Only gcsl is stored; the Stellar text is made from it, so spacing and notes in
   brackets are kept only until the round is changed elsewhere or the page is left. Its notation has no variables and functions, and a round with them is shown only as gcsl. What is read differently is said under the text.
+- **The notation of Stellar is the main one** (the user, 2026-12-31): it is on by default together with the blocks, the lists of rotations are written in it, a round
+  is copied in it, and a pasted rotation can make a new team. The text made here has its repeats folded, `E 3[CA D] E 3[CA D]`, as the user asked;
+  "Shorten the notation" does the same to a text typed by hand. An action "if ready" is never put into a repeat: `[Q? E]` means "both or none".
 - **`Q?1` waits up to a second, then skips** (the user, 2026-12-30). It works for a skill, a burst and a dash, in all three looks, with seconds or
   frames (`?20f`). The character comes out and waits on the field. Stellar does not know it and drops the whole action, so the page says it under the
   text. A copied gcsim config has it as plain gcsl. The search does not wait: it starts from `Q?`.

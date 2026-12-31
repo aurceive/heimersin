@@ -54,6 +54,15 @@ function cleanModel(m) {
   const rotations = some.filter(r => !r.rounds).length === 1 && new Set(some.map((r, i) => r.id || 'r' + i)).size === some.length && {rotations: some};
   return {characters, rounds: clean(m.rounds), ...rotations, dry: m.dry === true, ...typeof m.game === 'string' && /^\d+\.\d+( v\d+)?$/.test(m.game) && {game: m.game}};
 }
+/** A team out of a rotation in the notation of Stellar: the characters it names, in the gear they join a team with. Nothing if the text is something else. */
+async function teamOfStellar(text) {
+  if (notStellar(text)) return;
+  const keys = [...new Set(inkOf(text, meta.characters.map(x => x.key)).filter(x => x.kind === 'name').map(x => x.who))], {code, notes} = fromStellar(text, keys);
+  if (!turnsIn(treeOf(code) || []).some(x => x.acts.length)) return;
+  if (keys.length > SLOTS) throw new Error(T('A team has up to four characters, and this rotation names more: {0}.', teamNames(keys)));
+  const characters = await Promise.all(keys.map(async k => { const x = await gearFor(k); if (geared(k)) wearMine(x); return x; }));
+  return {name: '', lag: null, told: notes, model: pack({characters, rounds: Array(6).fill(code), dry: false})};
+}
 /** A link, the text of a file or a gcsim config: {name, lag, model}. With a team `into`, a rotation in the notation of Stellar too. */
 async function readTeam(text, into) {
   text = text.trim();
@@ -62,6 +71,8 @@ async function readTeam(text, into) {
   const code = text.match(/#take\/([\w-]+)/)?.[1];
   if (code) text = await unlink(code);
   if (!text || text.endsWith(LINK)) throw new Error(T('There is no team in it.'));
+  if (!code) { const team = await teamOfStellar(text); if (team) return team; }
+  if (!/^\{/.test(text) && !/\bchar\b/.test(text)) throw new Error(T('This is neither a team nor a rotation: no character of the game with an action was found in it.'));
   if (!text.startsWith('{')) return {name: '', lag: null, model: cleanModel(await call('/api/parse', {text}))};
   let v;
   try { v = modern(JSON.parse(text)); } catch { throw new Error(T('This is not a JSON file.')); }
@@ -77,7 +88,7 @@ const shareItems = x => [
 
 /** The window that takes a team in any of the three forms, or a rotation for the team `into`. `on` gets it. */
 function takeDialog(title, note, on, into) {
-  const forms = T(into ? 'Rotation, link, team file or gcsim config' : 'Link, team file or gcsim config');
+  const forms = T('Rotation, link, team file or gcsim config');
   const area = h('textarea', {rows: 9, spellcheck: 'false', 'aria-label': forms, placeholder: forms}), take = guard(async text => { const v = await readTeam(text, into); shut(); await on(v); });
   const file = h('input', {type: 'file', accept: '.json,.txt,application/json,text/plain', 'aria-label': T('Team file'), onchange: guard(async () => { if (file.files[0]) await take(await file.files[0].text()); })});
   area.addEventListener('dragover', e => e.preventDefault());
@@ -89,8 +100,9 @@ const keepTeam = async (v, name) => {
   const {id} = await call('/api/save', {id: null, name, model: v.model, rating: null});
   await loadOwn();
   go(deskLink(id));
+  if (v.told?.length) say(v.told.join('. '));
 };
-const importTeam = () => takeDialog(T('Import a team'), T('Paste a link to a team, the text of a team file or a gcsim config, or choose a file.'), v => keepTeam(v, v.name || character(v.model.characters[0].key).name));
+const importTeam = () => takeDialog(T('Import a team'), T('Paste a rotation in the notation of Stellar, a link to a team, the text of a team file or a gcsim config, or choose a file. A rotation makes a team of the characters it names.'), v => keepTeam(v, v.name || character(v.model.characters[0].key).name));
 
 /** A team from a link is shown first and kept only when asked, so that opening the link twice makes no copies. */
 async function pageTake(code) {
