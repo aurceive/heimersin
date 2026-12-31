@@ -9,8 +9,8 @@ const names = {yumemizukimizuki: ['Yumemizuki Mizuki', 'Мидзуки'], mitya:
 const bows = ['fischl', 'chasca', 'ganyu', 'tighnari', 'lyney', 'sethos', 'yoimiya', 'venti', 'diona', 'faruzan', 'kujousara', 'yelan', 'ororon', 'jahoda', 'illuga', 'linnea', 'sigewinne', 'collei', 'amber', 'gorou', 'aloy', 'tartaglia'];
 const box = vm.createContext({pick: {}, meta: {alias: {mizuki: 'yumemizukimizuki', tsaritsa: 'anastasya'}}, character: k => ({en: names[k]?.[0] || k, ru: names[k]?.[1], name: names[k]?.[1] || k, weapon: bows.includes(k) ? 'bow' : 'x'}), T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i])});
 const line = (text, start) => text.split('\n').find(l => l.startsWith(start));
-vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), 'this.x = {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, treeOf, codeOf, fromStellar, toStellar, looksStellar};'].join('\n'), box);
-const {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, treeOf, codeOf, fromStellar, toStellar, looksStellar} = box.x;
+vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), 'this.x = {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, readRounds, rotationText, sectionsOf, shortenAll, treeOf, codeOf, fromStellar, toStellar, looksStellar};'].join('\n'), box);
+const {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, readRounds, rotationText, sectionsOf, shortenAll, treeOf, codeOf, fromStellar, toStellar, looksStellar} = box.x;
 
 const team = ['mitya', 'anastasya', 'yumemizukimizuki', 'odette'];
 const reads = (text, code, notes = 0) => { const r = fromStellar(text, team); assert.equal(r.code, code, text); assert.equal(r.notes.length, notes, `${text}: ${r.notes}`); };
@@ -71,6 +71,20 @@ shorter('Odette E CA D CA D CA D E CA D CA D CA D -> Mitya E', 'Odette E 3[CA D]
 shorter('Odette CA D 2[CA D] (then swap)\nMitya  E N3 N3 N3', 'Odette 3[CA D] (then swap)\nMitya  E 3[N3]');
 shorter('Odette E Mitya E Odette E Mitya E', 'Odette E Mitya E Odette E Mitya E');
 shorter('{if .a.b: Odette N1 CA N1 CA | Mitya E} -> Odette Q?/[N3 N3] E', '{if .a.b: Odette 2[N1 CA] | Mitya E} -> Odette Q?/[N3 N3] E');
+
+// one text for the six rounds
+const rounds = text => { assert.equal(sectionsOf(text).map(x => x.mark + x.body).join(''), text); return [...readRounds(text, team).rounds].map(c => c.replace(/\w+ /g, '').replace(/skill/g, 'E').replace(/burst/g, 'Q')).join('|'); };
+assert.equal(rounds('Mitya E'), 'E|E|E|E|E|E');
+assert.equal(rounds('1: Mitya Q\n2-6: Mitya E'), 'Q|E|E|E|E|E');
+assert.equal(rounds(' 1:Mitya Q\nMitya E\n\n2 : Mitya E'), 'Q; E|E|E|E|E|E');
+assert.equal(rounds('Mitya Q\n2: Mitya E\n4-5: Mitya E Q'), 'Q|E|E|E, Q|E, Q|E, Q');
+assert.equal(rounds('3: Mitya E'), 'E|E|E|E|E|E');
+assert.equal(rounds(''), '|||||');
+assert.equal(rounds('1: \n2-6: Mitya E'), '|E|E|E|E|E');
+{ const r = ['mitya burst', ...Array(5).fill('mitya skill')], s = rotationText(r, team); assert.equal(s, '1: Mitya Q\n2-6: Mitya E'); assert.deepEqual([...readRounds(s, team).rounds], r); }
+assert.equal(rotationText(Array(6).fill('mitya skill'), team, new Set([1])), '1: Mitya E\n2-6: Mitya E');
+assert.equal(shortenAll('1: Mitya CA D CA D\n2: Mitya E', team), '1: Mitya 2[CA D]\n2: Mitya E');
+assert(looksStellar('1: Mitya Q\n2-6: Mitya E', team));
 
 // the colors cut a text into pieces that together are the same text
 const kinds = text => { const v = inkOf(text, team); assert.equal(v.map(x => x.text).join(''), text); return v.filter(x => x.kind !== 'space').map(x => `${x.kind}:${x.text}`).join(' '); };

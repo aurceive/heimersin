@@ -76,6 +76,9 @@ function inkOfGcsl(text) {
 /** The pieces as elements for the page. */
 const inked = (list, team) => list.map(x => x.kind === 'space' ? x.text : h('span', {class: 'ink-' + x.kind, style: x.who && ['name', 'cast'].includes(x.kind) && tint(x.who, team)}, x.text));
 
+/** The text of a whole rotation as elements, with the marks of its rounds. */
+const inkedRounds = (text, read, team) => sectionsOf(text).flatMap(x => [x.mark && h('span', {class: 'ink-round'}, x.mark), ...inked(read(x.body), team)]).filter(Boolean);
+
 /** A round to read: in the notation of Stellar, or in gcsl if it has no words for it. `team` are the keys in the order of the seals. */
 function roundText(code, team) {
   const s = toStellar(sealNames(code, team.map(key => ({key}))), team);

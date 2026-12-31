@@ -59,6 +59,8 @@ function openEditor(id) {
     return;
   }
   keepNow();
+  splits.clear();
+  atRound = 0;
   const name = x ? x.name : '', lag = x?.rating?.lag || LAGS[0], start = x && startOf(id), d = draftOf(id);
   clearTimeout(waiting);
   ed = {id, base: start?.model ?? saved, was: start?.name ?? name, wasLag: start?.lag ?? lag, name: d?.name ?? name, lag: d?.lag ?? lag, model: d?.model ?? clone(saved), kept: pack(saved), past: d ? [JSON.stringify(saved)] : [], next: [], tag: null, jumps: [], against: start?.against ?? 'last', mark: start?.mark ?? null, fights: new Map(), result: null, error: '', busy: null, turn: 0, place: null, unsaved: false};

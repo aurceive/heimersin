@@ -19,6 +19,7 @@ const looksBar = (redraw = drawEditor) => h('div', {class: 'toggles', role: 'gro
 }}, T(name))));
 
 /** Copy a round as text in the notation of Stellar. */
+const copyRotation = s => guard(async () => { await navigator.clipboard.writeText(s); say(T('The rotation is copied in the notation of Stellar.')); })();
 const copyRound = s => guard(async () => { await navigator.clipboard.writeText(s); say(T('The round is copied in the notation of Stellar.')); })();
 /** The name of a text look and what can be done with the text. */
 const lookHead = (name, ...tools) => h('div', {class: 'look-head'}, h('span', {class: 'dim small'}, name), tools);
@@ -86,7 +87,7 @@ const askWait = (time, use) => askLine(T('Wait at most, seconds'), String(second
 
 /** One round, or several equal ones from `from` to `to`. */
 function roundField(from, to) {
-  const keys = ed.model.characters.map(x => x.key), id = 'ed-round' + from, box = h('div', {class: 'turns'}), mark = h('span', {class: 'dim small'}), code = () => ed.model.rounds[from], tree = () => treeOf(code());
+  const keys = ed.model.characters.map(x => x.key), id = 'ed-round' + from, box = h('div', {class: 'turns'}), code = () => ed.model.rounds[from], tree = () => treeOf(code());
   const store = (m, s) => { for (let i = from; i <= to; i++) m.rounds[i] = s; };
   /** Change the tree. What `f` returns, a turn or a branch, is where the next actions go. */
   const put = f => change(m => { const v = treeOf(m.rounds[from]), at = f(v); if (at !== undefined) spots[id] = at && pathOf(v, at) || null; store(m, codeOf(v)); });
@@ -148,57 +149,89 @@ function roundField(from, to) {
   });
   draggable(box, ({path, j}, to) => put(v => j === null ? moveTurn(v, path, to) : moveAct(v, path, j, to)));
   const show = () => {
-    const c = code(), v = tree(), twin = from > 0 && from === to && c.trim() ? ed.model.rounds.findIndex((x, i) => i < from && x.trim() === c.trim()) : -1;
-    mark.textContent = twin >= 0 ? T('same as round {0}', twin + 1) : '';
+    const v = tree();
     if (!v) return box.replaceChildren(empty(T('This round has variables or functions, so it is edited as gcsl.')));
     const saved = spots[id] != null && placeOf(v, spots[id]) ? spots[id] : String(v.length - 1);
     box.replaceChildren(...v.length ? blocks(v, '', saved) : [empty(T('No turns yet.'))]);
     queueMicrotask(relink);
   };
-  const simple = tree(), on = k => looks.includes(k) || k === 'gcsl' && !simple, area = {}, ink = {}, notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true}), ours = h('p', {class: 'dim small', hidden: true}); // `ours`: a wait after "?", which Stellar itself drops with its whole word
-  const tell = list => { const w = /\?[\d.]+f?/.exec(code())?.[0]; ours.hidden = !w; ours.textContent = w ? T('A wait such as “{0}” works only here. Stellar Optimizer leaves out the whole action, so write “?” there.', w) : ''; notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
-  const own = ed.id + id, short = h('button', {type: 'button', id: id + '-short', class: 'quiet small', hidden: true, title: T('Folds the repeats: CA D CA D becomes 2[CA D]'), onclick: () => {
+  const simple = tree();
+  show();
+  const press = e => {
+    if (e.target.matches('textarea,select,input') || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('.menu') || !tree()) return;
+    const key = keyboard(keys).find(k => k[2] && k[2] === e.code), n = /^Digit([1-4])$/.exec(e.code)?.[1];
+    if (key) addAct(e.shiftKey && key[0] === 'skill' ? 'skill[hold=1]' : e.shiftKey && key[0] === 'burst' ? 'burst?' : key[0]); else if (n && keys[n - 1]) addTurn(keys[n - 1]); else if (e.key === 'Backspace') back(); else return;
+    e.preventDefault();
+  };
+  const name = roundsName(from, to), groups = partsNow(), i = groups.findIndex(g => g.from === from), like = groups[i + 1] || groups[i - 1];
+  /** Rounds that stop being apart play what the part beside them does. */
+  const join = () => { splits.delete(from); if (groups[i + 1]) splits.delete(groups[i + 1].from); atRound = like.from < from ? like.from : from; change(m => { store(m, m.rounds[like.from]); }); drawEditor(); };
+  const split = () => { splits.add(from + 1); atRound = from; drawEditor(); $(`ed-round${from}-box`)?.focus({preventScroll: true}); };
+  const card = asRounds(h('section', {class: 'card round part', id: id + '-box', tabindex: '0', 'aria-label': name, onkeydown: press, onfocusin: () => { atRound = from; showKeys(); }, onpointerdown: () => { atRound = from; showKeys(); }}, h('div', {class: 'row spread'}, h('h3', {}, name),
+    h('div', {class: 'row'}, from < to && act('plus', from ? T('Separate round {0}', from + 1) : T('Separate first round'), split, 'quiet small'), like && act('close', T('Same as in: {0}', roundsName(like.from, like.to).toLowerCase()), join, 'quiet small'),
+      code().trim() && simple && tool('bin', T('Clear the round'), () => { spots[id] = null; put(v => { v.splice(0); }); }, {id: id + '-clear', class: 'risky'}))), box), from, to, code);
+  const bar = simple && h('div', {class: 'keys', role: 'group', 'data-from': from, 'aria-label': `${T('Add to the round')}: ${name}`}, h('div', {class: 'key-characters'}, keys.map((k, i) => h('button', {type: 'button', id: `${id}-k${i}`, title: T('A turn of {0}, key {1}', character(k).name, i + 1), 'aria-label': T('A turn of {0}, key {1}', character(k).name, i + 1), style: tint(k, keys), onclick: () => addTurn(k)}, face(k, 'round'), icon('plus')))),
+    keyboard(keys).map(([a, t], i) => h('button', {type: 'button', id: `${id}-p${i}`, class: 'key', title: sign(a)[1], 'aria-label': sign(a)[1], onclick: () => addAct(a)}, t.length === 1 ? T(t) : t)),
+    h('button', {type: 'button', id: id + '-if', class: 'key', 'aria-haspopup': 'true', onclick: e => newMenu(e.currentTarget)}, T('Condition or pause')), tool('undo', T('Remove the last action'), back, {id: id + '-back'}), groups.length > 1 && h('span', {class: 'dim small'}, name));
+  return {card, bar};
+}
+
+const splits = new Set(); // rounds that begin a part of their own though they are equal to the one before
+let atRound = 0; // the first round of the part the keys write to
+const roundsName = (from, to) => from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1);
+const partsNow = () => partsOfRounds(ed.model.rounds, splits);
+/** Only the keys of the part that is being written are seen. */
+function showKeys() {
+  for (const x of document.querySelectorAll('.whole .keys')) x.hidden = +x.dataset.from !== atRound;
+  for (const x of document.querySelectorAll('.whole .part')) x.classList.toggle('now', x.id === `ed-round${atRound}-box`);
+}
+/** The whole rotation: the blocks of its parts and one text for all of them. */
+function rotationField() {
+  const keys = ed.model.characters.map(x => x.key), id = 'ed-whole', own = ed.id + id, area = {}, ink = {}, parts = h('div', {class: 'parts'}), bars = h('div', {class: 'bars'}), rounds = () => ed.model.rounds, stamp = () => rounds().join('\n');
+  const simple = rounds().every(treeOf), on = k => looks.includes(k) || k === 'gcsl' && !simple;
+  const notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true}), ours = h('p', {class: 'dim small', hidden: true}); // `ours`: a wait after "?", which Stellar itself drops with its whole word
+  const draw = () => {
+    if (!on('blocks')) return;
+    const groups = partsNow(), made = groups.map(g => roundField(g.from, g.to));
+    atRound = groups.findLast(g => g.from <= atRound).from;
+    parts.replaceChildren(...made.map(x => x.card));
+    bars.replaceChildren(...made.map(x => x.bar).filter(Boolean));
+    queueMicrotask(showKeys);
+  };
+  const tell = list => { const w = /\?[\d.]+f?/.exec(stamp())?.[0]; ours.hidden = !w; ours.textContent = w ? T('A wait such as “{0}” works only here. Stellar Optimizer leaves out the whole action, so write “?” there.', w) : ''; notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
+  const short = h('button', {type: 'button', id: id + '-short', class: 'quiet small', hidden: true, title: T('Folds the repeats: CA D CA D becomes 2[CA D]'), onclick: () => {
     const e = area.stellar;
     // as if it was typed, so that Ctrl+Z in the field brings the long text back
-    const long = e.value, type = s => { e.focus(); e.select(); if (!document.execCommand('insertText', false, s)) { e.value = s; e.dispatchEvent(new Event('input')); } }, s = shorten(long, keys);
+    const long = e.value, type = s => { e.focus(); e.select(); if (!document.execCommand('insertText', false, s)) { e.value = s; e.dispatchEvent(new Event('input')); } }, s = shortenAll(long, keys);
     type(s);
     // the rotation is the same, so the undo of the team knows nothing about it
     say(T('The notation is shortened.'), T('Undo'), () => { if (e.isConnected && e.value === s) type(long); });
   }}, T('Shorten the notation'));
   /** Put a text into a field and color it. */
-  const fill = (k, s) => { area[k].value = s; ink[k](); if (k === 'stellar') short.hidden = shorten(s, keys) === s; };
+  const fill = (k, s) => { area[k].value = s; ink[k](); if (k === 'stellar') short.hidden = shortenAll(s, keys) === s; };
   // what could not be read stays in the text, or a typo in a name would take the whole turn away
-  const stellar = () => { const w = written[own]; if (w?.code === code()) { fill('stellar', w.text); return tell(w.notes); } const s = toStellar(code(), keys); fill('stellar', s ?? ''); area.stellar.readOnly = s === null; tell(s === null ? [T('This round has something that Stellar has no words for, so it is written only in gcsl.')] : []); };
+  const stellar = () => { const w = written[own]; if (w?.stamp === stamp()) { fill('stellar', w.text); return tell(w.notes); } const s = rotationText(rounds(), keys, splits); fill('stellar', s ?? ''); area.stellar.readOnly = s === null; tell(s === null ? [T('This round has something that Stellar has no words for, so it is written only in gcsl.')] : []); };
   // typing in one of them changes the others in place: a full redraw would take the cursor away
-  const typed = (k, name, read) => {
-    const f = inkField({id: k === 'gcsl' ? id : `${id}-stellar`, rows: 1, spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': `${T('Rotation text')}, ${name}`, oninput: () => {
-    const s = read(area[k].value);
-    change(m => store(m, s), `${id}-${k}`, false);
-    if (k === 'stellar') { tell(written[own].notes); short.hidden = shorten(area[k].value, keys) === area[k].value; }
-    if (k !== 'gcsl' && area.gcsl) fill('gcsl', s);
-    if (k !== 'stellar' && area.stellar) stellar();
-    show();
-    }}, s => inked(k === 'gcsl' ? inkOfGcsl(s) : inkOf(s, keys), keys));
+  const typed = (k, name) => {
+    const f = inkField({id: `${id}-${k}`, rows: 1, spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': `${T('Rotation text')}, ${name}`, oninput: () => {
+      const text = area[k].value, r = k === 'stellar' ? readRounds(text, keys) : {rounds: spread(text, s => s.replace(/\s+/g, ' ').trim())};
+      splits.clear();
+      for (const x of sectionsOf(text)) if (x.from) splits.add(x.from);
+      change(m => { m.rounds = r.rounds; }, `${id}-${k}`, false);
+      if (k === 'stellar') { written[own] = {stamp: stamp(), text, notes: r.notes}; tell(r.notes); short.hidden = shortenAll(text, keys) === text; }
+      if (k !== 'gcsl' && area.gcsl) fill('gcsl', labeled(rounds(), c => c, splits));
+      if (k !== 'stellar' && area.stellar) stellar();
+      draw();
+    }}, s => inkedRounds(s, x => k === 'gcsl' ? inkOfGcsl(x) : inkOf(x, keys), keys));
     area[k] = f.area;
     ink[k] = f.paint;
-    return h('div', {class: 'look'}, lookHead(name, k === 'stellar' && [short, copyTool(id + '-copy', () => area.stellar.value)]), f.box);
+    return h('div', {class: 'look'}, lookHead(name, k === 'stellar' && [short, tool('copy', T('Copy the rotation in the notation of Stellar'), () => copyRotation(area.stellar.value), {id: id + '-copy'})]), f.box);
   };
-  const texts = [on('stellar') && typed('stellar', 'Stellar', s => { const r = fromStellar(s, keys); written[own] = {...r, text: s}; return r.code; }), on('gcsl') && typed('gcsl', 'gcsl', s => s.replace(/\n/g, ' '))].filter(Boolean);
-  if (area.gcsl) fill('gcsl', code());
+  const texts = [on('stellar') && typed('stellar', 'Stellar'), on('gcsl') && typed('gcsl', 'gcsl')].filter(Boolean);
+  if (area.gcsl) fill('gcsl', labeled(rounds(), c => c, splits));
   if (area.stellar) stellar();
-  show();
-  const press = e => {
-    if (e.target.matches('textarea,select,input') || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('.menu') || !on('blocks') || !tree()) return;
-    const key = keyboard(keys).find(k => k[2] && k[2] === e.code), n = /^Digit([1-4])$/.exec(e.code)?.[1];
-    if (key) addAct(e.shiftKey && key[0] === 'skill' ? 'skill[hold=1]' : e.shiftKey && key[0] === 'burst' ? 'burst?' : key[0]); else if (n && keys[n - 1]) addTurn(keys[n - 1]); else if (e.key === 'Backspace') back(); else return;
-    e.preventDefault();
-  };
-  return asRounds(h('section', {class: 'card round', id: id + '-box', tabindex: '0', 'aria-label': from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1), onkeydown: press}, h('div', {class: 'row spread'}, h('h3', {}, from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1), ' ', mark),
-    h('div', {class: 'row'}, code().trim() && simple && tool('bin', T('Clear the round'), () => { spots[id] = null; put(v => { v.splice(0); }); }, {id: id + '-clear', class: 'risky'}), from === to && from < 5 && act('copy', T('Copy to the rounds below'), () => change(m => { for (let i = from + 1; i < 6; i++) m.rounds[i] = m.rounds[from]; }), 'quiet'))),
-  on('blocks') && box, texts.length > 0 && h('div', {class: 'looks'}, texts), area.stellar && [notes, ours],
-  on('blocks') && simple && h('div', {class: 'keys', role: 'group', 'aria-label': T('Add to the round')}, h('div', {class: 'key-characters'}, keys.map((k, i) => h('button', {type: 'button', id: `${id}-k${i}`, title: T('A turn of {0}, key {1}', character(k).name, i + 1), 'aria-label': T('A turn of {0}, key {1}', character(k).name, i + 1), style: tint(k, keys), onclick: () => addTurn(k)}, face(k, 'round'), icon('plus')))),
-    keyboard(keys).map(([a, t], i) => h('button', {type: 'button', id: `${id}-p${i}`, class: 'key', title: sign(a)[1], 'aria-label': sign(a)[1], onclick: () => addAct(a)}, t.length === 1 ? T(t) : t)),
-    h('button', {type: 'button', id: id + '-if', class: 'key', 'aria-haspopup': 'true', onclick: e => newMenu(e.currentTarget)}, T('Condition or pause')), tool('undo', T('Remove the last action'), back, {id: id + '-back'}))), from, to, code);
+  draw();
+  return h('section', {class: 'card whole', 'aria-label': T('Rotation')}, on('blocks') && [parts, bars], texts.length > 0 && h('div', {class: 'looks'}, texts), area.stellar && [notes, ours]);
 }
 
 /** A round, or several equal ones, as it is read: a press on a key only shows it on the timeline. In the looks chosen for the editor. */
@@ -226,6 +259,7 @@ const sideKey = (m, lag) => flat(played(m)) + lag;
 /** Everything that belongs to the rotation on the screen starts anew with another one. */
 function turnTo(f) {
   for (const x of [spots, written]) for (const k in x) delete x[k];
+  splits.clear();
   ed.writing = false;
   change(f);
 }

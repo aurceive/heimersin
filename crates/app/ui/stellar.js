@@ -440,6 +440,42 @@ function toStellar(code, team) {
   };
   try { return write(tree, null); } catch (e) { if (e instanceof RangeError) return null; throw e; }
 }
+
+// ---------------------------------------------------------------------------------------------
+// The six rounds in one text. Without marks it is played in every round. A line that begins with "1:" or "2-6:" begins the text of these rounds, and it lasts to
+// the next mark, so "2:" alone means the second round and all after it.
+
+const MARK = /^[^\S\n]*([1-6])(?:\s*[-–]\s*[1-6])?[^\S\n]*:[^\S\n]*/gm;
+/** The parts of a text: [{from, mark, body}], together the same text. A part without a mark has none. */
+function sectionsOf(text) {
+  const marks = [...text.matchAll(MARK)], out = [];
+  if (!marks.length || marks[0].index) out.push({from: 0, mark: '', body: text.slice(0, marks[0]?.index)});
+  marks.forEach((m, i) => out.push({from: m[1] - 1, mark: m[0], body: text.slice(m.index + m[0].length, marks[i + 1]?.index)}));
+  return out;
+}
+/** Six rounds out of a text, each part read by `read`. */
+function spread(text, read) {
+  const list = sectionsOf(text).filter((x, i, all) => x.mark || x.body.trim() || all.length === 1).map(x => ({from: x.from, code: read(x.body)}));
+  return Array.from({length: 6}, (_, r) => (list.filter(x => x.from <= r).sort((a, b) => a.from - b.from).at(-1) || list[0]).code);
+}
+function readRounds(text, team) {
+  const notes = [];
+  return {rounds: spread(text, s => { const r = fromStellar(s, team); for (const n of r.notes) if (!notes.includes(n)) notes.push(n); return r.code; }), notes};
+}
+/** Equal rounds in a row, cut also where `splits` says: [{from, to}]. */
+function partsOfRounds(rounds, splits = new Set()) {
+  const out = [];
+  rounds.forEach((c, i) => { if (i && c === rounds[i - 1] && !splits.has(i)) out.at(-1).to = i; else out.push({from: i, to: i}); });
+  return out;
+}
+/** Six rounds as one text, or null if `write` cannot write one of them. */
+function labeled(rounds, write, splits) {
+  const list = partsOfRounds(rounds, splits), text = list.map(g => write(rounds[g.from]));
+  return text.includes(null) ? null : list.length === 1 ? text[0] : list.map((g, i) => `${g.from + 1}${g.to > g.from ? '-' + (g.to + 1) : ''}: ${text[i]}`).join('\n');
+}
+const rotationText = (rounds, team, splits) => labeled(rounds, c => toStellar(c, team), splits);
+const shortenAll = (text, team) => sectionsOf(text).map(x => x.mark + shorten(x.body, team)).join('');
+
 /** Is this text a rotation in the notation of Stellar for the team? A config, a link and a file are not. */
 const notStellar = text => /#take\/|^\s*\{\s*"|\b(char|active|add)\b/.test(text);
-const looksStellar = (text, team) => !notStellar(text) && !!fromStellar(text, team).code;
+const looksStellar = (text, team) => !notStellar(text) && readRounds(text, team).rounds.some(Boolean);
