@@ -328,7 +328,7 @@ async function copyText(m) {
 function tabRotation(s, v) {
   const x = v.cur, c = x.c, m = unpack({characters: c?.characters || s.characters.map(key => ({key})), rounds: x.r.rounds});
   return [
-    h('div', {class: 'row spread'}, h('h2', {}, T('Rotation No. {0}', x.n), h('span', {class: 'dim'}, T(' by {0}', author(x.r.author)))), h('div', {class: 'row'}, looksBar(route), c && h('button', {type: 'button', onclick: guard(() => copyConfig(x))}, T('Copy config')))),
+    h('div', {class: 'row spread'}, h('h2', {}, T('Rotation No. {0}', x.n), h('span', {class: 'dim'}, T(' by {0}', author(x.r.author)))), h('div', {class: 'row'}, looksBar(route), h('button', {type: 'button', onclick: () => copyForStellar(m.rounds, m.characters.map(y => y.key))}, T('Copy for Stellar')), c && h('button', {type: 'button', onclick: guard(() => copyConfig(x))}, T('Copy config')))),
     h('div', {class: 'rounds'}, sameRounds(m.rounds).map(g => readRound(m, g, k => link(`base/${s.id}/${teamKey(k)}`)))),
     c ? h('section', {class: 'card'}, h('h2', {class: 'unseen'}, T('Fight timeline')), score(model(x), plays(c) ? c.mean : null, k => link(`base/${s.id}/${teamKey(k)}`)))
       : empty(T('This rotation has not been calculated under these conditions yet.')),

@@ -1,4 +1,4 @@
-// The notation of Stellar Optimizer both ways (crates/app/ui/stellar.js), without a browser: node tools/stellar_test.mjs
+// The short notation both ways and the copy for Stellar Optimizer (crates/app/ui/stellar.js), without a browser: node tools/stellar_test.mjs
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -10,8 +10,8 @@ const names = {yumemizukimizuki: ['Yumemizuki Mizuki', 'Мидзуки'], mitya:
 const bows = ['fischl', 'chasca', 'ganyu', 'tighnari', 'lyney', 'sethos', 'yoimiya', 'venti', 'diona', 'faruzan', 'kujousara', 'yelan', 'ororon', 'jahoda', 'illuga', 'linnea', 'sigewinne', 'collei', 'amber', 'gorou', 'aloy', 'tartaglia'];
 const box = vm.createContext({pick: {}, meta: {alias: {mizuki: 'yumemizukimizuki', tsaritsa: 'anastasya'}}, character: k => ({en: names[k]?.[0] || k, ru: names[k]?.[1], name: names[k]?.[1] || k, weapon: bows.includes(k) ? 'bow' : 'x'}), T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i])});
 const line = (text, start) => text.split('\n').find(l => l.startsWith(start));
-vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), line(rotation, 'const oneLine ='), rotation.slice(rotation.indexOf('function plainGcsl('), rotation.indexOf('\n}\n', rotation.indexOf('function plainGcsl(')) + 2), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), trials.slice(trials.indexOf('const isBurst ='), trials.indexOf("trial('bursts'")), 'this.x = {burstsIn, fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, blocksOf, plainGcsl, readRounds, restSame, rotationText, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar};'].join('\n'), box);
-const {burstsIn, fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, blocksOf, plainGcsl, readRounds, restSame, rotationText, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar} = box.x;
+vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), line(rotation, 'const oneLine ='), rotation.slice(rotation.indexOf('function plainGcsl('), rotation.indexOf('\n}\n', rotation.indexOf('function plainGcsl(')) + 2), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), trials.slice(trials.indexOf('const isBurst ='), trials.indexOf("trial('bursts'")), 'this.x = {forStellar, burstsIn, fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, blocksOf, plainGcsl, readRounds, restSame, rotationText, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar};'].join('\n'), box);
+const {forStellar, burstsIn, fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, blocksOf, plainGcsl, readRounds, restSame, rotationText, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar} = box.x;
 
 const team = ['mitya', 'anastasya', 'yumemizukimizuki', 'odette'];
 const reads = (text, code, notes = 0) => { const r = fromStellar(text, team); assert.equal(r.code, code, text); assert.equal(r.notes.length, notes, `${text}: ${r.notes}`); };
@@ -84,6 +84,20 @@ for (const c of ['odette skill; if .odette.burst.ready && (round == 1 || round =
 reads('Odette Q?(нечет) E?(чёт)', `${inRounds('burst', 'is_even(round) == 0')} { odette burst; } ${inRounds('skill', 'is_even(round)')} { odette skill; }`);
 for (const s of ['Q?(2-4)', 'Q?(odds)', 'Q?(1;4)', 'Q?(every 3rd)', 'Q(odd)', 'E(2)']) assert.equal(fromStellar(`Odette ${s}`, team).notes.length, 1, s);
 assert.equal(fromStellar('Odette E {if 2-3: Mitya E}', team).notes.length, 1);
+assert.equal(fromStellar('Odette E {while odd: Mitya N1}', team).notes.length, 1);
+assert.equal(fromStellar('Odette Q?(odd)?(Mitya E>1)', team).notes.length, 1);
+// for Stellar Optimizer: rounds become a longer rotation, a wait becomes "?", a cooldown a condition in braces; what has no words is said
+const outside = (text, texts, notes) => { const r = forStellar(readRounds(text, team).rounds, team); assert.deepEqual([[...r.texts], r.notes.length, r.lost], [texts, notes, undefined], text); };
+outside('Odette E 3[CA D] Q? -> Mitya E', ['Odette E 3[CA D] Q? -> Mitya E'], 0);
+outside('Odette E Q?(odd) -> Mitya E', ['Odette E Q? -> Mitya E -> Odette E -> Mitya E'], 1);
+outside('Odette E Q?(even)/N3 -> Mitya E', ['Odette E N3 -> Mitya E -> Odette E Q?/N3 -> Mitya E'], 1);
+outside('Odette E Q?(1,4)', ['Odette E Q? E E'], 1);
+outside('Odette E Q?(1)', ['Odette E Q?', 'Odette E'], 0);
+outside('Odette E {if 1,2,5: Mitya E}', ['Odette E -> Mitya E -> Odette E -> Mitya E -> Odette 3[E] -> Mitya E -> Odette E'], 1);
+outside('Odette E Q\n\nOdette E Q?1 -> Mitya E', ['Odette E Q', 'Odette E Q? -> Mitya E'], 1);
+outside('Odette E Q?(Mitya E>0.5) N2', ['Odette E -> {if .odette.burst.ready && .mitya.skill.cd > 30: Odette Q} -> Odette N2'], 1);
+assert.equal(forStellar(Array(6).fill('if round > 2 { mitya skill; }'), team).lost, 'round > 2');
+assert.equal(forStellar(Array(6).fill('let x = 1; mitya skill'), team).lost, 'variables and functions');
 // how often to burst: the rounds stay one text, and the way back is there
 const often = (r, k, n) => [...burstsIn(r, k, n)], six = s => Array(6).fill(s), odd = six(`odette skill; ${inRounds('burst', 'is_even(round) == 0')} { odette burst; } mitya skill`);
 assert.deepEqual(often(six('odette skill, burst; mitya skill'), 'odette', 2), odd);

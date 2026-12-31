@@ -1,5 +1,5 @@
 'use strict';
-// A round as a tree, and the notation of Stellar Optimizer for it, both ways. The gcsl text of a round stays the only thing that is
+// A round as a tree, and the short notation for it, both ways. The notation began as that of Stellar Optimizer and has grown its own conditions, waits and rounds. The gcsl text of a round stays the only thing that is
 // stored: the Stellar text is made from it when it is shown. What the notation means was read from the program's own description of
 // it (v2.0.17, 2026-12-29); the code is ours. Loaded before edit.js and uses pieces of base.js when called.
 //
@@ -208,7 +208,7 @@ function readActions(text, who, team, say) {
     let j = WORD.lastIndex, soft = false, reset = false, hold = '';
     const set = {};
     for (;; j++) {
-      if (s[j] === '?') { soft = true; const t = within(s, j + 1, team, say); if (t.end > j + 1) { hold = t.time; j = t.end - 1; } } else if (s[j] === '!') reset = true;
+      if (s[j] === '?') { soft = true; const t = within(s, j + 1, team, say); if (t.end > j + 1) { if (hold) say(T('{0}: only one condition can stand after an action, the last one counts', s.slice(i, t.end).trim())); hold = t.time; j = t.end - 1; } } else if (s[j] === '!') reset = true;
       else if (s[j] === '[' && closing(s, j) > 0 && /^\s*[a-z_]+\s*(=|$)/i.test(s.slice(j + 1, closing(s, j)))) { const e = closing(s, j), [k, v] = s.slice(j + 1, e).split('=').map(x => x.trim()); set[SETTING[k.toLowerCase()] || k.toLowerCase()] = v ?? '1'; j = e; } else break;
     }
     const raw = s.slice(i, j).trim(), done = (...pieces) => ({pieces, end: j});
@@ -348,8 +348,8 @@ function fromStellar(text, team) {
     const head = /^\s*(if|while)\s+/.exec(s), colon = head && outside(s, ':')[0], cond = colon > 0 && s.slice(head[0].length, colon).trim();
     if (head && !cond) { say(T('{0}: a condition ends with a colon', s.trim().slice(0, 40))); return []; }
     const body = cond ? s.slice(colon + 1) : s, bar = outside(body, '|')[0], then = steps(bar >= 0 ? body.slice(0, bar) : body, deep), els = bar >= 0 ? steps(body.slice(bar + 1), deep) : [];
+    if (cond && ROUNDISH.test(cond) && (head[1] === 'while' || !readRoundList(cond))) { say(T('{0}: rounds are written as {if odd: …} or {if 1,4: …}', `{${head[1]} ${cond}:`)); return []; }
     if (cond && head[1] === 'while') { if (els.length) say(T('A loop has nothing after "|", it is left out.')); return [{loop: cond, body: then}]; }
-    if (cond && !readRoundList(cond) && ROUNDISH.test(cond)) { say(T('{0}: rounds are written as {if odd: …} or {if 1,4: …}', `{if ${cond}:`)); return []; }
     if (cond) { const only = readRoundList(cond); return [{when: only ? roundsCondition(only) : cond, then, els}]; }
     // without a condition the first skill or burst with "?" decides
     let gate = null;
@@ -415,7 +415,7 @@ function fold(words) {
   for (let i = 0; i < n; i += best[i].size * best[i].times) { const {size, times} = best[i], w = words.slice(i, i + size).join(' '); out.push(times > 1 ? `${times}[${w}]` : w); }
   return out;
 }
-/** The same text of Stellar with its repeats folded. Names, notes, conditions and what cannot be read stay as they were written. */
+/** The same text with its repeats folded. Names, notes, conditions and what cannot be read stay as they were written. */
 function shorten(text, team) {
   let out = '', words = [], gap = '', word = '', deep = 0;
   const end = () => { if (word) words.push(word); word = ''; };
@@ -433,9 +433,10 @@ function shorten(text, team) {
 }
 
 const pause = f => f >= 60 && f % 6 === 0 ? `W${f / 60}` : `W${f}f`;
-/** A gcsl round in the notation of Stellar, or null if it cannot be written there. */
-function toStellar(code, team) {
-  const tree = treeOf(code);
+/** A gcsl round in the short notation, or null if it cannot be written there. */
+/** `apart`: a cooldown that has to last goes into a condition of its own, "{if …: …}", instead of "Q?(Nilou E>0.5)". */
+function toStellar(code, team, apart = false) {
+  const tree = typeof code === 'string' ? treeOf(code) : code;
   if (!tree) return null;
   const no = () => { throw new RangeError(); };
   /** What is written after an action that is played only if ready. */
@@ -477,7 +478,7 @@ function toStellar(code, team) {
       } else if (x.loop) { out.push({text: `{while ${x.loop}: ${write(x.body, fieldAfter(x.body, on) === on ? on : null)}}`}); on = fieldAfter([x], on); } else {
         const {who: k, w: kind, time, gate} = readyOf(x.when) || {}, flat = v => v.every(y => y.who === k || y.wait != null), first = x.then[0]?.acts?.[0];
         // a choice of one character, "Q?/N3" or "[Q E]?/[N3 N3]"; a pause needs them on the field already
-        const own = k && x.then[0]?.who === k && partsOf(first || '')?.w === kind && !partsOf(first).soft && partsOf(first).n === 1 && flat(x.then) && flat(x.els) && (x.els[0]?.who || !x.els.length || on === k || time);
+        const own = k && !(apart && gate) && x.then[0]?.who === k && partsOf(first || '')?.w === kind && !partsOf(first).soft && partsOf(first).n === 1 && flat(x.then) && flat(x.els) && (x.els[0]?.who || !x.els.length || on === k || time);
         if (own) {
           const part = v => { const seen = {...visit}; return v.flatMap(y => y.who ? words(k, y.acts, seen) : [pause(y.wait)]); }, w = step(k), a = part(x.then), b = part(x.els);
           w.push(single(a) + softOf({soft: true, time, gate}) + (b.length ? '/' + short(b) : ''));
@@ -520,11 +521,40 @@ function partsOfRounds(rounds, splits = new Set()) {
 }
 /** Are rounds 2–6 the same? They are not in some old rotations, in configs and where a burst is played every second round. */
 const restSame = rounds => rounds.every((c, i) => i < 2 || c === rounds[1]);
-/** Six rounds as one text in the notation of Stellar, or null if it cannot write one of them. Only for rounds that are `restSame`. */
+/** Six rounds as one text in the short notation, or null if it cannot write one of them. Only for rounds that are `restSame`. */
 function rotationText(rounds, team) {
   const text = [...new Set(rounds.slice(0, 2))].map(c => toStellar(c, team));
   return text.includes(null) ? null : text.join('\n\n');
 }
-/** Is this text a rotation in the notation of Stellar for the team? A config, a link and a file are not. */
+/** A tree as round `r` plays it: conditions on the round are decided, waits are gone. `tell` hears about what is written differently, `lose` about what cannot be. */
+function inRound(tree, r, tell, lose) {
+  const go = list => list.flatMap(ungated).flatMap(x => {
+    if (x.who) return [{...x, acts: x.acts.map(a => { const p = partsOf(a); if (!p) lose(a); if (p?.time) tell('wait', '?' + p.time); return p?.time ? joinParts({...p, time: ''}) : a; })}];
+    if (x.loop) { if (/\bround\b|\?/.test(x.loop)) lose(x.loop); return [{...x, body: go(x.body)}]; }
+    if (!x.when) return [x];
+    const only = roundsOf(x.when), {who, w, time, gate} = readyOf(x.when) || {}, ready = `.${who}.${w}.ready`;
+    if (only) return go(roundsIn(only).includes(r) ? x.then : x.els);
+    if (isRounds(gate || '')) return roundsIn(gate).includes(r) ? go([{...x, when: ready}]) : go(x.els);
+    if (time) tell('wait', '?' + time);
+    else if (gate) { const c = restOf(gate); tell('rest', `?(${stellarName(c.who)} ${c.w === 'skill' ? 'E' : 'Q'}>${timeOf(c.f)})`); } else if (/\bround\b|\?/.test(x.when)) lose(x.when);
+    return [{...x, when: time ? ready : x.when, then: go(x.then), els: go(x.els)}];
+  });
+  return go(tree);
+}
+/** The rotation for Stellar Optimizer: {texts, notes, lost}. `texts` are its rotation, or its first rotation and the rest; `lost` is what it has no words for. It plays one text
+ * again and again and does not number the rounds, so rounds that differ by turns are written one after another as one longer rotation. */
+function forStellar(rounds, team) {
+  const notes = [], said = new Set(), note = s => { if (!notes.includes(s)) notes.push(s); }, no = s => { throw new RangeError(s); };
+  const tell = (kind, s) => { if (!said.has(s)) { said.add(s); note(kind === 'wait' ? T('There is no “{0}” there: it is written as “?”, so the action is skipped if it is not ready at once.', s) : T('“{0}” is written as a condition in braces.', s)); } };
+  try {
+    const trees = rounds.map((c, i) => inRound(treeOf(c) || no(T('variables and functions')), i + 1, tell, no)), same = trees.map(codeOf);
+    // the shortest repeat, with the first round apart if it takes that
+    const [from, size] = [[0, 1], [1, 1], [0, 2], [0, 3], [1, 2]].find(([from, size]) => same.every((c, i) => i < from + size || c === same[i - size])) || [0, 6];
+    if (size > 1) note(size === 6 ? T('All 6 rounds are written in a row as one rotation, because there are no numbers of rounds there.') : T('There are no numbers of rounds there. {0} rounds in a row are written as one rotation, so count its time and the number of rotations accordingly.', size));
+    const write = list => toStellar(list.flat(), team, true) ?? no(T('variables and functions'));
+    return {texts: [...from ? [write(trees.slice(0, 1))] : [], write(trees.slice(from, from + size))], notes};
+  } catch (e) { if (e instanceof RangeError) return {texts: [], notes: [], lost: e.message}; throw e; }
+}
+/** Is this text a rotation in the short notation for the team? A config, a link and a file are not. */
 const notStellar = text => /#take\/|^\s*\{\s*"|\b(char|active|add)\b/.test(text);
 const looksStellar = (text, team) => !notStellar(text) && readRounds(text, team).rounds.some(Boolean);
