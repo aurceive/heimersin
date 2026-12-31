@@ -124,9 +124,12 @@ One pull request each, useful alone. First wrong statements, then what every rea
 - Works for Blocks; in Stellar and gcsl text the text of the round is marked.
 - Built differently: a press on a chip does not move the page; the reason and a way to the timeline stand under the keys, and the panel leads back to the rotation. A chip also says why its action was skipped, as far as the page knows: not enough energy and how much there was, not ready, or a condition. What a condition looked at is not recorded.
 
-**5. Where time is lost. Medium to large. Data: to be collected in the engine.** Blocks end when the action ends, the rest is a hatched gap with its reason; every round has a total: "Waiting: 1.3 s, mostly skill cooldown".
+**5. Where time is lost. Built 2026-12-30. Medium to large. Data: collected by the recorder of the engine.** Blocks end when the action ends, the rest is a hatched gap with its reason; every round has a total: "Waiting: 1.3 s, mostly skill cooldown".
 - Block + gap = time to the next press. Every gap over 0.1 s has a reason in words, or honestly "unknown".
-- The random input delay is not called a wait.
+- The random input delay is not called a wait. It is the empty space between two blocks, the same everywhere.
+- Built differently: a switch has a grey block of its own, from its press until the next press is possible, with the letter of what the character does by themselves on entering. Otherwise block + gap left about 0.3 s, and 1 s with Danica, empty and unexplained.
+- The round's waiting and its main reason stand in the line above the lanes; all reasons, round by round, below them.
+- Built differently: a stance that allows only some actions, such as Mizuki's, is told apart from waiting, for the character may fight in it by themselves.
 
 **6. The enemy and true bonuses. Large, may be split. Data: recorded, not passed on.** A fold with the element on the enemy and reactions; bonuses by giver, with exact spans and a height that grows with the bonus.
 - Each heading has its count; both folds are closed on a phone.

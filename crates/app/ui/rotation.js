@@ -110,12 +110,14 @@ function roundField(from, to) {
     {icon: 'copy', text: T('Duplicate'), on: () => put(v => { const p = placeOf(v, path), x = clone(p.node); p.list.splice(i + 1, 0, x); return x; })}];
   const remove = (path, text) => ({icon: 'bin', text, bad: true, on: () => put(v => { const p = placeOf(v, path); p.list.splice(p.i, 1); return null; })});
   const turnMenu = (b, path, e, list, i) => openMenu(b, [...keys.filter(k => k !== e.who).map(k => ({face: face(k, 'round'), text: T('Give to {0}', character(k).name), on: () => put(v => { placeOf(v, path).node.who = k; })})), null, ...steps(path, list, i), remove(path, T('Remove the turn'))], {label: character(e.who).name});
+  /** Remove an action; the focus goes to the nearest key left, or to the card. */
+  const cutAct = (path, j) => { put(v => { placeOf(v, path).node.acts.splice(j, 1); }); ($(`${id}-a${path}-${j}`) || $(`${id}-a${path}-${j - 1}`) || $(id + '-box')?.querySelector('.act') || $(id + '-box'))?.focus({preventScroll: true}); };
   const actMenu = (b, path, j, a, n) => {
     const x = partsOf(a), acts = f => put(v => { f(placeOf(v, path).node.acts); }), set = y => acts(v => { v[j] = joinParts({...x, ...y}); });
     openMenu(b, [...x?.w === 'attack' ? Array.from({length: Math.max(6, x.n)}, (_, k) => ({text: T('N') + (k + 1), now: x.n === k + 1, on: () => set({n: k + 1})})) : [],
       ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft && !x.time, on: () => set({soft: !x.soft || !!x.time, time: ''})}, {text: T('Wait until it is ready, at most…'), now: !!x.time, on: () => askWait(x.time || '1', time => set({soft: true, time}))}] : [], null,
       ...j > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => acts(v => moved(v, j, j - 1))}] : [], ...j < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => acts(v => moved(v, j, j + 1))}] : [],
-      {icon: 'bin', text: T('Remove'), bad: true, on: () => acts(v => v.splice(j, 1))}], {label: sign(a)[1]});
+      {icon: 'bin', text: T('Remove'), bad: true, on: () => cutAct(path, j)}], {label: sign(a)[1]});
   };
   const newMenu = b => {
     const v = tree(), k = spot(v).node?.who || turnsIn(v).at(-1)?.who || keys[0], add = x => put(v => { drop(v, x); return x.then || x; });
@@ -138,7 +140,7 @@ function roundField(from, to) {
   const turn = (e, path, list, i, here) => h('span', {class: 'turn' + (keys.includes(e.who) ? '' : ' odd') + (here === path ? ' here' : ''), style: tint(e.who, keys), draggable: 'true', ...target(path),
     onclick: x => { x.stopPropagation(); if (x.target.closest('button')) return; spots[id] = path; show(); }, ondragstart: x => { x.stopPropagation(); drag = path; x.dataTransfer.effectAllowed = 'move'; x.dataTransfer.setData('text/plain', ''); }, ondragend: () => { drag = null; }},
     h('button', {type: 'button', id: `${id}-t${path}`, class: 'turn-who', 'aria-haspopup': 'true', onclick: x => turnMenu(x.currentTarget, path, e, list, i)}, face(e.who, 'round'), h('b', {}, character(e.who).name)),
-    e.acts.map((a, j) => { const [t, n] = sign(a); return h('button', {type: 'button', id: `${id}-a${path}-${j}`, class: 'act', 'data-chip': `${path}|${j}`, title: n, 'aria-label': n, 'aria-haspopup': 'true', onclick: x => { lightKey(x.currentTarget); actMenu(x.currentTarget, path, j, a, e.acts.length); }, onkeydown: x => { if (x.key === 'Delete') { x.stopPropagation(); put(v => { placeOf(v, path).node.acts.splice(j, 1); }); } }}, t); }),
+    e.acts.map((a, j) => { const [t, n] = sign(a); return h('button', {type: 'button', id: `${id}-a${path}-${j}`, class: 'act', 'data-chip': `${path}|${j}`, title: n, 'aria-label': n, 'aria-haspopup': 'true', onclick: x => { lightKey(x.currentTarget); actMenu(x.currentTarget, path, j, a, e.acts.length); }, onkeydown: x => { if (x.key === 'Delete') { x.stopPropagation(); cutAct(path, j); } }}, t); }),
     !e.acts.length && h('span', {class: 'dim small'}, T('no actions yet')));
   const blocks = (list, at, here) => list.map((x, i) => {
     const path = at + i;

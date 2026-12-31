@@ -166,7 +166,7 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
     let mut on = String::new();
     let mut line: Vec<Value> = vec![];
     // the number of a press, to which its hits refer; that of a switch comes before the switch itself
-    let (mut last, mut switch): (Option<usize>, _) = (None, Value::Null);
+    let (mut last, mut switch): (Option<usize>, _) = (None, json!({}));
     for v in &log {
         match v["ev"].as_str() {
             Some("press") => match last.take() {
@@ -174,12 +174,15 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
                     line[i]["id"] = v["cause"].clone();
                     // which action of the program's text it is, from 0: `attack:3` counts as three
                     line[i]["place"] = v["place"].clone();
+                    line[i]["lost"] = v["lost"].clone();
                 }
-                None => switch = v["cause"].clone(),
+                None => switch = v.clone(),
             },
             Some("swap") => {
                 on = v["to"].as_str().unwrap_or("").into();
-                line.push(json!({"f": v["f"], "swap": on, "id": switch.take()}));
+                // `at` is the press, `f` the moment the character is on the field
+                line.push(json!({"f": v["f"], "swap": on, "id": switch["cause"], "at": switch["f"], "lost": switch["lost"]}));
+                switch = json!({});
             }
             // навык, который герой делает сам при выходе, — не нажатие
             Some("action") if v["action"] != "swap" => {

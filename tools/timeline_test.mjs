@@ -8,8 +8,8 @@ const [text, whyText, linkText, stellarText, rotationText] = ['timeline.js', 'wh
 const pickFrom = (text, start) => { const at = text.indexOf('\n' + start); assert(at >= 0, start); return text.slice(at + 1).split(/\n(?=\S)(?!\})/)[0]; };
 const pick = start => pickFrom(text, start), pickWhy = start => pickFrom(whyText, start);
 const box = vm.createContext({T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]), character: k => ({name: k.toUpperCase()})});
-vm.runInContext([...['const KEYS =', 'function keyName(', 'function roundSpans(', 'function roundGap(', 'function spanList('].map(pick), ...['function reasons(', 'const aboutHits =', 'function nextPick(', 'function bonusesOf('].map(pickWhy), 'this.x = {roundSpans, roundGap, spanList, reasons, aboutHits, nextPick, bonusesOf};'].join('\n'), box);
-const {roundSpans, roundGap, spanList, reasons, aboutHits, nextPick, bonusesOf} = box.x, plain = x => JSON.parse(JSON.stringify(x));
+vm.runInContext([...['const KEYS =', 'const GAP =', 'const freeAt =', 'function waitsOf(', 'const lostBy =', 'function keyName(', 'function roundSpans(', 'function roundGap(', 'function spanList('].map(pick), ...['function reasons(', 'const aboutHits =', 'function nextPick(', 'function bonusesOf('].map(pickWhy), 'this.x = {waitsOf, lostBy, roundSpans, roundGap, spanList, reasons, aboutHits, nextPick, bonusesOf};'].join('\n'), box);
+const {waitsOf, lostBy, roundSpans, roundGap, spanList, reasons, aboutHits, nextPick, bonusesOf} = box.x, plain = x => JSON.parse(JSON.stringify(x));
 
 // rounds of 100 frames: 'a E Q, b N' is who presses what
 const KEY = {E: {action: 'skill'}, H: {action: 'skill', params: {hold: 1}}, Q: {action: 'burst'}, N: {action: 'attack'}, D: {action: 'dash'}};
@@ -29,6 +29,13 @@ assert.deepEqual(gap('a Q E', 'a E Q'), ['skills and bursts in another order']);
 const [one, two] = roundSpans(fight('a N N N', 'a E'));
 assert.deepEqual(plain(one.acts.map(x => [x.t, x.n, x.a, x.b])), [['N', 3, 0, 100]]);
 assert.equal(two.len, 100);
+// time lost: b's burst waited 30 frames for energy after 5 of input delay; a wait before a switch belongs to the character who leaves
+const slow = {closed: [200], end: 200, line: [{f: 0, char: 'a', action: 'skill', id: 1}, {f: 62, at: 50, swap: 'b', id: 2, lost: {delay: 5, swap: 3}}, {f: 120, char: 'b', action: 'burst', id: 3, lost: {delay: 5, energy: 20, burst: 10}}]};
+assert.deepEqual(plain(waitsOf(slow).map(g => [g.who, g.from, g.to, g.sum, g.on])), [['a', 42, 45, 3, 'b'], ['b', 85, 115, 30, null]]);
+assert.deepEqual(plain(lostBy(waitsOf(slow))), [['energy', 20], ['burst', 10], ['swap', 3]]);
+assert.deepEqual(plain(roundSpans(slow)[0].acts.map(x => [x.a, x.b])), [[0, 42], [120, 200]]);
+slow.line[1].lost.swap = 12;
+assert.deepEqual(plain(roundSpans(slow)[0].acts.map(x => [x.b, x.till])), [[33, 50], [200, 200]]);
 // why: b's hit in the second round was set off by a's attack; another came from the switch to b, and one from nothing known
 const long = fight('a E N N, b Q', 'a E, b N');
 long.line.forEach((e, i) => { e.id = i + 1; });

@@ -7,7 +7,7 @@ use std::collections::HashMap;
 
 use super::event::{Args, Ev, REACTION_EVENTS};
 use super::mods::Kind;
-use super::types::{Element, Stats, TargetRef, st};
+use super::types::{Action, Element, Failure, Stats, TargetRef, st};
 use super::Sim;
 use crate::gcsl::names::hex;
 
@@ -21,6 +21,16 @@ pub struct Trace {
     snaps: Option<HashMap<(usize, i32), Map<String, Value>>>,
     /// Which action renewed each status last: by its key, whose it is and the action.
     renewed: HashMap<String, Vec<(Option<usize>, u32)>>,
+    /// Frames without a press since the last one, by reason, and frames of pauses written in the program.
+    idle: Vec<(&'static str, i32)>,
+    pause: i32,
+    /// The next action was already asked for while the animation of the last one did not allow it. Some animations end at once when a kit says so,
+    /// and then their length says nothing about the time lost.
+    locked: bool,
+    /// Why the last press was not possible.
+    failure: Option<Failure>,
+    /// The time lost before the press that begins now.
+    lost: Vec<(&'static str, i32)>,
     /// The gives, as in `snaps`, for what is added to the attack itself: character, name of the attack, target, gives. It is written down when the attack lands,
     /// for the hit changes what these bonuses look at, and taken when its damage is told.
     lands: Vec<(usize, String, TargetRef, Map<String, Value>)>,
@@ -195,6 +205,47 @@ impl Sim {
             c.sets.push(ModSet { f, on, key: key.to_string(), dur, cause });
         }
     }
+    /// The next press waits one more frame: for `why`, or for what refused it.
+    pub(super) fn note_idle(&mut self, why: Option<&'static str>) {
+        let locked = why.is_none() && self.run_first().is_none_or(|a| self.is_animation_locked(a));
+        let Some(t) = self.trace.as_mut().filter(|t| t.snaps.is_some()) else { return };
+        if locked {
+            t.locked = true;
+            return;
+        }
+        let why = why.unwrap_or(match t.failure {
+            Some(Failure::SkillCd) => "skill",
+            Some(Failure::BurstCd) => "burst",
+            Some(Failure::InsufficientEnergy) => "energy",
+            Some(Failure::InsufficientStamina) => "stamina",
+            Some(Failure::DashCd) => "dash",
+            Some(Failure::SwapCd) => "swap",
+            // the kit itself refused: a stance goes on, or something is not there yet
+            Some(Failure::None | Failure::CharacterDeceased) => "state",
+            None => "unknown",
+        });
+        match t.idle.iter_mut().find(|x| x.0 == why) {
+            Some(x) => x.1 += 1,
+            None => t.idle.push((why, 1)),
+        }
+    }
+    pub(super) fn note_pause(&mut self, frames: i32) {
+        if let Some(t) = self.trace.as_mut().filter(|t| t.snaps.is_some()) {
+            t.pause += frames;
+        }
+    }
+    /// The action is pressed now: the time since the last one allowed it, by reason. A pause in the program is lost only as far as the
+    /// animation of the last action was over by then.
+    pub(super) fn note_lost(&mut self, next: Action) {
+        let free = if self.trace.as_ref().is_some_and(|t| t.snaps.is_some()) { self.free_for(next) } else { return };
+        let Some(t) = self.trace.as_mut() else { return };
+        let mut out = std::mem::take(&mut t.idle);
+        let free = if std::mem::take(&mut t.locked) { 0 } else { free };
+        let left = (free - out.iter().map(|x| x.1).sum::<i32>()).max(0);
+        let pause = std::mem::take(&mut t.pause).min(left);
+        out.extend([("pause", pause), ("unknown", left - pause)].into_iter().filter(|x| x.1 > 0));
+        t.lost = out;
+    }
     /// The effect behind this status was called or renewed by what runs now.
     pub(super) fn note_renewed(&mut self, on: Option<usize>, key: &str) {
         let by = self.end.cause.by;
@@ -246,8 +297,14 @@ impl Sim {
         }
         // the number of the action, to which `cause` of a hit refers
         self.subscribe(Ev::ActionExec, "ledger", (), |sim, _, _| {
-            let m = json!({"cause": sim.end.cause.by, "place": sim.end.place.0});
+            let lost: Map<String, Value> = sim.trace.as_mut().map(|t| std::mem::take(&mut t.lost)).unwrap_or_default().into_iter().map(|(k, n)| (k.into(), json!(n))).collect();
+            let m = json!({"cause": sim.end.cause.by, "place": sim.end.place.0, "lost": lost});
             sim.trace_emit("press", m.as_object().unwrap().clone());
+        });
+        self.subscribe(Ev::ActionFailed, "ledger", (), |sim, a, _| {
+            if let (Args::ActionFailed { failure, .. }, Some(t)) = (a, sim.trace.as_mut()) {
+                t.failure = Some(*failure);
+            }
         });
         self.subscribe(Ev::EnemyDamage, "ledger", (), |sim, a, _| {
             let Args::Damage { target, atk, amount } = a else { return };
