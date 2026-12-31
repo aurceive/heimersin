@@ -50,20 +50,20 @@ dew comes. Slithering takes 18.15 stamina a second and picks up Seeds of Deceit.
 half that of the usual gathering, plus 10 % of that for every 100 of Elemental Mastery above 500, 50 % at most: 0.5 to 0.75. Both fill the same dew. The usual
 gathering, one dew in 146 frames, lasts 149 frames after a Lunar-Bloom; after that A4 goes on alone.
 
-**Measured** on three recordings of the user (2026-12-31, 60 frames a second, Nefer C0), by the height of the filled part of the moon in the dew bar. The third one shows
-Elemental Mastery:
+**Measured** on four recordings of the user (2026-12-31, 60 frames a second, Nefer C0), by the height of the filled part of the moon in the dew bar. The third and
+the fourth show Elemental Mastery:
 
-| Gathering | Speed on the first two | Speed on the third | The formula |
+| Gathering | Speed on the first two | Mastery 914 | Mastery 361 |
 | --- | --- | --- | --- |
-| Usual | 1 (6.0 to 6.2 frames for a row of pixels) | 1 (6.0 to 6.2) | 1 |
-| A4 alone, after the usual one was over | 0.70 to 0.71, mastery not shown | 0.70, mastery 914 | 0.707 |
-| Both | 1.7 to 1.8 | 1.67 to 1.68, mastery mostly 874 | 1.69 |
+| Usual | 1 (6.0 to 6.2 frames for a row of pixels) | 1 (6.0 to 6.2) | 1 (6.1) |
+| A4 alone, after the usual one was over | 0.70 to 0.71, mastery not shown | 0.70; the formula gives 0.707 | 0.50 (12.3); the formula gives 0.5 |
+| Both | 1.7 to 1.8 | 1.67 to 1.68 at 874; the formula gives 1.69 | 1.49 to 1.51 at 291 to 321; the formula gives 1.5 |
 
 - **They add up,** and A4 works without the usual gathering.
 - **It stops 5 s after the Lunar-Bloom** although she slithers on.
 - **It is not limited to half a dew:** from one Lunar-Bloom it gave about 0.9 of a dew over two slithers, so with the usual gathering she performed twice.
-- **The pull request does not fit:** it gives 0.41 at a mastery of 914. Neither does a base speed of 1, as the text of the talent can be read: 1.41.
-- **Not measured:** a mastery of 500 or less and the limit at 1000. Whether it grows evenly, as here, or by whole hundreds cannot be told at 914: 0.707 or 0.70.
+- **The pull request does not fit:** it gives 0.41 at a mastery of 914 and nothing at 361. Neither does a base speed of 1, as the text of the talent can be read: 1.41 and 1.
+- **Not measured:** the limit at a mastery of 1000. Whether it grows evenly, as here, or by whole hundreds cannot be told at 914: 0.707 or 0.70.
 
 ## Seeds of Deceit
 
