@@ -106,6 +106,14 @@ the rotation and in the calculation. ananke now plays Lumine only.
 - **An own team can keep several named rotations, and one of them is chosen** (2026-12-29). They share the characters, the gear, the energy and the
   input delay, and every one shows its DPS. All numbers of the team, its card and the copied config belong to the chosen one. A variant is still a
   copy of the whole team, for another gear. Why not variants for both: a change of gear had to be repeated in every copy.
+- **A rotation is edited like a document: Save, Save as new, Discard** (the user, 2026-12-31), as the multi-targets in the user's fork of Genshin
+  Optimizer. Changes are kept at once and outlive the page, and the saved version waits beside them. "Save as new" moves the changes to a new rotation. A rotation
+  that comes whole to an empty place is saved as it comes. Unlike the fork: the DPS, links and the search use the changes at once, because the page exists to show what
+  a change does; and nothing is asked on leaving or discarding, because nothing is lost and Discard can be undone.
+- **Every rotation has its own Undo** (the user, 2026-12-31). Choosing, adding, naming, saving and deleting a rotation are no steps; a deleted one
+  can be put back from "Add a rotation" until the team is left. The gear is shared, so its steps are
+  taken back from any rotation, in the order of time. Why not a separate Undo for the gear: replacing a character rewrites the turns of all rotations. A rotation that
+  was edited after that keeps its edits when the replacement is undone elsewhere, and only its turns go to the one who is back.
 - A ranking on your own stats needs rules for how much stats are rebalanced when a weapon changes. The user will describe them (В9).
 - **Lapik,** a separate solver, is to pick artifacts from the inventory for the whole team and prove that nothing is better. It needs
   only the damage formula ([journal.md](journal.md)). A quick pick without proof already works.

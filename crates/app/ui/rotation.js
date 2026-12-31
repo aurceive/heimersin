@@ -157,7 +157,7 @@ function roundField(from, to) {
   };
   const simple = tree(), on = k => looks.includes(k) || k === 'gcsl' && !simple, area = {}, ink = {}, notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true}), ours = h('p', {class: 'dim small', hidden: true}); // `ours`: a wait after "?", which Stellar itself drops with its whole word
   const tell = list => { const w = /\?[\d.]+f?/.exec(code())?.[0]; ours.hidden = !w; ours.textContent = w ? T('A wait such as “{0}” works only here. Stellar Optimizer leaves out the whole action, so write “?” there.', w) : ''; notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
-  const own = ed.id + id, short = h('button', {type: 'button', id: id + '-short', class: 'quiet small', hidden: true, title: T('Folds the repeats: CA D CA D becomes 2[CA D]'), onclick: () => {
+  const own = [ed.id, idNow(ed.model), id].join(), short = h('button', {type: 'button', id: id + '-short', class: 'quiet small', hidden: true, title: T('Folds the repeats: CA D CA D becomes 2[CA D]'), onclick: () => {
     const e = area.stellar;
     // as if it was typed, so that Ctrl+Z in the field brings the long text back
     const long = e.value, type = s => { e.focus(); e.select(); if (!document.execCommand('insertText', false, s)) { e.value = s; e.dispatchEvent(new Event('input')); } }, s = shorten(long, keys);
@@ -218,35 +218,76 @@ function readRound(model, {from, to}, href) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Several rotations of the team
+// Several rotations of the team. A rotation is edited like a document, after the multi-targets of the user's fork of Genshin
+// Optimizer: changes are kept at once, but the saved version stays until Save, and "Save as new" leaves it as it was.
 
 const sides = new Map(); // damage of rotations that were played: the mean, or nothing if it cannot be played
 const sideOf = i => { const r = ed.model.rotations[i]; return r.rounds ? {...ed.model, rounds: r.rounds} : ed.model; };
 const sideKey = (m, lag) => flat(played(m)) + lag;
 /** Everything that belongs to the rotation on the screen starts anew with another one. */
 function turnTo(f) {
-  for (const x of [spots, written]) for (const k in x) delete x[k];
+  for (const k in spots) delete spots[k];
   ed.writing = false;
-  change(f);
+  manage(f);
 }
-/** The rotations to choose from; for a team with one, only the button that adds another. */
+/** Are the rotations shown by name? The only one has a name if it was given one or is left of several. */
+const tabbed = m => several(m) || !!rotationNow(m).name;
+const renameRotation = (r = rotationNow(ed.model)) => { const e = ed; askName(T('Rotation name'), r.name, 60, name => { if (ed === e) manage(m => { const x = m.rotations.find(x => x.id === r.id); if (x) x.name = name; }); }); };
+function saveRotation() {
+  if (unsaved(ed.model)) manage(m => { rotationNow(m).saved = [...m.rounds]; });
+}
+/** The changes go to the new rotation, and this one is again as it was saved. */
+function saveAsNew() {
+  const e = ed;
+  turnTo(m => { const r = rotationNow(m), rounds = m.rounds; m.rounds = [...r.saved]; addRotation(m, [...rounds], r.name && nextName(m, r.name)); });
+  const r = rotationNow(e.model);
+  say(T('Saved as “{0}”', r.name), T('Rename'), () => { if (ed === e) renameRotation(r); });
+}
+const discardChanges = () => { for (const k in spots) delete spots[k]; change(m => { m.rounds = [...rotationNow(m).saved]; }); };
+/** Whether the rotation on the screen is saved, and what can be done about it. */
+function savesBar() {
+  const m = ed.model, dirty = unsaved(m), then = (f, id) => () => { f(); $(id)?.focus(); };
+  if (!dirty && unwritten(m.rounds)) return h('span', {id: 'ed-saves', hidden: true});
+  return h('div', {id: 'ed-saves', class: 'row saves', role: 'group', 'aria-label': T('Saving the rotation')}, h('span', {class: 'small save-state'}, h('span', {class: 'draft' + (dirty ? '' : ' off')}, T('Unsaved changes')), h('span', {class: 'dim' + (dirty ? ' off' : '')}, T('Saved'))),
+    h('button', {id: 'ed-save', type: 'button', disabled: !dirty, title: 'Ctrl+S', onclick: then(saveRotation, 'ed-save-new')}, T('Save')),
+    m.rotations.length < MOST_ROTATIONS && h('button', {id: 'ed-save-new', type: 'button', title: T('Makes a new rotation of what is on the screen. This one stays as it was saved.'), onclick: then(saveAsNew, 'ed-save-new')}, T('Save as new')),
+    h('button', {id: 'ed-discard', type: 'button', disabled: !dirty, title: T('Back to the saved version. You can undo this.'), onclick: then(discardChanges, 'ed-save-new')}, T('Discard')));
+}
+/** While somebody is typing, only this is drawn anew. */
+function drawSaves() {
+  $('ed-saves')?.replaceWith(savesBar());
+  ed.model.rotations.forEach((r, i) => { const x = $('ed-draft' + i); if (x) x.hidden = !unsaved(ed.model, r); });
+}
+/** The rotations to choose from and the saving of the chosen one; for a team with one, no tabs. */
 function rotationPicker() {
   const e = ed, m = e.model, list = m.rotations, now = chosenOf(m);
+  const blank = () => turnTo(m => addRotation(m, Array(6).fill('')));
+  // a deleted one can be put back until the team is left; its steps of Undo are still there
+  const putBack = (r, at) => {
+    if (!e.removed.includes(r)) return;
+    if (e.model.rotations.length >= MOST_ROTATIONS) return say(T('A team has at most {0} rotations.', MOST_ROTATIONS));
+    e.removed = e.removed.filter(x => x !== r);
+    // an imported team may have taken its id
+    if (e.model.rotations.some(x => x.id === r.id)) r.id = newId();
+    if (e.model.rotations.some(x => x.name === r.name)) r.name = nextName(e.model, r.name);
+    turnTo(m => { const i = Math.min(at, m.rotations.length); m.rotations.splice(i, 0, r); chooseRotation(m, i); });
+  };
   const add = b => {
     const others = (stacks().find(s => s.id === teamId(m.characters.map(x => x.key)))?.v || []).filter(x => x.id !== e.id && x.model.rounds.length);
-    openMenu(b.currentTarget, [...m.rounds.some(c => c.trim()) ? [{icon: 'copy', text: T('A copy of this one'), on: () => turnTo(m => addRotation(m, [...m.rounds]))}] : [], {icon: 'plus', text: T('An empty one'), on: () => turnTo(m => addRotation(m, Array(6).fill('')))},
-      ...others.length ? [null, T('From your other variants'), ...others.map(x => ({text: x.name, note: x.rating ? int(x.rating.mean) : '', on: () => turnTo(m => addRotation(m, unpack(x.model).rounds))}))] : []], {label: T('Add a rotation')});
+    openMenu(b.currentTarget, [...!unwritten(m.rounds) ? [{icon: 'copy', text: T('A copy of this one'), on: () => turnTo(m => addRotation(m, [...m.rounds]))}] : [], {icon: 'plus', text: T('An empty one'), on: blank},
+      ...others.length ? [null, T('From your other variants'), ...others.map(x => ({text: x.name, note: x.rating ? int(x.rating.mean) : '', on: () => turnTo(m => addRotation(m, unpack(x.model).rounds))}))] : [],
+      ...e.removed.length ? [null, T('Put back a deleted one'), ...e.removed.map(r => ({icon: 'undo', text: r.name, on: () => putBack(r, m.rotations.length)}))] : []], {label: T('Add a rotation')});
   };
-  const more = b => openMenu(b.currentTarget, [{icon: 'pencil', text: T('Rename'), on: () => askName(T('Rotation name'), list[now].name, 60, name => { if (ed === e) change(m => { m.rotations[chosenOf(m)].name = name; }); })},
-    {icon: 'bin', text: T('Delete'), bad: true, on: () => {
-      const {name} = list[now], names = list.map(r => r.name), rounds = [...m.rounds];
+  const more = b => openMenu(b.currentTarget, [{icon: 'pencil', text: T('Rename'), on: () => renameRotation()},
+    ...several(m) ? [{icon: 'bin', text: T('Delete'), bad: true, on: () => {
+      const r = {...list[now], rounds: [...e.model.rounds]};
       turnTo(m => removeRotation(m, now));
-      say(T('Deleted: {0}', name), T('Undo'), () => { if (ed === e) turnTo(m => { m.rotations ||= [{name: names[now ? 0 : 1]}]; const i = Math.min(now, m.rotations.length); m.rotations.splice(i, 0, {name, rounds}); chooseRotation(m, i); }); });
-    }}], {label: T('Actions')});
-  const plus = (!list || list.length < MOST_ROTATIONS) && h('button', {id: 'ed-rot-add', type: 'button', class: 'quiet', 'aria-haspopup': 'true', onclick: add}, icon('plus'), T('Add a rotation'));
-  if (!list) return plus;
-  return h('div', {class: 'row rotations'}, h('div', {class: 'row', role: 'group', 'aria-label': T('Rotations of the team')}, list.map((r, i) => h('span', {class: 'rotation-tab'}, h('button', {id: 'ed-rot' + i, type: 'button', class: 'press', title: r.name, 'aria-pressed': String(i === now), onclick: () => { if (i !== now) turnTo(m => chooseRotation(m, i)); }}, h('span', {class: 'cut'}, r.name), h('b', {id: 'ed-side' + i, class: 'num dim'})),
-    i === now && tool('dots', T('Rename or delete “{0}”', r.name), more, {id: 'ed-rot-more', 'aria-haspopup': 'true'})))), plus);
+      e.removed.push(r);
+      say(T('Deleted: {0}', r.name), T('Undo'), () => { if (ed === e) putBack(r, now); });
+    }}] : []], {label: T('Actions')});
+  const plus = list.length < MOST_ROTATIONS && h('button', {id: 'ed-rot-add', type: 'button', class: 'quiet', 'aria-haspopup': 'true', onclick: add}, icon('plus'), T('Add a rotation'));
+  return h('div', {class: 'row rotations'}, tabbed(m) && h('div', {class: 'row', role: 'group', 'aria-label': T('Rotations of the team')}, list.map((r, i) => h('span', {class: 'rotation-tab'}, h('button', {id: 'ed-rot' + i, type: 'button', class: 'press', title: r.name, 'aria-pressed': String(i === now), onclick: () => { if (i !== now) turnTo(m => chooseRotation(m, i)); }}, h('span', {class: 'cut'}, r.name), h('span', {id: 'ed-draft' + i, class: 'draft', title: T('Unsaved changes'), hidden: !unsaved(m, r)}, h('span', {class: 'unseen'}, T('Unsaved changes'))), h('b', {id: 'ed-side' + i, class: 'num dim'})),
+    i === now && tool('dots', T('Rename or delete “{0}”', r.name), more, {id: 'ed-rot-more', 'aria-haspopup': 'true'})))), plus, savesBar());
 }
 /** The damage of every rotation beside its name. Those that are not chosen are played after the chosen one. */
 function drawRotations() {
@@ -291,14 +332,13 @@ async function ready4(keys) {
     whose own build differs. Several rotations share the builds, so there nobody's changes. */
 function comingBuilds(m, builds, start) {
   const bare = ({linked, picked, off, ...x}) => x, same = (x, y) => y && sameBuild(bare(x), bare(y)), of = x => builds.find(y => y.key === x.key), other = m.characters.filter(x => !same(x, of(x)));
-  const take = other.filter(x => !m.rotations && !x.linked && of(x) && same(x, start.get(x.key))).map(x => x.key);
+  const take = other.filter(x => !several(m) && !x.linked && of(x) && same(x, start.get(x.key))).map(x => x.key);
   return {take, stay: other.map(x => x.key).filter(k => !take.includes(k))};
 }
 /** Take a ready rotation, with the builds that come with it. */
 function useReady(x, {take}) {
-  const e = ed, before = JSON.stringify(e.model);
-  change(m => { x.use(m); m.characters = m.characters.map(y => take.includes(y.key) ? {...clone(x.builds.find(z => z.key === y.key)), ...y.off && {off: y.off}, ...'linked' in y && {linked: y.linked}} : y); });
-  if (take.length) say(T('Builds came with the rotation: {0}', teamNames(take)), T('Undo'), () => { if (ed === e && e.past.at(-1) === before) undo(); });
+  const e = ed, step = change(m => { bring(m, x.use); m.characters = m.characters.map(y => take.includes(y.key) ? {...clone(x.builds.find(z => z.key === y.key)), ...y.off && {off: y.off}, ...'linked' in y && {linked: y.linked}} : y); });
+  if (take.length) say(T('Builds came with the rotation: {0}', teamNames(take)), T('Undo'), () => takeBack(e, step));
 }
 /** Take only the rotation from a config of the same team: its other rotations and the gear stay. */
 function importRotation() {
@@ -306,7 +346,7 @@ function importRotation() {
   takeDialog(T('Import a rotation'), T('The notation of Stellar for this team, or a whole gcsim config. It goes into the chosen rotation. The gear and the other rotations stay.'), v => {
     if (ed !== e) return;
     if (names(v.model) !== names(e.model)) throw new Error(T('This is a rotation of another team: {0}.', teamNames(v.model.characters.map(x => x.key))));
-    change(m => { m.rounds = unpack(v.model).rounds; });
+    change(m => bring(m, m => { m.rounds = unpack(v.model).rounds; }));
     if (v.notes?.length) say(v.notes.join('. '));
   }, e.model);
 }
@@ -323,6 +363,6 @@ function beginRotation() {
   return h('section', {class: 'card begin'}, h('div', {class: 'begin-in'},
     way('first', [line(0, 84), line(1, 64), line(2, 48)], T('Find a rotation'), T('The search plays thousands of rotations in this browser and keeps the best.'), searchEdited),
     h('div', {class: 'ways'}, way('tall-way', h('span', {class: 'turns'}, few.map((k, i) => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), (i ? [T('N') + 2, T('C')] : [T('E'), 'Q']).map(t => h('span', {class: 'act'}, t))))), T('Write it myself'), T('Characters and keys, press by press.'), () => { e.writing = true; drawEditor(); $('ed-round0-box')?.focus(); }),
-      way('tall-way', h('span', {class: 'turns'}, keys.map(k => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), h('span', {class: 'act'}, T('E')), h('span', {class: 'act'}, 'Q' + '?')))), T('Everyone uses skill and burst'), T('A simple start to change later.'), () => change(m => { m.rounds = m.rounds.map(() => write(keys.map(k => ({who: k, acts: ['skill', 'burst?']})))); }))),
-    way('', icon('download'), T('Paste a rotation'), T('In the notation of Stellar for this team, or a whole gcsim config.'), ed.model.rotations ? importRotation : importHere), box));
+      way('tall-way', h('span', {class: 'turns'}, keys.map(k => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), h('span', {class: 'act'}, T('E')), h('span', {class: 'act'}, 'Q' + '?')))), T('Everyone uses skill and burst'), T('A simple start to change later.'), () => change(m => bring(m, m => { m.rounds = m.rounds.map(() => write(keys.map(k => ({who: k, acts: ['skill', 'burst?']})))); })))),
+    way('', icon('download'), T('Paste a rotation'), T('In the notation of Stellar for this team, or a whole gcsim config.'), several(ed.model) ? importRotation : importHere), box));
 }

@@ -82,10 +82,10 @@ function unpick(x) {
 /** A choice on the page: for one character, or for everyone it is possible for. */
 const link1 = x => { if (!geared(x.key)) return; x.linked = true; if (!fromMine(x)) { delete x.picked; syncMine(x); } };
 function setSource(on, k) {
-  const e = ed, was = new Map(e.model.characters.map(x => [x.key, buildSum(x)])), before = JSON.stringify(e.model);
-  change(m => { for (const x of m.characters) if (!k || x.key === k) { if (on) link1(x); else x.linked = false; } });
+  const e = ed, was = new Map(e.model.characters.map(x => [x.key, buildSum(x)]));
+  const step = change(m => { for (const x of m.characters) if (!k || x.key === k) { if (on) link1(x); else x.linked = false; } });
   const lost = e.model.characters.filter(x => was.get(x.key) !== buildSum(x)).map(x => x.key);
-  if (lost.length) say(T('The build is taken from the inventory: {0}', teamNames(lost)), T('Undo'), () => { if (ed === e && e.past.at(-1) === before) undo(); });
+  if (lost.length) say(T('The build is taken from the inventory: {0}', teamNames(lost)), T('Undo'), () => takeBack(e, step));
 }
 
 /** Linked characters of the open team follow the inventory. It is not a step of Undo: there is nothing to go back to. */

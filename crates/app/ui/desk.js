@@ -1,7 +1,7 @@
 'use strict';
 // A team's page, #edit/<variant>/<tab>: a workbench, laid out after Stellar Optimizer (docs/interface.md). It has tabs for the
-// team, every character and the rotation. There is nothing to open for editing and nothing to save: every change is kept at
-// once, the damage follows, and Undo or the way back to the start take changes back. The state and its calculation are in edit.js.
+// team, every character and the rotation. There is nothing to open for editing, and every change is kept at
+// once; saving is only for a rotation, to have a version to go back to. the damage follows, and Undo or the way back to the start take changes back. The state and its calculation are in edit.js.
 
 // ---------------------------------------------------------------------------------------------
 // Keeping
@@ -168,7 +168,7 @@ function drawStatus() {
     h('nav', {class: 'tabs', 'aria-label': T('Team')}, to('', icon('team'), h('span', {}, T('Team'))), e.model.characters.map(x => to(x.key, face(x.key, 'round'), h('span', {}, character(x.key).name))),
       keys.length > 0 && keys.length < SLOTS && tool('plus', T('Add a character'), () => chooseCharacter(keys.length), {id: 'ed-more'}), keys.length > 0 && [to('rotation', icon('sort'), h('span', {}, T('Rotation'))), to('analysis', icon('tune'), h('span', {}, T('Analysis')))]),
     h('div', {class: 'desk-dps'}, h('div', {class: 'row'}, h('span', {class: 'row', 'aria-live': 'polite'},  h('b', {class: 'dps' + (old || e.busy && r ? ' old' : '')}, r ? whole ? int(r.mean) : T('unplayable') : '—'), !r && h('span', {class: 'dim num small'}, 'DPS')),
-    h('span', {class: 'row tight'}, tool('undo', T('Undo'), undo, {id: 'ed-undo', disabled: !e.past.length}), tool('redo', T('Redo'), redo, {id: 'ed-redo', disabled: !e.next.length}),
+    h('span', {class: 'row tight'}, tool('undo', T('Undo'), undo, {id: 'ed-undo', disabled: !canTravel(e, e.past)}), tool('redo', T('Redo'), redo, {id: 'ed-redo', disabled: !canTravel(e, e.next)}),
       tool('dots', T('More'), b => openMenu(b.currentTarget, [
         {icon: 'people', text: T('Choose the whole team'), on: chooseTeam}, ...ed.model.characters.length ? [{icon: 'image', text: T('Team card'), on: wholeTeamCard}] : [], ...unworn().length ? [{icon: 'check', text: T('Put the picked artifacts on'), on: () => putOnDialog(unworn())}] : [], {icon: 'download', text: T('Import a team'), on: importHere}, ...moved ? [null, {icon: 'undo', text: T('Back to the start of this visit'), on: toStart}] : [], ...own.some(y => y.id === e.id) ? [null, {icon: 'copy', text: T('Duplicate'), on: saved(copyOwn)}, {icon: 'bin', text: T('Delete'), bad: true, on: saved(drop)}] : []], {label: T('More')}), {id: 'ed-dots', 'aria-haspopup': 'true'}))), h('div', {class: 'against row', 'aria-live': 'polite'}, whole && h('span', {id: 'ed-se', class: 'dim num small'}, `± ${int(r.se)} DPS`), againstLine(e, r, whole, !!e.busy || old))));
   markStale();
@@ -196,7 +196,7 @@ function holdStill() {
   };
 }
 /** The line under the damage: the difference and what it is with. A press chooses another version to compare with. */
-const VERSUS = {last: ['before the change', 'Before the last change'], start: ['start of the visit', 'Start of this visit'], mark: ['chosen version', 'Chosen version']};
+const VERSUS = {last: ['before the change', 'Before the last change'], saved: ['saved rotation', 'The saved rotation'], start: ['start of the visit', 'Start of this visit'], mark: ['chosen version', 'Chosen version']};
 function againstLine(e, r, whole, busy) {
   const now = againstOf(e), start = AGAINST.start(e), same = now && sameModel(played(now), played(e.model)), known = !!now, wait = busy && h('span', {class: 'dim'}, T('Calculating…'));
   // the first version that can be played has nothing to stand beside
@@ -238,10 +238,10 @@ function markStale() {
 function drawResult() {
   if (!$('result')) return;
   const r = !trouble(ed.model) && ed.result, tab = tabNow(), now = r && r.detail && asShown(ed);
-  // while the team is the same, a version that cannot be played leaves the last timeline on the screen
+  // while the team is the same, a version that cannot be played leaves the last timeline of this rotation on the screen
   const e = ed, who = v => v.characters.map(x => x.key).sort().join(), title = h('h2', {class: 'unseen'}, T('Fight timeline'));
-  if (now) e.shown = now;
-  const past = !now && (e.error || trouble(e.model)) && e.shown && who(e.shown.model) === who(e.model) && e.shown;
+  if (now) e.shown[r.of] = now;
+  const last = e.shown[idNow(e.model)], past = !now && (e.error || trouble(e.model)) && last && who(last.model) === who(e.model) && last;
   $('result').replaceChildren(...tab === 'analysis' ? [] : now ? [h('section', {class: 'card'}, title, timeline(now.model, now.detail, 2 * r.whole >= r.each.length ? r.mean : null, k => deskLink(ed.id, k), async () => r.each, tab !== '' && tab !== 'rotation', r.before))] : past ? [h('section', {class: 'card stack past'}, title, h('p', {class: 'note'}, T('This version cannot be played. Below is the last one that could.')), timeline(past.model, past.detail, null, null, null, true))] : []);
   markStale();
   drawRotations();
@@ -274,7 +274,7 @@ function teamDesk() {
   if (!keys.length) return [blank('team', T('Who is on the team?'), T('Any characters of the game, owned or not.') + ' ' + gearWords(), act('people', T('Choose the team'), chooseTeam, 'main'), act('download', T('Import a team'), importHere))];
   const able = !trouble(m) && !ed.error, chosen = chosenOf(m);
   return [
-    (able || m.rotations) && h('div', {class: 'row optimizers'}, m.rotations && h('label', {}, T('Rotation'), h('select', {id: 'ed-rot-pick', onchange: v => turnTo(m => chooseRotation(m, +v.target.value))}, m.rotations.map((r, i) => h('option', {value: i, selected: i === chosen}, r.name)))), able && [h('button', {id: 'ed-pick', type: 'button', class: 'main', title: T('Finds the best artifacts from your inventory for this rotation. Levels and the rotation itself stay the same.'), onclick: () => pickEdited()}, icon('flower'), T('Pick my artifacts')),
+    (able || several(m)) && h('div', {class: 'row optimizers'}, several(m) && h('label', {}, T('Rotation'), h('select', {id: 'ed-rot-pick', onchange: v => turnTo(m => chooseRotation(m, +v.target.value))}, m.rotations.map((r, i) => h('option', {value: i, selected: i === chosen}, r.name)))), able && [h('button', {id: 'ed-pick', type: 'button', class: 'main', title: T('Finds the best artifacts from your inventory for this rotation. Levels and the rotation itself stay the same.'), onclick: () => pickEdited()}, icon('flower'), T('Pick my artifacts')),
       h('button', {id: 'ed-find', type: 'button', title: T('The search plays thousands of rotations in this browser and keeps the best.'), onclick: searchEdited}, icon('search'), T('Find a better rotation'))]),
     h('div', {class: 'members desk-members'}, m.characters.map((x, i) => dragged(card(x, i), i, swap)), keys.length < SLOTS && h('button', {id: 'ed-add', class: 'card add', onclick: () => chooseCharacter(keys.length)}, h('b', {}, '+'), T('Add a character'))),
     h('div', {class: 'row spread'}, h('div', {class: 'row'}, sourceSwitch(m), m.characters.some(x => x.picked) && h('button', {id: 'ed-all-mine', type: 'button', onclick: allMine}, icon('user'), T('Take what is worn')),
@@ -362,10 +362,10 @@ function rotationDesk() {
   const mode = (n, on, f) => h('button', {id: 'ed-mode' + n, 'aria-pressed': String(on), onclick: f}, n);
   const bar = h('div', {class: 'row spread'}, h('div', {class: 'row strip'},
     h('label', {title: T('Normal: the fight starts with full energy and enemies drop some. From zero: neither.')}, T('Energy'), h('select', {id: 'ed-dry', onchange: x => change(m => { m.dry = x.target.value === '1'; })}, [T('normal'), T('from zero')].map((t, i) => h('option', {value: i, selected: +m.dry === i}, t)))),
-    h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none'))))), !m.rotations && rotationPicker()),
+    h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none')))))),
     !begin && h('div', {class: 'row'}, h('button', {id: 'ed-find', type: 'button', onclick: searchEdited}, icon('search'), T('Find a better rotation')), looksBar(), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rounds')},
       mode(T('First and the rest'), twin, () => { apart = false; change(m => { for (let i = 2; i < 6; i++) m.rounds[i] = m.rounds[1]; }); drawEditor(); }), mode(T('All six'), !twin, () => { apart = true; drawEditor(); }))));
-  return [m.rotations && rotationPicker(), bar, begin ? beginRotation() : [h('div', {class: 'rounds'}, twin ? [roundField(0, 0), roundField(1, 5)] : m.rounds.map((_, i) => roundField(i, i)))]].flat();
+  return [rotationPicker(), bar, begin ? beginRotation() : [h('div', {class: 'rounds'}, twin ? [roundField(0, 0), roundField(1, 5)] : m.rounds.map((_, i) => roundField(i, i)))]].flat();
 }
 /** Trials of the bursts and how to write a round. */
 function rotationHelp() {
