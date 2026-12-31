@@ -56,7 +56,7 @@ Anastasya is `tsaritsa` in the configs. Their rotations came from the KQM databa
   dashes between them for the Cryo blade and makes charged attacks.
 - **[Nefer](../rotations/nefer)** — Columbina, Nahida, Lauma. As in the KQM guide: skills and bursts of the three, then Nefer under two skills in
   a row spends the dew on Phantasm Performances and, when it runs out, slithers until more comes. The search came to the advised sets alone. **Her frames are
-  from recordings, but how fast slithering gathers dew is in doubt** ([nefer.md](characters/nefer.md)).
+  from recordings, but how fast slithering gathers dew is an interpretation** ([nefer.md](characters/nefer.md)).
 - **[Diluc C2](../rotations/diluc)** — Furina, Bennett, Xilonen. Diluc is on the field: three hits of the skill between normal attacks and the burst among them.
   Plunges with Xianyun were not tried: she was not in the simulator yet.
 - **[Heizou C6](../rotations/heizou)** — Furina, Bennett, Faruzan C6. Faruzan's burst strengthens Anemo; he collects charges with charged attacks, then a long

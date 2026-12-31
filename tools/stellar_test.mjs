@@ -86,6 +86,13 @@ for (const s of ['Q?(2-4)', 'Q?(odds)', 'Q?(1;4)', 'Q?(every 3rd)', 'Q(odds)', '
 assert.equal(fromStellar('Odette E {if 2-3: Mitya E}', team).notes.length, 1);
 assert.equal(fromStellar('Odette E {while odd: Mitya N1}', team).notes.length, 1);
 assert.equal(fromStellar('Odette Q?(odd)?(Mitya E>1)', team).notes.length, 1);
+// Nefer waits for dew; the length can still be written, and nobody else can do it
+const nefer = ['nefer', 'odette'], hold = (text, code, back = text, n = 0) => { const r = fromStellar(text, nefer); assert.deepEqual([r.code, r.notes.length, toStellar(r.code, nefer)], [code, n, back], text); };
+hold('nefer E hCA CA D hCA(odd)', `nefer skill, charge[hold=150], charge, dash; if is_even(round) == 0 { nefer charge[hold=150]; }`);
+hold('nefer CA[hold=150]', 'nefer charge[hold=150]', 'nefer hCA');
+hold('nefer hCA[hold=60]', 'nefer charge[hold=60]', 'nefer CA[hold=60]');
+hold('Odette hCA hE', 'odette charge, skill[hold=1]', 'Odette CA hE', 1);
+assert.deepEqual((r => [[...r.texts], r.notes.length])(forStellar(Array(6).fill('nefer skill, charge[hold=150], charge'), nefer)), [['nefer E CA CA'], 1]);
 // for Stellar Optimizer: rounds become a longer rotation, a wait becomes "?", a cooldown a condition in braces; what has no words is said
 const outside = (text, texts, notes) => { const r = forStellar(readRounds(text, team).rounds, team); assert.deepEqual([[...r.texts], r.notes.length, r.lost], [texts, notes, undefined], text); };
 outside('Odette E 3[CA D] Q? -> Mitya E', ['Odette E 3[CA D] Q? -> Mitya E'], 0);

@@ -3,8 +3,8 @@
 // (docs/interface.md). The gcsl text of a round stays the only thing that is stored. Loaded before edit.js, whose model it changes.
 
 const KEYBOARD = [['skill', 'E', 'KeyE'], ['skill[hold=1]', 'E↓', ''], ['burst', 'Q', 'KeyQ'], ['burst?', 'Q?', ''], ['attack', 'N', 'KeyN'], ['charge', 'C', 'KeyC'], ['dash', 'D', 'KeyD'], ['jump', 'J', 'KeyJ'], ['walk', 'W', 'KeyW']];
-// Only for those who can: the plunge of Kazuha after his skill
-const ONLY = {kaedeharakazuha: [['high_plunge', 'P', 'KeyP']]};
+// Only for those who can: the plunge of Kazuha after his skill, the charged attack of Nefer that waits for dew
+const ONLY = {nefer: [['charge[hold=150]', 'C↓', '']], kaedeharakazuha: [['high_plunge', 'P', 'KeyP']]};
 const keyboard = who => [...KEYBOARD, ...who.flatMap(k => ONLY[k] || [])];
 // What a round is shown as: any of the three, at least one. They are three looks at the same gcsl text.
 const LOOKS = [['blocks', 'Blocks'], ['stellar', 'Short'], ['gcsl', 'gcsl']];
@@ -175,7 +175,7 @@ function roundField(from, to) {
   const actMenu = (b, path, j, a, n) => {
     const x = partsOf(a), acts = f => put(v => { f(placeOf(v, path).node.acts); }), set = y => acts(v => { v[j] = joinParts({...x, ...y}); });
     openMenu(b, [...x?.w === 'attack' ? Array.from({length: Math.max(6, x.n)}, (_, k) => ({text: 'N' + (k + 1), now: x.n === k + 1, on: () => set({n: k + 1})})) : [],
-      ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft && !x.time, on: () => set({soft: !x.soft || !!x.time, time: ''})}, {text: T('Wait until it is ready, at most…'), now: !!x.time, on: () => askWait(x.time || '1', time => set({soft: true, time}))}, {text: T('Only while another cooldown lasts…'), now: !!x.gate && !isRounds(x.gate), on: () => askRest(keys, restOf(x.gate) || nextCast(tree(), path, j), gate => set({soft: true, time: '', gate}))}] : [], ...x ? [{text: T('Only in some rounds…'), now: isRounds(x.gate), on: () => askRounds(isRounds(x.gate) ? x.gate : 'odd', gate => set({gate}))}] : [], ...x?.gate ? [{text: T('Without the condition'), on: () => set({gate: ''})}] : [], null,
+      ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...placeOf(tree(), path).node.who === 'nefer' && x?.w === 'charge' && (!x.p || x.p === 'hold=150') ? [{text: T('Wait for dew'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=150'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft && !x.time, on: () => set({soft: !x.soft || !!x.time, time: ''})}, {text: T('Wait until it is ready, at most…'), now: !!x.time, on: () => askWait(x.time || '1', time => set({soft: true, time}))}, {text: T('Only while another cooldown lasts…'), now: !!x.gate && !isRounds(x.gate), on: () => askRest(keys, restOf(x.gate) || nextCast(tree(), path, j), gate => set({soft: true, time: '', gate}))}] : [], ...x ? [{text: T('Only in some rounds…'), now: isRounds(x.gate), on: () => askRounds(isRounds(x.gate) ? x.gate : 'odd', gate => set({gate}))}] : [], ...x?.gate ? [{text: T('Without the condition'), on: () => set({gate: ''})}] : [], null,
       ...j > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => stepAct(path, j, j - 1)}] : [], ...j < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => stepAct(path, j, j + 1)}] : [],
       {icon: 'bin', text: T('Remove'), bad: true, on: () => cutAct(path, j)}], {label: sign(a)[1]});
   };

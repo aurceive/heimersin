@@ -39,16 +39,24 @@ A Performance that is cut before frame 25 loses her own second hit; the shades f
 | Phantasm → charged attack | 65 | 65 and a windup of 20 | The 65 already counts the windup |
 | Charged attack after the skill or a dash | with the windup | without, for a plain one | The present sheet |
 | Skill → burst | 26 | 38 | The present sheet |
+| A4 while slithering | a gathering of its own, 1 to 1.5 of the usual speed | 0 to 0.5 added to the usual speed | See below |
 
 ## Waiting for dew
 
-`charge[hold=N]`, `CA[hold=N]` in the short notation, without dew in the Shadow Dance slithers for up to N frames, 150 at most, and performs as soon as a
+`hCA` in the short notation is `charge[hold=150]`; another length is written `CA[hold=N]`. Without dew in the Shadow Dance she slithers for up to N frames, 150 at most, and performs as soon as a
 dew comes. Slithering takes 18.15 stamina a second and picks up Seeds of Deceit. With dew at once it is the same as `charge`.
 
-**A4 is in doubt.** For 5 s after a Lunar-Bloom of the party slithering gathers dew faster. By the pull request, and here, the addition is 10 % for every 100 of
-Elemental Mastery above 500, 50 % at most, and nothing at 500 or less. The text of the talent speaks of additional dew that Elemental Mastery strengthens, and another
-implementation reads it as double speed that grows to 2.5 times. **A recording settles it:** slither with a known Elemental Mastery right
-after a Lunar-Bloom and count the frames of one dew. It takes 146 without A4; with a mastery of 1000 it is about 97 by our reading and about 58 by the other.
+**A4 gathers dew by itself, next to the usual gathering.** It works while she slithers in the Shadow Dance, that is when only dew is missing for a Performance, for 5 s
+after a Lunar-Bloom of the party. Its speed is that of the usual gathering, one dew in 146 frames, plus 10 % for every 100 of Elemental Mastery above 500, 50 % at most.
+Both fill the same dew, so together they are 2 to 2.5 times as fast: a dew takes 73 frames, or 59 with a mastery of 1000. The usual gathering lasts 149 frames
+after a Lunar-Bloom; after that A4 goes on alone.
+
+- **How sure this is:** the talent speaks of "additional" dew that Elemental Mastery strengthens. Two separate gatherings that add up are the reading of the user, who tested it in
+  the game without a strict proof (2026-12-31).
+- **The pull request reads it differently:** nothing at a mastery of 500 or less and half the usual speed at 1000. So did we before that day's explanation.
+- **How long it lasts can be read in two ways:** all the time she slithers, as here, or only until A4 itself has given half a dew. They differ only when she has slithered long
+  or the usual gathering is over. In the best rotation of the Base they give the same number.
+- **It hardly matters for that rotation:** 159 949 DPS here and 159 872 by the pull request's reading, less than the error. She already has a mastery above 1000 there.
 
 ## Seeds of Deceit
 

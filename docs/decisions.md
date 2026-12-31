@@ -98,6 +98,7 @@ the rotation and in the calculation. ananke now plays Lumine only.
   and rounds that Stellar does not know. "Copy for Stellar" adapts a rotation: rounds that differ by their number are written in a row as one longer rotation, `Q?1` becomes `Q?`, a cooldown becomes
   a condition in braces, and what has no words there is named and not copied. The adapted text was not tried in Stellar Optimizer.
 - **The letters of actions are not translated** (the user, 2026-12-31): E, Q, N, C, D, J, W, P, A are the same in every language, as on the keyboard and in the text. Only their full names are.
+- **`hCA` is Nefer's charged attack that waits for dew** (the user, 2026-12-31), after `hE`. It is `charge[hold=150]`; `CA[hold=N]` still sets another length.
 - **The short notation is the main one** (the user, 2026-12-31): it is on by default together with the blocks, the lists of rotations are written in it, a round
   is copied in it, and a pasted rotation can make a new team. The text made here has its repeats folded, `E 3[CA D] E 3[CA D]`, as the user asked;
   "Fold the repeats" does the same to a text typed by hand. An action "if ready" is never put into a repeat: `[Q? E]` means "both or none".

@@ -308,8 +308,8 @@ fn slither(sim: &mut Sim, &(c, At(act)): &(usize, At)) {
     absorb(sim, c);
     sim.use_stam(SLITHER_STAM * share, Action::Wait);
     if sim.chars[c].ascension >= 4 && dances(sim, c) && sim.status_active(c, A4_KEY) {
-        // a thousandth for every point of mastery above 500, up to a half
-        sim.player.dew.slither = (sim.char_stat(c, st::EM).pin() - 500.0).clamp(0.0, 500.0) as i32;
+        // as fast as the usual gathering, a tenth more for every 100 of mastery above 500, up to a half
+        sim.player.dew.slither = 1000 + (sim.char_stat(c, st::EM).pin() - 500.0).clamp(0.0, 500.0) as i32;
     }
     sim.queue_char_task(c, (c, At(act)), slither, 1);
 }

@@ -30,7 +30,7 @@ pub struct Dew {
     gathered: i32,
     /// Nefer's C4 gathers it a quarter faster.
     pub(super) faster: bool,
-    /// What Nefer's A4 adds to the speed while she slithers, in thousandths.
+    /// What Nefer's A4 gathers by itself while she slithers, in thousandths: also when the usual gathering is over.
     pub slither: i32,
     /// Last frame of gathering.
     until: i32,
@@ -57,10 +57,11 @@ impl Dew {
     }
 
     pub(super) fn tick(&mut self, f: i32) {
-        if self.verdant >= MAX_DEW || self.until < f {
+        if self.verdant >= MAX_DEW {
             return;
         }
-        self.gathered += 1000 + if self.faster { 250 } else { 0 } + self.slither;
+        let usual = if self.until < f { 0 } else if self.faster { 1250 } else { 1000 };
+        self.gathered += usual + self.slither;
         if self.gathered >= 1000 * DEW_FRAMES {
             self.gathered = 0;
             self.verdant += 1;
