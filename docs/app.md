@@ -40,11 +40,17 @@ An animation whose length a kit changes while it plays, as Sandrone's beam, coun
 The keys of a rotation and the blocks of its timeline light up each other (`link.js`): the engine tells for every press which action of the text it is, counted from the start (`place` in `line`).
 The page counts the same way (`placesOf`), so a change of how `attack:3` or `burst?` is unfolded has to be made in both.
 
-**The bonuses,** in the fold under the lanes, has three limits:
+**The bonuses,** in a fold under the lanes, stand by who gives them: the character whose talent it is or who carries the weapon or the set. What nobody carries, such as a resonance, belongs to the
+whole team. The engine watches them while it plays the shown fight (`attach_watch` in `trace.rs`), so their time does not depend on hits. Limits:
 
-- the time of a bonus is seen by hits, from the first strengthened to the last. If its owner does not hit for 4 s, the line breaks although the bonus may still work;
+- a bonus is asked for its amount every 6 frames, so an edge may be off by 0.1 s;
+- a bonus to attacks or reactions is asked about the attack it helped the most, found in the fights played for the shares; if it helps others differently, the height does not say so;
 - the share is the damage of the round that the bonus strengthened, not what it added;
-- bonuses that strengthen all damage all the time are not shown.
+- many kits add a number counted from HP, DEF or mastery, and the engine keeps only the sum. From what stat it comes is a list by character in `eval.rs` (`flat_from`); a test fails when
+  a kit adds such a number and is not there. A number from a teammate or a weapon is not traced to the stat it comes from;
+- a bonus that no hit used is asked what it would give to an attack of any kind; if it gives nothing to any, the row says that its condition was not met.
+
+**On the enemy,** in the other fold: when each element is on the first enemy, and every reaction. How strong the element is there is known but not shown.
 
 **When a character is replaced,** the new one takes the turns of the old one: common actions stay, special ones are removed, bursts become "if ready". If someone is removed, the
 editor says whose turns are missing and offers a fix. This works inside conditions and loops too; only a round with variables or functions is left as it is.

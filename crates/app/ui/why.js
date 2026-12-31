@@ -106,9 +106,9 @@ function whyPanel(d, facts, {choose, step, reveal, round, inText}) {
     bonus(b, n) {
       const own = aboutHits(facts, {kind: 'bonus', n}), big = [...own].sort((x, y) => y.dmg - x.dmg).slice(0, 20), all = total(hits);
       return {
-        name: bonusName(b), when: gives(b.range), sum: null,
+        name: bonusName(b), when: gaveOf(b), sum: null,
         parts: [
-          part(null, h('dl', {}, fact(T('Share of the fight\'s damage under it'), h('b', {}, pct(all && total(own) / all))), fact(T('In round {0}', round() + 1), pct(b.by[round()] || 0)), fact(T('Hits under it'), `${int(own.length)} / ${int(hits.length)}`)), byWhom(own)),
+          part(null, h('dl', {}, fact(T('Given by'), b.from ? character(b.from).name : T('The whole team')), fact(T('Acts on'), b.on.length ? b.on.length === Object.keys(d.characters).length ? T('everyone') : b.on.map(k => character(k).name).join(', ') : T('the enemy')), fact(T('Share of the fight\'s damage under it'), h('b', {}, pct(all && total(own) / all))), fact(T('In round {0}', round() + 1), useOf(b.by[round()], b.under[round()])), fact(T('Hits under it'), `${int(own.length)} / ${int(hits.length)}`)), byWhom(own)),
           own.length > 0 && part(own.length > big.length ? T('The biggest hits under it') : T('Hits under it'), rows(big.map(hitRow)))],
       };
     },

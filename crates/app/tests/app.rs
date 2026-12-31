@@ -95,9 +95,16 @@ fn loops_become_rounds_and_mistakes_are_told() {
 #[test]
 fn every_bonus_has_a_source() {
     let task = |m: Model| eval::Task { items: vec![m], lag: (0, 10), rolls: 2, detail: true };
+    let mut lunar = 0;
     for (p, src) in records() {
         let m = Model::parse(&src).unwrap();
         let d = eval::score(&m, &task(m.clone())).unwrap().detail.unwrap();
+        // the set strengthens lunar reactions only while its CRIT Rate lasts, also for those of the team who make none
+        let spans = |id: &str| d["ribbon"]["buffs"].as_array().unwrap().iter().find(|b| b["id"] == id).map(|b| b["spans"].as_array().unwrap().len());
+        if let Some(n) = spans("gleaming-moon-intent-cr") {
+            assert_eq!(spans("gleaming-moon-intent-reaction"), Some(n), "{p}");
+            lunar += 1;
+        }
         for b in d["ribbon"]["buffs"].as_array().unwrap() {
             assert!(b["en"].as_str().is_some_and(|n| n.is_ascii()), "{p}: {b}");
             for x in d["buffs"].as_array().unwrap().iter().filter(|x| x["id"] == b["id"]) {
@@ -106,12 +113,13 @@ fn every_bonus_has_a_source() {
             assert!(b["name"].as_str().is_some_and(|n| n.chars().any(|c| c >= 'А') || n.starts_with("Epochal")), "{p}: {b}");
         }
     }
+    assert!(lunar > 0);
 }
 
 /// So have those that no record uses.
 #[test]
 fn other_bonuses_have_a_source() {
-    for (id, name) in [("vvhydro", "Viridescent Venerer (4)"), ("superconduct-phys-shred", "Superconduct"), ("anemo-res-cd", "Anemo Resonance"), ("flins-c2-res", "Flins, C2"), ("amos", "Amos' Bow"), ("nocturne-hp", "Nocturne's Curtain Call"), ("ning-screen", "Ningguang")] {
+    for (id, name) in [("vvhydro", "Viridescent Venerer (4)"), ("superconduct-phys-shred", "Superconduct"), ("anemo-res-cd", "Anemo Resonance"), ("flins-c2-res", "Flins, C2"), ("amos", "Amos' Bow"), ("nocturne-hp", "Nocturne's Curtain Call"), ("ning-screen", "Ningguang, A4")] {
         assert_eq!(heimersin_app::meta::source_en(id).as_deref(), Some(name));
     }
 }
@@ -286,6 +294,25 @@ fn the_server_serves_only_its_page() {
         assert!(!t.is_empty() && t.is_sorted(), "{b}");
         assert!(b["by"].as_array().unwrap().iter().all(|x| (0.0..=1.0 + 1e-9).contains(&x.as_f64().unwrap())), "{b}");
     }
+
+    // a hit is under every bonus that made it bigger, at its landing or when its stats were taken; bonuses are asked for every 6 frames
+    let acts = |b: &Value, f: i64| b["spans"].as_array().unwrap().iter().any(|s| (s[0].as_i64().unwrap() - 6..=s[1].as_i64().unwrap() + 6).contains(&f));
+    for (h, w) in ribbon["hits"].as_array().unwrap().iter().zip(ribbon["why"].as_array().unwrap()) {
+        for g in w[4].as_array().unwrap() {
+            let b = &buffs[ribbon["gives"][g.as_u64().unwrap() as usize][0].as_u64().unwrap() as usize];
+            assert!([&h[0], &w[5]].iter().any(|f| acts(b, f.as_i64().unwrap())), "{h} {b}");
+        }
+    }
+    // a bonus is given by someone of the team, or by the whole team; the steps of its growth are shares of its most
+    let team: Vec<&Value> = ribbon["chars"].as_array().unwrap().iter().collect();
+    assert!(buffs.iter().all(|b| b["from"].is_null() || team.contains(&&b["from"])));
+    assert!(buffs.iter().any(|b| !b["from"].is_null()) && buffs.iter().any(|b| b["from"].is_null()));
+    let steps: Vec<f64> = buffs.iter().flat_map(|b| b["grows"].as_array().unwrap()).map(|s| s[1].as_f64().unwrap()).collect();
+    assert!(!steps.is_empty() && steps.iter().all(|x| *x > 0.0 && *x <= 1.0));
+    // the enemy: electro and cryo come and go, and they react
+    let on: Vec<&str> = ribbon["enemy"]["elements"].as_array().unwrap().iter().map(|e| e["id"].as_str().unwrap()).collect();
+    assert!(on.contains(&"electro") && on.contains(&"cryo"), "{on:?}");
+    assert!(ribbon["enemy"]["reactions"].as_array().unwrap().iter().any(|r| r[1] == "stellarconduct"));
 
     // every press of the text says which action of it is meant, in the order of the text within a round
     let places: Vec<u64> = d["line"].as_array().unwrap().iter().filter(|e| e["action"].is_string() && e["auto"] == false).map(|e| e["place"].as_u64().unwrap()).collect();

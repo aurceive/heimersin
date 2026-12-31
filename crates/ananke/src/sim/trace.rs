@@ -6,8 +6,9 @@ use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 
 use super::event::{Args, Ev, REACTION_EVENTS};
+use super::combat::{AttackEvent, AttackInfo};
 use super::mods::Kind;
-use super::types::{Action, Element, Failure, Stats, TargetRef, st};
+use super::types::{Action, AuraMod, Element, Failure, Stats, TargetRef, st, tag};
 use super::Sim;
 use crate::gcsl::names::hex;
 
@@ -34,6 +35,33 @@ pub struct Trace {
     /// The gives, as in `snaps`, for what is added to the attack itself: character, name of the attack, target, gives. It is written down when the attack lands,
     /// for the hit changes what these bonuses look at, and taken when its damage is told.
     lands: Vec<(usize, String, TargetRef, Map<String, Value>)>,
+    /// What acts in every frame ([`Sim::attach_watch`]): the bonuses on the characters and on the first enemy, and the elements on it.
+    watch: Option<HashMap<(Option<usize>, &'static str), Watched>>,
+    /// The attack to which each bonus to attacks or reactions gave the most, by character and key.
+    samples: Samples,
+    /// Such attacks are being looked for.
+    sampling: bool,
+}
+
+/// Attacks to ask conditional bonuses about ([`Sim::samples`]).
+pub type Samples = HashMap<(usize, &'static str), (AttackEvent, TargetRef, f64)>;
+
+impl Trace {
+    fn sample(&mut self, c: usize, key: &'static str, atk: &AttackEvent, target: TargetRef, gave: f64) {
+        if self.sampling && self.samples.get(&(c, key)).is_none_or(|x| x.2 < gave) {
+            self.samples.insert((c, key), (atk.clone(), target, gave));
+        }
+    }
+}
+
+/// When one bonus or element was there, frame by frame: hitlag, early ends and conditions are already in it.
+#[derive(Clone, Default)]
+struct Watched {
+    kind: &'static str,
+    /// The first frame, the last one, and the action that set it.
+    spans: Vec<(i32, i32, u32)>,
+    /// What it gave, from which frame; only for what gives stats or lowers those of the enemy.
+    gave: Vec<(i32, Value)>,
 }
 
 /// The stats a modifier can give, by the names of the ledger.
@@ -322,13 +350,18 @@ impl Sim {
                     parts.extend(t.lands.remove(n).3);
                 }
             }
+            let mut found = vec![];
             for md in sim.chars[i.actor].mods.iter().filter(|m| m.active(sim.f)) {
                 if let Kind::ReactBonus(amount) = &md.kind {
                     let r = amount.call(sim, i);
                     if r != 0.0 {
                         parts.insert(md.key.to_string(), json!({"rb": r}));
+                        found.push((md.key, r.val().abs()));
                     }
                 }
+            }
+            if let Some(t) = sim.trace.as_mut() {
+                found.into_iter().for_each(|(key, r)| t.sample(i.actor, key, atk, *target, r));
             }
             // what lowers the enemy's resistance to this element, and its defense
             let mut shred = Map::new();
@@ -361,6 +394,129 @@ impl Sim {
         });
     }
 
+    /// Watch from now on when each bonus acts and which elements are on the first enemy. [`Sim::watched`] tells it. Whether a bonus to
+    /// attacks acts can be known only by asking it about an attack, so `samples` come from fights of the same team played before with the ledger.
+    pub fn attach_watch(&mut self, samples: Samples) {
+        let t = self.trace.get_or_insert_with(Trace::default);
+        (t.watch, t.samples) = (Some(HashMap::new()), samples);
+    }
+    /// Look for these attacks from now on; [`Sim::samples`] are those found.
+    pub fn attach_samples(&mut self) {
+        self.trace.get_or_insert_with(Trace::default).sampling = true;
+    }
+    pub fn samples(&self) -> Samples {
+        self.trace.as_ref().map(|t| t.samples.clone()).unwrap_or_default()
+    }
+    /// The frame is over: what acts in it.
+    /// An attack of the character `c` that this bonus makes stronger now: of any kind and element, with any reaction.
+    fn imagine(&self, c: usize, kind: &Kind) -> Option<(AttackEvent, TargetRef, f64)> {
+        let to = TargetRef::Enemy(0);
+        self.combat.enemies.first()?;
+        let info = AttackInfo { actor: c, ..Default::default() };
+        let pattern = self.combat.single_target(self.combat.key_of(to));
+        let mut atk = AttackEvent { info, pattern, snapshot: Default::default(), source_frame: self.f, callbacks: vec![], reacted: false };
+        for (amp, cat) in [("", ""), ("vaporize", ""), ("melt", ""), ("", "aggravate"), ("", "spread")] {
+            (atk.info.amped, atk.info.amp_type, atk.info.catalyzed, atk.info.catalyzed_type) = (!amp.is_empty(), amp, !cat.is_empty(), cat);
+            for tag in tag::NORMAL..=tag::WRIO_SSC_CA {
+                atk.info.attack_tag = tag;
+                for element in [Element::Physical, Element::Pyro, Element::Hydro, Element::Cryo, Element::Electro, Element::Anemo, Element::Geo, Element::Dendro] {
+                    atk.info.element = element;
+                    let gave = match kind {
+                        Kind::Attack(amount) => amount.call(self, &atk, to).is_some_and(|v| gives(&v).is_some()),
+                        Kind::ReactBonus(amount) => amount.call(self, &atk.info) != 0.0,
+                        _ => return None,
+                    };
+                    if gave {
+                        return Some((atk, to, 0.0));
+                    }
+                }
+            }
+            if matches!(kind, Kind::Attack(_)) {
+                return None;
+            }
+        }
+        None
+    }
+    pub(super) fn note_frame(&mut self) {
+        let Some(mut watch) = self.trace.as_mut().and_then(|t| t.watch.take()) else { return };
+        let f = self.f;
+        // asking every bonus in every frame is slow, and a tenth of a second is as much as the page shows
+        const EACH: i32 = 6;
+        let mut samples = self.trace.as_mut().map(|t| std::mem::take(&mut t.samples)).unwrap_or_default();
+        let mut now: Vec<(Option<usize>, &'static str, &'static str, Option<Value>)> = vec![];
+        for (c, ch) in self.chars.iter().enumerate() {
+            for m in ch.mods.iter().filter(|m| m.active(f)) {
+                let kind = match &m.kind {
+                    Kind::Stat { .. } => "stat",
+                    Kind::Attack(_) => "attack",
+                    Kind::ReactBonus(_) => "reaction",
+                    _ => continue,
+                };
+                let on = watch.get(&(Some(c), m.key)).is_some_and(|w| w.spans.last().is_some_and(|s| s.1 == f - 1));
+                if kind != "stat" && !samples.contains_key(&(c, m.key)) {
+                    // no hit had a use for it: is there an attack that would?
+                    let Some(found) = (!on || f % 30 == 0).then(|| self.imagine(c, &m.kind)).flatten() else {
+                        now.push((Some(c), m.key, kind, None));
+                        continue;
+                    };
+                    samples.insert((c, m.key), found);
+                    // until now it gave nothing
+                    watch.remove(&(Some(c), m.key));
+                }
+                let sample = samples.get(&(c, m.key));
+                if f % EACH != 0 && (on || m.dur == -1) {
+                    if on {
+                        now.push((Some(c), m.key, kind, None));
+                    }
+                    continue;
+                }
+                let gave = match (&m.kind, sample) {
+                    (Kind::Stat { amount, .. }, _) => amount.call(self).and_then(|v| gives(&v)),
+                    (Kind::Attack(amount), Some((atk, to, _))) => amount.call(self, atk, *to).and_then(|v| gives(&v)),
+                    (Kind::ReactBonus(amount), Some((atk, ..))) => Some(amount.call(self, &atk.info)).filter(|r| *r != 0.0).map(|r| json!({"rb": r})),
+                    _ => None,
+                };
+                if gave.is_none() {
+                    continue;
+                }
+                now.push((Some(c), m.key, kind, gave));
+            }
+        }
+        for m in self.combat.enemies.first().iter().flat_map(|e| &e.mods).filter(|m| m.active(f)) {
+            match m.kind {
+                Kind::Resist { ele, value } => now.push((None, m.key, "enemy", Some(json!({format!("res-{}", ele.name()): -value})))),
+                Kind::Def { value } => now.push((None, m.key, "enemy", Some(json!({"edef": -value})))),
+                _ => {}
+            }
+        }
+        if !self.combat.enemies.is_empty() {
+            let on = AuraMod::ALL.into_iter().filter(|&m| self.aura_dur(TargetRef::Enemy(0), m) > super::types::ZERO_DUR);
+            now.extend(on.map(|m| (None, m.name(), "element", None)));
+        }
+        let by = |on, key: &str| self.trace.as_ref()?.renewed.get(key)?.iter().find(|x| x.0 == on).map(|x| x.1);
+        for (on, key, kind, gave) in now {
+            let w = watch.entry((on, key)).or_default();
+            w.kind = kind;
+            match w.spans.last_mut() {
+                Some(s) if s.1 == f - 1 => s.1 = f,
+                _ => w.spans.push((f, f, by(on, key).unwrap_or(0))),
+            }
+            if let Some(g) = gave.filter(|g| w.gave.last().is_none_or(|x| x.1 != *g)) {
+                w.gave.push((f, g));
+            }
+        }
+        if let Some(t) = self.trace.as_mut() {
+            (t.watch, t.samples) = (Some(watch), samples);
+        }
+    }
+    /// What was watched: `{on, key, kind, spans: [[from, to, action]], gave: [[from, gives]]}`; `on` is a character or null for the enemy.
+    pub fn watched(&self) -> Vec<Value> {
+        let all = self.trace.iter().filter_map(|t| t.watch.as_ref()).flatten();
+        let mut all: Vec<_> = all.collect();
+        all.sort_by_key(|x| *x.0);
+        all.into_iter().map(|((on, key), w)| json!({"on": on.map(|c| &self.chars[c].key), "key": key, "kind": w.kind, "spans": w.spans, "gave": w.gave})).collect()
+    }
+
     /// What each acting modifier gives to the stats of a character now.
     fn stat_parts(&self, c: usize) -> Map<String, Value> {
         let give = |m: &super::mods::Mod| match &m.kind {
@@ -380,17 +536,21 @@ impl Sim {
     }
 
     /// An attack lands: before its bonuses are added.
-    pub(super) fn note_attack(&mut self, atk: &super::combat::AttackEvent, target: TargetRef) {
+    pub(super) fn note_attack(&mut self, atk: &AttackEvent, target: TargetRef) {
         if self.trace.as_ref().is_none_or(|t| t.snaps.is_none()) {
             return;
         }
         let i = &atk.info;
         let give = |m: &super::mods::Mod| match &m.kind {
-            Kind::Attack(amount) if m.active(self.f) => Some((m.key.to_string(), gives(&amount.call(self, atk, target)?)?)),
+            Kind::Attack(amount) if m.active(self.f) => Some((m.key, gives(&amount.call(self, atk, target)?)?)),
             _ => None,
         };
-        let parts = self.chars[i.actor].mods.iter().filter_map(give).collect();
+        let parts: Vec<_> = self.chars[i.actor].mods.iter().filter_map(give).collect();
         if let Some(t) = self.trace.as_mut() {
+            for (key, g) in &parts {
+                t.sample(i.actor, key, atk, target, g.as_object().into_iter().flatten().filter_map(|x| x.1.as_f64()).map(f64::abs).sum());
+            }
+            let parts = parts.into_iter().map(|(k, g)| (k.to_string(), g)).collect();
             t.lands.push((i.actor, i.abil.clone(), target, parts));
         }
     }

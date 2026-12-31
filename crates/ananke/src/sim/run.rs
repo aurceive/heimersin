@@ -196,6 +196,7 @@ impl Sim {
             self.dist_normalize();
         }
         self.count_frame();
+        self.note_frame();
         Ok(self.stop_check())
     }
 

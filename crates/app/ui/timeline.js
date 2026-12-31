@@ -94,7 +94,8 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
   if (sight.round >= list.length) Object.assign(sight, {round: list.length - 1, off: 0});
   const first = k => list[main].acts.find(x => x.who === k)?.a ?? 1e9, order = [...keys].sort((a, b) => first(a) - first(b));
 
-  const more = h('button', {type: 'button', class: 'deep', 'aria-expanded': String(deep), onclick: () => { deep = !deep; more.setAttribute('aria-expanded', String(deep)); details(); }});
+  const fold = k => { const e = h('button', {type: 'button', class: 'deep', 'aria-expanded': String(folds[k]), onclick: () => { folds[k] = !folds[k]; e.setAttribute('aria-expanded', String(folds[k])); details(); }}); return {k, e, rows: h('div', {class: 'extra'}), after: h('div', {class: 'stack'})}; };
+  const enemy = fold('enemy'), bonus = fold('bonus'), both = !brief && d.ribbon ? [enemy, bonus] : [];
 
   // the strip: every round, the damage over the fight and what part of it is in view
   const frame = h('i', {class: 'in-view'}), rounds = list.map((r, i) => h('button', {type: 'button', style: `left:${pc(starts[i])}%;width:${pc(r.len)}%`, title: gaps[i].length ? T('Differs from round {0}: {1}', main + 1, gaps[i].join('; ')) : null, 'aria-label': T('Round {0}', i + 1) + (gaps[i].length ? '. ' + T('Differs from round {0}: {1}', main + 1, gaps[i].join('; ')) : ''), onclick: () => { Object.assign(sight, {round: i, off: 0}); place(); seen(); }}, i + 1, gaps[i].length > 0 && h('span', {class: 'differs'})));
@@ -120,8 +121,8 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
     h('div', {class: 'track', onclick: e => press(k, e)}, list.flatMap(r => r.swaps).filter(x => x.who === k).map(x => h('i', {class: 'entry', style: `left:${pc(x.from)}%;width:${pc(x.to - x.from)}%`, title: `${T('Switch to {0}', character(k).name)}${x.own ? ', ' + T('{0} by itself on entering', x.own[1]) : ''}, ${sec(x.to - x.from)} ${T('s')}`}, x.own && x.to - x.from > 40 ? x.own[0] : '')), idle.filter(g => g.who === k && g.sum >= GAP).map(gapMark), d.ribbon && hitLine(k, d.ribbon, end, top), energyLine(k, d.energy?.[k], end, wants(k)), list.map((r, i) => r.acts.filter(x => x.who === k).map(x => block(x, i)))));
   const top = d.ribbon && Math.max(1, ...d.ribbon.chars.flatMap(k => hitsOf(k, d.ribbon, end).map(x => x.sum)));
   const mark = h('b', {hidden: true}), dealt = h('div', {class: 'stretch-told num', role: 'status', hidden: true}), ruler = d.ribbon && stretch(m, d.ribbon, end, mark, dealt, {began: () => { scroll.classList.add('by-hand'); scroll.focus({preventScroll: true}); }, edge: e => { const r = scroll.getBoundingClientRect(); scroll.scrollLeft += e.clientX > r.right - 16 ? 14 : e.clientX < r.right - wide + 16 ? -14 : 0; }});
-  const extra = h('div', {class: 'extra'}), after = h('div', {class: 'stack'}), told = h('span', {class: 'dim num told', role: 'status'}), waits = h('p', {class: 'dim small num waits'});
-  const inner = h('div', {class: 'fight-line', style: `--s:${pc(300)}%`}, h('div', {class: 'lane axis'}, h('span', {class: 'name'}), h('div', {class: 'track'}, ticks, ruler?.box)), order.map(lane), !brief && d.ribbon && h('div', {class: 'fold'}, more), extra, h('div', {class: 'borders', 'aria-hidden': 'true'}, starts.slice(1).map(f => h('i', {style: `left:${pc(f)}%`})), mark));
+  const told = h('span', {class: 'dim num told', role: 'status'}), waits = h('p', {class: 'dim small num waits'});
+  const inner = h('div', {class: 'fight-line', style: `--s:${pc(300)}%`}, h('div', {class: 'lane axis'}, h('span', {class: 'name'}), h('div', {class: 'track'}, ticks, ruler?.box)), order.map(lane), both.map(x => [h('div', {class: 'fold'}, x.e), x.rows]), h('div', {class: 'borders', 'aria-hidden': 'true'}, starts.slice(1).map(f => h('i', {style: `left:${pc(f)}%`})), mark));
   const scroll = h('div', {class: 'fight-scroll', tabindex: '0', role: 'group', 'aria-label': T('Fight timeline'), onscroll: () => { cut(); moved(); }, onblur: () => scroll.classList.remove('by-hand'), onkeydown: e => { scroll.classList.remove('by-hand'); if (e.shiftKey && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); keep(ruler?.step(e.key === 'ArrowRight' ? 30 : -30, sight.scale !== 'all' && !sight.off ? starts[sight.round] : scroll.scrollLeft / speed, (scroll.scrollLeft + wide) / speed)); return; } if (facts && e.target === scroll && /^Arrow/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); step(/Right|Down/.test(e.key) ? 1 : -1, /Up|Down/.test(e.key)); return; } if (e.key === 'Enter' && e.target === scroll && panel?.now()) { e.preventDefault(); whyOpen = true; panel.draw(panel.now()); panel.box.focus({preventScroll: true}); return; } if (e.key === 'Escape' && !mark.hidden && !panel?.now()) { e.stopPropagation(); ruler.clear(); return; } const to = {Home: 0, End: scroll.scrollWidth}[e.key]; if (to !== undefined && !e.ctrlKey && !e.metaKey) { e.preventDefault(); scroll.scrollLeft = to; } }}, inner);
 
   // what is chosen and why it is so
@@ -222,7 +223,7 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
 
   /** Scroll as little as needed to see this moment. */
   const keep = f => { const x = f * speed; if (x > scroll.scrollLeft + wide - 20) scroll.scrollLeft = x - wide + 20; else if (x < scroll.scrollLeft) scroll.scrollLeft = x - 20; };
-  let speed = 0, wide = 0, shown = -1; // points in a frame, points for the lanes, the round the texts are about
+  let speed = 0, wide = 0, shown = ''; // points in a frame, points for the lanes, the round the texts are about
   const names = () => inner.querySelector('.name').offsetWidth;
   /** Give the fight its width for the scale. */
   const lay = () => {
@@ -260,15 +261,18 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
     const i = sight.round, all = sight.scale === 'all', a = all ? starts[i] : Math.max(0, scroll.scrollLeft / speed), b = all ? a + list[i].len : Math.min(end, a + wide / speed);
     frame.style.cssText = `left:${pc(a)}%;width:${pc(b - a)}%`;
     tell();
-    if (shown === i) return;
-    shown = i;
+    if (shown === sight.scale + i) return;
+    shown = sight.scale + i;
     rounds.forEach((e, n) => e.setAttribute('aria-current', String(n === i)));
     details();
   };
-  /** What the screen shows, in words: a round, two or all of them, how long that is and its DPS. */
-  const tell = () => {
+  /** What the screen shows: a round, two or all of them, and how long that is and its DPS in words. */
+  const inView = () => {
     const [a, b] = {one: [sight.round, sight.round], two: [sight.round, Math.min(list.length - 1, sight.round + 1)], all: [0, list.length - 1]}[sight.scale], from = starts[a], to = starts[b] + list[b].len;
-    const name = sight.scale === 'all' ? T('Whole fight') : a === b ? T('Round {0}', a + 1) : T('Rounds {0}', spanList([a + 1, b + 1])), by = {};
+    return {a, b, from, to, name: sight.scale === 'all' ? T('Whole fight') : a === b ? T('Round {0}', a + 1) : T('Rounds {0}', `${a + 1}–${b + 1}`)};
+  };
+  const tell = () => {
+    const {a, b, from, to, name} = inView(), by = {};
     for (const [f, c, , v] of d.ribbon?.hits || []) if (f >= from && f < to) by[d.ribbon.chars[c]] = (by[d.ribbon.chars[c]] || 0) + v;
     const sum = Object.values(by).reduce((x, y) => x + y, 0);
     if (d.ribbon) for (const k of keys) shares[k].textContent = pct(sum && (by[k] || 0) / sum);
@@ -281,13 +285,18 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
     if (waits.textContent !== idleText) waits.textContent = idleText;
   };
   const details = () => {
-    const all = !brief && d.ribbon && bonusRows(d, shown, starts[shown], list[shown].len, end, n => choose({kind: 'bonus', n})), x = deep && all, at = scroll.scrollLeft;
-    if (all) more.replaceChildren(icon('down', deep ? 'turned' : ''), T('Bonuses in round {0}: {1}', shown + 1, all.count));
-    extra.replaceChildren(...x ? x.rows.flat(9).filter(Boolean) : []);
-    after.replaceChildren(...x ? x.after.flat(9).filter(Boolean) : []);
-    after.hidden = !x;
+    if (!both.length) return;
+    const {a, b, from, to, name} = inView(), len = to - from, dealt = list.map((_, i) => i < a || i > b ? 0 : facts.hits.reduce((n, x) => n + (x.round === i ? x.dmg : 0), 0)), at = scroll.scrollLeft;
+    const gave = bonusRows(d, dealt, from, len, end, keys, n => choose({kind: 'bonus', n})), met = enemyRows(d, from, len, end, (f, id) => { const x = facts.hits.find(x => x.f === f && x.reactions.includes(id)); if (x) choose({kind: 'hit', n: x.n}); });
+    const fill = ({k, e, rows, after}, x, text) => {
+      e.replaceChildren(icon('down', folds[k] ? 'turned' : ''), text);
+      rows.replaceChildren(...folds[k] ? x.rows.flat(9).filter(Boolean) : []);
+      after.replaceChildren(...folds[k] ? x.after.flat(9).filter(Boolean) : []);
+      after.hidden = !folds[k];
+    };
+    fill(enemy, met, T('{0}, on the enemy: {1}', name, [...met.elements, many(met.count, 'reaction', 'reactions')].join(', ')));
+    fill(bonus, gave, T('{0}, bonuses: {1}', name, gave.count));
     marked();
-    for (const b of after.querySelectorAll('[data-keep]')) b.addEventListener('click', () => { const k = b.dataset.keep; details(); after.querySelector(`[data-keep="${k}"]`)?.focus(); });
     scroll.scrollLeft = at;
   };
 
@@ -298,7 +307,9 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
   const changes = [...longer].map(([x, v]) => (v.length > 1 ? T('Rounds {0}', spanList(v)) : T('Round {0}', v[0])) + ': ' + T(x < 0 ? '{0} s shorter than before the edit' : '{0} s longer than before the edit', sec(Math.abs(x))));
   const same = new Map(); // what differs, and in which rounds
   gaps.forEach((g, i) => { const text = g.join(', '); if (text) same.set(text, [...same.get(text) || [], i + 1]); });
-  const box = h('div', {class: 'stack fight', onkeydown: e => { if (e.key === 'Escape' && panel?.now()) { e.stopPropagation(); choose(null); scroll.focus({preventScroll: true}); } }},
+  const box = h('div', {class: 'stack fight', onkeydown: e => { if (e.key === 'Escape' && panel?.now()) { e.stopPropagation(); const x = panel.now(), back = x.kind === 'bonus' && inner.querySelector(`[data-bonus="${x.n}"]`); choose(null); (back || scroll).focus({preventScroll: true}); } },
+    // the panel at the bottom of the window must not hide what has the focus
+    onfocusin: e => { if (!panel?.now() || !e.target.closest('.extra')) return; const under = e.target.getBoundingClientRect().bottom - panel.box.getBoundingClientRect().top + 12; if (under > 0) scrollBy({top: under}); }},
     h('div', {class: 'row spread'}, h('div', {class: 'seg', role: 'group', 'aria-label': T('Scale')}, scales), h('div', {class: 'fight-told'}, told, dealt)),
     h('div', {class: 'lanes'}, strip, scroll),
     panel?.box,
@@ -307,7 +318,7 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
     changes.length > 0 && h('p', {class: 'dim small changes'}, changes.join('. ') + '.'),
     list.length < 6 && h('p', {class: 'note'}, T('The fight stopped in round {0}.', list.length)),
     same.size > 0 && h('p', {class: 'gaps-told small'}, h('span', {class: 'differs'}), h('span', {class: 'dim'}, T('Different from round {0}', main + 1)), [...same].map(([text, v]) => h('span', {}, h('b', {}, v.length > 1 ? T('rounds {0}:', spanList(v)) : T('round {0}:', v[0])), ' ' + text))),
-    !brief && [after, h('p', {class: 'dim small'}, T('E is a skill, E↓ a held skill, Q a burst, N5 five normal attacks, C a charged attack, D a dash, J a jump, W a walk. The space between blocks is an average input delay.') + ' ' + T('The bars under the presses are hits, the taller the more damage; the line below is energy, brighter while it is full.')),
+    !brief && [both.map(x => x.after), h('p', {class: 'dim small'}, T('E is a skill, E↓ a held skill, Q a burst, N5 five normal attacks, C a charged attack, D a dash, J a jump, W a walk. The space between blocks is an average input delay.') + ' ' + T('The bars under the presses are hits, the taller the more damage; the line below is energy, brighter while it is full.')),
       h('div', {class: 'shares'}, m.characters.map(x => { const v = d.characters[x.key] || 0; return h(href ? 'a' : 'div', {class: 'share', href: href && href(x.key), style: tint(x.key, keys)}, face(x.key, 'round'), h('span', {}, h('b', {}, character(x.key).name), h('span', {class: 'dim small'}, T('C{0}, {1}', x.cons, weapon(x.weapon).name))), h('span', {class: 'num right'}, mean != null && h('b', {}, int(mean * v)), h('span', {class: 'dim small'}, pct(v))), h('u', {}, h('i', {style: `width:${v * 100}%`}))); })),
       fightSections(m, d, each)]);
   new ResizeObserver(lay).observe(scroll);

@@ -35,6 +35,8 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 25 | See why a hit is as big as it is: its stats, reaction and bonuses | a team with a rotation | 1: the hit in the lane; 2 through its press. On a phone one more the first time: Details |
 | 26 | See in which rounds an action of the rotation was not played and why | the Rotation tab | 0 for the rounds, they stand on the key; 1 for the reason |
 | 27 | See where a round loses time and why | a team with a rotation | 0 for the total and its reasons, 1 for one gap |
+| 28 | See when a bonus acts, who gives it and which hits miss it | a team with a rotation | 1: the fold; 2 for one bonus with its hits |
+| 29 | See when an element is on the enemy and which reactions it gives | a team with a rotation | 1: the fold |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 
