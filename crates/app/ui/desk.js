@@ -195,22 +195,23 @@ function holdStill() {
   };
 }
 /** The line under the damage: the difference and what it is with. A press chooses another version to compare with. */
-const VERSUS = {last: ['before the change', 'Before the last change'], saved: ['saved rotation', 'The saved rotation'], start: ['start of the visit', 'Start of this visit'], mark: ['chosen version', 'Chosen version']};
+const VERSUS = {auto: [null, 'The saved rotation, or the team before the change of gear'], start: ['start of the visit', 'Start of this visit'], mark: ['chosen version', 'Chosen version']};
 function againstLine(e, r, whole, busy) {
   const now = againstOf(e), start = AGAINST.start(e), same = now && sameModel(played(now), played(e.model)), known = !!now, wait = busy && h('span', {class: 'dim'}, T('Calculating…'));
+  const name = e.against !== 'auto' ? T(VERSUS[e.against][0]) : now ? T(inHand(e).kind === 'gear' ? 'before the change' : 'saved rotation') : unsaved(e.model) ? '' : T('as saved');
   // the first version that can be played has nothing to stand beside
-  if (!r || !whole && !busy || !now && (!start || sameModel(played(start), played(e.model)))) return wait && h('span', {class: 'small'}, wait);
+  if (!r || !whole && !busy || !now && !e.past.length && (!start || sameModel(played(start), played(e.model)))) return wait && h('span', {class: 'small'}, wait);
   const vs = !busy && r.vs, kind = vs && (vs.gain[0] > vs.gain[1] ? 'good' : vs.gain[0] < -vs.gain[1] ? 'bad' : 'dim');
   return h('button', {id: 'ed-against', type: 'button', class: 'quiet small', 'aria-haspopup': 'true', title: T('What the damage is compared with. Both are played in the same fights.'), onclick: guard(x => againstMenu(x.currentTarget))},
-    wait || [vs && !same && [h('b', {class: 'num ' + kind}, (vs.gain[0] > 0 ? '+' : '') + pct(vs.gain[0])), h('span', {class: 'dim'}, '·')], h('span', {class: 'dim'}, known ? T(VERSUS[e.against][0]) : T('compare'), vs && h('span', {class: 'num'}, ' ' + int(vs.mean)))], icon('down'));
+    wait || [vs && !same && [h('b', {class: 'num ' + kind}, (vs.gain[0] > 0 ? '+' : '') + pct(vs.gain[0])), h('span', {class: 'dim'}, '·')], h('span', {class: 'dim'}, known || e.against === 'auto' && name ? name : T('compare'), vs && h('span', {class: 'num'}, ' ' + int(vs.mean)))], icon('down'));
 }
 async function againstMenu(button) {
   const e = ed, use = (k, mark) => () => { if (ed !== e) return; Object.assign(e, {against: k}, mark && {mark}); keepStart(e); play(); };
-  const list = await Promise.all(Object.keys(VERSUS).map(k => [k, AGAINST[k](e)]).filter(([, v]) => v).map(async ([k, v]) => [k, await fightOf(e, v).catch(() => null)]));
+  const list = await Promise.all(Object.keys(VERSUS).map(k => [k, AGAINST[k](e)]).filter(([k, v]) => v || k === 'auto').map(async ([k, v]) => [k, v, v && await fightOf(e, v).catch(() => null)]));
   // the bar may have been drawn anew meanwhile
   button = $('ed-against');
   if (ed !== e || !button) return;
-  openMenu(button, [...list.map(([k, r]) => ({text: T(VERSUS[k][1]), note: r ? int(r.mean) : T('unplayable'), now: e.against === k, on: use(k)})), {text: T('This version from now on'), on: use('mark', clone(e.model))}], {label: T('Compare the damage with')});
+  openMenu(button, [...list.map(([k, v, r]) => ({text: T(VERSUS[k][1]), note: r ? int(r.mean) : v ? T('unplayable') : '', now: e.against === k, on: use(k)})), {text: T('This version from now on'), on: use('mark', clone(e.model))}], {label: T('Compare the damage with')});
 }
 /** Everything as it was when the team was opened. Undo brings the changes back. */
 function toStart() {

@@ -6,16 +6,16 @@ import strict from 'node:assert/strict';
 
 const read = f => readFileSync(new URL('../crates/app/ui/' + f, import.meta.url), 'utf8');
 const box = vm.createContext({meta: {alias: {}, subs: [], weapons: [], sets: []}, addEventListener: () => {}, localStorage: {getItem: () => null, setItem: () => {}}, setTimeout: () => 0, clearTimeout: () => {}, structuredClone,
-  T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]), settleSources: () => [], $: () => null, baseTeams: []});
+  T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]), settleSources: () => [], bareModel: m => m, teamKey: k => k, teamId: v => v.join('-'), $: () => null, baseTeams: []});
 // what the page draws and stores is left out
 const quiet = 'const keepSoon = () => {}, drawEditor = () => {}, drawStatus = () => {}, drawSaves = () => {};';
 const edit = read('edit.js').replace(/^const runKey = .*$/m, 'const runKey = () => 0;').replace('function trouble(m) {', 'function trouble(m) { return null;');
 const parts = read('rotation.js').split('\n').filter(l => /^const (partsOf|joinParts|splits|partsNow|setApart) =/.test(l));
-vm.runInContext([quiet, ...parts, read('stellar.js'), read('history.js'), edit, `this.x = {change, manage, undo, redo, unpack, pack, addRotation, chooseRotation, removeRotation, settleRotations, handOverAll, unsaved, rotationNow, nextName, canTravel, earlier, bring, splits,
-  open: m => { ed = {model: settleRotations(unpack(m)), past: [], next: [], steps: 0, jumps: [], turn: 0, tag: null}; return ed; }};`].join('\n'), box);
+vm.runInContext([quiet, ...parts, read('stellar.js'), read('history.js'), edit, `this.x = {change, manage, undo, redo, unpack, pack, addRotation, chooseRotation, removeRotation, settleRotations, handOverAll, unsaved, rotationNow, nextName, canTravel, inHand, bring, splits,
+  open: m => { ed = {model: settleRotations(unpack(m)), past: [], next: [], steps: 0, jumps: [], cuts: {}, turn: 0, tag: null}; return ed; }};`].join('\n'), box);
 // the arrays of the page belong to another realm
 const flat = x => x === undefined ? x : JSON.parse(JSON.stringify(x)), assert = {...strict, deepEqual: (a, b) => strict.deepEqual(flat(a), flat(b))};
-const {change, manage, undo, redo, pack, addRotation, chooseRotation, removeRotation, handOverAll, unsaved, rotationNow, nextName, canTravel, earlier, bring, splits, open} = box.x;
+const {change, manage, undo, redo, pack, addRotation, chooseRotation, removeRotation, handOverAll, unsaved, rotationNow, nextName, canTravel, inHand, bring, splits, open} = box.x;
 
 const team = (text, ...keys) => ({characters: keys.map(key => ({key})), rounds: Array(6).fill(text), dry: false});
 const six = s => m => { m.rounds = Array(6).fill(s); }, now = e => e.model.rounds[0], go = i => manage(m => chooseRotation(m, i)), all = e => e.model.rotations.map(r => (r.rounds || e.model.rounds)[0]);
@@ -137,11 +137,42 @@ assert.deepEqual((pack(e.model)), old);
 redo();
 assert.deepEqual([e.model.rotations.length, now(e)], [1, 'mitya skill']);
 
-// a change of the inventory is a version to compare with
+// what the damage is compared with: [what is in hand, the text, the gear]
+const versus = () => { const x = inHand(e); return x && [x.kind, x.m.rounds[0], x.m.characters[0].cons ?? 0]; }, save = () => manage(m => { rotationNow(m).saved = [...m.rounds]; }), gear = n => change(m => { m.characters[0].cons = n; });
+e = open(one);
+assert.equal(versus(), null);
+change(six('danica a'));
+change(six('danica ab'));
+assert.deepEqual(versus(), ['saved', 'danica skill', 0]);
+// a change of the gear is on top of the edits, and an edit after it is compared in the new gear
+gear(1);
+assert.deepEqual(versus(), ['gear', 'danica ab', 0]);
+change(six('danica abc'));
+assert.deepEqual(versus(), ['saved', 'danica skill', 1]);
+// Save ends both, and Undo past it is compared with what was saved
+save();
+assert.equal(versus(), null);
+undo();
+assert.deepEqual(versus(), ['saved', 'danica abc', 1]);
+redo();
+assert.equal(versus(), null);
+gear(2);
+assert.deepEqual(versus(), ['gear', 'danica abc', 1]);
+// Discard leaves nothing in hand
+change(six('danica x'));
+change(m => { m.rounds = [...rotationNow(m).saved]; });
+assert.equal(versus(), null);
+// a copy begins anew, and the gear changed in it is in hand in the first one too
+copy();
+assert.equal(versus(), null);
+gear(3);
+go(0);
+assert.deepEqual(versus(), ['gear', 'danica abc', 2]);
+// a change of the inventory is one of the gear
 e = open(one);
 change(six('danica burst'));
-e.jumps.push({at: e.past.at(-1).n, characters: [{key: 'danica', cons: 1}, {key: 'odette'}]});
-assert.deepEqual([...earlier(e)].map(m => [m.characters[0].cons, m.rounds[0]]), [[1, 'danica burst'], [undefined, 'danica skill']]);
+e.jumps.push({at: e.past.at(-1).n, n: ++e.steps, characters: [{key: 'danica', cons: 1}, {key: 'odette'}]});
+assert.deepEqual(versus(), ['gear', 'danica burst', 1]);
 
 assert.equal(nextName({rotations: [{name: 'Long'}, {name: 'Long 2'}]}, 'Long'), 'Long 3');
 assert.equal(nextName({rotations: [{name: 'Rotation 1'}]}, 'Rotation 1'), 'Rotation 2');

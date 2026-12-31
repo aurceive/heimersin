@@ -68,7 +68,7 @@ function openEditor(id) {
   atRound = 0;
   const name = x ? x.name : '', lag = x?.rating?.lag || LAGS[0], start = x && startOf(id), d = draftOf(id);
   clearTimeout(waiting);
-  ed = {id, base: start?.model ? settleRotations(unpack(start.model)) : saved, was: start?.name ?? name, wasLag: start?.lag ?? lag, name: d?.name ?? name, lag: d?.lag ?? lag, model: d?.model ? settleRotations(unpack(d.model)) : clone(saved), kept: pack(saved), past: [], next: [], steps: 0, removed: [], shown: {}, tag: null, jumps: [], against: start?.against ?? 'last', mark: start?.mark ?? null, fights: new Map(), result: null, error: '', busy: null, turn: 0, place: null, unsaved: false};
+  ed = {id, base: start?.model ? settleRotations(unpack(start.model)) : saved, was: start?.name ?? name, wasLag: start?.lag ?? lag, name: d?.name ?? name, lag: d?.lag ?? lag, model: d?.model ? settleRotations(unpack(d.model)) : clone(saved), kept: pack(saved), past: [], next: [], steps: 0, removed: [], shown: {}, tag: null, jumps: [], cuts: {}, against: AGAINST[start?.against] ? start.against : 'auto', mark: start?.mark ?? null, fights: new Map(), result: null, error: '', busy: null, turn: 0, place: null, unsaved: false};
   if (x) keepStart(ed);
   if (d) { record(ed, photoOf(saved)); keepSoon(); }
 }
@@ -89,6 +89,8 @@ function manage(f) {
   const was = photoOf(ed.model);
   f(ed.model);
   record(ed, was, null, true);
+  // a saved rotation is a new beginning for the comparison, and so is a new one
+  for (const r of ed.model.rotations) if (!was.rots.has(r.id) || !sameText(was.rots.get(r.id).saved, r.saved)) ed.cuts[r.id] = ed.steps;
   ed.tag = null;
   touched(true);
 }
@@ -270,18 +272,24 @@ function lowerMine(e, [k, top]) {
 function jumped(next) {
   const e = ed, last = e.jumps.at(-1), at = e.past.at(-1)?.n ?? 0;
   // the change of the inventory was taken back
-  if (last?.at === at && sameModel(played({...next, characters: last.characters}), played(next))) e.jumps.pop(); else e.jumps.push({at, characters: clone(e.model.characters)});
+  if (last?.at === at && sameModel(played({...next, characters: last.characters}), played(next))) e.jumps.pop(); else e.jumps.push({at, n: ++e.steps, characters: clone(e.model.characters)});
 }
-/** What the damage can be compared with: the version before the last change that matters in a fight, the saved rotation while it
-    differs, the same rotation at the start of this visit and a version chosen by the user. One that cannot be played is no answer, so it is passed over or absent. */
+/** What the change in hand is compared with. A rotation is compared with its saved version, however many edits ago that was. The gear
+    has none, so it is compared with the team before its change. The later of the two is in hand, and Save ends both. */
+function inHand(e) {
+  const now = played(e.model), dirty = {kind: 'saved', m: {...e.model, rounds: rotationNow(e.model).saved}}, cut = e.cuts[idNow(e.model)] ?? 0;
+  for (const {n, m, gear} of earlier(e)) {
+    if (n <= cut) break;
+    if (!sameModel(played(m), now)) return gear ? {kind: 'gear', m} : unsaved(e.model) ? dirty : null;
+  }
+  // the edits are of an earlier visit, or Undo went back past Save
+  return unsaved(e.model) ? dirty : null;
+}
+/** What the damage can be compared with: the above, the same rotation at the start of this visit and a version chosen by the user.
+    One that cannot be played is no answer. */
 const AGAINST = {
-  last: e => {
-    const now = played(e.model);
-    for (const m of earlier(e)) if (!trouble(m) && !sameModel(played(m), now)) return m;
-    return null;
-  },
-  saved: e => { const m = {...e.model, rounds: rotationNow(e.model).saved}; return !unsaved(e.model) || trouble(m) ? null : m; },
-  start: e => { const m = turned(e.base, idNow(e.model)); return trouble(m) ? null : m; },
+  auto: e => { const x = inHand(e); return x && !trouble(x.m) ? x.m : null; },
+  start: e => { const id = idNow(e.model), m = e.base.rotations.some(r => r.id === id) && turned(e.base, id); return !m || trouble(m) ? null : m; },
   mark: e => e.mark && !trouble(e.mark) ? e.mark : null,
 };
 const againstOf = e => AGAINST[e.against](e);

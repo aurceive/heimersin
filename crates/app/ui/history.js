@@ -87,13 +87,15 @@ function travel(from, to, side) {
 const undo = () => travel('past', 'next', 0), redo = () => travel('next', 'past', 1);
 /** For the Undo of a message: only while nothing was changed after that step. */
 const takeBack = (e, step) => { if (ed === e && step && e.past.at(-1) === step) undo(); };
-/** The versions before every step that Undo would take back, from the latest, with those before a change of the inventory. */
+/** Every change that Undo would take back and every one of the inventory, from the latest: {n, m, gear}. `m` is the version before
+    it, `gear` tells whether it touched more than the rotation. */
 function* earlier(e) {
   const m = clone(e.model);
   for (let i = e.past.length; i >= 0; i--) {
-    for (const j of e.jumps.filter(j => j.at === (e.past[i - 1]?.n ?? 0)).reverse()) yield {...m, characters: j.characters};
+    for (const j of e.jumps.filter(j => j.at === (e.past[i - 1]?.n ?? 0)).reverse()) yield {n: j.n, m: {...m, characters: j.characters}, gear: true};
     if (!i || !reaches(idNow(m), e.past[i - 1])) continue;
+    const {n, team} = e.past[i - 1];
     walk(m, e.past[i - 1], 0);
-    yield clone(m);
+    yield {n, m: clone(m), gear: !!team};
   }
 }
