@@ -120,15 +120,15 @@ function baseRows(said, x, kind) {
 }
 /** Put on the whole build of a row: the gear of everyone, as it was calculated. */
 function putBuild(c) {
-  const e = ed, before = JSON.stringify(e.model), changed = e.model.characters.filter(x => ordered(BUILD.gear(atCalc(c, x))) !== ordered(BUILD.gear(x))).map(x => x.key);
-  change(m => {
+  const e = ed, changed = e.model.characters.filter(x => ordered(BUILD.gear(atCalc(c, x))) !== ordered(BUILD.gear(x))).map(x => x.key);
+  const step = change(m => {
     for (const x of m.characters) {
       const y = atCalc(c, x);
       for (const f of ['weapon', 'refine', 'params', 'sets', 'sands', 'goblet', 'circlet', 'free', 'arm']) if (y[f] === undefined) delete x[f]; else x[f] = clone(y[f]);
       delete x.picked;
     }
   });
-  say(T('The whole build is on. Changed: {0}', teamNames(changed)), T('Undo'), () => { if (ed === e && e.past.at(-1) === before) undo(); });
+  say(T('The whole build is on. Changed: {0}', teamNames(changed)), T('Undo'), () => takeBack(e, step));
 }
 /** The list of one kind: its rows, what they stand for and the version that counted them. */
 function baseRanking(said, x, kind) {

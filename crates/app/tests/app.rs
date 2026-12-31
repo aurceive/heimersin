@@ -372,6 +372,8 @@ fn the_server_serves_only_its_page() {
     keep(&|m| m["characters"] = json!([]));
     // and so are several rotations, one of them still empty
     keep(&|m| m["rotations"] = json!([{"name": "Ceremony", "rounds": m["rounds"]}, {"name": "Without it"}, {"name": "New", "rounds": []}]));
+    // or one with changes that are not saved
+    keep(&|m| m["rotations"] = json!([{"id": "n1", "name": "Ceremony", "saved": [m["rounds"][0]]}]));
     // a mixed team: one character linked to the inventory, with something picked for one character
     keep(&|m| {
         m["characters"][0]["linked"] = json!(true);

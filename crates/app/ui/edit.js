@@ -2,7 +2,8 @@
 // A team being worked on: its state, what is wrong with it and its calculation; the page is in desk.js. Loaded before base.js
 // and uses its pieces when called.
 //
-// Every change goes through `change`, which keeps the previous state for Undo and saves the team by itself. Seals
+// Every change goes through `change`, which writes a step for Undo (history.js) and keeps the team by itself. What is done with
+// whole rotations goes through `manage` and is no step. Seals
 // (`skill[unseal=2]`) name a team slot by number, so while editing they hold the character's key instead: the rotation text
 // then survives any change of the team, and removing a character never touches it.
 
@@ -12,14 +13,18 @@ const real = k => meta.alias[k] || k;
 
 /** The model as it is edited: always six rounds, seals by name. */
 function unpack(m) {
-  const rounds = Array.from({length: 6}, (_, i) => m.rounds[i] || '');
-  return {...clone(m), rounds: rounds.map(c => sealNames(c, m.characters)), ...m.rotations && {rotations: m.rotations.map(r => r.rounds ? {name: r.name, rounds: unpack({characters: m.characters, rounds: r.rounds}).rounds} : {name: r.name})}};
+  const six = v => Array.from({length: 6}, (_, i) => sealNames(v[i] || '', m.characters));
+  return {...clone(m), rounds: six(m.rounds), ...m.rotations && {rotations: m.rotations.map((r, i) => ({id: r.id || 'r' + i, name: r.name, ...r.rounds && {rounds: six(r.rounds)}, saved: six(r.saved || r.rounds || m.rounds)}))}};
 }
+const tidy = c => c.replace(/\s+/g, ' ').trim().replace(/[;\s]+$/, '');
 const sealNames = (c, characters) => c.replace(/unseal=(\d+)/g, (s, n) => characters[n - 1] ? 'unseal=' + characters[n - 1].key : s);
 /** The model as it is stored and played. A seal of a character who is not on the team stays as written. */
 function pack(m) {
-  const rounds = m.rounds.map(c => c.replace(/\s+/g, ' ').trim().replace(/[;\s]+$/, '').replace(/unseal=([a-z_]\w*)/gi, (s, k) => { const n = m.characters.findIndex(x => x.key === real(k)); return n < 0 ? s : 'unseal=' + (n + 1); }));
-  return {...clone(m), rounds: rounds.some(Boolean) ? rounds : [], ...m.rotations && {rotations: m.rotations.map(r => r.rounds ? {name: r.name, rounds: pack({characters: m.characters, rounds: r.rounds}).rounds} : {name: r.name})}};
+  const stored = v => { const x = v.map(c => tidy(c).replace(/unseal=([a-z_]\w*)/gi, (s, k) => { const n = m.characters.findIndex(x => x.key === real(k)); return n < 0 ? s : 'unseal=' + (n + 1); })); return x.some(Boolean) ? x : []; };
+  const {rotations, ...rest} = clone(m), rounds = stored(m.rounds);
+  // the saved text is written only while it differs, and the only rotation only if there is something to say about it
+  const list = (rotations || []).map((r, i) => { const now = r.rounds ? stored(r.rounds) : rounds, saved = r.saved && stored(r.saved); return {...r.id && r.id !== 'r' + i && {id: r.id}, name: r.name, ...r.rounds && {rounds: now}, ...saved && saved.join('\n') !== now.join('\n') && {saved}}; });
+  return {...rest, rounds, ...(list.length > 1 || list[0]?.name || list[0]?.saved) && {rotations: list}};
 }
 /** The model with its characters in another order; the seals follow them. */
 const inOrder = (m, characters) => pack({...unpack(m), characters});
@@ -49,44 +54,42 @@ let ed = null;
 const draftKey = id => 'edit:' + id;
 const draftOf = id => { try { return modern(JSON.parse(localStorage.getItem(draftKey(id)))); } catch { return null; } };
 /** Is it different from where this visit began? */
-const changed = e => !sameModel(e.model, e.base) || e.name !== e.was || e.lag + '' !== e.wasLag + '';
+const changed = e => !sameModel(e.model, turned(e.base, idNow(e.model))) || e.name !== e.was || e.lag + '' !== e.wasLag + '';
 
 function openEditor(id) {
-  const x = own.find(y => y.id === id), saved = x ? unpack(x.model) : unpack({characters: [], rounds: [], dry: false});
+  const x = own.find(y => y.id === id), saved = settleRotations(unpack(x ? x.model : {characters: [], rounds: [], dry: false}));
   if (ed?.id === id) {
     // written from elsewhere, such as by the search: it comes in as a change that can be undone
-    if (!ed.unsaved && ed.kept && !sameModel(bareModel(ed.kept), bareModel(saved))) { ed.past.push(JSON.stringify(ed.model)); Object.assign(ed, {model: saved, kept: pack(saved), next: [], tag: null, result: null, busy: null, run: null, error: '', turn: ed.turn + 1}); }
+    if (!ed.unsaved && ed.kept && !sameModel(bareModel(ed.kept), bareModel(saved))) { const was = photoOf(ed.model); Object.assign(ed, {model: saved, kept: pack(saved), tag: null, result: null, busy: null, run: null, error: '', turn: ed.turn + 1}); record(ed, was); }
     return;
   }
   keepNow();
   const name = x ? x.name : '', lag = x?.rating?.lag || LAGS[0], start = x && startOf(id), d = draftOf(id);
   clearTimeout(waiting);
-  ed = {id, base: start?.model ?? saved, was: start?.name ?? name, wasLag: start?.lag ?? lag, name: d?.name ?? name, lag: d?.lag ?? lag, model: d?.model ?? clone(saved), kept: pack(saved), past: d ? [JSON.stringify(saved)] : [], next: [], tag: null, jumps: [], against: start?.against ?? 'last', mark: start?.mark ?? null, fights: new Map(), result: null, error: '', busy: null, turn: 0, place: null, unsaved: false};
+  ed = {id, base: start?.model ? settleRotations(unpack(start.model)) : saved, was: start?.name ?? name, wasLag: start?.lag ?? lag, name: d?.name ?? name, lag: d?.lag ?? lag, model: d?.model ? settleRotations(unpack(d.model)) : clone(saved), kept: pack(saved), past: [], next: [], steps: 0, removed: [], shown: {}, tag: null, jumps: [], against: start?.against ?? 'last', mark: start?.mark ?? null, fights: new Map(), result: null, error: '', busy: null, turn: 0, place: null, unsaved: false};
   if (x) keepStart(ed);
-  if (d) keepSoon();
+  if (d) { record(ed, photoOf(saved)); keepSoon(); }
 }
 
-/** Change the model. Changes with the same `tag` in a row, such as typing in one field, are undone together. */
+/** Change the model and answer with the step for `takeBack`. Changes with the same `tag` in a row, such as typing in one field, are undone together. */
 function change(f, tag = null, redraw = true) {
-  const e = ed, before = JSON.stringify(e.model), was = e.model.characters.map(x => JSON.stringify(x));
+  const e = ed, before = photoOf(e.model), was = e.model.characters.map(x => JSON.stringify(x));
   f(e.model);
-  if (JSON.stringify(e.model) === before) return;
-  const loose = settleSources(e.model, was);
-  ed.jumps = ed.jumps.filter(j => j.at <= ed.past.length);
-  if (!tag || ed.tag !== tag) ed.past.push(before);
-  ed.tag = tag;
-  ed.next = [];
+  settleRotations(e.model);
+  if (!stepOf(before, photoOf(e.model))) return null;
+  const loose = settleSources(e.model, was), step = record(e, before, tag);
   touched(redraw);
-  if (loose.length) say(T('Not as in your inventory, so it no longer follows it: {0}', teamNames(loose)), T('Undo'), () => { if (ed === e && e.past.at(-1) === before) undo(); });
+  if (loose.length) say(T('Not as in your inventory, so it no longer follows it: {0}', teamNames(loose)), T('Undo'), () => takeBack(e, step));
+  return step;
 }
-function travel(from, to) {
-  if (!from.length) return;
-  to.push(JSON.stringify(ed.model));
-  ed.model = JSON.parse(from.pop());
+/** Do something with whole rotations: choose, add, name, save, delete. Only a text that changes by it is a step, of that rotation alone. */
+function manage(f) {
+  const was = photoOf(ed.model);
+  f(ed.model);
+  record(ed, was, null, true);
   ed.tag = null;
   touched(true);
 }
-const undo = () => travel(ed.past, ed.next), redo = () => travel(ed.next, ed.past);
 let waiting;
 function touched(redraw) {
   keepSoon();
@@ -95,7 +98,7 @@ function touched(redraw) {
   // what does not change the fight, such as the order of the team, leaves its calculation alone
   if (ed.run?.key !== runKey(ed)) ed.run = ed.busy = null;
   ed.error = trouble(ed.model) ? '' : ed.error;
-  if (redraw) drawEditor(); else drawStatus();
+  if (redraw) drawEditor(); else { drawStatus(); drawSaves(); }
   waiting = setTimeout(play, 500);
 }
 
@@ -138,15 +141,17 @@ function sign(a) {
   return [label + (n > 1 ? (w === 'attack' ? '' : '×') + n : '') + (rest ? `?(${character(rest.who).name} ${T(rest.w === 'skill' ? 'E' : 'Q')}>${timeOf(rest.f)})` : soft ? '?' + time : ''), rest ? T('{0}, only if ready and {1}', name, restInWords(rest)) : seal ? T('Skill, seal {0}', isNaN(seal) ? character(seal).name : seal) : time ? T('{0}, if ready within {1} s', name, secondsOf(time)) : soft ? T('{0}, only if ready', name) : name];
 }
 
-/** The same in every rotation of the team, for a character who leaves it. */
+/** The same in every rotation of the team and in what is saved of it, for a character who leaves. */
 function handOverAll(m, from, to) {
   handOver(m, from, to);
-  for (const r of m.rotations || []) if (r.rounds) { const x = {rounds: r.rounds}; handOver(x, from, to); r.rounds = x.rounds; }
+  for (const r of m.rotations || []) for (const k of ['rounds', 'saved']) if (r[k]) { const x = {rounds: r[k]}; handOver(x, from, to); r[k] = x.rounds; }
 }
 
 // ---------------------------------------------------------------------------------------------
-// Several rotations of one team. `rotations` is [{name, rounds}] in the user's order; the chosen one has no rounds there, they
-// are the `rounds` of the model. So whatever plays, edits or reads a team without knowing about this works with the chosen one.
+// Several rotations of one team. `rotations` is [{id, name, rounds, saved}] in the user's order; the chosen one has no rounds there,
+// they are the `rounds` of the model. So whatever plays, edits or reads a team without knowing about this works with the chosen one.
+// The rounds are the text on the screen, with changes that are not saved; `saved` is the version that Discard goes back to. A team
+// that is being edited always has the list; a stored one has it only if there is something to say, see `pack`.
 
 const MOST_ROTATIONS = 20;
 const chosenOf = m => m.rotations ? m.rotations.findIndex(r => !r.rounds) : 0;
@@ -157,18 +162,51 @@ function chooseRotation(m, i) {
   m.rounds = next.rounds;
   delete next.rounds;
 }
-/** Add a rotation and choose it. A team with one rotation has no list yet. */
-function addRotation(m, rounds) {
-  m.rotations ||= [{name: T('Rotation {0}', 1)}];
+const several = m => m.rotations?.length > 1;
+const rotationNow = m => m.rotations[chosenOf(m)];
+const unwritten = v => !v.some(c => c.trim());
+const unsaved = (m, r = rotationNow(m)) => !sameText(textOf(m, r), r.saved);
+/** The list as an edited team has it: what is missing in it is filled in. */
+function settleRotations(m) {
+  if (!m.rotations?.length) m.rotations = [{id: 'r0', name: ''}];
+  m.rotations.forEach((r, i) => { r.id ||= 'r' + i; r.saved ||= [...textOf(m, r)]; });
+  return m;
+}
+/** The same team with another of its rotations chosen, if it has that one. */
+function turned(m, id) {
+  const i = m.rotations.findIndex(r => r.id === id);
+  if (i < 0 || i === chosenOf(m)) return m;
+  const x = clone(m);
+  chooseRotation(x, i);
+  return x;
+}
+const newId = () => 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+/** Add a rotation that is saved as it comes, and choose it. Without a name it gets the next number. */
+function addRotation(m, rounds, name) {
+  const taken = n => m.rotations.some(r => r.name === n);
+  // the only one has had no name so far
+  rotationNow(m).name ||= T('Rotation {0}', 1);
   let n = m.rotations.length + 1;
-  while (m.rotations.some(r => r.name === T('Rotation {0}', n))) n++;
-  m.rotations.push({name: T('Rotation {0}', n), rounds});
+  while (taken(T('Rotation {0}', n))) n++;
+  m.rotations.push({id: newId(), name: name || T('Rotation {0}', n), rounds, saved: [...rounds]});
   chooseRotation(m, m.rotations.length - 1);
+}
+/** The name of a copy: the same one with the next free number. */
+function nextName(m, name) {
+  const [, word, n] = name.match(/^(.*?)(?: (\d+))?$/);
+  let i = (+n || 1) + 1;
+  while (m.rotations.some(r => r.name === `${word} ${i}`)) i++;
+  return `${word} ${i}`;
 }
 function removeRotation(m, i) {
   if (i === chosenOf(m)) chooseRotation(m, i ? i - 1 : 1);
   m.rotations.splice(i, 1);
-  if (m.rotations.length < 2) delete m.rotations;
+}
+/** Bring in a whole rotation. Where nothing was written it is saved as it comes; elsewhere it is a change like any other. */
+function bring(m, f) {
+  const r = rotationNow(m), first = unwritten(m.rounds) && unwritten(r.saved);
+  f(m);
+  if (first) r.saved = [...m.rounds];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -228,24 +266,20 @@ function lowerMine(e, [k, top]) {
 }
 /** The inventory has changed the open team into `next`. That is a change to compare with, though not a step of Undo. */
 function jumped(next) {
-  const e = ed, last = e.jumps.at(-1), at = e.past.length;
+  const e = ed, last = e.jumps.at(-1), at = e.past.at(-1)?.n ?? 0;
   // the change of the inventory was taken back
-  if (last?.at === at && sameModel(played(last.model), played(next))) e.jumps.pop(); else e.jumps.push({at, model: clone(e.model)});
+  if (last?.at === at && sameModel(played({...next, characters: last.characters}), played(next))) e.jumps.pop(); else e.jumps.push({at, characters: clone(e.model.characters)});
 }
-/** What the damage can be compared with: the version before the last change that matters in a fight, the start of this visit and
-    a version chosen by the user. One that cannot be played is no answer, so it is passed over or absent. */
+/** What the damage can be compared with: the version before the last change that matters in a fight, the saved rotation while it
+    differs, the same rotation at the start of this visit and a version chosen by the user. One that cannot be played is no answer, so it is passed over or absent. */
 const AGAINST = {
   last: e => {
-    const now = played(e.model), ok = m => !trouble(m) && !sameModel(played(m), now), jumps = e.jumps.filter(j => j.at <= e.past.length);
-    for (let i = e.past.length; i >= 0; i--) {
-      const j = jumps.findLast(j => j.at === i && ok(j.model));
-      if (j) return j.model;
-      const m = i && JSON.parse(e.past[i - 1]);
-      if (m && ok(m)) return m;
-    }
+    const now = played(e.model);
+    for (const m of earlier(e)) if (!trouble(m) && !sameModel(played(m), now)) return m;
     return null;
   },
-  start: e => trouble(e.base) ? null : e.base,
+  saved: e => { const m = {...e.model, rounds: rotationNow(e.model).saved}; return !unsaved(e.model) || trouble(m) ? null : m; },
+  start: e => { const m = turned(e.base, idNow(e.model)); return trouble(m) ? null : m; },
   mark: e => e.mark && !trouble(e.mark) ? e.mark : null,
 };
 const againstOf = e => AGAINST[e.against](e);
@@ -274,11 +308,11 @@ function play() {
     let failed = false;
     try {
       const one = async (m, lag, detail) => { const [x] = await call('/api/eval', {items: [m], lag, rolls: 300, detail}); if (x.error) throw Object.assign(new Error(explain(x.error)), {limit: limitOf(x.error)}); return x; };
-      const m = played(e.model), x = await one(m, e.lag, true);
+      const m = played(e.model), of = idNow(e.model), x = await one(m, e.lag, true);
       if (!ok()) return;
       e.error = '';
       e.limit = null;
-      e.result = {...x, model: m, lag: e.lag, vs: null, before: e.result?.detail && flat(e.result.model) !== flat(m) && e.result.lag + '' === e.lag + '' ? roundSpans(e.result.detail).map(r => r.len) : null};
+      e.result = {...x, model: m, lag: e.lag, of, vs: null, before: e.result?.detail && e.result.of === of && flat(e.result.model) !== flat(m) && e.result.lag + '' === e.lag + '' ? roundSpans(e.result.detail).map(r => r.len) : null};
       keepFight(e, flat(m) + e.lag, x);
       const version = againstOf(e), was = version && await fightOf(e, version).catch(() => null);
       if (ok() && was) e.result.vs = {gain: versus(x.each, was.each), mean: was.mean};
@@ -428,7 +462,7 @@ function chooseSets(x) {
 /** Take the whole team from a link, a file or a config. */
 function importHere() {
   const e = ed;
-  takeDialog(T('Import a rotation or a team'), T('A rotation in the notation of Stellar replaces only the rotation. A link, a file or a gcsim config replaces the team too. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => { if (v.notes) { m.rounds = unpack(v.model).rounds; return; } delete m.rotations; Object.assign(m, unpack(v.model)); }); const told = v.notes || v.told; if (told?.length) say(told.join('. ')); }, e.model);
+  takeDialog(T('Import a rotation or a team'), T('A rotation in the notation of Stellar replaces only the rotation. A link, a file or a gcsim config replaces the team too. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => { if (v.notes) { bring(m, m => { m.rounds = unpack(v.model).rounds; }); return; } delete m.rotations; Object.assign(m, unpack(v.model)); }); const told = v.notes || v.told; if (told?.length) say(told.join('. ')); }, e.model);
 }
 /** All the characters at once. Those who stay keep their gear, and a new one takes over the turns of the one they replace. */
 function chooseTeam() {
@@ -442,7 +476,9 @@ function chooseTeam() {
 }
 
 addEventListener('keydown', e => {
-  if (!$('editor') || $('dialog')?.open || !(e.ctrlKey || e.metaKey) || e.altKey || e.target.matches('textarea,input')) return;
+  if (!$('editor') || $('dialog')?.open || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+  if (e.code === 'KeyS' && !e.shiftKey && $('ed-saves')) { e.preventDefault(); saveRotation(); return; }
+  if (e.target.matches('textarea,input')) return;
   const k = e.code === 'KeyZ' ? e.shiftKey ? redo : undo : e.code === 'KeyY' ? redo : null;
   if (k) { e.preventDefault(); k(); }
 });

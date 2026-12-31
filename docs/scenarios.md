@@ -20,7 +20,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 10 | Find the best known team with a character | any page | 3: Base, Characters in the team, the character |
 | 11 | Record an artifact leveled by +4 in the game | Artifacts | 3: the artifact, the new value, Save |
 | 12 | See the DPS without Hexerei or Witch's Revelation | the team page | 1: the switch |
-| 13 | Add a second rotation to a team | the team page | 3: Rotation, Add a rotation, a copy or an empty one |
+| 13 | Add a second rotation to a team | the team page | 2: Rotation, Save as new; 3 for an empty one: Rotation, Add a rotation, An empty one |
 | 14 | Switch to another rotation of the team | the team page | 2: Rotation, its name |
 | 15 | Bring a rotation written for Stellar | a new team, Rotation | 2: Paste a rotation, Import (the text is pasted) |
 | 16 | Make a character of a team follow the inventory, or stop | the character's page | 1: From my inventory, or Theoretical |
@@ -41,7 +41,9 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 31 | Move along the fight | a team with a rotation | 1: a drag of the lanes or of the strip |
 | 32 | Move one action of a round, within a turn or into another | the Rotation tab | 1: a drag; on a touch screen 2 per step: the action, Move earlier or Move later, and only within its turn |
 | 33 | Make a team out of a rotation written in the notation of Stellar | My teams | 2: Import a team, Import (the text is pasted) |
-| 34 | Play a burst only while the rotation would wait for another skill | the Rotation tab | 3 after the burst is there: its key, Only while another cooldown lasts, Done (the next character's skill and 0.5 s are filled in) |
+| 34 | Change a rotation and keep the version before it too | the Rotation tab, after the edits | 1: Save as new |
+| 35 | Go back to the saved version of a rotation | the Rotation tab | 1: Discard |
+| 36 | Play a burst only while the rotation would wait for another skill | the Rotation tab | 3 after the burst is there: its key, Only while another cooldown lasts, Done (the next character's skill and 0.5 s are filled in) |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

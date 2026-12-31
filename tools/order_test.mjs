@@ -8,7 +8,7 @@ const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const pick = (text, start) => { const at = text.indexOf('\n' + start); assert(at >= 0, start); return text.slice(at + 1).split(/\n(?=\S)(?!\})/)[0]; };
 const edit = read('crates/app/ui/edit.js'), base = read('crates/app/ui/base.js'), linked = read('crates/app/ui/linked.js');
 const box = vm.createContext({meta: {alias: {}}, baseTeams: [{id: 'anastasya-danica-odette-yaemiko', characters: ['anastasya', 'yaemiko', 'danica', 'odette']}]});
-const parts = [...['const clone =', 'const real =', 'function unpack(', 'const sealNames =', 'function pack(', 'const inOrder =', 'const ORDERED =', 'function castOrder(', 'const chosenOnly =', 'const played ='].map(s => pick(edit, s)), ...['const teamKey =', 'const teamId ='].map(s => pick(base, s)), pick(linked, 'const bareModel =')];
+const parts = [...['const clone =', 'const real =', 'function unpack(', 'const tidy =', 'const sealNames =', 'function pack(', 'const inOrder =', 'const ORDERED =', 'function castOrder(', 'const chosenOnly =', 'const played ='].map(s => pick(edit, s)), ...['const teamKey =', 'const teamId ='].map(s => pick(base, s)), pick(linked, 'const bareModel =')];
 vm.runInContext([...parts, 'this.x = {played, unpack};'].join('\n'), box);
 const {played, unpack} = box.x, plain = x => JSON.parse(JSON.stringify(x));
 

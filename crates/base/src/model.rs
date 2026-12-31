@@ -85,17 +85,22 @@ pub struct Model {
     /// The version of the game to play by; without it, the current one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub game: Option<Game>,
-    /// All rotations of an own team in the user's order, if there are several. Only the page uses them: a fight plays `rounds`.
+    /// All rotations of an own team in the user's order, if there are several or something is said about the only one. Only the page uses them: a fight plays `rounds`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rotations: Vec<Named>,
 }
 
-/// One of several rotations of a team. The chosen one has no rounds here: they are the `rounds` of the model.
+/// One of the rotations of a team. The chosen one has no rounds here: they are the `rounds` of the model.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Named {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rounds: Option<Vec<String>>,
+    /// The saved version, while the rounds have changes that are not saved.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saved: Option<Vec<String>>,
 }
 
 impl Character {

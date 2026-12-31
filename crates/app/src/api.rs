@@ -193,6 +193,7 @@ impl App {
             "/old.js" => page("old.js", "text/javascript; charset=utf-8", include_str!("../ui/old.js")),
             "/i18n.js" => page("i18n.js", "text/javascript; charset=utf-8", include_str!("../ui/i18n.js")),
             "/edit.js" => page("edit.js", "text/javascript; charset=utf-8", include_str!("../ui/edit.js")),
+            "/history.js" => page("history.js", "text/javascript; charset=utf-8", include_str!("../ui/history.js")),
             "/fight.js" => page("fight.js", "text/javascript; charset=utf-8", include_str!("../ui/fight.js")),
             "/ink.js" => page("ink.js", "text/javascript; charset=utf-8", include_str!("../ui/ink.js")),
             "/drag.js" => page("drag.js", "text/javascript; charset=utf-8", include_str!("../ui/drag.js")),
