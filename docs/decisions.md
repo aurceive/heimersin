@@ -133,6 +133,9 @@ the rotation and in the calculation. ananke now plays Lumine only.
   a change does; and nothing is asked on leaving or discarding, because nothing is lost and Discard can be undone.
 - **The keys under the rounds write where the caret is, and drag into any place** (the user, 2026-12-31). A block dragged with Ctrl is copied; a drag also goes
   between the first round and the others. The short notation is called "Short notation" until a better name is found.
+- **The comparison under the DPS follows what is saved** (the user, 2026-12-31). A rotation is compared with its saved version, however many edits ago that was. The
+  gear has no saved version, so a change of it is compared with the team before it. The later of the two is shown, and Save begins anew: then nothing differs, and the line says
+  "as saved". It was "before the last change", and after a save that was a half-typed text nobody had kept. The start of the visit and a chosen version are still in the menu.
 - **Every rotation has its own Undo** (the user, 2026-12-31). Choosing, adding, naming, saving and deleting a rotation are no steps; a deleted one
   can be put back from "Add a rotation" until the team is left. The gear is shared, so its steps are
   taken back from any rotation, in the order of time. Why not a separate Undo for the gear: replacing a character rewrites the turns of all rotations. A rotation that
