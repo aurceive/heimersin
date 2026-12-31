@@ -10,7 +10,8 @@ const box = vm.createContext({meta: {alias: {}, subs: [], weapons: [], sets: []}
 // what the page draws and stores is left out
 const quiet = 'const keepSoon = () => {}, drawEditor = () => {}, drawStatus = () => {}, drawSaves = () => {};';
 const edit = read('edit.js').replace(/^const runKey = .*$/m, 'const runKey = () => 0;').replace('function trouble(m) {', 'function trouble(m) { return null;');
-vm.runInContext([quiet, read('stellar.js'), read('history.js'), edit, `this.x = {change, manage, undo, redo, unpack, pack, addRotation, chooseRotation, removeRotation, settleRotations, handOverAll, unsaved, rotationNow, nextName, canTravel, earlier, bring,
+const parts = read('rotation.js').split('\n').filter(l => /^const (partsOf|joinParts) =/.test(l));
+vm.runInContext([quiet, ...parts, read('stellar.js'), read('history.js'), edit, `this.x = {change, manage, undo, redo, unpack, pack, addRotation, chooseRotation, removeRotation, settleRotations, handOverAll, unsaved, rotationNow, nextName, canTravel, earlier, bring,
   open: m => { ed = {model: settleRotations(unpack(m)), past: [], next: [], steps: 0, jumps: [], turn: 0, tag: null}; return ed; }};`].join('\n'), box);
 // the arrays of the page belong to another realm
 const flat = x => x === undefined ? x : JSON.parse(JSON.stringify(x)), assert = {...strict, deepEqual: (a, b) => strict.deepEqual(flat(a), flat(b))};

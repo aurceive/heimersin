@@ -28,9 +28,9 @@ const copyTool = (id, text) => tool('copy', T('Copy the round in the notation of
 const spots = {}; // the turn that new actions go to, by field: a path in the tree; the last turn if there is none
 const written = {}; // {code, text, notes}: Stellar text as it was typed, by field; good while the round is still what was read from it
 
-/** An action in parts: `burst?`, `attack:3`, `skill[hold=1]`, `burst?1` with the wait in `time`. */
-const partsOf = a => { const [, w, p, soft, time = '', n] = a.match(/^(\w+)(?:\[(.*?)\])?(?:(\?)([\d.]+f?)?)?(?::(\d+))?$/) || []; return w && {w, p, soft: !!soft, time, n: +n || 1}; };
-const joinParts = x => x.w + (x.p ? `[${x.p}]` : '') + (x.soft ? '?' + (x.time || '') : '') + (x.n > 1 || x.w === 'attack' ? ':' + x.n : '');
+/** An action in parts: `burst?`, `attack:3`, `skill[hold=1]`, `burst?1` with the wait in `time`, `burst?(.nilou.skill.cd > 30)` with the condition in `gate`. */
+const partsOf = a => { const [, w, p, soft, time = '', gate = '', n] = a.match(/^(\w+)(?:\[(.*?)\])?(?:(\?)(?:([\d.]+f?)|\(([^)]*)\))?)?(?::(\d+))?$/) || []; return w && {w, p, soft: !!soft, time, gate, n: +n || 1}; };
+const joinParts = x => x.w + (x.p ? `[${x.p}]` : '') + (x.soft ? '?' + (x.gate ? `(${x.gate})` : x.time || '') : '') + (x.n > 1 || x.w === 'attack' ? ':' + x.n : '');
 const moved = (v, i, to) => { v.splice(to, 0, ...v.splice(i, 1)); };
 
 /** The list and the place that a path such as `2` or `3.then.0` leads to; a path to a branch leads to its end. */
@@ -66,7 +66,8 @@ function offers(k) {
 }
 /** A condition in words if it is one of the common ones, or as it is written. */
 function condition(c, characters = ed.model.characters) {
-  const wait = readyOf(c)?.time;
+  const {time: wait, gate, who: whose, w: kind} = readyOf(c) || {}, cd = gate && restOf(gate);
+  if (cd) return h('span', {}, condition(`.${whose}.${kind}.ready`, characters), ', ', restInWords(cd));
   if (wait) return h('span', {}, condition(c.split('?')[0], characters), ', ', T('waiting up to {0} s', secondsOf(wait)));
   const [, who, rest] = /^\.(\w+)(\..+)$/.exec(c) || [], k = who && real(who), x = characters.find(y => y.key === k), name = k && character(k).name;
   const text = !x ? '' : rest === '.skill.cd == 0' ? T('the skill of {0} is off cooldown', name) : rest === '.skill.cd > 0' ? T('the skill of {0} is on cooldown', name) : /^\.(skill|burst)\.ready$/.test(rest) ? T(rest === '.burst.ready' ? 'the burst of {0} is ready' : 'the skill of {0} is ready', name)
@@ -84,6 +85,23 @@ const askCondition = (title, value, use) => askLine(title, value, h('p', {class:
 const askPause = (f, use) => askLine(T('Pause, frames'), f, h('p', {class: 'dim'}, T('60 frames are one second.')), s => { if (!/^\d+$/.test(s) || +s < 1 || +s > 3600) return T('Write a whole number from 1 to 3600.'); use(+s); });
 
 const askWait = (time, use) => askLine(T('Wait at most, seconds'), String(secondsOf(time)), h('p', {class: 'dim'}, T('It is played as soon as it is ready. If it is not ready by then, it is skipped.')), s => { const f = Math.round(+s.replace(',', '.') * 60); if (!(f >= 1 && f <= 3600)) return T('Write a number up to 60.'); use(timeOf(f)); });
+
+/** A cooldown that has to last longer, in words. */
+const restInWords = ({who, w, f}) => T(w === 'skill' ? 'the skill of {0} is on cooldown for more than {1} s' : 'the burst of {0} is on cooldown for more than {1} s', character(who).name, secondsOf(f + 'f'));
+/** The skill or burst that comes after an action of a round, which repeats: what there may be free time before. */
+function nextCast(tree, path, j) {
+  const me = placeOf(tree, path).node, v = turnsIn(tree), i = v.indexOf(me), after = [...v.slice(i + 1), ...v.slice(0, i)].filter(x => x.who !== me.who);
+  for (const x of after) for (const a of x.acts) { const w = partsOf(a)?.w; if (w === 'skill' || w === 'burst') return {who: x.who, w, f: 30}; }
+  return {who: me.who, w: 'skill', f: 30};
+}
+/** Ask whose cooldown an action looks at and how much of it has to be left. */
+function askRest(keys, now, use) {
+  const bad = h('p', {class: 'warn', role: 'alert', hidden: true}), whose = h('select', {}, keys.flatMap(k => ['skill', 'burst'].map(w => h('option', {value: `${k}.${w}`, selected: k === now.who && w === now.w}, T(w === 'skill' ? '{0}: skill' : '{0}: burst', character(k).name))))), left = h('input', {value: String(secondsOf(now.f + 'f')), inputmode: 'decimal', autocapitalize: 'off'});
+  const go = e => { e.preventDefault(); const f = Math.round(+left.value.replace(',', '.') * 60); if (!left.value.trim() || !(f >= 0 && f <= 3600)) { bad.hidden = false; bad.textContent = T('Write a number from 0 to 60.'); return; } shut(); use(`.${whose.value}.cd > ${f}`); };
+  dialog(dialogHead(T('Only while another cooldown lasts')), h('p', {class: 'dim'}, T('It is played if it is ready and the other cooldown has more time left than this, so it fills time that would be spent waiting. Otherwise it is skipped. For a burst only the cooldown counts, not the energy.')),
+    h('form', {class: 'row', onsubmit: go}, h('label', {class: 'row'}, T('Cooldown of'), whose), h('label', {class: 'row'}, T('More than, seconds'), left), h('button', {type: 'submit', class: 'main'}, T('Done'))), bad);
+  whose.focus();
+}
 
 /** One round, or several equal ones from `from` to `to`. */
 function roundField(from, to) {
@@ -125,7 +143,7 @@ function roundField(from, to) {
   const actMenu = (b, path, j, a, n) => {
     const x = partsOf(a), acts = f => put(v => { f(placeOf(v, path).node.acts); }), set = y => acts(v => { v[j] = joinParts({...x, ...y}); });
     openMenu(b, [...x?.w === 'attack' ? Array.from({length: Math.max(6, x.n)}, (_, k) => ({text: T('N') + (k + 1), now: x.n === k + 1, on: () => set({n: k + 1})})) : [],
-      ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft && !x.time, on: () => set({soft: !x.soft || !!x.time, time: ''})}, {text: T('Wait until it is ready, at most…'), now: !!x.time, on: () => askWait(x.time || '1', time => set({soft: true, time}))}] : [], null,
+      ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft && !x.time && !x.gate, on: () => set({soft: !x.soft || !!x.time || !!x.gate, time: '', gate: ''})}, {text: T('Wait until it is ready, at most…'), now: !!x.time, on: () => askWait(x.time || '1', time => set({soft: true, time, gate: ''}))}, {text: T('Only while another cooldown lasts…'), now: !!x.gate, on: () => askRest(keys, restOf(x.gate) || nextCast(tree(), path, j), gate => set({soft: true, time: '', gate}))}] : [], null,
       ...j > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => stepAct(path, j, j - 1)}] : [], ...j < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => stepAct(path, j, j + 1)}] : [],
       {icon: 'bin', text: T('Remove'), bad: true, on: () => cutAct(path, j)}], {label: sign(a)[1]});
   };
@@ -198,7 +216,7 @@ function rotationField() {
     bars.replaceChildren(...made.map(x => x.bar).filter(Boolean));
     queueMicrotask(showKeys);
   };
-  const tell = list => { const w = /\?[\d.]+f?/.exec(stamp())?.[0]; ours.hidden = !w; ours.textContent = w ? T('A wait such as “{0}” works only here. Stellar Optimizer leaves out the whole action, so write “?” there.', w) : ''; notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
+  const tell = list => { const w = /\?[\d.]+f?/.exec(stamp())?.[0], g = /\w*\?\([^()>]*>[^()]*\)/.exec(rounds().map(s => toStellar(s, keys) || '').join('\n'))?.[0]; ours.hidden = !w && !g; ours.textContent = w ? T('A wait such as “{0}” works only here. Stellar Optimizer leaves out the whole action, so write “?” there.', w) : g ? T('A condition such as “{0}” works only here. For Stellar Optimizer write “?” instead.', g) : ''; notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
   const short = h('button', {type: 'button', id: id + '-short', class: 'quiet small', hidden: true, title: T('Folds the repeats: CA D CA D becomes 2[CA D]'), onclick: () => {
     const e = area.stellar;
     // as if it was typed, so that Ctrl+Z in the field brings the long text back

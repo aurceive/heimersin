@@ -23,6 +23,8 @@ function treeOf(code) {
   };
   const list = inner => {
     const out = [];
+    let open = false; // the last turn ends with an action that is played under a cooldown, so what follows belongs to it
+    const add = (x, still) => { if (x.who && out.at(-1)?.who === x.who && (still || open)) out.at(-1).acts.push(...x.acts); else out.push(x); open = still; };
     for (;;) {
       while (/[\s;]/.test(code[i] || '')) i++;
       if (i >= code.length) { if (inner) bad(); return out; }
@@ -30,32 +32,49 @@ function treeOf(code) {
       const m = /^(if|while)\b/.exec(code.slice(i));
       if (m) {
         i += m[0].length;
-        if (m[1] === 'if') out.push(when()); else { const loop = until('{};'); if (!loop) bad(); out.push({loop, body: block()}); }
+        if (m[1] === 'if') { const x = when(), one = gated(x); add(one || x, !!one); } else { open = false; const loop = until('{};'); if (!loop) bad(); out.push({loop, body: block()}); }
         continue;
       }
       const s = until(';{}'), pause = /^wait\(\s*(\d+)\s*\)$/.exec(s);
       if (code[i] === '{' || /^(let|fn|for|switch|return|break|continue|else)\b|^\w+\s*=/.test(s)) bad();
-      if (pause) out.push({wait: +pause[1]});
-      else if (/^\w+\(.*\)$/.test(s)) out.push({call: s});
-      else { const n = s.search(/\s/); out.push({who: real(n < 0 ? s : s.slice(0, n)), acts: n < 0 ? [] : s.slice(n + 1).split(/,(?![^[]*\])/).map(a => a.trim()).filter(Boolean)}); }
+      if (pause) add({wait: +pause[1]}, false);
+      else if (/^\w+\(.*\)$/.test(s)) add({call: s}, false);
+      else { const n = s.search(/\s/); add({who: real(n < 0 ? s : s.slice(0, n)), acts: n < 0 ? [] : s.slice(n + 1).split(/,(?![^[]*\])/).map(a => a.trim()).filter(Boolean)}, false); }
     }
   };
   try { return list(false); } catch (e) { if (e instanceof SyntaxError) return null; throw e; }
 }
-function codeOf(tree) {
+/** `if .nefer.burst.ready && .nilou.skill.cd > 30 { nefer burst; }` as one action of a turn, `burst?(.nilou.skill.cd > 30)`, or nothing. */
+function gated(x) {
+  const r = readyOf(x.when), [t] = x.then, a = t?.acts?.length === 1 && partsOf(t.acts[0]);
+  if (!r?.gate || x.els.length || x.then.length !== 1 || !a || a.w !== r.w || a.soft || a.n > 1 || !x.when.startsWith(`.${t.who}.`)) return null;
+  return {who: t.who, acts: [joinParts({...a, soft: true, gate: r.gate})]};
+}
+/** The other way: a turn as gcsl has it, in pieces around such actions. */
+function ungated(x) {
+  if (!x.acts?.some(a => partsOf(a)?.gate)) return [x];
+  const out = [];
+  for (const a of x.acts) if (partsOf(a)?.gate) out.push({when: gateOf(x.who, a), then: [{who: x.who, acts: [firmOf(a)]}], els: []}); else if (out.at(-1)?.who) out.at(-1).acts.push(a); else out.push({who: x.who, acts: [a]});
+  return out;
+}
+function codeOf(turns) {
+  const tree = turns.flatMap(ungated);
   const one = x => x.who ? `${x.who} ${x.acts.join(', ')}`.trim() : x.wait != null ? `wait(${x.wait})` : x.call ?? (x.loop ? `while ${x.loop} ${braces(x.body)}` : `if ${x.when} ${braces(x.then)}${x.els.length ? ' else ' + braces(x.els) : ''}`);
   const braces = v => { const s = codeOf(v); return s ? `{ ${s}${s.endsWith('}') ? '' : ';'} }` : '{ }'; };
   return tree.map((x, i) => one(x) + (i === tree.length - 1 ? '' : branchesOf(x).length ? ' ' : '; ')).join('');
 }
 /** Every turn of a tree, those under conditions too. */
 const turnsIn = tree => tree.flatMap(x => x.who ? [x] : branchesOf(x).flatMap(b => turnsIn(x[b])));
+const regate = (x, g) => x && {...x, acts: x.acts.map(a => { const p = partsOf(a); return p?.gate ? joinParts({...p, gate: g(p.gate)}) : a; })};
 /** The tree with other turns: `f(turn)` gives the new turn or nothing, `g(condition)` the new condition. */
-const mapTree = (tree, f, g = c => c) => tree.map(x => x.who ? f(x) : x.loop ? {loop: g(x.loop), body: mapTree(x.body, f, g)} : x.when ? {when: g(x.when), then: mapTree(x.then, f, g), els: mapTree(x.els, f, g)} : x).filter(Boolean);
-/** A condition that asks if an action is ready: {who, w, time}, `time` if it waits for it, ".x.burst.ready?1"; or nothing. */
-const readyOf = c => { const [, who, w, time = ''] = /^\.(\w+)\.(skill|burst|dash)\.ready(?:\?([\d.]+f?))?$/.exec(c) || []; return who && {who: real(who), w, time}; };
+const mapTree = (tree, f, g = c => c) => tree.map(x => x.who ? regate(f(x), g) : x.loop ? {loop: g(x.loop), body: mapTree(x.body, f, g)} : x.when ? {when: g(x.when), then: mapTree(x.then, f, g), els: mapTree(x.els, f, g)} : x).filter(Boolean);
+/** A condition that asks if an action is ready: {who, w, time, gate}, `time` if it waits for it, ".x.burst.ready?1", `gate` if a cooldown has to last too; or nothing. */
+const readyOf = c => { const [, who, w, time = '', gate = ''] = /^\.(\w+)\.(skill|burst|dash)\.ready(?:\?([\d.]+f?)| && (\.\w+\.(?:skill|burst)\.cd > \d+))?$/.exec(c) || []; return who && {who: real(who), w, time, gate}; };
+/** The cooldown that has to last, ".nilou.skill.cd > 30": {who, w, f}; or nothing. */
+const restOf = c => { const [, who, w, f] = /^\.(\w+)\.(skill|burst)\.cd > (\d+)$/.exec(c) || []; return who && {who: real(who), w, f: +f}; };
 /** The condition under which `burst?1` is played, and the same action without its "?". */
-const gateOf = (who, a) => { const {w, time} = partsOf(a); return `.${who}.${w}.ready${time ? '?' + time : ''}`; };
-const firmOf = a => joinParts({...partsOf(a), soft: false, time: ''});
+const gateOf = (who, a) => { const {w, time, gate} = partsOf(a); return `.${who}.${w}.ready${gate ? ' && ' + gate : time ? '?' + time : ''}`; };
+const firmOf = a => joinParts({...partsOf(a), soft: false, time: '', gate: ''});
 /** Who is on the field when a condition is not met: whoever waited in vain, or the one who was. */
 const elseOn = (c, on) => { const r = readyOf(c); return r?.time ? r.who : on; };
 /** Frames as the wait after "?": seconds, or frames if they are not whole tenths. */
@@ -114,7 +133,7 @@ function outside(s, ch) {
   return out;
 }
 /** Where the "/" of a choice in round brackets stands, "(Q/N3)"; 0 if the brackets hold a note. */
-const choiceIn = v => { const bar = outside(v, '/')[0]; return bar > 0 && new RegExp(`^\\s*[eqd](\\?(${TIME})?)?\\s*$`, 'i').test(v.slice(0, bar)) ? bar : 0; };
+const choiceIn = v => { const bar = outside(v, '/')[0]; return bar > 0 && new RegExp(`^\\s*[eqd](\\?(${TIME}|\\([^)]*\\))?)?\\s*$`, 'i').test(v.slice(0, bar)) ? bar : 0; };
 const TIME = '(?:\\d+(?:\\.\\d+)?|\\.\\d+)f?', WITHIN = new RegExp(`${TIME}(?![\\w.[(])`, 'iy');
 const ARROW = /-+>|=+>|[→⇒⟶>,;\n]|(?<!\d)[–—](?!\d)|(?<=\s)-(?=\s)/y;
 /** Steps between arrows; a block in braces is always a step of its own. */
@@ -135,8 +154,19 @@ function stepsOf(s) {
 }
 
 const WORD = /(?:(entry|swap)(?![a-z])|(pu)(?![a-z])|out\s*([\d.]+f?)|w\s*(k)?\s*([\d.]+f?)?|([ht])?(e)|(q)|n\s*(\d+)(?:[-–]n?(\d+))?|(ca|c)(\d+)?(f)?|([hl])?(p)|(d)|(j))/iy;
-/** The time after "?" at `j`, "Q?1": {time, end}; none if a repeat stands there, "Q?2N3". */
-function within(s, j, say) {
+/** Where a condition in brackets after "?" ends, "(Nilou E>0.5)"; 0 if none stands at `j`. Without ">" it is a note. */
+const gateEnd = (s, j) => { const e = s[j] === '(' ? closing(s, j) : -1; return e > 0 && s.slice(j, e).includes('>') ? e + 1 : 0; };
+const REST = /^\(\s*([^()<>]+?)\s+([eq])\s*>\s*(\d+(?:[.,]\d+)?f?|[.,]\d+f?)\s*s?\s*\)$/i;
+/** What stands after "?" at `j`: {time, end}. `time` is the wait, "Q?1", or the condition in brackets, "Q?(Nilou E>0.5)", as an action has it; none if a repeat
+ * stands there, "Q?2N3", or a note. */
+function within(s, j, team, say) {
+  const e = gateEnd(s, j);
+  if (e) {
+    const all = s.slice(j, e), [, name, key, left] = REST.exec(all) || [], words = name?.split(/\s+/), who = name && nameIn(words, team), f = left && frames(left.replace(',', '.'));
+    if (who?.[1] === words?.length && f <= 3600) return {time: `(.${who[0]}.${/e/i.test(key) ? 'skill' : 'burst'}.cd > ${f})`, end: e};
+    say(T('{0}: write whose cooldown has to last and how many seconds, such as Q?(Nilou E>0.5)', '?' + all));
+    return {time: '', end: e};
+  }
   WITHIN.lastIndex = j;
   const m = WITHIN.exec(s)?.[0], f = m && frames(m);
   if (!m) { if (/^\d+[a-z]/i.test(s.slice(j))) say(T('{0}: the number is read as a repeat. For a wait, put a space after it', s.slice(0, j + 2).trim().split(/\s/).at(-1))); return {time: '', end: j}; }
@@ -159,7 +189,7 @@ function readActions(text, who, team, say) {
     let j = WORD.lastIndex, soft = false, reset = false, hold = '';
     const set = {};
     for (;; j++) {
-      if (s[j] === '?') { soft = true; const t = within(s, j + 1, say); if (t.end > j + 1) { hold = t.time; j = t.end - 1; } } else if (s[j] === '!') reset = true;
+      if (s[j] === '?') { soft = true; const t = within(s, j + 1, team, say); if (t.end > j + 1) { hold = t.time; j = t.end - 1; } } else if (s[j] === '!') reset = true;
       else if (s[j] === '[' && closing(s, j) > 0 && /^\s*[a-z_]+\s*(=|$)/i.test(s.slice(j + 1, closing(s, j)))) { const e = closing(s, j), [k, v] = s.slice(j + 1, e).split('=').map(x => x.trim()); set[SETTING[k.toLowerCase()] || k.toLowerCase()] = v ?? '1'; j = e; } else break;
     }
     const raw = s.slice(i, j).trim(), done = (...pieces) => ({pieces, end: j});
@@ -220,7 +250,7 @@ function readActions(text, who, team, say) {
       i = e + 1;
       const j = i;
       skip();
-      if (s[i] === '?') { const t = within(s, i + 1, say); i = t.end; soft = true; if (t.time && lead(v)) v[0] = {...v[0], a: `${firmOf(v[0].a)}?${t.time}`}; } else i = j;
+      if (s[i] === '?') { const t = within(s, i + 1, team, say); i = t.end; soft = true; if (t.time && lead(v)) v[0] = {...v[0], a: `${firmOf(v[0].a)}?${t.time}`}; } else i = j;
       if (next()) { els = fallback(); soft = true; }
       if (!soft) return v;
       if (!lead(v)) { say(T('{0}: a group waits for the skill or the burst it begins with', s.slice(0, i).trim())); return v; }
@@ -270,7 +300,7 @@ function readActions(text, who, team, say) {
   const tree = v => {
     const out = [];
     for (const x of v) {
-      if (x.a) { if (out.at(-1)?.who) out.at(-1).acts.push(x.a); else out.push({who, acts: [x.a]}); } else if (x.gate) out.push(x.els.length || x.then.length > 1 ? {when: x.gate, then: tree(x.then), els: tree(x.els)} : {who, acts: [`${x.then[0].a}?${readyOf(x.gate).time}`]}); else out.push({...x, by: who});
+      if (x.a) { if (out.at(-1)?.who) out.at(-1).acts.push(x.a); else out.push({who, acts: [x.a]}); } else if (x.gate) out.push(x.els.length || x.then.length > 1 ? {when: x.gate, then: tree(x.then), els: tree(x.els)} : {who, acts: [joinParts({...partsOf(x.then[0].a), ...readyOf(x.gate), soft: true})]}); else out.push({...x, by: who});
     }
     return out.reduce((v, x) => { if (x.who && v.at(-1)?.who === x.who) v.at(-1).acts.push(...x.acts); else v.push(x); return v; }, []);
   };
@@ -387,13 +417,15 @@ function toStellar(code, team) {
   const tree = treeOf(code);
   if (!tree) return null;
   const no = () => { throw new RangeError(); };
+  /** What is written after an action that is played only if ready. */
+  const softOf = x => { const c = x.gate && restOf(x.gate); return c ? `?(${stellarName(c.who)} ${c.w === 'skill' ? 'E' : 'Q'}>${timeOf(c.f)})` : x.soft ? '?' + x.time : ''; };
   /** Actions of one visit. */
   const words = (who, acts, visit) => {
     const out = [], others = team.filter(k => k !== who), bow = character(who).weapon === 'bow';
     for (let i = 0; i < acts.length; i++) {
       const x = partsOf(acts[i]);
       if (!x) no();
-      const set = Object.fromEntries((x.p || '').split(',').filter(Boolean).map(s => s.split('=').map(y => y.trim()))), q = x.soft ? '?' + x.time : '';
+      const set = Object.fromEntries((x.p || '').split(',').filter(Boolean).map(s => s.split('=').map(y => y.trim()))), q = softOf(x);
       const put = (t, n = x.n) => { const v = Object.entries(set).map(([k, y]) => `[${k}=${y}]`).join(''); for (let k = 0; k < n; k++) out.push(t + v + q); };
       if (x.w === 'attack') { let n = x.n; const v = Object.entries(set).map(([k, y]) => `[${k}=${y}]`).join(''); for (; n > 20; n -= 20) out.push('N20' + v); out.push(`N${n}${v}`); } else if (x.w === 'skill') {
         const hold = set.hold === '1';
@@ -422,12 +454,12 @@ function toStellar(code, team) {
         if (!on || x.call && !shard) no();
         step(on).push(shard ? 'PU' + (shard === 'any' ? '' : `[${shard}]`) : pause(x.wait));
       } else if (x.loop) { out.push({text: `{while ${x.loop}: ${write(x.body, fieldAfter(x.body, on) === on ? on : null)}}`}); on = fieldAfter([x], on); } else {
-        const {who: k, w: kind, time} = readyOf(x.when) || {}, flat = v => v.every(y => y.who === k || y.wait != null), first = x.then[0]?.acts?.[0];
+        const {who: k, w: kind, time, gate} = readyOf(x.when) || {}, flat = v => v.every(y => y.who === k || y.wait != null), first = x.then[0]?.acts?.[0];
         // a choice of one character, "Q?/N3" or "[Q E]?/[N3 N3]"; a pause needs them on the field already
         const own = k && x.then[0]?.who === k && partsOf(first || '')?.w === kind && !partsOf(first).soft && partsOf(first).n === 1 && flat(x.then) && flat(x.els) && (x.els[0]?.who || !x.els.length || on === k || time);
         if (own) {
           const part = v => { const seen = {...visit}; return v.flatMap(y => y.who ? words(k, y.acts, seen) : [pause(y.wait)]); }, w = step(k), a = part(x.then), b = part(x.els);
-          w.push(single(a) + '?' + time + (b.length ? '/' + short(b) : ''));
+          w.push(single(a) + softOf({soft: true, time, gate}) + (b.length ? '/' + short(b) : ''));
           visit = {};
         } else {
           const then = write(x.then, on), els = write(x.els, elseOn(x.when, on));

@@ -14,7 +14,7 @@ function placesOf(rounds) {
       return out;
     }
     const go = (list, at, inside) => list.forEach((x, i) => {
-      x.acts?.forEach((a, j) => { const p = partsOf(a); for (let n = p?.n ?? 1; n > 0; n--) out.push({round, chip: `${at}${i}|${j}`, who: x.who, act: p?.w, inside, asks: !!p?.soft}); });
+      x.acts?.forEach((a, j) => { const p = partsOf(a); for (let n = p?.n ?? 1; n > 0; n--) out.push({round, chip: `${at}${i}|${j}`, who: x.who, act: p?.w, inside: inside || !!p?.gate, asks: !!p?.soft}); });
       for (const b of branchesOf(x)) go(x[b], `${at}${i}.${b}.`, true);
     });
     go(tree, '', false);
