@@ -19,7 +19,13 @@ const looksBar = (redraw = drawEditor) => h('div', {class: 'toggles', role: 'gro
 }}, T(name))));
 
 /** Copy a round as text in the notation of Stellar. */
-const copyRotation = s => guard(async () => { await navigator.clipboard.writeText(s); say(T('The rotation is copied in the notation of Stellar.')); })();
+const copyRotation = (rounds, keys) => guard(async () => {
+  if (!restSame(rounds)) throw new Error(T('Rounds 2–6 differ here, and the text of a rotation has only the first round and the rest. Copy the gcsim config instead.'));
+  const s = rotationText(rounds, keys);
+  if (s === null) throw new Error(T('This round has something that Stellar has no words for, so it is written only in gcsl.'));
+  await navigator.clipboard.writeText(s);
+  say(T('The rotation is copied in the notation of Stellar.'));
+})();
 const copyRound = s => guard(async () => { await navigator.clipboard.writeText(s); say(T('The round is copied in the notation of Stellar.')); })();
 /** The name of a text look and what can be done with the text. */
 const lookHead = (name, ...tools) => h('div', {class: 'look-head'}, h('span', {class: 'dim small'}, name), tools);
@@ -186,7 +192,7 @@ function roundField(from, to) {
   const join = () => { splits.delete(from); if (groups[i + 1]) splits.delete(groups[i + 1].from); atRound = like.from < from ? like.from : from; change(m => { store(m, m.rounds[like.from]); }); drawEditor(); };
   const split = () => { splits.add(from + 1); atRound = from; drawEditor(); $(`ed-round${from}-box`)?.focus({preventScroll: true}); };
   const card = asRounds(h('section', {class: 'card round round-part', id: id + '-box', tabindex: '0', 'aria-label': name, onkeydown: press, onfocusin: () => { atRound = from; showKeys(); }, onpointerdown: () => { atRound = from; showKeys(); }}, h('div', {class: 'row spread'}, h('h3', {}, name),
-    h('div', {class: 'row'}, from < to && act('plus', from ? T('Separate round {0}', from + 1) : T('Separate first round'), split, 'quiet small'), like && act('close', T('Same as in: {0}', roundsName(like.from, like.to).toLowerCase()), join, 'quiet small'),
+    h('div', {class: 'row'}, groups.length === 1 && act('plus', T('Separate first round'), split, 'quiet small'), like && act('close', T('Same as in: {0}', roundsName(like.from, like.to).toLowerCase()), join, 'quiet small'),
       code().trim() && simple && tool('bin', T('Clear the round'), () => { spots[id] = null; put(v => { v.splice(0); }); }, {id: id + '-clear', class: 'risky'}))), box), from, to, code);
   const bar = simple && h('div', {class: 'keys', role: 'group', 'data-from': from, 'aria-label': `${T('Add to the round')}: ${name}`}, h('div', {class: 'key-characters'}, keys.map((k, i) => h('button', {type: 'button', id: `${id}-k${i}`, title: T('A turn of {0}, key {1}', character(k).name, i + 1), 'aria-label': T('A turn of {0}, key {1}', character(k).name, i + 1), style: tint(k, keys), onclick: () => addTurn(k)}, face(k, 'round'), icon('plus')))),
     keyboard(keys).map(([a, t], i) => h('button', {type: 'button', id: `${id}-p${i}`, class: 'key', title: sign(a)[1], 'aria-label': sign(a)[1], onclick: () => addAct(a)}, t.length === 1 ? T(t) : t)),
@@ -228,12 +234,13 @@ function pasteDialog(take) {
 const oneLine = s => s.replace(/\s+/g, ' ').trim();
 /** Is it gcsl with whole names of actions, and only of this team? */
 function plainGcsl(text, keys) {
-  const v = sectionsOf(text).flatMap(x => turnsIn(treeOf(oneLine(x.body)) || [{who: '', acts: []}]));
+  const v = textsIn(text).flatMap(x => turnsIn(treeOf(oneLine(x)) || [{who: '', acts: []}]));
   return v.some(x => x.acts.length) && v.every(x => keys.includes(x.who) && x.acts.every(a => /^[a-z_]{4,}$/.test(partsOf(a)?.w)));
 }
 
 /** The whole rotation: the blocks of its parts and, for every look as text, the fields of the parts one right under another. What the rounds are called stands
-    beside a field and is not a part of its text. An empty line cuts a field in two, and Backspace at the start of one puts it back to the one above. */
+    beside a field and is not a part of its text. An empty line in the only field sets the first round
+    apart, and Backspace at the start of a field puts it back to the one above. More parts than two are shown if they are there, but cannot be made here. */
 function rotationField() {
   const keys = ed.model.characters.map(x => x.key), id = 'ed-whole', own = [ed.id, idNow(ed.model), id].join(), parts = h('div', {class: 'round-parts'}), bars = h('div', {class: 'part-keys'}), rounds = () => ed.model.rounds, stamp = () => rounds().join('\n');
   const simple = rounds().every(treeOf), on = k => looks.includes(k) || k === 'gcsl' && !simple, groups = partsNow(), starts = groups.map(g => g.from), fields = {};
@@ -286,20 +293,17 @@ function rotationField() {
   const joined = (k, a, b) => a.trim() === b.trim() || !b.trim() ? a : !a.trim() ? b : a + (k === 'gcsl' && !/[;}]\s*$/.test(a) ? ';' : '') + '\n' + b;
   const typed = (k, i) => {
     const typing = () => {
-      const area = f.area, blocks = blocksOf(area.value), cut = blocks.length > 1 && cutPart(starts, i, blocks.length), list = texts(k);
-      // rounds with marks, "1:" and "2-6:", are pasted: they are the whole rotation
-      const marked = sectionsOf(area.value), at = marked.map(x => x.from);
-      if (marked.length > 1 && marked.at(-1).mark && !at[0] && at.every((x, j) => !j || x > at[j - 1])) { const v = marked.map(x => x.body.trim()); return recut(k, v, at, v.length - 1, v.at(-1).length); }
-      if (cut) { const head = blocksOf(area.value.slice(0, area.selectionStart)); return recut(k, list.toSpliced(i, 1, ...blocks), cut, i + head.length - 1, head.at(-1).length); }
+      const area = f.area, blocks = blocksOf(area.value), cut = groups.length === 1 && blocks.length === 2, list = texts(k);
+      if (cut) { const head = blocksOf(area.value.slice(0, area.selectionStart)); return recut(k, blocks, [0, 1], head.length - 1, head.at(-1).length); }
       const [, told] = store(k, list, starts, `${id}-${k}-${i}`, false);
-      if (k === 'stellar') { tell([...blocks.length > 1 ? [T('There are only six rounds, so the empty line does not begin another one.')] : [], ...told]); showShort(); }
+      if (k === 'stellar') { tell([...blocks.length > 1 ? [onlyFirst()] : [], ...told]); showShort(); }
       if (k !== 'gcsl' && fields.gcsl) gcsl();
       if (k !== 'stellar' && fields.stellar) stellar();
       draw();
     };
     const join = (e, j) => { // part `j` goes to the end of the one above it
       e.preventDefault();
-      const list = texts(k), whole = joined(k, list[j - 1], list[j]);
+      const list = texts(k).map(s => blocksOf(s).join('\n')), whole = joined(k, list[j - 1], list[j]);
       if (!e.repeat) recut(k, list.toSpliced(j - 1, 2, whole), starts.toSpliced(j, 1), j - 1, whole.startsWith(list[j - 1]) ? list[j - 1].length : 0);
     };
     const leave = (e, j, end) => { const to = fields[k][j]?.area; if (!to) return; e.preventDefault(); to.focus(); const at = end ? to.value.length : 0; to.setSelectionRange(at, at); };
@@ -326,7 +330,7 @@ function rotationField() {
     return h('div', {class: 'look'}, lookHead(name, ...tools), h('div', {class: 'glued'}, fields[k].map((f, i) => h('div', {class: 'glued-part'}, groups.length > 1 && h('span', {class: 'glued-round', 'aria-hidden': 'true', title: roundsName(groups[i].from, groups[i].to), onclick: () => f.area.focus()}, groups[i].from === groups[i].to ? groups[i].from + 1 : `${groups[i].from + 1}–${groups[i].to + 1}`), f.box))));
   };
   const paste = tool('paste', T('Replace the whole rotation with the copied one'), guard(pasteRotation), {id: id + '-paste'});
-  const shown = [on('stellar') && look('stellar', 'Stellar', short, tool('copy', T('Copy the rotation in the notation of Stellar'), () => { const s = rotationText(rounds(), keys); if (s === null) say(T('This round has something that Stellar has no words for, so it is written only in gcsl.')); else copyRotation(s); }, {id: id + '-copy'}), paste), on('gcsl') && look('gcsl', 'gcsl', !on('stellar') && paste)].filter(Boolean);
+  const shown = [on('stellar') && look('stellar', 'Stellar', short, tool('copy', T('Copy the rotation in the notation of Stellar'), () => copyRotation(rounds(), keys), {id: id + '-copy'}), paste), on('gcsl') && look('gcsl', 'gcsl', !on('stellar') && paste)].filter(Boolean);
   if (fields.gcsl) gcsl();
   if (fields.stellar) stellar();
   draw();

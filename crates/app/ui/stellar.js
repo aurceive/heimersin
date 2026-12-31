@@ -474,51 +474,20 @@ function toStellar(code, team) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The six rounds in one text. An empty line begins the next round, and the last text is played in all the rounds that are left. Rounds that cannot be told
-// this way have marks: a line that begins with "1:" or "3-6:" begins the text of these rounds, and it lasts to the next mark.
+// The six rounds in one text: it is played in all of them, or an empty line stands between the first round and the text of rounds 2–6. Nothing else can be written:
+// what other sets of rounds would mean for the search, the timeline and the measure is not decided (docs/decisions.md).
 
-const MARK = /^[^\S\n]*([1-6])(?:\s*[-–]\s*([1-6]))?[^\S\n]*:[^\S\n]*/gm;
 /** The texts of rounds in a text, cut at empty lines. */
 const blocksOf = text => text.split(/\n[^\S\n]*\n\s*/);
-/** The parts of a text: [{from, to, mark, body}]. A part without a mark has none, and `to` is only there if the mark names it. */
-function sectionsOf(text) {
-  const marks = [...text.matchAll(MARK)], out = [], blocks = marks.length ? [] : blocksOf(text.trim());
-  // with more texts than rounds the empty lines are only there for looks
-  if (blocks.length > 1 && blocks.length <= 6) return blocks.map((body, i) => ({from: i, mark: '', body}));
-  if (!marks.length || marks[0].index) out.push({from: 0, mark: '', body: text.slice(0, marks[0]?.index)});
-  marks.forEach((m, i) => out.push({from: m[1] - 1, to: m[2] && m[2] - 1, mark: m[0], body: text.slice(m.index + m[0].length, marks[i + 1]?.index)}));
-  return out;
-}
-/** Where the parts begin after part `i` is cut into `n`: those after it give way, or nothing if there are not enough rounds. */
-function cutPart(starts, i, n) {
-  const out = starts.slice(0, i + 1);
-  for (let k = 1; k < n; k++) out.push(out.at(-1) + 1);
-  for (const x of starts.slice(i + 1)) out.push(Math.max(x, out.at(-1) + 1));
-  return out.at(-1) < 6 ? out : null;
-}
+/** One text for all the rounds, or two: of the first and of the rest. More empty lines than one are there only for looks. */
+const textsIn = text => { const v = blocksOf(text.trim()); return v.length === 2 ? v : [text]; };
+const onlyFirst = () => T('Only the first round can be apart, so the empty lines are not taken for the ends of rounds.');
 /** Six rounds out of the texts of parts and where they begin. */
 const fillRounds = (starts, codes) => Array.from({length: 6}, (_, r) => codes[starts.findLastIndex(x => x <= r)]);
 /** Six rounds out of a text, each part read by `read`. */
-function spread(text, read) {
-  const list = sectionsOf(text).filter((x, i, all) => x.mark || x.body.trim() || all.length === 1).map(x => ({from: x.from, code: read(x.body)}));
-  return Array.from({length: 6}, (_, r) => (list.filter(x => x.from <= r).sort((a, b) => a.from - b.from).at(-1) || list[0]).code);
-}
-/** What is wrong with the marks of a text, in words: rounds nobody wrote, rounds written twice, and marks that name no rounds. */
-function notesOfMarks(text) {
-  const list = sectionsOf(text).filter(x => x.mark), one = (a, b) => a === b ? T('Round {0}', a + 1) : T('Rounds {0}–{1}', a + 1, b + 1), out = [];
-  for (const m of text.matchAll(/^[^\S\n]*(\d+(?:\s*[-–]\s*\d+|\+)?)[^\S\n]*:/gm)) { const [, a, b] = /^([1-6])(?:\s*[-–]\s*([1-6]))?$/.exec(m[1]) || []; if (!a || b < a) out.push(T('“{0}:” names no rounds. Write a round from 1 to 6, or two such as “2-6:”', m[1])); }
-  if (out.length) return out;
-  const v = [...list].sort((x, y) => x.from - y.from);
-  v.forEach((x, i) => {
-    const next = v[i + 1]?.from ?? 6, end = x.to ?? x.from;
-    if (next === x.from) out.push(T('{0}: written twice, the last text is played', one(next, next)));
-    else if (x.to !== undefined && end >= next) out.push(T('{0}: written twice, the last text is played', one(next, end)));
-    else if (x.to !== undefined && end + 1 < next) out.push(T('{0}: not written, so the text above is played', one(end + 1, next - 1)));
-  });
-  return out;
-}
+const spread = (text, read) => { const v = textsIn(text).map(read); return fillRounds(v.map((_, i) => i), v); };
 function readRounds(text, team) {
-  const notes = notesOfMarks(text);
+  const notes = blocksOf(text.trim()).length > 2 ? [onlyFirst()] : [];
   return {rounds: spread(text, s => { const r = fromStellar(s, team); for (const n of r.notes) if (!notes.includes(n)) notes.push(n); return r.code; }), notes};
 }
 /** Equal rounds in a row, cut also where `splits` says: [{from, to}]. */
@@ -527,13 +496,13 @@ function partsOfRounds(rounds, splits = new Set()) {
   rounds.forEach((c, i) => { if (i && c === rounds[i - 1] && !splits.has(i)) out.at(-1).to = i; else out.push({from: i, to: i}); });
   return out;
 }
-/** Six rounds as one text in the notation of Stellar, or null if it cannot write one of them. */
+/** Are rounds 2–6 the same? They are not in some old rotations, in configs and where a burst is played every second round. */
+const restSame = rounds => rounds.every((c, i) => i < 2 || c === rounds[1]);
+/** Six rounds as one text in the notation of Stellar, or null if it cannot write one of them. Only for rounds that are `restSame`. */
 function rotationText(rounds, team) {
-  const list = partsOfRounds(rounds), text = list.map(g => toStellar(rounds[g.from], team));
-  if (text.includes(null)) return null;
-  return list.every((g, i) => g.from === i && text[i].trim()) ? text.join('\n\n') : list.map((g, i) => `${g.from + 1}${g.to > g.from ? '-' + (g.to + 1) : ''}: ${text[i]}`).join('\n');
+  const text = [...new Set(rounds.slice(0, 2))].map(c => toStellar(c, team));
+  return text.includes(null) ? null : text.join('\n\n');
 }
-
 /** Is this text a rotation in the notation of Stellar for the team? A config, a link and a file are not. */
 const notStellar = text => /#take\/|^\s*\{\s*"|\b(char|active|add)\b/.test(text);
 const looksStellar = (text, team) => !notStellar(text) && readRounds(text, team).rounds.some(Boolean);

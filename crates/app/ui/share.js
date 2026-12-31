@@ -57,7 +57,7 @@ function cleanModel(m) {
 /** A team out of a rotation in the notation of Stellar: the characters it names, in the gear they join a team with. Nothing if the text is something else. */
 async function teamOfStellar(text) {
   if (notStellar(text)) return;
-  const keys = [...new Set(sectionsOf(text).flatMap(x => inkOf(x.body, meta.characters.map(y => y.key))).filter(x => x.kind === 'name').map(x => x.who))], {rounds, notes} = readRounds(text, keys);
+  const keys = [...new Set(textsIn(text).flatMap(x => inkOf(x, meta.characters.map(y => y.key))).filter(x => x.kind === 'name').map(x => x.who))], {rounds, notes} = readRounds(text, keys);
   if (!rounds.some(c => turnsIn(treeOf(c) || []).some(x => x.acts.length))) return;
   if (keys.length > SLOTS) throw new Error(T('A team has up to four characters, and this rotation names more: {0}.', teamNames(keys)));
   const characters = await Promise.all(keys.map(async k => { const x = await gearFor(k); if (geared(k)) wearMine(x); return x; }));
@@ -84,7 +84,7 @@ async function readTeam(text, into) {
 const shareItems = x => [
   {icon: 'link', text: T('Copy a link to the team'), on: guard(async () => { await navigator.clipboard.writeText(await linkOf(x)); say(T('The link is copied. The whole team is inside it.')); })},
   {icon: 'upload', text: T('Save as a file'), on: () => saveFile(JSON.stringify(parcel(x), null, 1), x.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') + '.team.json')},
-  ...finished(x) ? [{icon: 'copy', text: T('Copy the rotation in the notation of Stellar'), on: () => { const m = unpack(x.model), s = rotationText(m.rounds, m.characters.map(y => y.key)); if (s === null) say(T('This round has something that Stellar has no words for, so it is written only in gcsl.')); else copyRotation(s); }}, {icon: 'copy', text: T('Copy the gcsim config'), on: guard(() => copyText(x.model))}] : []];
+  ...finished(x) ? [{icon: 'copy', text: T('Copy the rotation in the notation of Stellar'), on: () => { const m = unpack(x.model); copyRotation(m.rounds, m.characters.map(y => y.key)); }}, {icon: 'copy', text: T('Copy the gcsim config'), on: guard(() => copyText(x.model))}] : []];
 
 /** The window that takes a team in any of the three forms, or a rotation for the team `into`. `on` gets it. */
 function takeDialog(title, note, on, into) {
