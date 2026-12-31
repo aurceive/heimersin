@@ -36,7 +36,9 @@ pub struct Score {
     pub min: f64,
     /// DPS в каждом раскладе; у разных вариантов расклады одни и те же.
     pub each: Vec<f64>,
-    /// Боёв, где набрались все круги, и боёв с действием, которое сыграть нельзя.
+    /// Fights whose text was played to the end before the time limit, and fights with an action that cannot be played. Not the
+    /// measure of the search and the Base, which asks for six rounds in which everyone casts: an optional burst that is a whole
+    /// turn and is skipped leaves such a round out.
     pub whole: usize,
     pub skipped: usize,
     /// Средняя длина боя, с.
@@ -59,7 +61,7 @@ pub fn score(m: &Model, t: &Task) -> Result<Score, String> {
     let f = c.fight(&src)?;
     let one = |g: Fight| {
         let mut g = g;
-        c.play(&mut g).map(|_| (c.value(&g), g.sim.dropped > 0, g.sim.results()))
+        c.play(&mut g).map(|_| (c.value(&g), g.sim.dropped > 0, g.sim.results(), g.sim.run.ended))
     };
     let v: Vec<_> = c.roots(&f).into_par_iter().map(one).collect::<Result<_, String>>()?;
     let skipped = v.iter().filter(|x| x.1).count();
@@ -69,11 +71,11 @@ pub fn score(m: &Model, t: &Task) -> Result<Score, String> {
         mean: s.mean,
         se: s.se,
         min: s.min,
-        whole: s.whole,
+        whole: v.iter().filter(|x| x.3).count(),
         skipped,
         seconds: length / 60.0,
         each: s.each,
-        detail: if t.detail { Some(detail(&plain, &c, &src)?) } else { None },
+        detail: if t.detail { Some(detail(&plain, &c, &src, m)?) } else { None },
     })
 }
 
@@ -160,7 +162,7 @@ fn most(r: &BTreeMap<String, (f64, f64)>) -> BTreeMap<&String, f64> {
 }
 
 /// Кто чем бьёт, какие прибавки накрывают урон и лента боя.
-fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
+fn detail(plain: &Measure, c: &Measure, src: &str, m: &Model) -> Result<Value, String> {
     let some: Vec<Fight> = c.roots(&c.fight(src)?).into_iter().take(DETAIL).collect();
     // when a bonus to attacks acts can be asked only about an attack it is for, so such attacks are looked for here
     let mut samples = Samples::new();
@@ -231,6 +233,13 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
             _ => {}
         }
     }
+    let (len, dmg) = f.sim.result();
+    // A round ends where everyone has cast. Where that glues written rounds together, such as after a skipped burst that was a whole
+    // turn, the rounds of the text are shown instead.
+    let counts = (1..=m.rounds.len()).map(|n| Ok(plain.fight(&m.program(n)?)?.actions() as u64)).collect::<Result<Vec<_>, String>>();
+    let cast = &f.sim.rotations.closed;
+    let written = counts.ok().and_then(|counts| borders(&line, &counts)).map(|v| v.into_iter().take_while(|&at| at < len).collect::<Vec<_>>());
+    let closed = written.filter(|v| v.len() > cast.len()).unwrap_or_else(|| cast.clone());
     let share = |x: f64| x / total;
     let mut hits: Vec<Value> = hits.into_iter().map(|((c, a), (d, k))| json!({"char": c, "abil": a, "share": share(d), "count": k / n})).collect();
     hits.sort_by(|a, b| b["share"].as_f64().unwrap_or(0.0).total_cmp(&a["share"].as_f64().unwrap_or(0.0)));
@@ -242,15 +251,35 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
         })
         .collect();
     buffs.sort_by(|a, b| b["share"].as_f64().unwrap_or(0.0).total_cmp(&a["share"].as_f64().unwrap_or(0.0)));
-    let (len, dmg) = f.sim.result();
     let acts: HashMap<u64, &str> = line.iter().filter_map(|e| Some((e["id"].as_u64()?, e["char"].as_str().or(e["swap"].as_str())?))).collect();
     let wearers = |k: &str| f.sim.chars.iter().filter(|c| c.key == k || c.weapon.key == k || c.sets.contains_key(k)).map(|c| &*c.key).collect::<Vec<_>>();
-    let ribbon = ribbon(&log, &f.sim.rotations.closed, len, &ranges, &Watch { list: &watched, acts, wearers: &wearers });
+    let ribbon = ribbon(&log, &closed, len, &ranges, &Watch { list: &watched, acts, wearers: &wearers });
     Ok(json!({
         "characters": own.iter().map(|(k, v)| (k.clone(), share(*v))).collect::<BTreeMap<_, _>>(),
         "hits": hits, "buffs": buffs, "rolls": n, "ribbon": ribbon,
-        "line": line, "energy": energy(&log, f.sim.chars.iter().map(|c| (&*c.key, c.energy_max))), "closed": f.sim.rotations.closed, "end": len, "calm": dmg * 60.0 / len.max(1) as f64,
+        "line": line, "energy": energy(&log, f.sim.chars.iter().map(|c| (&*c.key, c.energy_max))), "closed": closed, "ended": f.sim.run.ended, "end": len, "calm": dmg * 60.0 / len.max(1) as f64,
     }))
+}
+
+/// The frame at which each written round gives way to the next: that of the switch before its first press, or of the press itself
+/// when the same character goes on. `counts` are the actions in the first one, two and more rounds. `None` if a press is not from these
+/// rounds or they were not played in their order.
+fn borders(line: &[Value], counts: &[u64]) -> Option<Vec<i32>> {
+    let mut out = vec![];
+    for (i, e) in line.iter().enumerate() {
+        if e.get("swap").is_some() || e["auto"] == true {
+            continue;
+        }
+        let place = e["place"].as_u64()?;
+        let round = counts.iter().position(|&n| place < n)?;
+        if round < out.len() {
+            return None;
+        }
+        let swap = line[..i].last().filter(|x| x.get("swap").is_some());
+        let at = swap.map_or(&e["f"], |x| &x["f"]).as_i64()? as i32;
+        out.resize(round, at);
+    }
+    (!counts.is_empty()).then_some(out)
 }
 
 /// The energy of every character over the fight, as steps: `[frame, energy after it]`, and the frames of their bursts with the
