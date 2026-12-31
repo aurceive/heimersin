@@ -29,6 +29,8 @@ the rolls of standard artifacts, not weapons, sets or artifacts from the invento
 
 **The fight timeline** shows one fight without chance, with the average delay before every action, so its numbers differ a little from the DPS of the team, a mean of many. A round is marked
 when its skills or bursts are not those of round 2; normal attacks and dashes are not compared. The bars of hits grow with the square root of the damage: with equal steps one great hit flattens all the others.
+It opens on round 2 alone, with the strip of the whole fight above it: at the scale where 2.3 rounds fit on the screen only half of the blocks keep a letter. A character has a line of energy if
+the rotation asks for their burst, also when it never came, because the line shows why. The first timeline must not appear more than 0.3 s later for what is added to it.
 
 A press, a hit or a bonus can be chosen; the panel under the lanes (`why.js`) says what it did and why. The numbers come from the recorder of the engine (`attach_ledger`): the stats are those
 of the moment the hit took them, not of the moment it landed, and a bonus is listed only if the hit uses what it gives. "Set off by" is the press that began the chain, not the owner of the
@@ -36,6 +38,8 @@ hit: Xingqiu's rain swords come from the attack of whoever is on the field. A lu
 
 A block ends when the animation of its action allows the next press; the time from there to the press is a gap with its reasons (`lost` in `line`, `waitsOf`). The input delay is told apart (`delay`): it is the space between two blocks.
 An animation whose length a kit changes while it plays, as Sandrone's beam, counts until it lets the press through.
+A switch has a grey block of its own, or the time after its press would look like an empty hole. A stance that allows only some actions, such as Mizuki's, is told apart from waiting: the character may
+fight in it by themselves.
 
 The keys of a rotation and the blocks of its timeline light up each other (`link.js`): the engine tells for every press which action of the text it is, counted from the start (`place` in `line`).
 The page counts the same way (`placesOf`), so a change of how `attack:3` or `burst?` is unfolded has to be made in both.

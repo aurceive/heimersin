@@ -17,6 +17,8 @@ from Stellar.
 | Crit value beside the value of rolls; the list is ordered by it | players compare artifacts by it |
 | On a replacement every card shows how the stats change | fewer steps to compare |
 | Descriptions of weapon passives and set bonuses are a link to gi.yatta.moe | they are texts of the game and do not belong in an open repository |
+| The timeline shows one round under a strip of the whole fight, not one long line | every block stays readable, and rounds played differently are marked |
+| Bonuses on the timeline stand by who gives them, with their share of the damage; the height is the amount, not a number of stacks | they show when a bonus is full and what it is worth |
 
 Stats in the window of a character and in a build are shown without passives and four-piece bonuses.
 
@@ -26,6 +28,8 @@ Stats in the window of a character and in a build are shown without passives and
 - **Minimum energy recharge and lower limits of stats, a calculator of energy:** energy is a part of every fight.
 - **Frame data, Add attacks, typing in ready stats:** our numbers come from the simulator, there is nowhere to put them.
 - **Theoretical rolls by sliders, a random artifact:** free rolls do the first, an inventory does not need the second.
+- **Playing the timeline in real time, full screen, names of stacks on it:** a moving line shows neither the game nor its sound, and the timeline has the full width already. Named stacks need
+  work in about 29 characters and a dozen weapons; the height of the bar shows when the bonus is full. The user agreed on 2026-12-30. Return to playing if users ask for practice.
 - **The number of threads, CPU or GPU:** the page decides.
 - **Reviews, a list of versions, support of the author, format documentation:** they belong to their site.
 - **The archive, resin, server time, experience books:** reference pages do not help to build teams.
