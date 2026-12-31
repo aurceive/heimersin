@@ -452,7 +452,7 @@ function chooseCharacter(n) {
 }
 const edit1 = (k, f, tag, redraw) => change(m => { const x = m.characters.find(x => x.key === k); f(x); x.free = x.free.map((r, i) => Math.min(r, room(x, i))); }, tag, redraw);
 function chooseWeapon(x) {
-  armGrid(T('Weapon'), {cls: character(x.key).weapon, now: x.weapon, list: meta.weapons.filter(w => w.class === pick[x.key].class).map(w => ({...w, ...arms[w.key]})),
+  armGrid(T('Weapon'), {cls: character(x.key).weapon, now: x.weapon, team: x.key, list: meta.weapons.filter(w => w.class === pick[x.key].class).map(w => ({...w, ...arms[w.key]})),
     on: k => { shut(); if (k !== x.weapon) edit1(x.key, x => Object.assign(x, {weapon: k, refine: pick[k].refine, params: clone(pick[k].params), arm: undefined})); }});
 }
 function chooseSets(x) {

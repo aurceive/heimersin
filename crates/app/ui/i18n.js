@@ -68,6 +68,7 @@ const RU = {
   'Physical': 'Физ. урон',
   'The server is not responding. Start it with the heimersin command and reload the page.': 'Сервер не отвечает. Запустите его командой heimersin и обновите страницу.',
   'unplayable': 'не играется',
+  'did not finish in time': 'не доиграна вовремя',
   'Baseline': 'Базовая линия',
   'Other constellations': 'На других созвездиях',
   'Incomplete teams': 'Неполные отряды',
