@@ -238,14 +238,6 @@ const arm = k => picture('weapons', k) && h('span', {class: 'arm', 'aria-hidden'
 const kv = rows => h('dl', {class: 'kv'}, rows.map(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]));
 const empty = (...x) => h('p', {class: 'dim'}, ...x);
 const ELEMENT = {pyro: 'Pyro', hydro: 'Hydro', electro: 'Electro', cryo: 'Cryo', anemo: 'Anemo', geo: 'Geo', dendro: 'Dendro'};
-/** A round's code, colored by character. */
-function roundCode(c) {
-  return c.split(/([a-z_]\w*)/i).map(w => {
-    const k = meta.alias[w] || w, e = everyone[teamKey(k)];
-    return e && pick[k] ? h('span', {style: `color:var(--${e.element});font-weight:600`}, w) : w;
-  });
-}
-
 // ---------------------------------------------------------------------------------------------
 // Team
 
@@ -307,9 +299,9 @@ function rotation(x, v) {
     more.hidden = !more.hidden;
     head.setAttribute('aria-expanded', String(!more.hidden));
     if (!more.childNodes.length) more.append(
-      h('dl', {class: 'code'}, sameRounds(x.r.rounds).map(g => [h('dt', {}, g.from === g.to ? g.from + 1 : `${g.from + 1}–${g.to + 1}`), h('dd', {}, roundCode(x.r.rounds[g.from]))])),
+      h('dl', {class: 'code'}, sameRounds(x.r.rounds).map(g => [h('dt', {}, g.from === g.to ? g.from + 1 : `${g.from + 1}–${g.to + 1}`), h('dd', {}, roundText(x.r.rounds[g.from], x.r.order))])),
       h('div', {class: 'row'}, !on && h('a', {class: 'btn main', href: here({r: x.r.id})}, T('Select this one')), x.c && h('button', {onclick: guard(() => take(x))}, T('Copy to My teams')), x.c && h('button', {onclick: guard(() => copyConfig(x))}, T('Copy config')), h('span', {class: 'dim small'}, T('Added {0}', lang === 'ru' ? x.r.added.split('-').reverse().join('.') : x.r.added))));
-  }}, h('span', {class: 'dps' + (x.c && !plays(x.c) ? ' no' : '')}, dps(x.c)), h('span', {class: 'by'}, author(x.r.author)), h('span', {class: 'text'}, roundCode(x.r.rounds.join('; '))), on && h('span', {class: 'mark'}, T('selected')));
+  }}, h('span', {class: 'dps' + (x.c && !plays(x.c) ? ' no' : '')}, dps(x.c)), h('span', {class: 'by'}, author(x.r.author)), h('span', {class: 'text'}, sameRounds(x.r.rounds).map((g, i) => [i > 0 && ' -> ', roundText(x.r.rounds[g.from], x.r.order)])), on && h('span', {class: 'mark'}, T('selected')));
   return h('div', {class: 'rot' + (on ? ' on' : '')}, head, more);
 }
 const model = x => ({characters: x.c.characters, rounds: x.r.rounds, dry: x.c.energy === 'none'});

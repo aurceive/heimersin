@@ -7,10 +7,10 @@ const at = p => new URL('../' + p, import.meta.url), read = p => readFileSync(at
 const base = JSON.parse(read('base/base.json')), edit = read('crates/app/ui/edit.js'), rotation = read('crates/app/ui/rotation.js');
 const names = {yumemizukimizuki: ['Yumemizuki Mizuki', 'Мидзуки'], mitya: ['Mitya', 'Митя'], anastasya: ['Anastasya', 'Анастасия'], odette: ['Odette', 'Одетта'], hutao: ['Hu Tao', 'Ху Тао']};
 const bows = ['fischl', 'chasca', 'ganyu', 'tighnari', 'lyney', 'sethos', 'yoimiya', 'venti', 'diona', 'faruzan', 'kujousara', 'yelan', 'ororon', 'jahoda', 'illuga', 'linnea', 'sigewinne', 'collei', 'amber', 'gorou', 'aloy', 'tartaglia'];
-const box = vm.createContext({meta: {alias: {mizuki: 'yumemizukimizuki', tsaritsa: 'anastasya'}}, character: k => ({en: names[k]?.[0] || k, ru: names[k]?.[1], name: names[k]?.[1] || k, weapon: bows.includes(k) ? 'bow' : 'x'}), T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i])});
+const box = vm.createContext({pick: {}, meta: {alias: {mizuki: 'yumemizukimizuki', tsaritsa: 'anastasya'}}, character: k => ({en: names[k]?.[0] || k, ru: names[k]?.[1], name: names[k]?.[1] || k, weapon: bows.includes(k) ? 'bow' : 'x'}), T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i])});
 const line = (text, start) => text.split('\n').find(l => l.startsWith(start));
-vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), read('crates/app/ui/stellar.js'), 'this.x = {treeOf, codeOf, fromStellar, toStellar, looksStellar};'].join('\n'), box);
-const {treeOf, codeOf, fromStellar, toStellar, looksStellar} = box.x;
+vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), 'this.x = {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, treeOf, codeOf, fromStellar, toStellar, looksStellar};'].join('\n'), box);
+const {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, treeOf, codeOf, fromStellar, toStellar, looksStellar} = box.x;
 
 const team = ['mitya', 'anastasya', 'yumemizukimizuki', 'odette'];
 const reads = (text, code, notes = 0) => { const r = fromStellar(text, team); assert.equal(r.code, code, text); assert.equal(r.notes.length, notes, `${text}: ${r.notes}`); };
@@ -57,6 +57,39 @@ assert.equal(treeOf('let x = 1; mitya skill'), null);
 assert.equal(toStellar('while 1 { mitya skill', team), null);
 assert.equal(toStellar('if .a.b { } else { mitya skill; }', team), '{if !(.a.b): Mitya E}');
 
+// repeats are folded, and nothing else changes
+const folds = (a, b) => assert.equal(fold(a.split(' ')).join(' '), b);
+folds('E CA D CA D CA D E CA D CA D CA D', 'E 3[CA D] E 3[CA D]'); // as the user wrote it, 2026-12-31
+folds('E E', 'E E');
+folds('CA E D CA D CA D', 'CA E D 2[CA D]');
+folds('N2 N2 N2', '3[N2]');
+folds('Q? E Q? E Q? E', 'Q? E Q? E Q? E'); // "[Q? E]" would be a choice
+folds('E CA D CA D E? CA D E? CA D CA D', 'E 2[CA D] E? CA D E? 2[CA D]');
+folds('WK N1 CA N1 CA N1 CA', 'WK N1 2[CA N1] CA'); // "WK 3" would be a walk of 3 seconds
+const shorter = (a, b) => { assert.equal(shorten(a, team), b); assert.equal(shorten(b, team), b); assert.equal(fromStellar(b, team).code, fromStellar(a, team).code); };
+shorter('Odette E CA D CA D CA D E CA D CA D CA D -> Mitya E', 'Odette E 3[CA D] E 3[CA D] -> Mitya E');
+shorter('Odette CA D 2[CA D] (then swap)\nMitya  E N3 N3 N3', 'Odette 3[CA D] (then swap)\nMitya  E 3[N3]');
+shorter('Odette E Mitya E Odette E Mitya E', 'Odette E Mitya E Odette E Mitya E');
+shorter('{if .a.b: Odette N1 CA N1 CA | Mitya E} -> Odette Q?/[N3 N3] E', '{if .a.b: Odette 2[N1 CA] | Mitya E} -> Odette Q?/[N3 N3] E');
+
+// the colors cut a text into pieces that together are the same text
+const kinds = text => { const v = inkOf(text, team); assert.equal(v.map(x => x.text).join(''), text); return v.filter(x => x.kind !== 'space').map(x => `${x.kind}:${x.text}`).join(' '); };
+assert.equal(kinds('Odette E 3[CA D] Q?1/N3 -> Mitya hE'), 'name:Odette cast:E times:3 mark:[ act:CA act:D mark:] cast:Q?1 mark:/ act:N3 arrow:-> name:Mitya cast:hE');
+assert.equal(kinds('Odette E banana, Bennett E Q\nMitya E'), 'name:Odette cast:E bad:banana arrow:, bad:Bennett off:E Q arrow:\n name:Mitya cast:E');
+assert.equal(kinds('{if .a.b: Odette E | Mitya Q} (note)'), 'mark:{ key:if  cond:.a.b mark:: name:Odette cast:E mark:| name:Mitya cast:Q mark:} note:(note)');
+for (const s of ['', ' ', '{', '{if', '{while a', 'Odette [', 'Odette [Q? E', '(', 'Odette )]', 'Odette E[hold', '3[', '->->', '|:}', 'Odette Q?/', 'Odette\n\n', 'Одетта E → Митя']) kinds(s);
+
+// a single action is dragged
+const drags = (code, path, j, to, want) => { const v = treeOf(code); moveAct(v, path, j, to); assert.equal(codeOf(v), want); };
+drags('mitya skill, dash, burst', '0', 0, {path: '0', j: 3}, 'mitya dash, burst, skill');
+drags('mitya skill, dash, burst', '0', 2, {path: '0', j: 0}, 'mitya burst, skill, dash');
+drags('mitya skill, dash; odette burst', '0', 1, {path: '1', j: 0}, 'mitya skill; odette dash, burst');
+drags('mitya skill; odette skill[hold=1]', '1', 0, {path: '0', j: 1}, 'mitya skill, skill');
+drags('mitya skill, burst; odette skill', '0', 1, {path: '1', after: true}, 'mitya skill; odette skill; mitya burst');
+drags('mitya skill; odette burst; mitya burst', '1', 0, {path: '2', after: true}, 'mitya skill, burst; odette burst');
+drags('if .a.b { mitya skill; } else { } odette burst, dash', '1', 1, {path: '0.els', after: true}, 'if .a.b { mitya skill; } else { odette dash; } odette burst');
+{ const v = treeOf('mitya skill; odette burst; anastasya burst'); moveTurn(v, '0', {path: '2', after: true}); assert.equal(codeOf(v), 'odette burst; anastasya burst; mitya skill'); }
+
 // every round of the base there and back
 let n = 0;
 for (const r of base.rotations) for (const c of new Set(r.rounds)) {
@@ -65,6 +98,10 @@ for (const r of base.rotations) for (const c of new Set(r.rounds)) {
   const s = toStellar(named, keys), back = s && fromStellar(s, keys);
   const flat = x => x.replace(/\b(\w+)((?:\[[^\]]*\])?\??):(\d+)/g, (m, w, p, k) => w === 'attack' ? m : Array(+k).fill(w + p).join(', ')).replace(/attack(?!:)/g, 'attack:1').replace(/(\w+) ([^;]*); \1 /g, '$1 $2, ');
   assert(s, named);
+  assert.equal(shorten(s, keys), s);
+  assert.equal(inkOf(s, keys).map(x => x.text).join(''), s);
+  assert(!inkOf(s, keys).some(x => ['bad', 'off'].includes(x.kind)), s);
+  assert.equal(inkOfGcsl(c).map(x => x.text).join(''), c);
   assert.equal(flat(back.code), flat(named), s);
   assert.deepEqual([...back.notes], [], s);
   n++;

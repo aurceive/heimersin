@@ -212,7 +212,7 @@ function rowOf(j, r, i, first) {
 function insideOf(m, order) {
   const wait = h('div', {class: 'wait'}, T('Calculating the fight…')), x = played(m);
   fight(x).then(d => wait.replaceWith(timeline(x, d, null, null, null, true))).catch(e => wait.replaceWith(empty(T('The fight was not calculated: {0}', e.message))));
-  return h('div', {class: 'stack'}, h('div', {class: 'strong-gear'}, four(order.map(k => m.characters.find(x => x.key === k)))), wait, h('dl', {class: 'code'}, sameRounds(x.rounds).map(g => [h('dt', {}, g.from === g.to ? g.from + 1 : `${g.from + 1}–${g.to + 1}`), h('dd', {}, roundCode(x.rounds[g.from]))])));
+  return h('div', {class: 'stack'}, h('div', {class: 'strong-gear'}, four(order.map(k => m.characters.find(x => x.key === k)))), wait, h('dl', {class: 'code'}, sameRounds(x.rounds).map(g => [h('dt', {}, g.from === g.to ? g.from + 1 : `${g.from + 1}–${g.to + 1}`), h('dd', {}, roundText(x.rounds[g.from], x.characters.map(y => y.key)))])));
 }
 /** The team goes to My teams following the inventory, as if it had been made there. */
 const teamToKeep = (j, r) => { const m = rowModel(j, r); for (const x of m.characters) if (!fits(x)) x.linked = false; return pack(m); };

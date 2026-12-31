@@ -428,7 +428,7 @@ function chooseSets(x) {
 /** Take the whole team from a link, a file or a config. */
 function importHere() {
   const e = ed;
-  takeDialog(T('Import a rotation or a team'), T('A rotation in the notation of Stellar replaces only the rotation. A link, a file or a gcsim config replaces the team too. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => { if (v.notes) { m.rounds = unpack(v.model).rounds; return; } delete m.rotations; Object.assign(m, unpack(v.model)); }); if (v.notes?.length) say(v.notes.join('. ')); }, e.model);
+  takeDialog(T('Import a rotation or a team'), T('A rotation in the notation of Stellar replaces only the rotation. A link, a file or a gcsim config replaces the team too. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => { if (v.notes) { m.rounds = unpack(v.model).rounds; return; } delete m.rotations; Object.assign(m, unpack(v.model)); }); const told = v.notes || v.told; if (told?.length) say(told.join('. ')); }, e.model);
 }
 /** All the characters at once. Those who stay keep their gear, and a new one takes over the turns of the one they replace. */
 function chooseTeam() {

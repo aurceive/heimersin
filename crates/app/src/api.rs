@@ -194,6 +194,8 @@ impl App {
             "/i18n.js" => page("i18n.js", "text/javascript; charset=utf-8", include_str!("../ui/i18n.js")),
             "/edit.js" => page("edit.js", "text/javascript; charset=utf-8", include_str!("../ui/edit.js")),
             "/fight.js" => page("fight.js", "text/javascript; charset=utf-8", include_str!("../ui/fight.js")),
+            "/ink.js" => page("ink.js", "text/javascript; charset=utf-8", include_str!("../ui/ink.js")),
+            "/drag.js" => page("drag.js", "text/javascript; charset=utf-8", include_str!("../ui/drag.js")),
             "/link.js" => page("link.js", "text/javascript; charset=utf-8", include_str!("../ui/link.js")),
             "/why.js" => page("why.js", "text/javascript; charset=utf-8", include_str!("../ui/why.js")),
             "/timeline.js" => page("timeline.js", "text/javascript; charset=utf-8", include_str!("../ui/timeline.js")),
