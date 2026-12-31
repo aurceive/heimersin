@@ -51,6 +51,7 @@ The page counts the same way (`placesOf`), so a change of how `attack:3` or `bur
 
 **A rotation as text** is colored by `ink.js`: the field's own letters are clear and a colored copy lies over it, so both must have the same font and wrapping.
 What it cannot read is underlined, by the same rules as in `stellar.js`. Turns and actions are dragged by `drag.js`, with a mouse or a pen: by touch a drag scrolls the page.
+A press on a key under the rounds while the caret is in a text writes there (`typein.js`): as text and not through the tree, or the notes and spacing the user typed would be lost.
 Every part of a rotation has a field of its own (`rotationField`). When parts are set apart or joined all is drawn anew, so the browser has nothing to undo there: Ctrl+Z in a field nobody typed in goes to the undo of the team.
 
 **The reference** (`guide.js`) tells how a rotation is written and what a condition can ask. The words for each character are in `asks.js`, one line for a status or a number of the kit; bonuses come from the

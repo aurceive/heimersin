@@ -40,7 +40,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 30 | Find every hit of one kind of damage in the whole fight: a kind, an element, a reaction or an ability | a team with a rotation | 2: Find damage, the kind; one more for each next hit. From a hit 2: the hit, its kind; on a phone one more: Details |
 | 31 | Choose a weapon by what it does to the team's damage | the team page | 3: the weapon, Order by team damage, the new one |
 | 31 | Move along the fight | a team with a rotation | 1: a drag of the lanes or of the strip |
-| 32 | Move one action of a round, within a turn or into another | the Rotation tab | 1: a drag; on a touch screen 2 per step: the action, Move earlier or Move later, and only within its turn |
+| 32 | Move one action of a round, within a turn or into another | the Rotation tab | 1: a drag, also into another part of the rotation; on a touch screen 2 per step: the action, Move earlier or Move later, and only within its turn |
 | 33 | Make a team out of a rotation in the short notation or that of Stellar | My teams | 2: Import a team, Import (the text is pasted) |
 | 34 | Change a rotation and keep the version before it too | the Rotation tab, after the edits | 1: Save as new |
 | 35 | Go back to the saved version of a rotation | the Rotation tab | 1: Discard |
@@ -51,6 +51,8 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 40 | Take a rotation to Stellar Optimizer | the Rotation tab | 1: Copy for Stellar; 2 if something is written differently there: Copy in the window; 3 with a first round apart, which has a field of its own there |
 | 41 | Find how to ask about a status, a cooldown or energy, and put the condition into the rotation | the Rotation tab | 3, once the part that depends on it is selected in the text: Reference, What a condition can ask, the line; one more to find it by a word |
 | 42 | Look up how something is written in a rotation | the Rotation tab | 1: Reference |
+| 43 | Add an action or a character in the middle of a round | the Rotation tab | 1: a drag from the keys; or 2: the place in the text, the key |
+| 44 | Repeat a turn or an action that is already there | the Rotation tab | 1: a drag with Ctrl; 2 from its menu: Duplicate |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

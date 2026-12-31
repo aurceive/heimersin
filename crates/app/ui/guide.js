@@ -50,6 +50,8 @@ let writtenIn = null;
 addEventListener('focusin', e => { if (/^ed-whole-(stellar|gcsl)-\d+$/.test(e.target.id)) writtenIn = e.target.id; });
 /** The text `s` with a condition put at the chosen place, and where the caret goes; nothing if it has no place there. In a condition that is being written only the condition is put. */
 function withCondition(s, from, to, cond, team) {
+  const pieces = placed(inkOf(s, team)), a = outOfBrackets(pieces, from), b = outOfBrackets(pieces, to);
+  if (a !== from || b !== to) from = to = b;
   const before = s.slice(0, from), after = s.slice(to), put = (x, caret = x.length) => ({text: before + x + after, from: from + caret});
   if (/\{\s*(if|while)\b[^:{}]*$/.test(before)) return put((/\s$/.test(before) ? '' : ' ') + cond);
   // the braces are a step of their own: who acts has to be said again inside and after them
@@ -104,7 +106,7 @@ function openGuide(view = 'write', {use, back} = {}) {
   const draw = () => {
     for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.view === view));
     if (view === 'write') return body.replaceChildren(h('div', {class: 'guide-cards'}, notationOf(short(ka), short(kb), ka, kb).map(([t, v]) => h('section', {}, h('h3', {}, T(t)), inkedExamples(v))),
-      h('section', {}, h('h3', {}, T('Blocks')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q plays the burst only if it is ready. Backspace takes the last action back. Turns and single actions can be dragged.'))),
+      h('section', {}, h('h3', {}, T('Blocks')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q plays the burst only if it is ready. Backspace takes the last action back. Turns and actions can be dragged, also into another part of the rotation and from the keys below; with Ctrl a copy is made. While the caret is in the text, a click on a key writes there.'))),
       h('section', {}, h('h3', {}, 'gcsl'), examples(GCSL(ka, kb))),
       h('section', {}, h('h3', {}, T('Rounds')), h('p', {}, T('A rotation is played in all six rounds. If the first round is different, leave an empty line after it: the text below is played in rounds 2–6. Backspace at the start of that text puts them together again.')), h('p', {}, T('In every round each character must use a skill or a burst at least once.')))));
     fill();

@@ -131,6 +131,8 @@ the rotation and in the calculation. ananke now plays Lumine only.
   Optimizer. Changes are kept at once and outlive the page, and the saved version waits beside them. "Save as new" moves the changes to a new rotation. A rotation
   that comes whole to an empty place is saved as it comes. Unlike the fork: the DPS, links and the search use the changes at once, because the page exists to show what
   a change does; and nothing is asked on leaving or discarding, because nothing is lost and Discard can be undone.
+- **The keys under the rounds write where the caret is, and drag into any place** (the user, 2026-12-31). A block dragged with Ctrl is copied; a drag also goes
+  between the first round and the others. The short notation is called "Short notation" until a better name is found.
 - **The comparison under the DPS follows what is saved** (the user, 2026-12-31). A rotation is compared with its saved version, however many edits ago that was. The
   gear has no saved version, so a change of it is compared with the team before it. The later of the two is shown, and Save begins anew: then nothing differs, and the line says
   "as saved". It was "before the last change", and after a save that was a half-typed text nobody had kept. The start of the visit and a chosen version are still in the menu.

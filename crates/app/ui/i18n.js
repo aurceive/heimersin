@@ -810,7 +810,7 @@ const RU = {
   'Move earlier': 'Раньше',
   'Move later': 'Позже',
   'Change the sets': 'Сменить наборы',
-  'Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q plays the burst only if it is ready. Backspace takes the last action back. Turns and single actions can be dragged.': 'Щёлкните по кругу и нажимайте 1–4 — это персонажи, затем E, Q, N, C, D, J, W — действия. Shift+E — долгий навык, Shift+Q — взрыв, только если он готов. Backspace убирает последнее действие. Выходы и отдельные действия можно перетаскивать.',
+  'Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q plays the burst only if it is ready. Backspace takes the last action back. Turns and actions can be dragged, also into another part of the rotation and from the keys below; with Ctrl a copy is made. While the caret is in the text, a click on a key writes there.': 'Щёлкните по кругу и нажимайте 1–4 — это персонажи, затем E, Q, N, C, D, J, W — действия. Shift+E — долгий навык, Shift+Q — взрыв, только если он готов. Backspace убирает последнее действие. Выходы и действия можно перетаскивать, в том числе в другую часть ротации и с клавиш внизу; с Ctrl получится копия. Пока курсор в тексте, нажатие на клавишу мышью пишет туда.',
   'Give to {0}': 'Отдать: {0}',
   'Remove the turn': 'Убрать выход',
   'Hold the skill': 'Долгий навык',
