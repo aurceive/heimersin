@@ -474,17 +474,30 @@ function toStellar(code, team) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The six rounds in one text. Without marks it is played in every round. A line that begins with "1:" or "2-6:" begins the text of these rounds, and it lasts to
-// the next mark, so "2:" alone means the second round and all after it.
+// The six rounds in one text. An empty line begins the next round, and the last text is played in all the rounds that are left. Rounds that cannot be told
+// this way have marks: a line that begins with "1:" or "3-6:" begins the text of these rounds, and it lasts to the next mark.
 
 const MARK = /^[^\S\n]*([1-6])(?:\s*[-–]\s*([1-6]))?[^\S\n]*:[^\S\n]*/gm;
-/** The parts of a text: [{from, to, mark, body}], together the same text. A part without a mark has none, and `to` is only there if the mark names it. */
+/** The texts of rounds in a text, cut at empty lines. */
+const blocksOf = text => text.split(/\n[^\S\n]*\n\s*/);
+/** The parts of a text: [{from, to, mark, body}]. A part without a mark has none, and `to` is only there if the mark names it. */
 function sectionsOf(text) {
-  const marks = [...text.matchAll(MARK)], out = [];
+  const marks = [...text.matchAll(MARK)], out = [], blocks = marks.length ? [] : blocksOf(text.trim());
+  // with more texts than rounds the empty lines are only there for looks
+  if (blocks.length > 1 && blocks.length <= 6) return blocks.map((body, i) => ({from: i, mark: '', body}));
   if (!marks.length || marks[0].index) out.push({from: 0, mark: '', body: text.slice(0, marks[0]?.index)});
   marks.forEach((m, i) => out.push({from: m[1] - 1, to: m[2] && m[2] - 1, mark: m[0], body: text.slice(m.index + m[0].length, marks[i + 1]?.index)}));
   return out;
 }
+/** Where the parts begin after part `i` is cut into `n`: those after it give way, or nothing if there are not enough rounds. */
+function cutPart(starts, i, n) {
+  const out = starts.slice(0, i + 1);
+  for (let k = 1; k < n; k++) out.push(out.at(-1) + 1);
+  for (const x of starts.slice(i + 1)) out.push(Math.max(x, out.at(-1) + 1));
+  return out.at(-1) < 6 ? out : null;
+}
+/** Six rounds out of the texts of parts and where they begin. */
+const fillRounds = (starts, codes) => Array.from({length: 6}, (_, r) => codes[starts.findLastIndex(x => x <= r)]);
 /** Six rounds out of a text, each part read by `read`. */
 function spread(text, read) {
   const list = sectionsOf(text).filter((x, i, all) => x.mark || x.body.trim() || all.length === 1).map(x => ({from: x.from, code: read(x.body)}));
@@ -504,41 +517,6 @@ function notesOfMarks(text) {
   });
   return out;
 }
-/**
- * Marks are whole: they are not edited letter by letter, or a lost colon would join two rounds into one. What to do with an edit of the text from `a` to `b`:
- * nothing (let it happen), {stop: true}, or {a, b}, the place where it happens instead. A mark that is selected as a whole can be replaced, and one with no text
- * after it can be deleted.
- */
-function besideMarks(text, a, b, type, data = '') {
-  let at = 0;
-  const marks = sectionsOf(text).map(x => { const s = at, e = s + x.mark.length; at = e + x.body.length; return {s, e, end: at, mark: x.mark, bare: !x.body.trim()}; }).filter(x => x.mark);
-  if (!marks.length || /^history/.test(type)) return null;
-  if (/^insert/.test(type) && new RegExp(MARK.source, 'm').test(data)) return a === b && sectionsOf(data).some(x => x.mark && !x.from) ? {a: 0, b: text.length} : null; // a whole rotation is pasted
-  if (a === b) {
-    const inside = marks.find(x => a >= x.s && a < x.e), after = marks.find(x => a === x.e), next = marks.find(x => a < x.s && !text.slice(a, x.s).trim());
-    const drop = x => ({a: Math.max(0, x.s - 1), b: x.s ? x.e : Math.min(text.length, x.e + 1)});
-    if (/^insert/.test(type)) return inside && !(a === inside.s && /Line|Paragraph/.test(type)) ? {a: inside.e, b: inside.e} : null;
-    if (/Backward/.test(type)) {
-      if (inside || after) return (inside || after).bare ? drop(inside || after) : {stop: true};
-      const own = marks.find(x => a > x.e && a <= x.end);
-      return /Line/.test(type) && own && !text.slice(own.e, a).includes('\n') ? {a: own.e, b: a} : null;
-    }
-    if (!/Forward/.test(type)) return null;
-    if (inside) return {stop: true};
-    if (!next || !/Content|Word/.test(type)) return null;
-    // blank lines above the mark can go one by one, the last line break stays
-    return next.bare ? drop(next) : type === 'deleteContentForward' && text.slice(a, next.s) !== '\n' ? null : {stop: true};
-  }
-  const put = /^insert/.test(type);
-  let from = a, to = b;
-  for (const x of marks) {
-    if (from >= x.s && to < x.e) return put ? {a: x.e, b: x.e} : {stop: true}; // only a piece of the mark
-    if (from > x.s && from < x.e) from = x.e;
-    if (to > x.s && to < x.e) to = x.s;
-    if (to === x.s && from < x.s && (put || from && text[from - 1] !== '\n')) to--; // the line break stays, or the mark would end up inside a line
-  }
-  return from === a && to === b ? null : from === to && !put ? {stop: true} : {a: from, b: to};
-}
 function readRounds(text, team) {
   const notes = notesOfMarks(text);
   return {rounds: spread(text, s => { const r = fromStellar(s, team); for (const n of r.notes) if (!notes.includes(n)) notes.push(n); return r.code; }), notes};
@@ -549,13 +527,12 @@ function partsOfRounds(rounds, splits = new Set()) {
   rounds.forEach((c, i) => { if (i && c === rounds[i - 1] && !splits.has(i)) out.at(-1).to = i; else out.push({from: i, to: i}); });
   return out;
 }
-/** Six rounds as one text, or null if `write` cannot write one of them. */
-function labeled(rounds, write, splits) {
-  const list = partsOfRounds(rounds, splits), text = list.map(g => write(rounds[g.from]));
-  return text.includes(null) ? null : list.length === 1 ? text[0] : list.map((g, i) => `${g.from + 1}${g.to > g.from ? '-' + (g.to + 1) : ''}: ${text[i]}`).join('\n');
+/** Six rounds as one text in the notation of Stellar, or null if it cannot write one of them. */
+function rotationText(rounds, team) {
+  const list = partsOfRounds(rounds), text = list.map(g => toStellar(rounds[g.from], team));
+  if (text.includes(null)) return null;
+  return list.every((g, i) => g.from === i && text[i].trim()) ? text.join('\n\n') : list.map((g, i) => `${g.from + 1}${g.to > g.from ? '-' + (g.to + 1) : ''}: ${text[i]}`).join('\n');
 }
-const rotationText = (rounds, team, splits) => labeled(rounds, c => toStellar(c, team), splits);
-const shortenAll = (text, team) => sectionsOf(text).map(x => x.mark + shorten(x.body, team)).join('');
 
 /** Is this text a rotation in the notation of Stellar for the team? A config, a link and a file are not. */
 const notStellar = text => /#take\/|^\s*\{\s*"|\b(char|active|add)\b/.test(text);

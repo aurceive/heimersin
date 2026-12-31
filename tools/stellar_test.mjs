@@ -9,8 +9,8 @@ const names = {yumemizukimizuki: ['Yumemizuki Mizuki', 'Мидзуки'], mitya:
 const bows = ['fischl', 'chasca', 'ganyu', 'tighnari', 'lyney', 'sethos', 'yoimiya', 'venti', 'diona', 'faruzan', 'kujousara', 'yelan', 'ororon', 'jahoda', 'illuga', 'linnea', 'sigewinne', 'collei', 'amber', 'gorou', 'aloy', 'tartaglia'];
 const box = vm.createContext({pick: {}, meta: {alias: {mizuki: 'yumemizukimizuki', tsaritsa: 'anastasya'}}, character: k => ({en: names[k]?.[0] || k, ru: names[k]?.[1], name: names[k]?.[1] || k, weapon: bows.includes(k) ? 'bow' : 'x'}), T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i])});
 const line = (text, start) => text.split('\n').find(l => l.startsWith(start));
-vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), 'this.x = {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, besideMarks, readRounds, rotationText, sectionsOf, shortenAll, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar};'].join('\n'), box);
-const {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, besideMarks, readRounds, rotationText, sectionsOf, shortenAll, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar} = box.x;
+vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), line(rotation, 'const oneLine ='), rotation.slice(rotation.indexOf('function plainGcsl('), rotation.indexOf('\n}\n', rotation.indexOf('function plainGcsl(')) + 2), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), 'this.x = {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, blocksOf, cutPart, plainGcsl, readRounds, rotationText, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar};'].join('\n'), box);
+const {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, blocksOf, cutPart, plainGcsl, readRounds, rotationText, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar} = box.x;
 
 const team = ['mitya', 'anastasya', 'yumemizukimizuki', 'odette'];
 const reads = (text, code, notes = 0) => { const r = fromStellar(text, team); assert.equal(r.code, code, text); assert.equal(r.notes.length, notes, `${text}: ${r.notes}`); };
@@ -88,7 +88,7 @@ shorter('Odette E Mitya E Odette E Mitya E', 'Odette E Mitya E Odette E Mitya E'
 shorter('{if .a.b: Odette N1 CA N1 CA | Mitya E} -> Odette Q?/[N3 N3] E', '{if .a.b: Odette 2[N1 CA] | Mitya E} -> Odette Q?/[N3 N3] E');
 
 // one text for the six rounds
-const rounds = text => { assert.equal(sectionsOf(text).map(x => x.mark + x.body).join(''), text); return [...readRounds(text, team).rounds].map(c => c.replace(/\w+ /g, '').replace(/skill/g, 'E').replace(/burst/g, 'Q')).join('|'); };
+const rounds = text => { return [...readRounds(text, team).rounds].map(c => c.replace(/\w+ /g, '').replace(/skill/g, 'E').replace(/burst/g, 'Q')).join('|'); };
 assert.equal(rounds('Mitya E'), 'E|E|E|E|E|E');
 assert.equal(rounds('1: Mitya Q\n2-6: Mitya E'), 'Q|E|E|E|E|E');
 assert.equal(rounds(' 1:Mitya Q\nMitya E\n\n2 : Mitya E'), 'Q; E|E|E|E|E|E');
@@ -96,20 +96,18 @@ assert.equal(rounds('Mitya Q\n2: Mitya E\n4-5: Mitya E Q'), 'Q|E|E|E, Q|E, Q|E, 
 assert.equal(rounds('3: Mitya E'), 'E|E|E|E|E|E');
 assert.equal(rounds(''), '|||||');
 assert.equal(rounds('1: \n2-6: Mitya E'), '|E|E|E|E|E');
-{ const r = ['mitya burst', ...Array(5).fill('mitya skill')], s = rotationText(r, team); assert.equal(s, '1: Mitya Q\n2-6: Mitya E'); assert.deepEqual([...readRounds(s, team).rounds], r); }
-assert.equal(rotationText(Array(6).fill('mitya skill'), team, new Set([1])), '1: Mitya E\n2-6: Mitya E');
+{ const r = ['mitya burst', ...Array(5).fill('mitya skill')], s = rotationText(r, team); assert.equal(s, 'Mitya Q\n\nMitya E'); assert.deepEqual([...readRounds(s, team).rounds], r); }
+{ const r = ['mitya burst', 'mitya burst', ...Array(4).fill('mitya skill')], s = rotationText(r, team); assert.equal(s, '1-2: Mitya Q\n3-6: Mitya E'); assert.deepEqual([...readRounds(s, team).rounds], r); }
+assert.equal(rotationText(Array(6).fill('mitya skill'), team), 'Mitya E');
+assert.equal(rounds('Mitya Q\n\nMitya E'), 'Q|E|E|E|E|E');
+assert.equal(rounds('\nMitya Q\n  \n\n\nMitya E\n\nMitya E Q\n\n'), 'Q|E|E, Q|E, Q|E, Q|E, Q');
+assert.deepEqual([...blocksOf('Mitya Q\n\n')], ['Mitya Q', '']);
+const cut = (starts, i, n) => { const r = cutPart(starts, i, n); return r && [...r].join(); };
+assert.equal(cut([0], 0, 2), '0,1'); assert.equal(cut([0, 1], 0, 2), '0,1,2'); assert.equal(cut([0, 3], 0, 3), '0,1,2,3'); assert.equal(cut([0, 1], 1, 3), '0,1,2,3'); assert.equal(cut([0, 1, 2, 3, 4, 5], 2, 2), null);
+assert(plainGcsl('mitya skill, burst; odette attack:3', team)); assert(!plainGcsl('Mitya E Q -> Odette N3', team)); assert(!plainGcsl('nilou skill', team));
 const marked = (text, n) => assert.equal(readRounds(text, team).notes.length, n, `${text}: ${readRounds(text, team).notes}`);
 for (const t of ['Mitya E', '1: Mitya Q\n2-6: Mitya E', '1: Mitya Q\n2: Mitya E', '2-6: Mitya E\n1: Mitya Q', 'Mitya Q\n3-6: Mitya E']) marked(t, 0);
 for (const t of ['1: Mitya Q\n2-3: Mitya E', '1-2: Mitya Q\n5-6: Mitya E', '1-4: Mitya Q\n3-6: Mitya E', '1: Mitya Q\n1: Mitya E', '1: Mitya Q\n6-2: Mitya E']) marked(t, 1);
-// what an edit does near a mark: "|" is the caret or both ends of the selection
-const near = (text, type, want, data) => { const [x, y, z] = text.split('|'), all = x + y + (z ?? ''), a = x.length, b = z === undefined ? a : a + y.length, r = besideMarks(all, a, b, type, data); assert.equal(r === null ? 'as is' : r.stop ? 'stop' : all.slice(0, r.a) + '|' + all.slice(r.a, r.b) + '|' + all.slice(r.b), want, `${type}: ${text}`); };
-const back = 'deleteContentBackward', ahead = 'deleteContentForward', type = 'insertText';
-near('1: E\n2-6: |Q', back, 'stop'); near('1: E\n2-|6: Q', back, 'stop'); near('1: E|\n2-6: Q', ahead, 'stop'); near('1: E|\n\n2-6: Q', ahead, 'as is');
-near('1: E\n2-6: |', back, '1: E|\n2-6: |'); near('1: |\n2-6: Q', back, '|1: \n|2-6: Q'); near('1: E\n2-6: Q|', back, 'as is'); near('1: E\n2-6: Q|', 'deleteSoftLineBackward', '1: E\n2-6: |Q|');
-near('1: E\n|2-6: Q', type, '1: E\n2-6: ||Q', 'D'); near('1: E\n|2-6: Q', 'insertLineBreak', 'as is'); near('1: E\n2|-6: Q', type, '1: E\n2-6: ||Q', 'D');
-near('1: |E\n2-|6: Q', back, '1: |E|\n2-6: Q'); near('1: |E\n|2-6: Q', type, '1: |E|\n2-6: Q', 'D'); near('1: E\n|2-|6: Q', back, 'stop'); near('|1: E\n|2-6: Q', back, 'as is'); near('|1: E\n2-6: Q|', back, 'as is'); near('1: E\n2|-6: Q|', back, '1: E\n2-6: |Q|');
-near('1: |E\n2-6: Q', 'insertFromPaste', '|1: E\n2-6: Q|', '1: Q\n2-6: E'); near('1: E|', 'insertFromPaste', 'as is', '\n2-6: E'); near('E|', back, 'as is');
-assert.equal(shortenAll('1: Mitya CA D CA D\n2: Mitya E', team), '1: Mitya 2[CA D]\n2: Mitya E');
 assert(looksStellar('1: Mitya Q\n2-6: Mitya E', team));
 
 // the colors cut a text into pieces that together are the same text
