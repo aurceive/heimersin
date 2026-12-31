@@ -91,3 +91,26 @@ function inkField(attrs, read) {
   const paint = () => back.replaceChildren(...read(area.value), '\n');
   return {box: h('div', {class: 'ink-field'}, area, back), area, paint};
 }
+/** The pieces of a text with their places. */
+const placed = pieces => { let at = 0; return pieces.map(p => ({...p, at, end: at += p.text.length})); };
+/** A place inside a word moves to its end; `past(piece)` tells of what else is not to be cut. What stands in "Q?/N3" stays together. */
+function outOfWord(pieces, at, past = () => false) {
+  for (const [n, p] of pieces.entries()) if (p.kind !== 'space' && p.at < at && at < p.end || ['key', 'cond'].includes(p.kind) && p.at <= at && at <= p.end || past(p, at)) at = ['key', 'cond'].includes(p.kind) ? (pieces.slice(n).find(x => x.kind === 'mark') || p).end : p.end;
+  // "2" belongs to the brackets after it, and "?" or "(odd)" to those before
+  for (const p of pieces) if (p.kind === 'times' && p.end === at) return p.at;
+  for (const [n, p] of pieces.entries()) if (p.at === at && p.kind === 'mark' && /^[?(]./.test(p.text + ' ') && p.text !== '(' && pieces[n - 1]?.text.endsWith(']')) at = p.end;
+  for (;;) {
+    const n = pieces.findIndex(p => p.at === at), slash = pieces[n]?.text === '/' ? n : pieces[n - 1]?.text === '/' ? n - 1 : -1;
+    if (slash < 0 || !pieces[slash + 1]) return at;
+    at = pieces[slash + 1].text === '[' ? outOfBrackets(pieces, pieces[slash + 1].end) : pieces[slash + 1].end;
+  }
+}
+/** A place inside "2[CA D](odd)" moves to its end: neither a name nor a block can stand there. */
+function outOfBrackets(pieces, at) {
+  const step = p => p.kind !== 'mark' ? 0 : /^[[(]$/.test(p.text) ? 1 : /^[\])]$/.test(p.text) ? -1 : 0;
+  let deep = 0;
+  for (const p of pieces) if (p.end <= at) deep += step(p);
+  if (deep <= 0) return at;
+  for (const [n, p] of pieces.entries()) if (p.at >= at && (deep += step(p)) <= 0) { let e = p.end; for (const q of pieces.slice(n + 1)) { if (q.kind !== 'mark' || !/^[?(]./.test(q.text) && q.text !== '?') break; e = q.end; } return outOfWord(pieces, e); }
+  return pieces.at(-1).end;
+}

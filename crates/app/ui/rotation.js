@@ -180,7 +180,8 @@ function roundField(from, to) {
       {icon: 'bin', text: T('Remove'), bad: true, on: () => cutAct(path, j)}], {label: sign(a)[1]});
   };
   const newMenu = b => {
-    const v = tree(), k = spot(v).node?.who || turnsIn(v).at(-1)?.who || keys[0], add = x => put(v => { drop(v, x); return x.then || x; });
+    // the windows that ask for a condition or a pause take the focus from the text, and close after the answer
+    const field = textNow(), v = tree(), k = (field && whoAt(field)) || spot(v).node?.who || turnsIn(v).at(-1)?.who || keys[0], add = x => field ? setTimeout(() => typeKey(x, field)) : put(v => { drop(v, x); return x.then || x; });
     openMenu(b, [...keys.includes(k) ? offers(k).map(([text, x]) => ({icon: x.loop ? 'redo' : 'tune', text, on: () => add(x)})) : [], null, {icon: 'tune', text: T('Only in some rounds…'), on: () => askRounds('odd', t => add({when: roundsCondition(t), then: [], els: []}))}, {icon: 'pencil', text: T('Another condition'), on: () => askCondition(T('Another condition'), '', when => add({when, then: [], els: []}))}, {icon: 'plus', text: T('Pause'), on: () => askPause(30, wait => add({wait}))}], {label: T('Condition or pause')});
   };
   const turn = (e, path, list, i, here) => h('span', {class: 'turn' + (keys.includes(e.who) ? '' : ' odd') + (here === path ? ' here' : ''), style: tint(e.who, keys), 'data-turn': path,
@@ -197,7 +198,24 @@ function roundField(from, to) {
       ...x.when ? [{icon: 'swap', text: T('Swap the two branches'), on: () => put(v => { const n = placeOf(v, path).node; [n.then, n.els] = [n.els, n.then]; })}] : [], ...steps(path, list, i), {icon: 'close', text: T('Remove only the condition'), on: () => put(v => { const p = placeOf(v, path); p.list.splice(p.i, 1, ...p.node.body || p.node.then); return null; })}, remove(path, T('Remove with everything inside'))], {label: T('Condition')})},
       h('b', {}, T(x.loop ? 'While' : 'If')), condition(x.loop || x.when)), x.loop ? branch('body', T('repeat')) : [branch('then', T('then')), branch('els', T('otherwise'))]);
   });
-  draggable(box, ({path, j}, to) => put(v => j === null ? moveTurn(v, path, to) : moveAct(v, path, j, to)));
+  const dropped = ({path, j, make}, to, copy) => {
+    if (!make && !copy && to.round === from) return put(v => j === null ? moveTurn(v, path, to) : moveAct(v, path, j, to));
+    const goes = roundsNowIn(to.round), there = treeOf(ed.model.rounds[to.round]), mine = tree(), node = !make && placeOf(mine, path).node, aim = 'ed-round' + to.round;
+    // a new action that lands beside no turn is pressed by the character that keys write to
+    const last = () => (spots[aim] != null && placeOf(there, spots[aim])?.node?.who) || turnsIn(there).at(-1)?.who;
+    const what = make ? make[0] === 'who' ? {node: {who: make[1], acts: []}} : {act: make[1] === 'attack' ? 'attack:1' : make[1], who: last(), fresh: true} : j === null ? {node: clone(node)} : {act: node.acts[j], who: node.who};
+    const landed = putIn(there, what, to);
+    if (!landed) return say(T('Add a character first.'));
+    // parts that became equal by this stay apart, or the one it was dragged to would vanish
+    for (const g of partsNow()) if (g.from) splits.add(g.from);
+    atRound = to.round;
+    change(m => {
+      if (!make && !copy) { cutFrom(mine, path, j); store(m, codeOf(mine)); spots[id] = null; }
+      spots[aim] = pathOf(there, landed) || null;
+      for (let r = goes.from; r <= goes.to; r++) m.rounds[r] = codeOf(there);
+    });
+  };
+  if (tree()) { box.dataset.round = from; draggable(box, dropped); }
   const show = () => {
     const v = tree();
     if (!v) return box.replaceChildren(empty(T('This round has variables or functions, so it is edited as gcsl.')));
@@ -220,9 +238,10 @@ function roundField(from, to) {
   const card = asRounds(h('section', {class: 'card round round-part', id: id + '-box', tabindex: '0', 'aria-label': name, onkeydown: press, onfocusin: () => { atRound = from; showKeys(); }, onpointerdown: () => { atRound = from; showKeys(); }}, h('div', {class: 'row spread'}, h('h3', {}, name),
     h('div', {class: 'row'}, groups.length === 1 && act('plus', T('Separate first round'), split, 'quiet small'), like && act('close', T('Same as in: {0}', roundsName(like.from, like.to).toLowerCase()), join, 'quiet small'),
       code().trim() && simple && tool('bin', T('Clear the round'), () => { spots[id] = null; put(v => { v.splice(0); }); }, {id: id + '-clear', class: 'risky'}))), box), from, to, code);
-  const bar = simple && h('div', {class: 'keys', role: 'group', 'data-from': from, 'aria-label': `${T('Add to the round')}: ${name}`}, h('div', {class: 'key-characters'}, keys.map((k, i) => h('button', {type: 'button', id: `${id}-k${i}`, title: T('A turn of {0}, key {1}', character(k).name, i + 1), 'aria-label': T('A turn of {0}, key {1}', character(k).name, i + 1), style: tint(k, keys), onclick: () => addTurn(k)}, face(k, 'round'), icon('plus')))),
-    keyboard(keys).map(([a, t], i) => h('button', {type: 'button', id: `${id}-p${i}`, class: 'key', title: sign(a)[1], 'aria-label': sign(a)[1], onclick: () => addAct(a)}, t.length === 1 ? T(t) : t)),
-    h('button', {type: 'button', id: id + '-if', class: 'key', 'aria-haspopup': 'true', onclick: e => newMenu(e.currentTarget)}, T('Condition or pause')), tool('undo', T('Remove the last action'), back, {id: id + '-back'}), groups.length > 1 && h('span', {class: 'dim small'}, name));
+  const bar = simple && h('div', {class: 'keys', role: 'group', 'data-from': from, 'aria-label': `${T('Add to the round')}: ${name}`}, h('div', {class: 'key-characters'}, keys.map((k, i) => h('button', {type: 'button', id: `${id}-k${i}`, 'data-new': 'who|' + k, title: T('A turn of {0}, key {1}', character(k).name, i + 1), 'aria-label': T('A turn of {0}, key {1}', character(k).name, i + 1), style: tint(k, keys), onclick: () => typeKey({who: k}) || addTurn(k)}, face(k, 'round'), icon('plus')))),
+    keyboard(keys).map(([a, t], i) => h('button', {type: 'button', id: `${id}-p${i}`, class: 'key', 'data-new': 'act|' + a, title: sign(a)[1], 'aria-label': sign(a)[1], onclick: () => typeKey({act: a}) || addAct(a)}, t.length === 1 ? T(t) : t)),
+    h('button', {type: 'button', id: id + '-if', class: 'key', 'aria-haspopup': 'true', onclick: e => newMenu(e.currentTarget)}, T('Condition or pause')), tool('undo', T('Remove the last action'), () => typeKey({back: true}) || back(), {id: id + '-back'}), groups.length > 1 && h('span', {class: 'dim small'}, name));
+  if (bar) draggable(bar, dropped);
   return {card, bar};
 }
 
@@ -230,6 +249,7 @@ const splits = new Set(); // rounds that begin a part of their own though they a
 let atRound = 0; // the first round of the part the keys write to
 const roundsName = (from, to) => from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1);
 const partsNow = () => partsOfRounds(ed.model.rounds, splits);
+const roundsNowIn = round => partsNow().find(g => g.from === round);
 /** Are there parts that differ in nothing yet? */
 const setApart = () => partsNow().length > partsOfRounds(ed.model.rounds).length;
 /** Only the keys of the part that is being written are seen. */
@@ -270,7 +290,7 @@ function plainGcsl(text, keys) {
     beside a field and is not a part of its text. An empty line in the only field sets the first round
     apart, and Backspace at the start of a field puts it back to the one above. More parts than two are shown if they are there, but cannot be made here. */
 function rotationField() {
-  const keys = ed.model.characters.map(x => x.key), id = 'ed-whole', own = [ed.id, idNow(ed.model), id].join(), parts = h('div', {class: 'round-parts'}), bars = h('div', {class: 'part-keys'}), rounds = () => ed.model.rounds, stamp = () => rounds().join('\n');
+  const keys = ed.model.characters.map(x => x.key), id = 'ed-whole', own = [ed.id, idNow(ed.model), id].join(), parts = h('div', {class: 'round-parts'}), bars = h('div', {class: 'part-keys', onmousedown: e => { if (textNow()) e.preventDefault(); }}), rounds = () => ed.model.rounds, stamp = () => rounds().join('\n');
   const simple = rounds().every(treeOf), on = k => looks.includes(k) || k === 'gcsl' && !simple, groups = partsNow(), starts = groups.map(g => g.from), fields = {};
   const notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true});
   const draw = () => {

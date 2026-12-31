@@ -131,6 +131,8 @@ the rotation and in the calculation. ananke now plays Lumine only.
   Optimizer. Changes are kept at once and outlive the page, and the saved version waits beside them. "Save as new" moves the changes to a new rotation. A rotation
   that comes whole to an empty place is saved as it comes. Unlike the fork: the DPS, links and the search use the changes at once, because the page exists to show what
   a change does; and nothing is asked on leaving or discarding, because nothing is lost and Discard can be undone.
+- **The keys under the rounds write where the caret is, and drag into any place** (the user, 2026-12-31). A block dragged with Ctrl is copied; a drag also goes
+  between the first round and the others. The short notation is called "Short notation" until a better name is found.
 - **Every rotation has its own Undo** (the user, 2026-12-31). Choosing, adding, naming, saving and deleting a rotation are no steps; a deleted one
   can be put back from "Add a rotation" until the team is left. The gear is shared, so its steps are
   taken back from any rotation, in the order of time. Why not a separate Undo for the gear: replacing a character rewrites the turns of all rotations. A rotation that
