@@ -188,11 +188,31 @@ function drawPulls() {
 const mateChoices = new WeakMap();
 let onlyMates = false; // the last choice
 const matesOfTeam = e => mateChoices.get(e) || mateChoices.set(e, (c => ({stay: new Set(c?.stay || [e.model.characters[0]?.key]), only: c?.only ?? onlyMates}))(askedNow(e.id, 'mates')?.choice || answersOf(e.id).mates?.choice)).get(e);
-/** The team with other characters: `list` is [[who leaves, the build of who comes]]. The newcomer takes over the turns. */
-function withMates(m, list) {
+/** The team with other characters: `list` is [[who leaves, the build of who comes]]. The newcomer takes over the turns;
+    with `soft` they are read as `softened`. */
+function withMates(m, list, soft) {
   const next = clone(m);
   for (const [out, x] of list) { next.characters[next.characters.findIndex(y => y.key === out)] = joinUpgrades(clone(x), m); handOverAll(next, out, x.key); }
+  if (soft) { const come = list.map(([, x]) => x.key); for (const r of [next, ...next.rotations || []]) if (r.rounds) r.rounds = softened(r.rounds, come); }
   return next;
+}
+/** A second reading of borrowed turns, so that the fight does not stand waiting: every burst, and each skill of a newcomer after
+    the first of the turn, is used only if ready. It does not always give more than the turns as written. */
+function softened(rounds, come) {
+  const m = {rounds};
+  rewrite(m, e => {
+    let used = false;
+    return {...e, acts: e.acts.flatMap(a => {
+      const x = partsOf(a);
+      if (!x || x.soft) return [a];
+      if (x.w === 'burst') return [joinParts({...x, soft: true})];
+      if (x.w !== 'skill' || !come.includes(e.who)) return [a];
+      const sure = used ? 0 : 1;
+      used = true;
+      return [sure > 0 && joinParts({...x, n: sure}), x.n > sure && joinParts({...x, soft: true, n: x.n - sure})].filter(Boolean);
+    })};
+  });
+  return m.rounds;
 }
 const matesKey = e => { const {stay, only} = matesOfTeam(e); return [only, ...e.model.characters.map(x => x.key).filter(k => stay.has(k))].join(); };
 /** An owned Traveler can take any element, whichever one the inventory names. */
@@ -203,21 +223,28 @@ trial('mates', 'Who else could play', {key: e => flat(played(e.model)) + e.lag +
   const come = meta.characters.map(x => x.key).filter(k => !here.has(teamKey(k)) && (!only || ownedMate(k)));
   if (!come.length) throw new Error(T('There is nobody to try.'));
   const gear = new Map(await Promise.all(come.map(async k => [k, await gearFor(k)]))), PAIRS = 12;
-  const make = list => ({list, model: played(withMates(m, list))}), able = list => !trouble(withMates(m, list));
+  // each replacement is played with the turns as written and as `softened`, and the better counts
+  const make = list => ({list, models: [false, true].map(soft => played(withMates(m, list, soft)))}), able = list => !trouble(withMates(m, list));
   const singles = out.flatMap(o => come.map(k => [[o, gear.get(k)]])).filter(able).map(make), one = [], two = [];
   let pairs = [];
-  run.all = singles.length + (out.length > 1 ? PAIRS : 0);
-  const rows = () => [[singles, one], [pairs, two]].flatMap(([v, got]) => v.map((s, i) => got[i] && {list: s.list, gain: got[i].gain}).filter(Boolean)).sort((a, b) => b.gain[0] - a.gain[0]);
-  run.show = () => one.length ? {rows: rows(), model: m, lost: [...one, ...two].filter(r => r === null).length} : null;
+  run.all = 2 * (singles.length + (out.length > 1 ? PAIRS : 0));
+  const all = () => [[singles, one], [pairs, two]].flatMap(([v, got]) => v.map((s, i) => ({s, two: [got[2 * i], got[2 * i + 1]]}))).filter(x => x.two.every(r => r !== undefined));
+  const rows = () => all().flatMap(({s, two}) => { const soft = (two[1]?.gain[0] ?? -Infinity) > (two[0]?.gain[0] ?? -Infinity), best = two[+soft]; return best ? [{list: s.list, soft, gain: best.gain}] : []; }).sort((a, b) => b.gain[0] - a.gain[0]);
+  // without a number for either reading: some did not finish in time, the rest the simulator cannot play
+  const count = () => {
+    const none = all().filter(x => !x.two[0] && !x.two[1]), slow = none.filter(({s}) => s.models.some(x => run.got[hash(flat(x))] === 0)).length;
+    return {slow, lost: none.length - slow};
+  };
+  run.show = () => one.length > 1 ? {rows: rows(), model: m, ...count()} : null;
   await playBase(run, played(m));
-  await playFor(run, singles.map(s => s.model), one);
+  await playFor(run, singles.flatMap(s => s.models), one);
   if (run.stop) return;
   // pairs of the replacements that did best alone
   const best = rows().slice(0, 24);
   pairs = best.flatMap((a, i) => best.slice(i + 1).filter(b => a.list[0][0] !== b.list[0][0] && teamKey(a.list[0][1].key) !== teamKey(b.list[0][1].key)).map(b => ({hope: a.gain[0] + b.gain[0], list: [...a.list, ...b.list]})))
     .sort((a, b) => b.hope - a.hope).slice(0, PAIRS).map(p => p.list).filter(able).map(make);
-  run.all = singles.length + pairs.length;
-  await playFor(run, pairs.map(s => s.model), two);
+  run.all = 2 * (singles.length + pairs.length);
+  await playFor(run, pairs.flatMap(s => s.models), two);
 }});
 let allMates = false;
 function drawMates() {
@@ -229,10 +256,10 @@ function drawMates() {
   const x = askHead('mates', T('Who else could play')), rows = x.data?.rows || [], shown = allMates ? rows : rows.slice(0, 8), choice = matesOfTeam(e), locked = choice.stay;
   const who = h('div', {class: 'row'}, h('span', {class: 'dim small'}, T('Stay:')), m.characters.map(y => h('button', {type: 'button', class: 'press', 'aria-pressed': String(locked.has(y.key)), disabled: !!x.run, onclick: () => { if (!locked.delete(y.key)) locked.add(y.key); drawMates(); }}, face(y.key, 'round'), character(y.key).name)),
     mine.characters.length > 0 && h('label', {class: 'check'}, h('input', {type: 'checkbox', checked: choice.only, disabled: !!x.run, onchange: v => { onlyMates = choice.only = v.target.checked; drawMates(); }}), T('Only mine')));
-  const keep = s => guard(async () => { const name = `${nameOf(e)}: ${s.list.map(([, y]) => character(y.key).name).join(', ')}`; await keepNow(e); await keepTeam({model: pack(withMates(x.data.model, s.list)), lag: e.lag}, name); })();
+  const keep = s => guard(async () => { const name = `${nameOf(e)}: ${s.list.map(([, y]) => character(y.key).name).join(', ')}`; await keepNow(e); await keepTeam({model: pack(withMates(x.data.model, s.list, s.soft)), lag: e.lag}, name); })();
   const line = s => h('div', {class: 'pull-row mate-row'}, h('span', {class: 'row'}, s.list.map(([o, y]) => h('span', {class: 'pull'}, h('a', {href: deskLink(e.id, o), 'aria-label': character(o).name, title: character(o).name}, face(o, 'round')), icon('next'), h('a', {class: 'pull', href: characterHref(y.key)}, face(y.key, 'round'), h('b', {class: 'cut'}, character(y.key).name))))), gainText(s.gain), act('plus', T('As a new team'), () => keep(s), 'quiet'));
   box.replaceChildren(...[x.head, who, !x.data && !x.run && empty(T('Every character the simulator knows takes the place and the turns of a teammate, with their best build from the Base; the best are also tried in pairs.')), ...x.notes,
     x.data && (rows.length ? h('div', {class: 'pulls' + (x.old ? ' old' : ''), 'data-rows': true}, shown.map(line)) : x.full && empty(T('Nobody could play these turns.'))),
     rows.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { allMates = !allMates; drawMates(); }}, allMates ? T('Only the best') : T(x.data.cut ? 'Show the best {0}' : 'Show all: {0}', rows.length)),
-    x.data && h('p', {class: 'dim small'}, T('The turns are borrowed, so these numbers are a lower bound: a rotation found for the new team can be much better.'), x.data.lost > 0 && ' ' + T('Could not play: {0}.', x.data.lost))].filter(Boolean));
+    x.data && h('p', {class: 'dim small'}, T('The turns are borrowed, so these numbers are a lower bound: a rotation found for the new team can be much better.'), x.data.slow > 0 && ' ' + T('Did not finish in time: {0}.', x.data.slow), x.data.lost > 0 && ' ' + T('Cannot be played: {0}.', x.data.lost))].filter(Boolean));
 }

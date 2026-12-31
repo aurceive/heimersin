@@ -96,7 +96,8 @@ function stepsUp(m) {
 }
 /** 300 fights of one model; they are the same for every model. */
 const playOne = async (model, lag) => (await engineAsk({eval: {items: [model], lag, rolls: 300, detail: false}}, 120))[0];
-/** Play the models a few at a time while `going()`: the fights of each, or nothing for one the simulator cannot play. `step(n, r)` hears of each. */
+/** Play the models a few at a time while `going()`: the fights of each, or nothing for one without a number. `step(n, r, slow)` hears
+    of each; `slow` is one that could be played but did not finish in time in most fights. */
 async function playMany(models, lag, going, step) {
   const out = [], left = models.map((_, n) => n);
   pool ||= makePool();
@@ -105,8 +106,9 @@ async function playMany(models, lag, going, step) {
       const n = left.shift();
       let r;
       try { r = await playOne(models[n], lag); } catch { /* such as a constellation it lacks */ }
-      out[n] = r && !r.error && 2 * r.whole >= r.each.length ? r : null;
-      step(n, out[n]);
+      const ok = r && !r.error;
+      out[n] = ok && 2 * r.whole >= r.each.length ? r : null;
+      step(n, out[n], ok && !out[n]);
     }
   }));
   return out;

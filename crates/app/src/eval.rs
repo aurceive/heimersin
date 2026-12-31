@@ -35,7 +35,9 @@ pub struct Score {
     pub min: f64,
     /// DPS в каждом раскладе; у разных вариантов расклады одни и те же.
     pub each: Vec<f64>,
-    /// Боёв, где набрались все круги, и боёв с действием, которое сыграть нельзя.
+    /// Fights whose text was played to the end before the time limit, and fights with an action that cannot be played. Not the
+    /// measure of the search and the Base, which asks for six rounds in which everyone casts: an optional burst that is a whole
+    /// turn and is skipped leaves such a round out.
     pub whole: usize,
     pub skipped: usize,
     /// Средняя длина боя, с.
@@ -58,7 +60,7 @@ pub fn score(m: &Model, t: &Task) -> Result<Score, String> {
     let f = c.fight(&src)?;
     let one = |g: Fight| {
         let mut g = g;
-        c.play(&mut g).map(|_| (c.value(&g), g.sim.dropped > 0, g.sim.results()))
+        c.play(&mut g).map(|_| (c.value(&g), g.sim.dropped > 0, g.sim.results(), g.sim.run.ended))
     };
     let v: Vec<_> = c.roots(&f).into_par_iter().map(one).collect::<Result<_, String>>()?;
     let skipped = v.iter().filter(|x| x.1).count();
@@ -68,7 +70,7 @@ pub fn score(m: &Model, t: &Task) -> Result<Score, String> {
         mean: s.mean,
         se: s.se,
         min: s.min,
-        whole: s.whole,
+        whole: v.iter().filter(|x| x.3).count(),
         skipped,
         seconds: length / 60.0,
         each: s.each,
