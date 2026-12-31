@@ -150,18 +150,6 @@ function baseRanking(said, x, kind) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Artifacts of one slot
-
-/** The team's damage with each of these artifacts (numbers in the inventory) in the slot: a map of gains against now. */
-async function slotGains(k, slot, five, list, going, step) {
-  if (!going()) return new Map();
-  const m = played(ed.model), i = m.characters.findIndex(x => x.key === k), rest = five.filter(y => y.slotKey !== slot), was = await playOne(m, ed.lag);
-  if (was.error) throw new Error(explain(was.error));
-  const got = await playMany(list.map(n => { const c = clone(m); wearArtifacts(c.characters[i], [...rest, mine.artifacts[n]]); return c; }), ed.lag, going, step);
-  return new Map(list.map((n, j) => [n, got[j] ? versus(got[j].each, was.each)[0] : -1]));
-}
-
-// ---------------------------------------------------------------------------------------------
 // Own teams side by side
 
 function compareDialog(first) {

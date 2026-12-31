@@ -307,7 +307,7 @@ const characterMenu = (x, i, swap) => tool('dots', T('Actions'), b => openMenu(b
 function pressWeapon(x) {
   if (!x.linked || !geared(x.key)) return chooseWeapon(x);
   const k = teamKey(x.key), leave = () => { shut(); drawEditor(); };
-  swapArm(k, {back: leave, now: heldArm(x), any: () => { $('dialog').back = null; chooseWeapon(x); }, take: j => {
+  swapArm(k, {back: leave, team: x.key, now: heldArm(x), any: () => { $('dialog').back = null; chooseWeapon(x); }, take: j => {
     if (!x.picked?.weapon) putMine(m => giveTo(m, 'weapons', j, goodName(k)), () => {});
     else if (playsArm(x, mine.weapons[j])) edit1(x.key, y => { armWith(y, mine.weapons[j]); });
     else return say(T('The simulator does not know {0} yet, so the weapon is left as it was.', weapon(low(mine.weapons[j].key)).name));

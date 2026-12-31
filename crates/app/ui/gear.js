@@ -128,23 +128,65 @@ function swapWindow(k, title, ic, actions, bar, box, back = () => ownCharacter(k
   $('dialog').classList.add('wide-dialog', 'tall');
   $('dialog').back = back;
 }
+/** What a thing of a choosing window does to the damage of the open team: a share, or one of these two below any share. */
+const GAIN_SLOW = -1, GAIN_LOST = -2;
+const gainMark = g => h('b', {class: 'num ' + (g > 0 ? 'good' : 'bad') + (g > GAIN_SLOW ? '' : ' word')}, g > GAIN_SLOW ? (g > 0 ? '+' : '') + pct(g) : T(g === GAIN_SLOW ? 'did not finish in time' : 'unplayable'));
+const gainBar = g => h('div', {class: 'gear-bar still'}, h('span', {class: 'dim'}, T('Team damage')), gainMark(g));
+/** "Order by team damage" of a choosing window, or nothing where the open team cannot be played. It plays `list()` in that team,
+    each as `put(character k, one)` makes it, in the shared line; a second press or closing the window stops it. `done(gains)` draws
+    the order: by what `list()` gave, the share gained. */
+function damageOrder(k, box, list, put, done) {
+  if (trouble(ed.model) || ed.error) return null;
+  const name = T('Order by team damage');
+  let turn = null, stop = false;
+  const b = act('sort', name, guard(async () => {
+    if (turn) { stop = true; cancelTurn(turn); return; }
+    const some = list(), m = played(ed.model), i = m.characters.findIndex(x => x.key === k), tell = text => { b.lastChild.textContent = text; }, going = () => !stop && box.isConnected && $('dialog').open;
+    let n = 0;
+    stop = false;
+    const count = () => T('{0} of {1}', n, some.length), running = () => tell(`${T('Stop')}: ${count()}`), mine1 = turn = {name: () => name, href: location.hash, part: () => n / some.length, count};
+    try {
+      const work = inLine(mine1, async () => {
+        running();
+        const was = await playOne(m, ed.lag);
+        if (was.error) throw new Error(explain(was.error));
+        const slow = new Set();
+        const got = await playMany(some.map(x => { const c = clone(m); put(c.characters[i], x); return c; }), ed.lag, going, (j, r, late) => { n++; if (late) slow.add(j); if (!stop) running(); });
+        return new Map(some.map((x, j) => [x, got[j] ? versus(got[j].each, was.each)[0] : slow.has(j) ? GAIN_SLOW : GAIN_LOST]));
+      });
+      if (mine1.state === 'waiting') tell(placeInLine(mine1));
+      const gains = await work;
+      if (gains && going()) done(gains);
+    } finally { turn = null; stop = false; tell(name); }
+  }));
+  b.classList.add('by-damage');
+  return b;
+}
+/** `team` is the key of the character in the open team: weapons can then be ordered by its damage. */
 /** `any` opens the choice out of every weapon of the game; it, `take`, `now` and `back` are for a linked character of a team, as in swapPiece. */
 function swapArm(k, opts = {}) {
-  const {back = () => ownCharacter(k)} = opts;
+  const {back = () => ownCharacter(k), team: member, gains} = opts;
   const v = armSwap, box = h('div', {class: 'cards'}), cls = everyone[k].weapon, of = x => arms[low(x.key)] || {name: x.key, rarity: 1, ru: '', en: x.key}, now = opts.now ?? mine.weapons.findIndex(y => y.location && wearer(y.location) === wearer(k)), before = characterStats(k), worn = wornBy('artifacts', k);
   const take = opts.take || (i => { putMine(m => giveTo(m, 'weapons', i, goodName(k)), () => {}); behind = true; back(); });
-  const card = i => { const x = mine.weapons[i]; return h('article', {class: 'gear-card' + (i === now ? ' current' : '')}, h('button', {type: 'button', class: 'cover', 'aria-label': T('Equip: {0}', of(x).name), onclick: () => i === now ? shut() : take(i)}), armFace(x), i !== now && before && changes(before, characterStats(k, worn, x), 3), holder(x, k)); };
+  const card = i => { const x = mine.weapons[i]; return h('article', {class: 'gear-card' + (i === now ? ' current' : '')}, h('button', {type: 'button', class: 'cover', 'aria-label': T('Equip: {0}', of(x).name), onclick: () => i === now ? shut() : take(i)}), armFace(x), i !== now && before && changes(before, characterStats(k, worn, x), 3), holder(x, k), gains?.has(i) && gainBar(gains.get(i))); };
+  if (v.sort === 'dmg' && !gains) v.sort = 'level';
+  let found = [];
   const by = {level: (a, b) => a.level - b.level || of(a).rarity - of(b).rarity, star: (a, b) => of(a).rarity - of(b).rarity || a.level - b.level, atk: (a, b) => (armStats(a)[0]?.[1] || 0) - (armStats(b)[0]?.[1] || 0), age: (a, b) => -newer(low(a.key), low(b.key))};
   const all = mine.weapons.map((x, i) => i).filter(i => of(mine.weapons[i]).class === cls);
   const fill = () => {
-    const list = all.filter(i => { const x = mine.weapons[i]; return called(of(x), v.q) && (!v.star.size || v.star.has(of(x).rarity)) && (!v.free || !x.location || i === now); }).sort((a, b) => (b === now) - (a === now) || (v.up ? 1 : -1) * by[v.sort](mine.weapons[a], mine.weapons[b]) || a - b);
+    const list = all.filter(i => { const x = mine.weapons[i]; return called(of(x), v.q) && (!v.star.size || v.star.has(of(x).rarity)) && (!v.free || !x.location || i === now); });
+    found = list;
+    const worth = i => gains.get(i) ?? GAIN_LOST - 1;
+    list.sort((a, b) => (b === now) - (a === now) || (v.up ? 1 : -1) * (v.sort === 'dmg' ? worth(a) - worth(b) : by[v.sort](mine.weapons[a], mine.weapons[b])) || a - b);
     bar.count(list.length, all.length);
     if (list.length) grow(box, list, card); else box.replaceChildren(all.length ? nothing(reset) : blank(cls, T('No weapons of this type yet'), T('Import your inventory from a GOOD file or add weapons by hand.')));
   };
   const reset = () => { Object.assign(v, {q: '', star: new Set(), free: false}); swapArm(k, opts); };
-  const bar = listBar([searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), starToggles([5, 4, 3], v.star, fill), freeToggle(v, fill)], sorter([['level', T('Level')], ['star', T('Rarity')], ['atk', T('Base ATK')], ['age', T('Release')]], v, fill), reset);
+  const bar = listBar([searchField(T('Search weapons'), v.q, q => { v.q = q; fill(); }), starToggles([5, 4, 3], v.star, fill), freeToggle(v, fill)], sorter([...gains ? [['dmg', T('Team damage')]] : [], ['level', T('Level')], ['star', T('Rarity')], ['atk', T('Base ATK')], ['age', T('Release')]], v, fill), reset);
   fill();
-  swapWindow(k, T('Change the weapon'), cls, [!!opts.any && act('blade', T('Try any weapon'), opts.any), act('plus', T('Add weapon'), () => armGrid(T('Add weapon'), {cls, back: () => swapArm(k, opts), on: w => { putMine(m => { m.weapons.push(newArm(w)); giveTo(m, 'weapons', m.weapons.length - 1, goodName(k)); }, () => {}); behind = true; editArm(mine.weapons.length - 1, characterDone(k), back); }}))], bar.row, box, back);
+  // a weapon the simulator lacks cannot be played
+  const byDamage = member && damageOrder(member, box, () => found.filter(i => i !== now && playsArm({key: member}, mine.weapons[i])), (x, i) => armWith(x, mine.weapons[i]), got => { Object.assign(v, {sort: 'dmg', up: false}); swapArm(k, {...opts, gains: got}); });
+  swapWindow(k, T('Change the weapon'), cls, [byDamage, !!opts.any && act('blade', T('Try any weapon'), opts.any), act('plus', T('Add weapon'), () => armGrid(T('Add weapon'), {cls, back: () => swapArm(k, opts), on: w => { putMine(m => { m.weapons.push(newArm(w)); giveTo(m, 'weapons', m.weapons.length - 1, goodName(k)); }, () => {}); behind = true; editArm(mine.weapons.length - 1, characterDone(k), back); }}))], bar.row, box, back);
 }
 /** `take` and `list` are for a team whose five pieces are not the worn ones: `list` is what it has now. `team` is the key of the
     character in the open team: pieces can then be ordered by its damage, and `gains` is that answer. */
@@ -154,30 +196,19 @@ function swapPiece(k, slot, opts = {}) {
   const all = mine.artifacts.map((x, i) => i).filter(i => mine.artifacts[i].slotKey === slot), mains = Object.keys(GOOD_STAT).filter(m => all.some(i => mine.artifacts[i].mainStatKey === m));
   v.main = new Set([...v.main].filter(m => mains.includes(m)));
   take ||= i => { putMine(m => giveTo(m, 'artifacts', i, goodName(k)), () => {}); behind = true; back(); };
-  const card = i => { const x = mine.artifacts[i]; return pieceCard(i, {cls: i === now ? 'current' : '', open: {name: T('Equip: {0}', suitName(x.setKey)), on: () => i === now ? shut() : take(i)}, more: [i !== now && before && changes(before, characterStats(k, [...rest, x])), holder(x, k), gains?.has(i) && h('div', {class: 'gear-bar still'}, h('span', {class: 'dim'}, T('Team damage')), h('b', {class: 'num ' + (gains.get(i) > 0 ? 'good' : 'bad')}, gains.get(i) > -1 ? (gains.get(i) > 0 ? '+' : '') + pct(gains.get(i)) : T('unplayable')))]}); };
+  const card = i => { const x = mine.artifacts[i]; return pieceCard(i, {cls: i === now ? 'current' : '', open: {name: T('Equip: {0}', suitName(x.setKey)), on: () => i === now ? shut() : take(i)}, more: [i !== now && before && changes(before, characterStats(k, [...rest, x])), holder(x, k), gains?.has(i) && gainBar(gains.get(i))]}); };
   if (v.sort === 'dmg' && !gains) v.sort = 'crit';
   const by = {crit: critOf, worth: x => worth(x), level: x => x.level, star: x => x.rarity * 100 + x.level};
   let found = [];
   const fill = () => {
-    const list = all.filter(i => { const x = mine.artifacts[i]; return (!v.set || low(x.setKey) === v.set) && (!v.main.size || v.main.has(x.mainStatKey)) && (!v.free || !x.location || i === now); }), n = new Map(list.map(i => [i, v.sort === 'dmg' ? gains.get(i) ?? -2 : by[v.sort](mine.artifacts[i])]));
+    const list = all.filter(i => { const x = mine.artifacts[i]; return (!v.set || low(x.setKey) === v.set) && (!v.main.size || v.main.has(x.mainStatKey)) && (!v.free || !x.location || i === now); }), n = new Map(list.map(i => [i, v.sort === 'dmg' ? gains.get(i) ?? GAIN_LOST - 1 : by[v.sort](mine.artifacts[i])]));
     found = list;
     list.sort((a, b) => (b === now) - (a === now) || (v.up ? 1 : -1) * (n.get(a) - n.get(b)) || a - b);
     bar.count(list.length, all.length);
     if (list.length) grow(box, list, card); else box.replaceChildren(all.length ? nothing(reset) : blank(slot, T('No artifacts for this slot yet'), T('Import your inventory from a GOOD file or add artifacts by hand.')));
   };
   const reset = () => { Object.assign(v, {set: '', main: new Set(), free: false}); swapPiece(k, slot, opts); };
-  const byDamage = member && !trouble(ed.model) && !ed.error && act('sort', T('Order by team damage'), guard(async e => {
-    const b = e.currentTarget, some = found.filter(i => i !== now).slice(0, 40);
-    let done = 0;
-    b.disabled = true;
-    const turn = {name: () => T('Order by team damage'), href: location.hash, part: () => done / some.length, count: () => T('{0} of {1}', done, some.length)}, going = () => box.isConnected && $('dialog').open;
-    const work = inLine(turn, () => { const tell = () => { b.lastChild.textContent = turn.count(); }; tell(); return slotGains(member, slot, all5, some, going, () => { done++; tell(); }); }).finally(() => { b.disabled = false; });
-    if (turn.state === 'waiting') b.lastChild.textContent = placeInLine(turn);
-    const got = await work;
-    if (!got || !box.isConnected || !$('dialog').open) return;
-    Object.assign(v, {sort: 'dmg', up: false});
-    swapPiece(k, slot, {...opts, gains: got});
-  }));
+  const byDamage = member && damageOrder(member, box, () => found.filter(i => i !== now).slice(0, 40), (x, i) => wearArtifacts(x, [...rest, mine.artifacts[i]]), got => { Object.assign(v, {sort: 'dmg', up: false}); swapPiece(k, slot, {...opts, gains: got}); });
   if (byDamage) byDamage.title = T('Plays the first 40 of the list in this team');
   const bar = listBar([suitPicker(v, () => all.map(i => mine.artifacts[i]), fill), mains.length > 1 && toggles(mains.map(m => [m, statIcon(GOOD_STAT[m]), stat(GOOD_STAT[m])]), v.main, fill, T('Main stat')), freeToggle(v, fill)], sorter([...gains ? [['dmg', T('Team damage')]] : [], ['crit', T('CRIT value')], ['worth', T('Roll value')], ['level', T('Level')], ['star', T('Rarity')]], v, fill), reset);
   fill();
