@@ -72,7 +72,10 @@ function walk(m, step, to) {
   return {kept, carry};
 }
 function travel(from, to, side) {
-  const e = ed, i = e[from].findLastIndex(x => reaches(idNow(e.model), x));
+  const e = ed, i = e[from].findLastIndex(x => reaches(idNow(e.model), x)), apart = setApart();
+  // equal rounds that were only set apart are no step, but Undo puts them together again
+  splits.clear();
+  if (apart && from === 'past') return drawEditor();
   if (i < 0) return;
   const [step] = e[from].splice(i, 1), {kept, carry} = walk(e.model, step, side);
   // the later steps of a rotation that keeps its text have to fit the team too

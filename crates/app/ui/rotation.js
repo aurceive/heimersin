@@ -189,7 +189,7 @@ function roundField(from, to) {
   };
   const name = roundsName(from, to), groups = partsNow(), i = groups.findIndex(g => g.from === from), like = groups[i + 1] || groups[i - 1];
   /** Rounds that stop being apart play what the part beside them does. */
-  const join = () => { splits.delete(from); if (groups[i + 1]) splits.delete(groups[i + 1].from); atRound = like.from < from ? like.from : from; change(m => { store(m, m.rounds[like.from]); }); drawEditor(); };
+  const join = () => { splits.delete(from); if (groups[i + 1]) splits.delete(groups[i + 1].from); atRound = like.from < from ? like.from : from; change(m => { store(m, m.rounds[like.from]); }); drawEditor(); $(`ed-round${atRound}-box`)?.focus({preventScroll: true}); };
   const split = () => { splits.add(from + 1); atRound = from; drawEditor(); $(`ed-round${from}-box`)?.focus({preventScroll: true}); };
   const card = asRounds(h('section', {class: 'card round round-part', id: id + '-box', tabindex: '0', 'aria-label': name, onkeydown: press, onfocusin: () => { atRound = from; showKeys(); }, onpointerdown: () => { atRound = from; showKeys(); }}, h('div', {class: 'row spread'}, h('h3', {}, name),
     h('div', {class: 'row'}, groups.length === 1 && act('plus', T('Separate first round'), split, 'quiet small'), like && act('close', T('Same as in: {0}', roundsName(like.from, like.to).toLowerCase()), join, 'quiet small'),
@@ -204,6 +204,8 @@ const splits = new Set(); // rounds that begin a part of their own though they a
 let atRound = 0; // the first round of the part the keys write to
 const roundsName = (from, to) => from === to ? T('Round {0}', from + 1) : T('Rounds {0}–{1}', from + 1, to + 1);
 const partsNow = () => partsOfRounds(ed.model.rounds, splits);
+/** Are there parts that differ in nothing yet? */
+const setApart = () => partsNow().length > partsOfRounds(ed.model.rounds).length;
 /** Only the keys of the part that is being written are seen. */
 function showKeys() {
   for (const x of document.querySelectorAll('.whole .keys')) x.hidden = +x.dataset.from !== atRound;
@@ -219,7 +221,7 @@ async function pasteRotation() {
     splits.clear();
     atRound = 0;
     const step = change(m => bring(m, () => { m.rounds = r.rounds; }));
-    say([T('The rotation is replaced.'), ...r.notes].join(' '), step && T('Undo'), step && (() => takeBack(e, step)));
+    say(`${T('The rotation is replaced.')} ${r.notes.join('. ')}`.trim(), step && T('Undo'), step && (() => takeBack(e, step)));
   };
   let text;
   // the browser may ask first, and the answer may be no
@@ -312,7 +314,7 @@ function rotationField() {
       if ((e.ctrlKey || e.metaKey) && !e.altKey) {
         // a field that was just drawn has nothing of its own to undo
         const back = e.code === 'KeyZ' && !e.shiftKey && s === f.first ? undo : (e.code === 'KeyY' || e.code === 'KeyZ' && e.shiftKey) && s === f.first ? redo : null;
-        if (back) { e.preventDefault(); back(); }
+        if (back) { e.preventDefault(); back(); if (document.activeElement === document.body) $(`${id}-${k}-0`)?.focus(); }
         return;
       }
       if (e.shiftKey || e.altKey || e.isComposing) return;
