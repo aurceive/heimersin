@@ -117,13 +117,15 @@ function roundField(from, to) {
     {icon: 'copy', text: T('Duplicate'), on: () => put(v => { const p = placeOf(v, path), x = clone(p.node); p.list.splice(i + 1, 0, x); return x; })}];
   const remove = (path, text) => ({icon: 'bin', text, bad: true, on: () => put(v => { const p = placeOf(v, path); p.list.splice(p.i, 1); return null; })});
   const turnMenu = (b, path, e, list, i) => openMenu(b, [...keys.filter(k => k !== e.who).map(k => ({face: face(k, 'round'), text: T('Give to {0}', character(k).name), on: () => put(v => { placeOf(v, path).node.who = k; })})), null, ...steps(path, list, i), remove(path, T('Remove the turn'))], {label: character(e.who).name});
+  /** Move an action within its turn; the focus goes with it. */
+  const stepAct = (path, j, to) => { put(v => { moved(placeOf(v, path).node.acts, j, to); }); $(`${id}-a${path}-${to}`)?.focus({preventScroll: true}); };
   /** Remove an action; the focus goes to the nearest key left, or to the card. */
   const cutAct = (path, j) => { put(v => { placeOf(v, path).node.acts.splice(j, 1); }); ($(`${id}-a${path}-${j}`) || $(`${id}-a${path}-${j - 1}`) || $(id + '-box')?.querySelector('.act') || $(id + '-box'))?.focus({preventScroll: true}); };
   const actMenu = (b, path, j, a, n) => {
     const x = partsOf(a), acts = f => put(v => { f(placeOf(v, path).node.acts); }), set = y => acts(v => { v[j] = joinParts({...x, ...y}); });
     openMenu(b, [...x?.w === 'attack' ? Array.from({length: Math.max(6, x.n)}, (_, k) => ({text: T('N') + (k + 1), now: x.n === k + 1, on: () => set({n: k + 1})})) : [],
       ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft && !x.time, on: () => set({soft: !x.soft || !!x.time, time: ''})}, {text: T('Wait until it is ready, at most…'), now: !!x.time, on: () => askWait(x.time || '1', time => set({soft: true, time}))}] : [], null,
-      ...j > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => acts(v => moved(v, j, j - 1))}] : [], ...j < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => acts(v => moved(v, j, j + 1))}] : [],
+      ...j > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => stepAct(path, j, j - 1)}] : [], ...j < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => stepAct(path, j, j + 1)}] : [],
       {icon: 'bin', text: T('Remove'), bad: true, on: () => cutAct(path, j)}], {label: sign(a)[1]});
   };
   const newMenu = b => {
@@ -157,11 +159,11 @@ function roundField(from, to) {
   const tell = list => { const w = /\?[\d.]+f?/.exec(code())?.[0]; ours.hidden = !w; ours.textContent = w ? T('A wait such as “{0}” works only here. Stellar Optimizer leaves out the whole action, so write “?” there.', w) : ''; notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
   const own = ed.id + id, short = h('button', {type: 'button', id: id + '-short', class: 'quiet small', hidden: true, title: T('Folds the repeats: CA D CA D becomes 2[CA D]'), onclick: () => {
     const e = area.stellar;
-    e.focus();
-    e.select();
     // as if it was typed, so that Ctrl+Z in the field brings the long text back
-    const s = shorten(e.value, keys);
-    if (!document.execCommand('insertText', false, s)) { e.value = s; e.dispatchEvent(new Event('input')); }
+    const long = e.value, type = s => { e.focus(); e.select(); if (!document.execCommand('insertText', false, s)) { e.value = s; e.dispatchEvent(new Event('input')); } }, s = shorten(long, keys);
+    type(s);
+    // the rotation is the same, so the undo of the team knows nothing about it
+    say(T('The notation is shortened.'), T('Undo'), () => { if (e.isConnected && e.value === s) type(long); });
   }}, T('Shorten the notation'));
   /** Put a text into a field and color it. */
   const fill = (k, s) => { area[k].value = s; ink[k](); if (k === 'stellar') short.hidden = shorten(s, keys) === s; };

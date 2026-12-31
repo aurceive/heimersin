@@ -72,6 +72,7 @@ async function readTeam(text, into) {
   if (code) text = await unlink(code);
   if (!text || text.endsWith(LINK)) throw new Error(T('There is no team in it.'));
   if (!code) { const team = await teamOfStellar(text); if (team) return team; }
+  if (!/^\{/.test(text) && !/\bchar\b/.test(text)) throw new Error(T('This is neither a team nor a rotation: no character of the game with an action was found in it.'));
   if (!text.startsWith('{')) return {name: '', lag: null, model: cleanModel(await call('/api/parse', {text}))};
   let v;
   try { v = modern(JSON.parse(text)); } catch { throw new Error(T('This is not a JSON file.')); }

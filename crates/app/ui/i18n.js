@@ -266,6 +266,8 @@ const RU = {
   'same as round {0}': 'как круг {0}',
   'Rotation text': 'Запись ротации',
   'Shorten the notation': 'Сократить запись',
+  'The notation is shortened.': 'Запись сокращена.',
+  'This is neither a team nor a rotation: no character of the game with an action was found in it.': 'Это не отряд и не ротация: здесь не нашлось ни одного персонажа игры с действием.',
   'Folds the repeats: CA D CA D becomes 2[CA D]': 'Сворачивает повторы: CA D CA D станет 2[CA D]',
   'Copy the round in the notation of Stellar': 'Скопировать круг в записи Stellar',
   'The round is copied in the notation of Stellar.': 'Круг скопирован в записи Stellar.',
