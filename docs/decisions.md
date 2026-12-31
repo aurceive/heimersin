@@ -99,7 +99,10 @@ the rotation and in the calculation. ananke now plays Lumine only.
   "Shorten the notation" does the same to a text typed by hand. An action "if ready" is never put into a repeat: `[Q? E]` means "both or none".
 - **A rotation is one text for all six rounds, or a first round and a text for rounds 2–6** (the user, 2026-12-31). Nothing else can be written in the editor. What another set of rounds would
   mean for the search, the timeline and the measure has no answer yet and needs an analysis of all of them together. All 54 rotations of the Base had the second form on that day.
-  Other sets still exist: in old teams, in pasted configs, and "How often to burst" makes them for "Every 2nd" and "Every 3rd". They are shown as they are and can only be joined, and are not copied as text.
+  Other sets still exist in old teams and in pasted configs. They are shown as they are and can only be joined, and are not copied as text.
+- **What is not in every round asks for the number of the round** (the user, 2026-12-31): `Q?(odd)`, `Q?(even)`, `Q?(1,4)` and `{if odd: A | B}`. The rounds stay one text. They are numbered from 1, so
+  round 1 is odd, as gcsim's usual `is_even(i)` with `i` from 0 also takes the first round. In gcsl it is `is_even(round) == 0` or `round == 1 || round == 4`; gcsl has no remainder, so "every 3rd" is a list.
+  A whole config sets `round` before each round. `?` still asks for readiness: a burst not ready in round 4 is skipped and not moved to round 5. "How often to burst" writes the same conditions. Stellar does not know them, and the page says so.
 - **The fields of rounds are glued together, a thin line apart** (the user, 2026-12-31). The numbers of rounds stand beside the text and are no part of it. An empty line sets the first round
   apart, and Backspace at the start of the lower field joins them. One text with marks `1:` and `2-6:` was tried and rejected: a lost colon joined two rounds without a word.
 - **`Q?1` waits up to a second, then skips** (the user, 2026-12-30). It works for a skill, a burst and a dash, in all three looks, with seconds or

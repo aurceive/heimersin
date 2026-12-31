@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 
 const at = p => new URL('../' + p, import.meta.url), read = p => readFileSync(at(p), 'utf8');
 const base = JSON.parse(read('base/base.json')), edit = read('crates/app/ui/edit.js'), rotation = read('crates/app/ui/rotation.js');
+const trials = read('crates/app/ui/trials.js');
 const names = {yumemizukimizuki: ['Yumemizuki Mizuki', 'Мидзуки'], mitya: ['Mitya', 'Митя'], anastasya: ['Anastasya', 'Анастасия'], odette: ['Odette', 'Одетта'], hutao: ['Hu Tao', 'Ху Тао']};
 const bows = ['fischl', 'chasca', 'ganyu', 'tighnari', 'lyney', 'sethos', 'yoimiya', 'venti', 'diona', 'faruzan', 'kujousara', 'yelan', 'ororon', 'jahoda', 'illuga', 'linnea', 'sigewinne', 'collei', 'amber', 'gorou', 'aloy', 'tartaglia'];
 const box = vm.createContext({pick: {}, meta: {alias: {mizuki: 'yumemizukimizuki', tsaritsa: 'anastasya'}}, character: k => ({en: names[k]?.[0] || k, ru: names[k]?.[1], name: names[k]?.[1] || k, weapon: bows.includes(k) ? 'bow' : 'x'}), T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i])});
 const line = (text, start) => text.split('\n').find(l => l.startsWith(start));
-vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), line(rotation, 'const oneLine ='), rotation.slice(rotation.indexOf('function plainGcsl('), rotation.indexOf('\n}\n', rotation.indexOf('function plainGcsl(')) + 2), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), 'this.x = {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, blocksOf, plainGcsl, readRounds, restSame, rotationText, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar};'].join('\n'), box);
-const {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, blocksOf, plainGcsl, readRounds, restSame, rotationText, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar} = box.x;
+vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), line(rotation, 'const oneLine ='), rotation.slice(rotation.indexOf('function plainGcsl('), rotation.indexOf('\n}\n', rotation.indexOf('function plainGcsl(')) + 2), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), trials.slice(trials.indexOf('const isBurst ='), trials.indexOf("trial('bursts'")), 'this.x = {burstsIn, fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, blocksOf, plainGcsl, readRounds, restSame, rotationText, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar};'].join('\n'), box);
+const {burstsIn, fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, blocksOf, plainGcsl, readRounds, restSame, rotationText, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar} = box.x;
 
 const team = ['mitya', 'anastasya', 'yumemizukimizuki', 'odette'];
 const reads = (text, code, notes = 0) => { const r = fromStellar(text, team); assert.equal(r.code, code, text); assert.equal(r.notes.length, notes, `${text}: ${r.notes}`); };
@@ -66,6 +67,32 @@ for (const c of ['odette skill; if .odette.burst.ready && .mitya.skill.cd > 30 {
   'if .odette.burst.ready && .mitya.skill.cd > 30 { mitya burst; }', 'if .odette.burst.ready && .mitya.skill.cd > 30 { odette burst, dash; }']) assert.equal(codeOf(treeOf(c)), c);
 // another character in place of the one whose cooldown it is
 assert.equal(codeOf(mapTree(treeOf('if .odette.burst.ready && .mitya.skill.cd > 30 { odette burst; }'), x => x, c => c.replace('.mitya.', '.nilou.'))), 'if .odette.burst.ready && .nilou.skill.cd > 30 { odette burst; }');
+
+// "Q?(odd)" and "Q?(1,4)": played in those rounds; in gcsl a condition on the number of the round
+const inRounds = (w, c) => `if .odette.${w}.ready && ${c}`;
+both('Odette E Q?(odd) N2', `odette skill; ${inRounds('burst', 'is_even(round) == 0')} { odette burst; } odette attack:2`);
+both('Odette Q?(even)/N3', `${inRounds('burst', 'is_even(round)')} { odette burst; } else { odette attack:3; }`);
+both('Odette hE?(1,4)', `${inRounds('skill', '(round == 1 || round == 4)')} { odette skill[hold=1]; }`);
+both('Odette E?(3)', `${inRounds('skill', 'round == 3')} { odette skill; }`);
+both('Odette [Q E]?(1,2,5)/[N3 N3]', `${inRounds('burst', '(round == 1 || round == 2 || round == 5)')} { odette burst, skill; } else { odette attack:3, attack:3; }`);
+both('{if odd: Mitya E | Odette E}', 'if is_even(round) == 0 { mitya skill; } else { odette skill; }');
+both('{if 1,4: Mitya E}', 'if round == 1 || round == 4 { mitya skill; }');
+reads('Odette Q?( 4, 1,1 ) E?(ODD) {if 5,3,1: Odette N1}', `${inRounds('burst', '(round == 1 || round == 4)')} { odette burst; } ${inRounds('skill', 'is_even(round) == 0')} { odette skill; } if is_even(round) == 0 { odette attack:1; }`);
+reads('Odette Q?(1,7)', 'odette burst?', 1);
+assert.equal(toStellar('if is_even(round) { } else { mitya skill; }', team), '{if odd: Mitya E}');
+for (const c of ['odette skill; if .odette.burst.ready && (round == 1 || round == 4) { odette burst; } odette dash', 'if .odette.burst.ready && round > 2 { odette burst; }']) assert.equal(codeOf(treeOf(c)), c);
+reads('Odette Q?(нечет) E?(чёт)', `${inRounds('burst', 'is_even(round) == 0')} { odette burst; } ${inRounds('skill', 'is_even(round)')} { odette skill; }`);
+for (const s of ['Q?(2-4)', 'Q?(odds)', 'Q?(1;4)', 'Q?(every 3rd)', 'Q(odd)', 'E(2)']) assert.equal(fromStellar(`Odette ${s}`, team).notes.length, 1, s);
+assert.equal(fromStellar('Odette E {if 2-3: Mitya E}', team).notes.length, 1);
+// how often to burst: the rounds stay one text, and the way back is there
+const often = (r, k, n) => [...burstsIn(r, k, n)], six = s => Array(6).fill(s), odd = six(`odette skill; ${inRounds('burst', 'is_even(round) == 0')} { odette burst; } mitya skill`);
+assert.deepEqual(often(six('odette skill, burst; mitya skill'), 'odette', 2), odd);
+assert.deepEqual(often(odd, 'odette', 2), odd);
+assert.deepEqual(often(odd, 'odette', 1), six('odette skill, burst?; mitya skill'));
+assert.deepEqual(often(odd, 'odette', 0), six('odette skill; mitya skill'));
+assert.equal(often(odd, 'odette', 3)[3], `odette skill; ${inRounds('burst', '(round == 1 || round == 4)')} { odette burst; } mitya skill`);
+assert.deepEqual(often(['odette burst; mitya skill', ...Array(5).fill('odette skill; mitya skill')], 'odette', 2).slice(0, 2), ['odette burst; mitya skill', `${inRounds('burst', 'is_even(round) == 0')} { odette burst; } odette skill; mitya skill`]);
+assert.equal(new Set(often([0, 1, 2, 3, 4, 5].map(i => i % 2 ? 'odette skill; mitya skill' : 'odette skill, burst; mitya skill'), 'odette', 2)).size, 2);
 
 // gcsl beyond the notation is left to gcsl
 assert.equal(treeOf('let x = 1; mitya skill'), null);

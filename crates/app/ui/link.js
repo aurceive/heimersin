@@ -13,11 +13,14 @@ function placesOf(rounds) {
       for (const m of code.matchAll(/(?<![.\w])(?:skill|burst|attack|charge|aim|dash|jump|walk|high_plunge|low_plunge|swap)\b(?:\[[^\]]*\])?(?:\?[\d.]*f?)?(?:\s*:\s*(\d+))?/g)) for (let i = +(m[1] ?? 1); i > 0; i--) out.push({round, chip: null});
       return out;
     }
-    const go = (list, at, inside) => list.forEach((x, i) => {
-      x.acts?.forEach((a, j) => { const p = partsOf(a); for (let n = p?.n ?? 1; n > 0; n--) out.push({round, chip: `${at}${i}|${j}`, who: x.who, act: p?.w, inside: inside || !!p?.gate, asks: !!p?.soft}); });
-      for (const b of branchesOf(x)) go(x[b], `${at}${i}.${b}.`, true);
+    // `only`: the rounds that the conditions around an action name; it is not missed in the others
+    const both = (a, b) => a && b ? a.filter(n => b.includes(n)) : a || b;
+    const go = (list, at, inside, only) => list.forEach((x, i) => {
+      x.acts?.forEach((a, j) => { const p = partsOf(a); for (let n = p?.n ?? 1; n > 0; n--) out.push({round, chip: `${at}${i}|${j}`, who: x.who, act: p?.w, inside: inside || !!p?.gate, asks: !!p?.soft, only: both(only, isRounds(p?.gate || '') && roundsIn(p.gate))}); });
+      const own = x.when && roundsOf(x.when), named = own || x.when && readyOf(x.when)?.gate || '', then = isRounds(named) && roundsIn(named), els = own && [1, 2, 3, 4, 5, 6].filter(n => !then.includes(n));
+      for (const b of branchesOf(x)) go(x[b], `${at}${i}.${b}.`, true, both(only, b === 'then' ? then : b === 'els' ? els : null));
     });
-    go(tree, '', false);
+    go(tree, '', false, null);
     return out;
   });
 }
@@ -28,7 +31,7 @@ function whyMissed(place, energy, f) {
     const e = energy?.[place.who], has = e?.steps.findLast(s => s[0] <= f)?.[1] ?? e?.steps[0][1];
     if (e && has < e.max - .05) return [T('not enough energy'), Math.floor(has), e.max];
   }
-  return [place.asks && !place.inside ? T('it was not ready') : place.inside && !place.asks ? T('skipped by a condition') : ''];
+  return [place.asks && (!place.inside || place.only) ? T('it was not ready') : place.inside && !place.asks ? T('skipped by a condition') : ''];
 }
 
 /** The keys of one round by what they are, such as the second skill of a character, so that a key is found again after an edit: Map of name → its key. */
@@ -84,14 +87,14 @@ function showKey() {
   setLit(e, true);
   const {places, played} = fightLink, done = [...new Set(own.filter(n => played.has(n)).map(n => places[n].round + 1))];
   const told = [done.length && T(done.length > 1 ? 'played in rounds {0}' : 'played in round {0}', spanList(done)), ...missedWhy(own).told].filter(Boolean).join('; ');
-  card.querySelector('.linked').replaceChildren(`${character(places[own[0]].who).name} · ${e.getAttribute('aria-label')}: ${told}. `, done.length > 0 && h('button', {type: 'button', class: 'to-fight', onclick: () => fightLink.bring()}, T('Show on the timeline')) || '');
+  card.querySelector('.linked').replaceChildren(`${character(places[own[0]].who).name} · ${e.getAttribute('aria-label')}${told && ': ' + told}. `, done.length > 0 && h('button', {type: 'button', class: 'to-fight', onclick: () => fightLink.bring()}, T('Show on the timeline')) || '');
 }
 /** The rounds in which these places of one key were not played: {rounds: from 1, told: the rounds and why, in words}. */
 function missedWhy(own) {
   const {places, played, count, energy, when} = fightLink, by = new Map(), rounds = [];
   for (const r of new Set(own.map(n => places[n].round))) {
     const here = own.filter(n => places[n].round === r);
-    if (r >= count || here.some(n => played.has(n))) continue;
+    if (r >= count || here.some(n => played.has(n)) || places[here[0]].only && !places[here[0]].only.includes(r + 1)) continue;
     const [text, has, max] = whyMissed(places[here[0]], energy, when(here[0])), x = by.get(text) || {rounds: [], has: [], max};
     rounds.push(r + 1);
     x.rounds.push(r + 1);

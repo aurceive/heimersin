@@ -68,12 +68,26 @@ const turnsIn = tree => tree.flatMap(x => x.who ? [x] : branchesOf(x).flatMap(b 
 const regate = (x, g) => x && {...x, acts: x.acts.map(a => { const p = partsOf(a); return p?.gate ? joinParts({...p, gate: g(p.gate)}) : a; })};
 /** The tree with other turns: `f(turn)` gives the new turn or nothing, `g(condition)` the new condition. */
 const mapTree = (tree, f, g = c => c) => tree.map(x => x.who ? regate(f(x), g) : x.loop ? {loop: g(x.loop), body: mapTree(x.body, f, g)} : x.when ? {when: g(x.when), then: mapTree(x.then, f, g), els: mapTree(x.els, f, g)} : x).filter(Boolean);
-/** A condition that asks if an action is ready: {who, w, time, gate}, `time` if it waits for it, ".x.burst.ready?1", `gate` if a cooldown has to last too; or nothing. */
-const readyOf = c => { const [, who, w, time = '', gate = ''] = /^\.(\w+)\.(skill|burst|dash)\.ready(?:\?([\d.]+f?)| && (\.\w+\.(?:skill|burst)\.cd > \d+))?$/.exec(c) || []; return who && {who: real(who), w, time, gate}; };
+// Rounds that an action is played in: "odd", "even" or a list, "1+4". In gcsl they are a condition on `round`, 1 to 6, which the program counts (crates/base/src/model.rs).
+const LISTED = {'1+3+5': 'odd', '2+4+6': 'even'}, EVEN = {odd: 'is_even(round) == 0', even: 'is_even(round)'};
+const roundsIn = t => t === 'odd' ? [1, 3, 5] : t === 'even' ? [2, 4, 6] : t.split('+').map(Number);
+const roundsNamed = list => { const t = [...new Set(list)].sort().join('+'); return LISTED[t] || t; };
+/** Those rounds as they are typed, "odd" or "1,4", or nothing. */
+const readRoundList = s => /^\s*(odd|even)\s*$/i.exec(s)?.[1].toLowerCase() || {нечёт: 'odd', чёт: 'even'}[s.trim().toLowerCase().replace(/ет$/, 'ёт')] || (/^\s*[1-6](\s*,\s*[1-6])*\s*$/.test(s) ? roundsNamed(s.split(',').map(Number)) : '');
+const roundsText = t => t.replaceAll('+', ',');
+const isRounds = t => /^(odd|even|[1-6](\+[1-6])*)$/.test(t);
+const roundsCondition = t => EVEN[t] || roundsIn(t).map(n => `round == ${n}`).join(' || ');
+/** The rounds that a condition of gcsl asks for, or nothing. */
+const roundsOf = c => { if (c === EVEN.odd) return 'odd'; if (c === EVEN.even) return 'even'; const v = c.split(' || ').map(x => /^round == ([1-6])$/.exec(x)?.[1]); return v.every(Boolean) ? roundsNamed(v.map(Number)) : ''; };
+/** What stands after "ready &&" as the action has it, and back. A list has brackets of its own there. */
+const gateIn = c => restOf(c) ? c : roundsOf(c.replace(/^\((.*)\)$/, '$1'));
+const gateOut = g => { const c = isRounds(g) ? roundsCondition(g) : g; return c.includes('||') ? `(${c})` : c; };
+/** A condition that asks if an action is ready: {who, w, time, gate}, `time` if it waits for it, ".x.burst.ready?1", `gate` if a cooldown has to last too or only some rounds count; or nothing. */
+const readyOf = c => { const [, who, w, time = '', more = ''] = /^\.(\w+)\.(skill|burst|dash)\.ready(?:\?([\d.]+f?)| && (.+))?$/.exec(c) || [], gate = more && gateIn(more); return who && (gate || !more) ? {who: real(who), w, time, gate} : undefined; };
 /** The cooldown that has to last, ".nilou.skill.cd > 30": {who, w, f}; or nothing. */
 const restOf = c => { const [, who, w, f] = /^\.(\w+)\.(skill|burst)\.cd > (\d+)$/.exec(c) || []; return who && {who: real(who), w, f: +f}; };
 /** The condition under which `burst?1` is played, and the same action without its "?". */
-const gateOf = (who, a) => { const {w, time, gate} = partsOf(a); return `.${who}.${w}.ready${gate ? ' && ' + gate : time ? '?' + time : ''}`; };
+const gateOf = (who, a) => { const {w, time, gate} = partsOf(a); return `.${who}.${w}.ready${gate ? ' && ' + gateOut(gate) : time ? '?' + time : ''}`; };
 const firmOf = a => joinParts({...partsOf(a), soft: false, time: '', gate: ''});
 /** Who is on the field when a condition is not met: whoever waited in vain, or the one who was. */
 const elseOn = (c, on) => { const r = readyOf(c); return r?.time ? r.who : on; };
@@ -154,14 +168,19 @@ function stepsOf(s) {
 }
 
 const WORD = /(?:(entry|swap)(?![a-z])|(pu)(?![a-z])|out\s*([\d.]+f?)|w\s*(k)?\s*([\d.]+f?)?|([ht])?(e)|(q)|n\s*(\d+)(?:[-–]n?(\d+))?|(ca|c)(\d+)?(f)?|([hl])?(p)|(d)|(j))/iy;
-/** Where a condition in brackets after "?" ends, "(Nilou E>0.5)"; 0 if none stands at `j`. Without ">" it is a note. */
-const gateEnd = (s, j) => { const e = s[j] === '(' ? closing(s, j) : -1; return e > 0 && s.slice(j, e).includes('>') ? e + 1 : 0; };
+/** Where a condition in brackets after "?" ends, "(Nilou E>0.5)", "(odd)" or "(1,4)"; 0 if none stands at `j`. Anything else is a note. */
+const gateEnd = (s, j) => { const e = s[j] === '(' ? closing(s, j) : -1; return e > 0 && (s.slice(j, e).includes('>') || /^\(\s*(odd|even|(не)?ч[её]т|\d+(\s*,\s*\d+)*)\s*$/i.test(s.slice(j, e))) ? e + 1 : 0; };
+/** Brackets that were meant to name rounds but are not a list of them, such as "2-4" or "every 3rd". */
+const ROUNDISH = /^\s*(?:(?:odd|even|every|(?:не)?ч[её]т)[^:]*|\d+(?:\s*[-–.,;]\s*\d+)*)\s*$/i;
 const REST = /^\(\s*([^()<>]+?)\s+([eq])\s*>\s*(\d+(?:[.,]\d+)?f?|[.,]\d+f?)\s*s?\s*\)$/i;
 /** What stands after "?" at `j`: {time, end}. `time` is the wait, "Q?1", or the condition in brackets, "Q?(Nilou E>0.5)", as an action has it; none if a repeat
  * stands there, "Q?2N3", or a note. */
 function within(s, j, team, say) {
   const e = gateEnd(s, j);
   if (e) {
+    const rounds = readRoundList(s.slice(j + 1, e - 1));
+    if (rounds) return {time: `(${rounds})`, end: e};
+    if (/^[\s\d,(]+\)$/.test(s.slice(j, e))) { say(T('{0}: the rounds are from 1 to 6, such as Q?(1,4)', '?' + s.slice(j, e))); return {time: '', end: e}; }
     const all = s.slice(j, e), [, name, key, left] = REST.exec(all) || [], words = name?.split(/\s+/), who = name && nameIn(words, team), f = left && frames(left.replace(',', '.'));
     if (who?.[1] === words?.length && f <= 3600) return {time: `(.${who[0]}.${/e/i.test(key) ? 'skill' : 'burst'}.cd > ${f})`, end: e};
     say(T('{0}: write whose cooldown has to last and how many seconds, such as Q?(Nilou E>0.5)', '?' + all));
@@ -324,12 +343,14 @@ function settle(tree, on = null) {
 function fromStellar(text, team) {
   const notes = [], lost = [], say = s => { if (!notes.includes(s)) notes.push(s); };
   const clean = text.replace(/[\uFF01-\uFF5E]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\u3000/g, ' ').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '');
+  for (const [all, act, ask, inside] of clean.matchAll(/([a-z\d\]]+)(\?[\d.]*f?)?\(([^()<>]*)\)/gi)) if (/^(?:[ht]?e|q|d|n\d+|ca?)$/i.test(act) && ROUNDISH.test(inside) && !(ask === '?' && gateEnd(`(${inside})`, 0))) say(T('{0}: rounds are written as Q?(odd) or Q?(1,4)', all));
   const block = (s, deep) => {
     const head = /^\s*(if|while)\s+/.exec(s), colon = head && outside(s, ':')[0], cond = colon > 0 && s.slice(head[0].length, colon).trim();
     if (head && !cond) { say(T('{0}: a condition ends with a colon', s.trim().slice(0, 40))); return []; }
     const body = cond ? s.slice(colon + 1) : s, bar = outside(body, '|')[0], then = steps(bar >= 0 ? body.slice(0, bar) : body, deep), els = bar >= 0 ? steps(body.slice(bar + 1), deep) : [];
     if (cond && head[1] === 'while') { if (els.length) say(T('A loop has nothing after "|", it is left out.')); return [{loop: cond, body: then}]; }
-    if (cond) return [{when: cond, then, els}];
+    if (cond && !readRoundList(cond) && ROUNDISH.test(cond)) { say(T('{0}: rounds are written as {if odd: …} or {if 1,4: …}', `{if ${cond}:`)); return []; }
+    if (cond) { const only = readRoundList(cond); return [{when: only ? roundsCondition(only) : cond, then, els}]; }
     // without a condition the first skill or burst with "?" decides
     let gate = null;
     const firm = then.map(x => { const i = gate || !x.who ? -1 : x.acts.findIndex(a => { const p = partsOf(a); return p?.soft && ['skill', 'burst', 'dash'].includes(p.w); }); if (i < 0) return x; gate = gateOf(x.who, x.acts[i]); return {...x, acts: x.acts.with(i, firmOf(x.acts[i]))}; });
@@ -418,7 +439,7 @@ function toStellar(code, team) {
   if (!tree) return null;
   const no = () => { throw new RangeError(); };
   /** What is written after an action that is played only if ready. */
-  const softOf = x => { const c = x.gate && restOf(x.gate); return c ? `?(${stellarName(c.who)} ${c.w === 'skill' ? 'E' : 'Q'}>${timeOf(c.f)})` : x.soft ? '?' + x.time : ''; };
+  const softOf = x => { const c = x.gate && restOf(x.gate); return x.gate && !c ? `?(${roundsText(x.gate)})` : c ? `?(${stellarName(c.who)} ${c.w === 'skill' ? 'E' : 'Q'}>${timeOf(c.f)})` : x.soft ? '?' + x.time : ''; };
   /** Actions of one visit. */
   const words = (who, acts, visit) => {
     const out = [], others = team.filter(k => k !== who), bow = character(who).weapon === 'bow';
@@ -463,7 +484,8 @@ function toStellar(code, team) {
           visit = {};
         } else {
           const then = write(x.then, on), els = write(x.els, elseOn(x.when, on));
-          out.push({text: x.then.length || !x.els.length || time ? `{if ${x.when}: ${then}${x.els.length ? ` | ${els}` : ''}}` : `{if !(${x.when}): ${els}}`});
+          const only = roundsOf(x.when), rest = only && roundsNamed([1, 2, 3, 4, 5, 6].filter(n => !roundsIn(only).includes(n)));
+          if (rest && !x.then.length && x.els.length) out.push({text: `{if ${roundsText(rest)}: ${els}}`}); else out.push({text: x.then.length || !x.els.length || time ? `{if ${only ? roundsText(only) : x.when}: ${then}${x.els.length ? ` | ${els}` : ''}}` : `{if !(${x.when}): ${els}}`});
           on = fieldAfter([x], on);
         }
       }
