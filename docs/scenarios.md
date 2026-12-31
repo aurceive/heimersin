@@ -37,6 +37,8 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 27 | See where a round loses time and why | a team with a rotation | 0 for the total and its reasons, 1 for one gap |
 | 28 | See when a bonus acts, who gives it and which hits miss it | a team with a rotation | 1: the fold; 2 for one bonus with its hits |
 | 29 | See when an element is on the enemy and which reactions it gives | a team with a rotation | 1: the fold |
+| 30 | Find every hit of one kind of damage in the whole fight: a kind, an element, a reaction or an ability | a team with a rotation | 2: Find damage, the kind; one more for each next hit. From a hit 2: the hit, its kind; on a phone one more: Details |
+| 31 | Move along the fight | a team with a rotation | 1: a drag of the lanes or of the strip |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 
