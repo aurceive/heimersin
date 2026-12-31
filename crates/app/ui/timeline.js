@@ -99,7 +99,8 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
 
   // the strip: every round, the damage over the fight and what part of it is in view
   const frame = h('i', {class: 'in-view'}), rounds = list.map((r, i) => h('button', {type: 'button', style: `left:${pc(starts[i])}%;width:${pc(r.len)}%`, title: gaps[i].length ? T('Differs from round {0}: {1}', main + 1, gaps[i].join('; ')) : null, 'aria-label': T('Round {0}', i + 1) + (gaps[i].length ? '. ' + T('Differs from round {0}: {1}', main + 1, gaps[i].join('; ')) : ''), onclick: () => { Object.assign(sight, {round: i, off: 0}); place(); seen(); }}, i + 1, gaps[i].length > 0 && h('span', {class: 'differs'})));
-  const strip = h('div', {class: 'fight-strip'}, h('span', {class: 'name'}, h('b', {}, T('Whole fight'))), h('div', {class: 'overview', role: 'group', 'aria-label': T('Rounds')}, d.ribbon && skyline(d.ribbon.hits, end), frame, rounds));
+  const overview = h('div', {class: 'overview', role: 'group', 'aria-label': T('Rounds')}, d.ribbon && skyline(d.ribbon.hits, end), frame, rounds);
+  const strip = h('div', {class: 'fight-strip'}, h('span', {class: 'name'}, h('b', {}, T('Whole fight'))), overview);
 
   const blocks = new Map(); // by the press they begin with
   const pressed = []; // [block, its places in the text, the frame, the round, the length]
@@ -126,20 +127,24 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
   const scroll = h('div', {class: 'fight-scroll', tabindex: '0', role: 'group', 'aria-label': T('Fight timeline'), onscroll: () => { cut(); moved(); }, onblur: () => scroll.classList.remove('by-hand'), onkeydown: e => { scroll.classList.remove('by-hand'); if (e.shiftKey && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); keep(ruler?.step(e.key === 'ArrowRight' ? 30 : -30, sight.scale !== 'all' && !sight.off ? starts[sight.round] : scroll.scrollLeft / speed, (scroll.scrollLeft + wide) / speed)); return; } if (facts && e.target === scroll && /^Arrow/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); step(/Right|Down/.test(e.key) ? 1 : -1, /Up|Down/.test(e.key)); return; } if (e.key === 'Enter' && e.target === scroll && panel?.now()) { e.preventDefault(); whyOpen = true; panel.draw(panel.now()); panel.box.focus({preventScroll: true}); return; } if (e.key === 'Escape' && !mark.hidden && !panel?.now()) { e.stopPropagation(); ruler.clear(); return; } const to = {Home: 0, End: scroll.scrollWidth}[e.key]; if (to !== undefined && !e.ctrlKey && !e.metaKey) { e.preventDefault(); scroll.scrollLeft = to; } }}, inner);
 
   // what is chosen and why it is so
-  const facts = d.ribbon?.why && {...reasons(d, list, starts, end), idle};
+  const facts = d.ribbon?.why && {...reasons(d, list, starts, end), idle, rounds: list};
   /** Choose a press, a hit or a bonus, or nothing; its hits are lit and the others dimmed. */
   const choose = (pick, quiet = false) => {
     const had = panel.now(), inside = panel.box.contains(document.activeElement);
-    if (pick && had?.kind === pick.kind && had.n === pick.n && !inside) pick = null; // pressed again
+    if (pick && had?.kind === pick.kind && had.n === pick.n && had.at === pick.at && !inside) pick = null; // pressed again
     fromText([]);
     panel.draw(pick);
-    const about = pick ? aboutHits(facts, pick) : [], x = pick && pick.kind !== 'bonus' && (pick.kind === 'act' ? facts.acts[pick.n] : pick.kind === 'gap' ? idle[pick.n] : about[0]), act = x && pick.kind !== 'gap' && (pick.kind === 'act' ? x : facts.acts[x.act]);
+    const about = pick ? aboutHits(facts, pick) : [], now = pick?.kind === 'find' && about.find(x => x.n === pick.at), x = pick && pick.kind !== 'bonus' && (pick.kind === 'find' ? now : pick.kind === 'act' ? facts.acts[pick.n] : pick.kind === 'gap' ? idle[pick.n] : about[0]), act = x && pick.kind !== 'gap' && pick.kind !== 'find' && (pick.kind === 'act' ? x : facts.acts[x.act]);
     inner.classList.toggle('chosen', !!pick);
     for (const e of inner.querySelectorAll('.lane.full')) {
-      e.querySelector('.lit')?.remove();
+      for (const old of e.querySelectorAll('.lit')) old.remove();
       const own = about.filter(y => y.who === e.dataset.who), line = e.querySelector('.hit-line');
       if (own.length && line) line.append(hitPath(own, end, top, 'lit'));
+      if (now && now.who === e.dataset.who && line) line.append(hitPath([now], end, top, 'lit now'));
     }
+    overview.querySelector('.found')?.remove();
+    if (pick?.kind === 'find') overview.querySelector('svg').after(skyline(about.map(x => [x.f, , , x.dmg]), end, 'found'));
+    for (const b of finder?.list.querySelectorAll('button') || []) b.setAttribute('aria-pressed', String(pick?.kind === 'find' && b.dataset.find === pick.n));
     for (const [f, e] of blocks) { e.classList.toggle('on', act?.from === f && pick.kind === 'act'); e.classList.toggle('cause', act?.from === f && pick.kind === 'hit'); }
     for (const [e, n] of gapMarks) e.classList.toggle('on', pick?.kind === 'gap' && pick.n === n);
     marked();
@@ -148,11 +153,12 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
     if (quiet) return;
     if (!pick) { if (inside) scroll.focus({preventScroll: true}); return; }
     if (x) { const f = x.from ?? x.f, left = scroll.scrollLeft / speed; if (f < left || f > left + wide / speed) { Object.assign(sight, {round: x.round, off: 0}); place(); } if (x.to && (x.to - x.from) * speed < wide) keep(x.to); keep(x.from ?? x.f); }
+    if (now && (now.f * speed < scroll.scrollLeft + 60 || now.f * speed > scroll.scrollLeft + wide - 60)) scroll.scrollLeft = now.f * speed - wide / 2;
     reveal();
   };
   /** The panel stands at the bottom of the window: bring all the lanes above it, or if they do not fit, the one the choice is about. */
   const reveal = () => requestAnimationFrame(() => {
-    const pick = panel.now(), full = inner.querySelectorAll('.lane.full'), who = pick && (pick.kind === 'act' ? facts.acts[pick.n] : pick.kind === 'gap' ? idle[pick.n] : facts.hits.find(x => x.n === pick.n))?.who;
+    const pick = panel.now(), full = inner.querySelectorAll('.lane.full'), who = !pick ? null : (pick.kind === 'act' ? facts.acts[pick.n] : pick.kind === 'gap' ? idle[pick.n] : facts.hits.find(x => x.n === (pick.kind === 'find' ? pick.at : pick.n)))?.who ?? (pick.kind === 'find' ? order[0] : null);
     const own = pick && (pick.kind === 'bonus' ? inner.querySelector(`[data-bonus="${pick.n}"]`)?.closest('.lane') : inner.querySelector(`.lane.full[data-who="${who}"]`));
     if (!own) return;
     const free = panel.box.getBoundingClientRect().top - 8, top = Math.max(0, ...[...document.querySelectorAll('.top, .desk-top')].filter(e => getComputedStyle(e).position === 'sticky').map(e => e.getBoundingClientRect().bottom));
@@ -164,7 +170,12 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
     const now = panel.now();
     // from a gap to the press before or after it
     if (now?.kind === 'gap') { const g = idle[now.n], n = by > 0 ? facts.acts.findIndex(x => x.from >= g.from) : facts.acts.findLastIndex(x => x.from < g.from); if (n >= 0) choose({kind: 'act', n}); return; }
-    if (now && now.kind !== 'bonus') { 
+    if (now?.kind === 'find') {
+      const own = aboutHits(facts, now), from = scroll.scrollLeft / speed, i = own.findIndex(x => x.n === now.at), next = i >= 0 ? own[i + by] : by > 0 ? own.find(x => x.f >= from) || own[0] : own.findLast(x => x.f < from) || own.at(-1);
+      if (next) choose({...now, at: next.n});
+      return;
+    }
+    if (now && now.kind !== 'bonus') {
       const to = nextPick(facts, now, order, by, other), f = now.kind === 'act' && !other && [facts.acts[now.n].from, to ? facts.acts[to.n].from : by > 0 ? end : 0].sort((x, y) => x - y), g = f ? idle.findIndex(g => g.sum >= GAP && g.from > f[0] && g.from < f[1]) : -1;
       if (g >= 0) choose({kind: 'gap', n: g}); else if (to) choose(to);
       return;
@@ -176,11 +187,12 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
   const alike = (kind, x) => (kind === 'act' ? facts.acts : facts.hits).filter(y => y.round === x.round && y.who === x.who && y.name === x.name);
   const keepPick = pick => {
     if (!pick && lastPick?.kind === 'key') return;
-    const x = pick && (pick.kind === 'bonus' ? {name: d.ribbon.buffs[pick.n].id} : pick.kind === 'act' ? facts.acts[pick.n] : pick.kind === 'gap' ? null : facts.hits.find(x => x.n === pick.n));
-    lastPick = x ? {team, kind: pick.kind, who: x.who, name: x.name, round: x.round, nth: pick.kind === 'bonus' ? 0 : alike(pick.kind, x).indexOf(x)} : null;
+    const x = pick && (pick.kind === 'find' ? {name: pick.n} : pick.kind === 'bonus' ? {name: d.ribbon.buffs[pick.n].id} : pick.kind === 'act' ? facts.acts[pick.n] : pick.kind === 'gap' ? null : facts.hits.find(x => x.n === pick.n));
+    lastPick = x ? {team, kind: pick.kind, who: x.who, name: x.name, round: x.round, nth: pick.kind === 'bonus' || pick.kind === 'find' ? 0 : alike(pick.kind, x).indexOf(x)} : null;
   };
   const chooseKept = () => {
     if (lastPick?.team !== team) return;
+    if (lastPick.kind === 'find') { if (aboutHits(facts, {kind: 'find', n: lastPick.name}).length) choose({kind: 'find', n: lastPick.name}, true); return; }
     if (lastPick.kind === 'bonus') { const n = d.ribbon.buffs.findIndex(b => b.id === lastPick.name); if (n >= 0) choose({kind: 'bonus', n}, true); return; }
     const x = alike(lastPick.kind, lastPick)[lastPick.nth];
     if (x) choose({kind: lastPick.kind, n: lastPick.kind === 'act' ? facts.acts.indexOf(x) : x.n}, true); else lastPick = null;
@@ -192,7 +204,7 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
     inner.classList.toggle('from-key', list.length > 0);
   };
   /** The block of the choice, for its key in the text. */
-  const pickedAct = () => { const x = panel?.now(); return x && x.kind !== 'bonus' && x.kind !== 'gap' ? facts.acts[x.kind === 'act' ? x.n : facts.hits.find(h => h.n === x.n)?.act] : null; };
+  const pickedAct = () => { const x = panel?.now(); return x && ['act', 'hit'].includes(x.kind) ? facts.acts[x.kind === 'act' ? x.n : facts.hits.find(h => h.n === x.n)?.act] : null; };
   const link = {rounds: m.rounds, count: list.length, places: placesOf(m.rounds), played: new Set(d.line.filter(e => e.action && !e.auto).map(e => e.place)), energy: d.energy,
     when: n => { const at = link.places[n].round, last = pressed.filter(([, v, , i]) => i === at && v.some(p => p < n)).sort((a, b) => b[2] - a[2])[0]; return last ? last[2] + last[4] : starts[at]; },
     relight: () => lightPlaces(pickedAct()?.places || []),
@@ -209,6 +221,7 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
     close: () => choose(null, true),
     bring: () => { inner.scrollIntoView({block: 'center'}); scroll.focus({preventScroll: true}); }};
   const panel = facts && whyPanel(d, facts, {inText: !brief && (() => { const e = litKey(); e?.scrollIntoView({block: 'center'}); e?.focus({preventScroll: true}); }), choose, step, reveal, round: () => sight.round});
+  const finder = facts && findList(facts.hits, key => { choose({kind: 'find', n: key}); return panel.now() && panel.box.querySelector('.to-right'); });
   /** A press on a lane: on a block or beside a hit. */
   const press = (k, e) => {
     if (!facts) return;
@@ -231,6 +244,7 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
     if (wide <= 0) return;
     const usual = Math.max(...list.slice(main).map(r => r.len)), one = Math.max(.5, (wide - LEAD) / usual);
     speed = {one, two: one / 2, all: wide / end}[sight.scale];
+    scroll.classList.toggle('fits', sight.scale === 'all');
     inner.style.setProperty('--view', scroll.clientWidth + 'px');
     inner.style.setProperty('--w', speed * end + 'px');
     // room after the last round, so that it can stand at the left edge like the others
@@ -300,6 +314,19 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
     scroll.scrollLeft = at;
   };
 
+  // the lanes and the strip go after the pointer; a finger scrolls the lanes by itself
+  byDrag(scroll, e => e.pointerType !== 'touch' && e.target.closest('.track') && !e.target.closest('.ruler'), () => { const from = scroll.scrollLeft; return dx => { scroll.scrollLeft = from - dx; }; });
+  byDrag(overview, () => true, e => {
+    const r = overview.getBoundingClientRect(), at = e.clientX - r.left, view = frame.getBoundingClientRect(), one = end / r.width;
+    // a drag from outside the frame brings its middle to the pointer first
+    const from = e.clientX >= view.left && e.clientX <= view.right ? scroll.scrollLeft / speed : at * one - wide / speed / 2;
+    return dx => {
+      if (sight.scale !== 'all') { scroll.scrollLeft = (from + dx * one) * speed; return; }
+      const f = (at + dx) * one, i = Math.max(0, starts.findLastIndex(s => s <= f));
+      if (i !== sight.round) { Object.assign(sight, {round: i, off: 0}); seen(); }
+    };
+  });
+
   const scales = SCALES.map(([k, name]) => h('button', {type: 'button', 'aria-pressed': String(sight.scale === k), onclick: e => { sight.scale = k; sight.off = 0; for (const b of scales) b.setAttribute('aria-pressed', String(b === e.currentTarget)); lay(); }}, T(name)));
   // what the last edit did to the length of the rounds
   const longer = new Map();
@@ -307,13 +334,14 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
   const changes = [...longer].map(([x, v]) => (v.length > 1 ? T('Rounds {0}', spanList(v)) : T('Round {0}', v[0])) + ': ' + T(x < 0 ? '{0} s shorter than before the edit' : '{0} s longer than before the edit', sec(Math.abs(x))));
   const same = new Map(); // what differs, and in which rounds
   gaps.forEach((g, i) => { const text = g.join(', '); if (text) same.set(text, [...same.get(text) || [], i + 1]); });
-  const box = h('div', {class: 'stack fight', onkeydown: e => { if (e.key === 'Escape' && panel?.now()) { e.stopPropagation(); const x = panel.now(), back = x.kind === 'bonus' && inner.querySelector(`[data-bonus="${x.n}"]`); choose(null); (back || scroll).focus({preventScroll: true}); } },
+  const box = h('div', {class: 'stack fight', onkeydown: e => { if (e.key === 'Escape' && panel?.now()) { e.stopPropagation(); const x = panel.now(), back = x.kind === 'find' ? finder.open : x.kind === 'bonus' && inner.querySelector(`[data-bonus="${x.n}"]`); choose(null); (back || scroll).focus({preventScroll: true}); } },
     // the panel at the bottom of the window must not hide what has the focus
     onfocusin: e => { if (!panel?.now() || !e.target.closest('.extra')) return; const under = e.target.getBoundingClientRect().bottom - panel.box.getBoundingClientRect().top + 12; if (under > 0) scrollBy({top: under}); }},
-    h('div', {class: 'row spread'}, h('div', {class: 'seg', role: 'group', 'aria-label': T('Scale')}, scales), h('div', {class: 'fight-told'}, told, dealt)),
+    h('div', {class: 'row spread'}, h('div', {class: 'row'}, h('div', {class: 'seg', role: 'group', 'aria-label': T('Scale')}, scales), finder?.open), h('div', {class: 'fight-told'}, told, dealt)),
+    finder?.list,
     h('div', {class: 'lanes'}, strip, scroll),
     panel?.box,
-    d.ribbon && h('p', {class: 'dim small'}, T('Press a block or a hit to see what it did and why. Drag along the time to see the DPS of a stretch'), h('span', {class: 'by-keys'}, '. ' + T('From the keyboard: the arrows, and with Shift a stretch'))),
+    d.ribbon && h('p', {class: 'dim small'}, T('Press a block or a hit to see what it did and why. Drag the lanes or the strip to move, drag along the time to see the DPS of a stretch'), h('span', {class: 'by-keys'}, '. ' + T('From the keyboard: the arrows, and with Shift a stretch'))),
     waits,
     changes.length > 0 && h('p', {class: 'dim small changes'}, changes.join('. ') + '.'),
     list.length < 6 && h('p', {class: 'note'}, T('The fight stopped in round {0}.', list.length)),
@@ -325,6 +353,37 @@ function timeline(m, d, mean, href, each, brief = false, before = null) {
   if (!brief) { fightLink = Object.assign(link, {box}); queueMicrotask(relink); }
   if (facts) chooseKept();
   return box;
+}
+/** Follow the pointer once it has moved with the button held. `can(e)` says whether a drag may begin here, `begin(e)` gives what moves it, by the points from the start. The press
+ * that ends a drag chooses nothing. */
+function byDrag(box, can, begin) {
+  let from = null, move = null;
+  box.addEventListener('pointerdown', e => { from = e.button === 0 && can(e) ? e : null; move = null; });
+  box.addEventListener('pointermove', e => {
+    if (!from || e.pointerId !== from.pointerId) return;
+    if (!(e.buttons & 1)) { from = null; return; }
+    if (!move) { if (Math.abs(e.clientX - from.clientX) < 5) return; move = begin(from); box.setPointerCapture(e.pointerId); box.classList.add('dragged'); }
+    move(e.clientX - from.clientX);
+  });
+  for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => {
+    if (move) { const stop = e => { e.stopPropagation(); e.preventDefault(); }; box.addEventListener('click', stop, {capture: true, once: true}); setTimeout(() => box.removeEventListener('click', stop, {capture: true})); box.classList.remove('dragged'); }
+    from = move = null;
+  });
+}
+let findOpen = false; // the list of damage outlives a new calculation
+/** What damage can be looked for in the fight: a button and the list it opens. */
+function findList(hits, choose) {
+  const all = findable(hits), sum = hits.reduce((a, x) => a + x.dmg, 0), list = h('div', {class: 'find-list', hidden: !findOpen, onkeydown: e => { if (e.key === 'Escape') { e.stopPropagation(); show(false); open.focus(); } }});
+  const fill = () => {
+    if (list.childNodes.length) return;
+    list.append(...[['kind', 'Kind'], ['element', 'Element'], ['stronger', 'Made stronger by'], ['ability', 'Ability']].filter(([k]) => all[k].length).map(([k, name]) => h('div', {class: 'find-row', role: 'group', 'aria-label': T(name)}, h('span', {class: 'dim small'}, T(name)),
+      h('div', {class: 'toggles'}, all[k].map(x => h('button', {type: 'button', 'data-find': x.key, 'aria-pressed': 'false', title: `${findName(x.key)}: ${many(x.count, 'hit', 'hits')}, ${int(x.sum)}`, onclick: () => { show(false); (choose(x.key) || open).focus({preventScroll: true}); }}, k === 'ability' ? [face(x.who, 'round'), h('span', {class: 'unseen'}, character(x.who).name), hitName(x.name)] : [k === 'element' && ELEMENT[x.key.split(':')[1]] && icon(x.key.split(':')[1]), findName(x.key)], h('span', {class: 'dim num small'}, pct(sum && x.sum / sum))))))));
+  };
+  const open = h('button', {type: 'button', class: 'find-open', 'aria-expanded': String(findOpen), onclick: () => show(!findOpen)}, icon('search'), T('Find damage'));
+  // the list closes with a choice, so that the lanes and the panel fit on the screen
+  const show = on => { findOpen = on; if (on) fill(); list.hidden = !on; open.setAttribute('aria-expanded', String(on)); };
+  if (findOpen) fill();
+  return {open, list};
 }
 /** Drag along the time to see what is dealt in that stretch and by whom. `mark` is drawn over the lanes, the numbers go to `told`, which is hidden without a stretch.
  * `began` is called when a drag begins, `edge` while it goes on, to scroll at the edges. */
@@ -398,9 +457,9 @@ function spanList(v) {
   return out.map(([a, b]) => a === b ? a : b === a + 1 ? `${a}, ${b}` : `${a}–${b}`).join(', ');
 }
 /** The damage over the whole fight, small: where it is dense. */
-function skyline(hits, end) {
+function skyline(hits, end, name = '') {
   const N = 280, bins = Array(N).fill(0);
   for (const [f, , , v] of hits) if (f < end) bins[Math.floor(f / end * N)] += v;
   const top = Math.max(1, ...bins);
-  return vector('', `0 0 ${N} 100`, bins.map((v, i) => v ? `M${i} 100V${100 - v / top * 100}h.55V100Z` : '').join(''), {'aria-hidden': 'true'});
+  return vector(name, `0 0 ${N} 100`, bins.map((v, i) => v ? `M${i} 100V${100 - v / top * 100}h.55V100Z` : '').join(''), {'aria-hidden': 'true'});
 }

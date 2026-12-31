@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use pronoia::search::measure::Measure;
 use ananke::sim::eval::Fight;
 use ananke::sim::trace::Samples;
+use ananke::sim::types::tag;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -360,9 +361,9 @@ impl<'a> Watch<'a> {
 ///
 /// `enemy`: which elements were on the first enemy and when, and the reactions: `[frame, name, character]`.
 ///
-/// `why` explains each hit in the same order: `[press, element, reactions, stats, gives, seen]`. The press is an `id` of `line`, 0 if it is not
+/// `why` explains each hit in the same order: `[press, element, reactions, stats, gives, seen, kind]`. The press is an `id` of `line`, 0 if it is not
 /// known; `stats` and `gives` are places in the lists of those names, where equal ones are kept once; `seen` is the frame at which the stats
-/// were taken. A give is a bonus, by its place in `buffs`, and what it added to this hit.
+/// were taken; [`kind`] is what damage it is. A give is a bonus, by its place in `buffs`, and what it added to this hit.
 fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges, watch: &Watch) -> Value {
     let hits: Vec<(i64, &Value)> = log.iter().filter(|v| v["ev"] == "hit").map(|v| (v["f"].as_i64().unwrap_or(0), v)).filter(|x| x.0 <= end as i64).collect();
     let round = |f: i64| closed.iter().filter(|&&c| c as i64 <= f).count().min(ROUNDS - 1);
@@ -486,10 +487,36 @@ fn why(log: &[Value], hits: &[(i64, &Value)], all: &[serde_json::Map<String, Val
         let names = reactions.get(&(*f, h["char"].as_str().unwrap_or(""), h["abil"].as_str().unwrap_or("")));
         // a reaction by itself takes the mastery of its moment
         let taken = if reaction { *f } else { h["snap"].as_i64().unwrap_or(*f) };
-        json!([h["cause"], h["ele"], names.unwrap_or(&vec![]), once(&mut stats, &mut seen[0], Value::Object(s)), gives, taken])
+        json!([h["cause"], h["ele"], names.unwrap_or(&vec![]), once(&mut stats, &mut seen[0], Value::Object(s)), gives, taken, kind(h["tag"].as_u64().unwrap_or(0) as u8)])
     };
     let why = hits.iter().zip(all).map(one).collect();
     (why, stats, gives)
+}
+
+/// What kind of damage this is by the name on the page: an attack of the character or a reaction. The elements of swirls stand beside.
+fn kind(t: u8) -> &'static str {
+    match t {
+        tag::NORMAL => "normal",
+        tag::EXTRA => "charged",
+        tag::PLUNGE => "plunge",
+        tag::ELEMENTAL_ART | tag::ELEMENTAL_ART_HOLD => "skill",
+        tag::ELEMENTAL_BURST => "burst",
+        tag::OVERLOAD => "overload",
+        tag::SUPERCONDUCT => "superconduct",
+        tag::EC => "electrocharged",
+        tag::SHATTER => "shatter",
+        tag::SWIRL_PYRO | tag::SWIRL_HYDRO | tag::SWIRL_CRYO | tag::SWIRL_ELECTRO => "swirl-pyro",
+        tag::BURNING => "burning",
+        tag::BLOOM | tag::BOUNTIFUL_CORE => "bloom",
+        tag::BURGEON => "burgeon",
+        tag::HYPERBLOOM => "hyperbloom",
+        tag::REACTION_LUNAR_CHARGE | tag::DIRECT_LUNAR_CHARGED => "lunarcharged",
+        tag::REACTION_LUNAR_CRYSTALLIZE | tag::DIRECT_LUNAR_CRYSTALLIZE => "lunarcrystallize",
+        tag::DIRECT_LUNAR_BLOOM => "lunarbloom",
+        tag::REACTION_STELLAR_SWIRL | tag::DIRECT_STELLAR_SWIRL => "stellarswirl",
+        tag::DIRECT_STELLAR_CONDUCT => "stellarconduct",
+        _ => "other",
+    }
 }
 
 /// Дочерний процесс: задача — со стандартного ввода, ответ — в вывод.

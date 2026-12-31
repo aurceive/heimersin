@@ -8,8 +8,8 @@ const [text, whyText, linkText, stellarText, rotationText] = ['timeline.js', 'wh
 const pickFrom = (text, start) => { const at = text.indexOf('\n' + start); assert(at >= 0, start); return text.slice(at + 1).split(/\n(?=\S)(?!\})/)[0]; };
 const pick = start => pickFrom(text, start), pickWhy = start => pickFrom(whyText, start);
 const box = vm.createContext({T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]), character: k => ({name: k.toUpperCase()})});
-vm.runInContext([...['const KEYS =', 'const GAP =', 'const freeAt =', 'function waitsOf(', 'const lostBy =', 'function keyName(', 'function roundSpans(', 'function roundGap(', 'function spanList('].map(pick), ...['function reasons(', 'const aboutHits =', 'function nextPick(', 'function bonusesOf('].map(pickWhy), 'this.x = {waitsOf, lostBy, roundSpans, roundGap, spanList, reasons, aboutHits, nextPick, bonusesOf};'].join('\n'), box);
-const {waitsOf, lostBy, roundSpans, roundGap, spanList, reasons, aboutHits, nextPick, bonusesOf} = box.x, plain = x => JSON.parse(JSON.stringify(x));
+vm.runInContext([...['const KEYS =', 'const GAP =', 'const freeAt =', 'function waitsOf(', 'const lostBy =', 'function keyName(', 'function roundSpans(', 'function roundGap(', 'function spanList('].map(pick), ...['function reasons(', 'const findKeys =', 'const STRONGER =', 'function findable(', 'const aboutHits =', 'function nextPick(', 'function bonusesOf('].map(pickWhy), 'this.x = {findable, waitsOf, lostBy, roundSpans, roundGap, spanList, reasons, aboutHits, nextPick, bonusesOf};'].join('\n'), box);
+const {findable, waitsOf, lostBy, roundSpans, roundGap, spanList, reasons, aboutHits, nextPick, bonusesOf} = box.x, plain = x => JSON.parse(JSON.stringify(x));
 
 // rounds of 100 frames: 'a E Q, b N' is who presses what
 const KEY = {E: {action: 'skill'}, H: {action: 'skill', params: {hold: 1}}, Q: {action: 'burst'}, N: {action: 'attack'}, D: {action: 'dash'}};
@@ -41,13 +41,19 @@ const long = fight('a E N N, b Q', 'a E, b N');
 long.line.forEach((e, i) => { e.id = i + 1; });
 long.line.push({f: 25, swap: 'b', id: 9});
 long.ribbon = {chars: ['a', 'b'], abils: ['Cut', 'Rain'], hits: [[5, 0, 0, 100], [28, 1, 1, 300], [120, 1, 1, 50], [150, 0, 0, 7], [999, 0, 0, 1]],
-  why: [[1, 'pyro', [], 0, [0], 5], [9, 'hydro', ['vaporize'], 0, [0, 1], 28], [3, 'hydro', [], 0, [], 40], [0, 'pyro', [], 0, [], 150], [1, 'pyro', [], 0, [], 999]], stats: [{atk: 1}], gives: [[0, {em: 30}], [2, {em: 50, cr: .1}]]};
+  why: [[1, 'pyro', [], 0, [0], 5, 'skill'], [9, 'hydro', ['vaporize'], 0, [0, 1], 28, 'burst'], [3, 'hydro', [], 0, [], 40, 'burst'], [0, 'pyro', [], 0, [], 150, 'normal'], [1, 'pyro', [], 0, [], 999, 'skill']], stats: [{atk: 1}], gives: [[0, {em: 30}], [2, {em: 50, cr: .1}]]};
 const list = roundSpans(long), facts = reasons(long, list, [0, 100], 200);
 assert.equal(facts.hits.length, 4);
 assert.deepEqual(plain(facts.hits.map(x => [x.act, x.by?.swap ?? null, x.round])), [[0, null, 0], [-1, 'b', 0], [1, null, 1], [-1, null, 1]]);
 assert.deepEqual(plain(aboutHits(facts, {kind: 'act', n: 1}).map(x => x.n)), [2]);
 assert.deepEqual(plain(aboutHits(facts, {kind: 'bonus', n: 0}).map(x => x.n)), [0, 1]);
 assert.deepEqual(plain(bonusesOf(facts.hits.slice(0, 2))), [{bonus: 0, share: 1, range: {em: [30, 30]}}, {bonus: 2, share: .75, range: {em: [50, 50], cr: [.1, .1]}}]);
+// damage by kind, element, reaction and ability, over the whole fight and not after its end
+const found = findable(facts.hits);
+assert.deepEqual(plain(found.kind.map(x => [x.key, x.count, x.sum])), [['kind:burst', 2, 350], ['kind:skill', 1, 100], ['kind:normal', 1, 7]]);
+assert.deepEqual(plain(found.stronger.map(x => x.key)), ['stronger:vaporize']);
+assert.deepEqual(plain(found.ability.map(x => [x.key, x.count])), [['ability:b:Rain', 2], ['ability:a:Cut', 2]]);
+assert.deepEqual(plain(aboutHits(facts, {kind: 'find', n: 'element:hydro'}).map(x => x.n)), [1, 2]);
 // arrows: the next press in time, and the nearest one of another character
 assert.deepEqual(plain(nextPick(facts, {kind: 'act', n: 1}, ['a', 'b'], 1, false)), {kind: 'act', n: 2});
 assert.deepEqual(plain(nextPick(facts, {kind: 'act', n: 0}, ['a', 'b'], 1, true)), {kind: 'act', n: 2});

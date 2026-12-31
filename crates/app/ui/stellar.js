@@ -356,7 +356,7 @@ function fold(words) {
       let times = 1;
       while (times < 20 && i + (times + 1) * size <= n && words.slice(i, i + size).every((w, k) => w === words[i + times * size + k])) times++;
       if (times < (size > 1 ? 2 : 3)) continue;
-      const cost = best[i + times * size].cost + size + .5;
+      const cost = best[i + times * size].cost + size + (/^[DJ]$/.test(words[i]) ? .6 : .5); // a dash or a jump ends a string of attacks, it does not begin one
       if (cost <= best[i].cost) best[i] = {cost, size, times};
     }
   }

@@ -61,6 +61,7 @@ assert.equal(toStellar('if .a.b { } else { mitya skill; }', team), '{if !(.a.b):
 const folds = (a, b) => assert.equal(fold(a.split(' ')).join(' '), b);
 folds('E CA D CA D CA D E CA D CA D CA D', 'E 3[CA D] E 3[CA D]'); // as the user wrote it, 2026-12-31
 folds('E E', 'E E');
+folds('CA E D CA D CA D', 'CA E D 2[CA D]');
 folds('N2 N2 N2', '3[N2]');
 folds('Q? E Q? E Q? E', 'Q? E Q? E Q? E'); // "[Q? E]" would be a choice
 folds('E CA D CA D E? CA D E? CA D CA D', 'E 2[CA D] E? CA D E? 2[CA D]');
