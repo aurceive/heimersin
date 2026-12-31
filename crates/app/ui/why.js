@@ -9,13 +9,33 @@ function reasons(d, list, starts, end) {
   const R = d.ribbon, acts = list.flatMap((r, i) => r.acts.map(x => ({...x, round: i, from: starts[i] + x.a, to: starts[i] + x.b}))).sort((x, y) => x.from - y.from);
   const press = new Map(acts.flatMap((x, n) => x.ids.map(id => [id, n]))), other = new Map(d.line.filter(e => e.id && !press.has(e.id)).map(e => [e.id, e]));
   const hits = R.hits.map(([f, c, a, dmg], n) => {
-    const [cause, element, reactions, stats, gives, taken] = R.why[n];
-    return {n, f, who: R.chars[c], name: R.abils[a], dmg, act: press.get(cause) ?? -1, by: other.get(cause), element, reactions, stats: R.stats[stats], gives: gives.map(g => ({bonus: R.gives[g][0], give: R.gives[g][1]})), taken, round: Math.max(0, starts.findLastIndex(s => s <= f))};
+    const [cause, element, reactions, stats, gives, taken, kind] = R.why[n];
+    return {n, f, who: R.chars[c], name: R.abils[a], dmg, kind, act: press.get(cause) ?? -1, by: other.get(cause), element, reactions, stats: R.stats[stats], gives: gives.map(g => ({bonus: R.gives[g][0], give: R.gives[g][1]})), taken, round: Math.max(0, starts.findLastIndex(s => s <= f))};
   }).filter(x => x.f < end);
   return {acts, hits};
 }
+/** What the damage of a hit can be looked for by: the kind of damage, the element, the reaction that makes the hit stronger, and the ability. */
+const findKeys = x => ['kind:' + x.kind, 'element:' + x.element, ...x.reactions.filter(r => STRONGER.includes(r)).map(r => 'stronger:' + r), `ability:${x.who}:${x.name}`];
+const STRONGER = ['vaporize', 'melt', 'aggravate', 'spread'];
+/** All damage of the fight in those ways: {kind: [{key, count, sum}], element, stronger, ability}, the biggest first. */
+function findable(hits) {
+  const out = {kind: [], element: [], stronger: [], ability: []}, all = new Map();
+  for (const x of hits) if (x.dmg > 0) for (const key of findKeys(x)) {
+    if (!all.has(key)) { all.set(key, {key, who: x.who, name: x.name, count: 0, sum: 0}); out[key.split(':')[0]].push(all.get(key)); }
+    all.get(key).count++;
+    all.get(key).sum += x.dmg;
+  }
+  for (const v of Object.values(out)) v.sort((a, b) => b.sum - a.sum);
+  return out;
+}
+const DAMAGE_KIND = {normal: 'Normal attacks', charged: 'Charged attacks', plunge: 'Plunging attacks', skill: 'Skill', burst: 'Burst', other: 'Other damage'};
+/** The name of what is looked for. */
+function findName(key) {
+  const [group, id, ...ability] = key.split(':');
+  return group === 'kind' ? T(DAMAGE_KIND[id] || REACTIONS[id] || id) : group === 'element' ? T(ELEMENT[id] || (id === 'physical' ? 'Physical' : 'none')) : group === 'stronger' ? T(REACTIONS[id]) : `${character(id).name} · ${hitName(ability.join(':'))}`;
+}
 /** The hits that the chosen thing is about. */
-const aboutHits = ({acts, hits}, pick) => pick.kind === 'gap' ? [] : hits.filter(x => pick.kind === 'act' ? x.act === pick.n : pick.kind === 'hit' ? x.n === pick.n : x.gives.some(g => g.bonus === pick.n));
+const aboutHits = ({acts, hits}, pick) => pick.kind === 'gap' ? [] : hits.filter(x => pick.kind === 'find' ? x.dmg > 0 && findKeys(x).includes(pick.n) : pick.kind === 'act' ? x.act === pick.n : pick.kind === 'hit' ? x.n === pick.n : x.gives.some(g => g.bonus === pick.n));
 /** What an arrow leads to from the chosen press or hit: to the next in time or, for `other`, to the nearest one of the character above or below in `order`. */
 function nextPick({acts, hits}, pick, order, by, other) {
   const all = pick.kind === 'hit' ? hits : acts, now = all.find((x, n) => (pick.kind === 'hit' ? x.n : n) === pick.n), time = x => x.from ?? x.f, as = x => ({kind: pick.kind, n: pick.kind === 'hit' ? x.n : acts.indexOf(x)});
@@ -51,7 +71,7 @@ function whyPanel(d, facts, {choose, step, reveal, round, inText}) {
   const R = d.ribbon, {acts, hits} = facts, sec = f => `${point((f / 60).toFixed(1))} ${T('s')}`, box = h('section', {class: 'why', tabindex: '-1', hidden: true, 'aria-label': T('What is chosen')});
   const total = v => v.reduce((a, x) => a + x.dmg, 0), actName = x => x.name + (x.n > 1 ? ` ×${x.n}` : '');
   const part = (name, ...more) => h('div', {class: 'why-part'}, name && h('h3', {}, name), more);
-  const hitRow = x => h('button', {type: 'button', onclick: () => choose({kind: 'hit', n: x.n})}, h('span', {class: 'dim num'}, sec(x.f)), face(x.who, 'round'), h('span', {class: 'grow'}, hitName(x.name)), h('b', {class: 'num'}, int(x.dmg)));
+  const hitRow = (x, onclick = () => choose({kind: 'hit', n: x.n})) => h('button', {type: 'button', onclick}, h('span', {class: 'dim num'}, sec(x.f)), face(x.who, 'round'), h('span', {class: 'grow'}, hitName(x.name)), h('b', {class: 'num'}, int(x.dmg)));
   const bonusRow = (b, share = true) => h('button', {type: 'button', onclick: () => choose({kind: 'bonus', n: b.bonus})}, h('span', {class: 'grow'}, h('b', {}, bonusName(R.buffs[b.bonus])), ' ', h('span', {class: 'dim'}, gives(b.range))), share && h('span', {class: 'num dim'}, pct(b.share)));
   const rows = v => h('div', {class: 'why-rows'}, v);
   const fact = (name, v) => h('div', {}, h('dt', {}, name), h('dd', {class: 'num'}, v));
@@ -86,7 +106,7 @@ function whyPanel(d, facts, {choose, step, reveal, round, inText}) {
         who: x.who, name: `${character(x.who).name} · ${actName(x)}`, when: `${point((x.from / 60).toFixed(1))}–${sec(x.to)}`, round: x.round, sum: total(own) || null,
         parts: [
           part(null, h('dl', {}, fact(T('Set off by this press'), h('b', {}, int(total(own)))), fact(T('Dealt by all while it lasts'), int(total(during)))), byWhom(own, x.who), inText && document.querySelector('.card.round') && h('button', {type: 'button', class: 'to-text', onclick: inText}, T('Show in the rotation'))),
-          own.length ? part(T('Hits it set off: {0}', own.length), rows(own.map(hitRow))) : part(null, h('p', {class: 'dim'}, T('This press set off no damage of its own. What it called or strengthened is counted under the presses that used it.'))),
+          own.length ? part(T('Hits it set off: {0}', own.length), rows(own.map(x => hitRow(x)))) : part(null, h('p', {class: 'dim'}, T('This press set off no damage of its own. What it called or strengthened is counted under the presses that used it.'))),
           own.length > 0 && part(T('Bonuses of these hits, by the share of damage'), rows(bonusesOf(own).map(b => bonusRow(b))))],
       };
     },
@@ -99,8 +119,19 @@ function whyPanel(d, facts, {choose, step, reveal, round, inText}) {
             x.stats.cr !== undefined && h('p', {class: 'dim small'}, T('Damage is the average with and without a CRIT.')),
             x.f - x.taken > 30 && h('p', {class: 'dim small'}, T('It keeps the stats it had at {0}.', sec(x.taken)))),
           part(T('Set off by'), act ? rows(h('button', {type: 'button', onclick: () => choose({kind: 'act', n: x.act})}, h('span', {class: 'dim num'}, sec(act.from)), face(act.who, 'round'), h('span', {class: 'grow'}, `${character(act.who).name} · ${actName(act)}`))) : h('p', {class: 'dim'}, x.by?.swap ? T('The switch to {0}, {1}', character(x.by.swap).name, sec(x.by.f)) : T('Which press set it off is not known.')),
-            near.length > 0 && [h('h3', {}, T('At the same moment')), rows(near.map(hitRow))]),
+            near.length > 0 && [h('h3', {}, T('At the same moment')), rows(near.map(x => hitRow(x)))],
+            x.dmg > 0 && [h('h3', {}, T('In the whole fight')), rows(['kind:' + x.kind, `ability:${x.who}:${x.name}`].map(key => { const n = aboutHits(facts, {kind: 'find', n: key}).length; return h('button', {type: 'button', onclick: () => choose({kind: 'find', n: key, at: x.n})}, h('span', {class: 'grow'}, findName(key)), h('span', {class: 'num dim'}, `×${n}`)); }))]),
           x.gives.length ? part(T('Bonuses of this hit: {0}', x.gives.length), rows(bonusesOf([x]).map(b => bonusRow(b, false)))) : part(null, h('p', {class: 'dim'}, T('No bonuses.')))],
+      };
+    },
+    find(_, key, at) {
+      const own = aboutHits(facts, {kind: 'find', n: key}), now = own.find(x => x.n === at), sum = total(own), each = d.closed ? facts.rounds.map((_, i) => total(own.filter(x => x.round === i))) : [];
+      return {
+        name: findName(key), when: now ? T('{0} of {1}', own.indexOf(now) + 1, own.length) + ', ' + sec(now.f) : many(own.length, 'hit', 'hits'), sum: now ? now.dmg : sum,
+        parts: [
+          part(null, h('dl', {}, fact(T('Damage in the whole fight'), h('b', {}, int(sum))), fact(T('Share of the damage of the fight'), pct(sum / total(hits))), fact(T('Hits'), int(own.length)), fact(T('On average'), int(sum / own.length))), byWhom(own), now && h('button', {type: 'button', class: 'to-text', onclick: () => choose({kind: 'hit', n: now.n})}, T('Why this hit is so big'))),
+          part(T('By round'), h('dl', {}, each.map((v, i) => fact(T('Round {0}', i + 1), int(v))))),
+          part(T('All hits in order of time'), rows(own.map(x => { const e = hitRow(x, () => choose({kind: 'find', n: key, at: x.n})); if (x === now) e.setAttribute('aria-current', 'true'); return e; })))],
       };
     },
     bonus(b, n) {
@@ -109,7 +140,7 @@ function whyPanel(d, facts, {choose, step, reveal, round, inText}) {
         name: bonusName(b), when: gaveOf(b), sum: null,
         parts: [
           part(null, h('dl', {}, fact(T('Given by'), b.from ? character(b.from).name : T('The whole team')), fact(T('Acts on'), b.on.length ? b.on.length === Object.keys(d.characters).length ? T('everyone') : b.on.map(k => character(k).name).join(', ') : T('the enemy')), fact(T('Share of the fight\'s damage under it'), h('b', {}, pct(all && total(own) / all))), fact(T('In round {0}', round() + 1), useOf(b.by[round()], b.under[round()])), fact(T('Hits under it'), `${int(own.length)} / ${int(hits.length)}`)), byWhom(own)),
-          own.length > 0 && part(own.length > big.length ? T('The biggest hits under it') : T('Hits under it'), rows(big.map(hitRow)))],
+          own.length > 0 && part(own.length > big.length ? T('The biggest hits under it') : T('Hits under it'), rows(big.map(x => hitRow(x))))],
       };
     },
   };
@@ -120,13 +151,15 @@ function whyPanel(d, facts, {choose, step, reveal, round, inText}) {
     at = pick;
     box.hidden = !pick;
     if (!pick) return box.replaceChildren();
-    const x = {act: acts, bonus: R.buffs, gap: facts.idle}[pick.kind]?.[pick.n] || hits.find(y => y.n === pick.n), v = views[pick.kind](x, pick.n);
+    const x = {act: acts, bonus: R.buffs, gap: facts.idle}[pick.kind]?.[pick.n] || hits.find(y => y.n === pick.n), v = views[pick.kind](x, pick.n, pick.at);
     const body = h('div', {class: 'why-body'}, v.parts.filter(Boolean));
     const more = tool('down', T('Details'), () => { whyOpen = !whyOpen; more.setAttribute('aria-expanded', String(whyOpen)); box.classList.toggle('shut', !whyOpen); reveal(); }, {class: 'why-more', 'aria-expanded': String(whyOpen)});
     box.classList.toggle('shut', !whyOpen);
     box.style.cssText = v.who ? tint(v.who, [v.who]) : '';
-    box.replaceChildren(h('div', {class: 'why-head'}, v.who ? face(v.who, 'round') : icon('up'), h('p', {role: 'status'}, h('b', {}, v.name), h('span', {class: 'why-line num'}, h('span', {class: 'dim'}, v.round !== undefined && h('span', {class: 'why-round'}, T('Round {0}', v.round + 1) + ', '), v.when), v.sum !== null && h('b', {class: 'why-sum'}, int(v.sum)))),
+    box.replaceChildren(h('div', {class: 'why-head'}, v.who ? face(v.who, 'round') : icon(pick.kind === 'find' ? 'search' : 'up'), h('p', {role: 'status'}, h('b', {}, v.name), h('span', {class: 'why-line num'}, h('span', {class: 'dim'}, v.round !== undefined && h('span', {class: 'why-round'}, T('Round {0}', v.round + 1) + ', '), v.when), v.sum !== null && h('b', {class: 'why-sum'}, int(v.sum)))),
       pick.kind !== 'bonus' && [tool('down', T('Previous'), () => step(-1), {class: 'to-left'}), tool('down', T('Next'), () => step(1), {class: 'to-right'})], more, tool('close', T('Close'), () => choose(null))), body);
+    const row = body.querySelector('[aria-current]');
+    if (row) { const list = row.closest('.why-part'); list.scrollTop = row.offsetTop - list.offsetTop - list.clientHeight / 2; }
     if (inside) box.focus({preventScroll: true});
   };
   return {box, draw, now: () => at};

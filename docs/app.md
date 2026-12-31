@@ -36,6 +36,11 @@ A press, a hit or a bonus can be chosen; the panel under the lanes (`why.js`) sa
 of the moment the hit took them, not of the moment it landed, and a bonus is listed only if the hit uses what it gives. "Set off by" is the press that began the chain, not the owner of the
 hit: Xingqiu's rain swords come from the attack of whoever is on the field. A lunar reaction is made of the damage of several characters, so it has no stats of its own. An effect that a new cast prolongs belongs to the last cast that did so.
 
+**Find damage** lights up every hit of one kind in the lanes and in the strip of the whole fight, and its numbers are of the whole fight too. The kind is the one the game counts the hit as (`kind` in
+`eval.rs`), not the key that was pressed: most of Nefer's charged attacks are Lunar-Bloom damage. A reaction that makes a hit stronger, such as Vaporize, is a separate list, so a hit stands in both.
+
+The lanes and the strip follow the mouse while the button is held (`byDrag`); a drag along the time measures a stretch. A finger scrolls the lanes by itself.
+
 A block ends when the animation of its action allows the next press; the time from there to the press is a gap with its reasons (`lost` in `line`, `waitsOf`). The input delay is told apart (`delay`): it is the space between two blocks.
 An animation whose length a kit changes while it plays, as Sandrone's beam, counts until it lets the press through.
 A switch has a grey block of its own, or the time after its press would look like an empty hole. A stance that allows only some actions, such as Mizuki's, is told apart from waiting: the character may

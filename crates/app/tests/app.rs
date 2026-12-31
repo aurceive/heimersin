@@ -310,6 +310,9 @@ fn the_server_serves_only_its_page() {
     let steps: Vec<f64> = buffs.iter().flat_map(|b| b["grows"].as_array().unwrap()).map(|s| s[1].as_f64().unwrap()).collect();
     assert!(!steps.is_empty() && steps.iter().all(|x| *x > 0.0 && *x <= 1.0));
     // the enemy: electro and cryo come and go, and they react
+    // the page looks for damage by its kind
+    let kinds: std::collections::BTreeSet<&str> = ribbon["why"].as_array().unwrap().iter().map(|w| w[6].as_str().unwrap()).collect();
+    assert!(kinds.contains("stellarconduct") && !kinds.contains("other"), "{kinds:?}");
     let on: Vec<&str> = ribbon["enemy"]["elements"].as_array().unwrap().iter().map(|e| e["id"].as_str().unwrap()).collect();
     assert!(on.contains(&"electro") && on.contains(&"cryo"), "{on:?}");
     assert!(ribbon["enemy"]["reactions"].as_array().unwrap().iter().any(|r| r[1] == "stellarconduct"));

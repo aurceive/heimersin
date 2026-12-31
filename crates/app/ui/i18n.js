@@ -819,7 +819,22 @@ const RU = {
   'Copy the picture': 'Скопировать картинку',
   'The picture is copied.': 'Картинка скопирована.',
   'Download PNG': 'Скачать PNG',
-  'Press a block or a hit to see what it did and why. Drag along the time to see the DPS of a stretch': 'Нажмите на блок или удар, чтобы узнать, что он дал и почему. Проведите по времени, чтобы узнать DPS отрезка',
+  'Find damage': 'Найти урон',
+  'Kind': 'Вид',
+  'Made stronger by': 'Усилен реакцией',
+  'Ability': 'Приём',
+  'Charged attacks': 'Заряженные атаки',
+  'Plunging attacks': 'Атаки в падении',
+  'Other damage': 'Другой урон',
+  'In the whole fight': 'За весь бой',
+  'Damage in the whole fight': 'Урон за весь бой',
+  'Share of the damage of the fight': 'Доля урона боя',
+  'Hits': 'Ударов',
+  'On average': 'В среднем',
+  'By round': 'По кругам',
+  'All hits in order of time': 'Все удары по времени',
+  'Why this hit is so big': 'Почему этот удар такой',
+  'Press a block or a hit to see what it did and why. Drag the lanes or the strip to move, drag along the time to see the DPS of a stretch': 'Нажмите на блок или удар, чтобы узнать, что он дал и почему. Тяните дорожки или полосу боя, чтобы двигаться. Проведите по времени, чтобы узнать DPS отрезка',
   'From the keyboard: the arrows, and with Shift a stretch': 'С клавиатуры: стрелки, а с Shift отрезок',
   'What is chosen': 'Что выбрано',
   'Set off by this press': 'Вызвано этим нажатием',
@@ -1123,7 +1138,7 @@ const RU = {
 };
 /** Russian forms for 1, 2 and 5, by the English singular. */
 const RU_MANY = {
-  reaction: ['реакция', 'реакции', 'реакций'], rotation: ['ротация', 'ротации', 'ротаций'], team: ['отряд', 'отряда', 'отрядов'], variant: ['вариант', 'варианта', 'вариантов'],
+  hit: ['удар', 'удара', 'ударов'], reaction: ['реакция', 'реакции', 'реакций'], rotation: ['ротация', 'ротации', 'ротаций'], team: ['отряд', 'отряда', 'отрядов'], variant: ['вариант', 'варианта', 'вариантов'],
   character: ['персонаж', 'персонажа', 'персонажей'], weapon: ['единица оружия', 'единицы оружия', 'единиц оружия'], artifact: ['артефакт', 'артефакта', 'артефактов'],
   minute: ['минута', 'минуты', 'минут'], hour: ['час', 'часа', 'часов'], fight: ['бой', 'боя', 'боёв'], roll: ['бросок', 'броска', 'бросков'], 'more weapon': ['оружие', 'оружия', 'оружий'],
 };
