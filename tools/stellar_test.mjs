@@ -76,13 +76,13 @@ both('Odette hE?(1,4)', `${inRounds('skill', '(round == 1 || round == 4)')} { od
 both('Odette E?(3)', `${inRounds('skill', 'round == 3')} { odette skill; }`);
 both('Odette [Q E]?(1,2,5)/[N3 N3]', `${inRounds('burst', '(round == 1 || round == 2 || round == 5)')} { odette burst, skill; } else { odette attack:3, attack:3; }`);
 both('{if odd: Mitya E | Odette E}', 'if is_even(round) == 0 { mitya skill; } else { odette skill; }');
-both('{if 1,4: Mitya E}', 'if round == 1 || round == 4 { mitya skill; }');
+both('Mitya E(1,4)', 'if round == 1 || round == 4 { mitya skill; }');
 reads('Odette Q?( 4, 1,1 ) E?(ODD) {if 5,3,1: Odette N1}', `${inRounds('burst', '(round == 1 || round == 4)')} { odette burst; } ${inRounds('skill', 'is_even(round) == 0')} { odette skill; } if is_even(round) == 0 { odette attack:1; }`);
 reads('Odette Q?(1,7)', 'odette burst?', 1);
 assert.equal(toStellar('if is_even(round) { } else { mitya skill; }', team), '{if odd: Mitya E}');
 for (const c of ['odette skill; if .odette.burst.ready && (round == 1 || round == 4) { odette burst; } odette dash', 'if .odette.burst.ready && round > 2 { odette burst; }']) assert.equal(codeOf(treeOf(c)), c);
 reads('Odette Q?(нечет) E?(чёт)', `${inRounds('burst', 'is_even(round) == 0')} { odette burst; } ${inRounds('skill', 'is_even(round)')} { odette skill; }`);
-for (const s of ['Q?(2-4)', 'Q?(odds)', 'Q?(1;4)', 'Q?(every 3rd)', 'Q(odd)', 'E(2)']) assert.equal(fromStellar(`Odette ${s}`, team).notes.length, 1, s);
+for (const s of ['Q?(2-4)', 'Q?(odds)', 'Q?(1;4)', 'Q?(every 3rd)', 'Q(odds)', 'N3(2-4)', '[CA D](odds)']) assert.equal(fromStellar(`Odette ${s}`, team).notes.length, 1, s);
 assert.equal(fromStellar('Odette E {if 2-3: Mitya E}', team).notes.length, 1);
 assert.equal(fromStellar('Odette E {while odd: Mitya N1}', team).notes.length, 1);
 assert.equal(fromStellar('Odette Q?(odd)?(Mitya E>1)', team).notes.length, 1);
@@ -98,6 +98,26 @@ outside('Odette E Q\n\nOdette E Q?1 -> Mitya E', ['Odette E Q', 'Odette E Q? -> 
 outside('Odette E Q?(Mitya E>0.5) N2', ['Odette E -> {if .odette.burst.ready && .mitya.skill.cd > 30: Odette Q} -> Odette N2'], 1);
 assert.equal(forStellar(Array(6).fill('if round > 2 { mitya skill; }'), team).lost, 'round > 2');
 assert.equal(forStellar(Array(6).fill('let x = 1; mitya skill'), team).lost, 'variables and functions');
+// brackets without "?": played in those rounds for sure, whatever stands before them
+const odds = s => `if is_even(round) == 0 { ${s}; }`;
+both('Odette E(odd) N2', `${odds('odette skill')} odette attack:2`);
+both('Odette N3(odd) CA(1,4) D(even) J(2) hE(odd)', `${odds('odette attack:3')} if round == 1 || round == 4 { odette charge; } if is_even(round) { odette dash; } if round == 2 { odette jump; } ${odds('odette skill[hold=1]')}`);
+both('Odette E W1.5(odd) N1', `odette skill; ${odds('wait(90)')} odette attack:1`);
+both('Odette E [N3 CA](odd) Q', `odette skill; ${odds('odette attack:3, charge')} odette burst`);
+both('Odette 3[CA D](odd)', odds('odette charge, dash, charge, dash, charge, dash'));
+both('Odette N3(odd)/N2 E', `${odds('odette attack:3').slice(0, -1)}} else { odette attack:2; } odette skill`.replace('; }}', '; }'));
+both('Odette [E N3](1,4)/[N2 CA]', 'if round == 1 || round == 4 { odette skill, attack:3; } else { odette attack:2, charge; }');
+both('Odette Q?1(odd)', odds('odette burst?1'));
+both('Odette E N3(Mitya E>0.5)', 'odette skill; if .mitya.skill.cd > 30 { odette attack:3; }');
+both('{if odd: Mitya E(1,3)}', 'if is_even(round) == 0 { if round == 1 || round == 3 { mitya skill; } }');
+both('{if odd: Mitya E -> Odette E}', odds('mitya skill; odette skill'));
+reads('Odette N3?(odd) [CA D]?(odd) 2[N1 D]?(odd) E (a note)', `${odds('odette attack:3')} ${odds('odette charge, dash')} ${odds('odette attack:1, dash, attack:1, dash')} odette skill`);
+reads('Odette E(odd)/N3 Q?1(odd)/N1', `${odds('odette skill').slice(0, -1)}} else { odette attack:3; } if is_even(round) == 0 { if .odette.burst.ready?1 { odette burst; } else { odette attack:1; } } else { odette attack:1; }`.replace('; }}', '; }'));
+reads('Odette [Q? N1](odd) 2[Q N1]?(odd)', Array(3).fill(`${inRounds('burst', 'is_even(round) == 0')} { odette burst, attack:1; }`).join(' '));
+reads('Odette E (odd) N3 (1,4)', 'odette skill, attack:3', 2);
+reads('Odette E(odd)(1,4)', 'if round == 1 || round == 4 { odette skill; }', 1);
+for (const [s, want] of [['Odette CA D CA D(odd) N3(odd) N3(odd) N3(odd)', 'Odette CA D CA D(odd) 3[N3(odd)]'], ['Odette 2[CA D](odd) E', 'Odette 2[CA D](odd) E']]) assert.equal(shorten(s, team), want);
+outside('Odette E N3(odd) -> Mitya E(1,4)', ['Odette E N3 -> Mitya E -> Odette E E N3 E -> Mitya E -> Odette E N3 E'], 1);
 // how often to burst: the rounds stay one text, and the way back is there
 const often = (r, k, n) => [...burstsIn(r, k, n)], six = s => Array(6).fill(s), odd = six(`odette skill; ${inRounds('burst', 'is_even(round) == 0')} { odette burst; } mitya skill`);
 assert.deepEqual(often(six('odette skill, burst; mitya skill'), 'odette', 2), odd);
