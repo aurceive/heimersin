@@ -270,7 +270,7 @@ function drawShare() {
 
 function teamDesk() {
   const m = ed.model, keys = m.characters.map(x => x.key), shared = baseTeams.find(s => s.id === teamId(keys));
-  const swap = (i, n) => change(m => moved(m.characters, i, n)), card = (x, i) => memberCard(x, {mark: sourceTag(x), href: deskLink(ed.id, x.key), pieces: piecesOf(x)?.list, more: characterMenu(x, i, swap)});
+  const swap = (i, n) => change(m => moved(m.characters, i, n)), card = (x, i) => memberCard(x, {mark: sourceTag(x), press: () => pressWeapon(x), href: deskLink(ed.id, x.key), pieces: piecesOf(x)?.list, more: characterMenu(x, i, swap)});
   if (!keys.length) return [blank('team', T('Who is on the team?'), T('Any characters of the game, owned or not.') + ' ' + gearWords(), act('people', T('Choose the team'), chooseTeam, 'main'), act('download', T('Import a team'), importHere))];
   const able = !trouble(m) && !ed.error, chosen = chosenOf(m);
   return [
@@ -304,6 +304,17 @@ function dragged(e, i, swap) {
 const characterMenu = (x, i, swap) => tool('dots', T('Actions'), b => openMenu(b.currentTarget, [{icon: 'swap', text: T('Replace'), on: () => chooseCharacter(i)}, {icon: 'image', text: T('Build card'), on: () => teamCardOf(x)}, ...tabNow() === x.key ? [] : [{icon: 'tune', text: T('Levels and gear'), on: () => go(deskLink(ed.id, x.key))}, {icon: 'user', text: T('Character page'), href: characterHref(x.key)}], ...mineCharacter(x.key) && !(x.linked && !x.picked) ? [{icon: 'user', text: T('Use my build'), on: () => wearReal(x.key)}] : [], ...i > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => swap(i, i - 1)}] : [], ...i < ed.model.characters.length - 1 ? [{icon: 'next', text: T('Move later'), on: () => swap(i, i + 1)}] : [], null, {icon: 'bin', text: T('Remove {0}', character(x.key).name), bad: true, on: () => change(m => { m.characters.splice(i, 1); })}], {label: T('Actions')}), {id: `ed-${x.key}-more`, 'aria-haspopup': 'true'});
 
 /** One character of the team, laid out like their window in the inventory. */
+/** A press on the weapon of a character of the team: what a linked one holds changes in the inventory. */
+function pressWeapon(x) {
+  if (!x.linked || !geared(x.key)) return chooseWeapon(x);
+  const k = teamKey(x.key), leave = () => { shut(); drawEditor(); };
+  swapArm(k, {back: leave, now: heldArm(x), any: () => { $('dialog').back = null; chooseWeapon(x); }, take: j => {
+    if (!x.picked?.weapon) putMine(m => giveTo(m, 'weapons', j, goodName(k)), () => {});
+    else if (playsArm(x, mine.weapons[j])) edit1(x.key, y => { armWith(y, mine.weapons[j]); });
+    else return say(T('The simulator does not know {0} yet, so the weapon is left as it was.', weapon(low(mine.weapons[j].key)).name));
+    leave();
+  }});
+}
 function characterDesk(x) {
   const k = teamKey(x.key), stand = standIns(x), i = ed.model.characters.indexOf(x), id = s => `ed-${x.key}-${s}`, set = (f, tag) => edit1(x.key, f, tag), worn = wornBy('artifacts', x.key), tied = !!x.linked && geared(x.key), five = piecesOf(x) || (tied ? {list: [], worn: true} : null), names = CHARACTER_TALENTS[k] || [], v = buildStats(x), arm = {key: x.weapon, level: x.arm?.[0] ?? 90, ascension: x.arm ? CAPS.indexOf(x.arm[1]) : 6, refinement: x.refine};
   const sel = (s, label, list, now, put) => h('select', {id: id(s), 'aria-label': label, onchange: e => set(y => put(y, e.target.value))}, list.map(([v, t]) => h('option', {value: v, selected: String(v) === String(now)}, t)));
@@ -318,17 +329,11 @@ function characterDesk(x) {
     levelField(level, 100, () => tied ? who(c => { c.level = level.level; c.ascension = level.ascension; }) : set(y => setLevel(y, 'level', levelOf(level)), id('level'))), steps(T('Constellation'), range(0, 6, n => T('C{0}', n)), x.cons, n => tied ? who(c => { c.constellation = n; }) : set(y => { y.cons = n; }), 'c'), stand.cons && h('p', {class: 'dim small'}, T('C{0}', x.cons) + ', ' + stand.cons),
     Object.entries(TALENTS).map(([t, kind], n) => h('div', {class: 'talent', title: T('Talent levels without the constellation bonus.')}, h('span', {class: 'badge-icon'}, t === 'auto' ? icon(character(x.key).weapon) : picture('talents', `${k}_${t}`) || icon('star')), h('span', {}, h('b', {}, names[n]?.[lang === 'ru' ? 1 : 0] || T(kind)), h('span', {class: 'dim small'}, T(kind))), h('select', {id: id('t' + n), 'aria-label': T('{0}, level', T(kind)), onchange: e => { const l = +e.target.value; if (tied) who(c => { c.talent[t] = l; }); else set(y => { y.talents[n] = l; }); }}, range(1, 10, l => T('Lv.') + ' ' + l).map(([v, text]) => h('option', {value: v, selected: v === x.talents[n]}, text))))),
     h('div', {title: T('Without passives and four-piece bonuses.')}, v ? sheet(v) : empty(T('No numbers for this character yet.'))));
-  const weaponCard = h('article', {class: 'gear-card'}, h('button', {id: id('weapon'), type: 'button', class: 'cover', 'aria-label': T('Change the weapon'), onclick: () => tied ? swapOwnArm() : chooseWeapon(x)}), armFace(arm), insteadOf(stand.weapon),
+  const weaponCard = h('article', {class: 'gear-card'}, h('button', {id: id('weapon'), type: 'button', class: 'cover', 'aria-label': T('Change the weapon'), onclick: () => pressWeapon(x)}), armFace(arm), insteadOf(stand.weapon),
     (!tied || held) && h('div', {class: 'gear-edit'}, arms1(T('Weapon level'), 'arm', levels((x.arm || [90, 90]).join('/')), (x.arm || [90, 90]).join('/'), (y, v) => setLevel(y, 'arm', v.split('/').map(Number)), (w, v) => { const [l, cap] = v.split('/').map(Number); w.level = l; w.ascension = CAPS.indexOf(cap); }), arms1(T('Refinement'), 'refine', range(1, 5, n => 'R' + n), x.refine, (y, v) => { y.refine = +v; }, (w, v) => { w.refinement = +v; })));
   const real = !!x.own, kind = (n, on, f) => h('button', {id: id(on ? 'real' : 'standard'), 'aria-pressed': String(on === real), onclick: () => { if (on !== real) set(f); }}, n);
   // another piece: what a linked character wears changes in the inventory, anything else only in this team
   const wears = tied && !x.picked?.artifacts, leave = () => { shut(); drawEditor(); };
-  const swapOwnArm = () => swapArm(k, {back: leave, now: gun, any: () => { $('dialog').back = null; chooseWeapon(x); }, take: j => {
-    if (!x.picked?.weapon) putMine(m => giveTo(m, 'weapons', j, goodName(k)), () => {});
-    else if (playsArm(x, mine.weapons[j])) edit1(x.key, y => { armWith(y, mine.weapons[j]); });
-    else return say(T('The simulator does not know {0} yet, so the weapon is left as it was.', weapon(low(mine.weapons[j].key)).name));
-    leave();
-  }});
   const swap = (slot, back) => swapPiece(k, slot, {back, team: x.key, list: wears ? null : five?.list, take: j => {
     if (wears) putMine(m => giveTo(m, 'artifacts', j, goodName(k)), () => {});
     else { const list = [...five.list.filter(y => y.slotKey !== slot), mine.artifacts[j]]; rememberFive(list); edit1(x.key, y => unknownSets(wearArtifacts(y, list))); }

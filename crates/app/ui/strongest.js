@@ -183,7 +183,8 @@ function nobody(j, x) {
 /** Whose gear or levels are not those of the search any more. */
 function changedSince(j) {
   return Object.values(j.builds).filter(x => j.rows.some(r => r.keys.includes(x.key))).filter(x => {
-    if (!geared(x.key)) return true;
+    // real artifacts that are all gone: `wearMine` would keep them
+    if (!geared(x.key) || x.own && !wornBy('artifacts', x.key).length) return true;
     const y = clone(x);
     wearMine(y);
     y.cons = Math.min(y.cons, j.limits[x.key] ?? 6);
