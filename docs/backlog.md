@@ -38,8 +38,6 @@ Found by the `design-lead` agent on 2026-12-30, in order of importance. A brief 
 | № | Task | Done when |
 | --- | --- | --- |
 | У4 | Weapons are chosen by what they do to the team's damage, as artifacts are ("Order by team damage"); the catalog shows ATK and the second stat | both windows of weapons have the order |
-| У6 | Small: a press on the weapon of a team card does nothing (task 6 has one action more) | |
-| У10 | Small: a strongest team does not say "Your inventory has changed since" when a character has lost all their artifacts, only when some: `wearMine` keeps the earlier ones | it says so |
 
 ## Own teams
 
