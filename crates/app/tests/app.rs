@@ -287,6 +287,10 @@ fn the_server_serves_only_its_page() {
         assert!(b["by"].as_array().unwrap().iter().all(|x| (0.0..=1.0 + 1e-9).contains(&x.as_f64().unwrap())), "{b}");
     }
 
+    // every press of the text says which action of it is meant, in the order of the text within a round
+    let places: Vec<u64> = d["line"].as_array().unwrap().iter().filter(|e| e["action"].is_string() && e["auto"] == false).map(|e| e["place"].as_u64().unwrap()).collect();
+    assert!(places.is_sorted_by(|a, b| a < b), "{places:?}");
+
     // why each hit is so big: its press is one of the line, and what is left of the CRIT DMG without the bonuses is what the gear gives, always the same
     let list = |k: &str| ribbon[k].as_array().unwrap();
     assert_eq!(list("why").len(), list("hits").len());

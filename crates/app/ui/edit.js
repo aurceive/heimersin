@@ -278,7 +278,7 @@ function play() {
       if (!ok()) return;
       e.error = '';
       e.limit = null;
-      e.result = {...x, model: m, lag: e.lag, vs: null};
+      e.result = {...x, model: m, lag: e.lag, vs: null, before: e.result?.detail && flat(e.result.model) !== flat(m) && e.result.lag + '' === e.lag + '' ? roundSpans(e.result.detail).map(r => r.len) : null};
       keepFight(e, flat(m) + e.lag, x);
       const version = againstOf(e), was = version && await fightOf(e, version).catch(() => null);
       if (ok() && was) e.result.vs = {gain: versus(x.each, was.each), mean: was.mean};

@@ -104,6 +104,8 @@ pub struct End {
     /// Действие, от которого идёт то, что сейчас выполняется.
     pub(super) cause: Cause,
     pub(super) actions: u32,
+    /// Where in the program the last action comes from.
+    pub(super) place: super::run::Place,
     /// Хеши видов урона, которые уже были.
     seen: HashSet<u64>,
     /// В этом кадре пришёл первый удар какого-то вида.

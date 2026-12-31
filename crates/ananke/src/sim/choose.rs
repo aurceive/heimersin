@@ -57,12 +57,12 @@ fn candidates_all(sim: &Sim, core: bool) -> Vec<ActionEval> {
     let mut v = Vec::new();
     let all = [Action::Attack, Action::Charge, Action::Skill, Action::Burst, Action::Aim, Action::Dash, Action::Jump];
     for act in all.into_iter().filter(|x| !core || matches!(x, Action::Attack | Action::Skill | Action::Burst)) {
-        v.push(ActionEval { char: a, action: act, param: Params::new() });
+        v.push(ActionEval { char: a, action: act, param: Params::new(), place: Default::default() });
     }
-    v.push(ActionEval { char: a, action: Action::Skill, param: Params::from([("hold".to_string(), 1)]) });
+    v.push(ActionEval { char: a, action: Action::Skill, param: Params::from([("hold".to_string(), 1)]), place: Default::default() });
     for c in 0..sim.chars.len() {
         if c != a {
-            v.push(ActionEval { char: c, action: Action::Swap, param: Params::new() });
+            v.push(ActionEval { char: c, action: Action::Swap, param: Params::new(), place: Default::default() });
         }
     }
     v

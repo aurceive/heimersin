@@ -170,7 +170,11 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
     for v in &log {
         match v["ev"].as_str() {
             Some("press") => match last.take() {
-                Some(i) => line[i]["id"] = v["cause"].clone(),
+                Some(i) => {
+                    line[i]["id"] = v["cause"].clone();
+                    // which action of the program's text it is, from 0: `attack:3` counts as three
+                    line[i]["place"] = v["place"].clone();
+                }
                 None => switch = v["cause"].clone(),
             },
             Some("swap") => {

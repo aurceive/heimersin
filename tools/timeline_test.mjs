@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const [text, whyText] = ['timeline.js', 'why.js'].map(f => readFileSync(new URL('../crates/app/ui/' + f, import.meta.url), 'utf8'));
+const [text, whyText, linkText, stellarText, rotationText] = ['timeline.js', 'why.js', 'link.js', 'stellar.js', 'rotation.js'].map(f => readFileSync(new URL('../crates/app/ui/' + f, import.meta.url), 'utf8'));
 const pickFrom = (text, start) => { const at = text.indexOf('\n' + start); assert(at >= 0, start); return text.slice(at + 1).split(/\n(?=\S)(?!\})/)[0]; };
 const pick = start => pickFrom(text, start), pickWhy = start => pickFrom(whyText, start);
 const box = vm.createContext({T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]), character: k => ({name: k.toUpperCase()})});
@@ -48,4 +48,20 @@ assert.equal(nextPick(facts, {kind: 'act', n: 0}, ['a', 'b'], -1, true), null);
 assert.deepEqual(plain(nextPick(facts, {kind: 'hit', n: 2}, ['a', 'b'], -1, true)), {kind: 'hit', n: 3});
 assert.equal(spanList([1, 3, 4, 5, 6]), '1, 3–6');
 assert.equal(spanList([2, 3]), '2, 3');
+// the text and the timeline: every action of the text in order, those under conditions too
+const T = (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]), words = vm.createContext({T, real: k => k});
+vm.runInContext([...['const BRANCHES =', 'const branchesOf =', 'function treeOf('].map(s => pickFrom(stellarText, s)), pickFrom(rotationText, 'const partsOf ='), ...['function placesOf(', 'const span =', 'function keysOf(', 'function whyMissed('].map(s => pickFrom(linkText, s)), 'this.x = {placesOf, keysOf, whyMissed}'].join('\n'), words);
+const {placesOf, keysOf, whyMissed} = words.x, code = 'a skill, attack:2; if .b.burst.ready { b burst; } else { b dash; } a burst?', places = plain(placesOf([code, code]));
+assert.deepEqual(places.slice(0, 6).map(x => [x.chip, x.who, x.act, x.inside, x.asks]), [['0|0', 'a', 'skill', false, false], ['0|1', 'a', 'attack', false, false], ['0|1', 'a', 'attack', false, false], ['1.then.0|0', 'b', 'burst', true, false], ['1.els.0|0', 'b', 'dash', true, false], ['2|0', 'a', 'burst', false, true]]);
+assert.equal(places.length, 12);
+// what is not only turns is still counted
+assert.equal(placesOf(['let x = 1; a skill[hold=1], attack:3; b burst?;', 'a dash']).length, 6);
+// a key keeps its name when others come before it
+const names = code => Object.fromEntries(keysOf(placesOf([code])));
+assert.deepEqual(names('a skill, skill, burst?'), {'a skill false 1': '0|0', 'a skill false 2': '0|1', 'a burst true 1': '0|2'});
+assert.equal(names('b dash; a skill, burst?')['a burst true 1'], '1|1');
+const energy = {a: {max: 60, steps: [[0, 60], [50, 0], [90, 41.7]]}};
+assert.deepEqual(plain(whyMissed(places[5], energy, 95)), ['not enough energy', 41, 60]);
+assert.deepEqual(plain(whyMissed(places[5], energy, 10)), ['it was not ready']);
+assert.deepEqual(plain(whyMissed(places[3], energy, 10)), ['skipped by a condition']);
 console.log('ok');

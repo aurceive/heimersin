@@ -117,11 +117,12 @@ One pull request each, useful alone. First wrong statements, then what every rea
 - The first timeline appears at most 0.3 s later than now (about 0.9 s).
 - Built differently: with a hit chosen, the arrows go through hits. The recorder knew only 9 of the stats a bonus can give and nothing of what lowers the enemy's resistance, so the list of bonuses got longer: every element, HP, DEF, Viridescent Venerer, Deepwood Memories and the like. A bonus counts for a hit only if that hit uses the stat.
 
-**4. The text and the timeline are one thing. Medium to large. Data: not recorded, a change of the engine.** Press a chip and its blocks light up in every round; press a block and its chip does. A conditional chip says where it did not fire.
+**4. The text and the timeline are one thing. Built 2026-12-30. Medium to large. Data: the engine now tells which action of the text every press is.** Press a chip and its blocks light up in every round; press a block and its chip does. A conditional chip says where it did not fire.
 - For `burst?` the chip names the rounds where it was skipped.
 - After an edit the old timeline stays, marked "Calculating…"; the new one keeps the selection if that action still exists.
 - The difference is told in words: "Round 2: 0.4 s shorter than before the edit".
-- Works for Blocks; in Stellar and gcsl text at least the line is marked.
+- Works for Blocks; in Stellar and gcsl text the text of the round is marked.
+- Built differently: a press on a chip does not move the page; the reason and a way to the timeline stand under the keys, and the panel leads back to the rotation. A chip also says why its action was skipped, as far as the page knows: not enough energy and how much there was, not ready, or a condition. What a condition looked at is not recorded.
 
 **5. Where time is lost. Medium to large. Data: to be collected in the engine.** Blocks end when the action ends, the rest is a hatched gap with its reason; every round has a total: "Waiting: 1.3 s, mostly skill cooldown".
 - Block + gap = time to the next press. Every gap over 0.1 s has a reason in words, or honestly "unknown".

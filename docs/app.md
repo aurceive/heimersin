@@ -32,7 +32,10 @@ when its skills or bursts are not those of round 2; normal attacks and dashes ar
 
 A press, a hit or a bonus can be chosen; the panel under the lanes (`why.js`) says what it did and why. The numbers come from the recorder of the engine (`attach_ledger`): the stats are those
 of the moment the hit took them, not of the moment it landed, and a bonus is listed only if the hit uses what it gives. "Set off by" is the press that began the chain, not the owner of the
-hit: Xingqiu's rain swords come from the attack of whoever is on the field. A lunar reaction is made of the damage of several characters, so it has no stats of its own.
+hit: Xingqiu's rain swords come from the attack of whoever is on the field. A lunar reaction is made of the damage of several characters, so it has no stats of its own. An effect that a new cast prolongs belongs to the last cast that did so.
+
+The keys of a rotation and the blocks of its timeline light up each other (`link.js`): the engine tells for every press which action of the text it is, counted from the start (`place` in `line`).
+The page counts the same way (`placesOf`), so a change of how `attack:3` or `burst?` is unfolded has to be made in both.
 
 **The bonuses,** in the fold under the lanes, has three limits:
 
