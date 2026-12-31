@@ -477,12 +477,12 @@ function toStellar(code, team) {
 // The six rounds in one text. Without marks it is played in every round. A line that begins with "1:" or "2-6:" begins the text of these rounds, and it lasts to
 // the next mark, so "2:" alone means the second round and all after it.
 
-const MARK = /^[^\S\n]*([1-6])(?:\s*[-–]\s*[1-6])?[^\S\n]*:[^\S\n]*/gm;
-/** The parts of a text: [{from, mark, body}], together the same text. A part without a mark has none. */
+const MARK = /^[^\S\n]*([1-6])(?:\s*[-–]\s*([1-6]))?[^\S\n]*:[^\S\n]*/gm;
+/** The parts of a text: [{from, to, mark, body}], together the same text. A part without a mark has none, and `to` is only there if the mark names it. */
 function sectionsOf(text) {
   const marks = [...text.matchAll(MARK)], out = [];
   if (!marks.length || marks[0].index) out.push({from: 0, mark: '', body: text.slice(0, marks[0]?.index)});
-  marks.forEach((m, i) => out.push({from: m[1] - 1, mark: m[0], body: text.slice(m.index + m[0].length, marks[i + 1]?.index)}));
+  marks.forEach((m, i) => out.push({from: m[1] - 1, to: m[2] && m[2] - 1, mark: m[0], body: text.slice(m.index + m[0].length, marks[i + 1]?.index)}));
   return out;
 }
 /** Six rounds out of a text, each part read by `read`. */
@@ -490,8 +490,57 @@ function spread(text, read) {
   const list = sectionsOf(text).filter((x, i, all) => x.mark || x.body.trim() || all.length === 1).map(x => ({from: x.from, code: read(x.body)}));
   return Array.from({length: 6}, (_, r) => (list.filter(x => x.from <= r).sort((a, b) => a.from - b.from).at(-1) || list[0]).code);
 }
+/** What is wrong with the marks of a text, in words: rounds nobody wrote, rounds written twice, and marks that name no rounds. */
+function notesOfMarks(text) {
+  const list = sectionsOf(text).filter(x => x.mark), one = (a, b) => a === b ? T('Round {0}', a + 1) : T('Rounds {0}–{1}', a + 1, b + 1), out = [];
+  for (const m of text.matchAll(/^[^\S\n]*(\d+(?:\s*[-–]\s*\d+|\+)?)[^\S\n]*:/gm)) { const [, a, b] = /^([1-6])(?:\s*[-–]\s*([1-6]))?$/.exec(m[1]) || []; if (!a || b < a) out.push(T('“{0}:” names no rounds. Write a round from 1 to 6, or two such as “2-6:”', m[1])); }
+  if (out.length) return out;
+  const v = [...list].sort((x, y) => x.from - y.from);
+  v.forEach((x, i) => {
+    const next = v[i + 1]?.from ?? 6, end = x.to ?? x.from;
+    if (next === x.from) out.push(T('{0}: written twice, the last text is played', one(next, next)));
+    else if (x.to !== undefined && end >= next) out.push(T('{0}: written twice, the last text is played', one(next, end)));
+    else if (x.to !== undefined && end + 1 < next) out.push(T('{0}: not written, so the text above is played', one(end + 1, next - 1)));
+  });
+  return out;
+}
+/**
+ * Marks are whole: they are not edited letter by letter, or a lost colon would join two rounds into one. What to do with an edit of the text from `a` to `b`:
+ * nothing (let it happen), {stop: true}, or {a, b}, the place where it happens instead. A mark that is selected as a whole can be replaced, and one with no text
+ * after it can be deleted.
+ */
+function besideMarks(text, a, b, type, data = '') {
+  let at = 0;
+  const marks = sectionsOf(text).map(x => { const s = at, e = s + x.mark.length; at = e + x.body.length; return {s, e, end: at, mark: x.mark, bare: !x.body.trim()}; }).filter(x => x.mark);
+  if (!marks.length || /^history/.test(type)) return null;
+  if (/^insert/.test(type) && new RegExp(MARK.source, 'm').test(data)) return a === b && sectionsOf(data).some(x => x.mark && !x.from) ? {a: 0, b: text.length} : null; // a whole rotation is pasted
+  if (a === b) {
+    const inside = marks.find(x => a >= x.s && a < x.e), after = marks.find(x => a === x.e), next = marks.find(x => a < x.s && !text.slice(a, x.s).trim());
+    const drop = x => ({a: Math.max(0, x.s - 1), b: x.s ? x.e : Math.min(text.length, x.e + 1)});
+    if (/^insert/.test(type)) return inside && !(a === inside.s && /Line|Paragraph/.test(type)) ? {a: inside.e, b: inside.e} : null;
+    if (/Backward/.test(type)) {
+      if (inside || after) return (inside || after).bare ? drop(inside || after) : {stop: true};
+      const own = marks.find(x => a > x.e && a <= x.end);
+      return /Line/.test(type) && own && !text.slice(own.e, a).includes('\n') ? {a: own.e, b: a} : null;
+    }
+    if (!/Forward/.test(type)) return null;
+    if (inside) return {stop: true};
+    if (!next || !/Content|Word/.test(type)) return null;
+    // blank lines above the mark can go one by one, the last line break stays
+    return next.bare ? drop(next) : type === 'deleteContentForward' && text.slice(a, next.s) !== '\n' ? null : {stop: true};
+  }
+  const put = /^insert/.test(type);
+  let from = a, to = b;
+  for (const x of marks) {
+    if (from >= x.s && to < x.e) return put ? {a: x.e, b: x.e} : {stop: true}; // only a piece of the mark
+    if (from > x.s && from < x.e) from = x.e;
+    if (to > x.s && to < x.e) to = x.s;
+    if (to === x.s && from < x.s && (put || from && text[from - 1] !== '\n')) to--; // the line break stays, or the mark would end up inside a line
+  }
+  return from === a && to === b ? null : from === to && !put ? {stop: true} : {a: from, b: to};
+}
 function readRounds(text, team) {
-  const notes = [];
+  const notes = notesOfMarks(text);
   return {rounds: spread(text, s => { const r = fromStellar(s, team); for (const n of r.notes) if (!notes.includes(n)) notes.push(n); return r.code; }), notes};
 }
 /** Equal rounds in a row, cut also where `splits` says: [{from, to}]. */

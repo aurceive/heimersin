@@ -203,6 +203,16 @@ function showKeys() {
   for (const x of document.querySelectorAll('.whole .keys')) x.hidden = +x.dataset.from !== atRound;
   for (const x of document.querySelectorAll('.whole .round-part')) x.classList.toggle('now', x.id === `ed-round${atRound}-box`);
 }
+/** The marks of rounds are put and taken away whole. The browser edits the text itself, so its own undo keeps working. */
+function keepMarks(e, area) {
+  const data = e.data ?? e.dataTransfer?.getData('text/plain') ?? '', to = besideMarks(area.value, area.selectionStart, area.selectionEnd, e.inputType, data);
+  if (!to) return;
+  if (e.cancelable) e.preventDefault();
+  if (to.stop) return;
+  area.setSelectionRange(to.a, to.b);
+  if (!e.cancelable) return; // a phone's keyboard goes on from the new place
+  if (/^insert(LineBreak|Paragraph)/.test(e.inputType)) document.execCommand('insertLineBreak'); else if (/^insert/.test(e.inputType)) document.execCommand('insertText', false, data); else document.execCommand('delete');
+}
 /** The whole rotation: the blocks of its parts and one text for all of them. */
 function rotationField() {
   const keys = ed.model.characters.map(x => x.key), id = 'ed-whole', own = [ed.id, idNow(ed.model), id].join(), area = {}, ink = {}, parts = h('div', {class: 'round-parts'}), bars = h('div', {class: 'part-keys'}), rounds = () => ed.model.rounds, stamp = () => rounds().join('\n');
@@ -242,6 +252,7 @@ function rotationField() {
       draw();
     }}, s => inkedRounds(s, x => k === 'gcsl' ? inkOfGcsl(x) : inkOf(x, keys), keys));
     area[k] = f.area;
+    f.area.addEventListener('beforeinput', e => keepMarks(e, f.area));
     ink[k] = f.paint;
     return h('div', {class: 'look'}, lookHead(name, k === 'stellar' && [short, tool('copy', T('Copy the rotation in the notation of Stellar'), () => copyRotation(area.stellar.value), {id: id + '-copy'})]), f.box);
   };
