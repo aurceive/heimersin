@@ -7,7 +7,7 @@ const KEYBOARD = [['skill', 'E', 'KeyE'], ['skill[hold=1]', 'E↓', ''], ['burst
 const ONLY = {kaedeharakazuha: [['high_plunge', 'P', 'KeyP']]};
 const keyboard = who => [...KEYBOARD, ...who.flatMap(k => ONLY[k] || [])];
 // What a round is shown as: any of the three, at least one. They are three looks at the same gcsl text.
-const LOOKS = [['blocks', 'Blocks'], ['stellar', 'Stellar'], ['gcsl', 'gcsl']];
+const LOOKS = [['blocks', 'Blocks'], ['stellar', 'Short'], ['gcsl', 'gcsl']];
 let looks = LOOKS.map(x => x[0]).filter(k => (localStorage.getItem('rotation:looks') ?? 'blocks,stellar').split(',').includes(k));
 if (!looks.length) looks = ['blocks', 'stellar'];
 /** The switches of the three looks, for the bar above the rounds. */
@@ -18,18 +18,30 @@ const looksBar = (redraw = drawEditor) => h('div', {class: 'toggles', role: 'gro
   redraw();
 }}, T(name))));
 
-/** Copy a round as text in the notation of Stellar. */
+/** Copy a round as text in the short notation. */
 const copyRotation = (rounds, keys) => guard(async () => {
   if (!restSame(rounds)) throw new Error(T('Rounds 2–6 differ here, and the text of a rotation has only the first round and the rest. Copy the gcsim config instead.'));
   const s = rotationText(rounds, keys);
-  if (s === null) throw new Error(T('This round has something that Stellar has no words for, so it is written only in gcsl.'));
+  if (s === null) throw new Error(T('This round has something that the short notation has no words for, so it is written only in gcsl.'));
   await navigator.clipboard.writeText(s);
-  say(T('The rotation is copied in the notation of Stellar.'));
+  say(T('The rotation is copied in the short notation.'));
 })();
-const copyRound = s => guard(async () => { await navigator.clipboard.writeText(s); say(T('The round is copied in the notation of Stellar.')); })();
+const copyRound = s => guard(async () => { await navigator.clipboard.writeText(s); say(T('The round is copied in the short notation.')); })();
+/** Copy the rotation the way Stellar Optimizer understands it. If something had to be written differently or in two texts, a window says so first. */
+const copyForStellar = (rounds, keys) => guard(async () => {
+  const none = rounds.findIndex(c => !c.trim());
+  if (none >= 0) throw new Error(T('Nothing is copied: round {0} is empty.', none + 1));
+  const {texts, notes, lost} = forStellar(rounds, keys);
+  if (lost) throw new Error(T('Nothing is copied: Stellar Optimizer has no words for “{0}”.', lost));
+  if (texts.length === 1 && !notes.length) { await navigator.clipboard.writeText(texts[0]); return say(T('The rotation is copied for Stellar Optimizer.')); }
+  const names = texts.length > 1 ? [T('First rotation'), T('The rotation there')] : [T('The rotation there')];
+  dialog(dialogHead(T('For Stellar Optimizer')), h('p', {class: 'dim'}, notes.length ? T('Some of this is written differently there. The text was not tried in Stellar Optimizer itself.') : T('The first rotation has a field of its own there, so there are two texts.')), notes.length > 0 && h('ul', {class: 'notes small'}, notes.map(s => h('li', {}, s))),
+    texts.map((s, i) => h('div', {class: 'stack'}, h('div', {class: 'look-head'}, h('b', {}, names[i]), h('button', {type: 'button', id: 'for-stellar-' + i, class: i ? '' : 'main', onclick: guard(async () => { await navigator.clipboard.writeText(s); say(T('The text is copied.')); })}, icon('copy'), T('Copy'))), texts.length > 1 && !i && h('p', {class: 'dim small'}, T('Its field is “First rotation only”.')), h('textarea', {rows: 3, readonly: true, spellcheck: 'false', 'aria-label': names[i]}, s))));
+  $('for-stellar-0').focus();
+})();
 /** The name of a text look and what can be done with the text. */
 const lookHead = (name, ...tools) => h('div', {class: 'look-head'}, h('span', {class: 'dim small'}, name), tools);
-const copyTool = (id, text) => tool('copy', T('Copy the round in the notation of Stellar'), () => copyRound(text()), {id});
+const copyTool = (id, text) => tool('copy', T('Copy the round in the short notation'), () => copyRound(text()), {id});
 
 const spots = {}; // the turn that new actions go to, by field: a path in the tree; the last turn if there is none
 const written = {}; // {stamp, starts, texts, notes}: Stellar texts as they were typed, by rotation; good while the rounds are still what was read from them
@@ -160,7 +172,7 @@ function roundField(from, to) {
   const cutAct = (path, j) => { put(v => { placeOf(v, path).node.acts.splice(j, 1); }); ($(`${id}-a${path}-${j}`) || $(`${id}-a${path}-${j - 1}`) || $(id + '-box')?.querySelector('.act') || $(id + '-box'))?.focus({preventScroll: true}); };
   const actMenu = (b, path, j, a, n) => {
     const x = partsOf(a), acts = f => put(v => { f(placeOf(v, path).node.acts); }), set = y => acts(v => { v[j] = joinParts({...x, ...y}); });
-    openMenu(b, [...x?.w === 'attack' ? Array.from({length: Math.max(6, x.n)}, (_, k) => ({text: T('N') + (k + 1), now: x.n === k + 1, on: () => set({n: k + 1})})) : [],
+    openMenu(b, [...x?.w === 'attack' ? Array.from({length: Math.max(6, x.n)}, (_, k) => ({text: 'N' + (k + 1), now: x.n === k + 1, on: () => set({n: k + 1})})) : [],
       ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft && !x.time && !x.gate, on: () => set({soft: !x.soft || !!x.time || !!x.gate, time: '', gate: ''})}, {text: T('Wait until it is ready, at most…'), now: !!x.time, on: () => askWait(x.time || '1', time => set({soft: true, time, gate: ''}))}, {text: T('Only while another cooldown lasts…'), now: !!x.gate && !isRounds(x.gate), on: () => askRest(keys, restOf(x.gate) || nextCast(tree(), path, j), gate => set({soft: true, time: '', gate}))}, {text: T('Only in some rounds…'), now: isRounds(x.gate), on: () => askRounds(isRounds(x.gate) ? x.gate : 'odd', gate => set({soft: true, time: '', gate}))}] : [], null,
       ...j > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => stepAct(path, j, j - 1)}] : [], ...j < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => stepAct(path, j, j + 1)}] : [],
       {icon: 'bin', text: T('Remove'), bad: true, on: () => cutAct(path, j)}], {label: sign(a)[1]});
@@ -223,7 +235,7 @@ function showKeys() {
   for (const x of document.querySelectorAll('.whole .keys')) x.hidden = +x.dataset.from !== atRound;
   for (const x of document.querySelectorAll('.whole .round-part')) x.classList.toggle('now', x.id === `ed-round${atRound}-box`);
 }
-/** Take the rotation from the clipboard in place of the one on the screen, in the notation of Stellar or in gcsl. */
+/** Take the rotation from the clipboard in place of the one on the screen, in the short notation or in gcsl. */
 async function pasteRotation() {
   const e = ed, keys = e.model.characters.map(x => x.key);
   const take = async text => {
@@ -258,7 +270,7 @@ function plainGcsl(text, keys) {
 function rotationField() {
   const keys = ed.model.characters.map(x => x.key), id = 'ed-whole', own = [ed.id, idNow(ed.model), id].join(), parts = h('div', {class: 'round-parts'}), bars = h('div', {class: 'part-keys'}), rounds = () => ed.model.rounds, stamp = () => rounds().join('\n');
   const simple = rounds().every(treeOf), on = k => looks.includes(k) || k === 'gcsl' && !simple, groups = partsNow(), starts = groups.map(g => g.from), fields = {};
-  const notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true}), ours = h('p', {class: 'dim small', hidden: true}); // `ours`: a wait after "?", which Stellar itself drops with its whole word
+  const notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true});
   const draw = () => {
     if (!on('blocks')) return;
     const made = groups.map(g => roundField(g.from, g.to));
@@ -267,16 +279,16 @@ function rotationField() {
     bars.replaceChildren(...made.map(x => x.bar).filter(Boolean));
     queueMicrotask(showKeys);
   };
-  const tell = list => { const w = /\?[\d.]+f?/.exec(stamp())?.[0], g = /\w*\?\((?:[^()>]*>[^()]*|odd|even|[\d,]+)\)|\{if (?:odd|even|[\d,]+):/.exec(rounds().map(s => toStellar(s, keys) || '').join('\n'))?.[0]; ours.hidden = !w && !g; ours.textContent = w ? T('A wait such as “{0}” works only here. Stellar Optimizer leaves out the whole action, so write “?” there.', w) : g ? (g[0] === '{' ? T('A condition such as “{0}” works only here, not in Stellar Optimizer.', g + ' …}') : T('A condition such as “{0}” works only here. For Stellar Optimizer write “?” instead.', g)) : ''; notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
+  const tell = list => { notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
   const texts = k => fields[k].map(f => f.area.value), showShort = () => { short.hidden = texts('stellar').every(s => shorten(s, keys) === s); };
-  const short = h('button', {type: 'button', id: id + '-short', class: 'quiet small', hidden: true, title: T('Folds the repeats: CA D CA D becomes 2[CA D]'), onclick: () => {
+  const short = h('button', {type: 'button', id: id + '-short', class: 'quiet small', hidden: true, title: T('CA D CA D becomes 2[CA D]'), onclick: () => {
     // as if it was typed, so that Ctrl+Z in the field brings the long text back
     const type = (e, s) => { e.focus(); e.select(); if (!document.execCommand('insertText', false, s)) { e.value = s; e.dispatchEvent(new Event('input')); } };
     const done = fields.stellar.map(f => [f.area, f.area.value, shorten(f.area.value, keys)]).filter(([, long, s]) => s !== long);
     for (const [e, , s] of done) type(e, s);
     // the rotation is the same, so the undo of the team knows nothing about it
-    say(T('The notation is shortened.'), T('Undo'), () => { for (const [e, long, s] of done) if (e.isConnected && e.value === s) type(e, long); });
-  }}, T('Shorten the notation'));
+    say(T('The repeats are folded.'), T('Undo'), () => { for (const [e, long, s] of done) if (e.isConnected && e.value === s) type(e, long); });
+  }}, T('Fold the repeats'));
   /** Put a text into a field and color it. */
   const fill = (f, s) => { f.area.value = f.first = s; f.paint(); };
   // what could not be read stays in the text, or a typo in a name would take the whole turn away
@@ -284,7 +296,7 @@ function rotationField() {
     const w = written[own], kept = w?.stamp === stamp() && w.starts + '' === starts + '', made = kept ? w.texts : starts.map(r => toStellar(rounds()[r], keys));
     fields.stellar.forEach((f, i) => { fill(f, made[i] ?? ''); f.area.readOnly = made[i] === null; });
     showShort();
-    tell(kept ? w.notes : made.includes(null) ? [T('This round has something that Stellar has no words for, so it is written only in gcsl.')] : []);
+    tell(kept ? w.notes : made.includes(null) ? [T('This round has something that the short notation has no words for, so it is written only in gcsl.')] : []);
   };
   const gcsl = () => fields.gcsl.forEach((f, i) => fill(f, rounds()[starts[i]]));
   const read = (k, list) => { if (k === 'gcsl') return {codes: list.map(oneLine), notes: []}; const v = list.map(s => fromStellar(s, keys)); return {codes: v.map(x => x.code), notes: [...new Set(v.flatMap(x => x.notes))]}; };
@@ -335,7 +347,7 @@ function rotationField() {
       else if (/^Arrow(Up|Left)$/.test(e.key) && start) leave(e, i - 1, true);
       else if (/^Arrow(Down|Right)$/.test(e.key) && end) leave(e, i + 1, false);
     };
-    const {from, to} = groups[i], name = `${T('Rotation text')}, ${k === 'gcsl' ? 'gcsl' : 'Stellar'}` + (groups.length > 1 ? `, ${roundsName(from, to)}` : '');
+    const {from, to} = groups[i], name = `${T('Rotation text')}, ${k === 'gcsl' ? 'gcsl' : T('the short notation')}` + (groups.length > 1 ? `, ${roundsName(from, to)}` : '');
     const f = inkField({id: `${id}-${k}-${i}`, rows: 1, spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': name, onfocus: () => { atRound = from; showKeys(); }, onkeydown: press, oninput: typing}, s => inked(k === 'gcsl' ? inkOfGcsl(s) : inkOf(s, keys), keys));
     return f;
   };
@@ -344,11 +356,11 @@ function rotationField() {
     return h('div', {class: 'look'}, lookHead(name, ...tools), h('div', {class: 'glued'}, fields[k].map((f, i) => h('div', {class: 'glued-part'}, groups.length > 1 && h('span', {class: 'glued-round', 'aria-hidden': 'true', title: roundsName(groups[i].from, groups[i].to), onclick: () => f.area.focus()}, groups[i].from === groups[i].to ? groups[i].from + 1 : `${groups[i].from + 1}–${groups[i].to + 1}`), f.box))));
   };
   const paste = tool('paste', T('Replace the whole rotation with the copied one'), guard(pasteRotation), {id: id + '-paste'});
-  const shown = [on('stellar') && look('stellar', 'Stellar', short, tool('copy', T('Copy the rotation in the notation of Stellar'), () => copyRotation(rounds(), keys), {id: id + '-copy'}), paste), on('gcsl') && look('gcsl', 'gcsl', !on('stellar') && paste)].filter(Boolean);
+  const shown = [on('stellar') && look('stellar', T('Short notation'), short, tool('copy', T('Copy the rotation in the short notation'), () => copyRotation(rounds(), keys), {id: id + '-copy'}), paste, h('button', {type: 'button', id: id + '-for-stellar', class: 'quiet small', title: T('Copies the rotation the way Stellar Optimizer understands it'), onclick: () => copyForStellar(rounds(), keys)}, T('Copy for Stellar'))), on('gcsl') && look('gcsl', 'gcsl', !on('stellar') && paste)].filter(Boolean);
   if (fields.gcsl) gcsl();
   if (fields.stellar) stellar();
   draw();
-  return h('section', {class: 'card whole', 'aria-label': T('Rotation')}, on('blocks') && [parts, bars], shown.length > 0 && h('div', {class: 'looks'}, shown), fields.stellar && [notes, ours]);
+  return h('section', {class: 'card whole', 'aria-label': T('Rotation')}, on('blocks') && [parts, bars], shown.length > 0 && h('div', {class: 'looks'}, shown), fields.stellar && notes);
 }
 
 /** A round, or several equal ones, as it is read: a press on a key only shows it on the timeline. In the looks chosen for the editor. */
@@ -361,10 +373,10 @@ function readRound(model, {from, to}, href) {
     const branch = (b, name) => h('div', {class: 'branch'}, h('span', {class: 'branch-name'}, name), x[b].length ? blocks(x[b], `${path}.${b}.`) : h('span', {class: 'dim small'}, T('nothing')));
     return h('div', {class: 'when'}, h('span', {class: 'when-head'}, h('b', {}, T(x.loop ? 'While' : 'If')), condition(x.loop || x.when, model.characters)), x.loop ? branch('body', T('repeat')) : [branch('then', T('then')), branch('els', T('otherwise'))]);
   });
-  const stellar = looks.includes('stellar') && toStellar(code, keys), text = (name, s, list) => h('div', {class: 'look'}, lookHead(name, name === 'Stellar' && copyTool(`read-copy${from}`, () => s)), h('code', {}, inked(list, keys)));
+  const stellar = looks.includes('stellar') && toStellar(code, keys), text = (name, s, list) => h('div', {class: 'look'}, lookHead(name, list !== null && name !== 'gcsl' && copyTool(`read-copy${from}`, () => s)), h('code', {}, inked(list, keys)));
   const gcsl = looks.includes('gcsl') || !tree && (looks.includes('blocks') || stellar === null);
   return oneStop(asRounds(h('section', {class: 'card round'}, h('h3', {}, title), tree && looks.includes('blocks') && h('div', {class: 'turns'}, blocks(tree)),
-    (stellar || gcsl) && h('div', {class: 'looks'}, stellar && text('Stellar', stellar, inkOf(stellar, keys)), gcsl && text('gcsl', code, inkOfGcsl(code)))), from, to, () => code));
+    (stellar || gcsl) && h('div', {class: 'looks'}, stellar && text(T('Short notation'), stellar, inkOf(stellar, keys)), gcsl && text('gcsl', code, inkOfGcsl(code)))), from, to, () => code));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -494,7 +506,7 @@ function useReady(x, {take}) {
 /** Take only the rotation from a config of the same team: its other rotations and the gear stay. */
 function importRotation() {
   const e = ed, names = m => m.characters.map(x => x.key).sort().join();
-  takeDialog(T('Import a rotation'), T('The notation of Stellar for this team, or a whole gcsim config. It goes into the chosen rotation. The gear and the other rotations stay.'), v => {
+  takeDialog(T('Import a rotation'), T('The short notation for this team, or a whole gcsim config. It goes into the chosen rotation. The gear and the other rotations stay.'), v => {
     if (ed !== e) return;
     if (names(v.model) !== names(e.model)) throw new Error(T('This is a rotation of another team: {0}.', teamNames(v.model.characters.map(x => x.key))));
     change(m => bring(m, m => { m.rounds = unpack(v.model).rounds; }));
@@ -513,7 +525,7 @@ function beginRotation() {
   }).catch(err => say(err.message));
   return h('section', {class: 'card begin'}, h('div', {class: 'begin-in'},
     way('first', [line(0, 84), line(1, 64), line(2, 48)], T('Find a rotation'), T('The search plays thousands of rotations in this browser and keeps the best.'), searchEdited),
-    h('div', {class: 'ways'}, way('tall-way', h('span', {class: 'turns'}, few.map((k, i) => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), (i ? [T('N') + 2, T('C')] : [T('E'), 'Q']).map(t => h('span', {class: 'act'}, t))))), T('Write it myself'), T('Characters and keys, press by press.'), () => { e.writing = true; drawEditor(); $('ed-round0-box')?.focus(); }),
-      way('tall-way', h('span', {class: 'turns'}, keys.map(k => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), h('span', {class: 'act'}, T('E')), h('span', {class: 'act'}, 'Q' + '?')))), T('Everyone uses skill and burst'), T('A simple start to change later.'), () => change(m => bring(m, m => { m.rounds = m.rounds.map(() => write(keys.map(k => ({who: k, acts: ['skill', 'burst?']})))); })))),
-    way('', icon('download'), T('Paste a rotation'), T('In the notation of Stellar for this team, or a whole gcsim config.'), several(ed.model) ? importRotation : importHere), box));
+    h('div', {class: 'ways'}, way('tall-way', h('span', {class: 'turns'}, few.map((k, i) => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), (i ? ['N2', 'C'] : ['E', 'Q']).map(t => h('span', {class: 'act'}, t))))), T('Write it myself'), T('Characters and keys, press by press.'), () => { e.writing = true; drawEditor(); $('ed-round0-box')?.focus(); }),
+      way('tall-way', h('span', {class: 'turns'}, keys.map(k => h('span', {class: 'turn', style: tint(k, keys)}, face(k, 'round'), h('span', {class: 'act'}, 'E'), h('span', {class: 'act'}, 'Q' + '?')))), T('Everyone uses skill and burst'), T('A simple start to change later.'), () => change(m => bring(m, m => { m.rounds = m.rounds.map(() => write(keys.map(k => ({who: k, acts: ['skill', 'burst?']})))); })))),
+    way('', icon('download'), T('Paste a rotation'), T('In the short notation for this team, or a whole gcsim config.'), several(ed.model) ? importRotation : importHere), box));
 }

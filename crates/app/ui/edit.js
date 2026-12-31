@@ -139,8 +139,8 @@ function sign(a) {
   if (!w) return [a, a];
   const [t, name] = keyName({action: w, params: Object.fromEntries((p || '').split(',').filter(Boolean).map(x => x.split('=')))});
   const seal = p?.match(/unseal=(\w+)/)?.[1];
-  const label = seal && isNaN(seal) ? `${T('E')}→${character(seal).name}` : t;
-  return [label + (n > 1 ? (w === 'attack' ? '' : '×') + n : '') + (isRounds(gate) ? `?(${gate === 'odd' || gate === 'even' ? T(gate) : roundsText(gate)})` : rest ? `?(${character(rest.who).name} ${T(rest.w === 'skill' ? 'E' : 'Q')}>${timeOf(rest.f)})` : soft ? '?' + time : ''), gate ? T('{0}, only if ready and {1}', name, gateInWords(gate)) : seal ? T('Skill, seal {0}', isNaN(seal) ? character(seal).name : seal) : time ? T('{0}, if ready within {1} s', name, secondsOf(time)) : soft ? T('{0}, only if ready', name) : name];
+  const label = seal && isNaN(seal) ? `E→${character(seal).name}` : t;
+  return [label + (n > 1 ? (w === 'attack' ? '' : '×') + n : '') + (isRounds(gate) ? `?(${roundsText(gate)})` : rest ? `?(${character(rest.who).name} ${rest.w === 'skill' ? 'E' : 'Q'}>${timeOf(rest.f)})` : soft ? '?' + time : ''), gate ? T('{0}, only if ready and {1}', name, gateInWords(gate)) : seal ? T('Skill, seal {0}', isNaN(seal) ? character(seal).name : seal) : time ? T('{0}, if ready within {1} s', name, secondsOf(time)) : soft ? T('{0}, only if ready', name) : name];
 }
 
 /** The same in every rotation of the team and in what is saved of it, for a character who leaves. */
@@ -464,7 +464,7 @@ function chooseSets(x) {
 /** Take the whole team from a link, a file or a config. */
 function importHere() {
   const e = ed;
-  takeDialog(T('Import a rotation or a team'), T('A rotation in the notation of Stellar replaces only the rotation. A link, a file or a gcsim config replaces the team too. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => { if (v.notes) { bring(m, m => { m.rounds = unpack(v.model).rounds; }); return; } delete m.rotations; Object.assign(m, unpack(v.model)); }); const told = v.notes || v.told; if (told?.length) say(told.join('. ')); }, e.model);
+  takeDialog(T('Import a rotation or a team'), T('A rotation in the short notation replaces only the rotation. A link, a file or a gcsim config replaces the team too. You can undo this.'), v => { if (ed !== e) return; if (v.lag) e.lag = v.lag; if (!e.name && v.name) e.name = v.name; change(m => { if (v.notes) { bring(m, m => { m.rounds = unpack(v.model).rounds; }); return; } delete m.rotations; Object.assign(m, unpack(v.model)); }); const told = v.notes || v.told; if (told?.length) say(told.join('. ')); }, e.model);
 }
 /** All the characters at once. Those who stay keep their gear, and a new one takes over the turns of the one they replace. */
 function chooseTeam() {

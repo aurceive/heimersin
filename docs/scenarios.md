@@ -41,13 +41,14 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 31 | Choose a weapon by what it does to the team's damage | the team page | 3: the weapon, Order by team damage, the new one |
 | 31 | Move along the fight | a team with a rotation | 1: a drag of the lanes or of the strip |
 | 32 | Move one action of a round, within a turn or into another | the Rotation tab | 1: a drag; on a touch screen 2 per step: the action, Move earlier or Move later, and only within its turn |
-| 33 | Make a team out of a rotation written in the notation of Stellar | My teams | 2: Import a team, Import (the text is pasted) |
+| 33 | Make a team out of a rotation in the short notation or that of Stellar | My teams | 2: Import a team, Import (the text is pasted) |
 | 34 | Change a rotation and keep the version before it too | the Rotation tab, after the edits | 1: Save as new |
 | 35 | Go back to the saved version of a rotation | the Rotation tab | 1: Discard |
 | 36 | Play a burst only while the rotation would wait for another skill | the Rotation tab | 3 after the burst is there: its key, Only while another cooldown lasts, Done (the next character's skill and 0.5 s are filled in) |
 | 37 | Set the first round apart from the rest | the Rotation tab, one text for all rounds | 1: Separate first round; or an empty line in the text |
 | 38 | Replace the whole rotation with a copied one | the Rotation tab | 1: the paste button beside the copy button |
 | 39 | Use a burst only in some rounds, such as every second | the Rotation tab | 3: its key, Only in some rounds, Done (odd rounds are filled in); or 1 in How often to burst |
+| 40 | Take a rotation to Stellar Optimizer | the Rotation tab | 1: Copy for Stellar; 2 if something is written differently there: Copy in the window; 3 with a first round apart, which has a field of its own there |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

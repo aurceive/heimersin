@@ -54,7 +54,7 @@ function cleanModel(m) {
   const rotations = some.filter(r => !r.rounds).length === 1 && new Set(some.map((r, i) => r.id || 'r' + i)).size === some.length && {rotations: some};
   return {characters, rounds: clean(m.rounds), ...rotations, dry: m.dry === true, ...typeof m.game === 'string' && /^\d+\.\d+( v\d+)?$/.test(m.game) && {game: m.game}};
 }
-/** A team out of a rotation in the notation of Stellar: the characters it names, in the gear they join a team with. Nothing if the text is something else. */
+/** A team out of a rotation in the short notation: the characters it names, in the gear they join a team with. Nothing if the text is something else. */
 async function teamOfStellar(text) {
   if (notStellar(text)) return;
   const keys = [...new Set(textsIn(text).flatMap(x => inkOf(x, meta.characters.map(y => y.key))).filter(x => x.kind === 'name').map(x => x.who))], {rounds, notes} = readRounds(text, keys);
@@ -63,7 +63,7 @@ async function teamOfStellar(text) {
   const characters = await Promise.all(keys.map(async k => { const x = await gearFor(k); if (geared(k)) wearMine(x); return x; }));
   return {name: '', lag: null, told: notes, model: pack({characters, rounds, dry: false})};
 }
-/** A link, the text of a file or a gcsim config: {name, lag, model}. With a team `into`, a rotation in the notation of Stellar too. */
+/** A link, the text of a file or a gcsim config: {name, lag, model}. With a team `into`, a rotation in the short notation too. */
 async function readTeam(text, into) {
   text = text.trim();
   const keys = into?.characters.map(x => x.key);
@@ -84,7 +84,7 @@ async function readTeam(text, into) {
 const shareItems = x => [
   {icon: 'link', text: T('Copy a link to the team'), on: guard(async () => { await navigator.clipboard.writeText(await linkOf(x)); say(T('The link is copied. The whole team is inside it.')); })},
   {icon: 'upload', text: T('Save as a file'), on: () => saveFile(JSON.stringify(parcel(x), null, 1), x.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') + '.team.json')},
-  ...finished(x) ? [{icon: 'copy', text: T('Copy the rotation in the notation of Stellar'), on: () => { const m = unpack(x.model); copyRotation(m.rounds, m.characters.map(y => y.key)); }}, {icon: 'copy', text: T('Copy the gcsim config'), on: guard(() => copyText(x.model))}] : []];
+  ...finished(x) ? [{icon: 'copy', text: T('Copy the rotation in the short notation'), on: () => { const m = unpack(x.model); copyRotation(m.rounds, m.characters.map(y => y.key)); }}, {icon: 'copy', text: T('Copy for Stellar'), on: () => { const m = unpack(x.model); copyForStellar(m.rounds, m.characters.map(y => y.key)); }}, {icon: 'copy', text: T('Copy the gcsim config'), on: guard(() => copyText(x.model))}] : []];
 
 /** The window that takes a team in any of the three forms, or a rotation for the team `into`. `on` gets it. */
 function takeDialog(title, note, on, into) {
@@ -102,7 +102,7 @@ const keepTeam = async (v, name) => {
   go(deskLink(id));
   if (v.told?.length) say(v.told.join('. '));
 };
-const importTeam = () => takeDialog(T('Import a team'), T('Paste a rotation in the notation of Stellar, a link to a team, the text of a team file or a gcsim config, or choose a file. A rotation makes a team of the characters it names.'), v => keepTeam(v, v.name || character(v.model.characters[0].key).name));
+const importTeam = () => takeDialog(T('Import a team'), T('Paste a rotation in the short notation, a link to a team, the text of a team file or a gcsim config, or choose a file. A rotation makes a team of the characters it names.'), v => keepTeam(v, v.name || character(v.model.characters[0].key).name));
 
 /** A team from a link is shown first and kept only when asked, so that opening the link twice makes no copies. */
 async function pageTake(code) {

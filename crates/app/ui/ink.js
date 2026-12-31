@@ -1,12 +1,12 @@
 'use strict';
-// The colors of a rotation written as text, in the notation of Stellar and in gcsl: a name has the color of its character, what cannot be read is
+// The colors of a rotation written as text, in the short notation and in gcsl: a name has the color of its character, what cannot be read is
 // underlined. A text is cut into pieces {kind, text, who} that together are the same text, letter by letter. Only looks depend on this: the
 // meaning is read in stellar.js, and the pieces follow its rules. Uses pieces of stellar.js and base.js when called.
 //
 // Kinds: name, cast (a skill or a burst), act, times ("3" of "3[N1 CA]"), mark (brackets and signs), arrow, key (if, while), cond, note, bad (cannot be read),
 // off (left out because of it), space.
 
-/** The pieces of a text in the notation of Stellar. */
+/** The pieces of a text in the short notation. */
 function inkOf(text, team) {
   /** Where what belongs to the "?" at `j` ends: a wait or a condition. */
   const asked = j => { WITHIN.lastIndex = j + 1; return gateEnd(text, j + 1) || j + 1 + (WITHIN.exec(text)?.[0].length || 0); };
@@ -78,7 +78,7 @@ function inkOfGcsl(text) {
 /** The pieces as elements for the page. */
 const inked = (list, team) => list.map(x => x.kind === 'space' ? x.text : h('span', {class: 'ink-' + x.kind, style: x.who && ['name', 'cast'].includes(x.kind) && tint(x.who, team)}, x.text));
 
-/** A round to read: in the notation of Stellar, or in gcsl if it has no words for it. `team` are the keys in the order of the seals. */
+/** A round to read: in the short notation, or in gcsl if it has no words for it. `team` are the keys in the order of the seals. */
 function roundText(code, team) {
   const s = toStellar(sealNames(code, team.map(key => ({key}))), team);
   return s === null ? inked(inkOfGcsl(code), team) : inked(inkOf(s, team), team);

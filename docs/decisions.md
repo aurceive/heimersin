@@ -91,27 +91,31 @@ the rotation and in the calculation. ananke now plays Lumine only.
 
 ## Own teams
 
-- **A rotation has three looks: blocks, the notation of Stellar Optimizer, gcsl** (the user, 2026-12-29). Each is switched on and off by itself.
-  Serves recognition and choice: people come with a notation they know. Only gcsl is stored; the Stellar text is made from it, so spacing and notes in
+- **A rotation has three looks: blocks, the short notation, gcsl** (the user, 2026-12-29). Each is switched on and off by itself.
+  Serves recognition and choice: people come with a notation they know. Only gcsl is stored; the short text is made from it, so spacing and notes in
   brackets are kept only until the round is changed elsewhere or the page is left. Its notation has no variables and functions, and a round with them is shown only as gcsl. What is read differently is said under the text.
-- **The notation of Stellar is the main one** (the user, 2026-12-31): it is on by default together with the blocks, the lists of rotations are written in it, a round
+- **Our notation has a name of its own, the short notation** (the user asked for one, 2026-12-31; the name is Claude's and easy to change). It began as that of Stellar Optimizer and now has waits, cooldowns
+  and rounds that Stellar does not know. "Copy for Stellar" adapts a rotation: rounds that differ by their number are written in a row as one longer rotation, `Q?1` becomes `Q?`, a cooldown becomes
+  a condition in braces, and what has no words there is named and not copied. The adapted text was not tried in Stellar Optimizer.
+- **The letters of actions are not translated** (the user, 2026-12-31): E, Q, N, C, D, J, W, P, A are the same in every language, as on the keyboard and in the text. Only their full names are.
+- **The short notation is the main one** (the user, 2026-12-31): it is on by default together with the blocks, the lists of rotations are written in it, a round
   is copied in it, and a pasted rotation can make a new team. The text made here has its repeats folded, `E 3[CA D] E 3[CA D]`, as the user asked;
-  "Shorten the notation" does the same to a text typed by hand. An action "if ready" is never put into a repeat: `[Q? E]` means "both or none".
+  "Fold the repeats" does the same to a text typed by hand. An action "if ready" is never put into a repeat: `[Q? E]` means "both or none".
 - **A rotation is one text for all six rounds, or a first round and a text for rounds 2–6** (the user, 2026-12-31). Nothing else can be written in the editor. What another set of rounds would
   mean for the search, the timeline and the measure has no answer yet and needs an analysis of all of them together. All 54 rotations of the Base had the second form on that day.
   Other sets still exist in old teams and in pasted configs. They are shown as they are and can only be joined, and are not copied as text.
 - **What is not in every round asks for the number of the round** (the user, 2026-12-31): `Q?(odd)`, `Q?(even)`, `Q?(1,4)` and `{if odd: A | B}`. The rounds stay one text. They are numbered from 1, so
   round 1 is odd, as gcsim's usual `is_even(i)` with `i` from 0 also takes the first round. In gcsl it is `is_even(round) == 0` or `round == 1 || round == 4`; gcsl has no remainder, so "every 3rd" is a list.
-  A whole config sets `round` before each round. `?` still asks for readiness: a burst not ready in round 4 is skipped and not moved to round 5. "How often to burst" writes the same conditions. Stellar does not know them, and the page says so.
+  A whole config sets `round` before each round. `?` still asks for readiness: a burst not ready in round 4 is skipped and not moved to round 5. "How often to burst" writes the same conditions.
 - **The fields of rounds are glued together, a thin line apart** (the user, 2026-12-31). The numbers of rounds stand beside the text and are no part of it. An empty line sets the first round
   apart, and Backspace at the start of the lower field joins them. One text with marks `1:` and `2-6:` was tried and rejected: a lost colon joined two rounds without a word.
 - **`Q?1` waits up to a second, then skips** (the user, 2026-12-30). It works for a skill, a burst and a dash, in all three looks, with seconds or
-  frames (`?20f`). The character comes out and waits on the field. Stellar does not know it and drops the whole action, so the page says it under the
-  text. A copied gcsim config has it as plain gcsl. The search does not wait: it starts from `Q?`.
+  frames (`?20f`). The character comes out and waits on the field. Stellar would drop the whole action, so the copy for it has `Q?`.
+  A copied gcsim config has it as plain gcsl. The search does not wait: it starts from `Q?`.
 - **`Q?(Nilou E>0.5)` is played while another cooldown lasts** (the user, 2026-12-31): the burst is ready and the skill of Nilou has more than half a second left, so
   the burst fills time that the rotation would spend waiting. It works for a skill, a burst and a dash and asks for the cooldown of a skill or a burst, not for energy. The limit
   is in seconds or frames (`>30f`). In gcsl it is the ordinary `if .nefer.burst.ready && .nilou.skill.cd > 30 { nefer burst; }`, so nothing new is stored and gcsim plays it too.
-  Stellar does not know it, and the page says so. Such a burst is not always the better one: with Nilou, Lauma, Columbina and Nefer it gave 2.6 % over no burst of Nefer
+  Such a burst is not always the better one: with Nilou, Lauma, Columbina and Nefer it gave 2.6 % over no burst of Nefer
   and the plain `Q?` lost 0.3 % when energy was short; with more energy recharge it gave 0.9 % and `Q?` 1.8 % (builds from `rotations`, 300 rolls, 2026-12-31).
 - **A condition asks the fight, not the build.** "Sacrificial has fired" is offered in two forms: the skill is off cooldown now, or the weapon is resting
   after a reset (`.x.status.sacrificial-cd > 0`, 16 s at R5). The second can also see a reset late in the round before.
