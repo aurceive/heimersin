@@ -131,10 +131,12 @@ One pull request each, useful alone. First wrong statements, then what every rea
 - The round's waiting and its main reason stand in the line above the lanes; all reasons, round by round, below them.
 - Built differently: a stance that allows only some actions, such as Mizuki's, is told apart from waiting, for the character may fight in it by themselves.
 
-**6. The enemy and true bonuses. Large, may be split. Data: recorded, not passed on.** A fold with the element on the enemy and reactions; bonuses by giver, with exact spans and a height that grows with the bonus.
+**6. The enemy and true bonuses. Built 2026-12-30. Large. Data: recorded by the engine while it plays the shown fight.** A fold with the element on the enemy and reactions; bonuses by giver, with exact spans and a height that grows with the bonus.
 - Each heading has its count; both folds are closed on a phone.
 - A bonus nobody hits under is visible and marked "no hits under it". The share of damage stays, and orders bonuses inside a group.
 - The remaining strength of the element is not drawn: the screen says only when it is there.
+- Built differently: both folds are closed everywhere until they are opened, so that the panel stays close to the lanes. A bonus that hits had no use for says so instead of "no hits under it". A bonus
+  that acts the whole round without a change has a thin bar. The numbers in the folds are of what is in view, like the line above the lanes.
 
 ## 5. For the user to decide
 

@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 
 use pronoia::search::measure::Measure;
 use ananke::sim::eval::Fight;
+use ananke::sim::trace::Samples;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -76,12 +77,19 @@ pub fn score(m: &Model, t: &Task) -> Result<Score, String> {
 }
 
 /// Бой со следом и бухгалтерией урона; строки следа.
-fn traced(m: &Measure, mut f: Fight) -> Result<(Vec<Value>, Fight), String> {
+/// Without `ask` the last part of the answer is the attacks that conditional bonuses are for ([`ananke::sim::Sim::samples`]). With them the third
+/// part is when every bonus acts ([`ananke::sim::Sim::watched`]).
+fn traced(m: &Measure, mut f: Fight, ask: Option<Samples>) -> Result<(Vec<Value>, Fight, Vec<Value>, Samples), String> {
     f.sim.attach_trace();
     f.sim.attach_ledger();
+    match ask {
+        None => f.sim.attach_samples(),
+        Some(samples) => f.sim.attach_watch(samples),
+    }
     m.play(&mut f)?;
+    let (watched, samples) = (f.sim.watched(), f.sim.samples());
     let lines = f.sim.trace.take().expect("a trace").lines;
-    Ok((lines.iter().filter_map(|l| serde_json::from_str(l).ok()).collect(), f))
+    Ok((lines.iter().filter_map(|l| serde_json::from_str(l).ok()).collect(), f, watched, samples))
 }
 
 /// What each bonus gave: the least and the most of every stat. Many bonuses grow during a fight, so one value would lie.
@@ -95,6 +103,26 @@ fn widen(r: &mut Ranges, id: &str, give: &Value) {
     }
 }
 
+/// The stats from which the kit of this character counts what it adds to the damage of hits as a number, besides or instead of a percent of
+/// a stat. The engine keeps only the sum. `None` for a kit that adds none: a number in its hits comes from a teammate or a weapon, and which
+/// of the character's own stats make that one bigger is not known. A test looks for kits missing here.
+pub(crate) fn flat_from(char: &str) -> Option<&'static [&'static str]> {
+    Some(match char {
+        "furina" | "yelan" | "nilou" | "hutao" | "sangonomiyakokomi" | "mualani" | "candace" | "sigewinne" | "thoma" | "neuvillette" | "dehya" | "layla"
+        | "zhongli" | "baizhu" | "kamisatoayato" | "luminehydro" | "vodyanitsa" | "columbina" => &["hp"],
+        "nahida" | "nefer" | "aino" | "lauma" | "alhaitham" | "mitya" | "sethos" | "citlali" | "lanyan" | "cyno" | "yumemizukimizuki" => &["em"],
+        "chiori" | "albedo" | "gorou" | "kachina" | "zibai" | "aratakiitto" | "linnea" | "xilonen" | "yunjin" => &["def"],
+        "arlecchino" | "clorinde" | "emilie" | "escoffier" | "jahoda" | "kinich" | "mavuika" | "nicole" | "qiqi" | "razor" | "shenhe" | "valeriy"
+        | "varesa" | "xianyun" | "yaemiko" => &["atk"],
+        "kukishinobu" => &["hp", "em"],
+        "illuga" => &["em", "def"],
+        "sayu" => &["atk", "em"],
+        // from base ATK, which no bonus changes
+        "faruzan" => &[],
+        _ => return None,
+    })
+}
+
 /// Which bonuses made this hit bigger and what of each: a bonus to ATK does nothing for a hit counted from HP. With them what
 /// lowers the enemy's resistance and defense.
 fn boosts(h: &Value) -> serde_json::Map<String, Value> {
@@ -103,15 +131,14 @@ fn boosts(h: &Value) -> serde_json::Map<String, Value> {
     // a reaction by itself: its damage comes from the level of the character and their mastery
     let reaction = is("reaction") && !is("direct");
     let reacts = is("reaction") || is("amped") || h["cat"].as_str().is_some_and(|x| !x.is_empty());
-    // what the flat part was counted from is not known, but mostly it is ATK or mastery
-    let flat = num("flat") != 0.0 && !reaction;
-    let scales = |k: &str| !reaction && (of == k && num("mult") != 0.0 || k == "atk" && flat);
+    let flat = if num("flat") != 0.0 && !reaction { flat_from(h["char"].as_str().unwrap_or("")).unwrap_or(&[]) } else { &[] };
+    let scales = |k: &str| !reaction && (of == k && num("mult") != 0.0 || flat.contains(&k));
     let counts = |stat: &str| match stat {
         "atk" | "atkp" => scales("atk"),
         "hp" | "hpp" => scales("hp"),
         "def" | "defp" => scales("def"),
         // a lunar reaction is made of the damage of several characters and carries no stats of its own
-        "em" => if reaction { num("em") > 0.0 } else { reacts || of == "em" || flat },
+        "em" => if reaction { num("em") > 0.0 } else { reacts || scales("em") },
         "cr" | "cd" => !reaction && num("cr") > 0.0,
         "rb" => reacts,
         "dmgp" => !is("reaction"),
@@ -134,7 +161,17 @@ fn most(r: &BTreeMap<String, (f64, f64)>) -> BTreeMap<&String, f64> {
 /// Кто чем бьёт, какие прибавки накрывают урон и лента боя.
 fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
     let some: Vec<Fight> = c.roots(&c.fight(src)?).into_iter().take(DETAIL).collect();
-    let logs: Vec<Vec<Value>> = some.into_par_iter().map(|f| traced(c, f).map(|x| x.0)).collect::<Result<_, String>>()?;
+    // when a bonus to attacks acts can be asked only about an attack it is for, so such attacks are looked for here
+    let mut samples = Samples::new();
+    let mut logs: Vec<Vec<Value>> = vec![];
+    for (log, _, _, found) in some.into_par_iter().map(|f| traced(c, f, None)).collect::<Result<Vec<_>, String>>()? {
+        logs.push(log);
+        for (k, x) in found {
+            if samples.get(&k).is_none_or(|y| y.2 < x.2) {
+                samples.insert(k, x);
+            }
+        }
+    }
     let (mut total, n) = (0.0, logs.len() as f64);
     let mut ranges = Ranges::default();
     let mut hits: BTreeMap<(String, String), (f64, f64)> = BTreeMap::new();
@@ -158,7 +195,7 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
         return Err("в бою нет урона".into());
     }
     // лента — бой без случайности, задержка перед действием средняя
-    let (log, f) = traced(plain, plain.fight(src)?)?;
+    let (log, f, watched, _) = traced(plain, plain.fight(src)?, Some(samples))?;
     for (k, v) in log.iter().filter(|v| v["ev"] == "hit").flat_map(boosts) {
         widen(&mut ranges, &k, &v);
     }
@@ -205,9 +242,12 @@ fn detail(plain: &Measure, c: &Measure, src: &str) -> Result<Value, String> {
         .collect();
     buffs.sort_by(|a, b| b["share"].as_f64().unwrap_or(0.0).total_cmp(&a["share"].as_f64().unwrap_or(0.0)));
     let (len, dmg) = f.sim.result();
+    let acts: HashMap<u64, &str> = line.iter().filter_map(|e| Some((e["id"].as_u64()?, e["char"].as_str().or(e["swap"].as_str())?))).collect();
+    let wearers = |k: &str| f.sim.chars.iter().filter(|c| c.key == k || c.weapon.key == k || c.sets.contains_key(k)).map(|c| &*c.key).collect::<Vec<_>>();
+    let ribbon = ribbon(&log, &f.sim.rotations.closed, len, &ranges, &Watch { list: &watched, acts, wearers: &wearers });
     Ok(json!({
         "characters": own.iter().map(|(k, v)| (k.clone(), share(*v))).collect::<BTreeMap<_, _>>(),
-        "hits": hits, "buffs": buffs, "rolls": n, "ribbon": ribbon(&log, &f.sim.rotations.closed, len, &ranges),
+        "hits": hits, "buffs": buffs, "rolls": n, "ribbon": ribbon,
         "line": line, "energy": energy(&log, f.sim.chars.iter().map(|c| (&*c.key, c.energy_max))), "closed": f.sim.rotations.closed, "end": len, "calm": dmg * 60.0 / len.max(1) as f64,
     }))
 }
@@ -246,17 +286,84 @@ fn energy<'a>(log: &[Value], max: impl Iterator<Item = (&'a str, f64)>) -> Value
     Value::Object(out)
 }
 
-/// Лента боя: каждый удар со временем и сроки каждой прибавки. Срок виден по ударам: от первого удара под прибавкой до
-/// последнего, пока между ними никто из тех, кому она достаётся, не ударил без неё.
+/// What acted in the fight and who could have given it.
+struct Watch<'a> {
+    /// What [`ananke::sim::Sim::watched`] tells.
+    list: &'a [Value],
+    /// The character of each press, by its number.
+    acts: HashMap<u64, &'a str>,
+    /// Whose character, weapon or set this is.
+    wearers: &'a dyn Fn(&str) -> Vec<&'a str>,
+}
+
+type Spans = Vec<(i64, i64)>;
+
+/// Stretches that touch become one; an effect set again as it ends misses a frame.
+fn joined(mut v: Spans) -> Spans {
+    v.sort();
+    let mut out: Spans = vec![];
+    for (a, b) in v {
+        match out.last_mut() {
+            Some(x) if a <= x.1 + 2 => x.1 = x.1.max(b),
+            _ => out.push((a, b)),
+        }
+    }
+    out
+}
+
+impl<'a> Watch<'a> {
+    fn spans(x: &Value) -> Spans {
+        x["spans"].as_array().into_iter().flatten().filter_map(|s| Some((s[0].as_i64()?, s[1].as_i64()?))).collect()
+    }
+    /// The bonus on every character it gives something to; on all who have it if it gives nothing to anyone.
+    fn of<'b>(&'b self, key: &'b str) -> impl Iterator<Item = &'b Value> {
+        let gave = |x: &Value| x["gave"].as_array().is_some_and(|g| !g.is_empty());
+        let own = move |x: &&Value| x["key"] == key && x["kind"] != "element";
+        let any = self.list.iter().filter(own).any(gave);
+        self.list.iter().filter(own).filter(move |x| !any || gave(x))
+    }
+    /// The character who gives this bonus: whose talent it is or who carries the weapon or the set. If several do, the one whose press
+    /// set it. Nothing for what the whole team gives, such as a resonance.
+    fn giver(&self, key: &str) -> Option<&'a str> {
+        let who = (self.wearers)(crate::meta::source_key(key)?);
+        let by = self.of(key).flat_map(|x| x["spans"].as_array().into_iter().flatten()).find_map(|s| self.acts.get(&s[2].as_u64()?));
+        let on = who.iter().copied().find(|c| self.of(key).any(|x| x["on"] == *c));
+        [by.copied(), on].into_iter().flatten().find(|x| who.contains(x)).or(who.first().copied())
+    }
+    /// How big the bonus is over the time, as steps `[frame, share of its most]`, if it changes.
+    fn grows(&self, key: &str) -> Vec<(i64, f64)> {
+        let mut steps: Vec<(i64, f64)> = vec![];
+        // the character whose bonus changes the most often tells the most
+        let Some(x) = self.of(key).max_by_key(|x| x["gave"].as_array().map_or(0, Vec::len)) else { return steps };
+        let gave = || x["gave"].as_array().into_iter().flatten().filter_map(|g| Some((g[0].as_i64()?, g[1].as_object()?)));
+        let mut most: BTreeMap<&str, f64> = BTreeMap::new();
+        for (k, v) in gave().flat_map(|g| g.1) {
+            let m = most.entry(k).or_default();
+            *m = m.max(v.as_f64().unwrap_or(0.0).abs());
+        }
+        for (f, g) in gave() {
+            let part = g.iter().map(|(k, v)| v.as_f64().unwrap_or(0.0).abs() / most[k.as_str()]).fold(0.0, f64::max);
+            let part = (part * 100.0).round() / 100.0;
+            if steps.last().is_none_or(|x| x.1 != part) {
+                steps.push((f, part));
+            }
+        }
+        if steps.len() < 2 { vec![] } else { steps }
+    }
+}
+
+/// The fight as it goes: every hit with its time, and when each bonus acts, exactly.
+///
+/// `buffs`: `from` is the character who gives it, `on` those who have it, none if it is on the enemy; `grows` is [`Watch::grows`]; `under`
+/// counts the hits of each round it acted on, whether they had a use for it or not; `by` is the share of the round's damage it made bigger.
+/// Those that made no hit bigger are listed after the others.
+///
+/// `enemy`: which elements were on the first enemy and when, and the reactions: `[frame, name, character]`.
 ///
 /// `why` explains each hit in the same order: `[press, element, reactions, stats, gives, seen]`. The press is an `id` of `line`, 0 if it is not
 /// known; `stats` and `gives` are places in the lists of those names, where equal ones are kept once; `seen` is the frame at which the stats
 /// were taken. A give is a bonus, by its place in `buffs`, and what it added to this hit.
-fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges) -> Value {
-    /// Перерыв короче этого, кадров, — не перерыв: так бьют удары, которым прибавка не нужна.
-    const GAP: i64 = 45;
-    /// А столько без единого удара — перерыв: действовала ли прибавка, пока её героя нет на поле, не видно.
-    const LONG: i64 = 240;
+fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges, watch: &Watch) -> Value {
     let hits: Vec<(i64, &Value)> = log.iter().filter(|v| v["ev"] == "hit").map(|v| (v["f"].as_i64().unwrap_or(0), v)).filter(|x| x.0 <= end as i64).collect();
     let round = |f: i64| closed.iter().filter(|&&c| c as i64 <= f).count().min(ROUNDS - 1);
     let dmg = |h: &Value| h["dmg"].as_f64().unwrap_or(0.0);
@@ -277,32 +384,51 @@ fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges) -> Value {
         keys.extend(b.iter().map(|(k, v)| (k.as_str(), v)));
     }
     let why = why(log, &hits, &all, &keys);
-    // a bonus acts also on the hits that have no use of it
-    let own = |h: &Value, k: &str| h["parts"].get(k).is_some() || h["emods"].as_array().is_some_and(|m| m.iter().any(|x| x == k));
-    let listed = |h: &Value, k: &str| h["mods"].as_array().is_some_and(|m| m.iter().any(|x| x == k));
     let mut buffs = vec![];
-    for (k, give) in keys {
-        // бонус реакций виден только на ударах реакций, а действует и между ними: его срок — по списку модификаторов
-        let quiet = give.as_object().is_some_and(|g| g.keys().all(|x| x == "rb")) && hits.iter().any(|x| listed(x.1, k));
-        let on = |h: &Value| if quiet { listed(h, k) } else { own(h, k) };
-        let who: Vec<&str> = hits.iter().filter(|x| on(x.1)).filter_map(|x| x.1["char"].as_str()).collect();
-        let (mut spans, mut open): (Vec<(i64, i64)>, bool) = (vec![], false);
-        for (f, h) in hits.iter().filter(|x| who.iter().any(|w| x.1["char"] == *w)) {
-            match (on(h), spans.last_mut()) {
-                (true, Some(s)) if f - s.1 < if open { LONG } else { GAP } => (s.1, open) = (*f, true),
-                (true, _) => {
-                    spans.push((*f, *f));
-                    open = true;
-                }
-                (false, _) => open = false,
-            }
+    let mut add = |k: &str, range: Value, give: Value| {
+        let (mut under, mut part, mut on) = ([0; ROUNDS], [0.0; ROUNDS], vec![]);
+        let mut spans: Spans = vec![];
+        for x in watch.of(k) {
+            let own = Watch::spans(x);
+            let whose = |h: &Value| x["on"].is_null() || x["on"] == h["char"];
+            hits.iter().filter(|(f, h)| whose(h) && own.iter().any(|s| (s.0..=s.1).contains(f))).for_each(|(f, _)| under[round(*f)] += 1);
+            spans.extend(own);
+            on.extend(x["on"].as_str());
         }
-        let mut part = [0.0; ROUNDS];
         hits.iter().zip(&all).filter(|x| x.1.contains_key(k)).for_each(|((f, h), _)| part[round(*f)] += dmg(h));
         let by: Vec<f64> = part.iter().zip(&total).map(|(a, b)| if *b > 0.0 { a / b } else { 0.0 }).collect();
-        buffs.push(json!({"id": k, "name": source(k), "en": source_en(k), "give": most(&ranges[k]), "range": ranges[k], "spans": spans, "by": by}));
+        buffs.push(json!({
+            "id": k, "name": source(k), "en": source_en(k), "give": give, "range": range, "spans": joined(spans), "by": by,
+            "from": watch.giver(k), "on": on, "grows": watch.grows(k), "under": under,
+        }));
+    };
+    for k in keys.keys() {
+        add(k, json!(ranges[*k]), json!(most(&ranges[*k])));
     }
-    json!({"chars": chars, "abils": abils, "hits": list, "buffs": buffs, "why": why.0, "stats": why.1, "gives": why.2})
+    let mut idle: BTreeMap<&str, Ranges> = BTreeMap::new();
+    for x in watch.list.iter().filter(|x| x["kind"] != "element") {
+        let k = x["key"].as_str().unwrap_or("");
+        if !keys.contains_key(k) {
+            let own = idle.entry(k).or_default();
+            x["gave"].as_array().into_iter().flatten().for_each(|g| widen(own, k, &g[1]));
+        }
+    }
+    for (k, mut r) in idle {
+        let r = r.remove(k).unwrap_or_default();
+        add(k, json!(r), json!(most(&r)));
+    }
+    let elements: Vec<Value> = watch.list.iter().filter(|x| x["kind"] == "element").map(|x| json!({"id": x["key"], "spans": Watch::spans(x)})).collect();
+    let mut reactions: Vec<Value> = vec![];
+    for v in log.iter().filter(|v| v["ev"] == "reaction" && v["f"].as_i64().unwrap_or(0) <= end as i64) {
+        let x = json!([v["f"], v["name"], v["char"]]);
+        if !reactions.contains(&x) {
+            reactions.push(x);
+        }
+    }
+    json!({
+        "chars": chars, "abils": abils, "hits": list, "buffs": buffs, "why": why.0, "stats": why.1, "gives": why.2,
+        "enemy": {"elements": elements, "reactions": reactions},
+    })
 }
 
 /// Why each hit is as big as it is: what [`ribbon`] says about `why`, `stats` and `gives`. `all` are the bonuses of each hit, `keys` those of the
