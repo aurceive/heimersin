@@ -167,7 +167,7 @@ function roundField(from, to) {
   /** Rounds that stop being apart play what the part beside them does. */
   const join = () => { splits.delete(from); if (groups[i + 1]) splits.delete(groups[i + 1].from); atRound = like.from < from ? like.from : from; change(m => { store(m, m.rounds[like.from]); }); drawEditor(); };
   const split = () => { splits.add(from + 1); atRound = from; drawEditor(); $(`ed-round${from}-box`)?.focus({preventScroll: true}); };
-  const card = asRounds(h('section', {class: 'card round part', id: id + '-box', tabindex: '0', 'aria-label': name, onkeydown: press, onfocusin: () => { atRound = from; showKeys(); }, onpointerdown: () => { atRound = from; showKeys(); }}, h('div', {class: 'row spread'}, h('h3', {}, name),
+  const card = asRounds(h('section', {class: 'card round round-part', id: id + '-box', tabindex: '0', 'aria-label': name, onkeydown: press, onfocusin: () => { atRound = from; showKeys(); }, onpointerdown: () => { atRound = from; showKeys(); }}, h('div', {class: 'row spread'}, h('h3', {}, name),
     h('div', {class: 'row'}, from < to && act('plus', from ? T('Separate round {0}', from + 1) : T('Separate first round'), split, 'quiet small'), like && act('close', T('Same as in: {0}', roundsName(like.from, like.to).toLowerCase()), join, 'quiet small'),
       code().trim() && simple && tool('bin', T('Clear the round'), () => { spots[id] = null; put(v => { v.splice(0); }); }, {id: id + '-clear', class: 'risky'}))), box), from, to, code);
   const bar = simple && h('div', {class: 'keys', role: 'group', 'data-from': from, 'aria-label': `${T('Add to the round')}: ${name}`}, h('div', {class: 'key-characters'}, keys.map((k, i) => h('button', {type: 'button', id: `${id}-k${i}`, title: T('A turn of {0}, key {1}', character(k).name, i + 1), 'aria-label': T('A turn of {0}, key {1}', character(k).name, i + 1), style: tint(k, keys), onclick: () => addTurn(k)}, face(k, 'round'), icon('plus')))),
@@ -183,11 +183,11 @@ const partsNow = () => partsOfRounds(ed.model.rounds, splits);
 /** Only the keys of the part that is being written are seen. */
 function showKeys() {
   for (const x of document.querySelectorAll('.whole .keys')) x.hidden = +x.dataset.from !== atRound;
-  for (const x of document.querySelectorAll('.whole .part')) x.classList.toggle('now', x.id === `ed-round${atRound}-box`);
+  for (const x of document.querySelectorAll('.whole .round-part')) x.classList.toggle('now', x.id === `ed-round${atRound}-box`);
 }
 /** The whole rotation: the blocks of its parts and one text for all of them. */
 function rotationField() {
-  const keys = ed.model.characters.map(x => x.key), id = 'ed-whole', own = ed.id + id, area = {}, ink = {}, parts = h('div', {class: 'parts'}), bars = h('div', {class: 'bars'}), rounds = () => ed.model.rounds, stamp = () => rounds().join('\n');
+  const keys = ed.model.characters.map(x => x.key), id = 'ed-whole', own = ed.id + id, area = {}, ink = {}, parts = h('div', {class: 'round-parts'}), bars = h('div', {class: 'part-keys'}), rounds = () => ed.model.rounds, stamp = () => rounds().join('\n');
   const simple = rounds().every(treeOf), on = k => looks.includes(k) || k === 'gcsl' && !simple;
   const notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true}), ours = h('p', {class: 'dim small', hidden: true}); // `ours`: a wait after "?", which Stellar itself drops with its whole word
   const draw = () => {
