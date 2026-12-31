@@ -386,7 +386,7 @@ impl<'a> Watch<'a> {
 ///
 /// `buffs`: `from` is the character who gives it, `on` those who have it, none if it is on the enemy; `grows` is [`Watch::grows`]; `under`
 /// counts the hits of each round it acted on, whether they had a use for it or not; `by` is the share of the round's damage it made bigger.
-/// Those that made no hit bigger are listed after the others.
+/// Those that made no hit bigger are listed after the others. `lasts`: the frames it is set for, null if it has no end.
 ///
 /// `enemy`: which elements were on the first enemy and when, and the reactions: `[frame, name, character]`.
 ///
@@ -426,10 +426,11 @@ fn ribbon(log: &[Value], closed: &[i32], end: i32, ranges: &Ranges, watch: &Watc
             on.extend(x["on"].as_str());
         }
         hits.iter().zip(&all).filter(|x| x.1.contains_key(k)).for_each(|((f, h), _)| part[round(*f)] += dmg(h));
+        let lasts = watch.of(k).filter_map(|x| x["lasts"].as_i64()).max();
         let by: Vec<f64> = part.iter().zip(&total).map(|(a, b)| if *b > 0.0 { a / b } else { 0.0 }).collect();
         buffs.push(json!({
             "id": k, "name": source(k), "en": source_en(k), "give": give, "range": range, "spans": joined(spans), "by": by,
-            "from": watch.giver(k), "on": on, "grows": watch.grows(k), "under": under,
+            "from": watch.giver(k), "on": on, "grows": watch.grows(k), "under": under, "lasts": lasts,
         }));
     };
     for k in keys.keys() {

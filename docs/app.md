@@ -53,6 +53,10 @@ The page counts the same way (`placesOf`), so a change of how `attack:3` or `bur
 What it cannot read is underlined, by the same rules as in `stellar.js`. Turns and actions are dragged by `drag.js`, with a mouse or a pen: by touch a drag scrolls the page.
 Every part of a rotation has a field of its own (`rotationField`). When parts are set apart or joined all is drawn anew, so the browser has nothing to undo there: Ctrl+Z in a field nobody typed in goes to the undo of the team.
 
+**The reference** (`guide.js`) tells how a rotation is written and what a condition can ask. The words for each character are in `asks.js`, one line for a status or a number of the kit; bonuses come from the
+fight on the screen, only those that end (`lasts` in `ribbon.buffs`), because the engine answers 0 for a status without an end. A new kit needs its lines there: `tools/asks_test.mjs` finds a status that is neither
+there nor in its list of internal ones, and `crates/ananke/tests/asks.rs` asks the engine every line.
+
 **The bonuses,** in a fold under the lanes, stand by who gives them: the character whose talent it is or who carries the weapon or the set. What nobody carries, such as a resonance, belongs to the
 whole team. The engine watches them while it plays the shown fight (`attach_watch` in `trace.rs`), so their time does not depend on hits. Limits:
 

@@ -101,7 +101,7 @@ function askLine(title, value, note, done) {
   dialog(dialogHead(title), note, h('form', {class: 'row', onsubmit: go}, input, h('button', {type: 'submit', class: 'main'}, T('Done'))), bad);
   input.select();
 }
-const askCondition = (title, value, use) => askLine(title, value, h('p', {class: 'dim'}, T('A gcsl condition, for example: '), h('code', {}, '.mizuki.skill.cd == 0'), ', ', h('code', {}, '.bennett.burst.ready && .xiangling.energy > 40')),
+const askCondition = (title, value, use) => askLine(title, value, h('p', {class: 'dim'}, T('A gcsl condition, for example: '), h('code', {}, '.mizuki.skill.cd == 0'), ', ', h('code', {}, '.bennett.burst.ready && .xiangling.energy > 40'), ' ', h('button', {type: 'button', id: 'ask-guide', onclick: () => { const now = $('dialog').querySelector('input').value, again = v => askCondition(title, v, use); openGuide('ask', {use: c => again(now && now !== value ? `${now} ${c}` : c), back: () => again(now)}); }}, icon('rows'), T('What a condition can ask'))),
   c => { const v = treeOf(`if ${c} { }`); if (!c || v?.length !== 1 || v[0].when !== c) return T('This is not a condition.'); use(c); });
 const askPause = (f, use) => askLine(T('Pause, frames'), f, h('p', {class: 'dim'}, T('60 frames are one second.')), s => { if (!/^\d+$/.test(s) || +s < 1 || +s > 3600) return T('Write a whole number from 1 to 3600.'); use(+s); });
 

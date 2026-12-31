@@ -120,6 +120,9 @@ the rotation and in the calculation. ananke now plays Lumine only.
   and the plain `Q?` lost 0.3 % when energy was short; with more energy recharge it gave 0.9 % and `Q?` 1.8 % (builds from `rotations`, 300 rolls, 2026-12-31).
 - **A condition asks the fight, not the build.** "Sacrificial has fired" is offered in two forms: the skill is off cooldown now, or the weapon is resting
   after a reset (`.x.status.sacrificial-cd > 0`, 16 s at R5). The second can also see a reset late in the round before.
+- **What a condition can ask is told in the words of the game, for the team on the screen** (the user, 2026-12-31: "I want to check how long the status of Nefer lasts
+  that turns cores into seeds, but I do not know what to write and there is nowhere to look"). A window, not a page of documentation: the lines are for these four characters and this fight, and a press puts the
+  condition into the text. `.status.` is the only spelling shown; `.mods.` means the same and keeps working. Actions have no labels of their own such as `#1` (the user rejected them).
 - Compare rotations of the base under your own conditions.
 - **An own team can keep several named rotations, and one of them is chosen** (2026-12-29). They share the characters, the gear, the energy and the
   input delay, and every one shows its DPS. All numbers of the team, its card and the copied config belong to the chosen one. A variant is still a

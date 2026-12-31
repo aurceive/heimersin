@@ -150,7 +150,7 @@ function drawEditor() {
   drawHead();
   $('editor').replaceChildren(...(x ? characterDesk(x) : tab === 'rotation' ? rotationDesk() : tab === 'analysis' ? analysisDesk() : teamDesk()).flat().filter(Boolean));
   // under the timeline, which stands right below the rounds it plays
-  $('ed-after').replaceChildren(...tab === 'rotation' && !x && !blankRounds() ? rotationHelp() : []);
+  $('ed-after').replaceChildren(...tab === 'rotation' && !x && !blankRounds() ? [h('section', {id: 'ed-bursts', class: 'card stack', hidden: true})] : []);
   drawStatus();
   drawResult();
   if (was) $(was)?.focus();
@@ -367,16 +367,6 @@ function rotationDesk() {
   const bar = h('div', {class: 'row spread'}, h('div', {class: 'row strip'},
     h('label', {title: T('Normal: the fight starts with full energy and enemies drop some. From zero: neither.')}, T('Energy'), h('select', {id: 'ed-dry', onchange: x => change(m => { m.dry = x.target.value === '1'; })}, [T('normal'), T('from zero')].map((t, i) => h('option', {value: i, selected: +m.dry === i}, t)))),
     h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none')))))),
-    !begin && h('div', {class: 'row'}, h('button', {id: 'ed-find', type: 'button', onclick: searchEdited}, icon('search'), T('Find a better rotation')), looksBar()));
+    !begin && h('div', {class: 'row'}, h('button', {id: 'ed-find', type: 'button', onclick: searchEdited}, icon('search'), T('Find a better rotation')), h('button', {id: 'ed-guide', type: 'button', onclick: () => openGuide()}, icon('rows'), T('Reference')), looksBar()));
   return [rotationPicker(), bar, begin ? beginRotation() : [rotationField()]].flat();
-}
-/** Trials of the bursts and how to write a round. */
-function rotationHelp() {
-  return [h('section', {id: 'ed-bursts', class: 'card stack', hidden: true}), h('details', {class: 'card'}, h('summary', {}, T('How to write a round')), h('p', {}, T('Click a round and press 1–4 for a character, then E, Q, N, C, D, J, W. Shift with E holds the skill, Shift with Q plays the burst only if it is ready. Backspace takes the last action back. Turns and single actions can be dragged.')),
-      h('p', {}, T('In gcsl, turns are separated by semicolons, actions of one turn by commas: '), h('code', {}, 'yaemiko skill, skill; danica burst; anastasya skill[hold=1], attack:3, burst')),
-      h('p', {}, h('code', {}, 'burst?'), T(' is a burst only if it is ready, '), h('code', {}, 'burst?1'), T(' one that waits for it up to 1 second, '), h('code', {}, 'attack:5'), T(' five normal attacks, '), h('code', {}, 'wait(20)'), T(' a pause of 20 frames.')),
-      h('p', {}, T('A condition: '), h('code', {}, 'if .yaemiko.skill.cd == 0 { yaemiko skill; } else { danica burst; }'), T('. A loop: '), h('code', {}, 'while .yaemiko.skill.cd > 0 { wait(1); }')),
-      h('p', {}, T('The same in the short notation: '), h('code', {}, 'Yae E E -> Danica Q? -> Anastasya hE N3 Q'), ', ', h('code', {}, 'Q?/N3'), ', ', h('code', {}, 'Q?1'), ', ', h('code', {}, 'Q?(Yae E>0.5)'), T(' while more than 0.5 s of the cooldown of her skill is left'), ', ', h('code', {}, 'N3(odd)'), ', ', h('code', {}, '[CA D](1,4)'), ', ', h('code', {}, 'Q?(odd)'), T(' in those rounds; the brackets fit any action, pause or group, and with “?” the action also has to be ready'), ', ', h('code', {}, '{if odd: Yae E | Danica Q}'), ', ', h('code', {}, '[Q E]?/[N3 N3]'), ', ', h('code', {}, '3[N3 CA]'), ', ', h('code', {}, 'W1.5'), ', ', h('code', {}, '{if .yaemiko.skill.cd == 0: Yae E | Danica Q}'), ', ', h('code', {}, '{while .yaemiko.skill.cd > 0: Yae W1f}')),
-      h('p', {}, T('A rotation is played in all six rounds. If the first round is different, leave an empty line after it: the text below is played in rounds 2–6. Backspace at the start of that text puts them together again.')),
-      h('p', {}, T('In every round each character must use a skill or a burst at least once.')))];
 }

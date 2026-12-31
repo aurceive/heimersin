@@ -37,6 +37,8 @@ pub struct Trace {
     lands: Vec<(usize, String, TargetRef, Map<String, Value>)>,
     /// What acts in every frame ([`Sim::attach_watch`]): the bonuses on the characters and on the first enemy, and the elements on it.
     watch: Option<HashMap<(Option<usize>, &'static str), Watched>>,
+    /// The longest time each modifier was set for while watched, in frames; −1 if it has no end.
+    lasts: HashMap<(Option<usize>, String), i32>,
     /// The attack to which each bonus to attacks or reactions gave the most, by character and key.
     samples: Samples,
     /// Such attacks are being looked for.
@@ -228,6 +230,9 @@ impl Sim {
     }
     pub(super) fn note_set(&mut self, on: Option<usize>, key: &str, dur: i32) {
         self.note_renewed(on, key);
+        if let Some(t) = self.trace.as_mut().filter(|t| t.watch.is_some()) {
+            t.lasts.entry((on, key.to_string())).and_modify(|x| *x = dur.max(*x)).or_insert(dur);
+        }
         let (f, cause) = (self.f, self.end.cause.act);
         if let Some(c) = self.trace.as_mut().and_then(|t| t.causes.as_mut()) {
             c.sets.push(ModSet { f, on, key: key.to_string(), dur, cause });
@@ -509,12 +514,16 @@ impl Sim {
             (t.watch, t.samples) = (Some(watch), samples);
         }
     }
-    /// What was watched: `{on, key, kind, spans: [[from, to, action]], gave: [[from, gives]]}`; `on` is a character or null for the enemy.
+    /// What was watched: `{on, key, kind, spans: [[from, to, action]], gave: [[from, gives]], lasts}`; `on` is a character or null for the enemy,
+    /// `lasts` the frames it was set for, null for what has no end or was there before the watch.
     pub fn watched(&self) -> Vec<Value> {
         let all = self.trace.iter().filter_map(|t| t.watch.as_ref()).flatten();
         let mut all: Vec<_> = all.collect();
         all.sort_by_key(|x| *x.0);
-        all.into_iter().map(|((on, key), w)| json!({"on": on.map(|c| &self.chars[c].key), "key": key, "kind": w.kind, "spans": w.spans, "gave": w.gave})).collect()
+        let lasts = |on: Option<usize>, key: &str| self.trace.as_ref()?.lasts.get(&(on, key.to_string())).copied().filter(|&x| x > 0);
+        all.into_iter()
+            .map(|((on, key), w)| json!({"on": on.map(|c| &self.chars[c].key), "key": key, "kind": w.kind, "spans": w.spans, "gave": w.gave, "lasts": lasts(*on, key)}))
+            .collect()
     }
 
     /// What each acting modifier gives to the stats of a character now.
