@@ -25,9 +25,11 @@ use pronoia::search::ranking::{changes, ranking};
 use rayon::prelude::*;
 
 const FILE: &str = "base/base.json";
+/// The day written to rotations added now; what is already in the base keeps its own.
+const DAY: &str = "2026-12-31";
 /// Ротации, найденные поиском.
 const AUTHOR: &str = "Пронойя";
-const TEAMS: [&str; 29] = ["national", "raiden", "hutao", "nahida", "zhongli", "lauma", "linnea", "zibai", "yelan", "arlecchino", "citlali", "xilonen", "mavuika", "nilou", "skirk", "neuvillette", "varesa", "ayaka", "nefer", "diluc", "heizou", "user", "varka", "flins", "sandrone", "mitya", "mizuki", "asya", "valeriy"];
+const TEAMS: [&str; 30] = ["national", "raiden", "hutao", "nahida", "zhongli", "lauma", "linnea", "zibai", "yelan", "arlecchino", "citlali", "xilonen", "mavuika", "nilou", "skirk", "neuvillette", "varesa", "ayaka", "nefer", "nefernilou", "diluc", "heizou", "user", "varka", "flins", "sandrone", "mitya", "mizuki", "asya", "valeriy"];
 
 fn main() {
     ananke::init_threads();
@@ -180,7 +182,7 @@ fn fill(args: &[String]) {
             }
             let bad = rules::problems(&m);
             assert!(bad.is_empty(), "{}: {bad:?}", p.display());
-            let r = Rotation::new(&m, AUTHOR, "2026-12-27");
+            let r = Rotation::new(&m, AUTHOR, DAY);
             b.add_rotation(r.clone());
             // своя сборка в обоих условиях; у Яэ — ещё и без созвездия
             let mut own = vec![m.clone(), Model { dry: !m.dry, ..m.clone() }];

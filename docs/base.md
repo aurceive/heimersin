@@ -7,7 +7,7 @@ What is stored, how a number is checked and how the base is filled. What it is f
 - **Two things are stored:** rotations and calculations. A team is the set of characters of its rotations and has no record of its own.
 - **The program checks the conditions.** What does not fit them does not get in.
 - **Every number can be repeated to the last bit.**
-- **Now it holds** 28 teams, 55 rotations and 9 303 calculations: Nefer's 349 by engine version 8 (2026-12-31), the rest by version 6 (2026-12-29). Version 7 changed
+- **Now it holds** 29 teams, 56 rotations and 9 482 calculations: Nefer's 528, with Nahida or with Nilou, by engine version 8 (2026-12-31), the rest by version 6 (2026-12-29). Version 7 changed
   their numbers by chance only, see below, and version 8 changed Nefer alone, so they wait for `base recount`.
 - **It is a file of the project,** `base/base.json`; the site is built from it.
 
@@ -59,7 +59,7 @@ The program is `target/release/base` (`cargo build --release -p base`).
 
 **A team is named** by the keys of its characters in alphabetical order with a dash between them, such as `anastasya-danica-odette-yaemiko`. Only `base fill` takes the names of folders.
 
-A new folder in `rotations` must be added to `TEAMS` in `crates/base/src/bin/base.rs`.
+A new folder in `rotations` must be added to `TEAMS` in `crates/base/src/bin/base.rs`, and `DAY` there is the day its rotations get.
 
 **The engine version.** `ananke::VERSION` goes up when the same rotation with the same build gives another number. The test
 `numbers_repeat` repeats two calculations of every team and fails when that happens unnoticed. Calculations of an earlier version are

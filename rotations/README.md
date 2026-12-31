@@ -15,7 +15,7 @@ How the teams play: [docs/teams.md](../docs/teams.md). How to look for new ones:
 | `base.txt` | the build the search started from. For user, Varka and Flins it is in `crates/ananke/tests/fight` |
 | `history` | former records; the first lines of each say what changed since |
 
-There are 29 folders for 28 teams: [mitya](mitya) and [valeriy](valeriy) are one team on two levels, with Valeriy C0 and C6.
+There are 30 folders for 29 teams: [mitya](mitya) and [valeriy](valeriy) are one team on two levels, with Valeriy C0 and C6.
 The names of the folders are used only by `base fill`. The proven pair Prune + Sucrose is beside its prices, in [tools/proof](../tools/proof).
 
 ## Names in `history`
