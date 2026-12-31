@@ -43,6 +43,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 33 | Make a team out of a rotation written in the notation of Stellar | My teams | 2: Import a team, Import (the text is pasted) |
 | 34 | Change a rotation and keep the version before it too | the Rotation tab, after the edits | 1: Save as new |
 | 35 | Go back to the saved version of a rotation | the Rotation tab | 1: Discard |
+| 36 | Play a burst only while the rotation would wait for another skill | the Rotation tab | 3 after the burst is there: its key, Only while another cooldown lasts, Done (the next character's skill and 0.5 s are filled in) |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

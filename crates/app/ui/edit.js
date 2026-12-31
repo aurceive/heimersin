@@ -133,12 +133,12 @@ function handOver(m, from, to) {
 
 /** A readable action: [short sign, full name]. */
 function sign(a) {
-  const {w, p, soft, time, n} = partsOf(a) || {};
+  const {w, p, soft, time, gate, n} = partsOf(a) || {}, rest = gate && restOf(gate);
   if (!w) return [a, a];
   const [t, name] = keyName({action: w, params: Object.fromEntries((p || '').split(',').filter(Boolean).map(x => x.split('=')))});
   const seal = p?.match(/unseal=(\w+)/)?.[1];
   const label = seal && isNaN(seal) ? `${T('E')}→${character(seal).name}` : t;
-  return [label + (n > 1 ? (w === 'attack' ? '' : '×') + n : '') + (soft ? '?' + time : ''), seal ? T('Skill, seal {0}', isNaN(seal) ? character(seal).name : seal) : time ? T('{0}, if ready within {1} s', name, secondsOf(time)) : soft ? T('{0}, only if ready', name) : name];
+  return [label + (n > 1 ? (w === 'attack' ? '' : '×') + n : '') + (rest ? `?(${character(rest.who).name} ${T(rest.w === 'skill' ? 'E' : 'Q')}>${timeOf(rest.f)})` : soft ? '?' + time : ''), rest ? T('{0}, only if ready and {1}', name, restInWords(rest)) : seal ? T('Skill, seal {0}', isNaN(seal) ? character(seal).name : seal) : time ? T('{0}, if ready within {1} s', name, secondsOf(time)) : soft ? T('{0}, only if ready', name) : name];
 }
 
 /** The same in every rotation of the team and in what is saved of it, for a character who leaves. */

@@ -9,8 +9,8 @@ const names = {yumemizukimizuki: ['Yumemizuki Mizuki', 'Мидзуки'], mitya:
 const bows = ['fischl', 'chasca', 'ganyu', 'tighnari', 'lyney', 'sethos', 'yoimiya', 'venti', 'diona', 'faruzan', 'kujousara', 'yelan', 'ororon', 'jahoda', 'illuga', 'linnea', 'sigewinne', 'collei', 'amber', 'gorou', 'aloy', 'tartaglia'];
 const box = vm.createContext({pick: {}, meta: {alias: {mizuki: 'yumemizukimizuki', tsaritsa: 'anastasya'}}, character: k => ({en: names[k]?.[0] || k, ru: names[k]?.[1], name: names[k]?.[1] || k, weapon: bows.includes(k) ? 'bow' : 'x'}), T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i])});
 const line = (text, start) => text.split('\n').find(l => l.startsWith(start));
-vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), 'this.x = {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, treeOf, codeOf, fromStellar, toStellar, looksStellar};'].join('\n'), box);
-const {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, treeOf, codeOf, fromStellar, toStellar, looksStellar} = box.x;
+vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), 'this.x = {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar};'].join('\n'), box);
+const {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar} = box.x;
 
 const team = ['mitya', 'anastasya', 'yumemizukimizuki', 'odette'];
 const reads = (text, code, notes = 0) => { const r = fromStellar(text, team); assert.equal(r.code, code, text); assert.equal(r.notes.length, notes, `${text}: ${r.notes}`); };
@@ -52,6 +52,21 @@ reads('Odette Q?60f E?2N2', 'odette burst?1, skill?, attack:2, attack:2', 1);
 reads('Odette Q?0 N3?1', 'odette burst?, attack:3', 2);
 reads('Odette [Q?1 E : N2]', 'if .odette.burst.ready?1 { odette burst, skill; } else { odette attack:2; }');
 
+// "Q?(Mitya E>0.5)": played while another cooldown lasts; in gcsl it is an ordinary condition
+const lasts = (w, c) => `if .odette.${w}.ready && ${c}`;
+both('Odette E Q?(Mitya E>0.5) N2', `odette skill; ${lasts('burst', '.mitya.skill.cd > 30')} { odette burst; } odette attack:2`);
+both('Odette hE?(Mizuki Q>45f)', `${lasts('skill', '.yumemizukimizuki.burst.cd > 45')} { odette skill[hold=1]; }`);
+both('Odette Q?(Mitya E>1)/N3', `${lasts('burst', '.mitya.skill.cd > 60')} { odette burst; } else { odette attack:3; }`);
+both('Odette [Q E]?(Mitya E>0)/[N3 N3]', `${lasts('burst', '.mitya.skill.cd > 0')} { odette burst, skill; } else { odette attack:3, attack:3; }`);
+both('{if .odette.burst.ready && .mitya.skill.cd > 30: Mitya E}', `${lasts('burst', '.mitya.skill.cd > 30')} { mitya skill; }`);
+reads('Одетта Q? (a note) E?( Митя  E > 0,5 s )N2', `odette burst?; ${lasts('skill', '.mitya.skill.cd > 30')} { odette skill; } odette attack:2`);
+reads('Odette (Q?(Mitya E>1)/N3)', `${lasts('burst', '.mitya.skill.cd > 60')} { odette burst; } else { odette attack:3; }`);
+reads('Odette Q?(if up) Q?(Bennett E>1) Q?(E>1) Q?(Mitya N>1)', 'odette burst?, burst?, burst?, burst?', 3);
+for (const c of ['odette skill; if .odette.burst.ready && .mitya.skill.cd > 30 { odette burst; } odette dash; odette jump', 'if .odette.burst.ready && .mitya.skill.cd > 30 { odette burst; } if .odette.skill.ready && .mitya.burst.cd > 6 { odette skill; } mitya skill',
+  'if .odette.burst.ready && .mitya.skill.cd > 30 { mitya burst; }', 'if .odette.burst.ready && .mitya.skill.cd > 30 { odette burst, dash; }']) assert.equal(codeOf(treeOf(c)), c);
+// another character in place of the one whose cooldown it is
+assert.equal(codeOf(mapTree(treeOf('if .odette.burst.ready && .mitya.skill.cd > 30 { odette burst; }'), x => x, c => c.replace('.mitya.', '.nilou.'))), 'if .odette.burst.ready && .nilou.skill.cd > 30 { odette burst; }');
+
 // gcsl beyond the notation is left to gcsl
 assert.equal(treeOf('let x = 1; mitya skill'), null);
 assert.equal(toStellar('while 1 { mitya skill', team), null);
@@ -77,7 +92,10 @@ const kinds = text => { const v = inkOf(text, team); assert.equal(v.map(x => x.t
 assert.equal(kinds('Odette E 3[CA D] Q?1/N3 -> Mitya hE'), 'name:Odette cast:E times:3 mark:[ act:CA act:D mark:] cast:Q?1 mark:/ act:N3 arrow:-> name:Mitya cast:hE');
 assert.equal(kinds('Odette E banana, Bennett E Q\nMitya E'), 'name:Odette cast:E bad:banana arrow:, bad:Bennett off:E Q arrow:\n name:Mitya cast:E');
 assert.equal(kinds('{if .a.b: Odette E | Mitya Q} (note)'), 'mark:{ key:if  cond:.a.b mark:: name:Odette cast:E mark:| name:Mitya cast:Q mark:} note:(note)');
-for (const s of ['', ' ', '{', '{if', '{while a', 'Odette [', 'Odette [Q? E', '(', 'Odette )]', 'Odette E[hold', '3[', '->->', '|:}', 'Odette Q?/', 'Odette\n\n', 'Одетта E → Митя']) kinds(s);
+assert.equal(kinds('Odette Q?(Mitya E>0.5) CA [Q E]?(Mitya E>30f)/N3 Q?(note)'), 'name:Odette cast:Q?(Mitya E>0.5) act:CA mark:[ cast:Q cast:E mark:] mark:?(Mitya E>30f) mark:/ act:N3 cast:Q? note:(note)');
+for (const s of ['Odette Q?(Mitya E>0.5)', 'Odette E Q?(Mitya E>0.5) E Q?(Mitya E>0.5)']) assert.equal(shorten(s, team), s);
+assert.equal(shorten('Odette E CA D CA D CA D Q?(Mitya E>0.5)', team), 'Odette E 3[CA D] Q?(Mitya E>0.5)');
+for (const s of ['Odette Q?(', 'Odette Q?(Mitya E>', '', ' ', '{', '{if', '{while a', 'Odette [', 'Odette [Q? E', '(', 'Odette )]', 'Odette E[hold', '3[', '->->', '|:}', 'Odette Q?/', 'Odette\n\n', 'Одетта E → Митя']) kinds(s);
 
 // a single action is dragged
 const drags = (code, path, j, to, want) => { const v = treeOf(code); moveAct(v, path, j, to); assert.equal(codeOf(v), want); };
