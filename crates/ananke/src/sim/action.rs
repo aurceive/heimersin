@@ -123,6 +123,12 @@ impl Sim {
             Some(i) => !i.can_use(self, next),
         }
     }
+    /// How many frames ago the animation let this action be pressed; hitlag does not count.
+    pub(super) fn free_for(&self, next: Action) -> i32 {
+        let Some(i) = &self.player.ani.info else { return 0 };
+        let passed = if i.use_normalized_time.as_ref().is_some_and(|u| u.call(next)) { i.normalized_time_passed } else { i.time_passed };
+        (passed as i32 - i.frames.call(self, next)).max(0)
+    }
     pub fn can_queue_next_action(&self) -> bool {
         self.player.ani.info.as_ref().is_none_or(|i| i.can_queue_next())
     }

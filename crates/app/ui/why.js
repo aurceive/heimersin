@@ -15,7 +15,7 @@ function reasons(d, list, starts, end) {
   return {acts, hits};
 }
 /** The hits that the chosen thing is about. */
-const aboutHits = ({acts, hits}, pick) => hits.filter(x => pick.kind === 'act' ? x.act === pick.n : pick.kind === 'hit' ? x.n === pick.n : x.gives.some(g => g.bonus === pick.n));
+const aboutHits = ({acts, hits}, pick) => pick.kind === 'gap' ? [] : hits.filter(x => pick.kind === 'act' ? x.act === pick.n : pick.kind === 'hit' ? x.n === pick.n : x.gives.some(g => g.bonus === pick.n));
 /** What an arrow leads to from the chosen press or hit: to the next in time or, for `other`, to the nearest one of the character above or below in `order`. */
 function nextPick({acts, hits}, pick, order, by, other) {
   const all = pick.kind === 'hit' ? hits : acts, now = all.find((x, n) => (pick.kind === 'hit' ? x.n : n) === pick.n), time = x => x.from ?? x.f, as = x => ({kind: pick.kind, n: pick.kind === 'hit' ? x.n : acts.indexOf(x)});
@@ -71,6 +71,15 @@ function whyPanel(d, facts, {choose, step, reveal, round, inText}) {
   ];
 
   const views = {
+    gap(g) {
+      const next = acts.find(x => x.ids.includes(g.next)), before = acts.findLast(x => x.from < g.from), link = x => rows(h('button', {type: 'button', onclick: () => choose({kind: 'act', n: acts.indexOf(x)})}, h('span', {class: 'dim num'}, sec(x.from)), face(x.who, 'round'), h('span', {class: 'grow'}, `${character(x.who).name} · ${actName(x)}`)));
+      return {
+        who: g.who, name: `${T(g.why[0][0] === 'state' ? 'In a stance' : 'Waiting')}, ${sec(g.sum)}` + (g.why[0][0] === 'state' ? '' : ': ' + T(LOST[g.why[0][0]])), when: `${point((g.from / 60).toFixed(1))}–${sec(g.to)}`, round: g.round, sum: null,
+        parts: [part(null, h('dl', {}, g.why.map(([k, n]) => { const w = T(LOST[k]); return fact(w[0].toUpperCase() + w.slice(1), sec(n)); })), h('p', {class: 'dim small'}, T(g.why[0][0] === 'state' ? 'Only some actions are possible in the stance, so this wait may be a part of the plan.' : 'Without it the press would have come that much earlier. The input delay is not counted.'))),
+          part(T('What waited'), next ? link(next) : h('p', {}, g.on ? T('The switch to {0}, {1}', character(g.on).name, sec(g.to)) : '')),
+          before && part(T('What came before'), link(before))],
+      };
+    },
     act(x) {
       const own = aboutHits(facts, {kind: 'act', n: acts.indexOf(x)}), during = hits.filter(y => y.f >= x.from && y.f < x.to);
       return {
@@ -111,7 +120,7 @@ function whyPanel(d, facts, {choose, step, reveal, round, inText}) {
     at = pick;
     box.hidden = !pick;
     if (!pick) return box.replaceChildren();
-    const x = {act: acts, bonus: R.buffs}[pick.kind]?.[pick.n] || hits.find(y => y.n === pick.n), v = views[pick.kind](x, pick.n);
+    const x = {act: acts, bonus: R.buffs, gap: facts.idle}[pick.kind]?.[pick.n] || hits.find(y => y.n === pick.n), v = views[pick.kind](x, pick.n);
     const body = h('div', {class: 'why-body'}, v.parts.filter(Boolean));
     const more = tool('down', T('Details'), () => { whyOpen = !whyOpen; more.setAttribute('aria-expanded', String(whyOpen)); box.classList.toggle('shut', !whyOpen); reveal(); }, {class: 'why-more', 'aria-expanded': String(whyOpen)});
     box.classList.toggle('shut', !whyOpen);

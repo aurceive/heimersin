@@ -291,6 +291,15 @@ fn the_server_serves_only_its_page() {
     let places: Vec<u64> = d["line"].as_array().unwrap().iter().filter(|e| e["action"].is_string() && e["auto"] == false).map(|e| e["place"].as_u64().unwrap()).collect();
     assert!(places.is_sorted_by(|a, b| a < b), "{places:?}");
 
+    // the time lost before a press has a reason and fits between the presses
+    let mut before = 0;
+    for e in d["line"].as_array().unwrap().iter().filter(|e| e["auto"] != true) {
+        let (at, lost) = (e["at"].as_i64().or(e["f"].as_i64()).unwrap(), e["lost"].as_object().unwrap());
+        assert!(lost.values().map(|n| n.as_i64().unwrap()).sum::<i64>() <= at - before, "{e}");
+        assert!(!lost.contains_key("unknown"), "{e}");
+        before = at;
+    }
+
     // why each hit is so big: its press is one of the line, and what is left of the CRIT DMG without the bonuses is what the gear gives, always the same
     let list = |k: &str| ribbon[k].as_array().unwrap();
     assert_eq!(list("why").len(), list("hits").len());

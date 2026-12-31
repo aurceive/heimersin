@@ -57,7 +57,7 @@ function searchDialog({model, name, lag = [0, 10], here, into, from}) {
   // the one who acts longest now
   if (!empty) fight(m, lag).then(d => {
     const t = {};
-    for (const r of roundSpans(d)) for (const a of r.acts) t[a.who] = (t[a.who] || 0) + a.b - a.a;
+    for (const r of roundSpans(d)) for (const a of r.acts) t[a.who] = (t[a.who] || 0) + a.till - a.a;
     const k = Object.keys(t).sort((a, b) => t[b] - t[a])[0];
     if (k && !touched) who.querySelector('select').value = carry = k;
   }).catch(() => {});

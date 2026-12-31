@@ -34,6 +34,9 @@ A press, a hit or a bonus can be chosen; the panel under the lanes (`why.js`) sa
 of the moment the hit took them, not of the moment it landed, and a bonus is listed only if the hit uses what it gives. "Set off by" is the press that began the chain, not the owner of the
 hit: Xingqiu's rain swords come from the attack of whoever is on the field. A lunar reaction is made of the damage of several characters, so it has no stats of its own. An effect that a new cast prolongs belongs to the last cast that did so.
 
+A block ends when the animation of its action allows the next press; the time from there to the press is a gap with its reasons (`lost` in `line`, `waitsOf`). The input delay is told apart (`delay`): it is the space between two blocks.
+An animation whose length a kit changes while it plays, as Sandrone's beam, counts until it lets the press through.
+
 The keys of a rotation and the blocks of its timeline light up each other (`link.js`): the engine tells for every press which action of the text it is, counted from the start (`place` in `line`).
 The page counts the same way (`placesOf`), so a change of how `attack:3` or `burst?` is unfolded has to be made in both.
 

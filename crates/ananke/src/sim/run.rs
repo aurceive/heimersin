@@ -326,6 +326,7 @@ impl Sim {
         match next.action {
             Action::Wait => {
                 let skip = next.param.get("f").copied().unwrap_or(0) as i32;
+                self.note_pause(skip);
                 let ready_check = self.pop_queue() > 0;
                 return Ok(Flow::Next(Phase::Advance { left: skip, ready_check }));
             }
@@ -350,6 +351,10 @@ impl Sim {
         self.run.queue.push(next);
         self.run.queued_at = self.f;
         Ok(Flow::Next(Phase::ReadyCheck))
+    }
+
+    pub(super) fn run_first(&self) -> Option<Action> {
+        self.run.queue.first().map(|q| q.action)
     }
 
     fn pop_queue(&mut self) -> usize {
@@ -394,6 +399,7 @@ impl Sim {
             return Ok(self.drop_action());
         }
         self.waited += 1;
+        self.note_idle(None);
         Ok(Flow::Frame(Phase::ReadyCheck))
     }
 
@@ -402,6 +408,7 @@ impl Sim {
             if !self.chars[self.player.active].paused() {
                 self.run.pre_action_delay -= 1;
             }
+            self.note_idle(Some("delay"));
             return Flow::Frame(Phase::ExecuteDelay);
         }
         Flow::Next(Phase::ReadyCheck)
@@ -413,6 +420,7 @@ impl Sim {
             return Ok(Flow::Next(Phase::ExecuteDelay));
         }
         self.end.place = q.place;
+        self.note_lost(q.action);
         match self.exec(q.action, q.char, &q.param) {
             Ok(()) => {}
             Err(NotReady::Noop) => {
