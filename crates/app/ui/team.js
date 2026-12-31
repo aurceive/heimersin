@@ -89,6 +89,11 @@ function memberCard(x, {href, more, pieces, mark, armLink} = {}) {
 }
 const members = (characters, opt = () => ({})) => h('div', {class: 'members desk-members'}, characters.map(x => memberCard(x, opt(x))));
 
+/** Under the number of a team: who is counted with something else than their own, in the words of the team itself. */
+function standInLines(characters) {
+  return characters.flatMap(x => { const s = standIns(x); return [s.weapon && T('instead of your {0}', s.weapon), s.cons && T('C{0}', x.cons) + ', ' + s.cons].filter(Boolean).map(text => h('span', {class: 'row tight dim small stand-in'}, face(x.key, 'round'), text)); });
+}
+
 // ---------------------------------------------------------------------------------------------
 // Lists of teams
 
@@ -114,11 +119,11 @@ function teamBar(v, teams, sorts, fill) {
 }
 /** A team in a list. `characters` are builds or just keys, `foot` what stands below, `acts` its buttons,
     `to` gives the address of a character in the team, for the portraits. */
-function teamCard({href, to, gear: lead, name, title, characters, dps: n, pending, old, mixed, foot, acts, cls = ''}) {
+function teamCard({href, to, gear: lead, name, title, characters, dps: n, pending, old, mixed, under, foot, acts, cls = ''}) {
   const keys = characters.map(x => x.key), got = keys.filter(mineCharacter).length, cover = h('a', {class: 'cover', href, 'aria-label': name}), score = pending ? h('span', {class: 'dim', role: 'status'}, T('Calculating…')) : n != null ? h('span', {class: 'score', title: old && T('The inventory has changed since. Open the team to calculate it again.')}, h('b', {class: 'dps' + (old ? ' old' : '')}, int(n)), h('span', {class: 'dim'}, ' DPS')) : h('span', {class: 'dim'}, T('not calculated yet'));
   const have = mine.characters.length > 0 && h('span', {class: 'have ' + (got === keys.length ? 'good' : 'dim'), title: T('Characters you have')}, icon('user'), `${got}/${keys.length}`);
-  if (rowView) return h('article', {class: 'team-row ' + cls}, cover, h('span', {class: 'faces'}, keys.map(k => to ? h('a', {href: to(k), 'aria-label': character(k).name, title: character(k).name}, face(k, 'round')) : face(k, 'round'))), h('span', {class: 'cut'}, h('b', {}, title || teamNames(keys)), title && h('span', {class: 'dim small'}, ' ' + teamNames(keys))), resonanceLine(keys), have, h('span', {class: 'dim small'}, foot), score, acts && h('span', {class: 'row acts'}, acts));
-  return h('article', {class: 'card team ' + cls}, cover, title && h('h2', {class: 'cut'}, title), four(characters, to, mixed, lead), h('div', {class: 'row spread'}, score, h('span', {class: 'dim'}, foot)), h('div', {class: 'row spread team-foot'}, resonanceLine(keys), h('span', {class: 'row acts'}, have, acts)));
+  if (rowView) return h('article', {class: 'team-row ' + cls}, cover, h('span', {class: 'faces'}, keys.map(k => to ? h('a', {href: to(k), 'aria-label': character(k).name, title: character(k).name}, face(k, 'round')) : face(k, 'round'))), h('span', {class: 'cut'}, h('b', {}, title || teamNames(keys)), title && h('span', {class: 'dim small'}, ' ' + teamNames(keys))), resonanceLine(keys), have, h('span', {class: 'dim small'}, foot, under), score, acts && h('span', {class: 'row acts'}, acts));
+  return h('article', {class: 'card team ' + cls}, cover, title && h('h2', {class: 'cut'}, title), four(characters, to, mixed, lead), h('div', {class: 'row spread'}, score, h('span', {class: 'dim'}, foot)), under, h('div', {class: 'row spread team-foot'}, resonanceLine(keys), h('span', {class: 'row acts'}, have, acts)));
 }
 const teamList = list => h('div', {class: rowView ? 'team-rows' : 'teams'}, list);
 
@@ -244,7 +249,7 @@ function pageOwn(id, variant) {
     const fill = () => {
       kinds = Object.keys(KINDS).flatMap(kind => stacks(own.filter(x => kindOf(x.model) === kind)).map(s => ({...s, kind})));
       const list = kinds.filter(s => teamFits(v, s.v[0].characters, s.v.map(x => x.name).join(' '))).sort((a, b) => (v.up ? 1 : -1) * by[v.sort](a, b) || newest(b) - newest(a));
-      const card = ({v: [y, ...rest]}) => { const x = current(y); return teamCard({cls: rest.length ? 'pile' : '', href: deskLink(x.id), to: k => deskLink(x.id, k), name: x.name, title: x.name, characters: x.model.characters, dps: x.rating?.mean ?? null, pending: beingCounted(x), old: x.old, mixed: kindOf(x.model) === 'mixed', foot: [notes()[x.id] && h('span', {class: 'cut note-line', title: notes()[x.id]}, notes()[x.id]), notes()[x.id] && rest.length > 0 && ' · ', rest.length > 0 && many(rest.length + 1, 'variant', 'variants'), x.model.rotations && (rest.length > 0 || notes()[x.id]) && ' · ', x.model.rotations && many(x.model.rotations.length, 'rotation', 'rotations')],
+      const card = ({v: [y, ...rest]}) => { const x = current(y); return teamCard({under: standInLines(x.model.characters), cls: rest.length ? 'pile' : '', href: deskLink(x.id), to: k => deskLink(x.id, k), name: x.name, title: x.name, characters: x.model.characters, dps: x.rating?.mean ?? null, pending: beingCounted(x), old: x.old, mixed: kindOf(x.model) === 'mixed', foot: [notes()[x.id] && h('span', {class: 'cut note-line', title: notes()[x.id]}, notes()[x.id]), notes()[x.id] && rest.length > 0 && ' · ', rest.length > 0 && many(rest.length + 1, 'variant', 'variants'), x.model.rotations && (rest.length > 0 || notes()[x.id]) && ' · ', x.model.rotations && many(x.model.rotations.length, 'rotation', 'rotations')],
         acts: [tool('dots', T('Actions'), e => ownMenu(x, e.currentTarget), {'aria-haspopup': 'true'})]}); };
       box.replaceChildren(...list.length ? Object.entries(KINDS).flatMap(([kind, [ic, name, about]]) => { const some = list.filter(s => s.kind === kind); return some.length ? [hasMine() || kinds.some(s => s.kind !== 'free') ? h('h2', {class: 'row', title: T(about)}, icon(ic), T(name), h('span', {class: 'dim num'}, String(some.length))) : null, teamList(some.map(card))] : []; }).filter(Boolean) : [nothing(() => { Object.assign(v, listState(v.sort, v.up)); route(); })]);
       bar.count(list.length, kinds.length);
