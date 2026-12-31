@@ -1,13 +1,15 @@
 //! Nefer (dendro, catalyst): blooms of the party become Lunar-Blooms. For nine seconds after her skill she spends verdant
-//! dew on Phantasm Performance, `charge`, where her shades deal Lunar-Bloom damage.
+//! dew on Phantasm Performance, `charge`, where her shades deal Lunar-Bloom damage. `charge[hold=N]` without dew slithers
+//! for up to N frames, 150 at most, gathering dew faster with A4, and performs as soon as there is some.
 //!
-//! gcsim does not have her. Multipliers are the game's, from Stellar Optimizer; the frames are its estimates, for nobody
-//! has published them, and radii are estimates too. A4 is not here: the dew that slithering gives at mastery up to 500
-//! is not known. A dash cuts the performance after her own hits, the shades finish it.
+//! gcsim has her only in an open pull request, genshinsim/gcsim#3285. Multipliers are the game's, from Stellar Optimizer.
+//! Frames are counted from recordings (docs/characters/nefer.md says by whom and what is still not measured); what
+//! seeds and slithering do is from the pull request and the notes of its author. Radii are estimates.
 
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info, hit, lunar_bloom, normal_cancel, one_stat, set, table};
+use crate::num::Real;
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::bloom::LUNAR_BLOOM_ENABLE_KEY;
 use crate::sim::character::{KResult, Kit, Value};
@@ -31,27 +33,58 @@ struct State {
     veils: Vec<At>,
     /// Veils that the last burst has taken.
     absorbed: i32,
+    /// The charged attack that goes on: the frame of it when its windup and slithering end, and whether it is a performance.
+    from: i32,
+    performing: bool,
 }
 
-crate::canon_struct!(State { performances, seeds, veils, absorbed } time { dance });
+crate::canon_struct!(State { performances, seeds, veils, absorbed, from, performing } time { dance });
 
 const SEEDS_KEY: &str = "nefer-seeds";
 const PARTICLE_ICD_KEY: &str = "nefer-particle-icd";
 const EM_KEY: &str = "nefer-a1";
 const C4_KEY: &str = "nefer-c4";
+const A4_KEY: &str = "nefer-a4";
 const DANCE: i32 = 540;
 const PERFORMANCES: i32 = 3;
 const SEEDS_COME: i32 = 900;
-const SEED_LIFE: i32 = 360;
+const SEED_LIFE: i32 = 720;
 const SEEDS_MAX: usize = 5;
 const C4_STAYS: i32 = 270;
+const A4_LASTS: i32 = 300;
 const REACH: f64 = 5.0;
 
-const ATTACK_HITMARKS: [&[i32]; 4] = [&[18], &[16], &[14, 26], &[24]];
+/// Before every charged attack, except after what already counts it in its own frames.
+const WINDUP: i32 = 20;
+const SLITHER_MAX: i32 = 150;
+const SLITHER_STAM: f64 = 18.15 / 60.0;
+/// The dew is spent and the seeds are taken.
+const DEW_SPENT: i32 = 9;
+const PERFORMANCE: i32 = 105;
+
+const ATTACK_HITMARKS: [&[i32]; 4] = [&[10], &[8], &[10, 26], &[22]];
 
 fn attack_frames() -> [Frames; 4] {
-    let f = |hit, all, a, ch| set(set(normal_cancel(hit, all), Action::Attack, a), Action::Charge, ch);
-    [f(18, 32, 26, 30), f(16, 34, 27, 30), f(26, 48, 40, 42), normal_cancel(24, 62)]
+    use Action::*;
+    let f = |hit, all, v: &[(Action, i32)]| v.iter().fold(normal_cancel(hit, all), |t, &(a, n)| set(t, a, n));
+    [
+        f(10, 40, &[(Attack, 15), (Walk, 33)]),
+        f(8, 38, &[(Attack, 20), (Walk, 34)]),
+        f(26, 62, &[(Attack, 49), (Walk, 50)]),
+        f(22, 63, &[(Attack, 51)]),
+    ]
+}
+
+/// After the windup and slithering.
+fn charge_frames() -> Frames {
+    use Action::*;
+    table(72, &[(Attack, 29), (Charge, 48), (Skill, 48), (Burst, 48), (Dash, 48), (Jump, 48), (Walk, 71), (Swap, 28)])
+}
+
+/// The same for the performance: everything but a swap can cut it after her first hit.
+fn performance_frames() -> Frames {
+    use Action::*;
+    table(PERFORMANCE, &[(Attack, 69), (Charge, 65), (Skill, 10), (Burst, 10), (Dash, 10), (Jump, 10), (Swap, 68)])
 }
 
 pub fn new(sim: &mut Sim, c: usize, _p: &BTreeMap<String, i64>) -> SimResult<()> {
@@ -172,44 +205,113 @@ fn both(sim: &Sim, c: usize, ai: &mut AttackInfo, atk: &[f64], em: &[f64], lvl: 
     ai.flat_dmg = sim.char_stat(c, st::EM) * (em[lvl as usize] * k);
 }
 
-/// One hit of the performance: how much the veils add is known when it starts.
-fn perform(sim: &mut Sim, c: usize) -> ActionInfo {
-    sim.player.dew.spend(1);
+/// The performance starts `after` frames from now, in the action that began at `act`. What cuts it cuts off her own
+/// second hit; the shades finish theirs.
+fn perform(sim: &mut Sim, c: usize, act: i32, after: i32) {
     let s = st_of(sim, c);
     s.performances += 1;
     let (last, src) = (s.performances == PERFORMANCES, s.dance);
-    let cons = sim.chars[c].cons;
-    let l = sim.chars[c].talent_skill();
-    let k = 1.0 + 0.08 * veils(sim, c) as f64;
-    let more = if cons >= 1 { 0.6 } else { 0.0 };
-
-    let mut hits = vec![];
-    for (i, at) in [22, 40].into_iter().enumerate() {
-        let abil = format!("Phantasm Performance {} (Nefer)", i + 1);
-        if i == 1 && cons >= 6 {
-            hits.push((lunar_bloom(c, &abil, (0.85 + more) * k), at));
-            continue;
-        }
-        let mut ai = hit(c, abil, tag::EXTRA, Element::Dendro, 0.0);
-        ai.icd_tag = icd::TAG_EXTRA_ATTACK;
-        both(sim, c, &mut ai, t::SKILL[4 + 2 * i], t::SKILL[5 + 2 * i], l, k);
-        hits.push((ai, at));
+    sim.queue_char_task(c, c, |sim, &c| first_strikes(sim, c), after + DEW_SPENT);
+    sim.queue_char_task(c, (c, At(act)), |sim, &(c, At(act))| second_strike(sim, c, act), after + 57);
+    if last {
+        sim.queue_char_task(c, (c, At(src)), end_dance, after + PERFORMANCE);
     }
-    for (i, at) in [58, 74, 96].into_iter().enumerate() {
-        hits.push((lunar_bloom(c, &format!("Phantasm Performance {} (Shades)", i + 1), (t::SKILL[8 + i][l as usize] + more) * k), at));
+}
+
+/// How much the veils make the performance stronger.
+fn veiled(sim: &Sim, c: usize) -> f64 {
+    1.0 + 0.08 * veils(sim, c) as f64
+}
+
+fn own_hit(sim: &Sim, c: usize, i: usize) -> AttackInfo {
+    let mut ai = hit(c, format!("Phantasm Performance {} (Nefer)", i + 1), tag::EXTRA, Element::Dendro, 0.0);
+    ai.icd_tag = icd::TAG_EXTRA_ATTACK;
+    both(sim, c, &mut ai, t::SKILL[4 + 2 * i], t::SKILL[5 + 2 * i], sim.chars[c].talent_skill(), veiled(sim, c));
+    ai
+}
+
+/// Everything but her own second hit.
+fn first_strikes(sim: &mut Sim, c: usize) {
+    sim.player.dew.spend(1);
+    absorb(sim, c);
+    let (cons, k, l) = (sim.chars[c].cons, veiled(sim, c), sim.chars[c].talent_skill() as usize);
+    let more = if cons >= 1 { 0.6 } else { 0.0 };
+    let mut hits = vec![(own_hit(sim, c, 0), 10)];
+    for (i, at) in [25, 33, 57].into_iter().enumerate() {
+        hits.push((lunar_bloom(c, &format!("Phantasm Performance {} (Shades)", i + 1), (t::SKILL[8 + i][l] + more) * k), at));
     }
     if cons >= 6 {
-        hits.push((lunar_bloom(c, "Phantasm Performance (C6)", (1.2 + more) * k), 104));
+        hits.push((lunar_bloom(c, "Phantasm Performance (C6)", (1.2 + more) * k), PERFORMANCE + 1));
     }
     for (ai, at) in hits {
         let ap = sim.combat.circle_on_target(sim.primary(), None, REACH);
-        sim.queue_attack(ai, ap, at, at, vec![]);
+        sim.queue_attack(ai, ap, at - DEW_SPENT, at - DEW_SPENT, vec![]);
     }
-    if last {
-        sim.queue_char_task(c, (c, At(src)), end_dance, 100);
+}
+
+fn second_strike(sim: &mut Sim, c: usize, act: i32) {
+    if sim.current_state_start() != act {
+        return;
     }
-    use Action::*;
-    abil_info(table(100, &[(Attack, 96), (Skill, 96), (Burst, 96), (Dash, 60), (Swap, 96)]), 60, AnimState::ChargeAttack)
+    // C1 makes it stronger only as Lunar-Bloom damage, which it is from C6
+    let ai = if sim.chars[c].cons >= 6 { lunar_bloom(c, "Phantasm Performance 2 (Nefer)", (0.85 + 0.6) * veiled(sim, c)) } else { own_hit(sim, c, 1) };
+    let ap = sim.combat.circle_on_target(sim.primary(), None, REACH);
+    sim.queue_attack(ai, ap, 0, 0, vec![]);
+}
+
+/// The usual charged attack, `after` frames from now.
+fn release(sim: &mut Sim, c: usize, after: i32) {
+    const HIT: i32 = 24;
+    let strike = |sim: &mut Sim, &c: &usize| {
+        absorb(sim, c);
+        let mut ai = hit(c, "Charge", tag::EXTRA, Element::Dendro, t::AUTO[4][sim.chars[c].talent_attack() as usize]);
+        ai.hitlag_factor = 0.01;
+        ai.hitlag_halt_frames = 0.07 * 60.0;
+        let ap = sim.combat.box_hit(PLAYER, sim.primary(), None, 3.0, 6.0);
+        sim.queue_attack(ai, ap, 0, 0, vec![]);
+    };
+    sim.queue_char_task(c, c, strike, after + HIT);
+}
+
+/// What the usual charged attack takes when it is let go.
+fn charge_stam(sim: &Sim, c: usize) -> f64 {
+    if dances(sim, c) { 25.0 } else { 50.0 }
+}
+
+/// A frame of slithering in the action that began at `act`: it takes seeds and stamina and ends with the performance as soon
+/// as there is dew, or with the usual charged attack when the time or the stamina is over.
+fn slither(sim: &mut Sim, &(c, At(act)): &(usize, At)) {
+    sim.player.dew.slither = 0;
+    if sim.player.active != c || sim.current_state_start() != act {
+        return;
+    }
+    let Some(at) = sim.player.ani.info.as_ref().map(|i| i.time_passed as i32) else { return };
+    let share = (1.0 + sim.stam_percent_mod(Action::Charge)).max(0.0);
+    let performing = performs(sim, c);
+    if performing || at >= state(sim, c).from || sim.player.stam < SLITHER_STAM * share {
+        let s = st_of(sim, c);
+        (s.from, s.performing) = (at, performing);
+        let length = at + if performing { PERFORMANCE } else { charge_frames()[Action::Invalid as usize] };
+        if let Some(i) = sim.player.ani.info.as_mut() {
+            i.animation_length = length;
+        }
+        sim.player.ani.state_expiry = act + length;
+        if performing {
+            perform(sim, c, act, 0);
+        } else {
+            let cost = (charge_stam(sim, c) * share).min(sim.player.stam);
+            sim.use_stam(cost, Action::Charge);
+            release(sim, c, 0);
+        }
+        return;
+    }
+    absorb(sim, c);
+    sim.use_stam(SLITHER_STAM * share, Action::Wait);
+    if sim.chars[c].ascension >= 4 && dances(sim, c) && sim.status_active(c, A4_KEY) {
+        // half as fast as the usual gathering, and that a tenth faster for every 100 of mastery above 500, up to a half
+        sim.player.dew.slither = 500 + ((sim.char_stat(c, st::EM).pin() - 500.0).clamp(0.0, 500.0) * 0.5) as i32;
+    }
+    sim.queue_char_task(c, (c, At(act)), slither, 1);
 }
 
 fn particles(sim: &mut Sim, a: &AttackCb<'_>, &c: &usize) {
@@ -219,6 +321,11 @@ fn particles(sim: &mut Sim, a: &AttackCb<'_>, &c: &usize) {
         let d = sim.chars[c].particle_delay;
         sim.queue_particle("nefer", n, Element::Dendro, d);
     }
+}
+
+/// `charge[hold=N]`: how long she may slither.
+fn held(p: &Params) -> i32 {
+    p.get("hold").map_or(0, |&n| n.clamp(0, SLITHER_MAX as i64) as i32)
 }
 
 impl Kit for Nefer {
@@ -237,12 +344,18 @@ impl Kit for Nefer {
         });
         if sim.chars[c].ascension >= 1 && gleam {
             sim.subscribe(Ev::DendroCore, "nefer-seeds", c, |sim, a, &c| {
-                if let Args::Hit { target: TargetRef::Gadget(key), .. } = *a
-                    && sim.status_active(c, SEEDS_KEY)
-                {
+                let Args::Hit { target: TargetRef::Gadget(key), .. } = *a else { return };
+                if sim.status_active(c, SEEDS_KEY) {
                     core_to_seed(sim, c, key);
+                } else {
+                    // seeds left from before share the five places with cores and are older
+                    let (f, room) = (sim.f, SEEDS_MAX.saturating_sub(sim.dendro_cores().len()));
+                    put(&mut st_of(sim, c).seeds, f, 0, 0, room);
                 }
             });
+        }
+        if sim.chars[c].ascension >= 4 {
+            sim.subscribe(Ev::LunarBloom, "nefer-a4", c, |sim, _, &c| sim.add_status(c, A4_KEY, A4_LASTS, true));
         }
         let m = Mod::attack("nefer-veils", -1, c, |sim, a, _, &c| {
             let bonus = t::BURST[4][sim.chars[c].talent_burst() as usize] * state(sim, c).absorbed as f64;
@@ -269,10 +382,11 @@ impl Kit for Nefer {
         }
     }
 
-    fn action_stam(&self, sim: &Sim, c: usize, a: Action, _p: &Params) -> f64 {
+    fn action_stam(&self, sim: &Sim, c: usize, a: Action, p: &Params) -> f64 {
         match a {
-            Action::Charge if performs(sim, c) => 0.0,
-            Action::Charge if dances(sim, c) => 25.0,
+            // slithering is paid for as it goes
+            Action::Charge if performs(sim, c) || held(p) > 0 => 0.0,
+            Action::Charge => charge_stam(sim, c),
             _ => sim.default_action_stam(c, a),
         }
     }
@@ -283,7 +397,7 @@ impl Kit for Nefer {
             let mut ai = hit(c, format!("Normal {n}"), tag::NORMAL, Element::Dendro, t::AUTO[n][sim.chars[c].talent_attack() as usize]);
             ai.icd_tag = icd::TAG_NORMAL_ATTACK;
             ai.hitlag_factor = 0.01;
-            ai.hitlag_halt_frames = [0.04, 0.04, 0.03, 0.04][n] * 60.0;
+            ai.hitlag_halt_frames = [0.035, 0.035, 0.03, 0.05][n] * 60.0;
             let ap = sim.combat.box_hit(PLAYER, sim.primary(), None, 2.5, 6.0);
             sim.queue_attack(ai, ap, h, h, vec![]);
         }
@@ -293,19 +407,27 @@ impl Kit for Nefer {
         Ok(r)
     }
 
-    fn charge(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
-        absorb(sim, c);
-        if performs(sim, c) {
-            return Ok(perform(sim, c));
+    fn charge(&self, sim: &mut Sim, c: usize, p: &Params) -> KResult<ActionInfo> {
+        // the frames from an attack, a burst or another charged attack to this one were counted with the windup
+        let windup = if matches!(sim.current_state(), AnimState::NormalAttack | AnimState::ChargeAttack | AnimState::Burst) { 0 } else { WINDUP };
+        let (now, performing, hold) = (sim.f, performs(sim, c), held(p));
+        let from = windup + if performing { 0 } else { hold };
+        let s = st_of(sim, c);
+        (s.from, s.performing) = (from, performing);
+        if performing {
+            perform(sim, c, now, windup);
+        } else if hold > 0 {
+            sim.queue_char_task(c, (c, At(now)), slither, windup.max(1));
+        } else {
+            release(sim, c, windup);
         }
-        const HIT: i32 = 52;
-        let mut ai = hit(c, "Charge", tag::EXTRA, Element::Dendro, t::AUTO[4][sim.chars[c].talent_attack() as usize]);
-        ai.hitlag_factor = 0.01;
-        ai.hitlag_halt_frames = 0.08 * 60.0;
-        let ap = sim.combat.box_hit(PLAYER, sim.primary(), None, 3.0, 6.0);
-        sim.queue_attack(ai, ap, HIT, HIT, vec![]);
-        use Action::*;
-        Ok(abil_info(table(66, &[(Attack, 62), (Skill, 62), (Burst, 62), (Dash, HIT), (Swap, 62)]), HIT, AnimState::ChargeAttack))
+        let frames = |sim: &Sim, a, &(c, usual, performance): &(usize, Frames, Frames)| {
+            let s = state(sim, c);
+            s.from + if s.performing { performance[a as usize] } else { usual[a as usize] }
+        };
+        let (usual, performance) = (charge_frames(), performance_frames());
+        let length = from + if performing { PERFORMANCE } else { usual[Action::Invalid as usize] };
+        Ok(ActionInfo::new((c, usual, performance), frames, length, windup + 10, AnimState::ChargeAttack))
     }
 
     fn skill(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
@@ -314,10 +436,10 @@ impl Kit for Nefer {
         let l = sim.chars[c].talent_skill();
         both(sim, c, &mut ai, t::SKILL[0], t::SKILL[1], l, 1.0);
         let ap = sim.combat.circle_on_target(PLAYER, None, REACH);
-        sim.queue_attack(ai, ap, 18, 18, vec![cb(c, particles)]);
+        sim.queue_attack(ai, ap, 24, 24, vec![cb(c, particles)]);
         start_dance(sim, c);
         if sim.chars[c].ascension >= 1 && sim.moonsign_level() >= 2 {
-            sim.add_status(c, SEEDS_KEY, SEEDS_COME, false);
+            sim.add_status(c, SEEDS_KEY, SEEDS_COME, true);
             for key in sim.dendro_cores() {
                 core_to_seed(sim, c, key);
             }
@@ -325,9 +447,10 @@ impl Kit for Nefer {
         if sim.chars[c].cons >= 2 {
             add_veils(sim, c, 2);
         }
-        sim.set_cd(c, Action::Skill, 540);
+        sim.set_cd_with_delay(c, Action::Skill, 540, 22);
         use Action::*;
-        Ok(abil_info(table(40, &[(Charge, 30), (Attack, 34), (Burst, 34), (Swap, 36)]), 30, AnimState::Skill))
+        let f = table(52, &[(Attack, 26), (Charge, 29), (Skill, 71), (Burst, 26), (Dash, 38), (Jump, 38), (Walk, 34), (Swap, 25)]);
+        Ok(abil_info(f, 25, AnimState::Skill))
     }
 
     fn burst(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
@@ -336,7 +459,7 @@ impl Kit for Nefer {
         s.absorbed = taken;
         s.veils.clear();
         let l = sim.chars[c].talent_burst();
-        for (i, at) in [70, 100].into_iter().enumerate() {
+        for (i, at) in [101, 145].into_iter().enumerate() {
             let mut ai = hit(c, format!("Sacred Vow {}", i + 1), tag::ELEMENTAL_BURST, Element::Dendro, 0.0);
             ai.icd_tag = icd::TAG_ELEMENTAL_BURST;
             both(sim, c, &mut ai, t::BURST[2 * i], t::BURST[2 * i + 1], l, 1.0);
@@ -344,8 +467,10 @@ impl Kit for Nefer {
             sim.queue_attack(ai, ap, at, at, vec![]);
         }
         sim.set_cd(c, Action::Burst, 900);
-        sim.consume_energy(c, 5);
+        sim.consume_energy(c, 7);
         use Action::*;
-        Ok(abil_info(table(115, &[(Attack, 112), (Skill, 112), (Swap, 110)]), 110, AnimState::Burst))
+        let f = table(131, &[(Attack, 119), (Skill, 119), (Dash, 120), (Jump, 120), (Walk, 119), (Swap, 118)]);
+        let frames = |sim: &Sim, a, &(c, f): &(usize, Frames)| if a == Charge && performs(sim, c) { 124 } else { f[a as usize] };
+        Ok(ActionInfo::new((c, f), frames, 131, 118, AnimState::Burst))
     }
 }

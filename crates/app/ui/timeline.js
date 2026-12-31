@@ -17,6 +17,7 @@ const KEYS = {skill: ['E', 'Skill'], burst: ['Q', 'Burst'], attack: ['N', 'Norma
 function keyName(e) {
   // the letters are the keys, the same in every language
   const p = e.params || {}, [t, name] = KEYS[e.action] || [e.action, e.action], n = T(name);
+  if (e.action === 'charge' && +p.hold === SLITHER) return ['C↓', T('Charged attack that waits for dew')];
   return e.action !== 'skill' ? [t, n] : p.unseal ? [t + p.unseal, T('Skill, seal {0}', p.unseal)] : p.hold ? ['E↓', T('Hold skill')] : [t, n];
 }
 /** Time lost before the presses of a fight: [{who, from, to, sum, why: [[reason, frames]], next: the press, on: who comes on the field}], in frames. The input

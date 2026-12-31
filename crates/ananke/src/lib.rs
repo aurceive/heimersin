@@ -2,7 +2,7 @@
 
 /// Версия правил боя. Меняется, когда у той же ротации с той же сборкой получается другое число: по ней видно, какие
 /// расчёты базы устарели (тест `numbers_repeat` в крейте base). The version of the game itself is another thing: [`game`].
-pub const VERSION: u32 = 7;
+pub const VERSION: u32 = 8;
 
 pub mod data;
 pub mod effects;

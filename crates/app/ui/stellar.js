@@ -170,7 +170,7 @@ function stepsOf(s) {
   return out;
 }
 
-const WORD = /(?:(entry|swap)(?![a-z])|(pu)(?![a-z])|out\s*([\d.]+f?)|w\s*(k)?\s*([\d.]+f?)?|([ht])?(e)|(q)|n\s*(\d+)(?:[-–]n?(\d+))?|(ca|c)(\d+)?(f)?|([hl])?(p)|(d)|(j))/iy;
+const WORD = /(?:(entry|swap)(?![a-z])|(pu)(?![a-z])|out\s*([\d.]+f?)|w\s*(k)?\s*([\d.]+f?)?|([ht])?(e)|(q)|n\s*(\d+)(?:[-–]n?(\d+))?|(h)?(ca|c)(\d+)?(f)?|([hl])?(p)|(d)|(j))/iy;
 /** Where a condition in brackets ends, "(Nilou E>0.5)", "(odd)" or "(1,4)"; 0 if none stands at `j`. It stands right after an action, a group or their "?". Anything else is a note. */
 const gateEnd = (s, j) => { const e = s[j] === '(' ? closing(s, j) : -1; return e > 0 && (s.slice(j, e).includes('>') || /^\(\s*(odd|even|(не)?ч[её]т|\d+(\s*,\s*\d+)*)\s*$/i.test(s.slice(j, e))) ? e + 1 : 0; };
 /** Brackets that were meant to name rounds but are not a list of them, such as "2-4" or "every 3rd". */
@@ -200,6 +200,9 @@ const frames = s => Math.round(/f$/i.test(s) ? parseFloat(s) : parseFloat(s) * 6
 /** Names of settings that differ from those of gcsl. */
 const SETTING = {cancel: 'early_cancel', pickup: 'pickup_droplets', stacks: 'counter'};
 
+/** Nefer holds a charged attack, "hCA": without dew she slithers until there is some, at most this many frames. */
+const SLITHER = 150;
+
 /** The actions of one step as a piece of a tree. `state` follows the visit: {honor, burst, seals}. */
 function readActions(text, who, team, say) {
   const bow = character(who).weapon === 'bow', others = team.filter(k => k !== who), visit = {}, gate = a => gateOf(who, a);
@@ -215,7 +218,7 @@ function readActions(text, who, team, say) {
       else if (s[j] === '[' && closing(s, j) > 0 && /^\s*[a-z_]+\s*(=|$)/i.test(s.slice(j + 1, closing(s, j)))) { const e = closing(s, j), [k, v] = s.slice(j + 1, e).split('=').map(x => x.trim()); set[SETTING[k.toLowerCase()] || k.toLowerCase()] = v ?? '1'; j = e; } else break;
     }
     const raw = s.slice(i, j).trim(), done = (...pieces) => ({pieces: only && pieces.length ? limited(pieces, only) : pieces, end: j});
-    const [, swap, pick, out, walk, time, how, skill, burst, n, to, charge, spins, finish, high, plunge, dash] = m;
+    const [, swap, pick, out, walk, time, how, skill, burst, n, to, long, charge, spins, finish, high, plunge, dash] = m;
     const act = (w, p = {}, more = '') => { const v = Object.entries({...p, ...set}).map(([k, x]) => `${k}=${x}`).join(','); return {a: w + (v ? `[${v}]` : '') + ((soft || reset) && ['skill', 'burst', 'dash'].includes(w) ? '?' + hold : '') + more}; };
     if (hold && !(skill || burst || dash)) say(T('{0}: only a skill, a burst or a dash can wait to be ready', raw));
     if (swap) return done({a: 'swap'});
@@ -244,7 +247,8 @@ function readActions(text, who, team, say) {
       if (set.ground) { say(T('{0}: played as a plain aimed shot', raw)); delete set.ground; }
       if (who === 'mavuika' && (spins || finish)) return done(act('charge', {}, spins > 1 ? `:${spins}` : ''), ...finish ? [...spins === '3' ? [{a: 'charge[hold=6]'}] : [], {a: 'charge[final=1]'}] : []);
       if (spins || finish) say(T('{0}: played as one charged attack', raw));
-      return done(act(bow ? 'aim' : 'charge'));
+      if (long && who !== 'nefer') say(T('{0}: only Nefer holds a charged attack, played as an ordinary one', raw));
+      return done(act(bow ? 'aim' : 'charge', long && who === 'nefer' ? {hold: SLITHER} : {}));
     }
     if (plunge) return done(act(high?.toLowerCase() === 'l' ? 'low_plunge' : 'high_plunge'));
     return done(act(dash ? 'dash' : 'jump'));
@@ -484,7 +488,7 @@ function toStellar(code, team, apart = false) {
         const hold = acts[i + 1] === 'charge[hold=6]' && x.n === 3, end = acts[i + 1 + hold] === 'charge[final=1]' && (hold || x.n !== 3);
         out.push(`C${x.n}${end ? 'F' : ''}`);
         if (end) i += 1 + hold;
-      } else if (x.w === 'aim' && bow || x.w === 'charge' && !bow) put('CA');
+      } else if (x.w === 'aim' && bow || x.w === 'charge' && !bow) { const held = who === 'nefer' && +set.hold === SLITHER; if (held) delete set.hold; put(held ? 'hCA' : 'CA'); }
       else if (x.w === 'walk') { const f = set.f; delete set.f; put(f ? `WK${f}f` : 'WK'); } else if (x.w === 'high_plunge') put('HP'); else if (x.w === 'low_plunge') put('LP'); else if (x.w === 'dash') put('D'); else if (x.w === 'jump') put('J'); else if (x.w === 'swap') put('swap'); else no();
     }
     return out;
@@ -557,7 +561,7 @@ function rotationText(rounds, team) {
 /** A tree as round `r` plays it: conditions on the round are decided, waits are gone. `tell` hears about what is written differently, `lose` about what cannot be. */
 function inRound(tree, r, tell, lose) {
   const go = list => list.flatMap(ungated).flatMap(x => {
-    if (x.who) return [{...x, acts: x.acts.map(a => { const p = partsOf(a); if (!p) lose(a); if (p?.time) tell('wait', '?' + p.time); return p?.time ? joinParts({...p, time: ''}) : a; })}];
+    if (x.who) return [{...x, acts: x.acts.map(a => { const p = partsOf(a); if (!p) lose(a); if (p?.time) tell('wait', '?' + p.time); const held = x.who === 'nefer' && p?.w === 'charge' && /^hold=\d+$/.test(p.p || ''); if (held) tell('held', 'hCA'); return p?.time || held ? joinParts({...p, time: '', p: held ? '' : p.p}) : a; })}];
     if (x.loop) { if (/\bround\b|\?/.test(x.loop)) lose(x.loop); return [{...x, body: go(x.body)}]; }
     if (!x.when) return [x];
     const only = roundsOf(x.when), {who, w, time, gate} = readyOf(x.when) || {}, ready = `.${who}.${w}.ready`;
@@ -573,7 +577,7 @@ function inRound(tree, r, tell, lose) {
  * again and again and does not number the rounds, so rounds that differ by turns are written one after another as one longer rotation. */
 function forStellar(rounds, team) {
   const notes = [], said = new Set(), note = s => { if (!notes.includes(s)) notes.push(s); }, no = s => { throw new RangeError(s); };
-  const tell = (kind, s) => { if (!said.has(s)) { said.add(s); note(kind === 'wait' ? T('There is no “{0}” there: it is written as “?”, so the action is skipped if it is not ready at once.', s) : T('“{0}” is written as a condition in braces.', s)); } };
+  const tell = (kind, s) => { if (!said.has(s)) { said.add(s); note(kind === 'held' ? T('“{0}” is written as “CA”: waiting for dew has no word there that we know of.', s) : kind === 'wait' ? T('There is no “{0}” there: it is written as “?”, so the action is skipped if it is not ready at once.', s) : T('“{0}” is written as a condition in braces.', s)); } };
   try {
     const trees = rounds.map((c, i) => inRound(treeOf(c) || no(T('variables and functions')), i + 1, tell, no)), same = trees.map(codeOf);
     // the shortest repeat, with the first round apart if it takes that
