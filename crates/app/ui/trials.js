@@ -17,33 +17,39 @@ const gainText = g => g ? h('b', {class: 'num ' + (Math.abs(g[0]) < .0005 ? 'dim
 // How often to burst
 
 const OFTEN = [[1, 'Every round'], [2, 'Every 2nd'], [3, 'Every 3rd'], [0, 'Never']];
-const isBurst = a => partsOf(a)?.w === 'burst', casts = (c, k) => turns(c).some(t => t.who === k && t.acts.some(isBurst));
-/** Rounds in which the character bursts when it is every `n`th, from the first one. */
-const burstRounds = n => Array.from({length: 6}, (_, i) => n > 0 && i % n === 0);
-/** The same rotation with the bursts of `k` only in the marked rounds. A missing one is put where another round has it. */
-function burstsIn(rounds, k, marks) {
-  const from = rounds.findLast(c => casts(c, k)), sample = from ? turns(from) : [], at = sample.findIndex(t => t.who === k && t.acts.some(isBurst)), nth = sample.slice(0, at).filter(t => t.who === k).length;
-  return rounds.map((c, i) => {
-    if (casts(c, k) === marks[i]) return c;
-    const v = turns(c);
-    if (marks[i]) {
+const isBurst = a => partsOf(a)?.w === 'burst';
+/** The turns of a round if nothing in it stands under a condition of its own; an action such as `burst?(odd)` is a part of its turn. */
+const flatTurns = c => { const v = treeOf(c); return v?.some(x => branchesOf(x).length || x.call) ? null : v; };
+const castsIn = (v, k) => v.some(t => t.who === k && t.acts.some(isBurst));
+/** The rounds of "every `n`th", from the first one, as an action has them. */
+const OFTEN_IN = {2: ['odd', 'even'], 3: ['1+4', '2+5', '3+6']};
+/** The same rotation with the bursts of `k` in every `n`th round, or in none. The rounds stay the same text: which of them have the burst is a condition on it.
+    A missing burst is put where another round has it. A first round written apart is round 1 for sure and needs no condition. */
+function burstsIn(rounds, k, n, from = 0) {
+  const trees = rounds.map(flatTurns), sample = trees.findLast(v => castsIn(v, k)) || [], at = sample.findIndex(t => t.who === k && t.acts.some(isBurst)), nth = sample.slice(0, at).filter(t => t.who === k).length;
+  return trees.map((v, i) => {
+    if (n && !castsIn(v, k)) {
       const act = sample[at].acts.find(isBurst), spot = sample[at].acts.findIndex(isBurst), turn = v.filter(t => t.who === k)[nth];
       if (turn) turn.acts.splice(spot, 0, act); else v.splice(Math.min(at, v.length), 0, {who: k, acts: [act]});
-      return write(v);
     }
-    for (const t of v) if (t.who === k) t.acts = t.acts.filter(a => !isBurst(a));
+    const gate = i || rounds[0] === rounds[1] ? OFTEN_IN[n]?.[from] || '' : '';
+    // a burst that already asks for something else of the fight goes on asking if it is to be in every round
+    const often = a => { const x = partsOf(a); return x.w !== 'burst' || !gate && !isRounds(x.gate) ? a : joinParts({...x, soft: true, time: '', gate}); };
+    for (const t of v) if (t.who === k) t.acts = n ? t.acts.map(a => partsOf(a) ? often(a) : a) : t.acts.filter(a => !isBurst(a));
     // every round needs a skill or a burst of everyone
-    if (!v.some(t => t.who === k && t.acts.some(a => partsOf(a)?.w === 'skill'))) v.find(t => t.who === k)?.acts.unshift('skill');
-    return write(v.filter(t => t.who !== k || t.acts.length));
+    if (!n && !v.some(t => t.who === k && t.acts.some(a => partsOf(a)?.w === 'skill'))) v.find(t => t.who === k)?.acts.unshift('skill');
+    return codeOf(v.filter(t => t.who !== k || t.acts.length));
   });
 }
-const bursters = m => m.rounds.every(plain) ? m.characters.map(x => x.key).filter(k => m.rounds.some(c => casts(c, k))) : [];
+const sameRotation = (a, b) => a.every((c, i) => codeOf(treeOf(c)) === codeOf(treeOf(b[i])));
+const isOften = (rounds, k, n) => (OFTEN_IN[n] || ['']).some((_, from) => sameRotation(burstsIn(rounds, k, n, from), rounds));
+const bursters = m => { const v = m.rounds.map(flatTurns); return v.every(x => x?.length) ? m.characters.map(x => x.key).filter(k => v.some(x => castsIn(x, k))) : []; };
 
 trial('bursts', 'How often to burst', {tab: () => 'rotation', draw: () => drawBursts(), work: async run => {
   const now = run.e.model, m = played(now), list = [], got = [];
   for (const k of bursters(now)) for (const [n] of OFTEN) {
-    const rounds = burstsIn(now.rounds, k, burstRounds(n));
-    if (rounds.join('|') !== now.rounds.join('|')) list.push({k, n, model: played({...now, rounds})});
+    const rounds = burstsIn(now.rounds, k, n);
+    if (!isOften(now.rounds, k, n)) list.push({k, n, model: played({...now, rounds})});
   }
   run.all = list.length;
   run.show = () => got.length ? {rows: list.map(({k, n}, i) => got[i] !== undefined && {k, n, gain: got[i]?.gain}).filter(Boolean)} : null;
@@ -56,10 +62,10 @@ function drawBursts() {
   const who = bursters(ed.model), x = askHead('bursts', T('How often to burst')), best = Math.max(0, ...(x.data?.rows || []).filter(y => y.gain && y.gain[0] > y.gain[1]).map(y => y.gain[0]));
   box.hidden = !who.length;
   const cell = (k, [n, name]) => {
-    const rounds = burstsIn(ed.model.rounds, k, burstRounds(n)), now = rounds.join('|') === ed.model.rounds.join('|'), y = x.data?.rows.find(y => y.k === k && y.n === n);
-    return h('button', {type: 'button', class: 'try' + (y?.gain && y.gain[0] === best && best && !x.old ? ' best' : ''), 'aria-pressed': String(now), onclick: () => { if (!now) change(m => { m.rounds = burstsIn(m.rounds, k, burstRounds(n)); }); }}, h('span', {}, T(name)), now ? h('span', {class: 'dim'}, T('now')) : y && gainText(y.gain));
+    const now = isOften(ed.model.rounds, k, n), y = x.data?.rows.find(y => y.k === k && y.n === n);
+    return h('button', {type: 'button', id: `ed-often-${k}-${n}`, class: 'try' + (y?.gain && y.gain[0] === best && best && !x.old ? ' best' : ''), 'aria-pressed': String(now), onclick: () => { if (!now) change(m => { m.rounds = burstsIn(m.rounds, k, n); }); $(`ed-often-${k}-${n}`)?.focus(); }}, h('span', {}, T(name)), now ? h('span', {class: 'dim'}, T('now')) : y && gainText(y.gain));
   };
-  box.replaceChildren(...[x.head, h('p', {class: 'dim small'}, T('A press rewrites the rounds. The energy is counted, so a rarer burst also needs less energy recharge.')), ...x.notes,
+  box.replaceChildren(...[x.head, h('p', {class: 'dim small'}, T('A press rewrites the bursts. One that is not in every round is written as Q?(odd) and is skipped where it is not ready. The energy is counted, so a rarer burst also needs less energy recharge.')), ...x.notes,
     h('div', {class: 'tries' + (x.old ? ' old' : ''), 'data-rows': true}, who.map(k => h('div', {class: 'try-row', style: tint(k)}, h('span', {class: 'try-who'}, face(k, 'round'), h('b', {class: 'cut'}, character(k).name)), OFTEN.map(o => cell(k, o)))))].filter(Boolean));
 }
 

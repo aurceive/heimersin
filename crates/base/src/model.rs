@@ -189,12 +189,19 @@ impl Model {
         if lines.len() != ROUNDS || lines.iter().any(|c| c.is_empty()) {
             return Err(format!("в ротации должно быть ровно {ROUNDS} непустых кругов"));
         }
-        let who = lines[0].split(|c: char| !c.is_ascii_alphanumeric()).next().unwrap_or("");
+        let mut words = lines[0].split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty());
+        let mut who = words.next().unwrap_or("");
+        if who == "if" {
+            // a round that begins with a condition: whoever it names first is on the field
+            who = words.find(|w| self.characters.iter().any(|h| h.key == alias(w))).unwrap_or(who);
+        }
         let first = alias(who);
         if !self.characters.iter().any(|h| h.key == first) {
             return Err(format!("первый круг должен начинаться с персонажа отряда, а не с «{who}»"));
         }
-        Ok(format!("{head}active {first};\n{}", lines.iter().take(n).map(|c| unfold(&if c.ends_with('}') { c.clone() } else { format!("{c};") }) + "\n").collect::<String>()))
+        let counts = lines.iter().any(|c| asks_round(c));
+        let line = |(i, c): (usize, &String)| (if counts { count(i) } else { String::new() }) + &unfold(&if c.ends_with('}') { c.clone() } else { format!("{c};") }) + "\n";
+        Ok(format!("{head}active {first};\n{}", lines.iter().take(n).enumerate().map(line).collect::<String>()))
     }
 
     pub fn has_rotation(&self) -> bool {
@@ -219,7 +226,7 @@ impl Model {
         let (team, arts) = TeamConfig::mixed(src);
         let characters = cfg.characters.iter().map(|c| character(c, &team, &arts)).collect::<Result<Vec<_>, String>>()?;
         let dry = cfg.characters.iter().all(|c| c.params.get("start_energy") == Some(&0)) && !cfg.energy.active;
-        let mut rounds = beam::lines(src);
+        let mut rounds: Vec<String> = beam::lines(src).into_iter().enumerate().map(|(i, c)| c.strip_prefix(&count(i)).map(str::to_string).unwrap_or(c)).collect();
         // циклы, функции и всё, что записано не шестью строками, — тем, что программа сыграла.
         // Six lines with whole conditions inside are kept: that is how a team with conditions is written out
         let plain = rounds.len() == ROUNDS && rounds.iter().all(|c| whole(c));
@@ -233,6 +240,15 @@ impl Model {
 /// Полное имя героя по любому его имени в gcsim.
 pub fn alias(name: &str) -> String {
     ananke::gcsl::names::TABLES.chars.get(name).cloned().unwrap_or_else(|| name.to_string())
+}
+
+/// Conditions may ask for the number of the round, 1 to 6: `if is_even(round) { … }`. The program sets it before every round.
+fn count(i: usize) -> String {
+    format!("{}round = {}; ", if i == 0 { "let " } else { "" }, i + 1)
+}
+
+fn asks_round(c: &str) -> bool {
+    c.split(|x: char| !x.is_ascii_alphanumeric() && x != '_' && x != '.').any(|w| w == "round")
 }
 
 /// Is this line a round by itself: every brace is closed in it, and it declares nothing and does not loop for ever?

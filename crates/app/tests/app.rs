@@ -69,6 +69,29 @@ fn an_action_waits_to_be_ready() {
     assert_eq!(long, longer);
 }
 
+/// A condition on `round` plays the same as rounds written apart, and a written config is read back as it was.
+#[test]
+fn conditions_know_the_round() {
+    let (_, src) = records().into_iter().find(|r| Path::new(&r.0).ends_with("user/best.txt")).unwrap();
+    let base = Model::parse(&src).unwrap();
+    let round = "danica skill; odette attack:1; yaemiko skill; anastasya attack:1";
+    let played = |rounds: Vec<String>| {
+        let m = Model { rounds, ..base.clone() };
+        let text = m.text().unwrap();
+        (Measure::new(14400, 6).rounds(&text).unwrap(), text, m)
+    };
+    for (when, on) in [("is_even(round) == 0", [1, 3, 5].as_slice()), ("is_even(round)", &[2, 4, 6]), ("round == 1 || round == 4", &[1, 4])] {
+        let (one, text, m) = played(vec![format!("{round}; if {when} {{ anastasya attack:2; }}"); 6]);
+        let (apart, plain, _) = played((1..=6).map(|i| if on.contains(&i) { format!("{round}, attack:2") } else { round.to_string() }).collect());
+        let flat = |v: Vec<String>| v.join("|").replace("attack:1, attack:2", "attack:3");
+        assert_eq!(flat(one), flat(apart), "{when}");
+        assert!(text.contains("let round = 1; ") && !plain.contains("round ="), "{text}");
+        assert_eq!(Model::parse(&text).unwrap(), m);
+    }
+    let first = Model { rounds: vec!["if .danica.skill.ready && (round == 1 || round == 4) { danica skill; } odette attack:1; yaemiko skill; anastasya attack:1".into(); 6], ..base.clone() };
+    assert!(first.text().unwrap().contains("active danica;"));
+}
+
 /// A program with a loop becomes six rounds, and mistakes are explained.
 #[test]
 fn loops_become_rounds_and_mistakes_are_told() {

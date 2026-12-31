@@ -47,6 +47,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 36 | Play a burst only while the rotation would wait for another skill | the Rotation tab | 3 after the burst is there: its key, Only while another cooldown lasts, Done (the next character's skill and 0.5 s are filled in) |
 | 37 | Set the first round apart from the rest | the Rotation tab, one text for all rounds | 1: Separate first round; or an empty line in the text |
 | 38 | Replace the whole rotation with a copied one | the Rotation tab | 1: the paste button beside the copy button |
+| 39 | Use a burst only in some rounds, such as every second | the Rotation tab | 3: its key, Only in some rounds, Done (odd rounds are filled in); or 1 in How often to burst |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 
