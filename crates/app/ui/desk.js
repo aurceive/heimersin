@@ -159,7 +159,7 @@ function drawEditor() {
 function drawStatus() {
   if (!$('status')) return;
   const e = ed, no = trouble(e.model), r = !no && e.result, whole = r && 2 * r.whole >= r.each.length, old = r && !fresh(e), was = document.activeElement?.id, tab = tabNow(), keys = e.model.characters.map(x => x.key), moved = changed(e);
-  const notes = r && !old ? [r.whole < r.each.length && T('Not all six rounds were completed in {0} of {1} fights, most likely for lack of energy.', r.each.length - r.whole, r.each.length), r.skipped > 0 && T('In {0} of {1} fights some action could not be played and was skipped.', r.skipped, r.each.length)].filter(Boolean) : [];
+  const notes = r && !old ? [r.whole < r.each.length && T('The rotation did not finish in time in {0} of {1} fights, most likely for lack of energy.', r.each.length - r.whole, r.each.length), r.skipped > 0 && T('In {0} of {1} fights some action could not be played and was skipped.', r.skipped, r.each.length)].filter(Boolean) : [];
   const fix = guard(async f => { const g = await f(clone(e.model)); if (ed === e) change(typeof g === 'function' ? g : f); });
   const saved = f => guard(async () => { await keepNow(e); const y = own.find(y => y.id === e.id); if (y) await f(y); });
   const to = (t, ...kids) => h('a', {id: 'ed-tab-' + (t || 'team'), title: keys.includes(t) && character(t).name, 'aria-label': keys.includes(t) && character(t).name, href: deskLink(e.id, t), 'aria-current': t === tab && 'page', class: keys.includes(t) ? 'who' : ''}, kids), scroll = $('status').querySelector('.tabs')?.scrollLeft;

@@ -90,7 +90,7 @@ const canContinue = (e, a, about) => !!a?.got && a.state !== 'done' && !whyStale
 async function askTeam(kind) {
   const about = questionOf(kind), [q, arg] = about;
   if (askedNow(ed.id, kind)) return;
-  /** `got`: by model, [the mean, the gain, its error], or nothing for one that cannot be played. `show()` is the answer so far. */
+  /** `got`: by model, [the mean, the gain, its error], or 0 for one that did not finish in time and null for one that cannot be played. `show()` is the answer so far. */
   const run = {e: ed, kind, q, arg, got: {}, done: 0, all: 0, fresh: 0, drawn: 0, stop: false, show: () => null}, href = () => deskLink(run.e.id, q.tab?.(arg));
   run.turn = {quick: true, name: () => q.title(arg), about: () => nameOf(run.e), href, press: () => { landing = q.box; if (location.hash === href()) land(); }, part: () => run.all ? run.done / run.all : 0, left: () => secondsLeft(run), count: () => run.all ? T('{0} of {1}', run.done, run.all) : ''};
   const pressed = document.activeElement?.id === askId(kind, 'go');
@@ -148,15 +148,15 @@ const round7 = x => +x.toPrecision(7);
 /** Play the models until the end or Stop. `out` fills up on the way: {mean, gain: [share, its error]}, null for one that cannot be
     played, nothing for one not reached. What an earlier run has played is not played again. */
 async function playFor(run, models, out = []) {
-  const left = [], put = (n, v) => { out[n] = v && {mean: v[0], gain: v.length > 1 ? [v[1], v[2]] : null}; };
+  const left = [], put = (n, v) => { out[n] = v ? {mean: v[0], gain: v.length > 1 ? [v[1], v[2]] : null} : null; };
   models.forEach((model, n) => {
     const id = hash(flat(model));
     if (id in run.got) { put(n, run.got[id]); run.done++; } else left.push({model, n, id});
   });
   progress(run);
-  await playMany(left.map(x => x.model), run.lag, () => !run.stop, (i, r) => {
+  await playMany(left.map(x => x.model), run.lag, () => !run.stop, (i, r, slow) => {
     const {n, id} = left[i];
-    put(n, run.got[id] = r && [r.mean, ...run.base ? versus(r.each, run.base.each) : []].map(round7));
+    put(n, run.got[id] = r ? [r.mean, ...run.base ? versus(r.each, run.base.each) : []].map(round7) : slow ? 0 : null);
     run.done++;
     run.fresh++;
     progress(run);

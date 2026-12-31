@@ -176,6 +176,11 @@ impl Model {
 
     /// Конфиг целиком. Без ротации — с одной лишь строкой `active`: такой годится началом поиска, но не для боя.
     pub fn text(&self) -> Result<String, String> {
+        self.program(ROUNDS)
+    }
+
+    /// The config with only the first `n` rounds, such as to count what stands in them.
+    pub fn program(&self, n: usize) -> Result<String, String> {
         let head = self.head()?;
         let lines: Vec<String> = self.rounds.iter().map(|c| c.replace(['\n', '\r'], " ").trim().trim_end_matches(';').trim().to_string()).collect();
         if lines.iter().all(|c| c.is_empty()) {
@@ -189,7 +194,7 @@ impl Model {
         if !self.characters.iter().any(|h| h.key == first) {
             return Err(format!("первый круг должен начинаться с персонажа отряда, а не с «{who}»"));
         }
-        Ok(format!("{head}active {first};\n{}", lines.iter().map(|c| unfold(&if c.ends_with('}') { c.clone() } else { format!("{c};") }) + "\n").collect::<String>()))
+        Ok(format!("{head}active {first};\n{}", lines.iter().take(n).map(|c| unfold(&if c.ends_with('}') { c.clone() } else { format!("{c};") }) + "\n").collect::<String>()))
     }
 
     pub fn has_rotation(&self) -> bool {
