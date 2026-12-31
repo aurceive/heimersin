@@ -373,11 +373,22 @@ function filterPanel(v, make, opened) {
   return {button, panel, count: k => { n.textContent = k; n.hidden = !k; }};
 }
 const newArm = k => ({key: goodKey(arms[k].en), level: 90, ascension: 6, refinement: 1, location: '', lock: false});
-function armGrid(title, {cls, on, list, now, back}) {
+/** `team` is the key of the character in the open team whose weapon is chosen. */
+function armGrid(title, {cls, on, list, now, back, team: member}) {
   const v = {q: '', kind: new Set(cls ? [cls] : []), star: new Set()}, box = h('div', {class: 'options'}), all = (list || Object.values(arms)).sort((a, b) => b.rarity - a.rarity || newer(a.key, b.key));
-  const fill = () => { const some = all.filter(x => called(x, v.q) && (!v.kind.size || v.kind.has(x.class)) && (v.star.size ? v.star.has(x.rarity) : x.rarity > 2 || v.q)); box.replaceChildren(...some.map(x => h('button', {type: 'button', class: 'option', 'aria-pressed': now !== undefined && String(x.key === now), onclick: () => on(x.key)}, h('span', {class: 'tile r' + x.rarity}, picture('weapons', x.key)), h('span', {}, h('b', {}, x.name), h('span', {class: 'small dim'}, T(KIND[x.class])))))); if (!some.length) box.append(empty(T('Nothing found.'))); };
+  // ATK and the second stat of a weapon at its highest level
+  const numbers = x => h('span', {class: 'row small dim arm-numbers'}, armStats(gameArm(x.key)).map(([k, v]) => statLine(k, v)));
+  let gains = null, found = [];
+  const fill = () => {
+    const some = all.filter(x => called(x, v.q) && (!v.kind.size || v.kind.has(x.class)) && (v.star.size ? v.star.has(x.rarity) : x.rarity > 2 || v.q)), worth = x => String(x.key === now) === 'true' ? 0 : gains.get(x.key) ?? -2;
+    if (gains) some.sort((a, b) => worth(b) - worth(a));
+    found = some;
+    box.replaceChildren(...some.map(x => h('button', {type: 'button', class: 'option', 'aria-pressed': now !== undefined && String(x.key === now), onclick: () => on(x.key)}, h('span', {class: 'tile r' + x.rarity}, picture('weapons', x.key)), h('span', {}, h('b', {}, x.name), numbers(x), !cls && h('span', {class: 'small dim'}, T(KIND[x.class]))), gains?.has(x.key) && gainMark(gains.get(x.key)))));
+    if (!some.length) box.append(empty(T('Nothing found.')));
+  };
   fill();
-  dialog(dialogHead(title), h('div', {class: 'list-bar'}, searchField(T('Search weapons'), '', q => { v.q = q; fill(); }), !cls && classToggles(v.kind, fill), starToggles([5, 4, 3], v.star, fill)), box);
+  const byDamage = member && damageOrder(member, box, () => found.map(x => x.key).filter(k => k !== now), (x, k) => Object.assign(x, {weapon: k, refine: pick[k].refine, params: clone(pick[k].params), arm: undefined}), got => { gains = got; fill(); });
+  dialog(dialogHead(title), h('div', {class: 'list-bar'}, searchField(T('Search weapons'), '', q => { v.q = q; fill(); }), !cls && classToggles(v.kind, fill), starToggles([5, 4, 3], v.star, fill), byDamage), box);
   $('dialog').classList.add('wide-dialog');
   $('dialog').back = back;
 }

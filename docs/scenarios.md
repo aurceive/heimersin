@@ -38,6 +38,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 28 | See when a bonus acts, who gives it and which hits miss it | a team with a rotation | 1: the fold; 2 for one bonus with its hits |
 | 29 | See when an element is on the enemy and which reactions it gives | a team with a rotation | 1: the fold |
 | 30 | Find every hit of one kind of damage in the whole fight: a kind, an element, a reaction or an ability | a team with a rotation | 2: Find damage, the kind; one more for each next hit. From a hit 2: the hit, its kind; on a phone one more: Details |
+| 31 | Choose a weapon by what it does to the team's damage | the team page | 3: the weapon, Order by team damage, the new one |
 | 31 | Move along the fight | a team with a rotation | 1: a drag of the lanes or of the strip |
 | 32 | Move one action of a round, within a turn or into another | the Rotation tab | 1: a drag; on a touch screen 2 per step: the action, Move earlier or Move later, and only within its turn |
 | 33 | Make a team out of a rotation written in the notation of Stellar | My teams | 2: Import a team, Import (the text is pasted) |
