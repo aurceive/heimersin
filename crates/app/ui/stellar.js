@@ -472,6 +472,37 @@ function toStellar(code, team) {
   };
   try { return write(tree, null); } catch (e) { if (e instanceof RangeError) return null; throw e; }
 }
+
+// ---------------------------------------------------------------------------------------------
+// The six rounds in one text: it is played in all of them, or an empty line stands between the first round and the text of rounds 2–6. Nothing else can be written:
+// what other sets of rounds would mean for the search, the timeline and the measure is not decided (docs/decisions.md).
+
+/** The texts of rounds in a text, cut at empty lines. */
+const blocksOf = text => text.split(/\n[^\S\n]*\n\s*/);
+/** One text for all the rounds, or two: of the first and of the rest. More empty lines than one are there only for looks. */
+const textsIn = text => { const v = blocksOf(text.trim()); return v.length === 2 ? v : [text]; };
+const onlyFirst = () => T('Only the first round can be apart, so the empty lines are not taken for the ends of rounds.');
+/** Six rounds out of the texts of parts and where they begin. */
+const fillRounds = (starts, codes) => Array.from({length: 6}, (_, r) => codes[starts.findLastIndex(x => x <= r)]);
+/** Six rounds out of a text, each part read by `read`. */
+const spread = (text, read) => { const v = textsIn(text).map(read); return fillRounds(v.map((_, i) => i), v); };
+function readRounds(text, team) {
+  const notes = blocksOf(text.trim()).length > 2 ? [onlyFirst()] : [];
+  return {rounds: spread(text, s => { const r = fromStellar(s, team); for (const n of r.notes) if (!notes.includes(n)) notes.push(n); return r.code; }), notes};
+}
+/** Equal rounds in a row, cut also where `splits` says: [{from, to}]. */
+function partsOfRounds(rounds, splits = new Set()) {
+  const out = [];
+  rounds.forEach((c, i) => { if (i && c === rounds[i - 1] && !splits.has(i)) out.at(-1).to = i; else out.push({from: i, to: i}); });
+  return out;
+}
+/** Are rounds 2–6 the same? They are not in some old rotations, in configs and where a burst is played every second round. */
+const restSame = rounds => rounds.every((c, i) => i < 2 || c === rounds[1]);
+/** Six rounds as one text in the notation of Stellar, or null if it cannot write one of them. Only for rounds that are `restSame`. */
+function rotationText(rounds, team) {
+  const text = [...new Set(rounds.slice(0, 2))].map(c => toStellar(c, team));
+  return text.includes(null) ? null : text.join('\n\n');
+}
 /** Is this text a rotation in the notation of Stellar for the team? A config, a link and a file are not. */
 const notStellar = text => /#take\/|^\s*\{\s*"|\b(char|active|add)\b/.test(text);
-const looksStellar = (text, team) => !notStellar(text) && !!fromStellar(text, team).code;
+const looksStellar = (text, team) => !notStellar(text) && readRounds(text, team).rounds.some(Boolean);

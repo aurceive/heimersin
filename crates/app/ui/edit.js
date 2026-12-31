@@ -64,6 +64,8 @@ function openEditor(id) {
     return;
   }
   keepNow();
+  splits.clear();
+  atRound = 0;
   const name = x ? x.name : '', lag = x?.rating?.lag || LAGS[0], start = x && startOf(id), d = draftOf(id);
   clearTimeout(waiting);
   ed = {id, base: start?.model ? settleRotations(unpack(start.model)) : saved, was: start?.name ?? name, wasLag: start?.lag ?? lag, name: d?.name ?? name, lag: d?.lag ?? lag, model: d?.model ? settleRotations(unpack(d.model)) : clone(saved), kept: pack(saved), past: [], next: [], steps: 0, removed: [], shown: {}, tag: null, jumps: [], against: start?.against ?? 'last', mark: start?.mark ?? null, fights: new Map(), result: null, error: '', busy: null, turn: 0, place: null, unsaved: false};
@@ -226,7 +228,7 @@ function trouble(m) {
   const keys = m.characters.map(x => x.key), at = k => m.rounds.findIndex(c => allTurns(c).some(e => e.who === k));
   if (!m.rounds.some(c => c.trim())) return {text: T('There is no rotation yet.'), fixes: [], begin: true};
   const none = m.rounds.findIndex(c => !c.trim());
-  if (none >= 0) return {text: T('Round {0} is empty: a fight has exactly six rounds.', none + 1), fixes: none ? [[T('Repeat round {0}', none), m => { m.rounds[none] = m.rounds[none - 1]; }]] : []};
+  if (none >= 0) return {text: T('Round {0} is empty: a fight has exactly six rounds.', none + 1), fixes: none ? [[T('Repeat round {0}', none), m => { for (let i = none; i < 6 && !m.rounds[i].trim(); i++) m.rounds[i] = m.rounds[none - 1]; }]] : []};
   const bare = m.rounds.flatMap(allTurns).find(e => e.who && !e.acts.length);
   if (bare) return {text: T('{0} has a turn without actions.', character(bare.who).name), fixes: [], quiet: true};
   const idle = keys.find(k => m.rounds.every(treeOf) && at(k) < 0);

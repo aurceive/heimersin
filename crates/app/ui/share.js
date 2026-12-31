@@ -57,17 +57,17 @@ function cleanModel(m) {
 /** A team out of a rotation in the notation of Stellar: the characters it names, in the gear they join a team with. Nothing if the text is something else. */
 async function teamOfStellar(text) {
   if (notStellar(text)) return;
-  const keys = [...new Set(inkOf(text, meta.characters.map(x => x.key)).filter(x => x.kind === 'name').map(x => x.who))], {code, notes} = fromStellar(text, keys);
-  if (!turnsIn(treeOf(code) || []).some(x => x.acts.length)) return;
+  const keys = [...new Set(textsIn(text).flatMap(x => inkOf(x, meta.characters.map(y => y.key))).filter(x => x.kind === 'name').map(x => x.who))], {rounds, notes} = readRounds(text, keys);
+  if (!rounds.some(c => turnsIn(treeOf(c) || []).some(x => x.acts.length))) return;
   if (keys.length > SLOTS) throw new Error(T('A team has up to four characters, and this rotation names more: {0}.', teamNames(keys)));
   const characters = await Promise.all(keys.map(async k => { const x = await gearFor(k); if (geared(k)) wearMine(x); return x; }));
-  return {name: '', lag: null, told: notes, model: pack({characters, rounds: Array(6).fill(code), dry: false})};
+  return {name: '', lag: null, told: notes, model: pack({characters, rounds, dry: false})};
 }
 /** A link, the text of a file or a gcsim config: {name, lag, model}. With a team `into`, a rotation in the notation of Stellar too. */
 async function readTeam(text, into) {
   text = text.trim();
   const keys = into?.characters.map(x => x.key);
-  if (keys?.length && looksStellar(text, keys)) { const {code, notes} = fromStellar(text, keys); return {name: '', lag: null, notes, model: {...pack(into), rounds: Array(6).fill(code)}}; }
+  if (keys?.length && looksStellar(text, keys)) { const {rounds, notes} = readRounds(text, keys); return {name: '', lag: null, notes, model: {...pack(into), rounds}}; }
   const code = text.match(/#take\/([\w-]+)/)?.[1];
   if (code) text = await unlink(code);
   if (!text || text.endsWith(LINK)) throw new Error(T('There is no team in it.'));
@@ -84,7 +84,7 @@ async function readTeam(text, into) {
 const shareItems = x => [
   {icon: 'link', text: T('Copy a link to the team'), on: guard(async () => { await navigator.clipboard.writeText(await linkOf(x)); say(T('The link is copied. The whole team is inside it.')); })},
   {icon: 'upload', text: T('Save as a file'), on: () => saveFile(JSON.stringify(parcel(x), null, 1), x.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') + '.team.json')},
-  ...finished(x) ? [{icon: 'copy', text: T('Copy the gcsim config'), on: guard(() => copyText(x.model))}] : []];
+  ...finished(x) ? [{icon: 'copy', text: T('Copy the rotation in the notation of Stellar'), on: () => { const m = unpack(x.model); copyRotation(m.rounds, m.characters.map(y => y.key)); }}, {icon: 'copy', text: T('Copy the gcsim config'), on: guard(() => copyText(x.model))}] : []];
 
 /** The window that takes a team in any of the three forms, or a rotation for the team `into`. `on` gets it. */
 function takeDialog(title, note, on, into) {

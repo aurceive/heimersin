@@ -10,12 +10,12 @@ const box = vm.createContext({meta: {alias: {}, subs: [], weapons: [], sets: []}
 // what the page draws and stores is left out
 const quiet = 'const keepSoon = () => {}, drawEditor = () => {}, drawStatus = () => {}, drawSaves = () => {};';
 const edit = read('edit.js').replace(/^const runKey = .*$/m, 'const runKey = () => 0;').replace('function trouble(m) {', 'function trouble(m) { return null;');
-const parts = read('rotation.js').split('\n').filter(l => /^const (partsOf|joinParts) =/.test(l));
-vm.runInContext([quiet, ...parts, read('stellar.js'), read('history.js'), edit, `this.x = {change, manage, undo, redo, unpack, pack, addRotation, chooseRotation, removeRotation, settleRotations, handOverAll, unsaved, rotationNow, nextName, canTravel, earlier, bring,
+const parts = read('rotation.js').split('\n').filter(l => /^const (partsOf|joinParts|splits|partsNow|setApart) =/.test(l));
+vm.runInContext([quiet, ...parts, read('stellar.js'), read('history.js'), edit, `this.x = {change, manage, undo, redo, unpack, pack, addRotation, chooseRotation, removeRotation, settleRotations, handOverAll, unsaved, rotationNow, nextName, canTravel, earlier, bring, splits,
   open: m => { ed = {model: settleRotations(unpack(m)), past: [], next: [], steps: 0, jumps: [], turn: 0, tag: null}; return ed; }};`].join('\n'), box);
 // the arrays of the page belong to another realm
 const flat = x => x === undefined ? x : JSON.parse(JSON.stringify(x)), assert = {...strict, deepEqual: (a, b) => strict.deepEqual(flat(a), flat(b))};
-const {change, manage, undo, redo, pack, addRotation, chooseRotation, removeRotation, handOverAll, unsaved, rotationNow, nextName, canTravel, earlier, bring, open} = box.x;
+const {change, manage, undo, redo, pack, addRotation, chooseRotation, removeRotation, handOverAll, unsaved, rotationNow, nextName, canTravel, earlier, bring, splits, open} = box.x;
 
 const team = (text, ...keys) => ({characters: keys.map(key => ({key})), rounds: Array(6).fill(text), dry: false});
 const six = s => m => { m.rounds = Array(6).fill(s); }, now = e => e.model.rounds[0], go = i => manage(m => chooseRotation(m, i)), all = e => e.model.rotations.map(r => (r.rounds || e.model.rounds)[0]);
@@ -146,3 +146,15 @@ assert.deepEqual([...earlier(e)].map(m => [m.characters[0].cons, m.rounds[0]]), 
 assert.equal(nextName({rotations: [{name: 'Long'}, {name: 'Long 2'}]}, 'Long'), 'Long 3');
 assert.equal(nextName({rotations: [{name: 'Rotation 1'}]}, 'Rotation 1'), 'Rotation 2');
 console.log('ok');
+
+// equal rounds that were only set apart: Undo puts them together before it takes a step back
+{
+  const e = open(team('nefer skill', 'nefer'));
+  change(m => { m.rounds = Array(6).fill('nefer burst'); });
+  splits.add(1);
+  undo();
+  assert.equal(splits.size, 0);
+  assert.equal(e.model.rounds[0], 'nefer burst');
+  undo();
+  assert.equal(e.model.rounds[0], 'nefer skill');
+}

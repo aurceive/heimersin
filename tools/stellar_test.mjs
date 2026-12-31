@@ -9,8 +9,8 @@ const names = {yumemizukimizuki: ['Yumemizuki Mizuki', 'Мидзуки'], mitya:
 const bows = ['fischl', 'chasca', 'ganyu', 'tighnari', 'lyney', 'sethos', 'yoimiya', 'venti', 'diona', 'faruzan', 'kujousara', 'yelan', 'ororon', 'jahoda', 'illuga', 'linnea', 'sigewinne', 'collei', 'amber', 'gorou', 'aloy', 'tartaglia'];
 const box = vm.createContext({pick: {}, meta: {alias: {mizuki: 'yumemizukimizuki', tsaritsa: 'anastasya'}}, character: k => ({en: names[k]?.[0] || k, ru: names[k]?.[1], name: names[k]?.[1] || k, weapon: bows.includes(k) ? 'bow' : 'x'}), T: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i])});
 const line = (text, start) => text.split('\n').find(l => l.startsWith(start));
-vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), 'this.x = {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar};'].join('\n'), box);
-const {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar} = box.x;
+vm.runInContext([line(edit, 'const real ='), line(rotation, 'const partsOf ='), line(rotation, 'const joinParts ='), line(rotation, 'const oneLine ='), rotation.slice(rotation.indexOf('function plainGcsl('), rotation.indexOf('\n}\n', rotation.indexOf('function plainGcsl(')) + 2), rotation.slice(rotation.indexOf('function placeOf('), rotation.indexOf('\n}\n', rotation.indexOf('function placeOf(')) + 2), read('crates/app/ui/stellar.js'), read('crates/app/ui/ink.js'), read('crates/app/ui/drag.js'), 'this.x = {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, blocksOf, plainGcsl, readRounds, restSame, rotationText, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar};'].join('\n'), box);
+const {fold, shorten, inkOf, inkOfGcsl, moveAct, moveTurn, blocksOf, plainGcsl, readRounds, restSame, rotationText, treeOf, codeOf, mapTree, fromStellar, toStellar, looksStellar} = box.x;
 
 const team = ['mitya', 'anastasya', 'yumemizukimizuki', 'odette'];
 const reads = (text, code, notes = 0) => { const r = fromStellar(text, team); assert.equal(r.code, code, text); assert.equal(r.notes.length, notes, `${text}: ${r.notes}`); };
@@ -86,6 +86,20 @@ shorter('Odette E CA D CA D CA D E CA D CA D CA D -> Mitya E', 'Odette E 3[CA D]
 shorter('Odette CA D 2[CA D] (then swap)\nMitya  E N3 N3 N3', 'Odette 3[CA D] (then swap)\nMitya  E 3[N3]');
 shorter('Odette E Mitya E Odette E Mitya E', 'Odette E Mitya E Odette E Mitya E');
 shorter('{if .a.b: Odette N1 CA N1 CA | Mitya E} -> Odette Q?/[N3 N3] E', '{if .a.b: Odette 2[N1 CA] | Mitya E} -> Odette Q?/[N3 N3] E');
+
+// one text for the six rounds
+const rounds = text => { return [...readRounds(text, team).rounds].map(c => c.replace(/\w+ /g, '').replace(/skill/g, 'E').replace(/burst/g, 'Q')).join('|'); };
+assert.equal(rounds('Mitya E'), 'E|E|E|E|E|E');
+assert.equal(rounds(''), '|||||');
+assert.equal(rounds('Mitya Q\n\nMitya E'), 'Q|E|E|E|E|E');
+assert.equal(rounds('\nMitya Q\n  \n\n\nMitya E Q\n\n'), 'Q|E, Q|E, Q|E, Q|E, Q|E, Q');
+assert.equal(readRounds('Mitya Q\n\nMitya E', team).notes.length, 0);
+{ const r = readRounds('Mitya Q\n\nOdette E\n\nMitya E', team); assert.equal(new Set(r.rounds).size, 1); assert.equal(r.notes.length, 1); }
+{ const r = ['mitya burst', ...Array(5).fill('mitya skill')], s = rotationText(r, team); assert.equal(s, 'Mitya Q\n\nMitya E'); assert.deepEqual([...readRounds(s, team).rounds], r); assert(restSame(r)); assert(!restSame(r.toReversed())); }
+assert.equal(rotationText(Array(6).fill('mitya skill'), team), 'Mitya E');
+assert.deepEqual([...blocksOf('Mitya Q\n\n')], ['Mitya Q', '']);
+assert(plainGcsl('mitya skill, burst; odette attack:3', team)); assert(!plainGcsl('Mitya E Q -> Odette N3', team)); assert(!plainGcsl('nilou skill', team));
+assert(looksStellar('Mitya Q\n\nMitya E', team));
 
 // the colors cut a text into pieces that together are the same text
 const kinds = text => { const v = inkOf(text, team); assert.equal(v.map(x => x.text).join(''), text); return v.filter(x => x.kind !== 'space').map(x => `${x.kind}:${x.text}`).join(' '); };

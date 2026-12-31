@@ -90,7 +90,6 @@ function gapsNote() {
 // ---------------------------------------------------------------------------------------------
 // The page
 
-let apart = false; // six separate fields even if rounds 2–6 are equal
 
 function pageEdit(id) {
   id = id || 'new';
@@ -168,7 +167,7 @@ function drawStatus() {
     h('nav', {class: 'tabs', 'aria-label': T('Team')}, to('', icon('team'), h('span', {}, T('Team'))), e.model.characters.map(x => to(x.key, face(x.key, 'round'), h('span', {}, character(x.key).name))),
       keys.length > 0 && keys.length < SLOTS && tool('plus', T('Add a character'), () => chooseCharacter(keys.length), {id: 'ed-more'}), keys.length > 0 && [to('rotation', icon('sort'), h('span', {}, T('Rotation'))), to('analysis', icon('tune'), h('span', {}, T('Analysis')))]),
     h('div', {class: 'desk-dps'}, h('div', {class: 'row'}, h('span', {class: 'row', 'aria-live': 'polite'},  h('b', {class: 'dps' + (old || e.busy && r ? ' old' : '')}, r ? whole ? int(r.mean) : T('unplayable') : '—'), !r && h('span', {class: 'dim num small'}, 'DPS')),
-    h('span', {class: 'row tight'}, tool('undo', T('Undo'), undo, {id: 'ed-undo', disabled: !canTravel(e, e.past)}), tool('redo', T('Redo'), redo, {id: 'ed-redo', disabled: !canTravel(e, e.next)}),
+    h('span', {class: 'row tight'}, tool('undo', T('Undo'), undo, {id: 'ed-undo', disabled: !canTravel(e, e.past) && !setApart()}), tool('redo', T('Redo'), redo, {id: 'ed-redo', disabled: !canTravel(e, e.next)}),
       tool('dots', T('More'), b => openMenu(b.currentTarget, [
         {icon: 'people', text: T('Choose the whole team'), on: chooseTeam}, ...ed.model.characters.length ? [{icon: 'image', text: T('Team card'), on: wholeTeamCard}] : [], ...unworn().length ? [{icon: 'check', text: T('Put the picked artifacts on'), on: () => putOnDialog(unworn())}] : [], {icon: 'download', text: T('Import a team'), on: importHere}, ...moved ? [null, {icon: 'undo', text: T('Back to the start of this visit'), on: toStart}] : [], ...own.some(y => y.id === e.id) ? [null, {icon: 'copy', text: T('Duplicate'), on: saved(copyOwn)}, {icon: 'bin', text: T('Delete'), bad: true, on: saved(drop)}] : []], {label: T('More')}), {id: 'ed-dots', 'aria-haspopup': 'true'}))), h('div', {class: 'against row', 'aria-live': 'polite'}, whole && h('span', {id: 'ed-se', class: 'dim num small'}, `± ${int(r.se)} DPS`), againstLine(e, r, whole, !!e.busy || old))));
   markStale();
@@ -364,14 +363,12 @@ function characterDesk(x) {
 /** Nothing is written and nobody asked to write: ways to begin are shown instead of the rounds. */
 const blankRounds = () => !ed.writing && !ed.model.rounds.some(c => c.trim()) && !unfit(ed.model);
 function rotationDesk() {
-  const e = ed, m = e.model, [, ...rest] = m.rounds, twin = !apart && rest.every(c => c === rest[0]), begin = blankRounds();
-  const mode = (n, on, f) => h('button', {id: 'ed-mode' + n, 'aria-pressed': String(on), onclick: f}, n);
+  const e = ed, m = e.model, begin = blankRounds();
   const bar = h('div', {class: 'row spread'}, h('div', {class: 'row strip'},
     h('label', {title: T('Normal: the fight starts with full energy and enemies drop some. From zero: neither.')}, T('Energy'), h('select', {id: 'ed-dry', onchange: x => change(m => { m.dry = x.target.value === '1'; })}, [T('normal'), T('from zero')].map((t, i) => h('option', {value: i, selected: +m.dry === i}, t)))),
     h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none')))))),
-    !begin && h('div', {class: 'row'}, h('button', {id: 'ed-find', type: 'button', onclick: searchEdited}, icon('search'), T('Find a better rotation')), looksBar(), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rounds')},
-      mode(T('First and the rest'), twin, () => { apart = false; change(m => { for (let i = 2; i < 6; i++) m.rounds[i] = m.rounds[1]; }); drawEditor(); }), mode(T('All six'), !twin, () => { apart = true; drawEditor(); }))));
-  return [rotationPicker(), bar, begin ? beginRotation() : [h('div', {class: 'rounds'}, twin ? [roundField(0, 0), roundField(1, 5)] : m.rounds.map((_, i) => roundField(i, i)))]].flat();
+    !begin && h('div', {class: 'row'}, h('button', {id: 'ed-find', type: 'button', onclick: searchEdited}, icon('search'), T('Find a better rotation')), looksBar()));
+  return [rotationPicker(), bar, begin ? beginRotation() : [rotationField()]].flat();
 }
 /** Trials of the bursts and how to write a round. */
 function rotationHelp() {
@@ -380,5 +377,6 @@ function rotationHelp() {
       h('p', {}, h('code', {}, 'burst?'), T(' is a burst only if it is ready, '), h('code', {}, 'burst?1'), T(' one that waits for it up to 1 second, '), h('code', {}, 'attack:5'), T(' five normal attacks, '), h('code', {}, 'wait(20)'), T(' a pause of 20 frames.')),
       h('p', {}, T('A condition: '), h('code', {}, 'if .yaemiko.skill.cd == 0 { yaemiko skill; } else { danica burst; }'), T('. A loop: '), h('code', {}, 'while .yaemiko.skill.cd > 0 { wait(1); }')),
       h('p', {}, T('The same in Stellar: '), h('code', {}, 'Yae E E -> Danica Q? -> Anastasya hE N3 Q'), ', ', h('code', {}, 'Q?/N3'), ', ', h('code', {}, 'Q?1'), ', ', h('code', {}, 'Q?(Yae E>0.5)'), T(' while more than 0.5 s of the cooldown of her skill is left'), ', ', h('code', {}, '[Q E]?/[N3 N3]'), ', ', h('code', {}, '3[N3 CA]'), ', ', h('code', {}, 'W1.5'), ', ', h('code', {}, '{if .yaemiko.skill.cd == 0: Yae E | Danica Q}'), ', ', h('code', {}, '{while .yaemiko.skill.cd > 0: Yae W1f}')),
+      h('p', {}, T('A rotation is played in all six rounds. If the first round is different, leave an empty line after it: the text below is played in rounds 2–6. Backspace at the start of that text puts them together again.')),
       h('p', {}, T('In every round each character must use a skill or a burst at least once.')))];
 }
