@@ -261,5 +261,5 @@ function drawMates() {
   box.replaceChildren(...[x.head, who, !x.data && !x.run && empty(T('Every character the simulator knows takes the place and the turns of a teammate, with their best build from the Base; the best are also tried in pairs.')), ...x.notes,
     x.data && (rows.length ? h('div', {class: 'pulls' + (x.old ? ' old' : ''), 'data-rows': true}, shown.map(line)) : x.full && empty(T('Nobody could play these turns.'))),
     rows.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { allMates = !allMates; drawMates(); }}, allMates ? T('Only the best') : T(x.data.cut ? 'Show the best {0}' : 'Show all: {0}', rows.length)),
-    x.data && h('p', {class: 'dim small'}, T('The turns are borrowed, so these numbers are a lower bound: a rotation found for the new team can be much better.'), x.data.slow > 0 && ' ' + T('Did not finish in time: {0}.', x.data.slow), x.data.lost > 0 && ' ' + T('Cannot be played: {0}.', x.data.lost))].filter(Boolean));
+    x.data && h('p', {class: 'dim small'}, T('The turns are borrowed, so these numbers are a lower bound: a rotation found for the new team can be much better.'), x.data.slow > 0 && ' ' + T('Did not finish in time: {0}.', x.data.slow), x.data.slow !== undefined && x.data.lost > 0 && ' ' + T('Cannot be played: {0}.', x.data.lost))].filter(Boolean));
 }

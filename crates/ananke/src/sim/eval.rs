@@ -1407,6 +1407,11 @@ pub struct Fight {
 crate::canon_struct!(Fight { sim, vm, closed, free, plan });
 
 impl Fight {
+    /// How many actions stand in the text of the program; [`super::run::Place`] counts them from 0.
+    pub fn actions(&self) -> usize {
+        self.vm.code.acts.len()
+    }
+
     pub fn new(mut sim: Sim, prog: &Block) -> Fight {
         sim.begin();
         Fight { sim, vm: Vm::new(compile(prog)), closed: false, free: None, plan: None }
