@@ -426,6 +426,7 @@ const RU = {
   'From scratch, a good answer usually takes 5–15 minutes.': 'С нуля хороший ответ обычно находится за 5–15 минут.',
   'Start the search': 'Начать поиск',
   'Pick my artifacts': 'Подобрать мои артефакты',
+  'Import my artifacts': 'Импортировать артефакты',
   'No artifacts in the inventory let {0} play this rotation.': 'С артефактами из инвентаря эта ротация не играется: {0}.',
   'The inventory has no pieces of these sets for {0} that let the rotation play.': 'В инвентаре нет предметов этих наборов, с которыми ротация играется: {0}.',
   'Finds the best artifacts from your inventory for this rotation. Levels and the rotation itself stay the same.': 'Находит в вашем инвентаре лучшие артефакты для этой ротации. Уровни и сама ротация не меняются.',
