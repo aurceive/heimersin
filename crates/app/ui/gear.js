@@ -128,8 +128,9 @@ function swapWindow(k, title, ic, actions, bar, box, back = () => ownCharacter(k
   $('dialog').classList.add('wide-dialog', 'tall');
   $('dialog').back = back;
 }
-/** What a thing of a choosing window does to the damage of the open team: a share, -1 for one that cannot be played. */
-const gainMark = g => h('b', {class: 'num ' + (g > 0 ? 'good' : 'bad')}, g > -1 ? (g > 0 ? '+' : '') + pct(g) : T('unplayable'));
+/** What a thing of a choosing window does to the damage of the open team: a share, or one of these two below any share. */
+const GAIN_SLOW = -1, GAIN_LOST = -2;
+const gainMark = g => h('b', {class: 'num ' + (g > 0 ? 'good' : 'bad') + (g > GAIN_SLOW ? '' : ' word')}, g > GAIN_SLOW ? (g > 0 ? '+' : '') + pct(g) : T(g === GAIN_SLOW ? 'did not finish in time' : 'unplayable'));
 const gainBar = g => h('div', {class: 'gear-bar still'}, h('span', {class: 'dim'}, T('Team damage')), gainMark(g));
 /** "Order by team damage" of a choosing window, or nothing where the open team cannot be played. It plays `list()` in that team,
     each as `put(character k, one)` makes it, in the shared line; a second press or closing the window stops it. `done(gains)` draws
@@ -149,8 +150,9 @@ function damageOrder(k, box, list, put, done) {
         running();
         const was = await playOne(m, ed.lag);
         if (was.error) throw new Error(explain(was.error));
-        const got = await playMany(some.map(x => { const c = clone(m); put(c.characters[i], x); return c; }), ed.lag, going, () => { n++; if (!stop) running(); });
-        return new Map(some.map((x, j) => [x, got[j] ? versus(got[j].each, was.each)[0] : -1]));
+        const slow = new Set();
+        const got = await playMany(some.map(x => { const c = clone(m); put(c.characters[i], x); return c; }), ed.lag, going, (j, r, late) => { n++; if (late) slow.add(j); if (!stop) running(); });
+        return new Map(some.map((x, j) => [x, got[j] ? versus(got[j].each, was.each)[0] : slow.has(j) ? GAIN_SLOW : GAIN_LOST]));
       });
       if (mine1.state === 'waiting') tell(placeInLine(mine1));
       const gains = await work;
@@ -174,7 +176,7 @@ function swapArm(k, opts = {}) {
   const fill = () => {
     const list = all.filter(i => { const x = mine.weapons[i]; return called(of(x), v.q) && (!v.star.size || v.star.has(of(x).rarity)) && (!v.free || !x.location || i === now); });
     found = list;
-    const worth = i => gains.get(i) ?? -2;
+    const worth = i => gains.get(i) ?? GAIN_LOST - 1;
     list.sort((a, b) => (b === now) - (a === now) || (v.up ? 1 : -1) * (v.sort === 'dmg' ? worth(a) - worth(b) : by[v.sort](mine.weapons[a], mine.weapons[b])) || a - b);
     bar.count(list.length, all.length);
     if (list.length) grow(box, list, card); else box.replaceChildren(all.length ? nothing(reset) : blank(cls, T('No weapons of this type yet'), T('Import your inventory from a GOOD file or add weapons by hand.')));
@@ -199,7 +201,7 @@ function swapPiece(k, slot, opts = {}) {
   const by = {crit: critOf, worth: x => worth(x), level: x => x.level, star: x => x.rarity * 100 + x.level};
   let found = [];
   const fill = () => {
-    const list = all.filter(i => { const x = mine.artifacts[i]; return (!v.set || low(x.setKey) === v.set) && (!v.main.size || v.main.has(x.mainStatKey)) && (!v.free || !x.location || i === now); }), n = new Map(list.map(i => [i, v.sort === 'dmg' ? gains.get(i) ?? -2 : by[v.sort](mine.artifacts[i])]));
+    const list = all.filter(i => { const x = mine.artifacts[i]; return (!v.set || low(x.setKey) === v.set) && (!v.main.size || v.main.has(x.mainStatKey)) && (!v.free || !x.location || i === now); }), n = new Map(list.map(i => [i, v.sort === 'dmg' ? gains.get(i) ?? GAIN_LOST - 1 : by[v.sort](mine.artifacts[i])]));
     found = list;
     list.sort((a, b) => (b === now) - (a === now) || (v.up ? 1 : -1) * (n.get(a) - n.get(b)) || a - b);
     bar.count(list.length, all.length);
