@@ -27,7 +27,7 @@ and pull requests refer to them.
 | С6 | Not urgent: different teams of the base on the same characters, by the main one | |
 | С7 | In the Base, show a rotation better than by the text of a config behind a wide button (the user, 2026-12-29). The editor of an own team already draws turns with portraits; Stellar Optimizer has a line colored by character and a live timeline ([stellar-pages.md](stellar-pages.md#writer)) | a rotation of the Base can be read without knowing the config language |
 | Д7 | Confirm picked stats on other rolls: for Mizuki a fit to 32 rolls lost 0.4 % on the check | a pick never makes the check worse |
-| Д8 | Teams for new characters. 28 teams are in the base, ananke plays 131 characters | |
+| Д8 | Teams for new characters. 29 teams are in the base, ananke plays 131 characters | |
 | Д9 | Write the source and refinement of the available weapons that ananke has learned but `gear.rs` does not list ([v1.md](v1.md)) | the Base accepts them |
 | Д10 | Four-star sets in the search and the ranking | |
 

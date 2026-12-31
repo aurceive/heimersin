@@ -23,7 +23,7 @@ fn config(p: &str) -> String {
 #[test]
 fn the_base_keeps_its_own_rules() {
     let b = read();
-    assert_eq!(b.teams().len(), 28);
+    assert_eq!(b.teams().len(), 29);
     for r in &b.rotations {
         assert_eq!(r.team, team_id(&r.order));
         assert!(b.calcs.iter().any(|c| c.rotation == r.id), "{}: ни одного расчёта", r.id);
