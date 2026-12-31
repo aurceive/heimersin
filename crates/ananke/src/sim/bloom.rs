@@ -26,15 +26,17 @@ pub struct Dew {
     pub verdant: i64,
     /// Comes from Columbina's A4.
     pub moonridge: i64,
-    /// In quarters of a frame.
+    /// In thousandths of a frame.
     gathered: i32,
     /// Nefer's C4 gathers it a quarter faster.
     pub(super) faster: bool,
+    /// What Nefer's A4 adds to the speed while she slithers, in thousandths.
+    pub slither: i32,
     /// Last frame of gathering.
     until: i32,
 }
 
-crate::canon_struct!(Dew { verdant, moonridge, gathered, faster } time {} until { until });
+crate::canon_struct!(Dew { verdant, moonridge, gathered, faster, slither } time {} until { until });
 
 impl Dew {
     pub fn total(&self) -> i64 {
@@ -58,8 +60,8 @@ impl Dew {
         if self.verdant >= MAX_DEW || self.until < f {
             return;
         }
-        self.gathered += if self.faster { 5 } else { 4 };
-        if self.gathered >= 4 * DEW_FRAMES {
+        self.gathered += 1000 + if self.faster { 250 } else { 0 } + self.slither;
+        if self.gathered >= 1000 * DEW_FRAMES {
             self.gathered = 0;
             self.verdant += 1;
         }

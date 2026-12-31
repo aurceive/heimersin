@@ -115,6 +115,8 @@ pub fn moves(key: &str) -> Vec<(&'static str, bool)> {
         "navia" => v.push(("skill[hold=1]", false)),
         "linnea" => v.push((CRUSH, true)),
         "kachina" | "alyosha" | "zhongli" | "lauma" | "illuga" | "skirk" | "chevreuse" | "shenhe" | "lynette" | "mika" | "shikanoinheizou" => v.extend([("skill[hold=1]", true), ("charge", false)]),
+        // held without dew, she slithers until there is some
+        "nefer" => v.extend([("charge", false), ("charge[hold=150]", false)]),
         // held in the air, the skill lands with a plunge
         "ifa" => v.extend([("charge", false), ("skill[hold=1]", false)]),
         "varka" => v.extend([("charge", false), ("walk", false)]),

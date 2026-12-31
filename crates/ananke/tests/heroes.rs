@@ -130,6 +130,48 @@ fn phantasm_performance() {
     near(h[0].1, 1.632 * em * bonus * (1.0 + s(st::CR) * s(st::CD)) * 1.1);
 }
 
+/// Frames counted from recordings (docs/characters/nefer.md): the windup of 20, the hits, and what may follow them.
+#[test]
+fn nefer_frames() {
+    let play = |rotation: &str| {
+        let (mut f, _) = alone(NEFER, "nefer", 0, &format!("set_starting_verdant_dew(3); {rotation}; wait(300);"));
+        f.sim.chars[0].energy = 60.0;
+        watch(&mut f, |_| {});
+        f
+    };
+    let at = |f: &Fight, abil: &str| hits(f, abil).iter().map(|h| h.0).collect::<Vec<_>>();
+    // the skill is pressed at frame 1, the charged attack at 30, and its windup ends at 50
+    let f = play("nefer skill, charge, burst, attack");
+    assert_eq!(at(&f, "Phantasm Performance 1 (Nefer)"), [60]);
+    assert_eq!([1, 2, 3].map(|i| at(&f, &format!("Phantasm Performance {i} (Shades)"))[0]), [75, 83, 107]);
+    // the burst comes right after her first hit and cuts off the second one
+    assert_eq!((at(&f, "Phantasm Performance 2 (Nefer)").len(), at(&f, "Sacred Vow 1"), at(&f, "Sacred Vow 2")), (0, vec![161], vec![205]));
+    // nothing cuts it, and the next performance needs no windup of its own
+    let f = play("nefer skill, charge, charge");
+    assert_eq!((at(&f, "Phantasm Performance 1 (Nefer)"), at(&f, "Phantasm Performance 2 (Nefer)")), (vec![60, 125], vec![107, 172]));
+}
+
+/// Held without dew, she slithers until there is some and performs at once; A4 makes the wait shorter, by half at most.
+#[test]
+fn slither_waits_for_dew() {
+    let run = |hold: i32| {
+        let (mut f, _) = fight(NEFER, "nefer", 0, Some(&format!("furina skill; lauma skill, attack:2; nefer skill, charge[hold={hold}]; wait(200);")));
+        let mut dew = vec![];
+        watch(&mut f, |s| dew.push((s.f, s.player.dew.total(), s.player.dew.slither, s.player.stam)));
+        (hits(&f, "Phantasm Performance 1 (Nefer)").len(), hits(&f, "Charge").len(), dew)
+    };
+    let (n, usual, dew) = run(150);
+    assert_eq!((n, usual), (1, 0));
+    let slow: Vec<_> = dew.iter().filter(|d| d.2 > 0).collect();
+    // every frame of slithering takes stamina, and the last of them brings the dew
+    let (first, last) = (slow[0], slow[slow.len() - 1]);
+    assert!(slow.len() > 15 && last.0 - first.0 == slow.len() as i32 - 1 && slow.iter().all(|d| d.1 == 0 && d.2 <= 500), "{first:?} {last:?}");
+    near(first.3 - last.3, (slow.len() - 1) as f64 * 18.15 / 60.0);
+    // too short: she lets go of the usual charged attack
+    let (n, usual, _) = run(5);
+    assert_eq!((n, usual), (0, 1));
+}
+
 /// With Ascendant Gleam cores become seeds, the performance takes them and three veils make it a quarter stronger.
 #[test]
 fn seeds_and_veils() {
