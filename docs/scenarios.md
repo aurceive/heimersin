@@ -37,6 +37,8 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 27 | See where a round loses time and why | a team with a rotation | 0 for the total and its reasons, 1 for one gap |
 | 28 | See when a bonus acts, who gives it and which hits miss it | a team with a rotation | 1: the fold; 2 for one bonus with its hits |
 | 29 | See when an element is on the enemy and which reactions it gives | a team with a rotation | 1: the fold |
+| 30 | Move one action of a round, within a turn or into another | the Rotation tab | 1: a drag; on a touch screen 2 per step: the action, Move earlier or Move later, and only within its turn |
+| 31 | Make a team out of a rotation written in the notation of Stellar | My teams | 2: Import a team, Import (the text is pasted) |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

@@ -113,6 +113,8 @@ function outside(s, ch) {
   for (let i = 0; i < s.length; i++) if (PAIRS[s[i]]) { const e = closing(s, i); if (e > 0) i = e; } else if (s[i] === ch) out.push(i);
   return out;
 }
+/** Where the "/" of a choice in round brackets stands, "(Q/N3)"; 0 if the brackets hold a note. */
+const choiceIn = v => { const bar = outside(v, '/')[0]; return bar > 0 && new RegExp(`^\\s*[eqd](\\?(${TIME})?)?\\s*$`, 'i').test(v.slice(0, bar)) ? bar : 0; };
 const TIME = '(?:\\d+(?:\\.\\d+)?|\\.\\d+)f?', WITHIN = new RegExp(`${TIME}(?![\\w.[(])`, 'iy');
 const ARROW = /-+>|=+>|[→⇒⟶>,;\n]|(?<!\d)[–—](?!\d)|(?<=\s)-(?=\s)/y;
 /** Steps between arrows; a block in braces is always a step of its own. */
@@ -231,8 +233,8 @@ function readActions(text, who, team, say) {
       if (i > from || !from) start = out.length;
       if (s[i] === '(' && closing(s, i) > 0) {
         // a note, unless it is a choice, "(Q/N3)"
-        const e = closing(s, i), v = s.slice(i + 1, e), bar = outside(v, '/')[0];
-        if (bar > 0 && new RegExp(`^\\s*[eqd](\\?(${TIME})?)?\\s*$`, 'i').test(v.slice(0, bar))) { const a = seq(v.slice(0, bar)); out.push(...choice(a, seq(v.slice(bar + 1)))); }
+        const e = closing(s, i), v = s.slice(i + 1, e), bar = choiceIn(v);
+        if (bar) { const a = seq(v.slice(0, bar)); out.push(...choice(a, seq(v.slice(bar + 1)))); }
         i = e + 1;
         continue;
       }
@@ -340,6 +342,45 @@ function fromStellar(text, team) {
 // ---------------------------------------------------------------------------------------------
 // Writing
 
+/** Words with their repeats folded: CA D CA D → 2[CA D]. A group is two words or more, or one word three times. No word in it has "?": at the start of a
+    group that would be a choice, which is played whole or not at all, and elsewhere it hides an action that may be left out. Of the ways to fold, the one that
+    leaves the fewest words; no group in a group. */
+function fold(words) {
+  const n = words.length, best = Array(n + 1);
+  best[n] = {cost: 0};
+  for (let i = n - 1; i >= 0; i--) {
+    best[i] = {cost: best[i + 1].cost + 1, size: 1, times: 1};
+    // a number after a bare WK would be read as its length
+    if (i && /^wk?$/i.test(words[i - 1])) continue;
+    for (let size = 1; i + 2 * size <= n && !/[?:]/.test(words[i + size - 1]); size++) {
+      let times = 1;
+      while (times < 20 && i + (times + 1) * size <= n && words.slice(i, i + size).every((w, k) => w === words[i + times * size + k])) times++;
+      if (times < (size > 1 ? 2 : 3)) continue;
+      const cost = best[i + times * size].cost + size + .5;
+      if (cost <= best[i].cost) best[i] = {cost, size, times};
+    }
+  }
+  const out = [];
+  for (let i = 0; i < n; i += best[i].size * best[i].times) { const {size, times} = best[i], w = words.slice(i, i + size).join(' '); out.push(times > 1 ? `${times}[${w}]` : w); }
+  return out;
+}
+/** The same text of Stellar with its repeats folded. Names, notes, conditions and what cannot be read stay as they were written. */
+function shorten(text, team) {
+  let out = '', words = [], gap = '', word = '', deep = 0;
+  const end = () => { if (word) words.push(word); word = ''; };
+  const flush = () => { end(); out += fold(words.flatMap(w => { const m = /^(\d+)\s*[x×]?\s*\[([^[\]:?]+)\]$/.exec(w); return m && m[1] > 0 && m[1] <= 20 ? Array(+m[1]).fill(m[2].trim().split(/\s+/)).flat() : [w]; })).join(' ') + gap; words = []; gap = ''; };
+  for (const {kind, text: s} of inkOf(text, team)) {
+    if (deep || ['cast', 'act', 'times', 'mark'].includes(kind)) {
+      if (gap && !deep && words.length + !!word === 0) { out += gap; }
+      gap = '';
+      word += s;
+      deep += (s.match(/[[(]/g) || []).length - (s.match(/[\])]/g) || []).length;
+    } else if (kind === 'space') { end(); gap += s; } else { flush(); out += s; }
+  }
+  flush();
+  return out;
+}
+
 const pause = f => f >= 60 && f % 6 === 0 ? `W${f / 60}` : `W${f}f`;
 /** A gcsl round in the notation of Stellar, or null if it cannot be written there. */
 function toStellar(code, team) {
@@ -373,6 +414,7 @@ function toStellar(code, team) {
     let visit = {};
     const step = who => { let x = out.at(-1); if (x?.who !== who) { visit = {}; out.push(x = {who, words: []}); } on = who; return x.words; };
     const single = v => v.length > 1 ? `[${v.join(' ')}]` : v[0];
+    const short = v => v.length > 1 ? `[${fold(v).join(' ')}]` : v[0];
     for (const x of list) {
       if (x.who) step(x.who).push(...words(x.who, x.acts, visit));
       else if (x.wait != null || x.call) {
@@ -385,7 +427,7 @@ function toStellar(code, team) {
         const own = k && x.then[0]?.who === k && partsOf(first || '')?.w === kind && !partsOf(first).soft && partsOf(first).n === 1 && flat(x.then) && flat(x.els) && (x.els[0]?.who || !x.els.length || on === k || time);
         if (own) {
           const part = v => { const seen = {...visit}; return v.flatMap(y => y.who ? words(k, y.acts, seen) : [pause(y.wait)]); }, w = step(k), a = part(x.then), b = part(x.els);
-          w.push(single(a) + '?' + time + (b.length ? '/' + single(b) : ''));
+          w.push(single(a) + '?' + time + (b.length ? '/' + short(b) : ''));
           visit = {};
         } else {
           const then = write(x.then, on), els = write(x.els, elseOn(x.when, on));
@@ -394,9 +436,10 @@ function toStellar(code, team) {
         }
       }
     }
-    return out.map(x => x.text ?? `${stellarName(x.who)} ${x.words.join(' ')}`.trim()).join(' -> ');
+    return out.map(x => x.text ?? `${stellarName(x.who)} ${fold(x.words).join(' ')}`.trim()).join(' -> ');
   };
   try { return write(tree, null); } catch (e) { if (e instanceof RangeError) return null; throw e; }
 }
 /** Is this text a rotation in the notation of Stellar for the team? A config, a link and a file are not. */
-const looksStellar = (text, team) => !/#take\/|^\s*\{\s*"|\b(char|active|add)\b/.test(text) && !!fromStellar(text, team).code;
+const notStellar = text => /#take\/|^\s*\{\s*"|\b(char|active|add)\b/.test(text);
+const looksStellar = (text, team) => !notStellar(text) && !!fromStellar(text, team).code;

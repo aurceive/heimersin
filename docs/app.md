@@ -44,6 +44,9 @@ fight in it by themselves.
 The keys of a rotation and the blocks of its timeline light up each other (`link.js`): the engine tells for every press which action of the text it is, counted from the start (`place` in `line`).
 The page counts the same way (`placesOf`), so a change of how `attack:3` or `burst?` is unfolded has to be made in both.
 
+**A rotation as text** is colored by `ink.js`: the field's own letters are clear and a colored copy lies over it, so both must have the same font and wrapping.
+What it cannot read is underlined, by the same rules as in `stellar.js`. Turns and actions are dragged by `drag.js`, with a mouse or a pen: by touch a drag scrolls the page.
+
 **The bonuses,** in a fold under the lanes, stand by who gives them: the character whose talent it is or who carries the weapon or the set. What nobody carries, such as a resonance, belongs to the
 whole team. The engine watches them while it plays the shown fight (`attach_watch` in `trace.rs`), so their time does not depend on hits. Limits:
 

@@ -8,8 +8,8 @@ const ONLY = {kaedeharakazuha: [['high_plunge', 'P', 'KeyP']]};
 const keyboard = who => [...KEYBOARD, ...who.flatMap(k => ONLY[k] || [])];
 // What a round is shown as: any of the three, at least one. They are three looks at the same gcsl text.
 const LOOKS = [['blocks', 'Blocks'], ['stellar', 'Stellar'], ['gcsl', 'gcsl']];
-let looks = LOOKS.map(x => x[0]).filter(k => (localStorage.getItem('rotation:looks') ?? (localStorage.getItem('rotation') === 'text' ? 'blocks,gcsl' : 'blocks')).split(',').includes(k));
-if (!looks.length) looks = ['blocks'];
+let looks = LOOKS.map(x => x[0]).filter(k => (localStorage.getItem('rotation:looks') ?? 'blocks,stellar').split(',').includes(k));
+if (!looks.length) looks = ['blocks', 'stellar'];
 /** The switches of the three looks, for the bar above the rounds. */
 const looksBar = (redraw = drawEditor) => h('div', {class: 'toggles', role: 'group', 'aria-label': T('Show the rotation as')}, LOOKS.map(([k, name]) => h('button', {type: 'button', id: 'ed-look-' + k, 'aria-pressed': String(looks.includes(k)), onclick: () => {
   if (looks.length === 1 && looks[0] === k) return say(T('At least one stays on.'));
@@ -17,6 +17,12 @@ const looksBar = (redraw = drawEditor) => h('div', {class: 'toggles', role: 'gro
   localStorage.setItem('rotation:looks', looks.join());
   redraw();
 }}, T(name))));
+
+/** Copy a round as text in the notation of Stellar. */
+const copyRound = s => guard(async () => { await navigator.clipboard.writeText(s); say(T('The round is copied in the notation of Stellar.')); })();
+/** The name of a text look and what can be done with the text. */
+const lookHead = (name, ...tools) => h('div', {class: 'look-head'}, h('span', {class: 'dim small'}, name), tools);
+const copyTool = (id, text) => tool('copy', T('Copy the round in the notation of Stellar'), () => copyRound(text()), {id});
 
 const spots = {}; // the turn that new actions go to, by field: a path in the tree; the last turn if there is none
 const written = {}; // {code, text, notes}: Stellar text as it was typed, by field; good while the round is still what was read from it
@@ -89,6 +95,7 @@ function roundField(from, to) {
   const drop = (v, x) => { const {list, i} = spot(v); list.splice(i + 1, 0, x); };
   const addTurn = k => put(v => { const x = {who: k, acts: []}; drop(v, x); return x; });
   const addAct = a => {
+    if (a === 'charge' && character(spot(tree()).node?.who || '').weapon === 'bow') a = 'aim'; // the only charged attack of a bow
     const now = spot(tree()).node;
     if (!now?.who) return say(T('Add a character first.'));
     put(v => {
@@ -123,34 +130,21 @@ function roundField(from, to) {
     const v = tree(), k = spot(v).node?.who || turnsIn(v).at(-1)?.who || keys[0], add = x => put(v => { drop(v, x); return x.then || x; });
     openMenu(b, [...keys.includes(k) ? offers(k).map(([text, x]) => ({icon: x.loop ? 'redo' : 'tune', text, on: () => add(x)})) : [], null, {icon: 'pencil', text: T('Another condition'), on: () => askCondition(T('Another condition'), '', when => add({when, then: [], els: []}))}, {icon: 'plus', text: T('Pause'), on: () => askPause(30, wait => add({wait}))}], {label: T('Condition or pause')});
   };
-  let drag = null;
-  /** Something can be dropped here: before or after a turn, or at the end of a branch. */
-  const target = path => ({ondragover: x => { if (drag !== null) { x.preventDefault(); x.stopPropagation(); } }, ondrop: x => {
-    if (drag === null) return;
-    x.preventDefault(); x.stopPropagation();
-    const a = drag;
-    drag = null;
-    if (a !== path) put(v => {
-      const p = placeOf(v, a), q = placeOf(v, path), on = q.node, later = p.list === q.list && p.i < q.i;
-      p.list.splice(p.i, 1);
-      q.list.splice(on ? q.list.indexOf(on) + later : q.list.length, 0, p.node);
-      return p.node;
-    });
-  }});
-  const turn = (e, path, list, i, here) => h('span', {class: 'turn' + (keys.includes(e.who) ? '' : ' odd') + (here === path ? ' here' : ''), style: tint(e.who, keys), draggable: 'true', ...target(path),
-    onclick: x => { x.stopPropagation(); if (x.target.closest('button')) return; spots[id] = path; show(); }, ondragstart: x => { x.stopPropagation(); drag = path; x.dataTransfer.effectAllowed = 'move'; x.dataTransfer.setData('text/plain', ''); }, ondragend: () => { drag = null; }},
+  const turn = (e, path, list, i, here) => h('span', {class: 'turn' + (keys.includes(e.who) ? '' : ' odd') + (here === path ? ' here' : ''), style: tint(e.who, keys), 'data-turn': path,
+    onclick: x => { x.stopPropagation(); if (x.target.closest('button')) return; spots[id] = path; show(); }},
     h('button', {type: 'button', id: `${id}-t${path}`, class: 'turn-who', 'aria-haspopup': 'true', onclick: x => turnMenu(x.currentTarget, path, e, list, i)}, face(e.who, 'round'), h('b', {}, character(e.who).name)),
     e.acts.map((a, j) => { const [t, n] = sign(a); return h('button', {type: 'button', id: `${id}-a${path}-${j}`, class: 'act', 'data-chip': `${path}|${j}`, title: n, 'aria-label': n, 'aria-haspopup': 'true', onclick: x => { lightKey(x.currentTarget); actMenu(x.currentTarget, path, j, a, e.acts.length); }, onkeydown: x => { if (x.key === 'Delete') { x.stopPropagation(); cutAct(path, j); } }}, t); }),
     !e.acts.length && h('span', {class: 'dim small'}, T('no actions yet')));
   const blocks = (list, at, here) => list.map((x, i) => {
     const path = at + i;
     if (x.who) return turn(x, path, list, i, here);
-    if (!branchesOf(x).length) return h('span', {class: 'turn', ...target(path)}, h('button', {type: 'button', id: `${id}-t${path}`, class: 'act', 'aria-haspopup': 'true', title: x.wait != null ? T('Pause, frames') : null, onclick: b => openMenu(b.currentTarget, [...x.wait != null ? [{icon: 'pencil', text: T('Change the length'), on: () => askPause(x.wait, n => put(v => { placeOf(v, path).node.wait = n; }))}] : [], ...steps(path, list, i), remove(path, T('Remove'))], {label: T('Pause')})}, x.call || T('pause {0}', x.wait)));
-    const branch = (b, name) => h('div', {class: 'branch' + (here === `${path}.${b}` ? ' here' : ''), ...target(`${path}.${b}`), onclick: e => { e.stopPropagation(); if (e.target.closest('button')) return; spots[id] = `${path}.${b}`; show(); }}, h('button', {type: 'button', class: 'branch-name', id: `${id}-b${path}-${b}`, title: T('New turns go here'), onclick: () => { spots[id] = `${path}.${b}`; show(); $(`${id}-b${path}-${b}`)?.focus(); }}, name), x[b].length ? blocks(x[b], `${path}.${b}.`, here) : h('span', {class: 'dim small'}, T('nothing')));
-    return h('div', {class: 'when'}, h('button', {type: 'button', class: 'when-head', id: `${id}-t${path}`, 'aria-haspopup': 'true', onclick: b => openMenu(b.currentTarget, [{icon: 'pencil', text: T('Change the condition'), on: () => askCondition(T('Change the condition'), x.loop || x.when, c => put(v => { placeOf(v, path).node[x.loop ? 'loop' : 'when'] = c; }))},
+    if (!branchesOf(x).length) return h('span', {class: 'turn', 'data-turn': path}, h('button', {type: 'button', id: `${id}-t${path}`, class: 'act', 'aria-haspopup': 'true', title: x.wait != null ? T('Pause, frames') : null, onclick: b => openMenu(b.currentTarget, [...x.wait != null ? [{icon: 'pencil', text: T('Change the length'), on: () => askPause(x.wait, n => put(v => { placeOf(v, path).node.wait = n; }))}] : [], ...steps(path, list, i), remove(path, T('Remove'))], {label: T('Pause')})}, x.call || T('pause {0}', x.wait)));
+    const branch = (b, name) => h('div', {class: 'branch' + (here === `${path}.${b}` ? ' here' : ''), 'data-branch': `${path}.${b}`, onclick: e => { e.stopPropagation(); if (e.target.closest('button')) return; spots[id] = `${path}.${b}`; show(); }}, h('button', {type: 'button', class: 'branch-name', id: `${id}-b${path}-${b}`, title: T('New turns go here'), onclick: () => { spots[id] = `${path}.${b}`; show(); $(`${id}-b${path}-${b}`)?.focus(); }}, name), x[b].length ? blocks(x[b], `${path}.${b}.`, here) : h('span', {class: 'dim small'}, T('nothing')));
+    return h('div', {class: 'when', 'data-turn': path}, h('button', {type: 'button', class: 'when-head', id: `${id}-t${path}`, 'aria-haspopup': 'true', onclick: b => openMenu(b.currentTarget, [{icon: 'pencil', text: T('Change the condition'), on: () => askCondition(T('Change the condition'), x.loop || x.when, c => put(v => { placeOf(v, path).node[x.loop ? 'loop' : 'when'] = c; }))},
       ...x.when ? [{icon: 'swap', text: T('Swap the two branches'), on: () => put(v => { const n = placeOf(v, path).node; [n.then, n.els] = [n.els, n.then]; })}] : [], ...steps(path, list, i), {icon: 'close', text: T('Remove only the condition'), on: () => put(v => { const p = placeOf(v, path); p.list.splice(p.i, 1, ...p.node.body || p.node.then); return null; })}, remove(path, T('Remove with everything inside'))], {label: T('Condition')})},
       h('b', {}, T(x.loop ? 'While' : 'If')), condition(x.loop || x.when)), x.loop ? branch('body', T('repeat')) : [branch('then', T('then')), branch('els', T('otherwise'))]);
   });
+  draggable(box, ({path, j}, to) => put(v => j === null ? moveTurn(v, path, to) : moveAct(v, path, j, to)));
   const show = () => {
     const c = code(), v = tree(), twin = from > 0 && from === to && c.trim() ? ed.model.rounds.findIndex((x, i) => i < from && x.trim() === c.trim()) : -1;
     mark.textContent = twin >= 0 ? T('same as round {0}', twin + 1) : '';
@@ -159,22 +153,36 @@ function roundField(from, to) {
     box.replaceChildren(...v.length ? blocks(v, '', saved) : [empty(T('No turns yet.'))]);
     queueMicrotask(relink);
   };
-  const simple = tree(), on = k => looks.includes(k) || k === 'gcsl' && !simple, area = {}, notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true}), ours = h('p', {class: 'dim small', hidden: true}); // `ours`: a wait after "?", which Stellar itself drops with its whole word
+  const simple = tree(), on = k => looks.includes(k) || k === 'gcsl' && !simple, area = {}, ink = {}, notes = h('ul', {class: 'warn small notes', role: 'status', hidden: true}), ours = h('p', {class: 'dim small', hidden: true}); // `ours`: a wait after "?", which Stellar itself drops with its whole word
   const tell = list => { const w = /\?[\d.]+f?/.exec(code())?.[0]; ours.hidden = !w; ours.textContent = w ? T('A wait such as “{0}” works only here. Stellar Optimizer leaves out the whole action, so write “?” there.', w) : ''; notes.hidden = !list.length; notes.replaceChildren(...list.map(s => h('li', {}, s))); };
-  const own = ed.id + id;
+  const own = ed.id + id, short = h('button', {type: 'button', id: id + '-short', class: 'quiet small', hidden: true, title: T('Folds the repeats: CA D CA D becomes 2[CA D]'), onclick: () => {
+    const e = area.stellar;
+    e.focus();
+    e.select();
+    // as if it was typed, so that Ctrl+Z in the field brings the long text back
+    const s = shorten(e.value, keys);
+    if (!document.execCommand('insertText', false, s)) { e.value = s; e.dispatchEvent(new Event('input')); }
+  }}, T('Shorten the notation'));
+  /** Put a text into a field and color it. */
+  const fill = (k, s) => { area[k].value = s; ink[k](); if (k === 'stellar') short.hidden = shorten(s, keys) === s; };
   // what could not be read stays in the text, or a typo in a name would take the whole turn away
-  const stellar = () => { const w = written[own]; if (w?.code === code()) { area.stellar.value = w.text; return tell(w.notes); } const s = toStellar(code(), keys); area.stellar.value = s ?? ''; area.stellar.readOnly = s === null; tell(s === null ? [T('This round has something that Stellar has no words for, so it is written only in gcsl.')] : []); };
+  const stellar = () => { const w = written[own]; if (w?.code === code()) { fill('stellar', w.text); return tell(w.notes); } const s = toStellar(code(), keys); fill('stellar', s ?? ''); area.stellar.readOnly = s === null; tell(s === null ? [T('This round has something that Stellar has no words for, so it is written only in gcsl.')] : []); };
   // typing in one of them changes the others in place: a full redraw would take the cursor away
-  const typed = (k, name, read) => h('label', {class: 'look'}, h('span', {class: 'dim small'}, name), area[k] = h('textarea', {id: k === 'gcsl' ? id : `${id}-stellar`, rows: 3, spellcheck: 'false', autocapitalize: 'off', 'aria-label': `${T('Rotation text')}, ${name}`, oninput: () => {
+  const typed = (k, name, read) => {
+    const f = inkField({id: k === 'gcsl' ? id : `${id}-stellar`, rows: 1, spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': `${T('Rotation text')}, ${name}`, oninput: () => {
     const s = read(area[k].value);
     change(m => store(m, s), `${id}-${k}`, false);
-    if (k === 'stellar') tell(written[own].notes);
-    if (k !== 'gcsl' && area.gcsl) area.gcsl.value = s;
+    if (k === 'stellar') { tell(written[own].notes); short.hidden = shorten(area[k].value, keys) === area[k].value; }
+    if (k !== 'gcsl' && area.gcsl) fill('gcsl', s);
     if (k !== 'stellar' && area.stellar) stellar();
     show();
-  }}));
+    }}, s => inked(k === 'gcsl' ? inkOfGcsl(s) : inkOf(s, keys), keys));
+    area[k] = f.area;
+    ink[k] = f.paint;
+    return h('div', {class: 'look'}, lookHead(name, k === 'stellar' && [short, copyTool(id + '-copy', () => area.stellar.value)]), f.box);
+  };
   const texts = [on('stellar') && typed('stellar', 'Stellar', s => { const r = fromStellar(s, keys); written[own] = {...r, text: s}; return r.code; }), on('gcsl') && typed('gcsl', 'gcsl', s => s.replace(/\n/g, ' '))].filter(Boolean);
-  if (area.gcsl) area.gcsl.value = code();
+  if (area.gcsl) fill('gcsl', code());
   if (area.stellar) stellar();
   show();
   const press = e => {
@@ -201,10 +209,10 @@ function readRound(model, {from, to}, href) {
     const branch = (b, name) => h('div', {class: 'branch'}, h('span', {class: 'branch-name'}, name), x[b].length ? blocks(x[b], `${path}.${b}.`) : h('span', {class: 'dim small'}, T('nothing')));
     return h('div', {class: 'when'}, h('span', {class: 'when-head'}, h('b', {}, T(x.loop ? 'While' : 'If')), condition(x.loop || x.when, model.characters)), x.loop ? branch('body', T('repeat')) : [branch('then', T('then')), branch('els', T('otherwise'))]);
   });
-  const stellar = looks.includes('stellar') && toStellar(code, keys), text = (name, s) => h('div', {class: 'look'}, h('span', {class: 'dim small'}, name), h('code', {}, s));
+  const stellar = looks.includes('stellar') && toStellar(code, keys), text = (name, s, list) => h('div', {class: 'look'}, lookHead(name, name === 'Stellar' && copyTool(`read-copy${from}`, () => s)), h('code', {}, inked(list, keys)));
   const gcsl = looks.includes('gcsl') || !tree && (looks.includes('blocks') || stellar === null);
   return oneStop(asRounds(h('section', {class: 'card round'}, h('h3', {}, title), tree && looks.includes('blocks') && h('div', {class: 'turns'}, blocks(tree)),
-    (stellar || gcsl) && h('div', {class: 'looks'}, stellar && text('Stellar', stellar), gcsl && text('gcsl', code))), from, to, () => code));
+    (stellar || gcsl) && h('div', {class: 'looks'}, stellar && text('Stellar', stellar, inkOf(stellar, keys)), gcsl && text('gcsl', code, inkOfGcsl(code)))), from, to, () => code));
 }
 
 // ---------------------------------------------------------------------------------------------
