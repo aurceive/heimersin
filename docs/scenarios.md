@@ -49,6 +49,8 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 38 | Replace the whole rotation with a copied one | the Rotation tab | 1: the paste button beside the copy button |
 | 39 | Use an action only in some rounds, such as every second | the Rotation tab | 3: its key, Only in some rounds, Done (odd rounds are filled in); or 1 in How often to burst |
 | 40 | Take a rotation to Stellar Optimizer | the Rotation tab | 1: Copy for Stellar; 2 if something is written differently there: Copy in the window; 3 with a first round apart, which has a field of its own there |
+| 41 | Find how to ask about a status, a cooldown or energy, and put the condition into the rotation | the Rotation tab | 3, once the part that depends on it is selected in the text: Reference, What a condition can ask, the line; one more to find it by a word |
+| 42 | Look up how something is written in a rotation | the Rotation tab | 1: Reference |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 
