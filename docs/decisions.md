@@ -104,7 +104,8 @@ the rotation and in the calculation. ananke now plays Lumine only.
 - **A rotation is one text for all six rounds, or a first round and a text for rounds 2–6** (the user, 2026-12-31). Nothing else can be written in the editor. What another set of rounds would
   mean for the search, the timeline and the measure has no answer yet and needs an analysis of all of them together. All 54 rotations of the Base had the second form on that day.
   Other sets still exist in old teams and in pasted configs. They are shown as they are and can only be joined, and are not copied as text.
-- **What is not in every round asks for the number of the round** (the user, 2026-12-31): `Q?(odd)`, `Q?(even)`, `Q?(1,4)` and `{if odd: A | B}`. The rounds stay one text. They are numbered from 1, so
+- **What is not in every round asks for the number of the round** (the user, 2026-12-31): `N3(odd)`, `E(even)`, `[CA D](1,4)` and `{if odd: A | B}`. The brackets are a condition and stand after any action, pause,
+  group or repeat; `?` only asks if the action is ready, so `E(odd)` waits for the cooldown and `E?(odd)` is skipped. `N3?(odd)` was rejected: `?` would mean two things. A cooldown stands in the same brackets, `N3(Nilou E>0.5)`. The rounds stay one text. They are numbered from 1, so
   round 1 is odd, as gcsim's usual `is_even(i)` with `i` from 0 also takes the first round. In gcsl it is `is_even(round) == 0` or `round == 1 || round == 4`; gcsl has no remainder, so "every 3rd" is a list.
   A whole config sets `round` before each round. `?` still asks for readiness: a burst not ready in round 4 is skipped and not moved to round 5. "How often to burst" writes the same conditions.
 - **The fields of rounds are glued together, a thin line apart** (the user, 2026-12-31). The numbers of rounds stand beside the text and are no part of it. An empty line sets the first round

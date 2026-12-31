@@ -9,7 +9,7 @@
 /** The pieces of a text in the short notation. */
 function inkOf(text, team) {
   /** Where what belongs to the "?" at `j` ends: a wait or a condition. */
-  const asked = j => { WITHIN.lastIndex = j + 1; return gateEnd(text, j + 1) || j + 1 + (WITHIN.exec(text)?.[0].length || 0); };
+  const asked = j => { WITHIN.lastIndex = j + 1; const e = j + 1 + (WITHIN.exec(text)?.[0].length || 0); return gateEnd(text, e) || e; };
   const out = [];
   let i = 0, who = null, start = true, lost = false, deep = 0;
   const add = (kind, to) => { if (to > i) out.push({kind, text: text.slice(i, to), who}); i = to; };
@@ -35,6 +35,7 @@ function inkOf(text, team) {
       const arrow = match(ARROW);
       if (arrow) { next(); add('arrow', i + arrow[0].length); continue; }
     }
+    if (c === '(' && text[i - 1] === ']' && gateEnd(text, i)) { add('mark', gateEnd(text, i)); continue; }
     if (c === '(' && closing(text, i) > 0 && !choiceIn(text.slice(i + 1, closing(text, i)))) { add('note', closing(text, i) + 1); continue; }
     const end = stepEnd();
     if (!deep && !lost && (!i || /[\s\]),;>→⇒⟶|{:–—-]/.test(text[i - 1]))) {
@@ -54,7 +55,7 @@ function inkOf(text, team) {
       let to = i + word[0].trimEnd().length;
       for (;;) {
         const e = text[to] === '[' ? closing(text, to) : -1;
-        if (text[to] === '!') to++; else if (text[to] === '?') to = asked(to); else if (e > 0 && /^\s*[a-z_]+\s*(=|$)/i.test(text.slice(to + 1, e))) to = e + 1; else break;
+        if (text[to] === '!') to++; else if (text[to] === '?') to = asked(to); else if (gateEnd(text, to)) to = gateEnd(text, to); else if (e > 0 && /^\s*[a-z_]+\s*(=|$)/i.test(text.slice(to + 1, e))) to = e + 1; else break;
       }
       add(word[7] || word[8] ? 'cast' : 'act', to);
       continue;

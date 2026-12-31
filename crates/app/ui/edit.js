@@ -140,7 +140,7 @@ function sign(a) {
   const [t, name] = keyName({action: w, params: Object.fromEntries((p || '').split(',').filter(Boolean).map(x => x.split('=')))});
   const seal = p?.match(/unseal=(\w+)/)?.[1];
   const label = seal && isNaN(seal) ? `E→${character(seal).name}` : t;
-  return [label + (n > 1 ? (w === 'attack' ? '' : '×') + n : '') + (isRounds(gate) ? `?(${roundsText(gate)})` : rest ? `?(${character(rest.who).name} ${rest.w === 'skill' ? 'E' : 'Q'}>${timeOf(rest.f)})` : soft ? '?' + time : ''), gate ? T('{0}, only if ready and {1}', name, gateInWords(gate)) : seal ? T('Skill, seal {0}', isNaN(seal) ? character(seal).name : seal) : time ? T('{0}, if ready within {1} s', name, secondsOf(time)) : soft ? T('{0}, only if ready', name) : name];
+  return [label + (n > 1 ? (w === 'attack' ? '' : '×') + n : '') + (soft ? '?' + time : '') + (isRounds(gate) ? `(${roundsText(gate)})` : rest ? `(${character(rest.who).name} ${rest.w === 'skill' ? 'E' : 'Q'}>${timeOf(rest.f)})` : ''), gate ? (time ? `${T('{0}, if ready within {1} s', name, secondsOf(time))}, ${gateInWords(gate)}` : soft ? T('{0}, only if ready and {1}', name, gateInWords(gate)) : `${name}, ${gateInWords(gate)}`) : seal ? T('Skill, seal {0}', isNaN(seal) ? character(seal).name : seal) : time ? T('{0}, if ready within {1} s', name, secondsOf(time)) : soft ? T('{0}, only if ready', name) : name];
 }
 
 /** The same in every rotation of the team and in what is saved of it, for a character who leaves. */

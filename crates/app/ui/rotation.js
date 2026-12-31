@@ -46,9 +46,10 @@ const copyTool = (id, text) => tool('copy', T('Copy the round in the short notat
 const spots = {}; // the turn that new actions go to, by field: a path in the tree; the last turn if there is none
 const written = {}; // {stamp, starts, texts, notes}: Stellar texts as they were typed, by rotation; good while the rounds are still what was read from them
 
-/** An action in parts: `burst?`, `attack:3`, `skill[hold=1]`, `burst?1` with the wait in `time`, `burst?(.nilou.skill.cd > 30)` or `burst?(1+4)`, the rounds, with the condition in `gate`. */
-const partsOf = a => { const [, w, p, soft, time = '', gate = '', n] = a.match(/^(\w+)(?:\[(.*?)\])?(?:(\?)(?:([\d.]+f?)|\(([^)]*)\))?)?(?::(\d+))?$/) || []; return w && {w, p, soft: !!soft, time, gate, n: +n || 1}; };
-const joinParts = x => x.w + (x.p ? `[${x.p}]` : '') + (x.soft ? '?' + (x.gate ? `(${x.gate})` : x.time || '') : '') + (x.n > 1 || x.w === 'attack' ? ':' + x.n : '');
+/** An action in parts: `burst?`, `attack:3`, `skill[hold=1]`, `burst?1` with the wait in `time`, `attack(1+4):3` or `burst?(.nilou.skill.cd > 30)`
+    with a condition in `gate`: the rounds or a cooldown that lasts. "?" asks if it is ready, the brackets ask for the rest. */
+const partsOf = a => { const [, w, p, soft, time = '', gate = '', n] = a.match(/^(\w+)(?:\[(.*?)\])?(?:(\?)([\d.]+f?)?)?(?:\(([^)]*)\))?(?::(\d+))?$/) || []; return w && {w, p, soft: !!soft, time, gate, n: +n || 1}; };
+const joinParts = x => x.w + (x.p ? `[${x.p}]` : '') + (x.soft ? '?' + (x.time || '') : '') + (x.gate ? `(${x.gate})` : '') + (x.n > 1 || x.w === 'attack' ? ':' + x.n : '');
 const moved = (v, i, to) => { v.splice(to, 0, ...v.splice(i, 1)); };
 
 /** The list and the place that a path such as `2` or `3.then.0` leads to; a path to a branch leads to its end. */
@@ -86,6 +87,7 @@ function offers(k) {
 function condition(c, characters = ed.model.characters) {
   const {time: wait, gate, who: whose, w: kind} = readyOf(c) || {}, only = roundsOf(c);
   if (only) return h('span', {}, only === 'odd' ? T('the round is odd') : only === 'even' ? T('the round is even') : T('the round is {0}', only.replaceAll('+', ', ')));
+  if (restOf(c)) return h('span', {}, restInWords(restOf(c)));
   if (gate) return h('span', {}, condition(`.${whose}.${kind}.ready`, characters), ', ', gateInWords(gate));
   if (wait) return h('span', {}, condition(c.split('?')[0], characters), ', ', T('waiting up to {0} s', secondsOf(wait)));
   const [, who, rest] = /^\.(\w+)(\..+)$/.exec(c) || [], k = who && real(who), x = characters.find(y => y.key === k), name = k && character(k).name;
@@ -173,7 +175,7 @@ function roundField(from, to) {
   const actMenu = (b, path, j, a, n) => {
     const x = partsOf(a), acts = f => put(v => { f(placeOf(v, path).node.acts); }), set = y => acts(v => { v[j] = joinParts({...x, ...y}); });
     openMenu(b, [...x?.w === 'attack' ? Array.from({length: Math.max(6, x.n)}, (_, k) => ({text: 'N' + (k + 1), now: x.n === k + 1, on: () => set({n: k + 1})})) : [],
-      ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft && !x.time && !x.gate, on: () => set({soft: !x.soft || !!x.time || !!x.gate, time: '', gate: ''})}, {text: T('Wait until it is ready, at most…'), now: !!x.time, on: () => askWait(x.time || '1', time => set({soft: true, time, gate: ''}))}, {text: T('Only while another cooldown lasts…'), now: !!x.gate && !isRounds(x.gate), on: () => askRest(keys, restOf(x.gate) || nextCast(tree(), path, j), gate => set({soft: true, time: '', gate}))}, {text: T('Only in some rounds…'), now: isRounds(x.gate), on: () => askRounds(isRounds(x.gate) ? x.gate : 'odd', gate => set({soft: true, time: '', gate}))}] : [], null,
+      ...x?.w === 'skill' && (!x.p || x.p === 'hold=1') ? [{text: T('Hold the skill'), now: !!x.p, on: () => set({p: x.p ? '' : 'hold=1'})}] : [], ...['skill', 'burst'].includes(x?.w) ? [{text: T('Only if it is ready'), now: x.soft && !x.time, on: () => set({soft: !x.soft || !!x.time, time: ''})}, {text: T('Wait until it is ready, at most…'), now: !!x.time, on: () => askWait(x.time || '1', time => set({soft: true, time}))}, {text: T('Only while another cooldown lasts…'), now: !!x.gate && !isRounds(x.gate), on: () => askRest(keys, restOf(x.gate) || nextCast(tree(), path, j), gate => set({soft: true, time: '', gate}))}] : [], ...x ? [{text: T('Only in some rounds…'), now: isRounds(x.gate), on: () => askRounds(isRounds(x.gate) ? x.gate : 'odd', gate => set({gate}))}] : [], ...x?.gate ? [{text: T('Without the condition'), on: () => set({gate: ''})}] : [], null,
       ...j > 0 ? [{icon: 'back', text: T('Move earlier'), on: () => stepAct(path, j, j - 1)}] : [], ...j < n - 1 ? [{icon: 'next', text: T('Move later'), on: () => stepAct(path, j, j + 1)}] : [],
       {icon: 'bin', text: T('Remove'), bad: true, on: () => cutAct(path, j)}], {label: sign(a)[1]});
   };
@@ -189,7 +191,7 @@ function roundField(from, to) {
   const blocks = (list, at, here) => list.map((x, i) => {
     const path = at + i;
     if (x.who) return turn(x, path, list, i, here);
-    if (!branchesOf(x).length) return h('span', {class: 'turn', 'data-turn': path}, h('button', {type: 'button', id: `${id}-t${path}`, class: 'act', 'aria-haspopup': 'true', title: x.wait != null ? T('Pause, frames') : null, onclick: b => openMenu(b.currentTarget, [...x.wait != null ? [{icon: 'pencil', text: T('Change the length'), on: () => askPause(x.wait, n => put(v => { placeOf(v, path).node.wait = n; }))}] : [], ...steps(path, list, i), remove(path, T('Remove'))], {label: T('Pause')})}, x.call || T('pause {0}', x.wait)));
+    if (!branchesOf(x).length) return h('span', {class: 'turn', 'data-turn': path}, h('button', {type: 'button', id: `${id}-t${path}`, class: 'act', 'aria-haspopup': 'true', title: x.wait != null ? T('Pause, frames') : null, onclick: b => openMenu(b.currentTarget, [...x.wait != null ? [{icon: 'pencil', text: T('Change the length'), on: () => askPause(x.wait, n => put(v => { placeOf(v, path).node.wait = n; }))}, {icon: 'tune', text: T('Only in some rounds…'), on: () => askRounds('odd', t => put(v => { const p = placeOf(v, path); p.list[p.i] = {when: roundsCondition(t), then: [p.node], els: []}; return p.node; }))}] : [], ...steps(path, list, i), remove(path, T('Remove'))], {label: T('Pause')})}, x.call || T('pause {0}', x.wait)));
     const branch = (b, name) => h('div', {class: 'branch' + (here === `${path}.${b}` ? ' here' : ''), 'data-branch': `${path}.${b}`, onclick: e => { e.stopPropagation(); if (e.target.closest('button')) return; spots[id] = `${path}.${b}`; show(); }}, h('button', {type: 'button', class: 'branch-name', id: `${id}-b${path}-${b}`, title: T('New turns go here'), onclick: () => { spots[id] = `${path}.${b}`; show(); $(`${id}-b${path}-${b}`)?.focus(); }}, name), x[b].length ? blocks(x[b], `${path}.${b}.`, here) : h('span', {class: 'dim small'}, T('nothing')));
     return h('div', {class: 'when', 'data-turn': path}, h('button', {type: 'button', class: 'when-head', id: `${id}-t${path}`, 'aria-haspopup': 'true', onclick: b => openMenu(b.currentTarget, [{icon: 'pencil', text: T('Change the condition'), on: () => askCondition(T('Change the condition'), x.loop || x.when, c => put(v => { placeOf(v, path).node[x.loop ? 'loop' : 'when'] = c; }))},
       ...x.when ? [{icon: 'swap', text: T('Swap the two branches'), on: () => put(v => { const n = placeOf(v, path).node; [n.then, n.els] = [n.els, n.then]; })}] : [], ...steps(path, list, i), {icon: 'close', text: T('Remove only the condition'), on: () => put(v => { const p = placeOf(v, path); p.list.splice(p.i, 1, ...p.node.body || p.node.then); return null; })}, remove(path, T('Remove with everything inside'))], {label: T('Condition')})},
