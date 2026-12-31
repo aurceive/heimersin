@@ -8,6 +8,8 @@
 
 /** The pieces of a text in the notation of Stellar. */
 function inkOf(text, team) {
+  /** Where what belongs to the "?" at `j` ends: a wait or a condition. */
+  const asked = j => { WITHIN.lastIndex = j + 1; return gateEnd(text, j + 1) || j + 1 + (WITHIN.exec(text)?.[0].length || 0); };
   const out = [];
   let i = 0, who = null, start = true, lost = false, deep = 0;
   const add = (kind, to) => { if (to > i) out.push({kind, text: text.slice(i, to), who}); i = to; };
@@ -44,7 +46,7 @@ function inkOf(text, team) {
     if ('[('.includes(c)) deep++;
     if ('])'.includes(c)) deep = Math.max(0, deep - 1);
     if ('[]()/:'.includes(c)) { add('mark', i + 1); continue; }
-    if (c === '?' || c === '!') { WITHIN.lastIndex = i + 1; add('mark', i + 1 + (c === '?' && WITHIN.exec(text)?.[0].length || 0)); continue; }
+    if (c === '?' || c === '!') { add('mark', c === '?' ? asked(i) : i + 1); continue; }
     const times = match(/\d+\s*[x×]?\s*(?=[[(])|\d+(?=[a-z])/iy);
     if (times) { add('times', i + times[0].length); continue; }
     const word = match(WORD, text.slice(0, end));
@@ -52,7 +54,7 @@ function inkOf(text, team) {
       let to = i + word[0].trimEnd().length;
       for (;;) {
         const e = text[to] === '[' ? closing(text, to) : -1;
-        if (text[to] === '!') to++; else if (text[to] === '?') { WITHIN.lastIndex = to + 1; to += 1 + (WITHIN.exec(text)?.[0].length || 0); } else if (e > 0 && /^\s*[a-z_]+\s*(=|$)/i.test(text.slice(to + 1, e))) to = e + 1; else break;
+        if (text[to] === '!') to++; else if (text[to] === '?') to = asked(to); else if (e > 0 && /^\s*[a-z_]+\s*(=|$)/i.test(text.slice(to + 1, e))) to = e + 1; else break;
       }
       add(word[7] || word[8] ? 'cast' : 'act', to);
       continue;

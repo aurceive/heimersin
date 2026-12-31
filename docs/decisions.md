@@ -100,6 +100,11 @@ the rotation and in the calculation. ananke now plays Lumine only.
 - **`Q?1` waits up to a second, then skips** (the user, 2026-12-30). It works for a skill, a burst and a dash, in all three looks, with seconds or
   frames (`?20f`). The character comes out and waits on the field. Stellar does not know it and drops the whole action, so the page says it under the
   text. A copied gcsim config has it as plain gcsl. The search does not wait: it starts from `Q?`.
+- **`Q?(Nilou E>0.5)` is played while another cooldown lasts** (the user, 2026-12-31): the burst is ready and the skill of Nilou has more than half a second left, so
+  the burst fills time that the rotation would spend waiting. It works for a skill, a burst and a dash and asks for the cooldown of a skill or a burst, not for energy. The limit
+  is in seconds or frames (`>30f`). In gcsl it is the ordinary `if .nefer.burst.ready && .nilou.skill.cd > 30 { nefer burst; }`, so nothing new is stored and gcsim plays it too.
+  Stellar does not know it, and the page says so. Such a burst is not always the better one: with Nilou, Lauma, Columbina and Nefer it gave 2.6 % over no burst of Nefer
+  and the plain `Q?` lost 0.3 % when energy was short; with more energy recharge it gave 0.9 % and `Q?` 1.8 % (builds from `rotations`, 300 rolls, 2026-12-31).
 - **A condition asks the fight, not the build.** "Sacrificial has fired" is offered in two forms: the skill is off cooldown now, or the weapon is resting
   after a reset (`.x.status.sacrificial-cd > 0`, 16 s at R5). The second can also see a reset late in the round before.
 - Compare rotations of the base under your own conditions.

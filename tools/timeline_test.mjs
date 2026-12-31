@@ -63,7 +63,7 @@ assert.equal(spanList([1, 3, 4, 5, 6]), '1, 3–6');
 assert.equal(spanList([2, 3]), '2, 3');
 // the text and the timeline: every action of the text in order, those under conditions too
 const T = (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]), words = vm.createContext({T, real: k => k});
-vm.runInContext([...['const BRANCHES =', 'const branchesOf =', 'function treeOf('].map(s => pickFrom(stellarText, s)), pickFrom(rotationText, 'const partsOf ='), ...['function placesOf(', 'const span =', 'function keysOf(', 'function whyMissed('].map(s => pickFrom(linkText, s)), 'this.x = {placesOf, keysOf, whyMissed}'].join('\n'), words);
+vm.runInContext([...['const BRANCHES =', 'const branchesOf =', 'const readyOf =', 'function gated(', 'function treeOf('].map(s => pickFrom(stellarText, s)), pickFrom(rotationText, 'const partsOf ='), pickFrom(rotationText, 'const joinParts ='), ...['function placesOf(', 'const span =', 'function keysOf(', 'function whyMissed('].map(s => pickFrom(linkText, s)), 'this.x = {placesOf, keysOf, whyMissed}'].join('\n'), words);
 const {placesOf, keysOf, whyMissed} = words.x, code = 'a skill, attack:2; if .b.burst.ready { b burst; } else { b dash; } a burst?', places = plain(placesOf([code, code]));
 assert.deepEqual(places.slice(0, 6).map(x => [x.chip, x.who, x.act, x.inside, x.asks]), [['0|0', 'a', 'skill', false, false], ['0|1', 'a', 'attack', false, false], ['0|1', 'a', 'attack', false, false], ['1.then.0|0', 'b', 'burst', true, false], ['1.els.0|0', 'b', 'dash', true, false], ['2|0', 'a', 'burst', false, true]]);
 assert.equal(places.length, 12);
