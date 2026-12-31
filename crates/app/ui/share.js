@@ -15,8 +15,8 @@ async function pump(data, stream) {
     out.push(value);
   }
 }
-/** What a team is made of, without its tie to this inventory: nobody else has it. */
-const parcel = x => ({format: TEAM_FILE, version: 1, name: x.name, lag: x.rating?.lag, model: bareModel(current(x).model)});
+/** What a team is made of, without its tie to this inventory, which nobody else has. Rotations go as they are on the screen. */
+const parcel = x => { const {rotations, ...m} = bareModel(current(x).model); return {format: TEAM_FILE, version: 1, name: x.name, lag: x.rating?.lag, model: {...m, ...rotations?.length > 1 && {rotations: rotations.map(({name, rounds}) => ({name, ...rounds && {rounds}}))}}}; };
 async function linkOf(x) {
   const v = await pump(JSON.stringify(parcel(x)), new CompressionStream('deflate-raw'));
   return location.href.split('#')[0] + LINK + btoa(String.fromCharCode(...v)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
@@ -49,9 +49,9 @@ function cleanModel(m) {
     return y;
   });
   if (new Set(characters.map(x => x.key)).size < characters.length) throw new Error(T('A character is in this team twice.'));
-  const clean = v => v.slice(0, 6).map(c => String(c).slice(0, 5000)), some = (Array.isArray(m.rotations) ? m.rotations : []).filter(r => r && typeof r === 'object').slice(0, MOST_ROTATIONS).map(r => ({name: String(r.name ?? '').slice(0, 60), ...Array.isArray(r.rounds) && {rounds: clean(r.rounds)}}));
-  // exactly one of them is the chosen one
-  const rotations = some.length > 1 && some.filter(r => !r.rounds).length === 1 && {rotations: some};
+  const clean = v => v.slice(0, 6).map(c => String(c).slice(0, 5000)), some = (Array.isArray(m.rotations) ? m.rotations : []).filter(r => r && typeof r === 'object').slice(0, MOST_ROTATIONS).map(r => ({name: String(r.name ?? '').slice(0, 60), ...Array.isArray(r.rounds) && {rounds: clean(r.rounds)}, ...Array.isArray(r.saved) && {saved: clean(r.saved)}, ...typeof r.id === 'string' && /^\w{1,30}$/.test(r.id) && {id: r.id}}));
+  // exactly one of them is the chosen one, and no two are the same one
+  const rotations = some.filter(r => !r.rounds).length === 1 && new Set(some.map((r, i) => r.id || 'r' + i)).size === some.length && {rotations: some};
   return {characters, rounds: clean(m.rounds), ...rotations, dry: m.dry === true, ...typeof m.game === 'string' && /^\d+\.\d+( v\d+)?$/.test(m.game) && {game: m.game}};
 }
 /** A link, the text of a file or a gcsim config: {name, lag, model}. With a team `into`, a rotation in the notation of Stellar too. */

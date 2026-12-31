@@ -20,7 +20,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 10 | Find the best known team with a character | any page | 3: Base, Characters in the team, the character |
 | 11 | Record an artifact leveled by +4 in the game | Artifacts | 3: the artifact, the new value, Save |
 | 12 | See the DPS without Hexerei or Witch's Revelation | the team page | 1: the switch |
-| 13 | Add a second rotation to a team | the team page | 3: Rotation, Add a rotation, a copy or an empty one |
+| 13 | Add a second rotation to a team | the team page | 2: Rotation, Save as new; 3 for an empty one: Rotation, Add a rotation, An empty one |
 | 14 | Switch to another rotation of the team | the team page | 2: Rotation, its name |
 | 15 | Bring a rotation written for Stellar | a new team, Rotation | 2: Paste a rotation, Import (the text is pasted) |
 | 16 | Make a character of a team follow the inventory, or stop | the character's page | 1: From my inventory, or Theoretical |
@@ -39,6 +39,8 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 29 | See when an element is on the enemy and which reactions it gives | a team with a rotation | 1: the fold |
 | 30 | Find every hit of one kind of damage in the whole fight: a kind, an element, a reaction or an ability | a team with a rotation | 2: Find damage, the kind; one more for each next hit. From a hit 2: the hit, its kind; on a phone one more: Details |
 | 31 | Move along the fight | a team with a rotation | 1: a drag of the lanes or of the strip |
+| 32 | Change a rotation and keep the version before it too | the Rotation tab, after the edits | 1: Save as new |
+| 33 | Go back to the saved version of a rotation | the Rotation tab | 1: Discard |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

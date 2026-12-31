@@ -46,7 +46,7 @@ const tell = v => T(...v);
 /** Start from a team: `model` and `lag` as they are played. `here`: the found rotation is written into the variant `into()`.
     `from()` tells where the team is: {href, name}. */
 function searchDialog({model, name, lag = [0, 10], here, into, from}) {
-  const m = chosenOnly(model), shared = !!model.rotations && here;
+  const m = chosenOnly(model), shared = several(model) && here;
   const bad = unfit(m);
   if (bad) { say(bad.text); return; }
   const empty = !!trouble(unpack(m)), tag = T(', search'), all = m.characters.every(x => x.own), some = m.characters.some(x => x.own);
