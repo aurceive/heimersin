@@ -151,7 +151,7 @@ fn nefer_frames() {
     assert_eq!((at(&f, "Phantasm Performance 1 (Nefer)"), at(&f, "Phantasm Performance 2 (Nefer)")), (vec![60, 125], vec![107, 172]));
 }
 
-/// Held without dew, she slithers until there is some and performs at once; A4 gathers dew beside the usual, as fast or up to half faster.
+/// Held without dew, she slithers until there is some and performs at once; A4 gathers dew beside the usual, at 0.5 to 0.75 of its speed.
 #[test]
 fn slither_waits_for_dew() {
     let run = |hold: i32| {
@@ -165,7 +165,7 @@ fn slither_waits_for_dew() {
     let slow: Vec<_> = dew.iter().filter(|d| d.2 > 0).collect();
     // every frame of slithering takes stamina, and the last of them brings the dew
     let (first, last) = (slow[0], slow[slow.len() - 1]);
-    assert!(slow.len() > 5 && last.0 - first.0 == slow.len() as i32 - 1 && slow.iter().all(|d| d.1 == 0 && (1000..=1500).contains(&d.2)), "{first:?} {last:?}");
+    assert!(slow.len() > 5 && last.0 - first.0 == slow.len() as i32 - 1 && slow.iter().all(|d| d.1 == 0 && (500..=750).contains(&d.2)), "{first:?} {last:?}");
     near(first.3 - last.3, (slow.len() - 1) as f64 * 18.15 / 60.0);
     // too short: she lets go of the usual charged attack
     let (n, usual, _) = run(5);

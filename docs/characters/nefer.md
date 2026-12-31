@@ -21,7 +21,7 @@ Where her frames and mechanics come from, where the sources differ and what nobo
 | Charged attack, after the windup | hit 24; normal 29, charged 48, walk 71, swap 28 | seen |
 | Charged attack → skill, burst, dash, jump | 48 | inferred from charged → charged |
 | Phantasm Performance, after the windup | dew 9; hits 10, 25, 33, 57, 57; normal 69, charged 65, walk 105 | seen |
-| Phantasm → swap | 68 | seen (second sheet) |
+| Phantasm → swap | 68 | seen (second sheet); on the recordings of the user the icons are grey for 60, 74 and 76 frames, hitlag included, and why the first is shorter is not known |
 | Phantasm → skill, burst, dash, jump | 10, right after her first hit | PR; the user also knows from play that the burst cuts it as a dash does |
 | Skill | hit 24, cooldown 22; normal 26, burst 26, dash 37, jump 38, walk 34, swap 24 | seen |
 | Burst | hits 101 and 145, energy 7; swap 118 and everything else about 119 | seen |
@@ -39,24 +39,31 @@ A Performance that is cut before frame 25 loses her own second hit; the shades f
 | Phantasm → charged attack | 65 | 65 and a windup of 20 | The 65 already counts the windup |
 | Charged attack after the skill or a dash | with the windup | without, for a plain one | The present sheet |
 | Skill → burst | 26 | 38 | The present sheet |
-| A4 while slithering | a gathering of its own, 1 to 1.5 of the usual speed | 0 to 0.5 added to the usual speed | See below |
+| A4 while slithering | 0.5 to 0.75 of the usual speed, also after the usual gathering | 0 to 0.5 | Measured, see below |
 
 ## Waiting for dew
 
 `hCA` in the short notation is `charge[hold=150]`; another length is written `CA[hold=N]`. Without dew in the Shadow Dance she slithers for up to N frames, 150 at most, and performs as soon as a
 dew comes. Slithering takes 18.15 stamina a second and picks up Seeds of Deceit. With dew at once it is the same as `charge`.
 
-**A4 gathers dew by itself, next to the usual gathering.** It works while she slithers in the Shadow Dance, that is when only dew is missing for a Performance, for 5 s
-after a Lunar-Bloom of the party. Its speed is that of the usual gathering, one dew in 146 frames, plus 10 % for every 100 of Elemental Mastery above 500, 50 % at most.
-Both fill the same dew, so together they are 2 to 2.5 times as fast: a dew takes 73 frames, or 59 with a mastery of 1000. The usual gathering lasts 149 frames
-after a Lunar-Bloom; after that A4 goes on alone.
+**A4 gathers dew by itself, next to the usual gathering.** It works while she slithers in the Shadow Dance without dew, for 5 s after a Lunar-Bloom of the party. Its speed is
+half that of the usual gathering, plus 10 % of that for every 100 of Elemental Mastery above 500, 50 % at most: 0.5 to 0.75. Both fill the same dew. The usual
+gathering, one dew in 146 frames, lasts 149 frames after a Lunar-Bloom; after that A4 goes on alone.
 
-- **How sure this is:** the talent speaks of "additional" dew that Elemental Mastery strengthens. Two separate gatherings that add up are the reading of the user, who tested it in
-  the game without a strict proof (2026-12-31).
-- **The pull request reads it differently:** nothing at a mastery of 500 or less and half the usual speed at 1000. So did we before that day's explanation.
-- **How long it lasts can be read in two ways:** all the time she slithers, as here, or only until A4 itself has given half a dew. They differ only when she has slithered long
-  or the usual gathering is over. In the best rotation of the Base they give the same number.
-- **It hardly matters for that rotation:** 159 949 DPS here and 159 872 by the pull request's reading, less than the error. She already has a mastery above 1000 there.
+**Measured** on two recordings of the user (2026-12-31, 60 frames a second, Nefer C0, Elemental Mastery "764+"), by the height of the filled part of the moon in the dew bar:
+
+| Gathering | Frames for a row of pixels | Speed |
+| --- | --- | --- |
+| Usual, five stretches | 6.0 to 6.2 | 1 |
+| A4 alone, three stretches after the usual one was over | 8.6 to 8.8 | 0.70 to 0.71 |
+| Both, three stretches | 3.4 to 3.7 | 1.7 to 1.8 |
+
+- **They add up,** and A4 works without the usual gathering.
+- **It stops 5 s after the Lunar-Bloom** although she slithers on.
+- **It is not limited to half a dew:** from one Lunar-Bloom it gave about 0.9 of a dew over two slithers, so with the usual gathering she performed twice.
+- **The pull request does not fit:** it gives 0.5 at most. Neither does a speed of 1 or more, as the text of the talent can be read.
+- **The base of 0.5 is inferred.** A speed of 0.70 to 0.71 needs a mastery of about 910 in the fight if it grows evenly, or 900 to 999 if it grows by whole hundreds. The mastery with
+  bonuses is not on the recordings. One with a mastery of 500 or less would show the base itself: 0.5 there means 292 frames for a dew by A4 alone.
 
 ## Seeds of Deceit
 
