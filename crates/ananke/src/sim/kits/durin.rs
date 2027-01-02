@@ -1,17 +1,17 @@
 //! Дурин (пиро, меч): навык с выбором белой (навык ещё раз) или чёрной (обычная атака) формы, взрыв с
-//! драконом этой формы. Созвездия не сделаны; Горение — тоже (его нет в отряде Варки).
+//! драконом этой формы.
 
 use crate::num::{Num, num};
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info, normal_cancel, pt, set, table};
+use super::{PLAYER, abil_info, attack_info, normal_cancel, one_stat, pt, set, table};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackInfo, CbFn, cb};
 use crate::sim::event::{Args, Ev};
 use crate::sim::mods::Mod;
 use crate::sim::tables::{durin as t, icd};
-use crate::sim::types::{Action, AnimState, Element, Failure, Params, StrikeType, TargetKind, TargetRef, tag};
+use crate::sim::types::{Action, AnimState, Element, Failure, Params, StrikeType, TargetKind, TargetRef, st, tag};
 use crate::sim::{Sim, SimResult};
 
 pub struct Durin;
@@ -20,9 +20,11 @@ pub struct Durin;
 struct State {
     burst_src: i32,
     a4_stacks: i32,
+    /// C1: what is left of Cycle of Enlightenment, by character.
+    c1_stacks: [i32; 4],
 }
 
-crate::canon_struct!(State { a4_stacks } time { burst_src });
+crate::canon_struct!(State { a4_stacks, c1_stacks } time { burst_src });
 
 const WINDOW_KEY: &str = "durin-essential-transformation";
 const PARTICLE_ICD_KEY: &str = "durin-particle-icd";
@@ -46,9 +48,6 @@ fn attack_frames() -> [Frames; 4] {
 
 pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> {
     let ch = &mut sim.chars[c];
-    if ch.cons > 0 {
-        return Err("durin c1+ is not implemented yet".into());
-    }
     ch.energy_max = 70.0;
     ch.normal_hit_num = 4;
     ch.burst_con = 3;
@@ -157,13 +156,104 @@ fn a4_dmg(sim: &mut Sim, c: usize) -> Num {
     1.0 + (sim.char_total_atk(c) / 100.0 * 0.03).min(0.75)
 }
 
+/// C1: how many stacks of Cycle of Enlightenment a hit takes. C4: with a chance of 30 % none.
+fn c1_cost(sim: &mut Sim, c: usize, n: i32) -> i32 {
+    if sim.chars[c].cons >= 4 && sim.roll("durin-c4", 0.3) { 0 } else { n }
+}
+
+/// C1: stacks add a part of Durin's ATK to the hits of the active character (white form) or of his own burst (black form).
+fn c1_init(sim: &mut Sim, c: usize) {
+    sim.subscribe(Ev::EnemyHit, "durin-c1-white-hook", c, |sim, a, &c| {
+        let Args::Hit { atk, .. } = a else { return };
+        let who = atk.info.actor;
+        let ok = matches!(atk.info.attack_tag, tag::NORMAL | tag::EXTRA | tag::PLUNGE | tag::ELEMENTAL_ART | tag::ELEMENTAL_ART_HOLD | tag::ELEMENTAL_BURST);
+        if !ok || who == c || who != sim.player.active || st_of(sim, c).c1_stacks[who] <= 0 || !sim.status_active(c, BURST_WHITE_KEY) {
+            return;
+        }
+        let n = c1_cost(sim, c, 1);
+        st_of(sim, c).c1_stacks[who] -= n;
+        atk.info.flat_dmg += 0.6 * sim.char_total_atk(c);
+    });
+    sim.subscribe(Ev::EnemyHit, "durin-c1-black-hook", c, |sim, a, &c| {
+        let Args::Hit { atk, .. } = a else { return };
+        if atk.info.attack_tag != tag::ELEMENTAL_BURST || atk.info.actor != c || st_of(sim, c).c1_stacks[c] <= 0 || !sim.status_active(c, BURST_BLACK_KEY) {
+            return;
+        }
+        let n = c1_cost(sim, c, 2);
+        st_of(sim, c).c1_stacks[c] -= n;
+        atk.info.flat_dmg += 1.5 * sim.char_total_atk(c);
+    });
+}
+
+/// C2: a reaction with Pyro gives the party DMG of both its elements.
+fn c2_buff(sim: &mut Sim, c: usize, other: Element) {
+    if !sim.status_active(c, BURST_WHITE_KEY) && !sim.status_active(c, BURST_BLACK_KEY) {
+        return;
+    }
+    for e in [other, Element::Pyro] {
+        let stat = e.dmg_stat().unwrap();
+        for i in 0..sim.chars.len() {
+            sim.add_mod(i, Mod::stat_const(&format!("durin-c2-{}", e.name()), 6 * 60, Some(stat), one_stat(stat, 0.5)).hitlag());
+        }
+    }
+}
+
+fn c2_init(sim: &mut Sim, c: usize) {
+    for (ev, other) in [
+        (Ev::Overload, Element::Electro),
+        (Ev::SwirlPyro, Element::Anemo),
+        (Ev::CrystallizePyro, Element::Geo),
+        (Ev::Burning, Element::Dendro),
+        (Ev::Vaporize, Element::Hydro),
+        (Ev::Melt, Element::Cryo),
+    ] {
+        sim.subscribe(ev, "durin-c2-hook", (c, other), |sim, a, &(c, other)| {
+            if matches!(a, Args::Hit { target: TargetRef::Enemy(_), .. }) {
+                c2_buff(sim, c, other);
+            }
+        });
+    }
+    sim.subscribe(Ev::EnemyDamage, "durin-c2-hook-on-dmg", c, |sim, a, &c| {
+        if on_burning(sim, a).is_some() {
+            c2_buff(sim, c, Element::Dendro);
+        }
+    });
+}
+
+/// Pyro or Dendro DMG to a burning enemy: the enemy.
+fn on_burning(sim: &Sim, a: &Args) -> Option<usize> {
+    let Args::Damage { target: TargetRef::Enemy(e), atk, .. } = a else { return None };
+    (matches!(atk.info.element, Element::Pyro | Element::Dendro) && sim.burning(*e)).then_some(*e)
+}
+
+/// C6: the burst ignores a part of the enemy's DEF.
+fn c6_ignore(sim: &Sim, c: usize, white: bool) -> f64 {
+    match (sim.chars[c].cons >= 6, white) {
+        (false, _) => 0.0,
+        (true, true) => 0.3,
+        (true, false) => 0.7,
+    }
+}
+
+/// C6: the white form lowers the enemy's DEF.
+fn c6_cbs(sim: &Sim, c: usize, white: bool) -> Vec<Option<CbFn>> {
+    if sim.chars[c].cons < 6 || !white {
+        return vec![];
+    }
+    vec![cb((), |sim, a, _| {
+        if let TargetRef::Enemy(e) = a.target {
+            sim.enemy_add_def_mod(e, "durin-c6", 6 * 60, true, -0.3);
+        }
+    })]
+}
+
 fn dragon_tick(sim: &mut Sim, c: usize, src: i32, white: bool, travel: i32) {
     if sim.kit_state_ref::<State>(c).burst_src != src {
         return;
     }
     let lvl = sim.chars[c].talent_burst() as usize;
     let k = a4_dmg(sim, c);
-    let (ai, r) = if white {
+    let (mut ai, r) = if white {
         let m = t::BURST_WHITE_DOT[lvl] * k;
         (pyro(c, "Dragon of White Flame", tag::ELEMENTAL_BURST, icd::TAG_DURIN_BURST_WHITE, icd::GROUP_DURIN_BURST_WHITE, m), 3.5)
     } else {
@@ -171,31 +261,55 @@ fn dragon_tick(sim: &mut Sim, c: usize, src: i32, white: bool, travel: i32) {
         (pyro(c, "Dragon of Dark Decay", tag::ELEMENTAL_BURST, icd::TAG_DURIN_BURST_BLACK, icd::GROUP_DURIN_BURST_BLACK, m), 1.5)
     };
     let ap = sim.combat.circle_on_target(sim.primary(), None, r);
-    sim.queue_attack(ai, ap, 0, if white { 0 } else { travel }, vec![]);
+    ai.ignore_def_percent = c6_ignore(sim, c, white);
+    let cbs = c6_cbs(sim, c, white);
+    sim.queue_attack(ai, ap, 0, if white { 0 } else { travel }, cbs);
+}
+
+/// A1 of the white form: a reaction with Pyro lowers the enemy's resistance to both its elements.
+fn a1_init(sim: &mut Sim, c: usize) {
+    for (ev, other) in [
+        (Ev::Overload, Element::Electro),
+        (Ev::SwirlPyro, Element::Anemo),
+        (Ev::CrystallizePyro, Element::Geo),
+        (Ev::Burning, Element::Dendro),
+    ] {
+        sim.subscribe(ev, "durin-a1-hook", (c, other), |sim, a, &(c, other)| {
+            let Args::Hit { target: TargetRef::Enemy(e), .. } = a else { return };
+            a1_shred(sim, c, *e, other);
+        });
+    }
+    sim.subscribe(Ev::EnemyDamage, "durin-a1-hook-on-dmg", c, |sim, a, &c| {
+        if let Some(e) = on_burning(sim, a) {
+            a1_shred(sim, c, e, Element::Dendro);
+        }
+    });
+}
+
+fn a1_shred(sim: &mut Sim, c: usize, e: usize, other: Element) {
+    if !sim.status_active(c, BURST_WHITE_KEY) {
+        return;
+    }
+    let v = -0.20 * hex_bonus(sim, c);
+    for ele in [other, Element::Pyro] {
+        sim.enemy_add_resist_mod(e, &format!("durin-a1-{}", ele.name()), 6 * 60, true, ele, v);
+    }
 }
 
 impl Kit for Durin {
     fn init(&self, sim: &mut Sim, c: usize) -> KResult<()> {
-        if sim.chars[c].ascension < 1 {
-            return Ok(());
+        if sim.chars[c].ascension >= 1 {
+            a1_init(sim, c);
         }
-        // a1 белой формы: реакция с пиро снижает сопротивления обеих стихий
-        for (ev, other) in [
-            (Ev::Overload, Element::Electro),
-            (Ev::SwirlPyro, Element::Anemo),
-            (Ev::CrystallizePyro, Element::Geo),
-            (Ev::Burning, Element::Dendro),
-        ] {
-            sim.subscribe(ev, "durin-a1-hook", (c, other), |sim, a, &(c, other)| {
-                let Args::Hit { target: TargetRef::Enemy(e), .. } = a else { return };
-                if !sim.status_active(c, BURST_WHITE_KEY) {
-                    return;
-                }
-                let v = -0.20 * hex_bonus(sim, c);
-                for ele in [other, Element::Pyro] {
-                    sim.enemy_add_resist_mod(*e, &format!("durin-a1-{}", ele.name()), 6 * 60, true, ele, v);
-                }
-            });
+        let cons = sim.chars[c].cons;
+        if cons >= 1 {
+            c1_init(sim, c);
+        }
+        if cons >= 2 {
+            c2_init(sim, c);
+        }
+        if cons >= 4 {
+            sim.add_mod(c, Mod::attack("durin-c4", -1, (), |_, ae, _, _| (ae.info.attack_tag == tag::ELEMENTAL_BURST).then(|| one_stat(st::DMGP, 0.4))).hitlag());
         }
         Ok(())
     }
@@ -260,8 +374,10 @@ impl Kit for Durin {
         let (abil, mults) = if white { ("As the Light Shifts", t::BURST_WHITE_INITIAL) } else { ("As the Stars Smolder", t::BURST_BLACK_INITIAL) };
         let ap = sim.combat.circle_on_target(sim.primary(), None, 6.5);
         for (i, m) in mults.iter().enumerate() {
-            let ai = pyro(c, abil, tag::ELEMENTAL_BURST, icd::TAG_DURIN_BURST_TORNADO, icd::GROUP_DEFAULT, m[lvl]);
-            sim.queue_attack(ai, ap.clone(), BURST_HITMARK[i], BURST_HITMARK[i], vec![]);
+            let mut ai = pyro(c, abil, tag::ELEMENTAL_BURST, icd::TAG_DURIN_BURST_TORNADO, icd::GROUP_DEFAULT, m[lvl]);
+            ai.ignore_def_percent = c6_ignore(sim, c, white);
+            let cbs = c6_cbs(sim, c, white);
+            sim.queue_attack(ai, ap.clone(), BURST_HITMARK[i], BURST_HITMARK[i], cbs);
         }
         let src = sim.f;
         st_of(sim, c).burst_src = src;
@@ -285,6 +401,10 @@ impl Kit for Durin {
                 }
                 if sim.chars[c].ascension >= 4 {
                     st_of(sim, c).a4_stacks = 10;
+                }
+                if sim.chars[c].cons >= 1 {
+                    // white: everyone but Durin has the stacks, black: only he
+                    st_of(sim, c).c1_stacks = std::array::from_fn(|i| if (i == c) != white { 20 } else { 0 });
                 }
                 sim.add_status(c, if white { BURST_WHITE_KEY } else { BURST_BLACK_KEY }, BURST_DUR, false);
             },

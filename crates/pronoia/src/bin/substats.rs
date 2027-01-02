@@ -61,7 +61,7 @@ impl<'a> Job<'a> {
         [&self.lines[..at], &[&stats], &self.lines[at..]].concat().join("\n") + "\n"
     }
 
-    /// The rolls that no other single move improves, for the measure `m`.
+    /// The rolls that no other single move improves, nor several rolls moved into energy recharge at once, for the measure `m`.
     fn climb(&self, m: &Measure) -> Result<Rolls, String> {
         let er = sub("er").expect("er");
         let mut free = Rolls::default();
@@ -98,6 +98,7 @@ impl<'a> Job<'a> {
             known.insert(key, j);
             Ok(v)
         };
+        let bursts = self.lines.iter().any(|l| l.trim_start().starts_with(&format!("{} ", self.who)) && l.contains("burst"));
         let mut cur = score(&free)?;
         loop {
             let mut best = (cur * (1.0 + 1e-9), free);
@@ -117,6 +118,31 @@ impl<'a> Job<'a> {
                 }
                 if best.1 != free {
                     break;
+                }
+            }
+            // the burst comes a rotation earlier only after several rolls of energy recharge at once: one more roll gives nothing, and the
+            // search would stop below the threshold
+            if best.1 == free && bursts {
+                let mut x = free;
+                for e in free[er] + 1..=self.caps[er] {
+                    // the roll that costs the least in the same fight
+                    let mut less: Option<(f64, Rolls)> = None;
+                    for i in (0..10).filter(|&i| i != er && x[i] > 0) {
+                        let mut y = x;
+                        y[i] -= 1;
+                        let v = score(&y)?;
+                        if less.is_none_or(|l| v > l.0) {
+                            less = Some((v, y));
+                        }
+                    }
+                    let Some((_, y)) = less else { break };
+                    x = y;
+                    let mut full = x;
+                    full[er] = e;
+                    let v = score(&full)?;
+                    if v > best.0 || cur == FAILED && v > cur {
+                        best = (v, full);
+                    }
                 }
             }
             if best.1 == free {
