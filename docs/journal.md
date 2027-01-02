@@ -72,7 +72,7 @@ It changes a weapon or a set of one character and chooses the stats of the whole
 - **Every change is a new record,** not a record with the buffs of all weapons at once as at Stellar Optimizer. It takes a fraction of a second, and it works for weapons that
   change the course of the fight, such as Favonius and the sacrificial ones.
 - **One thing changes at a time.** Combinations are tried by `base more` and "Calculate more" ([base.md](base.md)).
-- **The rotation stays the same,** it is not rebuilt for the new weapon.
+- **The rotation stays the same,** it is not rebuilt for the new weapon; [`suit`](#another-rotation-after-a-swap-suit) does that.
 - **The result is a local optimum,** not a proven limit.
 
 ## Another rotation after a swap: `suit`
