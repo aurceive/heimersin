@@ -61,7 +61,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 50 | Take a Base team with these purchases, their stats and rotation | the Analysis tab in the Base | 1: Copy to My teams with it |
 | 51 | See what talents, levels and better artifacts give a character of a Base team | the character's tab in the Base | 0 |
 | 52 | See what other main stats would give a theoretical character of an own team, with the substats fitted to each | the character's tab | 1: Calculate at Main stats; a press on a row puts them on |
-| 53 | Rank weapons or sets for a theoretical character with the stats fitted to each, or with the stats as they are | the character's tab | 1: Calculate; 2 for the stats as they are: Fit stats to each, Calculate |
+| 53 | Rank weapons or sets for a theoretical character with the stats fitted to each, or with the stats as they are | the character's tab | 1: Calculate; 2 for the stats as they are: Fit stats when calculating, Calculate |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

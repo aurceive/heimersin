@@ -72,7 +72,7 @@ QUESTIONS.rank = {title: ([k, kind]) => `${T('What to replace it with')}: ${T(RA
 function drawRanks() {
   const box = $('ed-ranks');
   if (!box) return;
-  const k = tabNow(), e = ed, x = e.model.characters.find(y => y.key === k);
+  const was = document.activeElement?.id, k = tabNow(), e = ed, x = e.model.characters.find(y => y.key === k);
   if (!x) return;
   const kinds = [['weapon', T('Weapons')], ...x.own ? [] : [['sets', T('Artifact sets')], ['mains', T('Main stats')]]];
   const askOf = kind => kind === 'mains' ? `mains:${k}` : `rank:${k}:${kind}` + (rankFit && !x.own ? ':fit' : '');
@@ -88,18 +88,20 @@ function drawRanks() {
     if (alone) return h('div', {class: 'stack tight-stack'}, head, baseRanking(said, x, kind));
     const under = base && h('details', {class: 'from-base', open: baseOpen.has(kind), ontoggle: v => toggleTo(baseOpen, kind, v.target.open)}, h('summary', {id: `ed-base-${kind}`}, T('From the Base')), h('div', {class: 'stack tight-stack'}, baseRanking(said, x, kind)));
     const rows = r ? r.rows.filter(y => kind !== 'weapon' || !rankMine || y.own || wearsIt(x, kind, y)) : [], now = r?.rows.find(y => wearsIt(x, kind, y)), versus = now?.dps ?? e.result?.mean, top = rows[0]?.dps, some = rankAll.has(kind) ? rows : rows.filter((y, i) => i < 8 || y === now);
-    const line = y => { const d = versus ? y.dps / versus - 1 : 0, on = y === now; return h('button', {type: 'button', class: 'step rank-line' + (on ? ' on' : ''), style: tint(k), disabled: !!old, title: on ? T('Now') : T('Use: {0}', kind === 'mains' ? y.stand.slice(0, 3).map(stat).join(', ') : weaponOrSet(kind, y.key)), onclick: () => { if (!on) edit1(k, putContender(kind, y)); }},
+    const line = y => { const d = versus ? y.dps / versus - 1 : 0, on = y === now; return h('button', {type: 'button', id: `ed-row-${kind}-${y.key}-${y.refine || ''}`, class: 'step rank-line' + (on ? ' on' : ''), style: tint(k), disabled: !!old, title: on ? T('Now') : T('Use: {0}', kind === 'mains' ? y.stand.slice(0, 3).map(stat).join(', ') : weaponOrSet(kind, y.key)), onclick: () => { if (!on) edit1(k, putContender(kind, y)); }},
       kind === 'mains' ? h('span', {class: 'mains-row cut'}, y.stand.slice(0, 3).map(s => h('span', {class: 'row tight'}, statIcon(s), stat(s)))) : [h('span', {class: 'tile small-tile r' + (kind === 'sets' ? 5 : arms[y.key]?.rarity || 4)}, kind === 'sets' ? picture('sets', y.key + '_flower') || picture('sets', y.key + '_circlet') || icon('flower') : picture('weapons', y.key) || icon('blade')), h('span', {class: 'cut'}, weaponOrSet(kind, y.key), kind === 'weapon' && h('span', {class: 'dim num'}, ` R${y.refine}` + (y.level[0] < 90 ? `, ${T('Lv.')} ${y.level[0]}` : '')), y.own && [' ', icon('user', 'mine-mark')])],
       h('span', {class: 'num'}, int(y.dps), ' ', h('b', {class: on ? 'dim' : d > 0 ? 'good' : 'bad'}, on ? T('now') : versus ? (d > 0 ? '+' : '') + pct(d) : '')), h('i', {class: 'bar', style: `width:${top ? y.dps / top * 100 : 0}%`})); };
     return h('div', {class: 'stack tight-stack'}, head, notes,
-      r ? [h('div', {class: 'rank-lines' + (old ? ' old' : ''), 'data-rows': true}, some.map(line)), rows.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { toggle(rankAll, kind); drawRanks(); }}, rankAll.has(kind) ? T('Only the best') : T(r.cut ? 'Show the best {0}' : 'Show all: {0}', rows.length)), r.out > 0 && h('p', {class: 'dim small'}, T('Cannot play this rotation: {0}', r.out))]
+      r ? [h('div', {class: 'rank-lines' + (old ? ' old' : ''), 'data-rows': kind}, some.map(line)), rows.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { toggle(rankAll, kind); drawRanks(); }}, rankAll.has(kind) ? T('Only the best') : T(r.cut ? 'Show the best {0}' : 'Show all: {0}', rows.length)), r.out > 0 && h('p', {class: 'dim small'}, T('Cannot play this rotation: {0}', r.out))]
         : !run && !base && !said?.loading && empty(kind === 'mains' ? T('Other sands, goblets and circlets, with the substats fitted to each.') : kind === 'sets' ? T('Every four-piece set with the same main stats and rolls.') : T('Every weapon the simulator knows, yours with their own refinement and level.')),
       under, said?.loading && h('div', {class: 'base-wait dim small', 'aria-busy': 'true'}, T('Loading…')));
   };
-  box.replaceChildren(...[h('div', {class: 'row spread'}, h('h3', {}, T('What to replace it with')), (!said?.ref || kinds.some(([kind]) => answersOf(e.id)[askOf(kind)] || askedNow(e.id, askOf(kind)))) && h('span', {class: 'dim small'}, x.own || !rankFit ? T('The rest of the gear stays the same. A press puts it on.') : T('The stats of the character are fitted to each, the teammates stay the same. A press puts it on.')),
-    !x.own && h('label', {class: 'check'}, h('input', {id: 'ed-rank-fit', type: 'checkbox', checked: rankFit, onchange: v => { rankFit = v.target.checked; drawRanks(); }}), T('Fit stats to each'))), said?.other && h('p', {class: 'small base-other'}, T(NOT_OF[said.other]), ' ', baseLink(said.id)),
+  box.replaceChildren(...[h('div', {class: 'row spread'}, h('h3', {}, T('What to replace it with')), (!said?.ref || kinds.some(([kind]) => answersOf(e.id)[askOf(kind)] || askedNow(e.id, askOf(kind)))) && h('span', {class: 'dim small'}, x.own || !rankFit ? T('Calculated here: the rest of the gear stays the same. A press puts it on.') : T('Calculated here: the stats of the character are fitted to each, the teammates stay the same. A press puts it on.')),
+    !x.own && h('label', {class: 'check'}, h('input', {id: 'ed-rank-fit', type: 'checkbox', checked: rankFit, onchange: v => { rankFit = v.target.checked; drawRanks(); }}), T('Fit stats when calculating'))), said?.other && h('p', {class: 'small base-other'}, T(NOT_OF[said.other]), ' ', baseLink(said.id)),
     apart && h('p', {class: 'small base-other'}, T('The Base’s ranking, for its own gear. Different here: {0}', teamNames(said.differ)), ' ', baseLink(said.id)),
     said?.failed && h('p', {class: 'small base-other'}, T('The Base did not answer'), ' ', h('button', {type: 'button', onclick: said.failed}, T('Try again'))), h('div', {class: 'ranks-two'}, kinds.map(part))].filter(Boolean));
+  // the numbers come after the press that asked for them
+  if (was?.startsWith('ed-') && document.activeElement?.id !== was) $(was)?.focus({preventScroll: true});
 }
 const weaponOrSet = (kind, key) => kind === 'sets' ? setName(key) : weapon(key).name;
 

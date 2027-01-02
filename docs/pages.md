@@ -24,7 +24,7 @@ sections, and direct buttons lead across. Shared things have their own color.
 Settings are a menu in the header: theme, language, import, export and a backup.
 
 **"What to replace it with" in an own team** ranks weapons, sets and main stats by the damage of the team. For a theoretical character the
-stats are fitted to each row (24 rolls of chance, then the usual 300 fights), the teammates stay as they are; "Fit stats to each" turns
+stats are fitted to each row (24 rolls of chance, then the usual 300 fights), the teammates stay as they are; "Fit stats when calculating" turns
 that off for weapons and sets. Real artifacts are never changed, so a character who wears them has the weapons only.
 
 **The Base's rankings stand in an own team.** A character's tab has the Base's weapons and sets at once, marked "From the Base", when the rotation,
