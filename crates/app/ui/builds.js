@@ -90,6 +90,7 @@ function stepsUp(m) {
     if (x.refine < 5) step(i, 'blade', {arm: x.weapon}, y => { y.refine++; }, `R${x.refine} → R${x.refine + 1}`);
     if ((x.arm || [90])[0] < 90) step(i, 'blade', {name: 'Weapon level'}, y => { delete y.arm; }, `${x.arm[0]} → 90`);
     if ((x.level || [90])[0] < 90) step(i, 'user', {name: 'Level'}, y => { delete y.level; }, `${x.level[0]} → 90`);
+    else for (const l of [95, 100]) if ((x.level || [90])[0] < l) step(i, 'user', {name: 'Level'}, y => { y.level = [l, l]; }, `${(x.level || [90])[0]} → ${l}`);
     if (x.cons < 6) step(i, 'plus', {name: 'Constellation'}, y => { y.cons++; }, `C${x.cons} → C${x.cons + 1}`);
   });
   return {base, out};
