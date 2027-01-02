@@ -170,6 +170,7 @@ function drawStatus() {
     h('span', {class: 'row tight'}, tool('undo', T('Undo'), undo, {id: 'ed-undo', disabled: !canTravel(e, e.past) && !setApart()}), tool('redo', T('Redo'), redo, {id: 'ed-redo', disabled: !canTravel(e, e.next)}),
       tool('dots', T('More'), b => openMenu(b.currentTarget, [
         {icon: 'people', text: T('Choose the whole team'), on: chooseTeam}, ...ed.model.characters.length ? [{icon: 'image', text: T('Team card'), on: wholeTeamCard}] : [], ...unworn().length ? [{icon: 'check', text: T('Put the picked artifacts on'), on: () => putOnDialog(unworn())}] : [], {icon: 'download', text: T('Import a team'), on: importHere}, ...moved ? [null, {icon: 'undo', text: T('Back to the start of this visit'), on: toStart}] : [], ...own.some(y => y.id === e.id) ? [null, {icon: 'copy', text: T('Duplicate'), on: saved(copyOwn)}, {icon: 'bin', text: T('Delete'), bad: true, on: saved(drop)}] : []], {label: T('More')}), {id: 'ed-dots', 'aria-haspopup': 'true'}))), h('div', {class: 'against row', 'aria-live': 'polite'}, whole && h('span', {id: 'ed-se', class: 'dim num small'}, `± ${int(r.se)} DPS`), againstLine(e, r, whole, !!e.busy || old))));
+  if ($('ed-hp-now')) $('ed-hp-now').textContent = e.model.hp && r && !old ? r.hp ? int(r.hp) : T('no effect here') : '';
   markStale();
   fitTabs();
   if (scroll) $('status').querySelector('.tabs').scrollLeft = scroll;
@@ -367,6 +368,7 @@ function rotationDesk() {
   const e = ed, m = e.model, begin = blankRounds();
   const bar = h('div', {class: 'row spread'}, h('div', {class: 'row strip'},
     h('label', {title: T('Normal: the fight starts with full energy and enemies drop some. From zero: neither.')}, T('Energy'), h('select', {id: 'ed-dry', onchange: x => change(m => { m.dry = x.target.value === '1'; })}, [T('normal'), T('from zero')].map((t, i) => h('option', {value: i, selected: +m.dry === i}, t)))),
+    h('label', {title: T('Full: whatever needs a weak enemy never works. Runs out: the enemy still never dies, but has as much HP as the team deals in one fight, so Wolf’s Gravestone and the like work when they would. The Base counts with full HP.')}, T('Enemy HP'), h('select', {id: 'ed-hp', onchange: x => change(m => { if (x.target.value === '1') m.hp = true; else delete m.hp; })}, [T('full'), T('runs out')].map((t, i) => h('option', {value: i, selected: +!!m.hp === i}, t))), h('span', {id: 'ed-hp-now', class: 'small num', 'aria-live': 'polite'})),
     h('label', {}, T('Input delay'), h('select', {id: 'ed-lag', onchange: x => { e.lag = LAGS[x.target.value]; touched(false); }}, LAGS.map((l, i) => h('option', {value: i, selected: l + '' === e.lag + ''}, l[1] ? T('{0}–{1} frames', ...l) : T('none')))))),
     !begin && h('div', {class: 'row'}, h('button', {id: 'ed-find', type: 'button', onclick: searchEdited}, icon('search'), T('Find a better rotation')), h('button', {id: 'ed-guide', type: 'button', onclick: () => openGuide()}, icon('rows'), T('Reference')), looksBar()));
   return [rotationPicker(), bar, begin ? beginRotation() : [rotationField()]].flat();

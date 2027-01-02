@@ -55,6 +55,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 44 | Repeat a turn or an action that is already there | the Rotation tab | 1: a drag with Ctrl; 2 from its menu: Duplicate |
 | 45 | See what a five-star weapon or another refinement gives a character of a Base team | the character's tab in the Base, or in a copy of the team | 0: they stand in the list of weapons |
 | 46 | See which main stats suit a character and what others lose | the character's tab in the Base | 0 |
+| 47 | Count what works only on a weak enemy, such as Wolf's Gravestone | the Rotation tab | 2: Enemy HP, runs out |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

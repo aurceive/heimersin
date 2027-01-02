@@ -6,7 +6,9 @@ use std::io::{Read, Write};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
+use pronoia::search::hp;
 use pronoia::search::measure::Measure;
+use ananke::sim::enemy::Hp;
 use ananke::sim::eval::Fight;
 use ananke::sim::trace::Samples;
 use ananke::sim::types::tag;
@@ -43,6 +45,9 @@ pub struct Score {
     pub skipped: usize,
     /// Средняя длина боя, с.
     pub seconds: f64,
+    /// The HP of the enemy, if the model asks for it and something in the team looks at it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hp: Option<f64>,
     pub detail: Option<Value>,
 }
 
@@ -51,13 +56,18 @@ fn measure(lag: (i32, i32)) -> Measure {
     Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).lag(lag.0, lag.1)
 }
 
+/// The measure with the conditions of the model that its config does not hold: the HP of the enemy, found for the fights of `c`.
+pub fn conditions(c: Measure, m: &Model, src: &str) -> Result<Measure, String> {
+    Ok(if m.hp && hp::matters(&c, src)? { hp::own(&c, src, None)?.0 } else { c })
+}
+
 pub fn score(m: &Model, t: &Task) -> Result<Score, String> {
     let src = m.text()?;
     if !m.has_rotation() {
         return Err("ротации ещё нет: запустите поиск или впишите круги".into());
     }
-    let plain = measure(t.lag);
-    let c = plain.check(t.rolls.clamp(1, 3000));
+    let c = conditions(measure(t.lag).check(t.rolls.clamp(1, 3000)), m, &src)?;
+    let plain = Measure { hp: c.hp, ..measure(t.lag) };
     let f = c.fight(&src)?;
     let one = |g: Fight| {
         let mut g = g;
@@ -74,6 +84,10 @@ pub fn score(m: &Model, t: &Task) -> Result<Score, String> {
         whole: v.iter().filter(|x| x.3).count(),
         skipped,
         seconds: length / 60.0,
+        hp: match c.hp {
+            Hp::Pool(x) => Some(x),
+            Hp::Full => None,
+        },
         each: s.each,
         detail: if t.detail { Some(detail(&plain, &c, &src, m)?) } else { None },
     })

@@ -82,6 +82,10 @@ pub struct Model {
     pub rounds: Vec<String>,
     /// Без энергии: пусто на старте, враги её не дают.
     pub dry: bool,
+    /// The enemy has as much HP as the team deals in one fight, not always full HP (docs/v1.md). Only own teams: the Base refuses it.
+    /// It is not a part of the config.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub hp: bool,
     /// The version of the game to play by; without it, the current one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub game: Option<Game>,
@@ -233,7 +237,7 @@ impl Model {
         if !plain && !rounds.is_empty() {
             rounds = Measure::new(2400 * ROUNDS as i32, ROUNDS as u32).rounds(src).map_err(|e| format!("ротация не сыгралась: {e}"))?;
         }
-        Ok(Model { characters, rounds: rounds.iter().map(|c| canonical(c)).collect(), dry, game: cfg.settings.game, rotations: vec![] })
+        Ok(Model { characters, rounds: rounds.iter().map(|c| canonical(c)).collect(), dry, hp: false, game: cfg.settings.game, rotations: vec![] })
     }
 }
 
