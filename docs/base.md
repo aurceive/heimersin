@@ -89,7 +89,8 @@ teams could not be compared: one would have a five-star weapon and another would
   again, as in the ranking.
 - **Main stats:** other sands, goblets and circlets in the best build, with this character's substats fitted to each choice. Every stat is tried alone, then the three best of each artifact
   together. Eight are kept. They are found on 32 rolls, so the order of rows a few tenths of a percent apart means little.
-- **Around what:** the best build of the team at the baseline, with usual energy, in its rotation. The rotation is not fitted to the weapon.
+- **Around what:** the best build of the team at the baseline, with usual energy, in its rotation. Each weapon is then played with the other known rotations of the team too, with the same stats, and the page shows the best;
+  no new rotation is searched for. `-new` does only this part when a team has got a rotation.
 - **By the same measure,** so a row can be compared with the calculations: 300 check rolls, the delay, the level 105 enemy. The number of `tools/ranking`, which follows gcsim without the delay,
   is another.
 - **Time:** two to four minutes for a team on four threads (2027-01-02).

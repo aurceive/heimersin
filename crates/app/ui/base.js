@@ -80,7 +80,7 @@ async function baseTrials(id) {
   if (tried[id] !== undefined) return tried[id];
   const t = await call('/api/trials?id=' + encodeURIComponent(id));
   const dressed = (x, s) => s ? {...x, sands: s[0], goblet: s[1], circlet: s[2], free: s[3]} : x;
-  return tried[id] = t && {rotation: t.rotation, mean: t.mean, characters: t.characters, mains: t.mains, calcs: t.weapons.map(w => ({trial: true, rotation: t.rotation, energy: 'usual', level: {}, engine: t.engine, version: t.version, mean: w.mean, rolls: 1, whole: +(w.mean > 0),
+  return tried[id] = t && {rotation: t.rotation, mean: t.mean, characters: t.characters, mains: t.mains, calcs: t.weapons.map(w => ({trial: true, rotation: t.rotation, energy: 'usual', level: {}, engine: t.engine, version: t.version, mean: w.mean, other: w.other, rolls: 1, whole: +(w.mean > 0),
     characters: t.characters.map((x, i) => ({...dressed(x, w.stats?.[i]), ...i === w.who && {weapon: w.key, refine: w.refine, params: w.params || {}}})), who: teamKey(t.characters[w.who].key)}))};
 }
 /** The team's number in lists: the baseline if it has been calculated. */
@@ -371,7 +371,7 @@ async function tabCharacter(s, v, k) {
       all.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { toggle(openRanks, open); route(); }}, openRanks.has(open) ? T('Only the best') : T('Show all: {0}', all.length))] : empty(T('Nothing calculated here yet.')));
   };
   const cls = meta.characters.find(x => teamKey(x.key) === k)?.class, rest = meta.unknown[cls] || 0;
-  const now = list[0] && at(list[0]), more = (tries?.calcs || []).filter(c => c.who === k), playable = more.filter(plays);
+  const now = list[0] && at(list[0]), more = (tries?.calcs || []).filter(c => c.who === k).map(c => every && c.other ? {...c, rotation: c.other[0], mean: c.other[1], whole: 1} : c), playable = more.filter(plays);
   const arming = armsAll ? [...list, ...playable].sort((a, b) => b.mean - a.mean) : list, mains = x => ['sands', 'goblet', 'circlet'].map(f => h('span', {title: stat(x[f])}, statIcon(x[f]), h('span', {class: 'unseen'}, stat(x[f]))));
   const kinds = more.length > 0 && h('div', {class: 'seg', role: 'group', 'aria-label': T('Weapons')}, [[T('All'), true], [T('Baseline'), false]].map(([n, e]) => h('button', {type: 'button', 'aria-pressed': String(armsAll === e), onclick: () => { armsAll = e; route(); }}, n)));
   const swaps = baseTeams.filter(x => x.id !== s.id && !x.characters.includes(k) && x.characters.length === s.characters.length && s.characters.filter(y => y !== k).every(y => x.characters.includes(y)));

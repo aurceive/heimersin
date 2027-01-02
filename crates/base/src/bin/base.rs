@@ -113,11 +113,13 @@ fn try_all(args: &[String]) {
     for team in b.teams().into_iter().filter(|t| only.is_empty() || only.iter().any(|o| o == t)) {
         let Some(from) = trials::start(&b, team) else { continue };
         let same = |t: &trials::Trials| t.team == team && t.version == ananke::VERSION && t.rotation == from.rotation && t.characters == from.characters;
-        if only.len() < args.len() && all.iter().any(same) {
+        let t = Instant::now();
+        let old = all.iter().find(|t| only.len() < args.len() && same(t)).cloned();
+        if old.as_ref().is_some_and(|t| t.played == trials::others(&b, t)) {
             continue;
         }
-        let t = Instant::now();
-        let v = trials::run(&b, team).unwrap_or_else(|e| panic!("{team}: {e}"));
+        let mut v = old.unwrap_or_else(|| trials::run(&b, team).unwrap_or_else(|e| panic!("{team}: {e}")));
+        trials::replay(&b, &mut v).unwrap_or_else(|e| panic!("{team}: {e}"));
         println!("{team}: {:.0}, weapons {}, main stats {}, {:.0} s", v.mean, v.weapons.len(), v.mains.len(), t.elapsed().as_secs_f64());
         all.retain(|t| t.team != team);
         all.push(v);

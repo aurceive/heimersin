@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::catalog::CATALOG;
 use crate::count::{ROLLS, measure};
-use crate::data::{Base, Calc};
+use crate::data::{Base, Calc, Rotation};
 use crate::model::{Character, Model};
 use crate::rules::Energy;
 
@@ -36,6 +36,9 @@ pub struct Arm {
     /// The stats of every character, fitted again.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub stats: Vec<Stand>,
+    /// Another known rotation of the team that does more with this build, and its DPS.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub other: Option<(String, f64)>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -56,6 +59,9 @@ pub struct Trials {
     pub mean: f64,
     pub engine: String,
     pub version: u32,
+    /// The other rotations of the team the weapons were played with.
+    #[serde(default)]
+    pub played: Vec<String>,
     pub weapons: Vec<Arm>,
     pub mains: Vec<Main>,
 }
@@ -151,14 +157,43 @@ pub fn run(b: &Base, team: &str) -> Result<Trials, String> {
                 let mean = check(&k, &now)?;
                 if mean > was {
                     v = Model::parse(&now)?.characters;
-                    return Ok(Arm { who, key: key.into(), refine, params: usual_params(key), mean, stats: v.iter().map(stand).collect() });
+                    return Ok(Arm { who, key: key.into(), refine, params: usual_params(key), mean, stats: v.iter().map(stand).collect(), other: None });
                 }
             }
-            Ok(Arm { who, key: key.into(), refine, params: usual_params(key), mean: was, stats: if was > 0.0 { v.iter().map(stand).collect() } else { vec![] } })
+            Ok(Arm { who, key: key.into(), refine, params: usual_params(key), mean: was, stats: if was > 0.0 { v.iter().map(stand).collect() } else { vec![] }, other: None })
         }).collect::<Result<Vec<_>, String>>()
     }).collect::<Result<Vec<_>, String>>()?.concat();
     let mains = (0..ours.len()).into_par_iter().map(|c| mains(&k, &fit, &text, c, mean)).collect::<Result<Vec<_>, String>>()?.concat();
-    Ok(Trials { team: team.into(), rotation: r.id.clone(), characters: ours.clone(), mean, engine: best.engine.clone(), version: ananke::VERSION, weapons, mains })
+    Ok(Trials { team: team.into(), rotation: r.id.clone(), characters: ours.clone(), mean, engine: best.engine.clone(), version: ananke::VERSION, played: vec![], weapons, mains })
+}
+
+/// The rotations of the team besides the one its trials are for.
+pub fn others(b: &Base, t: &Trials) -> Vec<String> {
+    b.rotations.iter().filter(|r| r.team == t.team && r.id != t.rotation).map(|r| r.id.clone()).collect()
+}
+
+/// Play every weapon with the other rotations of the team: a weapon can make another one the better. The stats stay as they were
+/// fitted, so these numbers are a lower bound.
+pub fn replay(b: &Base, t: &mut Trials) -> Result<(), String> {
+    let k = measure();
+    t.played = others(b, t);
+    let list: Vec<&Rotation> = b.rotations.iter().filter(|r| t.played.contains(&r.id)).collect();
+    let ours = &t.characters;
+    t.weapons.par_iter_mut().try_for_each(|w| -> Result<(), String> {
+        w.other = None;
+        let mut v = ours.clone();
+        (v[w.who].weapon, v[w.who].refine, v[w.who].params) = (w.key.clone(), w.refine, w.params.clone());
+        v.iter_mut().zip(&w.stats).for_each(|(h, s)| (h.sands, h.goblet, h.circlet, h.free) = s.clone());
+        for r in &list {
+            // the places differ from rotation to rotation; another twin of the Traveler is another character
+            let Some(v) = r.order.iter().map(|k| v.iter().find(|h| h.key == *k).cloned()).collect::<Option<Vec<_>>>() else { continue };
+            let mean = check(&k, &r.with(&v, Energy::Usual).text()?)?;
+            if mean > w.other.as_ref().map_or(w.mean, |o| o.1) {
+                w.other = Some((r.id.clone(), mean));
+            }
+        }
+        Ok(())
+    })
 }
 
 /// The best builds of character `c` with other main stats, the teammates as they are.
@@ -244,7 +279,6 @@ pub fn write(v: &[Trials], p: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::data::Rotation;
 
     fn root(f: &str) -> std::path::PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../base").join(f)
@@ -258,6 +292,7 @@ mod tests {
             let t = all.iter().find(|t| t.team == team).unwrap_or_else(|| panic!("{team}: no trials"));
             let from = start(&b, team).unwrap();
             assert_eq!((&t.rotation, &t.characters), (&from.rotation, &from.characters), "{team}");
+            assert_eq!(t.played, others(&b, t), "{team}: a rotation the weapons were not played with");
             // versions of the engine since then have moved the number by chance only (docs/base.md)
             assert!((t.mean / from.mean - 1.0).abs() < 0.01, "{team}: {} and {}", t.mean, from.mean);
             for (i, h) in t.characters.iter().enumerate() {
