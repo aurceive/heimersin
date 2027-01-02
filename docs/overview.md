@@ -10,7 +10,7 @@ in the [archive](archive/overview-2026-12-22.md).
 | --- | --- |
 | **Site** | The Base, own teams, inventory, artifact picking and rotation search, all calculated in the browser ([site.md](site.md)) |
 | **Base** | 29 teams, 58 rotations, 9 846 calculations by engine versions 6 and 9 ([base.md](base.md)) |
-| **ananke** | 131 characters, 253 weapons and 34 sets with their four-piece bonus ([architecture.md](architecture.md)) |
+| **ananke** | 131 characters, 255 weapons and 34 sets with their four-piece bonus ([architecture.md](architecture.md)) |
 | **Damage formula** | Made from the fight itself and equal to it to the last bit ([journal.md](journal.md)) |
 | **Rotation search** | From nothing in a minute, the same code on the site ([search/solve.md](search/solve.md)) |
 | **Proof** | The best rotation is proven for one pair without reactions ([proof/proof.md](proof/proof.md)) |

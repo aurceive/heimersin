@@ -1,5 +1,5 @@
 //! Варка (анемо, двуручный меч): «Буря и натиск» — обычные и заряженные атаки двумя стихиями, особый
-//! навык с двумя зарядами вместо навыка, стаки от рассеивания. Созвездия не сделаны.
+//! навык с двумя зарядами вместо навыка, стаки от рассеивания. Only the first constellation is made.
 
 use crate::num::{Num, num};
 use std::collections::BTreeMap;
@@ -24,9 +24,11 @@ struct State {
     a1_buff: Num,
     a1_mult: f64,
     a4_stacks: i64,
+    /// C1: the next special skill or Azure Devour deals twice the damage.
+    c1_extra: bool,
 }
 
-crate::canon_struct!(State { ele, cd_stacks, a1_buff, a1_mult, a4_stacks });
+crate::canon_struct!(State { ele, cd_stacks, a1_buff, a1_mult, a4_stacks, c1_extra });
 
 const SKILL_KEY: &str = "sturm-und-drang";
 const PARTICLE_ICD_KEY: &str = "varka-particle-icd";
@@ -81,8 +83,8 @@ fn burst_frames() -> Frames {
 
 pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> {
     let ch = &mut sim.chars[c];
-    if ch.cons > 0 {
-        return Err("varka c1+ is not implemented yet".into());
+    if ch.cons > 1 {
+        return Err("varka c2+ is not implemented yet".into());
     }
     ch.energy_max = 60.0;
     ch.normal_hit_num = 5;
@@ -90,7 +92,7 @@ pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> 
     ch.burst_con = 5;
     ch.body = super::body("varka");
     ch.is_hexerei = super::hexerei(p);
-    ch.state = Box::new(State { ele: Element::Physical, cd_stacks: 0, a1_buff: num(0.0), a1_mult: 1.0, a4_stacks: 0 });
+    ch.state = Box::new(State { ele: Element::Physical, cd_stacks: 0, a1_buff: num(0.0), a1_mult: 1.0, a4_stacks: 0, c1_extra: false });
     sim.set_num_charges(c, Action::SpecialSkill, 2);
     Ok(())
 }
@@ -114,6 +116,11 @@ fn special(sim: &Sim, c: usize) -> bool {
 
 fn a1_mult(sim: &Sim, c: usize) -> f64 {
     if sim.chars[c].ascension < 1 { 1.0 } else { state(sim, c).a1_mult }
+}
+
+/// C1: the first special skill or Azure Devour after the skill deals twice the damage.
+fn c1_mult(sim: &mut Sim, c: usize) -> f64 {
+    if std::mem::take(&mut st_of(sim, c).c1_extra) { 2.0 } else { 1.0 }
 }
 
 fn a1_update(sim: &mut Sim, c: usize) {
@@ -176,9 +183,10 @@ impl Varka {
     fn four_winds(&self, sim: &mut Sim, c: usize) -> KResult<ActionInfo> {
         let lvl = sim.chars[c].talent_skill() as usize;
         let ele = [state(sim, c).ele, Element::Anemo];
+        let c1 = c1_mult(sim, c);
         for i in 0..2 {
             let mut ai = blunt(c, "Four Winds' Ascension", tag::ELEMENTAL_ART, FOUR_WINDS_POISE[i], ele[i]);
-            ai.mult = num(t::SKILL_ASCENSION[i][lvl] * a1_mult(sim, c));
+            ai.mult = num(t::SKILL_ASCENSION[i][lvl] * a1_mult(sim, c) * c1);
             ai.additional_tags = vec![tag::VARKA_SPECIAL];
             ai.hitlag_halt_frames = FOUR_WINDS_HALT[i] * 60.0;
             ai.hitlag_factor = 0.01;
@@ -195,12 +203,13 @@ impl Varka {
         let windup = charge_windup(sim);
         let lvl = sim.chars[c].talent_skill() as usize;
         let own = state(sim, c).ele;
+        let c1 = c1_mult(sim, c);
         for i in 0..4 {
             let wind = i % 2 == 1;
             let mut ai = blunt(c, "Azure Devour", tag::EXTRA, DEVOUR_POISE[i], if wind { Element::Anemo } else { own });
             ai.icd_tag = if wind { icd::TAG_VARKA_EXTRA_ATTACK_WIND } else { icd::TAG_VARKA_EXTRA_ATTACK_ELEM };
             ai.ignore_infusion = true;
-            ai.mult = num(t::SKILL_AZURE_DEVOUR[i][lvl] * a1_mult(sim, c));
+            ai.mult = num(t::SKILL_AZURE_DEVOUR[i][lvl] * a1_mult(sim, c) * c1);
             ai.hitlag_halt_frames = if wind { 0.09 * 60.0 } else { 0.0 };
             ai.hitlag_factor = 0.01;
             ai.can_be_defense_halted = wind;
@@ -383,6 +392,10 @@ impl Kit for Varka {
                     sim.discard_action_cooldown(c, Action::SpecialSkill, FOUR_WINDS_CD);
                     for _ in 0..sim.raw_charges(c, Action::SpecialSkill) {
                         sim.set_cd(c, Action::SpecialSkill, FOUR_WINDS_CD);
+                    }
+                    if sim.chars[c].cons >= 1 {
+                        st_of(sim, c).c1_extra = true;
+                        sim.reset_action_cooldown(c, Action::SpecialSkill);
                     }
                 }
             },

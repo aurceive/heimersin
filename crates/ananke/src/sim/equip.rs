@@ -15,7 +15,7 @@ use super::types::{Action, Element, Stats, TargetKind, TargetRef, st, tag, zero_
 use super::{Sim, SimResult, weapons};
 
 /// Всё оружие, которое умеет ананке.
-pub const WEAPONS: [&str; 253] = [
+pub const WEAPONS: [&str; 255] = [
     "jadevista", "favoniuswarbow", "echoesoftheheart", "wintersheavyheart", "oathsworneye", "thrillingtalesofdragonslayers", "sacrificialjade",
     "wanderingevenstar", "favoniuscodex", "sacrificialfragments", "dawningfrost", "thewidsith", "deathmatch", "favoniuslance", "prospectorsshovel",
     "bladeofatonement", "serpentspine", "favoniusgreatsword", "mailedflower", "exaiphanesblade", "wolffang", "favoniussword", "sacrificialsword",
@@ -50,7 +50,7 @@ pub const WEAPONS: [&str; 253] = [
     "lightoffoliarincision", "freedomsworn", "harangeppakufutsu", "harbingerofdawn", "hereticsmoltenblade", "kagotsurubeisshin", "keyofkhajnisut",
     "lightbearingmoonshard", "lionsroar", "mistsplitterreforged", "moonweaversdawn", "prototyperancour", "royallongsword", "sapwoodblade",
     "serenityscall", "silverlight", "silversword", "skyridersword", "skywardblade", "sturdybone", "summitshaper", "swordofdescension",
-    "swordofnarzissenkreuz", "toukaboushigure", "travelershandysword", "urakumisugiri", "whitelakefrostfeather",
+    "swordofnarzissenkreuz", "toukaboushigure", "travelershandysword", "urakumisugiri", "whitelakefrostfeather", "blazinglionfang", "torrentsofspring",
 ];
 
 /// Все сеты.
