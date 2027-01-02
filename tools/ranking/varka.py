@@ -2,7 +2,7 @@
 
 The team and the five rotations are those of the KQM database: njtKNFbRrPfc, wKLWtf6bHRq8, BFKQFG6JTNcF, Db8w8Hcnbcrj and
 KFq9TgbqjWzL. Their scripts choose the combo by the constellation and the weapon, which ananke does not read, so every
-combo is written out here.
+combo is written out here. Their talents are at 9; here they are at 10, the present standard of KQM.
 
     python tools/ranking/varka.py weapons DIR    writes DIR/weapons.json: every weapon, rotation and main stats
     substats DIR/weapons.json -check 60 -delay 0 > DIR/weapons.out
@@ -20,17 +20,17 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 HEAD = """options swap_delay=12 iteration=1000;
 varka char lvl={level} cons={cons} talent={talents};
 varka add weapon="{weapon}" refine={refine} lvl=90/90{params};
-{sets}prune char lvl=90/90 cons=6 talent=9,9,9;
+{sets}prune char lvl=90/90 cons=6 talent=10,10,10;
 prune add weapon="oathsworneye" refine=5 lvl=90/90;
 prune add set="vv" count=4;
 prune add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 atk%=0.466;
 prune add stats def%=0.062*2 def=19.68*2 hp=253.94*2 hp%=0.0496*2 atk=16.54*2 atk%=0.0496*2 er=0.0551*12 em=19.82*2 cr=0.0331*10 cd=0.0662*4;
-nicole char lvl=90/90 cons=0 talent=9,9,9;
+nicole char lvl=90/90 cons=0 talent=10,10,10;
 nicole add weapon="ttds" refine=5 lvl=90/90;
 nicole add set="cg" count=4;
 nicole add stats hp=4780 atk=311 atk%=0.466 atk%=0.466 atk%=0.466;
 nicole add stats def%=0.062*2 def=19.68*2 hp=253.94*2 hp%=0.0496*2 atk=16.54*8 atk%=0.0496*6 er=0.0551*12 em=19.82*2 cr=0.0331*2 cd=0.0662*2;
-durin char lvl=90/90 cons=0 talent=9,9,9;
+durin char lvl=90/90 cons=0 talent=10,10,10;
 durin add weapon="wolffang" refine=1 lvl=90/90;
 {durin}target lvl=100 resist=0.1 radius=2 pos=0,2.4 hp=999999999;
 energy every interval=480,720 amount=1;
@@ -87,7 +87,7 @@ def script(combo):
     return out
 
 
-def config(rotation, cons, ending, weapon, refine, talents="9,9,9", level="90/90", sets=SETS, durin="risingwinds"):
+def config(rotation, cons, ending, weapon, refine, talents="10,10,10", level="90/90", sets=SETS, durin="risingwinds"):
     return HEAD.format(cons=cons, weapon=weapon, refine=refine, talents=talents, level=level, sets=sets, durin=DURIN[durin],
                        params=" +params=[stacks=5]" if weapon == "serpentspine" else "", combo=script(COMBOS[rotation][cons][ending]))
 
@@ -127,7 +127,7 @@ def best_mains(folder):
 ROLLS = {"kqms": KQMS, "m3": dict(fixed=0, total=28, cap=12), "high": dict(fixed=1, total=30, cap=12), "hyper": dict(fixed=0, total=40, cap=15)}
 TALENTS = (["1,1,1", "6,6,6", "8,8,8", "9,9,9", "10,10,10"] + [f"{i},6,6" for i in range(7, 11)] + [f"6,{i},6" for i in range(7, 11)]
            + [f"6,6,{i}" for i in range(7, 11)])
-LEVELS = [("80/80", "8,8,8"), ("80/90", "9,9,9"), ("90/90", "9,9,9"), ("95/95", "9,9,9"), ("100/100", "9,9,9")]
+LEVELS = [("80/80", "8,8,8"), ("80/90", "10,10,10"), ("90/90", "10,10,10"), ("95/95", "10,10,10"), ("100/100", "10,10,10")]
 SUBS = ["HP", "HP%", "ATK", "ATK%", "DEF", "DEF%", "EM", "ER", "CR", "CD"]
 
 
