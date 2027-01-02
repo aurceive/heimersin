@@ -115,7 +115,7 @@ pub(crate) fn flat_from(char: &str) -> Option<&'static [&'static str]> {
         | "zhongli" | "baizhu" | "kamisatoayato" | "luminehydro" | "vodyanitsa" | "columbina" => &["hp"],
         "nahida" | "nefer" | "aino" | "lauma" | "alhaitham" | "mitya" | "sethos" | "citlali" | "lanyan" | "cyno" | "yumemizukimizuki" => &["em"],
         "chiori" | "albedo" | "gorou" | "kachina" | "zibai" | "aratakiitto" | "linnea" | "xilonen" | "yunjin" => &["def"],
-        "arlecchino" | "clorinde" | "emilie" | "escoffier" | "jahoda" | "kinich" | "mavuika" | "nicole" | "qiqi" | "razor" | "shenhe" | "valeriy"
+        "arlecchino" | "clorinde" | "durin" | "emilie" | "escoffier" | "jahoda" | "kinich" | "mavuika" | "nicole" | "qiqi" | "razor" | "shenhe" | "valeriy"
         | "varesa" | "xianyun" | "yaemiko" => &["atk"],
         "kukishinobu" => &["hp", "em"],
         "illuga" => &["em", "def"],

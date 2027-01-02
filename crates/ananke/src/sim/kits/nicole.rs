@@ -1,10 +1,10 @@
 //! Николь (пиро, катализатор): навык со щитом и атакой отряду, взрыв с проекциями от ударов активного
-//! героя. Созвездия не сделаны.
+//! героя.
 
 use crate::num::{Num, lit, num};
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, attack_info_windup, normal_cancel, pt, set, table};
+use super::{PLAYER, abil_info, attack_info_windup, normal_cancel, one_stat, pt, set, table};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackInfo, CbFn, Pos, cb};
@@ -23,15 +23,24 @@ struct State {
     skill_buff: Num,
     projections: i32,
     a1_src: i32,
+    /// C2: the frame of the last upgrade, by character; an older ticker stops.
+    c2_src: [i32; 4],
+    /// C4: hits left with Pathfinder's Blessing, by character.
+    c4_hits: [i32; 4],
 }
 
-crate::canon_struct!(State { skill_buff, projections } time { a1_src });
+crate::canon_struct!(State { skill_buff, projections, c4_hits } time { a1_src, c2_src });
 
 const PARTICLE_ICD_KEY: &str = "nicole-particle-icd";
 const SKILL_BUFF_KEY: &str = "grace-of-kenosis";
 const A1_KEY: &str = "guidance-of-theosis";
 const BURST_KEY: &str = "silent-contemplation";
 const BURST_ICD_KEY: &str = "nicole-burst-projection-icd";
+const C1_ICD_KEY: &str = "nicole-c1-icd";
+const C2_KEY: &str = "nicole-c2";
+const C4_KEY: &str = "nicole-c4";
+const C4_ICD_KEY: &str = "nicole-c4-icd";
+const PROJECTION_HITMARK: i32 = 30;
 const SKILL_HITMARK: i32 = 9;
 const SKILL_DUR: i32 = 20 * 60;
 const BURST_HITMARK: i32 = 108;
@@ -45,9 +54,6 @@ fn attack_frames() -> [Frames; 3] {
 
 pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> {
     let ch = &mut sim.chars[c];
-    if ch.cons > 0 {
-        return Err("nicole c1+ is not implemented yet".into());
-    }
     ch.energy_max = 60.0;
     ch.normal_hit_num = 3;
     ch.skill_con = 3;
@@ -89,7 +95,7 @@ fn particle_cb(c: usize) -> Option<CbFn> {
 }
 
 /// a1: ещё 300 атаки тому, на ком бафф навыка; `dur` меньше 0 — на весь остаток баффа.
-fn a1_upgrade(sim: &mut Sim, to: usize, dur: i32) {
+fn a1_upgrade(sim: &mut Sim, c: usize, to: usize, dur: i32) {
     let left = sim.mod_duration(to, SKILL_BUFF_KEY);
     let dur = if dur < 0 { left } else { dur.min(left) };
     if dur == 0 {
@@ -98,6 +104,73 @@ fn a1_upgrade(sim: &mut Sim, to: usize, dur: i32) {
     let mut m = zero_stats();
     m[st::ATK] = num(300.0);
     sim.add_mod(to, Mod::stat_const(A1_KEY, dur, Some(st::ATK), m));
+    let cons = sim.chars[c].cons;
+    if cons >= 2 {
+        let src = sim.f;
+        st_of(sim, c).c2_src[to] = src;
+        c2_tick(sim, c, to, src);
+    }
+    if cons >= 4 && !sim.status_active(to, C4_ICD_KEY) {
+        sim.add_status(to, C4_ICD_KEY, 16 * 60, true);
+        sim.add_status(to, C4_KEY, 20 * 60, true);
+        st_of(sim, c).c4_hits[to] = 8;
+    }
+    // C6: when Nicole's own buff is upgraded, so are all the others
+    if cons >= 6 && to == c {
+        for i in (0..sim.chars.len()).filter(|&i| i != c) {
+            a1_upgrade(sim, c, i, -1);
+        }
+    }
+}
+
+/// C2: while the upgraded buff lasts, enemies near have less resistance to the element of its holder.
+fn c2_tick(sim: &mut Sim, c: usize, who: usize, src: i32) {
+    if !sim.status_active(who, A1_KEY) || sim.kit_state_ref::<State>(c).c2_src[who] != src {
+        return;
+    }
+    let ele = sim.chars[who].element;
+    let area = sim.combat.circle_on_target(PLAYER, None, 10.0);
+    for e in sim.combat.enemies_within(&area) {
+        sim.enemy_add_resist_mod(e, &format!("nicole-c2-{}", ele.name()), 60, true, ele, -0.25);
+    }
+    sim.add_task((c, who, At(src)), |sim, &(c, who, At(src))| c2_tick(sim, c, who, src), 18);
+}
+
+/// C1: once in six seconds a hit of the active character calls a projection even without the burst.
+fn c1_init(sim: &mut Sim, c: usize) {
+    sim.subscribe(Ev::EnemyHit, "nicole-c1", c, |sim, a, &c| {
+        let Args::Hit { target, atk } = a else { return };
+        let who = atk.info.actor;
+        if target.kind() != TargetKind::Enemy || who != sim.player.active || sim.status_active(c, C1_ICD_KEY) {
+            return;
+        }
+        sim.add_status(c, C1_ICD_KEY, 6 * 60, true);
+        sim.add_task(
+            (c, who, *target),
+            |sim, &(c, who, target)| {
+                let mut ai = info(who, "Arcane Projection: Unity", tag::NONE, sim.chars[who].element, 6.0);
+                ai.durability = 0.0;
+                ai.flat_dmg = hex_flat(sim, c, who);
+                let ap = sim.combat.circle_on_target(Pos::Target(target), None, 4.5);
+                sim.queue_attack(ai, ap, 0, 0, vec![]);
+            },
+            PROJECTION_HITMARK,
+        );
+    });
+}
+
+/// C4: eight hits of a character with the blessing are stronger by a part of Nicole's ATK.
+fn c4_init(sim: &mut Sim, c: usize) {
+    sim.subscribe(Ev::EnemyHit, "nicole-c4-hook", c, |sim, a, &c| {
+        let Args::Hit { target, atk } = a else { return };
+        let who = atk.info.actor;
+        let ok = matches!(atk.info.attack_tag, tag::NORMAL | tag::EXTRA | tag::PLUNGE | tag::ELEMENTAL_ART | tag::ELEMENTAL_ART_HOLD | tag::ELEMENTAL_BURST);
+        if !ok || target.kind() != TargetKind::Enemy || !sim.status_active(who, C4_KEY) || sim.kit_state_ref::<State>(c).c4_hits[who] <= 0 {
+            return;
+        }
+        st_of(sim, c).c4_hits[who] -= 1;
+        atk.info.flat_dmg += 0.7 * sim.char_total_atk(c);
+    });
 }
 
 /// Прибавка к проекции: герой ведьминого круга, когда их в отряде хотя бы двое.
@@ -130,25 +203,28 @@ impl Kit for Nicole {
                     let ap = sim.combat.circle_on_target(Pos::Target(target), Some(off), 4.5);
                     sim.queue_attack(ai, ap, 0, 0, vec![]);
                 },
-                30,
+                PROJECTION_HITMARK,
             );
         });
         if sim.chars[c].ascension >= 1 {
             sim.subscribe(Ev::CharacterSwap, "nicole-a1", c, |sim, a, &c| {
                 let Args::Swap { prev, next } = a else { return };
                 let (prev, next) = (*prev, *next);
-                if prev != c {
+                if prev != c && sim.chars[c].cons < 6 {
                     sim.delete_mod(prev, A1_KEY);
                 }
                 let src = sim.f;
                 st_of(sim, c).a1_src = src;
+                if next == c {
+                    return;
+                }
                 let delay = if sim.chars[next].is_hexerei { 0 } else { 3 * 60 };
                 sim.queue_char_task(
                     c,
                     (c, next, At(src)),
                     |sim, &(c, next, At(src))| {
                         if sim.kit_state_ref::<State>(c).a1_src == src {
-                            a1_upgrade(sim, next, -1);
+                            a1_upgrade(sim, c, next, -1);
                         }
                     },
                     delay,
@@ -164,8 +240,24 @@ impl Kit for Nicole {
             if matches!(atk.info.element, Element::None | Element::Physical | Element::Frozen | Element::Quicken) {
                 return;
             }
-            a1_upgrade(sim, c, 8 * 60);
+            let dur = if sim.chars[c].cons >= 6 { -1 } else { 8 * 60 };
+            a1_upgrade(sim, c, c, dur);
         });
+        let cons = sim.chars[c].cons;
+        if cons >= 1 {
+            c1_init(sim, c);
+        }
+        if cons >= 4 {
+            c4_init(sim, c);
+        }
+        if cons >= 6 {
+            sim.subscribe(Ev::EnemyHit, "nicole-c6-hook", c, |sim, a, _| {
+                let Args::Hit { atk, .. } = a else { return };
+                if sim.status_active(atk.info.actor, A1_KEY) {
+                    atk.info.ignore_def_percent += 0.4;
+                }
+            });
+        }
         Ok(())
     }
 
@@ -220,6 +312,9 @@ impl Kit for Nicole {
                 sim.delete_mod(i, A1_KEY);
             }
         }
+        for i in 0..sim.chars.len() {
+            sim.delete_mod(i, C2_KEY);
+        }
         sim.queue_char_task(
             c,
             c,
@@ -248,6 +343,9 @@ impl Kit for Nicole {
                         Some(m)
                     });
                     sim.add_mod(i, Mod::new(SKILL_BUFF_KEY, SKILL_DUR, Kind::Stat { stat: Some(st::ATK), extra: true, amount }));
+                    if sim.chars[c].cons >= 2 {
+                        sim.add_mod(i, Mod::stat_const(C2_KEY, SKILL_DUR, Some(st::ATK), one_stat(st::ATK, 300.0)));
+                    }
                 }
             },
             SKILL_HITMARK - 1,

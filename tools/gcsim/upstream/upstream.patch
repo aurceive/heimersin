@@ -2062,3 +2062,16 @@
  			Bonus:   c.Stat(attributes.Heal),
  		})
  
+diff --git a/internal/characters/varka/cons.go b/internal/characters/varka/cons.go
+index ccad6fd3..4ea39cac 100644
+--- a/internal/characters/varka/cons.go
++++ b/internal/characters/varka/cons.go
+@@ -123,7 +123,7 @@ func (c *char) c6Init() {
+ 		Base:         modifier.NewBase("varka-c6-cdmg", -1),
+ 		AffectedStat: attributes.AnemoP,
+ 		Amount: func() []float64 {
+-			if c.a4Stacks == 0 {
++			if c.a4Stacks == 0 || !c.StatusIsActive(a4Key) {
+ 				return nil
+ 			}
+ 			m[attributes.CD] = float64(c.a4Stacks) * 0.2

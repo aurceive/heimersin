@@ -21,7 +21,7 @@ for (const [k, v] of Object.entries(ASKS)) {
 // a status that a kit sets is in the reference, or here if it says nothing to a player: pauses inside a kit, marks for its own use
 const INTERNAL = new Set(`chiori-c4-lockout collei-a4-modcheck chasca-plunge-available ifa-plunge-available wanderer-plunge-available dori-a1 dehya-burst-kick dehya-jump-kick-window
   furina-fanfare-debounce furina-a1 furina-c6-ousia-heal gaming-man-chai gaming-a1 gaming-c4 leap-back mavuika-cdc-lockout moonridge-dew-timer mona-c2-hexerei-post-burst-ca nahida-q-within
-  prune-c6-window skirk-burst-extinction-anim skirk-hold-e-anim wanderer-a4-prevent xianyun-a4-window lohen-c2-evilsbane lumidouce-scent-reset flins-c1 fischl-c6-hexerei layla-c4
+  prune-c6-window skirk-burst-extinction-anim skirk-hold-e-anim wanderer-a4-prevent xianyun-a4-window lohen-c2-evilsbane lumidouce-scent-reset flins-c1 fischl-c6-hexerei layla-c4 nicole-c4
   chasca-c6 diligent-refinement venti-c2-breeze xilonen-c2 fast-skill wanderer-a1-electro travelercryo-upgrade-c2
   opal-fire-state masque-of-the-red-death travelerpyro-e mizuki-revelation mualani-surfing sethos-a4 sigewinne-skill`.split(/\s+/));
 const told = new Set(Object.values(ASKS).flat().map(x => /^(?:status|field|each)\.(.+)$/.exec(x[0])?.[1]).filter(Boolean)), missing = [];
