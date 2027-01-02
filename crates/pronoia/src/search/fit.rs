@@ -191,6 +191,15 @@ const PROMISING: usize = 16;
 /// оценка, герой и его сборка.
 pub fn climb(s: &Scorer, arts: &mut Vec<Art>, er: &[Option<u8>], say: &mut dyn FnMut(f64, usize, &Art)) -> f64 {
     let e = sub("er").expect("er");
+    climb_by(s, arts, &|c, b| er[c].is_none_or(|k| b.free[e] == k && SANDS[b.sands as usize] != "er"), say)
+}
+
+/// The climb that makes only the moves `ok` allows: a character and their new build.
+pub fn climb_among(s: &Scorer, arts: &mut Vec<Art>, ok: &dyn Fn(usize, &Art) -> bool) -> f64 {
+    climb_by(s, arts, ok, &mut |_, _, _| {})
+}
+
+fn climb_by(s: &Scorer, arts: &mut Vec<Art>, ok: &dyn Fn(usize, &Art) -> bool, say: &mut dyn FnMut(f64, usize, &Art)) -> f64 {
     let mut cur = s.score(arts, None);
     loop {
         let here = s.course(arts);
@@ -198,9 +207,8 @@ pub fn climb(s: &Scorer, arts: &mut Vec<Art>, er: &[Option<u8>], say: &mut dyn F
             .iter()
             .enumerate()
             .flat_map(|(c, a)| {
-                let ok = move |b: &Art| er[c].is_none_or(|k| b.free[e] == k && SANDS[b.sands as usize] != "er");
                 let free = s.team.fixed[c].is_none();
-                a.moves().into_iter().filter(move |_| free).filter(ok).map(move |b| (c, b))
+                a.moves().into_iter().filter(move |_| free).filter(move |b| ok(c, b)).map(move |b| (c, b))
             })
             .collect();
         let (same, other): (Vec<_>, Vec<_>) = all.into_iter().partition(|&m| s.course(&with(arts, m)) == here);

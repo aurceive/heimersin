@@ -154,6 +154,10 @@ impl App {
                 let b = self.base()?.team(arg.strip_prefix("id=").unwrap_or(""));
                 if b.rotations.is_empty() { Err("No such team in the Base".into()) } else { Ok(json!(b)) }
             }
+            ("GET", "/api/trials") => {
+                let all = base::trials::read(&self.store.root.join("base/trials.json"))?;
+                Ok(json!(all.iter().find(|t| Some(t.team.as_str()) == arg.strip_prefix("id="))))
+            }
             ("GET", "/api/variants") => {
                 let (v, bad) = self.store.list();
                 Ok(json!({"items": v, "bad": bad}))

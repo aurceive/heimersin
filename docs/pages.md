@@ -28,7 +28,7 @@ energy, delay, constellations, talents, levels, upgrades and the gear of all fou
 content, so a team built by hand gets them too and no origin is stored. Only differences in percent are shown, and a press puts on the whole build
 of the row, teammates included. "Calculate" stays beside the list; its answer takes the place and the Base's list folds under it. Where the
 conditions differ there is no list but a line that says what differs, with "Open in the Base". Where only somebody's gear differs, the list of the
-nearest calculation is folded, a line names who differs, its rows cannot be pressed, and "Calculate" is the main button. The list stays when the engine is newer
+nearest calculation is folded, a line names who differs, its rows cannot be pressed, and "Calculate" is the main button. Weapons outside the baseline stand in the same list ([base.md](base.md#trials)). The list stays when the engine is newer
 than the calculation (the builds replayed differ by less than half a percent) and names the version that counted it.
 
 **A shared team has a page of its own** (`#take/<code>`, the link made by "Share"): the characters with their gear, the rotations drawn as in the

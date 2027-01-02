@@ -51,6 +51,7 @@ The program is `target/release/base` (`cargo build --release -p base`).
 | --- | --- | --- |
 | `base fill [-own] [folder …]` | collects rotations from `rotations`, counts them and their rankings; what is recorded is kept. `-own`: without rankings | a new team or rotation |
 | `base more [team …]` | tries the gear that the best build of each team has not been tried with, one change at a time | ananke has learned a weapon or a set |
+| `base trials [-new] [team …]` | counts the [trials](#trials); `-new` leaves out teams whose best build and engine version are the same | the best build of a team has changed, or ananke has learned a weapon |
 | `base best team [-dry]` | prints the config of the best calculation of a team; `-dry`: without energy | |
 | `base recount [team …]` | counts the records of older engine versions again with the same builds | `ananke::VERSION` went up |
 | `base merge` | repeats what was counted on the local page (`base/added.json`) and moves it to the base | |
@@ -78,6 +79,22 @@ The Calculations tab counts missing builds in the browser, on all cores but two 
 - **Stats are picked anew for every build** and kept only if they are better on the check rolls.
 - **On the site** the results stay in that browser. **In the local app** the server checks the rotation, conditions, id, bits and version and
   writes to `base/added.json`.
+
+## Trials
+
+What a team would do outside the conditions above, in `base/trials.json`. The DPS of a team, the lists of teams and the rankings of sets do not know about them, or
+teams could not be compared: one would have a five-star weapon and another would not.
+
+- **Weapons:** everything of the character's class that ananke plays and the Base does not rank. Four and five stars at R1 and R5, three stars at R5. The stats of the whole team are fitted
+  again, as in the ranking.
+- **Main stats:** other sands, goblets and circlets in the best build, with this character's substats fitted to each choice. Every stat is tried alone, then the three best of each artifact
+  together. Eight are kept. They are found on 32 rolls, so the order of rows a few tenths of a percent apart means little.
+- **Around what:** the best build of the team at the baseline, with usual energy, in its rotation. The rotation is not fitted to the weapon.
+- **By the same measure,** so a row can be compared with the calculations: 300 check rolls, the delay, the level 105 enemy. The number of `tools/ranking`, which follows gcsim without the delay,
+  is another.
+- **Time:** two to four minutes for a team on four threads (2027-01-02).
+
+The code is `crates/base/src/trials.rs`. A test fails when the best build of a team is no longer the one its trials were counted around.
 
 ## Not made
 

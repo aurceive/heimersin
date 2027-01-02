@@ -53,6 +53,8 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 42 | Look up how something is written in a rotation | the Rotation tab | 1: Reference |
 | 43 | Add an action or a character in the middle of a round | the Rotation tab | 1: a drag from the keys; or 2: the place in the text, the key |
 | 44 | Repeat a turn or an action that is already there | the Rotation tab | 1: a drag with Ctrl; 2 from its menu: Duplicate |
+| 45 | See what a five-star weapon or another refinement gives a character of a Base team | the character's tab in the Base, or in a copy of the team | 0: they stand in the list of weapons |
+| 46 | See which main stats suit a character and what others lose | the character's tab in the Base | 0 |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

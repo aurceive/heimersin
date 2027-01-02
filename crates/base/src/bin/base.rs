@@ -4,6 +4,8 @@
 //!   без ростеров);
 //! - `base more [team …]` — calculate what the best baseline build of each team has not been tried with yet, one weapon or set at a
 //!   time: needed after ananke learns new gear;
+//! - `base trials [-new] [team …]` — count every weapon outside the baseline and other main stats around the best build of each team
+//!   (`base/trials.json`); `-new` leaves out the teams whose best build and version have not changed;
 //! - `base best team [-dry]` — print the config of the best baseline calculation of the team (`-dry` — without energy);
 //! - `base merge` — перенести досчитанное на странице (`base/added.json`) в общую базу, повторив каждый расчёт;
 //! - `base recount [team …]` — count the calculations of earlier versions of ananke again with the same builds; with teams (ids like
@@ -18,7 +20,7 @@ use base::count::{calc, count, measure, play, repeat};
 use base::data::{Base, Calc, Rotation};
 use base::plan::{Job, next, run};
 use base::model::Model;
-use base::rules;
+use base::{rules, trials};
 use pronoia::search::measure::{Measure, SEARCH_SEED};
 use pronoia::search::polish::even;
 use pronoia::search::ranking::{changes, ranking};
@@ -37,6 +39,7 @@ fn main() {
     match args.first().map(String::as_str) {
         Some("fill") => fill(&args[1..]),
         Some("more") => more(&args[1..]),
+        Some("trials") => try_all(&args[1..]),
         Some("best") => best(&args[1..]),
         Some("check") => check(),
         Some("recount") => recount(&args[1..]),
@@ -99,6 +102,27 @@ fn more(only: &[String]) {
                 b.write(path).expect("write");
             }
         }
+    }
+}
+
+fn try_all(args: &[String]) {
+    let (b, path) = (Base::read(Path::new(FILE)).expect("base"), Path::new("base/trials.json"));
+    let mut all = if path.exists() { trials::read(path).expect("trials") } else { vec![] };
+    let only: Vec<&String> = args.iter().filter(|a| *a != "-new").collect();
+    all.retain(|t| b.teams().contains(&t.team.as_str()));
+    for team in b.teams().into_iter().filter(|t| only.is_empty() || only.iter().any(|o| o == t)) {
+        let Some(from) = trials::start(&b, team) else { continue };
+        let same = |t: &trials::Trials| t.team == team && t.version == ananke::VERSION && t.rotation == from.rotation && t.characters == from.characters;
+        if only.len() < args.len() && all.iter().any(same) {
+            continue;
+        }
+        let t = Instant::now();
+        let v = trials::run(&b, team).unwrap_or_else(|e| panic!("{team}: {e}"));
+        println!("{team}: {:.0}, weapons {}, main stats {}, {:.0} s", v.mean, v.weapons.len(), v.mains.len(), t.elapsed().as_secs_f64());
+        all.retain(|t| t.team != team);
+        all.push(v);
+        all.sort_by(|a, b| a.team.cmp(&b.team));
+        trials::write(&all, path).expect("write");
     }
 }
 

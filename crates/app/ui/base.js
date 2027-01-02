@@ -73,6 +73,16 @@ const levelName = l => l ? l.split(',').map(x => { const [k, c] = x.split(':'); 
 async function baseTeam(id) {
   return loaded[id] ||= await call('/api/team?id=' + encodeURIComponent(id));
 }
+const tried = {};
+/** What the Base has tried with a team outside its own conditions (docs/base.md, "Trials"): `calcs`, one for each weapon, in the form of
+    its calculations and marked `trial`, and `mains`, other main stats of each character. Null if there is nothing. */
+async function baseTrials(id) {
+  if (tried[id] !== undefined) return tried[id];
+  const t = await call('/api/trials?id=' + encodeURIComponent(id));
+  const dressed = (x, s) => s ? {...x, sands: s[0], goblet: s[1], circlet: s[2], free: s[3]} : x;
+  return tried[id] = t && {rotation: t.rotation, mean: t.mean, characters: t.characters, mains: t.mains, calcs: t.weapons.map(w => ({trial: true, rotation: t.rotation, energy: 'usual', level: {}, engine: t.engine, version: t.version, mean: w.mean, rolls: 1, whole: +(w.mean > 0),
+    characters: t.characters.map((x, i) => ({...dressed(x, w.stats?.[i]), ...i === w.who && {weapon: w.key, refine: w.refine, params: w.params || {}}})), who: teamKey(t.characters[w.who].key)}))};
+}
 /** The team's number in lists: the baseline if it has been calculated. */
 function peak(s) {
   const usual = s.best.filter(b => b.energy === 'usual');
@@ -274,7 +284,7 @@ async function pageTeam(id, tab) {
       v.levels.length > 1 && choose('l', T('Constellations'), v.levels.map(l => [l, levelName(l)]), v.level),
       resonanceLine(s.characters), h('div', {class: 'row strip-end'}, saved.length > 0 && h('a', {class: 'btn', href: deskLink(saved[0].id, tabIn(now, saved[0].characters)), title: saved.map(x => x.name).join(', ')}, icon('team'), T('Open mine')),
         c && [tool('search', T('Find a better rotation'), () => searchBase(s, d, v)), tool('link', T('Share'), b => openMenu(b.currentTarget, shareItems({name: T('{0}, Base No. {1}', character(v.cur.r.order[0]).name, v.cur.n), model: model(v.cur)}), {label: T('Share')}), {'aria-haspopup': 'true'}), act('copy', T('Copy to My teams'), guard(() => take(v.cur, now)), 'main')])),
-    ...(now === '' ? tabTeam(s, v) : now === 'rotation' ? tabRotation(s, v) : now === 'analysis' ? tabAnalysis(s, d, v) : tabCharacter(s, v, now)),
+    ...(now === '' ? tabTeam(s, v) : now === 'rotation' ? tabRotation(s, v) : now === 'analysis' ? tabAnalysis(s, d, v) : await tabCharacter(s, v, now)),
   ];
 }
 
@@ -339,7 +349,12 @@ function tabRotation(s, v) {
 
 let every = true; // ranks: with the best rotation or with the selected one
 const openRanks = new Set(); // the rankings shown in full
-function tabCharacter(s, v, k) {
+let armsAll = true; // weapons outside the baseline too
+async function tabCharacter(s, v, k) {
+  // these are for the best rotation in the usual conditions only
+  let tries = null, failed = false;
+  if (v.energy === 'usual' && !v.level) try { tries = await baseTrials(s.id); } catch { failed = true; }
+  if (tries && !every && tries.rotation !== v.cur.r.id) tries = null;
   const at = x => x.characters.find(y => teamKey(y.key) === k), good = v.calcs.filter(plays), list = every ? good : good.filter(c => c.rotation === v.cur.r.id);
   const num = r => v.rows.find(x => x.r.id === r).n;
   // how the teammates' gear differs from the best build
@@ -347,26 +362,37 @@ function tabCharacter(s, v, k) {
     const v = c.characters.flatMap((x, i) => { const y = first.characters[i]; return teamKey(x.key) === k ? [] : [x.weapon !== y.weapon && `${character(x.key).name}: ${weapon(x.weapon).name}`, gearKey(x).split('|')[1] !== gearKey(y).split('|')[1] && `${character(x.key).name}: ${x.sets.map(p => setName(p.key)).join(' + ')}`]; }).filter(Boolean);
     return v.length > 0 && h('span', {class: 'dim small', style: 'display:block'}, v.join(', '));
   };
-  const table = (kind, name, key, label) => {
+  const table = (kind, name, key, label, list, bar) => {
     const best = new Map();
     for (const c of list) { const w = key(at(c)); if (!best.has(w)) best.set(w, c); }
-    const all = [...best.values()], first = all[0], open = `${k}:${kind}`, some = openRanks.has(open) ? all : all.slice(0, 8);
-    return h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, name), h('span', {class: 'dim small'}, all.length > 1 ? T('{0} calculated', all.length) : T('No swaps calculated yet'))), all.length ? [h('div', {class: 'ranks'}, some.map(c => h('div', {class: 'rank'},
-      h('span', {}, label(at(c)), h('span', {class: 'dim small'}, T(' No. {0}', num(c.rotation))), others(c, first)), h('span', {class: 'num right'}, h('b', {}, int(c.mean)), c !== first && h('span', {class: 'dim small'}, pct(c.mean / first.mean - 1))), h('u', {}, h('i', {style: `width:${c.mean / first.mean * 100}%`}))))),
+    const all = [...best.values()], first = all.find(c => !c.trial) || all[0], top = all[0], open = `${k}:${kind}`, some = openRanks.has(open) ? all : all.filter((c, i) => i < 8 || c === first); // what the rest is compared with is always there
+    return h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, name), h('span', {class: 'dim small'}, all.length > 1 ? T('{0} calculated', all.length) : T('No swaps calculated yet'))), bar, all.length ? [h('div', {class: 'ranks'}, some.map(c => h('div', {class: 'rank'},
+      h('span', {}, label(at(c)), h('span', {class: 'row tight dim small' + (kind === 'weapon' ? ' rank-note' : ' rank-no')}, kind === 'weapon' && mains(at(c)), T(' No. {0}', num(c.rotation)).trim(), c.trial && h('span', {}, '· ', T('outside the baseline'))), others(c, first)), h('span', {class: 'num right'}, h('b', {}, int(c.mean)), c !== first && h('span', {class: 'dim small'}, (c.mean > first.mean ? '+' : '') + pct(c.mean / first.mean - 1))), h('u', {}, h('i', {style: `width:${c.mean / top.mean * 100}%`}))))),
       all.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { toggle(openRanks, open); route(); }}, openRanks.has(open) ? T('Only the best') : T('Show all: {0}', all.length))] : empty(T('Nothing calculated here yet.')));
   };
   const cls = meta.characters.find(x => teamKey(x.key) === k)?.class, rest = meta.unknown[cls] || 0;
-  const now = list[0] && at(list[0]);
+  const now = list[0] && at(list[0]), more = (tries?.calcs || []).filter(c => c.who === k), playable = more.filter(plays);
+  const arming = armsAll ? [...list, ...playable].sort((a, b) => b.mean - a.mean) : list, mains = x => ['sands', 'goblet', 'circlet'].map(f => h('span', {title: stat(x[f])}, statIcon(x[f]), h('span', {class: 'unseen'}, stat(x[f]))));
+  const kinds = more.length > 0 && h('div', {class: 'seg', role: 'group', 'aria-label': T('Weapons')}, [[T('All'), true], [T('Baseline'), false]].map(([n, e]) => h('button', {type: 'button', 'aria-pressed': String(armsAll === e), onclick: () => { armsAll = e; route(); }}, n)));
   const swaps = baseTeams.filter(x => x.id !== s.id && !x.characters.includes(k) && x.characters.length === s.characters.length && s.characters.filter(y => y !== k).every(y => x.characters.includes(y)));
   return [
     now ? memberCard(now, {...wearsOwn(now), armLink: true}) : h('section', {class: 'card'}, h('h2', {}, character(k).name), empty(T('Nothing calculated with this rotation yet.'))),
     h('div', {class: 'row spread'}, h('h2', {}, T('What to replace it with')), h('div', {class: 'seg', role: 'group', 'aria-label': T('Rotation used for ranking')}, [[T('Best rotation'), true], [T('Selected rotation'), false]].map(([n, e]) => h('button', {'aria-pressed': String(every === e), onclick: () => { every = e; route(); }}, n)))),
-    h('div', {class: 'two three', style: tint(k)}, h('div', {class: 'stack'}, table('weapon', T('Weapons'), x => x.weapon, x => [arm(x.weapon), arms[x.weapon] ? h('a', {class: 'link', href: weaponHref(x.weapon)}, weapon(x.weapon).name) : weapon(x.weapon).name, `, R${x.refine}`]),
-      rest > 0 && empty(T('Not tried yet: {0} of this class.', many(rest, 'more weapon', 'more weapons')))),
-    h('div', {class: 'stack'}, table('sets', T('Artifact sets'), x => x.sets.map(p => p.key + p.count).join(), setsName)), h('div', {class: 'stack'},
+    h('div', {class: 'two three', style: tint(k)}, h('div', {class: 'stack'}, table('weapon', T('Weapons'), x => x.weapon + x.refine, x => [arm(x.weapon), arms[x.weapon] ? h('a', {class: 'link', href: weaponHref(x.weapon)}, weapon(x.weapon).name) : weapon(x.weapon).name, `, R${x.refine}`], arming, kinds),
+      more.length ? empty(T('Outside the baseline are five-star weapons, limited ones and other refinements. The DPS of the team is counted without them.'), more.length > playable.length && ' ' + T('Cannot play this rotation: {0}', more.length - playable.length))
+        : failed ? h('p', {class: 'dim'}, T('The other weapons did not load.'), ' ', h('button', {type: 'button', onclick: () => route()}, T('Try again')))
+        : rest > 0 && empty(T('Other weapons are calculated for the best rotation with normal energy.'))),
+    h('div', {class: 'stack'}, table('sets', T('Artifact sets'), x => x.sets.map(p => p.key + p.count).join(), setsName, list)), h('div', {class: 'stack'}, mainsCard(tries, k),
       h('section', {class: 'card'}, h('h2', {}, T('Who can replace them')), swaps.length ? swaps.map(x => { const n = x.characters.find(y => !s.characters.includes(y)); return h('a', {class: 'swap', href: link(`base/${x.id}/${n}`, {r: null, l: null})}, face(n, 'round'), h('span', {}, h('b', {}, character(n).name), h('span', {class: 'dim small'}, T('same other three, {0}', int(peak(x).mean))))); }) : empty(T('No teams with the same other three characters yet.'))))),
     list[0] && h('section', {class: 'card'}, h('h2', {class: 'unseen'}, T('Fight timeline')), score({characters: list[0].characters, rounds: v.rows.find(x => x.r.id === list[0].rotation).r.rounds, dry: list[0].energy === 'none'}, list[0].mean, x => link(`base/${s.id}/${teamKey(x)}`), undefined, true)),
     empty(T('Team stats are refitted after every swap. These are the best results so far, not a ceiling.'))];
+}
+/** Main stats of a character in the best build of the team, best first. */
+function mainsCard(tries, k) {
+  const i = tries ? tries.characters.findIndex(x => teamKey(x.key) === k) : -1, rows = i < 0 ? [] : tries.mains.filter(m => m.who === i), top = rows[0]?.mean;
+  return rows.length > 1 && h('section', {class: 'card'}, h('h2', {}, T('Main stats')), h('div', {class: 'ranks'}, rows.slice(0, 6).map(m => h('div', {class: 'rank'}, h('span', {class: 'mains-row'}, m.stats.slice(0, 3).map(s => h('span', {class: 'row tight'}, statIcon(s), stat(s)))),
+    h('span', {class: 'num right'}, h('b', {}, m.mean === top ? T('best') : pct(m.mean / top - 1))), h('u', {}, h('i', {style: `width:${m.mean / top * 100}%`}))))),
+    empty(T('Sands, goblet and circlet with {0}. The substats are fitted to each choice, the teammates stay the same.', weapon(tries.characters[i].weapon).name)));
 }
 const STAT = {hp: 'HP', 'hp%': 'HP%', atk: 'ATK', 'atk%': 'ATK%', def: 'DEF', 'def%': 'DEF%', em: 'EM', er: 'ER', cr: 'CRIT Rate', cd: 'CRIT DMG', heal: 'Healing', 'pyro%': 'Pyro', 'hydro%': 'Hydro', 'cryo%': 'Cryo', 'electro%': 'Electro', 'anemo%': 'Anemo', 'geo%': 'Geo', 'dendro%': 'Dendro', 'phys%': 'Physical'};
 const stat = k => STAT[k] && T(STAT[k]);

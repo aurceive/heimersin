@@ -10,6 +10,7 @@ const engine = createRequire(import.meta.url)(at('crates/web/page/engine.js'));
 
 rmSync(out(), {recursive: true, force: true});
 mkdirSync(out('data/team'), {recursive: true});
+mkdirSync(out('data/trials'));
 for (const f of ['old.js', 'base.js', 'base.css', 'count.js', 'history.js', 'edit.js', 'rotation.js', 'stellar.js', 'ink.js', 'asks.js', 'typein.js', 'guide.js', 'drag.js', 'desk.js', 'line.js', 'runs.js', 'answers.js', 'builds.js', 'share.js', 'improve.js', 'card.js', 'rank.js', 'trials.js', 'ids.js', 'released.js', 'enka.js', 'fight.js', 'link.js', 'why.js', 'timeline.js', 'search.js', 'strongest.js', 'pick.js', 'mine.js', 'linked.js', 'lists.js', 'gear.js', 'team.js', 'icons.js', 'stats.js', 'i18n.js', 'site.js', 'icon.svg', 'img']) cpSync(at('crates/app/ui', f), out(f), {recursive: true});
 for (const f of ['engine.js', 'worker.js']) cpSync(at('crates/web/page', f), out(f));
 writeFileSync(out('engine.wasm'), wasm);
@@ -25,6 +26,9 @@ const pictures = group => readdirSync(out('img', group)).filter(f => f.endsWith(
 json('meta.json', {...meta, img: {characters: pictures('characters'), cards: pictures('cards'), weapons: pictures('weapons'), sets: pictures('sets'), talents: pictures('talents')}});
 json('teams.json', teams);
 for (const [id, v] of Object.entries(team)) json(`team/${id}.json`, v);
+// what the Base has tried outside its conditions, loaded only where it is shown
+const trials = JSON.parse(readFileSync(at('base/trials.json'), 'utf8'));
+for (const id of Object.keys(team)) json(`trials/${id}.json`, trials.find(t => t.team === id) || null);
 
 // pictures rarely change; everything else is checked for a new version on every visit, Cloudflare's default
 writeFileSync(out('_headers'), '/*\n  X-Content-Type-Options: nosniff\n/img/*\n  Cache-Control: public, max-age=86400\n');
