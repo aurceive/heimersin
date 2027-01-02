@@ -36,6 +36,9 @@ pub struct Arm {
     /// The stats of every character, fitted again.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub stats: Vec<Stand>,
+    /// Only the stats of the character were fitted, the teammates kept theirs: a slow team, and not one of its best weapons.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub alone: bool,
     /// Another known rotation of the team that does more with this build, and its DPS.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub other: Option<(String, f64)>,
@@ -127,8 +130,14 @@ pub fn start<'a>(b: &'a Base, team: &str) -> Option<&'a Calc> {
     b.calcs.iter().filter(of).max_by(|x, y| x.mean.total_cmp(&y.mean))
 }
 
-/// All trials of a team.
-pub fn run(b: &Base, team: &str) -> Result<Trials, String> {
+/// In a short count: for how many weapons of a character the whole team is fitted, and how far below the middle one a weapon has to be
+/// for its fight to look broken.
+const BEST: usize = 10;
+const BROKEN: f64 = 0.12;
+
+/// All trials of a team. `short` is for teams whose fights depend on their stats all the time, such as those on HP: a fit of the whole
+/// team takes ten seconds there instead of one.
+pub fn run(b: &Base, team: &str, short: bool) -> Result<Trials, String> {
     let best = start(b, team).ok_or(format!("{team}: no calculation to start from"))?;
     let r = b.rotations.iter().find(|r| r.id == best.rotation).ok_or("no rotation")?;
     let (k, fit) = (measure(), Measure::new(measure().d, 6).energy(480, 720, 32, SEARCH_SEED));
@@ -143,26 +152,48 @@ pub fn run(b: &Base, team: &str) -> Result<Trials, String> {
             _ => list.push((c, key, vec![refine])),
         }
     }
-    let weapons = list.into_par_iter().map(|(who, key, refines)| {
-        let mut v = ours.clone();
-        refines.into_iter().map(|refine| {
+    let one = |who: usize, key: &str, refines: &[i64], from: &[Character], alone: bool| -> Result<Vec<Arm>, String> {
+        let mut v = from.to_vec();
+        refines.iter().map(|&refine| {
             (v[who].weapon, v[who].refine, v[who].params) = (key.into(), refine, usual_params(key));
             let text = with(&v)?;
             let was = check(&k, &text)?;
-            let (team, mut arts) = TeamConfig::parse(&text)?;
+            let (mut team, mut arts) = TeamConfig::parse(&text)?;
+            if alone {
+                (0..v.len()).filter(|i| *i != who).for_each(|i| team.fixed[i] = Some("kept".into()));
+            }
             let found = climb(&Scorer::new(&fit, &team, &arts)?, &mut arts, &vec![None; v.len()], &mut |_, _, _| {});
+            let mut mean = was;
             if found.is_finite() {
                 let now = team.text(&arts);
                 // a fit to the rolls of the search may harm on the others
-                let mean = check(&k, &now)?;
-                if mean > was {
-                    v = Model::parse(&now)?.characters;
-                    return Ok(Arm { who, key: key.into(), refine, params: usual_params(key), mean, stats: v.iter().map(stand).collect(), other: None });
+                let m = check(&k, &now)?;
+                if m > was {
+                    (mean, v) = (m, Model::parse(&now)?.characters);
                 }
             }
-            Ok(Arm { who, key: key.into(), refine, params: usual_params(key), mean: was, stats: if was > 0.0 { v.iter().map(stand).collect() } else { vec![] }, other: None })
-        }).collect::<Result<Vec<_>, String>>()
-    }).collect::<Result<Vec<_>, String>>()?.concat();
+            Ok(Arm { who, key: key.into(), refine, params: usual_params(key), mean, stats: if mean > 0.0 { v.iter().map(stand).collect() } else { vec![] }, alone, other: None })
+        }).collect()
+    };
+    let t = std::time::Instant::now();
+    let mut weapons = list.into_par_iter().map(|(who, key, refines)| one(who, key, &refines, ours, short)).collect::<Result<Vec<_>, String>>()?.concat();
+    if short {
+        // the whole team is fitted where it matters: for the best, and where the rotation seems to have lost its energy
+        let again: Vec<usize> = (0..ours.len()).flat_map(|c| {
+            let mut v: Vec<usize> = (0..weapons.len()).filter(|&i| weapons[i].who == c).collect();
+            v.sort_by(|&a, &b| weapons[b].mean.total_cmp(&weapons[a].mean));
+            let middle = v.get(v.len() / 2).map_or(0.0, |&i| weapons[i].mean);
+            v.iter().enumerate().filter(|&(n, &i)| n < BEST || weapons[i].mean < middle * (1.0 - BROKEN)).map(|x| *x.1).collect::<Vec<_>>()
+        }).collect();
+        eprintln!("  {team}: {} of {} for the whole team, {:.0} s", again.len(), weapons.len(), t.elapsed().as_secs_f64());
+        let found = again.par_iter().map(|&i| {
+            let w = &weapons[i];
+            let mut from = ours.clone();
+            from.iter_mut().zip(&w.stats).for_each(|(h, s)| (h.sands, h.goblet, h.circlet, h.free) = s.clone());
+            Ok(one(w.who, &w.key, &[w.refine], &from, false)?.remove(0))
+        }).collect::<Result<Vec<_>, String>>()?;
+        again.into_iter().zip(found).for_each(|(i, w)| weapons[i] = w);
+    }
     let mains = (0..ours.len()).into_par_iter().map(|c| mains(&k, &fit, &text, c, mean)).collect::<Result<Vec<_>, String>>()?.concat();
     Ok(Trials { team: team.into(), rotation: r.id.clone(), characters: ours.clone(), mean, engine: best.engine.clone(), version: ananke::VERSION, played: vec![], weapons, mains })
 }

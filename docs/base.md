@@ -51,7 +51,7 @@ The program is `target/release/base` (`cargo build --release -p base`).
 | --- | --- | --- |
 | `base fill [-own] [folder …]` | collects rotations from `rotations`, counts them and their rankings; what is recorded is kept. `-own`: without rankings | a new team or rotation |
 | `base more [team …]` | tries the gear that the best build of each team has not been tried with, one change at a time | ananke has learned a weapon or a set |
-| `base trials [-new] [team …]` | counts the [trials](#trials); `-new` leaves out teams whose best build and engine version are the same | the best build of a team has changed, or ananke has learned a weapon |
+| `base trials [-new] [-short] [team …]` | counts the [trials](#trials); `-new` leaves out teams whose best build and engine version are the same | the best build of a team has changed, or ananke has learned a weapon |
 | `base best team [-dry]` | prints the config of the best calculation of a team; `-dry`: without energy | |
 | `base recount [team …]` | counts the records of older engine versions again with the same builds | `ananke::VERSION` went up |
 | `base merge` | repeats what was counted on the local page (`base/added.json`) and moves it to the base | |
@@ -93,7 +93,8 @@ teams could not be compared: one would have a five-star weapon and another would
   no new rotation is searched for. `-new` does only this part when a team has got a rotation.
 - **By the same measure,** so a row can be compared with the calculations: 300 check rolls, the delay, the level 105 enemy. The number of `tools/ranking`, which follows gcsim without the delay,
   is another.
-- **Time:** two to four minutes for a team on four threads (2027-01-02).
+- **Time:** two to nine minutes for a team on four threads (2027-01-02). Teams whose fights depend on their stats all the time, as with Hu Tao or Furina, would take an hour. For them `-short`
+  fits only the character who changes the weapon, and the whole team for the ten best weapons and for those that look broken. The rest are marked `alone` and may be worth a little more.
 
 The code is `crates/base/src/trials.rs`. A test fails when the best build of a team is no longer the one its trials were counted around.
 
