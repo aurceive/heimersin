@@ -86,6 +86,9 @@ pub fn with_rotation(build: &str, rotation: &str) -> Option<String> {
     Some(format!("{}{}", &build[..at(build)?], &rotation[at(rotation)?..]))
 }
 
+/// If a short search gains more than this, %, the swap broke the known rotations.
+const BROKEN: f64 = 5.0;
+
 /// How the rotation after a swap was found.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum How {
@@ -99,7 +102,8 @@ pub enum How {
 
 /// The rotation for the build `new`, which was `old` before the swap: a config and how it was found.
 ///
-/// `known`: configs with other rotations of the team. `secs`: how long to search, 0 is not at all.
+/// `known`: configs with other rotations of the team. `secs`: how long to search, 0 is not at all. When the swap broke
+/// the known rotations, a second search of the same length starts from nothing.
 pub fn suit(old: &str, new: &str, known: &[String], secs: f64, threads: usize) -> Result<(String, How), String> {
     let own = with_rotation(new, old).ok_or("no rotation in the config")?;
     if steady(old, &own)? {
@@ -121,10 +125,22 @@ pub fn suit(old: &str, new: &str, known: &[String], secs: f64, threads: usize) -
     let mut task = Task::new(new);
     task.ready = vec![best.1.clone()];
     task.ready.extend([own].into_iter().chain(others).filter(|t| *t != best.1 && !beam::lines(t).is_empty()));
-    let found = solve(&task, secs, 1, threads, false, &|_| {}, &|_| {})?.file;
     // on other rolls than the search and the choice above have seen
     let judge = m.check(300);
     let see = |t: &str| judge.fight(t).map(|f| judge.stats(&f)).map_err(|e| e.to_string());
-    let (d, e) = see(&found)?.versus(&see(&best.1)?);
-    Ok(if d > 2.0 * e { (found, How::Found) } else { (best.1, How::Known) })
+    let (mut text, mut how, mut now) = (best.1.clone(), How::Known, see(&best.1)?);
+    for _ in 0..2 {
+        let found = solve(&task, secs, 1, threads, false, &|_| {}, &|_| {})?.file;
+        let s = see(&found)?;
+        let (d, e) = s.versus(&now);
+        if d > 2.0 * e {
+            (text, how, now) = (found, How::Found, s);
+        }
+        // so much better: the swap broke the known ones, and what grows out of them is poor; look from nothing too
+        if d < BROKEN || task.ready.is_empty() {
+            break;
+        }
+        task.ready.clear();
+    }
+    Ok((text, how))
 }

@@ -84,7 +84,9 @@ It changes a weapon or a set of one character and chooses the stats of the whole
    without the characters whose level decides energy, cooldowns or durations. Both the old item and the new one must be marked: leaving Favonius changes the fight.
    Four fights then check that this team has the same course with both.
 2. **Any other swap takes the best of the known rotations** of the team.
-3. **Then a short search** from them, if asked for. Its rotation is taken only if it is better on other rolls.
+3. **Then a short search** from them, if asked for. Its rotation is taken only if it is better on other rolls. If it gains more than 5 %, the swap broke the known
+   rotations, and a second search starts from nothing: for Hu Tao at C0 five searches of 20–40 s from the broken rotation gave from 53,500 to 69,600 DPS, two from
+   nothing 67,000 and 69,200.
 
 **Why marks and not only the comparison of courses.** With Xiangling at C0 instead of C6 the old rotation takes the same course, but another one is better: her burst is
 shorter.
@@ -93,7 +95,7 @@ shorter.
 
 | Swap | Gain | Without the swap |
 | --- | ---: | ---: |
-| Hu Tao C1 → C0: charged attacks cost stamina | +99 % | 0 % |
+| Hu Tao C1 → C0: charged attacks cost stamina | +99 %, up to +108 % in other runs | 0 % |
 | Xiangling C6 → C0 | +6.4 % | +2.2 % |
 | Sucrose C6 → C0 | +3.7 % | +0.1 % |
 | Xingqiu: Sacrificial Sword → Favonius | +3.4 % | +2.2 % |
@@ -103,7 +105,7 @@ shorter.
 
 Runs of the search differ by 1–3 %, so only the first rows say something by themselves.
 
-**Not marked on purpose:** the other constellations and all sets. Reading them one by one would save about an hour of counting for the whole base, once.
+**Not marked on purpose:** the other constellations and all sets. Reading them one by one would save roughly an hour of counting for the whole base, once.
 
 ## Artifacts from the inventory
 
