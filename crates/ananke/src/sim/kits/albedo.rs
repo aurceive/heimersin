@@ -202,8 +202,7 @@ impl Kit for Albedo {
         if sim.flags.damage_mode && sim.chars[c].ascension >= 1 {
             let m = Mod::attack("albedo-a1", -1, (), |sim, atk, t, _| {
                 let TargetRef::Enemy(i) = t else { return None };
-                let e = &sim.combat.enemies[i];
-                (atk.info.attack_tag == tag::ELEMENTAL_ART && atk.info.abil != INITIAL && e.hp / e.max_hp < 0.5)
+                (atk.info.attack_tag == tag::ELEMENTAL_ART && atk.info.abil != INITIAL && sim.enemy_hp_below(i, 0.5))
                     .then(|| one_stat(st::DMGP, 0.25))
             });
             sim.add_mod(c, m);

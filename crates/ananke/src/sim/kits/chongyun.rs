@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 
 use super::{PLAYER, abil_info, attack_info, hit, melee_hit, normal_cancel, one_stat, pt, table};
+use crate::num::Real;
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackCb, AttackInfo, AttackPattern, CbFn, Pos, Snapshot, cb};
@@ -147,8 +148,7 @@ impl Kit for Chongyun {
         if sim.chars[c].cons >= 6 && sim.flags.damage_mode {
             let m = Mod::attack("chongyun-c6", -1, c, |sim, a, target, &c| {
                 let TargetRef::Enemy(e) = target else { return None };
-                let e = &sim.combat.enemies[e];
-                (a.info.attack_tag == tag::ELEMENTAL_BURST && e.hp / e.max_hp < sim.chars[c].hp_ratio).then(|| one_stat(st::DMGP, 0.15))
+                (a.info.attack_tag == tag::ELEMENTAL_BURST && sim.enemy_hp_below(e, sim.chars[c].hp_ratio.pin())).then(|| one_stat(st::DMGP, 0.15))
             });
             sim.add_mod(c, m);
         }

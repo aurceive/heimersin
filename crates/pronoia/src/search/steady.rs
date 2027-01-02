@@ -21,7 +21,7 @@ pub const WEAPONS: [&str; 40] = [
     // the passive needs a kill, a weak point, a slime or an element on the character, which these fights do not have
     "blackcliffslasher", "blackcliffpole", "blackcliffagate", "blackcliffwarbow", "blackclifflongsword", "twinnephrite", "blacktassel",
     "recurvebow", "whiteirongreatsword", "talkingstick",
-    // a bonus for the whole fight
+    // a bonus for the whole fight; Wolf's Gravestone only while the enemy stays at full HP (`Measure::hp`)
     "wolfsgravestone", "primordialjadecutter", "whitetassel", "balladofthefjords", "thestringless", "prospectorsshovel", "jadevista", "rust",
     "deathmatch", "blackmarrowlantern", "moonweaversdawn", "chainbreaker", "thefirstgreatmagic", "makhairaaquamarine", "akuoumaru",
     "lithicblade", "lithicspear", "wavebreakersfin", "mouunsmoon", "wanderingevenstar",

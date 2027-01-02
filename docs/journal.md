@@ -160,6 +160,11 @@ The whole choice gains much less, because recording and checking take most of th
 | The same, Mizuki, Hu Tao | 0.9, a little slower |
 | `ranking -weapons`: user, Flins | 1.03 and 1.04, within noise |
 
+## With the HP of the enemy
+
+If the enemy has HP ([v1.md](v1.md#the-hp-of-the-enemy)), a record keeps every answer to "is the enemy below 30 %" as it was: with other stats
+the threshold stays at the same hit. For builds up to 12 % weaker this was wrong by 0.005 % at most.
+
 ## Not possible
 
 - **Energy from HP lost by the enemy** is forbidden in the journal: it depends on damage. Our conditions do not have it.

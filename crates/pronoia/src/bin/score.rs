@@ -1,6 +1,6 @@
 //! Оценка ротаций из конфигов одной мерой ([`pronoia::search::measure`]).
 //!
-//! `score [-rot n] [-hits | -notail] [-gcsim] [-energy от,до,k | -fixed] [-lag от,до] [-d кадров] config.txt ...`
+//! `score [-rot n] [-hits | -notail] [-gcsim] [-energy от,до,k | -fixed] [-lag от,до] [-d кадров] [-hp] config.txt ...`
 //!
 //! Без `-rot` бой идёт до конца программы. Печатает число ротаций, их границы, длину боя, урон и
 //! DPS. Последняя ротация длится как одна из второй–пятой, самая выгодная (docs/theory/rotation.md); без `-rot` бой
@@ -9,8 +9,11 @@
 //! противника и атак (по умолчанию `-energy 480,720,300`), это и есть цель; расклады — проверочные,
 //! поиск их не видел. Первый конфиг в списке — основа для процентов. `-fixed` — без второй строки.
 //! `-lag` — задержка перед каждым действием, кадры: по умолчанию 0–10, `0,0` — без неё; в первой строке — средняя.
+//! `-hp`: the enemy has as much HP as the team deals on average, so effects of its HP count (docs/v1.md, "The HP of the
+//! enemy"); in the second line only.
 //! `-gcsim` — правила gcsim без задержки, там, где игра ведёт себя иначе (иначе — правила игры).
 
+use pronoia::search::hp;
 use pronoia::search::measure::{Measure, Stats};
 use ananke::sim::rotation::Tail;
 use ananke::sim::run::Step;
@@ -18,6 +21,7 @@ use rayon::prelude::*;
 
 fn main() {
     let (mut rot, mut d, mut tail, mut gcsim) = (0u32, 30000, Tail::Best, false);
+    let mut own_hp = false;
     let (mut energy, mut fixed, mut lag): (Option<String>, bool, Option<String>) = (None, false, None);
     let mut first: Option<Stats> = None;
     let mut files = Vec::new();
@@ -29,6 +33,7 @@ fn main() {
             "-hits" => tail = Tail::Hits,
             "-notail" => tail = Tail::None,
             "-gcsim" => gcsim = true,
+            "-hp" => own_hp = true,
             "-energy" => energy = args.next(),
             "-fixed" => fixed = true,
             "-lag" => lag = args.next(),
@@ -58,7 +63,16 @@ fn main() {
         let m = Measure { tail, ..Measure::new(d, rot).gcsim(gcsim).with_lag_arg(lag.as_deref()).with_energy_arg(energy.as_deref(), fixed, 300) };
         if !m.rolls.is_empty() {
             let c = m.check(m.rolls.len() as u32);
-            let s = c.stats(&c.fight(&src).expect("fight"));
+            let (c, s) = if own_hp {
+                let (c, s) = hp::own(&c, &src, None).expect("fight");
+                if let ananke::sim::enemy::Hp::Pool(hp) = c.hp {
+                    println!("  enemy HP {hp:.0}");
+                }
+                (c, s)
+            } else {
+                let s = c.stats(&c.fight(&src).expect("fight"));
+                (c, s)
+            };
             let vs = first.as_ref().map_or(String::new(), |b| {
                 let (p, e) = s.versus(b);
                 format!(", {p:+.2} ± {e:.2}% к первой")

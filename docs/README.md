@@ -59,6 +59,7 @@ Dated records. They are true for the conditions of their day; what is used now i
 | [search/solve-tests.md](search/solve-tests.md) | Measurements of the present search |
 | [search/teams.md](search/teams.md) | The strongest team out of the owned characters: the steps and what each one loses |
 | [search/lag.md](search/lag.md) | The random delay: what it cost and changed |
+| [search/enemy-hp.md](search/enemy-hp.md) | The HP of an enemy that never dies: ways to choose it, their errors and cost |
 | [search/no-energy.md](search/no-energy.md) | The search without energy |
 | [search/joint-search.md](search/joint-search.md), [search/wide.md](search/wide.md), [search/human-method.md](search/human-method.md) | Earlier searches: rotation and build together, a beam, pieces |
 | [theory/theory-tests.md](theory/theory-tests.md) | How the laws and the definition of a rotation were checked |
