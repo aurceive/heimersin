@@ -22,7 +22,8 @@ Where her frames and mechanics come from, where the sources differ and what nobo
 | Charged attack → skill, burst, dash, jump | 48 | inferred from charged → charged |
 | Phantasm Performance, after the windup | dew 9; hits 10, 25, 33, 57, 57; normal 69, charged 65, walk 105 | seen |
 | Phantasm → swap | 68 | seen (second sheet); on the recordings of the user the icons are grey for 74 to 76 frames in five of six, hitlag included, and for 60 in one, why is not known. This is the lock of the game, not the moment of a key press |
-| Phantasm → skill, burst, dash, jump | 10, right after her first hit | PR; the user also knows from play that the burst cuts it as a dash does |
+| Phantasm → burst, dash, jump | 10, right after her first hit | PR; the user also knows from play that the burst cuts it as a dash does |
+| Phantasm → skill | 105, the whole animation | the user's play (2027-01-02): the skill does nothing until the animation is over, but it works after a dash that cuts it. The exact frame is inferred: the animation is taken as the 105 of the walk |
 | Skill | hit 24, cooldown 22; normal 26, burst 26, dash 37, jump 38, walk 34, swap 24 | seen |
 | Burst | hits 101 and 145, energy 7; swap 118 and everything else about 119 | seen |
 
@@ -36,6 +37,7 @@ A Performance that is cut before frame 25 loses her own second hit; the shades f
 | --- | --- | --- | --- |
 | Phantasm → swap | 68 | 10 | On the second recording the party icons stay grey for 68 frames. In the first sheet the cell says 0, as do the cells it has not filled |
 | Hits of the shades | 25, 33, 57 | 29, 37, 61 | The present sheet |
+| Phantasm → skill | 105 | 10 without slithering, 106 after it | The user cannot cut it with the skill in the game |
 | Phantasm → charged attack | 65 | 65 and a windup of 20 | The 65 already counts the windup |
 | Charged attack after the skill or a dash | with the windup | without, for a plain one | The present sheet |
 | Skill → burst | 26 | 38 | The present sheet |
@@ -72,5 +74,7 @@ appears in those 15 s.
 
 ## Not measured
 
-- Every action after a Phantasm Performance except the three in the table and the swap: the sheet marks them "x".
+- Every action after a Phantasm Performance except the three in the table and the swap: the sheet has no numbers for them.
+- The exact frame of Phantasm → skill. None of the four recordings has the skill right after a Performance. One would settle it: 60 frames a second, a charge of the
+  skill ready, and the skill pressed again and again from the start of the Performance until it comes out.
 - Radii: estimates.

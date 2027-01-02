@@ -28,9 +28,9 @@ target lvl=105 resist=0.1 radius=2 pos=0,2.4 hp=99999999999;
 energy every interval=600,601 amount=1;
 
 active nahida;
-nahida skill; columbina skill; if .columbina.burst.ready { columbina burst; } lauma skill[hold=1]; nahida burst; lauma burst; nefer skill, charge[hold=150], charge, dash, charge, skill, charge[hold=150], charge[hold=150], burst, charge, skill, charge, charge, charge[hold=150];
-nahida burst, skill; columbina skill, burst; lauma skill[hold=1], burst, walk; nefer skill, charge[hold=150], charge, dash, charge, skill, charge[hold=150], charge[hold=150], burst, charge, skill, charge, charge, charge[hold=150];
-nahida burst, skill; columbina skill, burst; lauma skill[hold=1], burst, walk; nefer skill, charge[hold=150], charge, dash, charge, skill, charge[hold=150], charge[hold=150], burst, charge, skill, charge, charge, charge[hold=150];
-nahida burst, skill; columbina skill, burst; lauma skill[hold=1], burst, walk; nefer skill, charge[hold=150], charge, dash, charge, skill, charge[hold=150], charge[hold=150], burst, charge, skill, charge, charge, charge[hold=150];
-nahida burst, skill; columbina skill, burst; lauma skill[hold=1], burst, walk; nefer skill, charge[hold=150], charge, dash, charge, skill, charge[hold=150], charge[hold=150], burst, charge, skill, charge, charge, charge[hold=150];
-nahida burst, skill; columbina skill, burst; lauma skill[hold=1], burst, walk; nefer skill, charge[hold=150], charge, dash, charge, skill, charge[hold=150], charge[hold=150], burst, charge, skill, charge, charge, charge[hold=150];
+nahida skill; columbina skill; if .columbina.burst.ready { columbina burst; } lauma skill[hold=1]; nahida burst; lauma burst; nefer skill, charge[hold=150], dash, charge, dash, charge, dash, skill, charge[hold=150], charge, dash, charge[hold=150], dash, skill, charge, charge, charge[hold=150], burst;
+nahida burst, skill; columbina skill, burst; lauma skill[hold=1], burst, walk; nefer skill, charge[hold=150], dash, charge, dash, charge, dash, skill, charge[hold=150], charge, dash, charge[hold=150], dash, skill, charge, charge, charge[hold=150], burst;
+nahida burst, skill; columbina skill, burst; lauma skill[hold=1], burst, walk; nefer skill, charge[hold=150], dash, charge, dash, charge, dash, skill, charge[hold=150], charge, dash, charge[hold=150], dash, skill, charge, charge, charge[hold=150], burst;
+nahida burst, skill; columbina skill, burst; lauma skill[hold=1], burst, walk; nefer skill, charge[hold=150], dash, charge, dash, charge, dash, skill, charge[hold=150], charge, dash, charge[hold=150], dash, skill, charge, charge, charge[hold=150], burst;
+nahida burst, skill; columbina skill, burst; lauma skill[hold=1], burst, walk; nefer skill, charge[hold=150], dash, charge, dash, charge, dash, skill, charge[hold=150], charge, dash, charge[hold=150], dash, skill, charge, charge, charge[hold=150], burst;
+nahida burst, skill; columbina skill, burst; lauma skill[hold=1], burst, walk; nefer skill, charge[hold=150], dash, charge, dash, charge, dash, skill, charge[hold=150], charge, dash, charge[hold=150], dash, skill, charge, charge, charge[hold=150], burst;
