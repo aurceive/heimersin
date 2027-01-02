@@ -9,6 +9,7 @@
 //! - [`fit`] — артефакты под ротацию по этим формулам;
 //! - [`pick`] — artifacts out of a real inventory;
 //! - [`ranking`] — чем заменить оружие и сеты: каждая замена со своими статами;
+//! - [`steady`] — which swaps keep the rotation, and another rotation for the rest;
 //! - [`scout`] — a fast look at a team without a search, to choose among thousands;
 //! - [`worker`], [`chief`] — поиск с нуля: задания для одного потока и распорядитель, который их раздаёт.
 
@@ -28,5 +29,6 @@ pub mod ready;
 pub mod ranking;
 pub mod scout;
 pub mod solve;
+pub mod steady;
 pub mod taped;
 pub mod worker;
