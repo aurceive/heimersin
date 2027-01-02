@@ -121,8 +121,7 @@ impl Kit for Yanfei {
         if sim.chars[c].cons >= 2 && sim.flags.damage_mode {
             let m = Mod::attack("yanfei-c2", -1, (), |sim, a, target, _| {
                 let TargetRef::Enemy(e) = target else { return None };
-                let e = &sim.combat.enemies[e];
-                (a.info.attack_tag == tag::EXTRA && e.hp / e.max_hp < 0.5).then(|| one_stat(st::CR, 0.2))
+                (a.info.attack_tag == tag::EXTRA && sim.enemy_hp_below(e, 0.5)).then(|| one_stat(st::CR, 0.2))
             });
             sim.add_mod(c, m);
         }

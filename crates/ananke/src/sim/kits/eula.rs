@@ -1,5 +1,5 @@
-//! Eula (cryo, claymore): Grimheart, the brands it buys, and the Lightfall Sword that her hits charge. C4 is left out:
-//! it needs the health of enemies. So is the defence that Grimheart gives. gcsim has no charged attack of hers.
+//! Eula (cryo, claymore): Grimheart, the brands it buys, and the Lightfall Sword that her hits charge. The defence
+//! that Grimheart gives is left out. gcsim has no charged attack of hers.
 
 use std::collections::BTreeMap;
 
@@ -160,6 +160,14 @@ impl Kit for Eula {
                 lightfall(sim, c);
             }
         });
+        // C4: an enemy below half of its HP
+        if sim.chars[c].cons >= 4 {
+            let m = Mod::attack("eula-c4", -1, (), |sim, a, t, _| {
+                let TargetRef::Enemy(e) = t else { return None };
+                (a.info.abil.ends_with("(Lightfall)") && sim.enemy_hp_below(e, 0.5)).then(|| one_stat(st::DMGP, 0.25))
+            });
+            sim.add_mod(c, m);
+        }
         Ok(())
     }
 

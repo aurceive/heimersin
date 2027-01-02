@@ -1,5 +1,5 @@
 //! Diluc (pyro, claymore): three blows of the skill in one cooldown, and a burst that turns his attacks into pyro. C1
-//! is left out, because the enemies here have no health. No charged attacks, as in gcsim.
+//! needs an enemy that loses health and is left out in the standard conditions, where it is always full. No charged attacks, as in gcsim.
 
 use std::collections::BTreeMap;
 
@@ -8,11 +8,12 @@ use crate::num::num;
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackInfo, Pos, Snapshot, cb};
+use crate::sim::enemy::Hp;
 use crate::sim::event::Ev;
 use crate::sim::geom::offset_point;
 use crate::sim::mods::Mod;
 use crate::sim::tables::{diluc as t, icd};
-use crate::sim::types::{Action, AnimState, Element, Failure, Params, StrikeType, TargetKind, st, tag, zero_stats};
+use crate::sim::types::{Action, AnimState, Element, Failure, Params, StrikeType, TargetKind, TargetRef, st, tag, zero_stats};
 use crate::sim::{Sim, SimResult};
 
 pub struct Diluc;
@@ -93,6 +94,13 @@ fn dawn(sim: &mut Sim, &c: &usize) {
 
 impl Kit for Diluc {
     fn init(&self, sim: &mut Sim, c: usize) -> KResult<()> {
+        // C1: an enemy above half of its HP
+        if sim.chars[c].cons >= 1 && sim.flags.enemy_hp != Hp::Full {
+            let m = Mod::attack("diluc-c1", -1, (), |sim, _, t, _| {
+                matches!(t, TargetRef::Enemy(e) if !sim.enemy_hp_below(e, 0.5)).then(|| one_stat(st::DMGP, 0.15))
+            });
+            sim.add_mod(c, m);
+        }
         if sim.chars[c].cons >= 2 {
             sim.subscribe(Ev::PlayerHit, C2_KEY, c, |sim, _, &c| {
                 const ICD: &str = "diluc-c2-icd";

@@ -1,6 +1,6 @@
 //! Лучшие артефакты отряда при заданной ротации: подъём по ходам (docs/v1.md, "Artifacts: KQMS").
 //!
-//! `artsearch ротация.txt [-energy от,до,k] [-check k] [-starts n] [-er имя=k,…] [-lag от,до] [-fights] [-o сборка.txt]`
+//! `artsearch ротация.txt [-energy от,до,k] [-check k] [-starts n] [-er имя=k,…] [-lag от,до] [-fights] [-hp] [-o сборка.txt]`
 //!
 //! Ротация — конфиг с программой, как у `score`; оружие и сеты — его. Мера — бой ровно в 6
 //! ротаций, среднее по `k` раскладам энергии противника и атак (по умолчанию 480–720 кадров, 32).
@@ -8,6 +8,7 @@
 //! короны (лишние роллы, если их больше предела, переходят в один сабстат — все варианты).
 //! Каждый шаг пробует все ходы всех героев и берёт лучший; конец — когда ни один не улучшает.
 //! Сборки считает журнал урона (docs/journal.md); `-fights` — прежний способ, каждая сборка играет свои бои.
+//! `-hp`: the enemy has as much HP as the team deals (docs/v1.md, "The HP of the enemy").
 //! `-er tsaritsa=3,danica=7` — свободных роллов ВЭ у этих героев ровно столько, песков ВЭ нет: лучшая
 //! сборка при заданном ВЭ (ход боя зависит от сборки почти только через него, docs/theory/rotation-space.md).
 //! `-starts n` — ещё `n` подъёмов от случайных сборок (основные статы и роллы наугад); итог —
@@ -17,6 +18,7 @@
 use std::time::Instant;
 
 use pronoia::search::fit::{self, Scorer};
+use pronoia::search::hp::{own, stats};
 use pronoia::search::measure::{FAILED, Measure, SEARCH_SEED};
 use pronoia::build::{Art, TeamConfig};
 use pronoia::kqms::{SANDS, sub};
@@ -59,7 +61,7 @@ fn main() {
     let (mut energy, mut check, mut out, mut starts) = ((480i64, 720i64, 32u32), 300u32, None::<String>, 0u64);
     let mut fix: Option<String> = None;
     let (mut lag, mut fights) = (None::<String>, false);
-    let mut files = Vec::new();
+    let (mut files, mut own_hp) = (Vec::new(), false);
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
@@ -72,6 +74,7 @@ fn main() {
             "-er" => fix = args.next(),
             "-lag" => lag = args.next(),
             "-fights" => fights = true,
+            "-hp" => own_hp = true,
             "-o" => out = args.next(),
             _ => files.push(a),
         }
@@ -79,6 +82,8 @@ fn main() {
     let src = std::fs::read_to_string(&files[0]).expect("read rotation");
     let (team, mut arts) = TeamConfig::parse(&src).expect("builds");
     let m = Measure::new(14400, 6).with_lag_arg(lag.as_deref()).energy(energy.0, energy.1, energy.2, SEARCH_SEED);
+    // one enemy for all builds of the search, its own one for each in the final check
+    let m = if own_hp { own(&m, &src, None).expect("fight").0 } else { m };
     let score = |m: &Measure, a: &[Art]| m.fight(&team.text(a)).map_or(FAILED, |f| m.score(f));
     let f = |a: &[Art]| score(&m, a);
     let names: Vec<&str> = team.at.iter().map(|x| x.0.as_str()).collect();
@@ -140,7 +145,7 @@ fn main() {
     }
     if check > 0 {
         let c = m.check(check);
-        let stats = |a: &[Art]| c.stats(&c.fight(&team.text(a)).expect("fight"));
+        let stats = |a: &[Art]| stats(&c, &team.text(a)).expect("fight");
         let (s0, s1) = (stats(&start), stats(&arts));
         let (p, e) = s1.versus(&s0);
         println!("проверка, {check} других раскладов: начало {:.0} ± {:.0}, итог {:.0} ± {:.0} ({p:+.2} ± {e:.2}%), все ротации в {}", s0.mean, s0.se, s1.mean, s1.se, s1.whole);

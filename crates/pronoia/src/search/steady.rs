@@ -9,7 +9,9 @@ use super::beam;
 use super::engine::sim::run::Step;
 use super::engine::sim::types::Action;
 use super::measure::{Measure, SEARCH_SEED};
+use super::hp;
 use super::solve::solve;
+use ananke::sim::enemy::Hp;
 use super::worker::Task;
 
 /// Weapons that only add to the damage all the time: no energy, no energy recharge, no cooldowns, no speed, nothing that
@@ -21,7 +23,7 @@ pub const WEAPONS: [&str; 40] = [
     // the passive needs a kill, a weak point, a slime or an element on the character, which these fights do not have
     "blackcliffslasher", "blackcliffpole", "blackcliffagate", "blackcliffwarbow", "blackclifflongsword", "twinnephrite", "blacktassel",
     "recurvebow", "whiteirongreatsword", "talkingstick",
-    // a bonus for the whole fight
+    // a bonus for the whole fight; Wolf's Gravestone only while the enemy stays at full HP ([`suit`])
     "wolfsgravestone", "primordialjadecutter", "whitetassel", "balladofthefjords", "thestringless", "prospectorsshovel", "jadevista", "rust",
     "deathmatch", "blackmarrowlantern", "moonweaversdawn", "chainbreaker", "thefirstgreatmagic", "makhairaaquamarine", "akuoumaru",
     "lithicblade", "lithicspear", "wavebreakersfin", "mouunsmoon", "wanderingevenstar",
@@ -105,12 +107,25 @@ pub enum How {
 /// `known`: configs with other rotations of the team. `secs`: how long to search, 0 is not at all. When the swap broke
 /// the known rotations, a second search of the same length starts from nothing.
 pub fn suit(old: &str, new: &str, known: &[String], secs: f64, threads: usize) -> Result<(String, How), String> {
+    another(old, new, known, secs, threads, false)
+}
+
+/// [`suit`] where the enemy has as much HP as the team deals ([`hp`]): no swap is steady while something in the team looks at that HP.
+/// The search itself meets an enemy at full HP, and only the choice counts the HP: a search with it found nothing better
+/// (docs/search/enemy-hp.md).
+pub fn suit_own_hp(old: &str, new: &str, known: &[String], secs: f64, threads: usize) -> Result<(String, How), String> {
+    another(old, new, known, secs, threads, true)
+}
+
+fn another(old: &str, new: &str, known: &[String], secs: f64, threads: usize, own_hp: bool) -> Result<(String, How), String> {
     let own = with_rotation(new, old).ok_or("no rotation in the config")?;
-    if steady(old, &own)? {
+    let full = Measure::new(30000, 6).energy(480, 720, 100, SEARCH_SEED);
+    let moves = own_hp && (hp::matters(&full, old)? || hp::matters(&full, &own)?);
+    if !moves && steady(old, &own)? {
         return Ok((own, How::Kept));
     }
-    let m = Measure::new(30000, 6).energy(480, 720, 100, SEARCH_SEED);
-    let score = |t: &str| m.fight(t).map(|f| m.stats(&f)).map_err(|e| e.to_string());
+    let m = Measure { hp: if moves { Hp::Pool(f64::INFINITY) } else { Hp::Full }, ..full };
+    let score = |t: &str| hp::stats(&m, t).map_err(|e| e.to_string());
     let mut best = (score(&own)?, own.clone());
     let others: Vec<String> = known.iter().filter_map(|k| with_rotation(new, k)).collect();
     for t in &others {
@@ -127,7 +142,7 @@ pub fn suit(old: &str, new: &str, known: &[String], secs: f64, threads: usize) -
     task.ready.extend([own].into_iter().chain(others).filter(|t| *t != best.1 && !beam::lines(t).is_empty()));
     // on other rolls than the search and the choice above have seen
     let judge = m.check(300);
-    let see = |t: &str| judge.fight(t).map(|f| judge.stats(&f)).map_err(|e| e.to_string());
+    let see = |t: &str| hp::stats(&judge, t).map_err(|e| e.to_string());
     let (mut text, mut how, mut now) = (best.1.clone(), How::Known, see(&best.1)?);
     for _ in 0..2 {
         let found = solve(&task, secs, 1, threads, false, &|_| {}, &|_| {})?.file;

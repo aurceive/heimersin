@@ -4,7 +4,9 @@
 use rayon::prelude::*;
 
 use super::fit::{Scorer, climb};
+use super::hp;
 use super::measure::{Measure, Stats};
+use ananke::sim::enemy::Hp;
 use crate::build::{Art, TeamConfig};
 use crate::gear::{self, SETS, WEAPONS};
 
@@ -66,11 +68,14 @@ fn same_set(key: &str, worn: &str) -> bool {
 }
 
 /// Ростер конфига `src`: сначала он сам, потом замены по одной. `m` — расклады подбора, `check` — проверки.
+///
+/// If these measures have a pool of HP for the enemy, every row gets its own HP ([`hp::stats`]), and its stats are chosen with the HP
+/// that the change has before that.
 pub fn ranking(src: &str, list: Vec<Change>, m: &Measure, check: &Measure) -> Result<Vec<Row>, String> {
     let who = gear::characters(src);
     let mut first = row(src.to_string(), None, None, m, check)?;
     // подгонка под расклады подбора могла на других проиграть: тогда остаются статы конфига
-    let own = check.stats(&check.fight(src)?);
+    let own = hp::stats(check, src)?;
     if own.mean.is_finite() && mean(&first) < own.mean {
         first = Row { change: None, arts: TeamConfig::parse(src)?.1, text: src.to_string(), check: Some(own) };
     }
@@ -157,8 +162,12 @@ fn mean(r: &Row) -> f64 {
 fn row(text: String, change: Option<Change>, from: Option<&[Art]>, m: &Measure, check: &Measure) -> Result<Row, String> {
     let (team, own) = TeamConfig::parse(&text)?;
     let mut arts = from.map_or(own, <[Art]>::to_vec);
+    let m = &match m.hp {
+        Hp::Full => m.clone(),
+        Hp::Pool(x) => hp::own(m, &team.text(&arts), x.is_finite().then_some(x)).map_or_else(|_| m.clone(), |r| r.0),
+    };
     let v = climb(&Scorer::new(m, &team, &arts)?, &mut arts, &vec![None; team.at.len()], &mut |_, _, _| {});
     let text = team.text(&arts);
-    let check = if v.is_finite() { check.fight(&text).ok().map(|f| check.stats(&f)).filter(|s| s.mean.is_finite()) } else { None };
+    let check = if v.is_finite() { hp::stats(check, &text).ok().filter(|s| s.mean.is_finite()) } else { None };
     Ok(Row { change, arts, text, check })
 }

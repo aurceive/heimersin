@@ -158,7 +158,7 @@ fn particles(sim: &Sim, c: usize, held: bool) -> Option<CbFn> {
 
 /// C2: an enemy with less than 30 % HP.
 fn weak(sim: &Sim, target: TargetRef) -> bool {
-    matches!(target, TargetRef::Enemy(e) if sim.combat.enemies[e].hp / sim.combat.enemies[e].max_hp < 0.3)
+    matches!(target, TargetRef::Enemy(e) if sim.enemy_hp_below(e, 0.3))
 }
 
 impl Kit for Razor {

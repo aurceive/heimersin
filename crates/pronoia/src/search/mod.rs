@@ -8,6 +8,7 @@
 //! - [`journal`] — урон ротации формулой от статов: сборки считаются без новых боёв;
 //! - [`fit`] — артефакты под ротацию по этим формулам;
 //! - [`pick`] — artifacts out of a real inventory;
+//! - [`hp`] — the HP of an enemy that lives exactly as long as the fight;
 //! - [`ranking`] — чем заменить оружие и сеты: каждая замена со своими статами;
 //! - [`steady`] — which swaps keep the rotation, and another rotation for the rest;
 //! - [`scout`] — a fast look at a team without a search, to choose among thousands;
@@ -20,6 +21,7 @@ pub mod acts;
 pub mod beam;
 pub mod chief;
 pub mod fit;
+pub mod hp;
 pub mod journal;
 pub mod measure;
 pub mod pick;
