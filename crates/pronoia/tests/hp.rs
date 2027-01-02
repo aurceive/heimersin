@@ -100,3 +100,17 @@ fn constellations_ask_for_the_hp() {
         assert!(matters(&m, &src).unwrap(), "{who}");
     }
 }
+
+/// A ranking with a pool counts every row with its own HP.
+#[test]
+fn ranking_gives_every_row_its_own_hp() {
+    use pronoia::search::measure::SEARCH_SEED;
+    use pronoia::search::ranking::{Change, ranking};
+    let hp = Hp::Pool(f64::INFINITY);
+    let (m, c) = (Measure { hp, ..Measure::new(30000, 6).energy(480, 720, 4, SEARCH_SEED) }, Measure { hp, ..measure() });
+    let rows = ranking(MAVUIKA, vec![Change { who: 0, what: "weapon", key: "wolfsgravestone", refine: 1 }], &m, &c).unwrap();
+    for r in &rows {
+        assert_eq!(r.check.as_ref().unwrap().each, own(&c, &r.text, None).unwrap().1.each);
+    }
+    assert!(rows[1].check.as_ref().unwrap().mean > plain(&measure(), &rows[1].text).mean * 1.003);
+}

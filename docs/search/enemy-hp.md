@@ -47,13 +47,27 @@ one equation instead of 300.
 
 The time of the finished code is about 1.2 of a plain count (five teams, one thread).
 
-- **A wrong HP matters little:** 1 % off moves the DPS by 0.12 % at most, 3 % by 0.32 %. So a search may take the HP of the best known rotation and count
-  only its result exactly. Not tried in a search yet.
+- **A wrong HP matters little:** 1 % off moves the DPS by 0.12 % at most, 3 % by 0.32 %.
 - **The answer is almost always the only one.** With an own HP for every fight 3 fights of 2,100 had two, up to 0.04 % apart. From a guess 3 % too high the code comes to the same
   DPS within 0.1 % (`tests/hp.rs`).
 
+## In the search and the ranking
+
+`ranking`, `suit` and `artsearch` take `-hp`. Every build or rotation is judged with its own HP; stats are chosen with the HP of the build before that.
+
+- **The ranking takes the same time:** three weapons of Diluc C2, 66 s with the HP and 74 s without (one run each). Their distances to the best moved by about 0.1 %.
+- **The search for a rotation does not need the HP.** A search was tried where all rotations meet the same enemy, with the HP of a known rotation or of what 80 % of the time
+  found in the standard conditions. Varka with Wolf's Gravestone, 4 threads, all judged with their own HP:
+
+  | Search | Usual | With the HP |
+  | --- | --- | --- |
+  | From nothing, 50 s, three seeds | 123,311; 122,666; 123,348 | 121,588; 123,422; 122,257 |
+  | From the rotation of the Base (122,325), 15 s, three seeds | 122,328; 122,328; 122,325 | 122,421; 122,325; 122,328 |
+
+  It is not better, so it was removed. Find the rotation with `solve`, then count it with `score -hp`.
+
 ## Not done
 
-- The search, the ranking, the Base and the site do not know the condition.
-- **The marks of [`steady`](../journal.md#another-rotation-after-a-swap-suit)** are for the standard conditions. With this one Wolf's Gravestone is not steady, and no swap is
-  while something in the team looks at the HP of the enemy. The Blackcliff weapons keep the mark: the enemy still never dies.
+- The Base and the site do not know the condition.
+- **The marks of [`steady`](../journal.md#another-rotation-after-a-swap-suit)** are for the standard conditions. With `suit -hp` no swap is steady while something in the team looks
+  at the HP of the enemy. The Blackcliff weapons keep the mark otherwise: the enemy still never dies.

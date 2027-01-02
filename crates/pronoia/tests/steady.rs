@@ -2,7 +2,7 @@
 
 use ananke::sim::equip::weapon_class;
 use pronoia::gear::{characters, with_weapon, worn};
-use pronoia::search::steady::{How, WEAPONS, course, level_only, steady, suit};
+use pronoia::search::steady::{How, WEAPONS, course, level_only, steady, suit, suit_own_hp};
 use rayon::prelude::*;
 
 fn config(team: &str) -> String {
@@ -77,6 +77,11 @@ fn the_best_known_rotation() {
     let b = with_weapon(&worse, "varka", "blackcliffslasher", 5).unwrap();
     let (text, how) = suit(&a, &b, std::slice::from_ref(&src), 0.0, 1).unwrap();
     assert_eq!((text.as_str(), how), (b.as_str(), How::Kept));
+    // with an enemy that loses HP Wolf's Gravestone has a moment to use, and the mark does not hold
+    assert_eq!(suit_own_hp(&a, &b, std::slice::from_ref(&src), 0.0, 1).unwrap(), (with_weapon(&src, "varka", "blackcliffslasher", 5).unwrap(), How::Known));
+    // nobody else here looks at the HP
+    let d = with_weapon(&worse, "varka", "wastergreatsword", 1).unwrap();
+    assert_eq!(suit_own_hp(&d, &b, std::slice::from_ref(&src), 0.0, 1).unwrap(), (b.clone(), How::Kept));
     let c = with_weapon(&worse, "varka", "gestofthemightywolf", 1).unwrap();
     let (text, how) = suit(&a, &c, std::slice::from_ref(&src), 0.0, 1).unwrap();
     assert_eq!((text, how), (with_weapon(&src, "varka", "gestofthemightywolf", 1).unwrap(), How::Known));
