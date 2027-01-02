@@ -52,6 +52,7 @@ The program is `target/release/base` (`cargo build --release -p base`).
 | `base fill [-own] [folder …]` | collects rotations from `rotations`, counts them and their rankings; what is recorded is kept. `-own`: without rankings | a new team or rotation |
 | `base more [team …]` | tries the gear that the best build of each team has not been tried with, one change at a time | ananke has learned a weapon or a set |
 | `base trials [-new] [-short] [team …]` | counts the [trials](#trials); `-new` leaves out teams whose best build and engine version are the same | the best build of a team has changed, or ananke has learned a weapon |
+| `base pulls [-new] [team …]` | counts the [pulls](#pulls); `-new` as above | after `base trials`, or when ananke has learned a constellation |
 | `base best team [-dry]` | prints the config of the best calculation of a team; `-dry`: without energy | |
 | `base recount [team …]` | counts the records of older engine versions again with the same builds | `ananke::VERSION` went up |
 | `base merge` | repeats what was counted on the local page (`base/added.json`) and moves it to the base | |
@@ -99,6 +100,18 @@ teams could not be compared: one would have a five-star weapon and another would
 On 2027-01-02 eighteen of the 29 teams have them; the page says so for the others, and `base trials -new` counts the rest.
 
 The code is `crates/base/src/trials.rs`. A test fails when the best build of a team is no longer the one its trials were counted around.
+
+## Pulls
+
+What one to six five-star copies give a team, in `base/pulls.json`; counted by `base pulls` after the trials and from the same build. Apart from the DPS of the team, as the trials are.
+
+- **Alone:** every constellation of every five-star character, with all before it. Five-star weapons at R1 and R5 come from the trials. The stats of the whole team are fitted again.
+- **Together:** the product of the separate gains picks three sets for each number of copies, and these are played. A pair that is worth much only together can be missed.
+- **Rotation:** every build tries the known rotations of the team. For the best set of each number of copies a new one is searched for 12 seconds (`suit` in `crates/pronoia/src/search/steady.rs`). Another rotation takes the place of the usual one only when it gives 1 % more.
+- **Missing:** constellations ananke refuses are listed in `lacking`, and the page names them.
+- **Time:** about three minutes for a team on four threads.
+
+The code is `crates/base/src/pulls.rs`.
 
 ## Not made
 

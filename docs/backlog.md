@@ -29,7 +29,7 @@ and pull requests refer to them.
 | Д7 | Confirm picked stats on other rolls: for Mizuki a fit to 32 rolls lost 0.4 % on the check | a pick never makes the check worse |
 | Д8 | Teams for new characters. 29 teams are in the base, ananke plays 131 characters | |
 | Д9 | Write the source and refinement of the available weapons that ananke has learned but `gear.rs` does not list ([v1.md](v1.md)) | the Base accepts them |
-| Д11 | Constellations and signature weapons of the whole team in the Base: what to pull for. Second of the four steps the user agreed to on 2027-01-02; nine characters lack a part of their constellations in ananke, which touches 8 of 29 teams | "What to pull for" is answered in the Base, apart from the DPS of the team |
+| Д11 | Constellations ananke lacks, in teams of the Base: Yae Miko C2 and C4, Mitya from C4, Ineffa and Anastasya from C1, Odette from C2 (C1 breaks off some fights too), Flins from C4 | `lacking` in `base/pulls.json` is empty |
 | Д12 | Talents, levels, rolls and artifact levels in the Base, the third step | the Analysis tab answers without a copy |
 | Р6 | Own teams, the fourth step: other main stats, levels 95 and 100, stats fitted to a weapon for theoretical characters | |
 | Д10 | Four-star sets in the search and the ranking | |
