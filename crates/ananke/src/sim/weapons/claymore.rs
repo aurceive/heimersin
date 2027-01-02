@@ -6,7 +6,7 @@ use super::*;
 use crate::sim::shield::{Shield, ShieldType};
 use crate::sim::types::AnimState;
 
-pub(super) const KEYS: [&str; 41] = [
+pub(super) const KEYS: [&str; 43] = [
     "akuoumaru", "makhairaaquamarine", "ateaspoonoftranscendence", "athousandblazingsuns", "beaconofthereedsea", "thebell",
     "blackcliffslasher", "bloodtaintedgreatsword", "debateclub", "earthshaker", "fangofthemountainking", "ferrousshadow",
     "flameforgedinsight", "forestregalia", "forgedbythegoldenmelody", "fruitfulhook", "gestofthemightywolf", "lithicblade",
@@ -14,6 +14,7 @@ pub(super) const KEYS: [&str; 41] = [
     "rainslasher", "redhornstonethresher", "royalgreatsword", "sacrificialgreatsword", "luxurioussealord", "skyridergreatsword",
     "skywardpride", "snowtombedstarsilver", "talkingstick", "tidalshadow", "ultimateoverlordsmegamagicsword", "theunforged",
     "verdict", "wastergreatsword", "whiteblind", "whiteirongreatsword", "wolfsgravestone",
+    "blazinglionfang", "torrentsofspring",
 ];
 
 /// The six stacks of the Fang of the Mountain King: which addition holds each and when it came.
@@ -397,6 +398,67 @@ pub(super) fn new(sim: &mut Sim, c: usize, key: &str, r: f64, ck: &str) -> bool 
             });
         }
         // the proc needs an enemy that is losing health
+        "blazinglionfang" => {
+            const ATK: &str = "blazing-lionfang-atk";
+            // `on`: the bonus is there; `n` counts the swaps, `src` is the frame she left the field
+            sim.add_mod(c, Mod::stat(ATK, -1, Some(st::ATKP), (c, 0.15 + 0.05 * r), |sim, &(c, v)| {
+                sim.ext_ref::<W>(c).is_some_and(|s| s.on).then(|| stats(&[(st::ATKP, v)]))
+            }));
+            sim.subscribe(Ev::CharacterSwap, &format!("blazing-lionfang-swap-{ck}"), (c, 2.1 + 0.7 * r), |sim, a, &(c, mult)| {
+                let Args::Swap { prev, next } = a else { return };
+                let (prev, next, f) = (*prev, *next, sim.f);
+                if prev == c && next != c {
+                    lionfang_off_field(sim, c);
+                    return;
+                }
+                if next != c || prev == c {
+                    return;
+                }
+                let s = w(sim, c);
+                s.on |= f - s.src >= 300;
+                s.n += 1;
+                let (n, buffed) = (s.n, s.on);
+                let end = |sim: &mut Sim, &(c, n): &(usize, i32)| {
+                    if w(sim, c).n == n && on_field(sim, c) {
+                        w(sim, c).on = false;
+                    }
+                };
+                sim.add_task((c, n), end, 600);
+                if buffed && ready(sim, c, "blazing-lionfang-icd", 840) {
+                    let mut ai = proc_info(c, "Blazing Lionfang", mult);
+                    ai.durability = 0.0;
+                    let ap = sim.combat.circle_on_target(Pos::Target(TargetRef::Player), None, 3.0);
+                    sim.queue_attack(ai, ap, 0, 1, vec![]);
+                }
+            });
+        }
+        "torrentsofspring" => {
+            sim.add_mod(c, Mod::stat("torrents-of-spring-atk", -1, Some(st::ATKP), (c, 0.12 + 0.04 * r), |sim, &(c, v)| {
+                let k = if spring_enhanced(sim, c) { 2.0 } else { 1.0 };
+                Some(stats(&[(st::ATKP, v * k)]))
+            }));
+            sim.subscribe(Ev::EnemyHit, &format!("torrents-of-spring-hit-{ck}"), c, |sim, a, &c| {
+                let Args::Hit { atk, .. } = a else { return };
+                if atk.info.actor != c {
+                    return;
+                }
+                if atk.info.element == Element::Electro {
+                    let enhanced = spring_enhanced(sim, c);
+                    status(sim, c, SPRING_MEASURE, 900);
+                    if enhanced {
+                        status(sim, c, SPRING_BOOST, 900);
+                    }
+                }
+                if atk.info.attack_tag == tag::DIRECT_STELLAR_CONDUCT {
+                    spring_boost(sim, c);
+                }
+            });
+            sim.subscribe(Ev::StellarConduct, &format!("torrents-of-spring-reaction-{ck}"), c, |sim, a, &c| {
+                if own(a, c).is_some() {
+                    spring_boost(sim, c);
+                }
+            });
+        }
         "wolfsgravestone" => always(sim, c, "wolf-flat", stats(&[(st::ATKP, 0.15 + 0.05 * r)])),
         _ => return false,
     }
@@ -405,11 +467,60 @@ pub(super) fn new(sim: &mut Sim, c: usize, key: &str, r: f64, ck: &str) -> bool 
 
 pub(super) fn init(sim: &mut Sim, c: usize, key: &str, r: f64, ck: &str) {
     match key {
+        "blazinglionfang" if !on_field(sim, c) => lionfang_off_field(sim, c),
+        // of several wielders in a party the strongest counts, so the first one gives the bonus for all
+        "torrentsofspring" if !(0..c).any(|i| sim.chars[i].weapon.key == key) => {
+            for i in 0..sim.chars.len() {
+                let m = Mod::react("torrents-of-spring-team", -1, i, |sim, ai, &i| {
+                    if !on_field(sim, i) || ai.attack_tag != tag::DIRECT_STELLAR_CONDUCT {
+                        return num(0.0);
+                    }
+                    let of = |o: usize| {
+                        let weapon = &sim.chars[o].weapon;
+                        if weapon.key != "torrentsofspring" || !sim.status_active(o, SPRING_MEASURE) {
+                            return 0.0;
+                        }
+                        (0.15 + 0.05 * weapon.refine as f64) * if spring_enhanced(sim, o) { 2.0 } else { 1.0 }
+                    };
+                    num((0..sim.chars.len()).map(of).fold(0.0, f64::max))
+                });
+                sim.add_mod(i, m);
+            }
+        }
         "akuoumaru" => wavebreaker(sim, c, r),
         "lithicblade" => lithic(sim, c, r),
         "makhairaaquamarine" => aquamarine(sim, c, 0.18 + 0.06 * r, crate::sim::event::name(&format!("aquamarine-{ck}"))),
         _ => {}
     }
+}
+
+const SPRING_MEASURE: &str = "torrents-of-spring-measure";
+const SPRING_BOOST: &str = "torrents-of-spring-enhanced";
+
+fn spring_enhanced(sim: &Sim, c: usize) -> bool {
+    sim.status_active(c, SPRING_MEASURE) && sim.status_active(c, SPRING_BOOST)
+}
+
+/// The boost lasts as long as the measure that it strengthens.
+fn spring_boost(sim: &mut Sim, c: usize) {
+    let left = sim.mod_duration(c, SPRING_MEASURE);
+    if left > 0 {
+        status(sim, c, SPRING_BOOST, left);
+    }
+}
+
+/// Five seconds off the field bring the bonus of the Blazing Lion Fang.
+fn lionfang_off_field(sim: &mut Sim, c: usize) {
+    let f = sim.f;
+    let s = w(sim, c);
+    (s.src, s.n) = (f, s.n + 1);
+    let n = s.n;
+    let on = |sim: &mut Sim, &(c, n): &(usize, i32)| {
+        if w(sim, c).n == n && !on_field(sim, c) {
+            w(sim, c).on = true;
+        }
+    };
+    sim.add_task((c, n), on, 300);
 }
 
 fn suns_off_field(sim: &mut Sim, c: usize, src: i32) {
