@@ -168,8 +168,8 @@ impl Kit for Ayato {
         if sim.flags.damage_mode && sim.chars[c].cons >= 1 {
             let m = Mod::attack("ayato-c1", -1, (), |sim, a, t, _| {
                 let TargetRef::Enemy(i) = t else { return None };
-                let e = &sim.combat.enemies[i];
-                (a.info.attack_tag == tag::NORMAL && e.hp / e.max_hp <= 0.5).then(|| one_stat(st::DMGP, 0.4))
+                // exactly half counts too, but HP does not stop there
+                (a.info.attack_tag == tag::NORMAL && sim.enemy_hp_below(i, 0.5)).then(|| one_stat(st::DMGP, 0.4))
             });
             sim.add_mod(c, m);
         }

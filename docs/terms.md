@@ -24,6 +24,7 @@ One thing has one name. Code, data, addresses, documents and both languages of t
 | An own team with both | mixed team | смешанный отряд | |
 | The best found team of owned characters around chosen ones | strongest team | сильнейший отряд | best team; party builder |
 | The character on the field who deals more damage than any teammate, when one is asked for | main character | главный персонаж | carry (in the code only), мейн-дд |
+| The HP of an enemy that never dies, equal to the mean damage of the team in a fight | enemy HP | здоровье врага | virtual HP |
 | Trying other weapons and sets one change at a time | ranking | рейтинг замен | roster, ростер |
 | A weapon or main stats tried outside the conditions of the Base | trial (in the code); outside the baseline | вне базовой линии | scenario, сценарий |
 | The tab of a team with the questions about the whole of it | Analysis | Анализ | Calculations, «Расчёты» |

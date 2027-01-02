@@ -67,7 +67,7 @@ impl Journal {
     /// играется: ход боя в нём тот же. Записи `known` — тех же меры, ротации и снаряжения.
     pub fn reusing(m: &Measure, src: &str, known: &[Arc<Journal>]) -> SimResult<Journal> {
         let base = build(src)?;
-        let t = Taped { d: m.d, rot: m.rot, gcsim: m.gcsim, span: m.span, rolls: m.rolls.clone(), cut: m.cut, lag: m.lag, tail: tail(m.tail) };
+        let t = Taped { d: m.d, rot: m.rot, gcsim: m.gcsim, span: m.span, rolls: m.rolls.clone(), cut: m.cut, lag: m.lag, tail: tail(m.tail), hp: hp(m.hp) };
         let n = t.rolls.len().max(1);
         // лента своя у каждого потока, поэтому поток берёт пачку раскладов и готовит бой сам
         let mut buf = Vec::new();
@@ -171,6 +171,14 @@ fn tail(t: ananke::sim::rotation::Tail) -> engine::sim::rotation::Tail {
         A::None => engine::sim::rotation::Tail::None,
         A::Hits => engine::sim::rotation::Tail::Hits,
         A::Best => engine::sim::rotation::Tail::Best,
+    }
+}
+
+fn hp(h: ananke::sim::enemy::Hp) -> engine::sim::enemy::Hp {
+    use ananke::sim::enemy::Hp as A;
+    match h {
+        A::Full => engine::sim::enemy::Hp::Full,
+        A::Pool(x) => engine::sim::enemy::Hp::Pool(x),
     }
 }
 

@@ -22,6 +22,7 @@
 
 // движок — тот, что назван в модуле выше: этот же файл собирается и с журнальным ананке ([`crate::search::taped`])
 use super::engine;
+use engine::sim::enemy::Hp;
 use engine::sim::eval::Fight;
 use engine::sim::pieces::{Cycle, Pieces, Plan};
 use engine::sim::run::Step;
@@ -64,6 +65,8 @@ pub struct Measure {
     pub lag: (i32, i32),
     /// How a fight of `rot` rotations ends.
     pub tail: Tail,
+    /// The HP of the enemy ([`super::hp`]).
+    pub hp: Hp,
 }
 
 /// The value of a fight for every length its last round may have: that of round two, three, four or five. Which one, is
@@ -137,7 +140,7 @@ fn mean_se(v: &[f64]) -> (f64, f64) {
 
 impl Measure {
     pub fn new(d: i32, rot: u32) -> Measure {
-        Measure { d, rot, gcsim: false, span: (0, 0), rolls: vec![], cut: 0.0, lag: LAG, tail: Tail::Best }
+        Measure { d, rot, gcsim: false, span: (0, 0), rolls: vec![], cut: 0.0, lag: LAG, tail: Tail::Best, hp: Hp::Full }
     }
 
     /// Правила gcsim (сверка): и без задержки перед действиями.
@@ -231,7 +234,7 @@ impl Measure {
     /// Бой конфига под эту меру: правила игры, средний крит, невозможное пропускается; энергия атак
     /// с раскладами случайная, без них ожидаемая.
     pub fn fight(&self, src: &str) -> SimResult<Fight> {
-        let flags = Flags { mean_crit: true, expected_hit_energy: self.rolls.is_empty(), honor_ends_on_swap: !self.gcsim, anastasya_live: !self.gcsim, ..Default::default() };
+        let flags = Flags { mean_crit: true, expected_hit_energy: self.rolls.is_empty(), honor_ends_on_swap: !self.gcsim, anastasya_live: !self.gcsim, enemy_hp: self.hp, ..Default::default() };
         let mut f = engine::sim::trace::new_fight_with(src, false, flags)?;
         for c in &f.sim.chars {
             if engine::sim::equip::weapon_class(&c.weapon.key) != Some(c.weapon.class) {

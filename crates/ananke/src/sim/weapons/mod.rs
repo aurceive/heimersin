@@ -1,8 +1,8 @@
 //! Weapon passives ported from gcsim (`internal/weapons`), by weapon class. The older ones are in [`super::equip`].
 //! A character holds one weapon, so all of them keep what they remember in one [`W`].
 //!
-//! Enemies of these fights never die and have no health, so what a passive does on a kill or by the enemy's health
-//! never happens.
+//! Enemies of these fights never die, so what a passive does on a kill never happens. What it does by the enemy's health
+//! asks [`Sim::enemy_hp_below`].
 
 mod bow;
 mod catalyst;

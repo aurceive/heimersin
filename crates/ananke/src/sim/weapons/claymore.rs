@@ -459,7 +459,19 @@ pub(super) fn new(sim: &mut Sim, c: usize, key: &str, r: f64, ck: &str) -> bool 
                 }
             });
         }
-        "wolfsgravestone" => always(sim, c, "wolf-flat", stats(&[(st::ATKP, 0.15 + 0.05 * r)])),
+        "wolfsgravestone" => {
+            always(sim, c, "wolf-flat", stats(&[(st::ATKP, 0.15 + 0.05 * r)]));
+            sim.subscribe(Ev::EnemyDamage, &format!("wolf-on-hit-{ck}"), (c, 0.3 + 0.1 * r), |sim, a, &(c, v)| {
+                let Some((TargetRef::Enemy(e), _)) = own(a, c) else { return };
+                if sim.status_active(c, "wolf-icd") || !sim.enemy_hp_below(e, 0.3) {
+                    return;
+                }
+                status(sim, c, "wolf-icd", 30 * 60);
+                for i in 0..sim.chars.len() {
+                    timed(sim, i, "wolf-proc", 12 * 60, stats(&[(st::ATKP, v)]));
+                }
+            });
+        }
         _ => return false,
     }
     true

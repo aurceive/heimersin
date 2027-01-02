@@ -1,6 +1,7 @@
 //! Враг: здоровье, сопротивления, модификаторы, хитлаг, аура и формула урона.
 
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 use super::combat::{AttackCb, AttackEvent, Crit, Hit, Particle, TargetBase};
 use super::event::{Args, Ev};
@@ -12,6 +13,65 @@ use super::types::{AuraMod, Element, TargetRef, ZERO_DUR, max_hp, st, tag, total
 use super::Sim;
 use crate::num::{Num, Real, lit, num};
 use crate::sim::tables::icd;
+
+/// The HP of an enemy that never dies.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Hp {
+    /// What the config gives the target. The standard conditions give so much that it always stays full.
+    #[default]
+    Full,
+    /// The enemy has this much and keeps fighting after losing it. The whole damage of the same fight makes a fight that
+    /// ends with the enemy (`search/hp.rs` in pronoia).
+    Pool(f64),
+}
+
+/// It decides nothing by itself, only through the effects.
+impl super::data::Canon for Hp {
+    fn canon(&self, _: &mut super::data::Words) {}
+}
+
+/// The pools, above `lo` and up to `hi`, for which the fight so far would go the same way to the bit: every question
+/// about the HP of the enemy has the same answer. Atomic only because effects ask through `&Sim`; a fight is played by one
+/// thread at a time.
+pub struct SamePools {
+    lo: AtomicU64,
+    hi: AtomicU64,
+}
+
+impl Default for SamePools {
+    fn default() -> SamePools {
+        SamePools { lo: AtomicU64::new(0f64.to_bits()), hi: AtomicU64::new(f64::INFINITY.to_bits()) }
+    }
+}
+
+impl Clone for SamePools {
+    fn clone(&self) -> SamePools {
+        let (lo, hi) = self.get();
+        SamePools { lo: AtomicU64::new(lo.to_bits()), hi: AtomicU64::new(hi.to_bits()) }
+    }
+}
+
+impl super::data::Canon for SamePools {
+    fn canon(&self, _: &mut super::data::Words) {}
+}
+
+impl SamePools {
+    pub fn get(&self) -> (f64, f64) {
+        (f64::from_bits(self.lo.load(Relaxed)), f64::from_bits(self.hi.load(Relaxed)))
+    }
+    pub fn has(&self, hp: f64) -> bool {
+        let (lo, hi) = self.get();
+        lo < hp && hp <= hi
+    }
+    fn note(&self, edge: f64, below: bool) {
+        let (lo, hi) = self.get();
+        if below {
+            self.hi.store(hi.min(edge).to_bits(), Relaxed);
+        } else {
+            self.lo.store(lo.max(edge).to_bits(), Relaxed);
+        }
+    }
+}
 
 #[derive(Clone)]
 pub struct HpDrop {
@@ -37,6 +97,7 @@ pub struct Enemy {
     pub mods: Vec<Mod>,
     pub frozen_frames: i32,
     pub queue: Queue,
+    pub same_pools: SamePools,
 }
 
 impl Enemy {
@@ -60,6 +121,7 @@ impl Enemy {
             mods: Vec::new(),
             frozen_frames: 0,
             queue: Queue::default(),
+            same_pools: SamePools::default(),
         }
     }
     pub fn status_active(&self, key: &str, f: i32) -> bool {
@@ -68,6 +130,23 @@ impl Enemy {
 }
 
 impl Sim {
+    /// The enemy has less than `share` of its HP. Every effect that looks at the HP of an enemy asks here.
+    ///
+    /// The journal keeps the answers as they were: with other stats the threshold stays at the same hit.
+    pub fn enemy_hp_below(&self, i: usize, share: f64) -> bool {
+        let e = &self.combat.enemies[i];
+        match self.flags.enemy_hp {
+            Hp::Full => e.hp / e.max_hp < share,
+            Hp::Pool(hp) => {
+                // 1 - taken / hp < share
+                let edge = e.damage_taken / (1.0 - share);
+                let below = hp < edge;
+                e.same_pools.note(edge, below);
+                below
+            }
+        }
+    }
+
     pub fn enemy_add_status(&mut self, i: usize, key: &str, dur: i32, hitlag: bool) {
         let f = self.f;
         mods::add(&mut self.combat.enemies[i].mods, Mod::status(key, dur, hitlag, f), f);
@@ -458,4 +537,5 @@ crate::canon_struct!(Enemy {
     mods,
     frozen_frames,
     queue,
+    same_pools,
 });

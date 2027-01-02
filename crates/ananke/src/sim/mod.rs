@@ -115,6 +115,7 @@ impl Lag {
 #[derive(Debug, Clone, Default)]
 pub struct Flags {
     pub damage_mode: bool,
+    pub enemy_hp: enemy::Hp,
     pub def_halt: bool,
     pub enable_hitlag: bool,
     pub ignore_burst_energy: bool,
@@ -663,6 +664,7 @@ impl Sim {
 
 crate::canon_struct!(Flags {
     damage_mode,
+    enemy_hp,
     def_halt,
     enable_hitlag,
     ignore_burst_energy,
