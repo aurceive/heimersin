@@ -127,7 +127,7 @@ function drawSearch() {
   const total = j.minutes * 60, gain = gainOf(j), found = own.find(x => x.id === j.saved), lost = !j.running && foundLost(j), older = !j.running && j.best && whyOldJob(j), on = jobGoesOn(j), sure = j.best && gain > 0 && surelyBetter(j);
   const note = x => h('tr', {class: x.better && !x.small ? '' : 'dim'}, h('td', {class: 'num'}, clock(x.at)), h('td', {}, tell(x.what), x.error && h('span', {class: 'small', style: 'display:block'}, x.error.length > 1 || x.mean != null ? tell(x.error) : explain(x.error[0]))), h('td', {class: 'num'}, x.mean == null ? '—' : int(x.mean)), h('td', {}, x.small ? T('within the error') : x.better ? T('new best') : ''));
   box.replaceChildren(
-    h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, jobName(j)), h('span', {class: 'dim'}, [j.dry && T('no starting energy'), j.lag + '' !== '0,10' && (j.lag[1] ? T('delay {0}–{1} frames', ...j.lag) : T('no input delay'))].filter(Boolean).join(', '))),
+    h('section', {class: 'card'}, h('div', {class: 'row spread'}, h('h2', {}, jobName(j)), h('span', {class: 'dim'}, [j.dry && T('no starting energy'), j.order?.model.hp && T('the enemy’s HP runs out'), j.lag + '' !== '0,10' && (j.lag[1] ? T('delay {0}–{1} frames', ...j.lag) : T('no input delay'))].filter(Boolean).join(', '))),
       sourceOf(j),
       older && h('div', {class: 'note'}, h('span', {}, older)),
       four(found ? found.model.characters : j.characters.map(key => ({key})), runMember(j, found)),
@@ -262,6 +262,8 @@ async function passes(order) {
     const file = await solve({src, carry: order.carry, ready: from, lag: order.lag, secs, seed});
     if (!file) { if (!job.stop) job.log.push({at: elapsed(), what, mean: null, better: false, error: ['no rotation could be played']}); return false; }
     const m = await call('/api/parse', {text: file}), had = (job.model || order.model).characters;
+    // the search itself plays against full HP, its answer is counted as the team is
+    if (order.model.hp) m.hp = true;
     // a config holds only the real stats, not the standard ones kept beside them
     m.characters = m.characters.map(x => { const y = had.find(y => y.key === x.key); return y?.own ? y : x; });
     if (await consider(m, what, order)) await saveFound(order);

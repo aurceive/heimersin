@@ -69,10 +69,11 @@ fn fights(lag: (i32, i32)) -> Measure {
 
 /// The best stats the climb finds for this rotation.
 fn refit(m: &Model, lag: (i32, i32)) -> Result<Model, String> {
-    let fights = fights(lag);
-    let (team, mut arts) = TeamConfig::mixed(&m.text()?);
+    let src = m.text()?;
+    let fights = eval::conditions(fights(lag), m, &src)?;
+    let (team, mut arts) = TeamConfig::mixed(&src);
     climb(&Scorer::new(&fights, &team, &arts)?, &mut arts, &vec![None; m.characters.len()], &mut |_, _, _| {});
-    let mut x = Model::parse(&team.text(&arts))?;
+    let mut x = Model { hp: m.hp, ..Model::parse(&team.text(&arts))? };
     // real artifacts stay, together with the standard ones kept beside them
     for (x, h) in x.characters.iter_mut().zip(&m.characters).filter(|(_, h)| h.own.is_some()) {
         *x = h.clone();
@@ -86,7 +87,7 @@ fn scout(pool: &[Character], team: &[usize], main: Option<usize>, tops: usize) -
     if main.is_some_and(|c| c >= characters.len()) {
         return None;
     }
-    let head = Model { characters, rounds: vec![], dry: false, game: None, rotations: vec![] }.head().ok()?;
+    let head = Model { characters, rounds: vec![], dry: false, hp: false, game: None, rotations: vec![] }.head().ok()?;
     let looks = if tops > 0 { scout::close(&head, main, tops).ok()? } else { vec![scout::rough(&head, main).ok()??] };
     let l = looks.first()?;
     let files: Vec<&String> = looks.iter().map(|l| &l.file).filter(|f| !f.is_empty()).collect();
@@ -136,7 +137,8 @@ impl State {
             Ask::Pick { model, lag, who, items, start, most } => {
                 let h = model.characters.iter().find(|h| h.key == who).ok_or(format!("{who}: no such character"))?;
                 let need: Vec<(String, usize)> = h.sets.iter().map(|p| (p.key.clone(), p.count.clamp(0, 5) as usize)).collect();
-                json!(pick::pick(&fights(lag), &model.text()?, &who, &need, &items, start, most)?)
+                let src = model.text()?;
+                json!(pick::pick(&eval::conditions(fights(lag), &model, &src)?, &src, &who, &need, &items, start, most)?)
             }
             Ask::Scout { pool, teams, main, tops } => json!(teams.iter().map(|t| scout(&pool, t, main, tops)).collect::<Vec<_>>()),
             Ask::Site(b) => {
@@ -282,6 +284,35 @@ mod tests {
         assert!(ask(json!({"text": real}))["error"].is_string());
         // the Base takes standard builds only
         assert!(base::rules::check(text.as_str().unwrap()).is_err_and(|e| e.iter().any(|p| p.contains("KQMS")) && e.iter().any(|p| p.contains("80"))));
+    }
+
+    /// An own team may ask for an enemy whose HP runs out: only what looks at the HP changes, and nothing without the switch.
+    #[test]
+    fn the_hp_of_the_enemy_is_a_choice() {
+        let ask = |v: Value| -> Value { serde_json::from_str(&reply(&v.to_string(), &|| 0.0)).unwrap() };
+        let plain = ask(json!({"parse": include_str!("../../ananke/tests/fight/pair-even.txt")}));
+        assert!(plain.get("hp").is_none(), "{plain}");
+        let eval = |m: &Value| ask(json!({"eval": {"items": [m], "lag": [0, 10], "rolls": 50, "detail": true}}))[0].clone();
+        let with = |m: &Value| {
+            let mut m = m.clone();
+            m["hp"] = json!(true);
+            m
+        };
+        // nothing in this team looks at it: the same answer
+        assert_eq!(eval(&with(&plain)), eval(&plain));
+        let mut wolf = ask(json!({"parse": include_str!("../../../rotations/mavuika/best.txt")}));
+        let who = wolf["characters"].as_array_mut().unwrap().iter_mut().find(|h| h["key"] == "mavuika").unwrap();
+        (who["weapon"], who["params"]) = (json!("wolfsgravestone"), json!({}));
+        let (full, real) = (eval(&wolf), eval(&with(&wolf)));
+        assert!(full.get("hp").is_none() && real["mean"].as_f64() > full["mean"].as_f64(), "{} {}", full["mean"], real["mean"]);
+        // as much HP as the team deals in a fight
+        let damage = real["mean"].as_f64().unwrap() * real["seconds"].as_f64().unwrap();
+        assert!((real["hp"].as_f64().unwrap() / damage - 1.0).abs() < 0.01, "{} {damage}", real["hp"]);
+        // the fitted model keeps the choice, and the Base does not take it
+        assert_eq!(ask(json!({"refit": {"model": with(&plain), "lag": [0, 10]}}))["hp"], true);
+        let m: Model = serde_json::from_value(with(&plain)).unwrap();
+        let said = |m: &Model| base::rules::problems(m).len();
+        assert_eq!(said(&m), said(&Model { hp: false, ..m.clone() }) + 1);
     }
 
     /// Picking from an inventory: the answer keeps the sets, and playing it gives the promised damage.

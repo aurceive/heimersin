@@ -98,6 +98,7 @@ function baseSays(e) {
   if (!calcs.length) return null;
   calcs = calcs.filter(c => c.energy === (m.dry ? 'none' : 'usual'));
   if (!calcs.length) return no('energy');
+  if (m.hp) return no('hp');
   if (e.lag + '' !== LAGS[0] + '') return no('delay');
   for (const what of ['cons', 'talents', 'levels', 'upgrades']) {
     calcs = calcs.filter(c => sameAs(c, m, what));
@@ -111,7 +112,7 @@ function baseSays(e) {
   const ref = calcs.filter(c => !c.trial).sort((a, b) => others(a).length - others(b).length)[0];
   return {calcs, ref, differ: others(ref), id, r};
 }
-const NOT_OF = {rotation: 'The Base has a ranking for another rotation', energy: 'The Base has a ranking for other energy', delay: 'The Base has a ranking for another input delay',
+const NOT_OF = {rotation: 'The Base has a ranking for another rotation', energy: 'The Base has a ranking for other energy', hp: 'The Base has a ranking for an enemy at full HP', delay: 'The Base has a ranking for another input delay',
   cons: 'The Base has a ranking for other constellations', talents: 'The Base has a ranking for other talents', levels: 'The Base has a ranking for other levels',
   upgrades: 'The Base has a ranking for other upgrades'};
 const rankedBy = (kind, y) => kind === 'sets' ? y.sets.map(p => p.key + p.count).sort().join() : [y.weapon, y.refine, y.arm || [90, 90]].join();
@@ -172,7 +173,7 @@ function compareDialog(first) {
     const list = playable.filter(x => chosen.has(x.id)).sort((a, b) => (fights.get(b.id)?.mean || 0) - (fights.get(a.id)?.mean || 0)), base = list[0], best = fights.get(base?.id);
     box.replaceChildren(list.length < 2 ? empty(T('Choose at least two teams.')) : h('div', {class: 'versus-teams'}, list.map(x => { const r = fights.get(x.id), d = r && best && x !== base && versus(r.each, best.each); return h('section', {class: 'card'}, h('a', {class: 'cut', href: deskLink(x.id)}, h('b', {}, x.name)),
       h('div', {class: 'row spread'}, h('b', {class: 'dps'}, r === undefined ? '…' : r ? int(r.mean) : T('unplayable')), d ? h('span', {class: 'num bad'}, pct(d[0])) : r && list.length > 1 && h('span', {class: 'good'}, T('best'))), h('div', {class: 'versus-characters'}, x.model.characters.map((y, i) => cell(y, x === base ? null : base.model.characters.find(z => z.key === y.key) || base.model.characters[i]))),
-      h('p', {class: 'dim small'}, x.model.dry ? T('no starting energy') : '', x !== base && base.model.rounds.join() !== x.model.rounds.join() ? h('span', {class: 'changed'}, T('another rotation')) : '')); })));
+      h('p', {class: 'dim small'}, [x.model.dry && T('no starting energy'), x.model.hp && T('the enemy’s HP runs out')].filter(Boolean).join(', '), x !== base && base.model.rounds.join() !== x.model.rounds.join() ? h('span', {class: 'changed'}, T('another rotation')) : '')); })));
   };
   const count = guard(async () => {
     const t = ++turn, need = playable.filter(x => chosen.has(x.id) && !fights.has(x.id)), lag = LAGS[0];
