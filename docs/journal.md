@@ -75,6 +75,36 @@ It changes a weapon or a set of one character and chooses the stats of the whole
 - **The rotation stays the same,** it is not rebuilt for the new weapon.
 - **The result is a local optimum,** not a proven limit.
 
+## Another rotation after a swap: `suit`
+
+`suit old.txt new.txt [-from other.txt …] [-s seconds]` gives the rotation for a build after a swap of a weapon, a set or a constellation. Code:
+`crates/pronoia/src/search/steady.rs`. The ranking and the base do not use it yet.
+
+1. **A swap that cannot change the rotation keeps it.** Marked are weapons whose bonus lasts the whole fight and C3 and C5, which raise the level of a talent,
+   without the characters whose level decides energy, cooldowns or durations. Both the old item and the new one must be marked: leaving Favonius changes the fight.
+   Four fights then check that this team has the same course with both.
+2. **Any other swap takes the best of the known rotations** of the team.
+3. **Then a short search** from them, if asked for. Its rotation is taken only if it is better on other rolls.
+
+**Why marks and not only the comparison of courses.** With Xiangling at C0 instead of C6 the old rotation takes the same course, but another one is better: her burst is
+shorter.
+
+**What a kept rotation costs.** One search of 25 s for each swap, 4 threads, stats not chosen again, 2027-01-02. The gain of the new rotation, and next to it the gain of the same search without a swap:
+
+| Swap | Gain | Without the swap |
+| --- | ---: | ---: |
+| Hu Tao C1 → C0: charged attacks cost stamina | +99 % | 0 % |
+| Xiangling C6 → C0 | +6.4 % | +2.2 % |
+| Sucrose C6 → C0 | +3.7 % | +0.1 % |
+| Xingqiu: Sacrificial Sword → Favonius | +3.4 % | +2.2 % |
+| Sucrose: Wandering Evenstar → Sacrificial Fragments | +1.7 % | +0.1 % |
+| Varka C1; his signature; Hu Tao: Dragon's Bane → White Tassel, Marechaussee Hunter → Crimson Witch | 0.5 % at most | 0 % |
+| Xiangling: Dragon's Bane → Deathmatch | +2.2 % | +2.2 % |
+
+Runs of the search differ by 1–3 %, so only the first rows say something by themselves.
+
+**Not marked on purpose:** the other constellations and all sets. Reading them one by one would save about an hour of counting for the whole base, once.
+
 ## Artifacts from the inventory
 
 `crates/pronoia/src/search/pick.rs` chooses five pieces for one character. The rotation, the weapon and the sets are given.
