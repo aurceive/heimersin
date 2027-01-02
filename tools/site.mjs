@@ -27,8 +27,8 @@ json('meta.json', {...meta, img: {characters: pictures('characters'), cards: pic
 json('teams.json', teams);
 for (const [id, v] of Object.entries(team)) json(`team/${id}.json`, v);
 // what the Base has tried outside its conditions, loaded only where it is shown
-const trials = JSON.parse(readFileSync(at('base/trials.json'), 'utf8'));
-for (const id of Object.keys(team)) json(`trials/${id}.json`, trials.find(t => t.team === id) || null);
+const [trials, pulls, raises] = ['trials', 'pulls', 'raises'].map(f => JSON.parse(readFileSync(at(`base/${f}.json`), 'utf8')));
+for (const id of Object.keys(team)) json(`trials/${id}.json`, (t => t ? {...t, pulls: pulls.find(p => p.team === id), raises: raises.find(p => p.team === id)} : null)(trials.find(t => t.team === id)));
 
 // pictures rarely change; everything else is checked for a new version on every visit, Cloudflare's default
 writeFileSync(out('_headers'), '/*\n  X-Content-Type-Options: nosniff\n/img/*\n  Cache-Control: public, max-age=86400\n');

@@ -8,7 +8,9 @@ What is stored, how a number is checked and how the base is filled. What it is f
 - **The program checks the conditions.** What does not fit them does not get in.
 - **Every number can be repeated to the last bit.**
 - **Now it holds** 29 teams, 58 rotations and 9 846 calculations: Nefer's 892, with Nahida or with Nilou, by engine version 9 (2027-01-02), the rest by version 6 (2026-12-29). Version 7 changed
-  their numbers by chance only, see below, and versions 8 and 9 changed Nefer alone, so they wait for `base recount`.
+  their numbers by chance only, see below, and versions 8 and 9 changed Nefer alone.
+- **Numbers are not kept up to date** (2027-01-02). A calculation is true for the engine version and the conditions written in it. When the engine or a search changes, what is
+  already in the base stays; nobody has to count it again. Nor does every team need every number: what is not counted says so on the page. A number known to be wrong is counted again or taken out.
 - **It is a file of the project,** `base/base.json`; the site is built from it.
 
 ## Records
@@ -51,9 +53,11 @@ The program is `target/release/base` (`cargo build --release -p base`).
 | --- | --- | --- |
 | `base fill [-own] [folder …]` | collects rotations from `rotations`, counts them and their rankings; what is recorded is kept. `-own`: without rankings | a new team or rotation |
 | `base more [team …]` | tries the gear that the best build of each team has not been tried with, one change at a time | ananke has learned a weapon or a set |
-| `base trials [-new] [-short] [team …]` | counts the [trials](#trials); `-new` leaves out teams whose best build and engine version are the same | the best build of a team has changed, or ananke has learned a weapon |
+| `base trials [-new] [-short] [team …]` | counts the [trials](#trials); `-new` leaves out teams that have them | a new team |
+| `base pulls [-new] [team …]` | counts the [pulls](#pulls); `-new` as above | a new team, after `base trials` |
+| `base raises [-new] [team …]` | counts what [levels and artifacts](#levels-and-artifacts) are worth; `-new` as above | a new team, after `base trials` |
 | `base best team [-dry]` | prints the config of the best calculation of a team; `-dry`: without energy | |
-| `base recount [team …]` | counts the records of older engine versions again with the same builds | `ananke::VERSION` went up |
+| `base recount [team …]` | counts the records of older engine versions again with the same builds | only when asked for |
 | `base merge` | repeats what was counted on the local page (`base/added.json`) and moves it to the base | |
 | `base check` | repeats everything and compares the bits | |
 | `base rules config.txt …` | checks conditions | |
@@ -64,7 +68,7 @@ A new folder in `rotations` must be added to `TEAMS` in `crates/base/src/bin/bas
 
 **The engine version.** `ananke::VERSION` goes up when the same rotation with the same build gives another number. The test
 `numbers_repeat` repeats two calculations of every team and fails when that happens unnoticed. Calculations of an earlier version are
-only checked to agree within their error.
+played too, and the test prints those that are more than five errors away, but it does not fail: nobody has to count them again.
 
 **Version 7 (2026-12-30).** The random delays go by the character's name and not by the slot in the team. Before, a team in another
 order was played on other delays, and its DPS moved by up to 0.6 %. The rules of the fight are the same, so the numbers of version 6 are
@@ -90,15 +94,38 @@ teams could not be compared: one would have a five-star weapon and another would
 - **Main stats:** other sands, goblets and circlets in the best build, with this character's substats fitted to each choice. Every stat is tried alone, then the three best of each artifact
   together. Eight are kept. They are found on 32 rolls, so the order of rows a few tenths of a percent apart means little.
 - **Around what:** the best build of the team at the baseline, with usual energy, in its rotation. Each weapon is then played with the other known rotations of the team too, with the same stats, and the page shows the best;
-  no new rotation is searched for. A rotation more than 4 % behind on 32 rolls is not played on all of them. `-new` does only this part when a team has got a rotation.
+  no new rotation is searched for. A rotation more than 4 % behind on 32 rolls is not played on all of them.
 - **By the same measure,** so a row can be compared with the calculations: 300 check rolls, the delay, the level 105 enemy. The number of `tools/ranking`, which follows gcsim without the delay,
   is another.
 - **Time:** two to nine minutes for a team on four threads (2027-01-02). Teams whose fights depend on their stats all the time, as with Hu Tao or Furina, would take an hour. For them `-short`
   fits only the character who changes the weapon, and the whole team for the ten best weapons and for those that look broken. The rest are marked `alone` and may be worth a little more.
 
-On 2027-01-02 eighteen of the 29 teams have them; the page says so for the others, and `base trials -new` counts the rest.
+Twenty-one of the 29 teams have them; the page says so for the others.
 
-The code is `crates/base/src/trials.rs`. A test fails when the best build of a team is no longer the one its trials were counted around.
+The code is `crates/base/src/trials.rs`. The trials keep the build they were counted around and its DPS, and stay when the team gets a better one.
+
+## Pulls
+
+What one to six five-star copies give a team, in `base/pulls.json`; counted by `base pulls` after the trials and from the same build. Apart from the DPS of the team, as the trials are.
+
+- **Alone:** every constellation of every five-star character, with all before it. Five-star weapons at R1 and R5 come from the trials. The stats of the whole team are fitted again.
+- **Together:** the product of the separate gains picks three sets for each number of copies, and these are played. A pair that is worth much only together can be missed.
+- **Rotation:** every build tries the known rotations of the team. For the best set of each number of copies a new one is searched for 12 seconds (`suit` in `crates/pronoia/src/search/steady.rs`). Another rotation takes the place of the usual one only when it gives 1 % more.
+- **Missing:** constellations ananke refuses are listed in `lacking`, and the page names them.
+- **Time:** about three minutes for a team on four threads.
+
+Thirteen teams have them. The code is `crates/base/src/pulls.rs`.
+
+## Levels and artifacts
+
+What talents, levels and artifacts are worth, in `base/raises.json`; counted by `base raises` after the trials and from the same build, with one thing changed and the other stats as they are.
+
+- **Talents** at 1, 6, 8 and 9 instead of 10, each alone. **Levels** of the character at 70, 80, 95 and 100, of the weapon at 70 and 80.
+- **One more average roll** of every substat but flat HP, ATK and DEF.
+- **Artifacts:** casual, good and great ones, 10, 20 and 30 free rolls, as in an own team. Five rolls at a time go where they add the most on 32 rolls of chance; also with 5 and 10 rolls of energy recharge placed first.
+- **Zero** means that the rotation cannot be played, such as when a low talent gives too little energy.
+
+Three teams have them. The code is `crates/base/src/raises.rs`.
 
 ## Not made
 

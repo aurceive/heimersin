@@ -11,7 +11,7 @@ sections, and direct buttons lead across. Shared things have their own color.
 | Section | Address | What is there |
 | --- | --- | --- |
 | **Base** | `#base` | teams of the base with their best DPS, filtered by character |
-| A team of the base | `#base/<team>/<tab>` | tabs: Team, one per character, Rotation, Analysis, the same as in an own team. Rotation reads the rounds and copies the config. Analysis has what is calculated, "Calculate more" and "Copy and ask". Copying, "Open mine" and "Open in the Base" keep the tab |
+| A team of the base | `#base/<team>/<tab>` | tabs: Team, one per character, Rotation, Analysis, the same as in an own team. Rotation reads the rounds and copies the config. Analysis has what to pull for, what is calculated, "Calculate more" and "Copy and ask". Copying, "Open mine" and "Open in the Base" keep the tab |
 | **My teams** | `#own` | own teams in three groups by their [kind](#kinds-of-teams); variants of one kind on the same characters are one stack |
 | An own team | `#edit/<variant>/<tab>` | tabs: Team, one per character, Rotation, Analysis. Rotations are kept on Rotation and, when there are several, one is chosen there or on Team. Analysis has the questions about the whole team: what raises its damage, what to pull for, how good the artifacts are, who else could play |
 | **Search** | `#search` | the two searches and the [list of their runs](#runs) |
