@@ -61,6 +61,7 @@ the usual energy and does not know the delay, so it is only for checks without t
 | `search/chief.rs`, `search/worker.rs` | the rotation search: the chief gives out tasks, workers play them ([search/solve.md](search/solve.md)) |
 | `search/fit.rs`, `search/journal.rs` | artifact stats by the formula |
 | `search/ranking.rs` | other weapons and sets |
+| `search/steady.rs` | the rotation after a swap: kept, known or searched |
 | `search/pick.rs` | artifacts from an inventory |
 | `src/bin` | programs; the list is in [tools](../tools/README.md) |
 

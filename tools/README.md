@@ -45,7 +45,7 @@ not keep the rounds equal, as is required now ([rotation.md](../docs/theory/rota
 | **The app** | `heimersin` ([docs/app.md](../docs/app.md)) |
 | **A rotation** | `solve`: from nothing in a minute; `polish`: improves a ready one; `wide`, `rounds`: a beam and edits of rounds; `construct`: by the steps of the theory; `align`: by lines of buffs |
 | **A rotation from pieces** | `genpieces`, `cycles`, `seqpolish`, `seqsearch` |
-| **A build** | `artsearch`: artifacts; `ranking`: weapons and sets, one change at a time; `substats`: the best substats of one character for a list of configs, under any roll standard, by the rules of gcsim ([ranking/varka.py](ranking/varka.py) makes such a list); `energy`: bursts and energy recharge |
+| **A build** | `artsearch`: artifacts; `ranking`: weapons and sets, one change at a time; `suit`: which rotation to play after a swap; `substats`: the best substats of one character for a list of configs, under any roll standard, by the rules of gcsim ([ranking/varka.py](ranking/varka.py) makes such a list); `energy`: bursts and energy recharge |
 | **Measuring** | `score`: DPS; `exact`: the exact mean over all branches; `cover`, `ledger`, `effects`: buffs and contributions; `space`: a small space of rotations; `relief`: the relief; `foresee`: data for judging without a fight |
 | **Checking** | `trace`, `gcsimcheck`: comparison with gcsim; `journal`: the damage formula against the fight; `bench`: speed; `prove`: the proof |
 
