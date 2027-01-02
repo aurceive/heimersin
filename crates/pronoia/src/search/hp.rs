@@ -97,6 +97,15 @@ pub fn own(m: &Measure, src: &str, guess: Option<f64>) -> SimResult<(Measure, St
     Ok((Measure { hp: Hp::Pool(hp), ..m.clone() }, m.stats_of(all.into_iter().map(|p| p.out).collect())))
 }
 
+/// The DPS of a config in the conditions of `m`. An enemy with a pool gets its own HP for every config, [`own`], and the pool
+/// of `m` is the guess; so two configs are compared each with an enemy that lives as long as its fight.
+pub fn stats(m: &Measure, src: &str) -> SimResult<Stats> {
+    match m.hp {
+        Hp::Full => Ok(m.stats(&m.fight(src)?)),
+        Hp::Pool(x) => Ok(own(m, src, x.is_finite().then_some(x))?.1),
+    }
+}
+
 /// Something in the team looks at the HP of the enemy: seen in one fight.
 pub fn matters(m: &Measure, src: &str) -> SimResult<bool> {
     let m = Measure { hp: Hp::Pool(f64::INFINITY), ..m.clone() };
