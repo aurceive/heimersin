@@ -9,9 +9,9 @@ use std::cell::RefCell;
 use base::data::{Base, Calc, Rotation};
 use base::rules::{Energy, Level};
 use heimersin_app::{eval, meta, model::{Character, Model}};
-use pronoia::build::TeamConfig;
+use pronoia::build::{Art, TeamConfig};
 use pronoia::search::chief::{Chief, Order};
-use pronoia::search::fit::{Scorer, climb};
+use pronoia::search::fit::{Scorer, climb_among};
 use pronoia::search::measure::{Measure, SEARCH_SEED};
 use pronoia::search::{pick, scout};
 use pronoia::search::worker::{Done, Task, Worker};
@@ -41,8 +41,9 @@ pub enum Ask {
     Text(Model),
     /// The variant in a gcsim config (`/api/parse`).
     Parse(String),
-    /// Refit the artifact stats of a team to its rotation, as `artsearch` does.
-    Refit { model: Model, lag: (i32, i32) },
+    /// Refit the artifact stats of a team to its rotation, as `artsearch` does; with `who` only those of one character, and with
+    /// `hold` the main stats stay.
+    Refit { model: Model, lag: (i32, i32), #[serde(default)] who: Option<String>, #[serde(default)] hold: bool },
     /// The best artifacts for one character of the model out of `items`; the sets are those the model says. `most` is how
     /// many fives to play at every step when the formula cannot tell.
     Pick { model: Model, lag: (i32, i32), who: String, items: Vec<pick::Item>, #[serde(default)] start: Option<pick::Five>, most: usize },
@@ -68,14 +69,19 @@ fn fights(lag: (i32, i32)) -> Measure {
 }
 
 /// The best stats the climb finds for this rotation.
-fn refit(m: &Model, lag: (i32, i32)) -> Result<Model, String> {
+fn refit(m: &Model, lag: (i32, i32), who: Option<&str>, hold: bool) -> Result<Model, String> {
     let src = m.text()?;
     let fights = eval::conditions(fights(lag), m, &src)?;
-    let (team, mut arts) = TeamConfig::mixed(&src);
-    climb(&Scorer::new(&fights, &team, &arts)?, &mut arts, &vec![None; m.characters.len()], &mut |_, _, _| {});
+    let (mut team, mut arts) = TeamConfig::mixed(&src);
+    for (i, h) in m.characters.iter().enumerate().filter(|(_, h)| who.is_some_and(|w| h.key != w)) {
+        team.fixed[i].get_or_insert(format!("{} stays", h.key));
+    }
+    let mains = |a: &Art| (a.sands, a.goblet, a.circlet);
+    let from: Vec<_> = arts.iter().map(mains).collect();
+    climb_among(&Scorer::new(&fights, &team, &arts)?, &mut arts, &|c, a| !hold || mains(a) == from[c]);
     let mut x = Model { hp: m.hp, ..Model::parse(&team.text(&arts))? };
-    // real artifacts stay, together with the standard ones kept beside them
-    for (x, h) in x.characters.iter_mut().zip(&m.characters).filter(|(_, h)| h.own.is_some()) {
+    // real artifacts stay, together with the standard ones kept beside them, and so does whoever is not fitted
+    for (x, h) in x.characters.iter_mut().zip(&m.characters).filter(|(_, h)| h.own.is_some() || who.is_some_and(|w| h.key != w)) {
         *x = h.clone();
     }
     Ok(x)
@@ -133,7 +139,7 @@ impl State {
             Ask::Eval(t) => json!(t.items.iter().map(|m| eval::score(m, &t).map_or_else(|e| json!({"error": e}), |s| json!(s))).collect::<Vec<_>>()),
             Ask::Text(m) => json!({"text": m.text()?}),
             Ask::Parse(t) => json!(Model::parse(&t)?),
-            Ask::Refit { model, lag } => json!(refit(&model, lag)?),
+            Ask::Refit { model, lag, who, hold } => json!(refit(&model, lag, who.as_deref(), hold)?),
             Ask::Pick { model, lag, who, items, start, most } => {
                 let h = model.characters.iter().find(|h| h.key == who).ok_or(format!("{who}: no such character"))?;
                 let need: Vec<(String, usize)> = h.sets.iter().map(|p| (p.key.clone(), p.count.clamp(0, 5) as usize)).collect();
@@ -249,6 +255,14 @@ mod tests {
         assert_eq!((&fit["rounds"], &fit["characters"][0]["weapon"], &fit["characters"][0]["sets"]), (&model["rounds"], &model["characters"][0]["weapon"], &model["characters"][0]["sets"]));
         let both = ask(json!({"eval": {"items": [worse, fit], "lag": [0, 10], "rolls": 100, "detail": false}}));
         assert!(both[1]["mean"].as_f64() > both[0]["mean"].as_f64(), "{both}");
+        // one character, with other main stats that stay
+        let who = worse["characters"][0]["key"].clone();
+        worse["characters"][0]["sands"] = json!("er");
+        worse["characters"][0]["free"] = json!([2, 2, 2, 2, 2, 2, 2, 2, 2, 2]);
+        let one = ask(json!({"refit": {"model": worse, "lag": [0, 10], "who": who, "hold": true}}));
+        assert_eq!(one["characters"][1], worse["characters"][1]);
+        assert_eq!(one["characters"][0]["sands"], "er");
+        assert_ne!(one["characters"][0]["free"], worse["characters"][0]["free"], "{one}");
     }
 
     /// Real artifacts and levels: they survive a config, change the damage, and refitting touches only the others.
