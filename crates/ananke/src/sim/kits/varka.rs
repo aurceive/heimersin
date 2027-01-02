@@ -1,10 +1,10 @@
 //! Варка (анемо, двуручный меч): «Буря и натиск» — обычные и заряженные атаки двумя стихиями, особый
-//! навык с двумя зарядами вместо навыка, стаки от рассеивания. Only the first constellation is made.
+//! навык с двумя зарядами вместо навыка, стаки от рассеивания.
 
 use crate::num::{Num, num};
 use std::collections::BTreeMap;
 
-use super::{PLAYER, abil_info, abil_info_offset, attack_info_windup, normal_cancel, pt, set, table};
+use super::{PLAYER, abil_info, abil_info_offset, attack_info_windup, normal_cancel, one_stat, pt, set, table};
 use crate::sim::action::{ActionInfo, Frames};
 use crate::sim::character::{KResult, Kit};
 use crate::sim::combat::{AttackInfo, AttackPattern, CbFn, cb};
@@ -34,6 +34,10 @@ const SKILL_KEY: &str = "sturm-und-drang";
 const PARTICLE_ICD_KEY: &str = "varka-particle-icd";
 const A4_KEY: &str = "varka-a4-stacks";
 const A4_ICD_KEY: &str = "varka-a4-icd";
+/// C6: for three seconds after a special skill an Azure Devour costs nothing, and the other way round.
+const C6_DEVOUR_KEY: &str = "varka-c6-free-charge";
+const C6_SKILL_KEY: &str = "varka-c6-free-skill";
+const C6_DUR: i32 = 3 * 60;
 const SKILL_HITMARK: i32 = 40;
 const FOUR_WINDS_CD: i32 = 11 * 60;
 const FOUR_WINDS_HITMARK: [i32; 2] = [34, 43];
@@ -83,9 +87,6 @@ fn burst_frames() -> Frames {
 
 pub fn new(sim: &mut Sim, c: usize, p: &BTreeMap<String, i64>) -> SimResult<()> {
     let ch = &mut sim.chars[c];
-    if ch.cons > 1 {
-        return Err("varka c2+ is not implemented yet".into());
-    }
     ch.energy_max = 60.0;
     ch.normal_hit_num = 5;
     ch.skill_con = 3;
@@ -121,6 +122,51 @@ fn a1_mult(sim: &Sim, c: usize) -> f64 {
 /// C1: the first special skill or Azure Devour after the skill deals twice the damage.
 fn c1_mult(sim: &mut Sim, c: usize) -> f64 {
     if std::mem::take(&mut st_of(sim, c).c1_extra) { 2.0 } else { 1.0 }
+}
+
+/// C2: a special skill or Azure Devour comes with one more strike.
+fn c2_strike(sim: &mut Sim, c: usize) {
+    if sim.chars[c].cons < 2 {
+        return;
+    }
+    let mut ai = blunt(c, "Varka C2", tag::NONE, 20.0, Element::Anemo);
+    ai.durability = 0.0;
+    ai.mult = num(8.0);
+    let ap = sim.combat.circle_on_target(PLAYER, None, 7.0);
+    sim.queue_attack(ai, ap, 10, 10, vec![]);
+}
+
+/// C4: a swirl by Varka gives the party Anemo DMG and DMG of the swirled element.
+fn c4_init(sim: &mut Sim, c: usize) {
+    for (ev, ele) in [
+        (Ev::SwirlPyro, Element::Pyro),
+        (Ev::SwirlHydro, Element::Hydro),
+        (Ev::SwirlElectro, Element::Electro),
+        (Ev::SwirlCryo, Element::Cryo),
+        (Ev::StellarSwirl, Element::Cryo),
+    ] {
+        sim.subscribe(ev, "varka-c4", (c, ele), |sim, a, &(c, ele)| {
+            let Args::Hit { target, atk } = a else { return };
+            if target.kind() != TargetKind::Enemy || atk.info.actor != c {
+                return;
+            }
+            for e in [Element::Anemo, ele] {
+                let stat = e.dmg_stat().unwrap();
+                for i in 0..sim.chars.len() {
+                    sim.add_mod(i, Mod::stat_const(&format!("varka-c4-{}", e.name()), 10 * 60, Some(stat), one_stat(stat, 0.2)).hitlag());
+                }
+            }
+        });
+    }
+}
+
+/// The next Azure Devour (or special skill) is the free one of C6.
+fn c6_free(sim: &Sim, c: usize, key: &str) -> bool {
+    sim.chars[c].cons >= 6 && sim.status_active(c, key)
+}
+
+fn can_devour(sim: &Sim, c: usize) -> bool {
+    special(sim, c) && (sim.raw_charges(c, Action::SpecialSkill) > 0 || c6_free(sim, c, C6_DEVOUR_KEY))
 }
 
 fn a1_update(sim: &mut Sim, c: usize) {
@@ -194,7 +240,22 @@ impl Varka {
             let ap = sim.combat.circle_on_target(PLAYER, None, 6.5);
             sim.queue_attack(ai, ap, FOUR_WINDS_HITMARK[i], FOUR_WINDS_HITMARK[i], vec![]);
         }
-        sim.queue_char_task(c, c, |sim, &c| sim.set_cd(c, Action::SpecialSkill, FOUR_WINDS_CD), 39);
+        if c6_free(sim, c, C6_SKILL_KEY) {
+            sim.delete_mod(c, C6_SKILL_KEY);
+        } else {
+            sim.queue_char_task(
+                c,
+                c,
+                |sim, &c| {
+                    sim.set_cd(c, Action::SpecialSkill, FOUR_WINDS_CD);
+                    if sim.chars[c].cons >= 6 {
+                        sim.add_status(c, C6_DEVOUR_KEY, C6_DUR, true);
+                    }
+                },
+                39,
+            );
+        }
+        c2_strike(sim, c);
         let f = special_frames();
         Ok(abil_info(f, f[Action::Burst as usize], AnimState::Skill))
     }
@@ -216,7 +277,15 @@ impl Varka {
             let ap = sim.combat.circle_on_target(PLAYER, Some(pt(0.0, 1.0)), 3.0);
             sim.queue_attack(ai, ap, DEVOUR_HITMARKS[i], DEVOUR_HITMARKS[i], vec![]);
         }
-        sim.set_cd(c, Action::SpecialSkill, FOUR_WINDS_CD);
+        if c6_free(sim, c, C6_DEVOUR_KEY) {
+            sim.delete_mod(c, C6_DEVOUR_KEY);
+        } else {
+            sim.set_cd(c, Action::SpecialSkill, FOUR_WINDS_CD);
+            if sim.chars[c].cons >= 6 {
+                sim.add_status(c, C6_SKILL_KEY, C6_DUR, true);
+            }
+        }
+        c2_strike(sim, c);
         Ok(abil_info_offset(devour_frames(), DEVOUR_HITMARKS[3], windup, AnimState::ChargeAttack))
     }
 
@@ -313,6 +382,16 @@ impl Kit for Varka {
             Some(m)
         });
         sim.add_mod(c, m);
+        if sim.chars[c].cons >= 4 {
+            c4_init(sim, c);
+        }
+        if sim.chars[c].cons >= 6 {
+            // gcsim keeps this after the stacks are gone; the text ties it to them (ported.md, Г111)
+            let m = Mod::stat("varka-c6-cdmg", -1, Some(st::ANEMOP), c, |sim, &c| {
+                sim.status_active(c, A4_KEY).then(|| one_stat(st::CD, state(sim, c).a4_stacks as f64 * 0.2))
+            });
+            sim.add_mod(c, m);
+        }
         Ok(())
     }
 
@@ -341,7 +420,7 @@ impl Kit for Varka {
 
     fn charge(&self, sim: &mut Sim, c: usize, _p: &Params) -> KResult<ActionInfo> {
         let on = sim.status_active(c, SKILL_KEY);
-        if special(sim, c) && sim.raw_charges(c, Action::SpecialSkill) > 0 {
+        if can_devour(sim, c) {
             return self.azure_devour(sim, c);
         }
         let windup = charge_windup(sim);
@@ -424,7 +503,7 @@ impl Kit for Varka {
 
     fn action_ready(&self, sim: &mut Sim, c: usize, a: Action, p: &Params) -> (bool, Failure) {
         if a == Action::Skill && special(sim, c) {
-            let ok = sim.raw_charges(c, Action::SpecialSkill) > 0;
+            let ok = sim.raw_charges(c, Action::SpecialSkill) > 0 || c6_free(sim, c, C6_SKILL_KEY);
             return (ok, if ok { Failure::None } else { Failure::SkillCd });
         }
         sim.default_action_ready(c, a, p)
@@ -432,7 +511,7 @@ impl Kit for Varka {
 
     fn action_stam(&self, sim: &Sim, c: usize, a: Action, _p: &Params) -> f64 {
         if a == Action::Charge {
-            return if special(sim, c) && sim.raw_charges(c, Action::SpecialSkill) > 0 { 0.0 } else { 50.0 };
+            return if can_devour(sim, c) { 0.0 } else { 50.0 };
         }
         sim.default_action_stam(c, a)
     }
