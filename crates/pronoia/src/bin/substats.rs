@@ -57,99 +57,117 @@ impl<'a> Job<'a> {
         let mains: Vec<String> = self.mains.iter().map(|m| format!("{m}={}", main_value(m))).collect();
         let subs: Vec<String> = SUBS.iter().zip(free).map(|((k, r), n)| format!("{k}={r}*{}", self.fixed + n)).collect();
         let stats = format!("{who} add stats {}={} {}={} {};\n{who} add stats {};", FLOWER.0, FLOWER.1, PLUME.0, PLUME.1, mains.join(" "), subs.join(" "));
-        let at = self.lines.iter().position(|l| l.contains(" char ")).expect("a character") + 1;
+        // after the line of the character itself: a character takes their place in the team where the config first names them
+        let at = self.lines.iter().position(|l| l.trim_start().starts_with(&format!("{who} char "))).expect("the character") + 1;
         [&self.lines[..at], &[&stats], &self.lines[at..]].concat().join("\n") + "\n"
     }
 
     /// The rolls that no other single move improves, nor several rolls moved into energy recharge at once, for the measure `m`.
     fn climb(&self, m: &Measure) -> Result<Rolls, String> {
         let er = sub("er").expect("er");
-        let mut free = Rolls::default();
-        for k in ["cr", "cd", "atk%", "atk", "em", "hp%", "hp", "def%", "def", "er"].iter().cycle().map(|k| sub(k).expect("substat")) {
-            if free.iter().sum::<u8>() == self.total {
+        let order = ["cr", "cd", "atk%", "atk", "em", "hp%", "hp", "def%", "def", "er"].map(|k| sub(k).expect("substat"));
+        let bursts = self.lines.iter().any(|l| l.trim_start().starts_with(&format!("{} ", self.who)) && l.contains("burst"));
+        // Rolls in everything, and crit first: crit rate and crit DMG need each other, so from a few rolls of both the search goes to ATK.
+        // The second start has the burst ready from the beginning: in a slower fight other stats are better.
+        let (mut even, mut crit) = (Rolls::default(), Rolls::default());
+        for &k in order.iter().cycle() {
+            if even.iter().sum::<u8>() == self.total {
                 break;
             }
-            free[k] += (free[k] < self.caps[k]) as u8;
+            even[k] += (even[k] < self.caps[k]) as u8;
         }
-        let text = self.text(&free);
+        if bursts {
+            crit[er] = self.caps[er].min(self.total);
+        }
+        for &k in order[..2].iter().cycle().take(2 * self.total as usize).chain(&order[2..9]) {
+            if crit.iter().sum::<u8>() < self.total {
+                crit[k] += (crit[k] < self.caps[k]) as u8;
+            }
+        }
+        let text = self.text(&even);
         let names = gear::characters(&text);
         let c = names.iter().position(|n| n == self.who).ok_or("no such character")?;
         let by_cr = gear::worn(&text, self.who, "weapon").is_some_and(|w| w.starts_with("favonius") || w.starts_with("royal"));
-        let base = build(&text)?;
-        let from = free;
         let at = SUBS.map(|(k, _)| c * FULL_STATS + Stat::from_name(k).expect("stat").0 as usize);
-        let stats = |free: &Rolls| -> Build {
+        let stats = |(base, from): &(Build, Rolls), free: &Rolls| -> Build {
             let mut b = base.clone();
             (0..10).for_each(|i| b[at[i]] += SUBS[i].1 * (free[i] as f64 - from[i] as f64));
             b
         };
         // the course of the fight depends on the energy recharge, and on the critical rate with Favonius and Royal weapons
-        let mut known: HashMap<(u8, u8), Arc<Journal>> = HashMap::new();
+        // Every record keeps its own build: a recharge counted from another build may differ in the last bit, and the record refuses it.
+        let mut known: HashMap<(u8, u8), (Arc<Journal>, (Build, Rolls))> = HashMap::new();
         let mut score = |free: &Rolls| -> Result<f64, String> {
             let key = (free[er], if by_cr { free[sub("cr").expect("cr")] } else { 0 });
-            let b = stats(free);
             let mut buf = Vec::new();
-            if let Some(v) = known.get(&key).and_then(|j| j.mean(&b, &mut buf)) {
+            if let Some(v) = known.get(&key).and_then(|(j, own)| j.mean(&stats(own, free), &mut buf)) {
                 return Ok(v);
             }
-            let old: Vec<Arc<Journal>> = known.values().cloned().collect();
-            let j = Arc::new(Journal::reusing(m, &self.text(free), &old)?);
+            let old: Vec<Arc<Journal>> = known.values().map(|x| x.0.clone()).collect();
+            let text = self.text(free);
+            let (j, b) = (Arc::new(Journal::reusing(m, &text, &old)?), build(&text)?);
             let v = j.mean(&b, &mut buf).unwrap_or(FAILED);
-            known.insert(key, j);
+            known.insert(key, (j, (b, *free)));
             Ok(v)
         };
-        let bursts = self.lines.iter().any(|l| l.trim_start().starts_with(&format!("{} ", self.who)) && l.contains("burst"));
-        let mut cur = score(&free)?;
-        loop {
-            let mut best = (cur * (1.0 + 1e-9), free);
-            // energy recharge plays new fights, so it is tried only when nothing else helps
-            for with_er in [false, true] {
-                for (i, j) in (0..100).map(|x| (x / 10, x % 10)).filter(|&(i, j)| i != j && (i == er || j == er) == with_er) {
-                    if free[i] == 0 || free[j] >= self.caps[j] {
-                        continue;
-                    }
-                    let mut x = free;
-                    x[i] -= 1;
-                    x[j] += 1;
-                    let v = score(&x)?;
-                    if v > best.0 || cur == FAILED && v > cur {
-                        best = (v, x);
-                    }
-                }
-                if best.1 != free {
-                    break;
-                }
-            }
-            // the burst comes a rotation earlier only after several rolls of energy recharge at once: one more roll gives nothing, and the
-            // search would stop below the threshold
-            if best.1 == free && bursts {
-                let mut x = free;
-                for e in free[er] + 1..=self.caps[er] {
-                    // the roll that costs the least in the same fight
-                    let mut less: Option<(f64, Rolls)> = None;
-                    for i in (0..10).filter(|&i| i != er && x[i] > 0) {
-                        let mut y = x;
-                        y[i] -= 1;
-                        let v = score(&y)?;
-                        if less.is_none_or(|l| v > l.0) {
-                            less = Some((v, y));
+        let mut top: Option<(f64, Rolls)> = None;
+        for mut free in [even, crit] {
+            let mut cur = score(&free)?;
+            loop {
+                let mut best = (cur * (1.0 + 1e-9), free);
+                // energy recharge plays new fights, so it is tried only when nothing else helps
+                for with_er in [false, true] {
+                    for (i, j) in (0..100).map(|x| (x / 10, x % 10)).filter(|&(i, j)| i != j && (i == er || j == er) == with_er) {
+                        if free[i] == 0 || free[j] >= self.caps[j] {
+                            continue;
+                        }
+                        let mut x = free;
+                        x[i] -= 1;
+                        x[j] += 1;
+                        let v = score(&x)?;
+                        if v > best.0 || cur == FAILED && v > cur {
+                            best = (v, x);
                         }
                     }
-                    let Some((_, y)) = less else { break };
-                    x = y;
-                    let mut full = x;
-                    full[er] = e;
-                    let v = score(&full)?;
-                    if v > best.0 || cur == FAILED && v > cur {
-                        best = (v, full);
+                    if best.1 != free {
+                        break;
                     }
                 }
+                // the burst comes a rotation earlier only after several rolls of energy recharge at once: one more roll gives nothing, and the
+                // search would stop below the threshold
+                if best.1 == free && bursts {
+                    let mut x = free;
+                    for e in free[er] + 1..=self.caps[er] {
+                        // the roll that costs the least in the same fight
+                        let mut less: Option<(f64, Rolls)> = None;
+                        for i in (0..10).filter(|&i| i != er && x[i] > 0) {
+                            let mut y = x;
+                            y[i] -= 1;
+                            let v = score(&y)?;
+                            if less.is_none_or(|l| v > l.0) {
+                                less = Some((v, y));
+                            }
+                        }
+                        let Some((_, y)) = less else { break };
+                        x = y;
+                        let mut full = x;
+                        full[er] = e;
+                        let v = score(&full)?;
+                        if v > best.0 || cur == FAILED && v > cur {
+                            best = (v, full);
+                        }
+                    }
+                }
+                if best.1 == free {
+                    break;
+                }
+                (cur, free) = best;
             }
-            if best.1 == free {
-                return Ok(free);
+            if top.is_none_or(|t| cur > t.0) {
+                top = Some((cur, free));
             }
-            (cur, free) = best;
         }
+        Ok(top.expect("two starts").1)
     }
 }
 
