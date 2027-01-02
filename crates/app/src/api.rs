@@ -158,6 +158,7 @@ impl App {
                 let (file, id) = (|f: &str| self.store.root.join("base").join(f), arg.strip_prefix("id="));
                 let mut t = json!(base::trials::read(&file("trials.json"))?.iter().find(|t| Some(t.team.as_str()) == id));
                 if t.is_object() {
+                    t["raises"] = json!(base::raises::read(&file("raises.json"))?.iter().find(|p| Some(p.team.as_str()) == id));
                     t["pulls"] = json!(base::pulls::read(&file("pulls.json"))?.iter().find(|p| Some(p.team.as_str()) == id));
                 }
                 Ok(t)

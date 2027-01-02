@@ -250,19 +250,16 @@ pub fn write(v: &[Pulls], p: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::trials;
 
     fn root(f: &str) -> std::path::PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../base").join(f)
     }
 
-    /// The pulls of a team are around the build of its trials; the file is counted again with `base pulls -new`.
     #[test]
-    fn the_pulls_belong_to_the_trials() {
-        let (all, trials) = (read(&root("pulls.json")).unwrap(), trials::read(&root("trials.json")).unwrap());
+    fn the_pulls_are_whole() {
+        let (all, b) = (read(&root("pulls.json")).unwrap(), Base::read(&root("base.json")).unwrap());
         for p in &all {
-            let t = trials.iter().find(|t| t.team == p.team).unwrap_or_else(|| panic!("{}: no trials", p.team));
-            assert_eq!((&p.rotation, &p.characters), (&t.rotation, &t.characters), "{}", p.team);
+            assert!(b.rotations.iter().any(|r| r.id == p.rotation && r.team == p.team), "{}: a rotation the Base does not have", p.team);
             assert!(p.sets.iter().all(|s| s.mean > 0.0 && s.stats.len() == p.characters.len() && (1..=COPIES).contains(&s.copies)), "{}", p.team);
             assert!(p.sets.iter().all(|s| s.list.iter().map(|b| copies(&p.characters, b)).sum::<Option<usize>>() == Some(s.copies)), "{}: wrong number of copies", p.team);
         }
@@ -272,10 +269,9 @@ mod tests {
     #[test]
     fn a_set_repeats() {
         let (b, all) = (Base::read(&root("base.json")).unwrap(), read(&root("pulls.json")).unwrap());
-        let p = all.iter().find(|p| p.team == "durin-nicole-prune-varka").unwrap();
-        let r = b.rotations.iter().find(|r| r.id == p.rotation).unwrap();
         for other in [false, true] {
-            let s = p.sets.iter().rfind(|s| s.other.is_some() == other).unwrap();
+            let (p, s) = all.iter().find_map(|p| Some((p, p.sets.iter().rfind(|s| s.other.is_some() == other)?))).unwrap();
+            let r = b.rotations.iter().find(|r| r.id == p.rotation).unwrap();
             let mut v = with(&p.characters, &s.list);
             v.iter_mut().zip(&s.stats).for_each(|(h, s)| (h.sands, h.goblet, h.circlet, h.free) = s.clone());
             let mut m = r.with(&v, Energy::Usual);

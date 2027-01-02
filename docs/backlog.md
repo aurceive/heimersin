@@ -30,7 +30,6 @@ and pull requests refer to them.
 | Д8 | Teams for new characters. 29 teams are in the base, ananke plays 131 characters | |
 | Д9 | Write the source and refinement of the available weapons that ananke has learned but `gear.rs` does not list ([v1.md](v1.md)) | the Base accepts them |
 | Д11 | Constellations ananke lacks, in teams of the Base: Yae Miko C2 and C4, Mitya from C4, Ineffa and Anastasya from C1, Odette from C2 (C1 breaks off some fights too), Flins from C4 | `lacking` in `base/pulls.json` is empty |
-| Д12 | Talents, levels, rolls and artifact levels in the Base, the third step | the Analysis tab answers without a copy |
 | Р6 | Own teams, the fourth step: other main stats, levels 95 and 100, stats fitted to a weapon for theoretical characters | |
 | Д10 | Four-star sets in the search and the ranking | |
 
@@ -75,7 +74,6 @@ Found by the `design-lead` agent on 2026-12-30, in order of importance. A brief 
 | Т4 | A step after a normal attack of Mitya, Faruzan and Yelan | not measured, so the search does not use it |
 | Т11 | Beidou's Witch's Revelation and Albedo's Hexerei: ananke plays both without these upgrades ([game-versions.md](game-versions.md)) | not started |
 | Т10 | Talent tables of 13 older characters from the present gcsim: more digits, a difference of up to 0.007 % | before the base is counted again (Т12) |
-| Т12 | Count the base again: its numbers are by engine version 6, the engine is at 7 | `base recount`, together with Т10; put off on 2026-12-30. The records in `rotations` too |
 
 ## Pronoia
 

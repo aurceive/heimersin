@@ -58,6 +58,7 @@ An action is one click, tap or file choice. Scrolling and typing are not counted
 | 47 | See what to pull for in a Base team: constellations and weapons of everyone together | the Analysis tab in the Base | 0; 1 for the runners-up |
 | 48 | See what each constellation of a character gives a Base team | the character's tab in the Base | 0 |
 | 49 | Take a Base team with these purchases, their stats and rotation | the Analysis tab in the Base | 1: Copy to My teams with it |
+| 50 | See what talents, levels and better artifacts give a character of a Base team | the character's tab in the Base | 0 |
 
 Not counted yet: what to farm for a character, and comparing two variants of one team.
 

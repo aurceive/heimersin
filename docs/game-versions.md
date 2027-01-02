@@ -61,7 +61,6 @@ When a beta is released, the builds that no calculation uses can be removed toge
 
 - **Choosing the version on the page.** There is only one version so far. A config or a team file with a version keeps it.
 - **Base stats that depend on the version.** They are read by the key of the character in `src/stats.rs`; make it with the first such change.
-- **Counting the base again after a release** for the teams that changed: `base recount` repeats every calculation by its own version of the game.
 
 ## Why
 

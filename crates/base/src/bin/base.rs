@@ -5,9 +5,10 @@
 //! - `base more [team …]` — calculate what the best baseline build of each team has not been tried with yet, one weapon or set at a
 //!   time: needed after ananke learns new gear;
 //! - `base trials [-new] [-short] [team …]` — count every weapon outside the baseline and other main stats around the best build of each team
-//!   (`base/trials.json`); `-new` leaves out the teams whose best build and version have not changed;
+//!   (`base/trials.json`); `-new` leaves out the teams that have them;
 //!   `-short` fits the whole team only for the best weapons, for teams that are slow to count;
 //! - `base pulls [-new] [team …]` — the best use of one to six five-star copies for each team (`base/pulls.json`), after `trials`;
+//! - `base raises [-new] [team …]` — what talents, levels and artifacts are worth in each team (`base/raises.json`), after `trials`;
 //! - `base best team [-dry]` — print the config of the best baseline calculation of the team (`-dry` — without energy);
 //! - `base merge` — перенести досчитанное на странице (`base/added.json`) в общую базу, повторив каждый расчёт;
 //! - `base recount [team …]` — count the calculations of earlier versions of ananke again with the same builds; with teams (ids like
@@ -22,7 +23,7 @@ use base::count::{calc, count, measure, play, repeat};
 use base::data::{Base, Calc, Rotation};
 use base::plan::{Job, next, run};
 use base::model::Model;
-use base::{pulls, rules, trials};
+use base::{pulls, raises, rules, trials};
 use pronoia::search::measure::{Measure, SEARCH_SEED};
 use pronoia::search::polish::even;
 use pronoia::search::ranking::{changes, ranking};
@@ -45,6 +46,7 @@ fn main() {
         Some("more") => more(&args[1..]),
         Some("trials") => try_all(&args[1..]),
         Some("pulls") => pull_all(&args[1..]),
+        Some("raises") => raise_all(&args[1..]),
         Some("best") => best(&args[1..]),
         Some("check") => check(),
         Some("recount") => recount(&args[1..]),
@@ -117,14 +119,11 @@ fn try_all(args: &[String]) {
     let only: Vec<&String> = args.iter().filter(|a| !a.starts_with('-')).collect();
     all.retain(|t| b.teams().contains(&t.team.as_str()));
     for team in b.teams().into_iter().filter(|t| only.is_empty() || only.iter().any(|o| o == t)) {
-        let Some(from) = trials::start(&b, team) else { continue };
-        let same = |t: &trials::Trials| t.team == team && t.version == ananke::VERSION && t.rotation == from.rotation && t.characters == from.characters;
-        let t = Instant::now();
-        let old = all.iter().find(|t| new && same(t)).cloned();
-        if old.as_ref().is_some_and(|t| t.played == trials::others(&b, t)) {
+        if new && all.iter().any(|t| t.team == team) || trials::start(&b, team).is_none() {
             continue;
         }
-        let mut v = old.unwrap_or_else(|| trials::run(&b, team, short).unwrap_or_else(|e| panic!("{team}: {e}")));
+        let t = Instant::now();
+        let mut v = trials::run(&b, team, short).unwrap_or_else(|e| panic!("{team}: {e}"));
         trials::replay(&b, &mut v).unwrap_or_else(|e| panic!("{team}: {e}"));
         println!("{team}: {:.0}, weapons {}, main stats {}, {:.0} s", v.mean, v.weapons.len(), v.mains.len(), t.elapsed().as_secs_f64());
         all.retain(|t| t.team != team);
@@ -142,7 +141,7 @@ fn pull_all(args: &[String]) {
     let only: Vec<&String> = args.iter().filter(|a| !a.starts_with('-')).collect();
     out.retain(|p| all.iter().any(|t| t.team == p.team));
     for t in all.iter().filter(|t| only.is_empty() || only.iter().any(|o| **o == t.team)) {
-        if new && out.iter().any(|p| p.team == t.team && p.version == ananke::VERSION && p.rotation == t.rotation && p.characters == t.characters) {
+        if new && out.iter().any(|p| p.team == t.team) {
             continue;
         }
         let from = Instant::now();
@@ -152,6 +151,27 @@ fn pull_all(args: &[String]) {
         out.push(v);
         out.sort_by(|a, b| a.team.cmp(&b.team));
         pulls::write(&out, path).expect("write");
+    }
+}
+
+fn raise_all(args: &[String]) {
+    let (b, path) = (Base::read(Path::new(FILE)).expect("base"), Path::new("base/raises.json"));
+    let all = trials::read(Path::new("base/trials.json")).expect("trials");
+    let mut out = if path.exists() { raises::read(path).expect("raises") } else { vec![] };
+    let new = args.iter().any(|a| a == "-new");
+    let only: Vec<&String> = args.iter().filter(|a| !a.starts_with('-')).collect();
+    out.retain(|p| all.iter().any(|t| t.team == p.team));
+    for t in all.iter().filter(|t| only.is_empty() || only.iter().any(|o| **o == t.team)) {
+        if new && out.iter().any(|p| p.team == t.team) {
+            continue;
+        }
+        let from = Instant::now();
+        let v = raises::run(&b, t).unwrap_or_else(|e| panic!("{}: {e}", t.team));
+        println!("{}: {:.0}, rows {}, {:.0} s", t.team, v.mean, v.rows.len(), from.elapsed().as_secs_f64());
+        out.retain(|p| p.team != t.team);
+        out.push(v);
+        out.sort_by(|a, b| a.team.cmp(&b.team));
+        raises::write(&out, path).expect("write");
     }
 }
 
