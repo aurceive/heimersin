@@ -404,7 +404,7 @@ let morePulls = false;
 /** The best use of one to six five-star copies, counted in advance. */
 function pullsCard(s, tries, why) {
   const p = tries?.pulls, base = p?.mean, sets = p?.sets.filter(x => x.mean > base) || [], top = Math.max(1, ...sets.map(x => x.mean)) - base, list = p?.characters;
-  const what = b => h('a', {class: 'pull', href: link(`base/${s.id}/${teamKey(list[b.who].key)}`)}, face(teamKey(list[b.who].key), 'round'), b.weapon ? h('span', {}, weapon(b.weapon[0]).name, ' ', h('span', {class: 'dim num'}, `R${b.weapon[1]}`)) : h('b', {}, T('C{0}', b.cons)));
+  const what = b => h('a', {class: 'pull', href: link(`base/${s.id}/${teamKey(list[b.who].key)}`)}, face(teamKey(list[b.who].key), 'round'), h('span', {class: 'unseen'}, character(teamKey(list[b.who].key)).name, ' '), b.weapon ? h('span', {}, weapon(b.weapon[0]).name, ' ', h('span', {class: 'dim num'}, `R${b.weapon[1]}`)) : h('b', {}, T('C{0}', b.cons)));
   const line = (x, more) => h('div', {class: 'pull-row' + (more ? ' runner' : '')}, h('span', {class: 'num dim'}, more ? '' : '×' + x.copies), h('span', {class: 'row'}, x.list.map(what), x.other && h('span', {class: 'dim small'}, T('another rotation'))), h('b', {class: 'num good', title: int(x.mean) + ' DPS'}, signed(x.mean / base - 1)),
     tool('copy', T('Copy to My teams with it'), guard(() => takePulls(s, p, x))), !more && h('i', {class: 'bar', style: `width:${(x.mean - base) / top * 100}%`}));
   const rows = [1, 2, 3, 4, 5, 6].map(n => sets.filter(x => x.copies === n).slice(0, 3)).filter(v => v.length);
@@ -434,14 +434,14 @@ function levelsCard(tries, k, why) {
   const of = (kind, f = () => true) => mine.filter(x => whatOf(x)[0] === kind && f(whatOf(x)[1])).map(x => [whatOf(x)[1], x]), gear = of('gear').map(([v, x]) => [T(GEAR_LEVELS.find(([l]) => l === v[0])[1]), v[0] === ROLLS ? null : x]); // the team wears good ones
   if (!p && !why) return false;
   return h('section', {class: 'card stack'}, h('h2', {}, T('Talents, levels and artifacts')), mine.length ? [h('p', {class: 'dim small'}, T('The DPS of the team with one thing changed. Now the talents are at 10, the levels at 90, the artifacts good.')),
-    h('div', {class: 'tries'}, Object.values(TALENTS).map((name, n) => row(T(name), of('talent', v => v[0] === n).map(([v, x]) => [v[1], x]))), row(T('Level'), of('level')), row(T('Weapon level'), of('arm')), row(T('Artifacts'), gear))] : empty(why));
+    h('div', {class: 'tries'}, Object.values(TALENTS).map((name, n) => row(T(name), of('talent', v => v[0] === n).map(([v, x]) => [v[1], x]))), row(T('Level'), of('level')), row(T('Weapon level'), of('arm')), row(T('Artifacts'), gear)), mine.some(x => !x.mean) && h('p', {class: 'dim small'}, '— ', T('the rotation cannot be played with it, usually for lack of energy'))] : empty(why));
 }
 /** One more average roll of every stat, the best first. */
 function rollsCard(s, tries) {
   const p = tries?.raises, rows = (p?.rows || []).filter(x => whatOf(x)[0] === 'roll' && x.mean / p.mean > 1.0005).sort((a, b) => b.mean - a.mean).slice(0, 12);
   return rows.length > 0 && h('section', {class: 'card stack'}, h('h2', {}, T('What raises the team’s damage')), h('p', {class: 'dim small'}, T('One more average roll of a substat.')), h('div', {class: 'steps-up'}, rows.map(x => {
     const icon1 = whatOf(x)[1], k = teamKey(p.characters[x.who].key);
-    return h('a', {class: 'step', href: link(`base/${s.id}/${k}`), style: tint(k)}, face(k, 'round'), h('span', {class: 'cut'}, statIcon(icon1), ' ', stepName({icon: icon1}), ' ', h('span', {class: 'dim num'}, stepNote({icon: icon1}))), h('b', {class: 'num good'}, signed(x.mean / p.mean - 1)), h('i', {class: 'bar', style: `width:${(x.mean - p.mean) / (rows[0].mean - p.mean) * 100}%`}));
+    return h('a', {class: 'step', href: link(`base/${s.id}/${k}`), style: tint(k)}, face(k, 'round'), h('span', {class: 'unseen'}, character(k).name, ' '), h('span', {class: 'cut'}, statIcon(icon1), ' ', stepName({icon: icon1}), ' ', h('span', {class: 'dim num'}, stepNote({icon: icon1}))), h('b', {class: 'num good'}, signed(x.mean / p.mean - 1)), h('i', {class: 'bar', style: `width:${(x.mean - p.mean) / (rows[0].mean - p.mean) * 100}%`}));
   })));
 }
 /** Main stats of a character in the best build of the team, best first, or `why` there are none. */
@@ -475,7 +475,7 @@ function countBox(s, d, v) {
     c?.error && h('p', {class: 'dim small'}, T('Last error: {0}', c.error)));
 }
 async function tabAnalysis(s, d, v) {
-  let tries = null, why = T('Not calculated for this team yet: constellations and five-star weapons, one to six copies. Copy and ask below counts it on this computer.');
+  let tries = null, why = T('Not calculated for this team. A copy of it in My teams can count it: Copy and ask below, then What to pull for.');
   try { tries = await baseTrials(s.id); } catch { why = T('The Base did not answer'); }
   const of = d.calcs.filter(c => c.rotation === v.cur.r.id && c.energy === v.energy && levelKey(c.level) === v.level), c = v.cur.c;
   const n = (k, f) => new Set(of.map(x => f(x.characters.find(y => teamKey(y.key) === k)))).size;
