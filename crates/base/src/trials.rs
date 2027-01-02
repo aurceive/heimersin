@@ -102,7 +102,7 @@ pub fn arms(characters: &[Character], c: usize) -> Vec<(&'static str, i64)> {
         .collect()
 }
 
-fn stand(h: &Character) -> Stand {
+pub(crate) fn stand(h: &Character) -> Stand {
     (h.sands.clone(), h.goblet.clone(), h.circlet.clone(), h.free)
 }
 
@@ -111,7 +111,7 @@ fn stand_of(a: &Art) -> Stand {
 }
 
 /// The check by the measure of the Base; zero: the rotation cannot be played.
-fn check(k: &Measure, text: &str) -> Result<f64, String> {
+pub(crate) fn check(k: &Measure, text: &str) -> Result<f64, String> {
     if k.crowded(text)? {
         return Ok(0.0);
     }
@@ -203,10 +203,13 @@ pub fn others(b: &Base, t: &Trials) -> Vec<String> {
     b.rotations.iter().filter(|r| r.team == t.team && r.id != t.rotation).map(|r| r.id.clone()).collect()
 }
 
+/// How far behind on a few rolls a rotation is left out.
+const BEHIND: f64 = 0.04;
+
 /// Play every weapon with the other rotations of the team: a weapon can make another one the better. The stats stay as they were
 /// fitted, so these numbers are a lower bound.
 pub fn replay(b: &Base, t: &mut Trials) -> Result<(), String> {
-    let k = measure();
+    let (k, quick) = (measure(), Measure::new(measure().d, 6).energy(480, 720, 32, SEARCH_SEED));
     t.played = others(b, t);
     let list: Vec<&Rotation> = b.rotations.iter().filter(|r| t.played.contains(&r.id)).collect();
     let ours = &t.characters;
@@ -218,7 +221,12 @@ pub fn replay(b: &Base, t: &mut Trials) -> Result<(), String> {
         for r in &list {
             // the places differ from rotation to rotation; another twin of the Traveler is another character
             let Some(v) = r.order.iter().map(|k| v.iter().find(|h| h.key == *k).cloned()).collect::<Option<Vec<_>>>() else { continue };
-            let mean = check(&k, &r.with(&v, Energy::Usual).text()?)?;
+            let text = r.with(&v, Energy::Usual).text()?;
+            // most are far behind, and a few rolls are enough to see it
+            if quick.stats(&quick.fight(&text)?).mean < w.mean * (1.0 - BEHIND) {
+                continue;
+            }
+            let mean = check(&k, &text)?;
             if mean > w.other.as_ref().map_or(w.mean, |o| o.1) {
                 w.other = Some((r.id.clone(), mean));
             }
@@ -315,12 +323,12 @@ mod tests {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../base").join(f)
     }
 
-    /// Every team has trials around its present best build; the file is counted again with `base trials -new`.
+    /// The trials of a team are around its present best build; the file is counted again with `base trials -new`.
     #[test]
     fn the_trials_belong_to_the_base() {
         let (b, all) = (Base::read(&root("base.json")).unwrap(), read(&root("trials.json")).unwrap());
-        for team in b.teams() {
-            let t = all.iter().find(|t| t.team == team).unwrap_or_else(|| panic!("{team}: no trials"));
+        for t in &all {
+            let team = t.team.as_str();
             let from = start(&b, team).unwrap();
             assert_eq!((&t.rotation, &t.characters), (&from.rotation, &from.characters), "{team}");
             assert_eq!(t.played, others(&b, t), "{team}: a rotation the weapons were not played with");

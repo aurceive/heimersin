@@ -90,11 +90,13 @@ teams could not be compared: one would have a five-star weapon and another would
 - **Main stats:** other sands, goblets and circlets in the best build, with this character's substats fitted to each choice. Every stat is tried alone, then the three best of each artifact
   together. Eight are kept. They are found on 32 rolls, so the order of rows a few tenths of a percent apart means little.
 - **Around what:** the best build of the team at the baseline, with usual energy, in its rotation. Each weapon is then played with the other known rotations of the team too, with the same stats, and the page shows the best;
-  no new rotation is searched for. `-new` does only this part when a team has got a rotation.
+  no new rotation is searched for. A rotation more than 4 % behind on 32 rolls is not played on all of them. `-new` does only this part when a team has got a rotation.
 - **By the same measure,** so a row can be compared with the calculations: 300 check rolls, the delay, the level 105 enemy. The number of `tools/ranking`, which follows gcsim without the delay,
   is another.
 - **Time:** two to nine minutes for a team on four threads (2027-01-02). Teams whose fights depend on their stats all the time, as with Hu Tao or Furina, would take an hour. For them `-short`
   fits only the character who changes the weapon, and the whole team for the ten best weapons and for those that look broken. The rest are marked `alone` and may be worth a little more.
+
+On 2027-01-02 eighteen of the 29 teams have them; the page says so for the others, and `base trials -new` counts the rest.
 
 The code is `crates/base/src/trials.rs`. A test fails when the best build of a team is no longer the one its trials were counted around.
 
