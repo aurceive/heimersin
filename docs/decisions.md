@@ -65,6 +65,10 @@ A trial decision: how a rotation depends on a weapon or a constellation is found
 without Favonius). Without Yae's C1 three rotations of one team all played, kept their order and lost about 16 %. Rotations built
 around a sacrificial weapon were not among them: for those, compare with other rotations of the team.
 
+**Not every swap is like that** (2027-01-02). Without her C1 Hu Tao keeps half of her damage in the old rotation, and a new one gives most of it back. So a swap
+that is not marked as leaving the rotation alone is counted with the best known rotation, and after a short search if it is a constellation
+([journal.md](journal.md#another-rotation-after-a-swap-suit)).
+
 ## The Traveler
 
 One team per element, because players see one character. Aether and Lumine have different frames, so the twin is written in
