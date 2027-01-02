@@ -48,6 +48,7 @@ async function answer(path, body) {
     case '/api/meta': return reference();
     case '/api/teams': return teamIndex();
     case '/api/team': return teamData(new URLSearchParams(arg).get('id'));
+    case '/api/trials': return ready(`/data/trials/${new URLSearchParams(arg).get('id')}.json`);
     case '/api/variants': return {items: kept('own'), bad: []};
     // an endless loop in a rotation would hold the worker forever
     case '/api/eval': return engineAsk({eval: body}, 60);

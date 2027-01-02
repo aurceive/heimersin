@@ -153,13 +153,7 @@ pub fn meta() -> Value {
     let rarity = |m: &HashMap<String, Item>, k: &str| m.get(k).map_or(0, |x| x.rarity);
     let character = |k: &&'static str| json!({"key": k, "name": character_name(k), "en": en(&c.characters, k), "element": c.characters.get(*k).map_or("", |x| x.element.as_str()), "class": class(kits::weapon_class(k)), "rarity": rarity(&c.characters, k)});
     let weapon = |k: &&'static str| {
-        let params = match *k {
-            "serpentspine" => json!({"stacks": 5}),
-            // the leaf that carries the passive is picked up a second after it drops
-            "forestregalia" | "moonpiercer" | "sapwoodblade" => json!({"pickup_delay": 60}),
-            _ => json!({}),
-        };
-        json!({"key": k, "name": name(&c.weapons, k), "en": en(&c.weapons, k), "class": class(equip::weapon_class(k)), "rarity": rarity(&c.weapons, k), "refine": gear::refine(k).unwrap_or(1), "params": params})
+        json!({"key": k, "name": name(&c.weapons, k), "en": en(&c.weapons, k), "class": class(equip::weapon_class(k)), "rarity": rarity(&c.weapons, k), "refine": gear::refine(k).unwrap_or(1), "params": base::trials::usual_params(k)})
     };
     json!({
         "characters": kits::CHARACTERS.iter().map(character).collect::<Vec<_>>(),

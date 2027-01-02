@@ -280,7 +280,7 @@ main:has(.desk-top){padding-top:8px;gap:10px}main:has(.desk-top) .card{padding:1
 span.turn-who,a.turn-who,span.when-head,span.branch-name{display:inline-flex;align-items:center}.look>code{overflow-wrap:anywhere}
 @media(max-width:640px){.desk-dps.row{display:flex;align-items:baseline;justify-content:flex-end}}
 ul.asks{margin:0;padding-left:18px}.desk-head>.chip{flex:none}.desk-head>h1{min-width:0}
-.base-chip{font-size:12px;padding:1px 8px}.rank-line .also{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.from-base>summary{color:var(--dim);font-size:14px}.from-base>div{margin-top:8px}.base-wait{min-height:352px}.base-other{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.base-chip{font-size:12px;padding:1px 8px}.rank-line .cut{white-space:normal}.rank-line .also{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.from-base>summary{color:var(--dim);font-size:14px}.from-base>div{margin-top:8px}.base-wait{min-height:352px}.base-other{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 div.rank-line:hover{background:none}
 a.gear-card,a.turn-who,a.name,a.pull,.pull a{color:inherit;text-decoration:none}
 a.gear-card:hover{border-color:color-mix(in srgb,var(--ink),#0000 65%)}a.name:hover b,a.pull:hover b{text-decoration:underline}
@@ -302,3 +302,4 @@ a.gear-card:hover{border-color:color-mix(in srgb,var(--ink),#0000 65%)}a.name:ho
 .guide-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px 28px;align-items:start}.guide-cards>section{display:grid;gap:7px}.examples{display:grid;grid-template-columns:minmax(0,max-content) minmax(45%,1fr);gap:7px 14px;align-items:baseline}.examples dd{color:var(--dim)}
 .ask-top{display:grid;gap:8px}.ask-list{display:grid;gap:20px}.ask-list section{display:grid;gap:6px}.ask-list h3{display:flex;gap:8px;align-items:center}.ask-list h3 .round{width:28px;height:28px;font-size:12px}
 .asks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:4px 14px}.ask{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:baseline;text-align:left;font-weight:400;padding:7px 10px;min-height:0;white-space:normal}.ask code{color:var(--geo)}
+.rank-note{display:flex;flex-wrap:wrap;gap:2px 7px;margin-top:2px}.rank-note .i{font-size:14px}.rank-no{display:inline-flex;margin-left:6px}.mains-row{display:flex;flex-wrap:wrap;gap:4px 12px}

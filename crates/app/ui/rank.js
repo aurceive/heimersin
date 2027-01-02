@@ -74,6 +74,7 @@ const BUILD = {
 };
 const atCalc = (c, x) => c.characters.find(y => sameCharacter(y.key, x.key));
 const sameAs = (c, m, what) => m.characters.every(x => { const y = atCalc(c, x); return y && ordered(BUILD[what](y)) === ordered(BUILD[what](x)); });
+const untried = new Set(); // whose trials were asked for
 const unreachable = new Set(); // teams of the Base whose file did not come
 /** What the Base has about the open team: nothing, {loading}, {failed}, {other: why it does not apply, id, r} or {calcs, now, ref,
     differ}: the calculations in the same conditions and the one with the same gear. Without such a one `ref` is the nearest, the one
@@ -84,13 +85,15 @@ function baseSays(e) {
   const d = loaded[id];
   if (!d) {
     if (unreachable.has(id)) return {failed: () => { unreachable.delete(id); drawRanks(); }};
-    baseTeam(id).then(() => drawRanks(), () => { unreachable.add(id); drawRanks(); });
+    Promise.all([baseTeam(id), baseTrials(id).catch(() => null)]).then(() => drawRanks(), () => { unreachable.add(id); drawRanks(); });
     return {loading: true};
   }
+  // a team opened in the Base first may have come without them
+  if (tried[id] === undefined && !untried.has(id)) { untried.add(id); baseTrials(id).then(() => drawRanks(), () => {}); }
   const r = baseRotation(d, m);
   if (!r) return {other: 'rotation', id};
   const no = other => ({other, id, r});
-  let calcs = d.calcs.filter(c => c.rotation === r.id && plays(c) && c.characters.length === m.characters.length);
+  let calcs = [...d.calcs, ...tried[id]?.calcs || []].filter(c => c.rotation === r.id && plays(c) && c.characters.length === m.characters.length);
   // a rotation that was never calculated has no ranking to speak of
   if (!calcs.length) return null;
   calcs = calcs.filter(c => c.energy === (m.dry ? 'none' : 'usual'));
@@ -105,7 +108,7 @@ function baseSays(e) {
   const now = calcs.find(c => sameAs(c, m, 'gear'));
   if (now) return {calcs, now, ref: now, differ: [], id, r};
   // the sort keeps the order of the best among those that differ in as many
-  const ref = [...calcs].sort((a, b) => others(a).length - others(b).length)[0];
+  const ref = calcs.filter(c => !c.trial).sort((a, b) => others(a).length - others(b).length)[0];
   return {calcs, ref, differ: others(ref), id, r};
 }
 const NOT_OF = {rotation: 'The Base has a ranking for another rotation', energy: 'The Base has a ranking for other energy', delay: 'The Base has a ranking for another input delay',
@@ -115,7 +118,12 @@ const rankedBy = (kind, y) => kind === 'sets' ? y.sets.map(p => p.key + p.count)
 /** The best calculation for every weapon or sets of the character, the one that is on in place of the best of its own. */
 function baseRows(said, x, kind) {
   const best = new Map([[rankedBy(kind, atCalc(said.ref, x)), said.ref]]);
-  for (const c of said.calcs) { const k = rankedBy(kind, atCalc(c, x)); if (!best.has(k)) best.set(k, c); }
+  for (const c of said.calcs) {
+    // a weapon outside the baseline is tried on one character and says nothing about the others
+    if (c.trial && (kind !== 'weapon' || c.who !== teamKey(x.key))) continue;
+    const k = rankedBy(kind, atCalc(c, x));
+    if (!best.has(k)) best.set(k, c);
+  }
   return [...best.values()].sort((a, b) => b.mean - a.mean);
 }
 /** Put on the whole build of a row: the gear of everyone, as it was calculated. */
@@ -140,13 +148,13 @@ function baseRanking(said, x, kind) {
     // rows for other gear than the team's cannot be pressed: how well their order holds there is not known
     return h(worn ? 'button' : 'div', {...worn && {type: 'button', onclick: () => { if (!on) putBuild(c); }}, class: 'step rank-line' + (on ? ' on' : ''), style: tint(x.key), title: on ? T('Now') : also.length ? also.join(', ') : worn && T('Use: {0}', kind === 'sets' ? setsName(y) : weapon(y.weapon).name)},
       h('span', {class: 'tile small-tile r' + (kind === 'sets' ? 5 : arms[key]?.rarity || 4)}, kind === 'sets' ? picture('sets', key + '_flower') || picture('sets', key + '_circlet') || icon('flower') : picture('weapons', key) || icon('blade')),
-      h('span', {class: 'cut'}, kind === 'sets' ? setsName(y) : weapon(y.weapon).name, kind === 'weapon' && h('span', {class: 'dim num'}, ` R${y.refine}`), owned(y) && [' ', icon('user', 'mine-mark')], also.length > 0 && h('span', {class: 'dim small also'}, also.join(', '))),
+      h('span', {class: 'cut'}, kind === 'sets' ? setsName(y) : weapon(y.weapon).name, kind === 'weapon' && h('span', {class: 'dim num'}, ` R${y.refine}`), owned(y) && [' ', icon('user', 'mine-mark')], (c.trial || also.length > 0) && h('span', {class: 'dim small also'}, [c.trial && T('outside the baseline'), ...also].filter(Boolean).join(', '))),
       h('span', {class: 'num'}, h('b', {class: on || !d && !worn ? 'dim' : d > 0 ? 'good' : 'bad'}, on ? T('now') : !worn && !d ? T(kind === 'sets' ? 'best' : 'best|weapon') : (d > 0 ? '+' : '') + pct(d))), h('i', {class: 'bar', style: `width:${c.mean / top * 100}%`}));
   };
-  const some = rankAll.has(open) ? shown : shown.slice(0, 8), of = contenders(x, kind).length, old = said.ref.engine !== meta.engine || said.ref.version !== meta.version;
+  const some = rankAll.has(open) ? shown : shown.filter((c, i) => i < 8 || c === said.now), old = said.ref.engine !== meta.engine || said.ref.version !== meta.version;
   return [h('div', {class: 'rank-lines'}, some.map(line)),
     shown.length > 8 && h('button', {type: 'button', class: 'quiet', onclick: () => { toggle(rankAll, open); drawRanks(); }}, rankAll.has(open) ? T('Only the best') : T('Show all: {0}', shown.length)),
-    h('p', {class: 'dim small'}, worn && [T('A press puts on the whole build'), '. '], kind === 'weapon' ? T('Baseline weapons only: {0} of {1}. Stats are fitted again for each.', rows.length, Math.max(of, rows.length)) : T('Stats are fitted again for each.'), old && ' ' + T('Counted by {0}, version {1}.', said.ref.engine, said.ref.version))];
+    h('p', {class: 'dim small'}, worn && [T('A press puts on the whole build'), '. '], kind === 'weapon' ? T('{0} weapons, some at two refinements. Stats are fitted again for each.', new Set(rows.map(c => atCalc(c, x).weapon)).size) : T('Stats are fitted again for each.'), old && ' ' + T('Counted by {0}, version {1}.', said.ref.engine, said.ref.version))];
 }
 
 // ---------------------------------------------------------------------------------------------
