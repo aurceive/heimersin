@@ -84,7 +84,7 @@ def weapon_rows(folder, cons, config):
     field = lambda table, measure, what: max(table[k][1][0][measure][what] for k in free)
     base = field(top, "plain", "dps"), field(top, "plain", "own"), field(slow, "delay", "dps")
     rows = [["Ростер оружия Варки", None, *(p.format(cons) for p in PARTY), None, datetime.date.today().strftime("%Y %m %d")],
-            ["kqms, таланты 9-9-9, противник 100 уровня"] + [None] * 11 + ["С задержкой 0–10 кадров"],
+            ["kqms, таланты 10-10-10, противник 100 уровня"] + [None] * 11 + ["С задержкой 0–10 кадров"],
             ["Weapon", "Refine", "Team DPS", "Team %", "Char DPS", "Char %", "ER%", "Main Stats", "MS 2", "MS 3", "MS 4", "Ротация",
              "Team DPS ", "Team % ", "Ротация "] + (["Config"] if config else [])]
     for k, (rotation, (d, mains)) in sorted(top.items(), key=lambda x: -x[1][1][0]["plain"]["dps"]):
