@@ -81,10 +81,11 @@ fn charge_frames() -> Frames {
     table(72, &[(Attack, 29), (Charge, 48), (Skill, 48), (Burst, 48), (Dash, 48), (Jump, 48), (Walk, 71), (Swap, 28)])
 }
 
-/// The same for the performance: everything but a swap can cut it after her first hit.
+/// The same for the performance. The burst, a dash and a jump can cut it after her first hit. The skill cannot: it waits for
+/// the whole animation or comes after the dash (docs/characters/nefer.md).
 fn performance_frames() -> Frames {
     use Action::*;
-    table(PERFORMANCE, &[(Attack, 69), (Charge, 65), (Skill, 10), (Burst, 10), (Dash, 10), (Jump, 10), (Swap, 68)])
+    table(PERFORMANCE, &[(Attack, 69), (Charge, 65), (Skill, PERFORMANCE), (Burst, 10), (Dash, 10), (Jump, 10), (Swap, 68)])
 }
 
 pub fn new(sim: &mut Sim, c: usize, _p: &BTreeMap<String, i64>) -> SimResult<()> {

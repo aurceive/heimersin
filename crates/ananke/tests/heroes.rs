@@ -149,6 +149,14 @@ fn nefer_frames() {
     // nothing cuts it, and the next performance needs no windup of its own
     let f = play("nefer skill, charge, charge");
     assert_eq!((at(&f, "Phantasm Performance 1 (Nefer)"), at(&f, "Phantasm Performance 2 (Nefer)")), (vec![60, 125], vec![107, 172]));
+    // the skill cannot cut it and starts when the whole animation is over, 105 frames after the windup; through a dash it is sooner
+    let second = |rotation: &str| {
+        let f = play(rotation);
+        (at(&f, "Phantasm Performance 2 (Nefer)").len(), at(&f, "Senet Strategy")[1])
+    };
+    let (whole, dashed) = (second("nefer skill, charge, skill"), second("nefer skill, charge, dash, skill"));
+    assert_eq!(whole, (1, 50 + 105 + 24));
+    assert!(dashed.0 == 0 && dashed.1 < whole.1, "{dashed:?}");
 }
 
 /// Held without dew, she slithers until there is some and performs at once; A4 gathers dew beside the usual, at 0.5 to 0.75 of its speed.

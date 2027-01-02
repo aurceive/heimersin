@@ -56,10 +56,11 @@ Anastasya is `tsaritsa` in the configs. Their rotations came from the KQM databa
   dashes between them for the Cryo blade and makes charged attacks.
 - **[Nefer](../rotations/nefer)** — Columbina, Nahida, Lauma. As in the KQM guide: skills and bursts of the three, then Nefer under two skills in
   a row spends the dew on Phantasm Performances and, when it runs out, slithers until more comes. The search came to the advised sets alone. **Her frames come
-  from recordings** ([nefer.md](characters/nefer.md)).
+  from recordings** ([nefer.md](characters/nefer.md)). The skill cannot cut a Performance, so before it she dashes: 15 % more damage than waiting the
+  animation out (2027-01-02).
 - **[Nefer with Nilou C1](../rotations/nefernilou)** — Nilou, Columbina, Lauma. Columbina, Lauma and Nilou come out once a round, Nilou for all three dance
-  steps, because the third gives the team Golden Chalice's Bounty. Then Nefer plays three skills, waiting for dew, and bursts at the end if she has the
-  energy. Lauma wears Deepwood Memories, since there is no Nahida. **Nilou's C2 is worth about 14 %** with the same rotation and gear: it lowers Dendro
+  steps, because the third gives the team Golden Chalice's Bounty. Then Nefer plays three skills, a dash before the
+  second and the third, waiting for dew, and bursts at the end if she has the energy. Lauma wears Deepwood Memories, since there is no Nahida. **Nilou's C2 is worth about 14 %** with the same rotation and gear: it lowers Dendro
   resistance (2026-12-31).
 - **[Diluc C2](../rotations/diluc)** — Furina, Bennett, Xilonen. Diluc is on the field: three hits of the skill between normal attacks and the burst among them.
   Plunges with Xianyun were not tried: she was not in the simulator yet.
