@@ -52,7 +52,7 @@ function cleanModel(m) {
   const clean = v => v.slice(0, 6).map(c => String(c).slice(0, 5000)), some = (Array.isArray(m.rotations) ? m.rotations : []).filter(r => r && typeof r === 'object').slice(0, MOST_ROTATIONS).map(r => ({name: String(r.name ?? '').slice(0, 60), ...Array.isArray(r.rounds) && {rounds: clean(r.rounds)}, ...Array.isArray(r.saved) && {saved: clean(r.saved)}, ...typeof r.id === 'string' && /^\w{1,30}$/.test(r.id) && {id: r.id}}));
   // exactly one of them is the chosen one, and no two are the same one
   const rotations = some.filter(r => !r.rounds).length === 1 && new Set(some.map((r, i) => r.id || 'r' + i)).size === some.length && {rotations: some};
-  return {characters, rounds: clean(m.rounds), ...rotations, dry: m.dry === true, ...typeof m.game === 'string' && /^\d+\.\d+( v\d+)?$/.test(m.game) && {game: m.game}};
+  return {characters, rounds: clean(m.rounds), ...rotations, dry: m.dry === true, ...m.hp === true && {hp: true}, ...typeof m.game === 'string' && /^\d+\.\d+( v\d+)?$/.test(m.game) && {game: m.game}};
 }
 /** A team out of a rotation in the short notation: the characters it names, in the gear they join a team with. Nothing if the text is something else. */
 async function teamOfStellar(text) {

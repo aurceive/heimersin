@@ -215,7 +215,7 @@ fn any_two_elements_fight_together() {
     for (i, x) in all.iter().enumerate() {
         for y in &all[i + 1..] {
             let one = |k: &str| format!("{k} skill, burst?, attack:5");
-            let m = Model { rounds: vec![format!("{}; {}", one(&x.key), one(&y.key)); 6], characters: vec![x.clone(), y.clone()], dry: false, game: None, rotations: vec![] };
+            let m = Model { rounds: vec![format!("{}; {}", one(&x.key), one(&y.key)); 6], characters: vec![x.clone(), y.clone()], dry: false, hp: false, game: None, rotations: vec![] };
             let c = Measure::new(14400, 6);
             c.play(&mut c.fight(&m.text().unwrap()).unwrap()).unwrap_or_else(|e| panic!("{} and {}: {e}", x.key, y.key));
         }

@@ -66,8 +66,14 @@ The time of the finished code is about 1.2 of a plain count (five teams, one thr
 
   It is not better, so it was removed. Find the rotation with `solve`, then count it with `score -hp`.
 
+## On the site
+
+"Enemy HP" on the Rotation tab of an own team, off by default. The HP is found again for every number (`conditions` in `crates/app/src/eval.rs`), and the page shows it beside the switch. If nothing in the
+team looks at the HP, the fight is the usual one and the page says so. Artifacts are picked and stats fitted with the HP of the build at hand, then every result is counted with its own. The search for a
+rotation plays against full HP, for the reason above, and what it finds is counted with the HP. Exported configs do not hold the choice; links and files of teams do.
+
 ## Not done
 
-- The Base and the site do not know the condition.
+- The Base does not know the condition.
 - **The marks of [`steady`](../journal.md#another-rotation-after-a-swap-suit)** are for the standard conditions. With `suit -hp` no swap is steady while something in the team looks
   at the HP of the enemy. The Blackcliff weapons keep the mark otherwise: the enemy still never dies.

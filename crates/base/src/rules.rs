@@ -59,6 +59,9 @@ pub fn problems(m: &Model) -> Vec<String> {
     if m.characters.is_empty() || m.characters.len() > 4 {
         out.push(format!("в отряде {} персонажей, а должно быть от одного до четырёх", m.characters.len()));
     }
+    if m.hp {
+        out.push("здоровье врага убывает, а в базе оно всегда полное".into());
+    }
     for h in &m.characters {
         let who = character_name(&h.key);
         if h.talents != [10; 3] {
